@@ -1103,6 +1103,10 @@
  "تحديث ومزامنة": "Mise à jour et synchronisation",
  "طباعة وتصدير": "Impression et export",
  "عرض": "Affichage",
+ "صفحة ثابتة": "Page statique",
+ "صفحة جاهزة بثلاث لغات: تُفتح للمعاينة والنسخ، ولا تُعدَّل في المطوّر": "Page prête en trois langues : elle s'ouvre pour l'aperçu et la copie, mais ne se modifie pas dans le créateur",
+ "انسخ الرابط:": "Copiez le lien :",
+ "انسخ الرابط": "Copiez le lien",
  "بلا رقم تتبع (لم تُرسل)": "sans numéro de suivi (non envoyées)",
  "لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة": "avec un suivi absent de la liste Yalidine chargée"
 }
