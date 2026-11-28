@@ -723,3 +723,7 @@ html.white #tab-blacklist .blx-tabs button.gray:not(#_){background:#e5e7eb!impor
 /* زر «إعدادات الحظر» في المرتجعات: ليموني كامل بدل الباهت */
 #rt .rts-set:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border:0!important;box-shadow:0 4px 12px rgba(143,168,16,.35)!important;font-weight:900}
 #rt .rts-set i:not(#_){color:#1f2123}
+#tab-blacklist .blx-back:not(#_){margin-inline-start:auto!important;display:inline-flex;align-items:center;gap:.3rem;min-height:44px;padding:0 1rem;border-radius:14px!important;font-weight:800;white-space:nowrap}
+#tab-blacklist .blx-back i svg{width:18px;height:18px;display:block}
+#tab-blacklist .blx-tabs button:not(#_){font-size:.76rem;gap:.25rem;padding:0 .35rem;white-space:nowrap}
+#tab-blacklist .blx-tabs button i svg{width:16px;height:16px}
