@@ -42,10 +42,28 @@
 
   /* اسم شركة التوصيل (والناقل المختار في نموذج الطلب إن وُجد) تحت رقم التتبع */
   function coTxt(r) { let t = ""; try { const a = A(); t = a && a.coText ? a.coText(r.o) : ""; if (!t && a && a.coLabel) t = a.coLabel(r.t.company); } catch (e) { } return t ? '<small class="co">' + esc(t) + "</small>" : ""; }
-  function rowsAll() { const a = A(); if (!a || !a.shippedOrders) return []; const raw = a.shipRaw || {}; return a.shippedOrders().map(x => Object.assign({}, x, { raw: (raw[x.o.id] || {}).raw || "", c: cls(x.o, (raw[x.o.id] || {}).raw) })); }
-  function filtered(all) {
+  /* حالة الطرد كما تراها كل شركة (ياليدين: من قائمة طرود حسابها المحمَّلة؛ غيرها: الحالة الخام المحفوظة) ولونها كما في السابق (ys-*) */
+  function ysOf(s, c) {
+    const n = FD(s); if (!n) return { ok: "sy-liv", ret: "sy-ret", ctr: "sy-go", way: "sy-exp", prep: "sy-go" }[c] || "sy-go";
+    if (/^livre/.test(n) || (/deliver|مسلم|تم التسليم/.test(n) && !/non liv|echou|retour/.test(n))) return "sy-liv";
+    if (/tentative|echouee/.test(n)) return "sy-try";
+    if (/retour a retirer|a retirer/.test(n)) return "sy-ret2";
+    if (/retourn|retour|echec|echou|annul|cancel|refus|rejet|مرتجع|ملغ|فشل/.test(n)) return "sy-ret";
+    if (/expedi|sorti en livraison|en livraison|shipp|transit|livraison|en route|ramass|collect|enleve|dispatch|في الطريق|مشحون/.test(n)) return "sy-exp";
+    return "sy-go";
+  }
+  function rowsAll() {
+    const a = A(); if (!a || !a.shippedOrders) return []; const raw = a.shipRaw || {}, ydm = new Map();
+    try { const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rr = (Y && Y.S && ((Y.S.raw && Y.S.raw.length) ? Y.S.raw : Y.S.rows)) || []; rr.forEach(x => { if (x && x.tracking && x.status) ydm.set(String(x.tracking), String(x.status).trim()); }); } catch (e) { }
+    return a.shippedOrders().map(x => {
+      const rw = String((raw[x.o.id] || {}).raw || "").trim(), st2 = (x.t.company === "yalidine" && ydm.get(String(x.t.tracking))) || rw, c = cls(x.o, rw || st2);
+      let sl = T(LBL[c]), sk = "g:" + c; if (st2) { try { sl = x.t.company === "yalidine" || !a.coStatusLabel ? st2 : (a.coStatusLabel(x.t.company, st2) || st2); } catch (e) { sl = st2; } sk = "s:" + FD(sl); }
+      return Object.assign({}, x, { raw: rw, c, sl, sk, sy: ysOf(st2, c) });
+    });
+  }
+  function filtered(all, noSt) {
     const q = FD(S.q.trim());
-    return all.filter(r => (!S.co || r.t.company === S.co) && (!S.st || r.c === S.st) && (!S.wil || r.o.wilaya === S.wil) && (!S.from || ymd(r.o.date) >= S.from) && (!S.to || ymd(r.o.date) <= S.to) && (!q || FD([r.t.tracking, r.o.name, r.o.phone, r.o.id, r.o.wilaya, r.o.commune].join(" ")).includes(q)));
+    return all.filter(r => (!S.co || r.t.company === S.co) && (noSt || !S.st || r.sk === S.st) && (!S.wil || r.o.wilaya === S.wil) && (!S.from || ymd(r.o.date) >= S.from) && (!S.to || ymd(r.o.date) <= S.to) && (!q || FD([r.t.tracking, r.o.name, r.o.phone, r.o.id, r.o.wilaya, r.o.commune].join(" ")).includes(q)));
   }
   function build() {
     const tab = $("tab-shipped"); if (!tab || $("sh-soft")) return;
@@ -55,7 +73,7 @@
       '<div class="ord-stats sh-stats"><div class="os">' + I.box + "<span>" + T("إجمالي الطرود") + '</span><b id="shs-t">0</b></div><div class="os os-g">' + I.ok + "<span>" + T("مُسلَّم") + '</span><b id="shs-ok">0</b></div><div class="os os-b">' + I.truck + "<span>" + T("قيد التوصيل") + '</span><b id="shs-way">0</b></div><div class="os os-r">' + I.ret + "<span>" + T("مرتجع") + '</span><b id="shs-ret">0</b></div></div>' +
       '<div class="card sh-cos"><button type="button" class="sh-cosh" data-sh="cof">' + I.truck + "<b>" + T("شركات التوصيل") + '</b><i id="sh-cn"></i><span class="cf-c">' + I.chv + '</span></button><div id="sh-chips"></div></div>' +
       '<div class="sh-srch"><label class="sh-inp"><i>' + I.srch + '</i><input id="sh-q" type="search" placeholder="' + esc(T("ابحث بالتتبع أو الاسم أو الهاتف أو رقم الطلب...")) + '"></label><button type="button" class="sh-flt" data-sh="tools">' + I.flt + "<span>" + T("فلاتر") + "</span></button></div>" +
-      '<div class="sh-fl"><label class="sh-sel"><select id="sh-st"><option value="">' + T("كل الحالات") + "</option>" + Object.keys(LBL).map(k => '<option value="' + k + '">' + T(LBL[k]) + "</option>").join("") + '</select><u>' + I.chv + '</u></label><label class="sh-sel"><select id="sh-wil"><option value="">' + T("كل الولايات") + '</option></select><u>' + I.chv + '</u></label><label class="sh-sel sh-dt"><span>' + T("من") + '</span><input id="sh-from" type="date"></label><label class="sh-sel sh-dt"><span>' + T("إلى") + '</span><input id="sh-to" type="date"></label></div>' +
+      '<div class="sh-fl"><div class="sh-stc" id="sh-stc"></div><label class="sh-sel"><select id="sh-wil"><option value="">' + T("كل الولايات") + '</option></select><u>' + I.chv + '</u></label><label class="sh-sel sh-dt"><span>' + T("من") + '</span><input id="sh-from" type="date"></label><label class="sh-sel sh-dt"><span>' + T("إلى") + '</span><input id="sh-to" type="date"></label></div>' +
       '<div class="sh-tools" id="sh-tools" hidden></div>' +
       '<div class="sh-sum" id="sh-sum"></div>' +
       '<div id="sh-selbar" class="sh-selbar" hidden></div>' +
@@ -70,7 +88,7 @@
   function onInput(e) {
     const t = e.target; if (!t) return;
     if (t.id === "sh-q") { S.q = t.value; S.lim = 25; const o = $("ship-q"); if (o) o.value = t.value; draw(); }
-    else if (t.id === "sh-st") { S.st = t.value; S.lim = 25; draw(); } else if (t.id === "sh-wil") { S.wil = t.value; S.lim = 25; draw(); }
+    else if (t.id === "sh-wil") { S.wil = t.value; S.lim = 25; draw(); }
     else if (t.id === "sh-from") { S.from = t.value; draw(); } else if (t.id === "sh-to") { S.to = t.value; draw(); }
     else if (t.id === "sh-all") { const L = filtered(rowsAll()).slice(0, S.lim); L.forEach(r => t.checked ? S.sel.add(r.t.tracking) : S.sel.delete(r.t.tracking)); draw(); }
     else if (t.matches && t.matches(".sh-ck")) { t.checked ? S.sel.add(t.dataset.t) : S.sel.delete(t.dataset.t); selbar(); }
@@ -85,7 +103,8 @@
     setTimeout(() => document.addEventListener("click", function h(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", h); } }), 0);
   }
   function onClick(e) {
-    const b = e.target.closest("[data-sh],[data-trk],[data-kb],[data-co]"); if (!b) return; const a = A(), AR = typeof AdminArchive !== "undefined" ? AdminArchive : null;
+    const b = e.target.closest("[data-sh],[data-trk],[data-kb],[data-co],[data-st]"); if (!b) return; const a = A(), AR = typeof AdminArchive !== "undefined" ? AdminArchive : null;
+    if (b.dataset.st !== undefined) { S.st = b.dataset.st; S.lim = 25; draw(); return; }
     if (b.dataset.sh === "cof") { const c = b.closest(".sh-cos"); if (c) c.classList.toggle("open"); return; }      // صف شركات التوصيل قابل للطيّ (مطوي افتراضياً) كما في صفحة الطلبات
     if (b.dataset.co !== undefined) { S.co = b.dataset.co; S.lim = 25; if (S.co && a) { try { a._shipCo = S.co; a.renderShipped(); } catch (x) { } } draw(); return; }
     if (b.dataset.trk) { copy(b.dataset.trk); return; }
@@ -106,14 +125,23 @@
     set("shs-t", all.length); set("shs-ok", cnt("ok")); set("shs-way", cnt("way") + cnt("ctr") + cnt("prep")); set("shs-ret", cnt("ret"));
     const AR = typeof AdminArchive !== "undefined" ? AdminArchive : null; if (AR && AR.S) { const p = $("sh-per"); if (p) { const want = T("الفترة الحالية"); if (p.textContent !== want) p.textContent = want; p.parentElement.title = AR.S.cut ? new Date(AR.S.cut).toISOString().slice(0, 10) : ""; } }
     // شركات التوصيل: «الكل» + كل شركة
-    const by = {}; all.forEach(r => { by[r.t.company] = (by[r.t.company] || 0) + 1; }); const keys = Object.keys(by).sort((x, y) => by[y] - by[x]), top = 4, lbl = k => (a.coLabel ? a.coLabel(k) : k);
+    const by = {}; all.forEach(r => { by[r.t.company] = (by[r.t.company] || 0) + 1; });
+    let dk = ""; try { dk = (a.activeCompanyKey && a.activeCompanyKey()) || ""; } catch (e) { }
+    let en = []; try { en = a.enabledCompanyKeys ? a.enabledCompanyKeys() : []; } catch (e) { }
+    en.forEach(k => { if (!(k in by)) by[k] = 0; });      /* كل الشركات المفعَّلة تظهر ولو بلا طلبات */
+    const keys = Object.keys(by).sort((x, y) => (y === dk) - (x === dk) || by[y] - by[x]), lbl = k => (a.coLabel ? a.coLabel(k) : k);
+    if (!S.coInit && all.length) { S.coInit = true; if (dk && by[dk] != null) { S.co = dk; try { a._shipCo = dk; } catch (e) { } } }      /* الشركة الافتراضية مختارة عند الفتح فتظهر نتائجها أولاً */
     const chip = (k, l, n) => '<button type="button" data-co="' + esc(k) + '" class="' + (S.co === k ? "on" : "") + '"><span>' + esc(l) + "</span><b>" + n + "</b></button>";
-    const cn = $("sh-cn"); if (cn && cn.textContent !== String(keys.length)) cn.textContent = keys.length; const ch = $("sh-chips"); const html = chip("", T("الكل"), all.length) + keys.slice(0, top).map(k => chip(k, lbl(k), by[k])).join("") + (keys.length > top ? '<details class="sh-mc"><summary>•••</summary><div>' + keys.slice(top).map(k => chip(k, lbl(k), by[k])).join("") + "</div></details>" : ""); if (ch && ch.dataset.h !== html) { ch.innerHTML = html; ch.dataset.h = html; }
+    const cn = $("sh-cn"); if (cn && cn.textContent !== String(keys.length)) cn.textContent = keys.length; const ch = $("sh-chips"); const html = chip("", T("الكل"), all.length) + keys.map(k => chip(k, lbl(k), by[k])).join("") + ""; if (ch && ch.dataset.h !== html) { ch.innerHTML = html; ch.dataset.h = html; }
     // قائمة الولايات
     const ws = [...new Set(all.map(r => r.o.wilaya).filter(Boolean))].sort(), sw = $("sh-wil"); if (sw && sw.dataset.n !== ws.join("|")) { sw.dataset.n = ws.join("|"); sw.innerHTML = '<option value="">' + T("كل الولايات") + "</option>" + ws.map(w => '<option value="' + esc(w) + '"' + (S.wil === w ? " selected" : "") + ">" + esc(w) + "</option>").join(""); }
+    // حالات الشركات كما هي (بألوانها وعدد الطلبات لكل حالة) مع بقية الفلاتر
+    { const g = new Map(); filtered(all, true).forEach(r => { const e = g.get(r.sk) || { n: 0, l: r.sl, y: r.sy }; e.n++; g.set(r.sk, e); });
+      const tot = [...g.values()].reduce((n, e) => n + e.n, 0), h = '<button type="button" data-st="" class="sy-all' + (!S.st ? " on" : "") + '"><span>' + T("كل الحالات") + "</span><b>" + tot + "</b></button>" + [...g.entries()].sort((x, y) => y[1].n - x[1].n).map(([k, e]) => '<button type="button" data-st="' + esc(k) + '" class="' + e.y + (S.st === k ? " on" : "") + '"><span>' + esc(e.l) + "</span><b>" + e.n + "</b></button>").join("");
+      const sc = $("sh-stc"); if (sc && sc.dataset.h !== h) { sc.innerHTML = h; sc.dataset.h = h; } }
     const L = filtered(all), sh = L.slice(0, S.lim), ok = L.filter(r => r.c === "ok").length, rt = L.filter(r => r.c === "ret").length, wy = L.length - ok - rt, pct = ok + rt ? Math.round(ok / (ok + rt) * 100) : 0;
     $("sh-sum").innerHTML = '<span class="sm-t"><i>' + I.box + "</i><b>" + L.length + "</b> " + T("طرد") + '</span><span class="sm-o"><i>' + I.ok + "</i><b>" + ok + "</b> " + T("ناجح") + " " + pct + '%</span><span class="sm-w"><i>' + I.hour + "</i><b>" + wy + "</b> " + T("قيد") + '</span><span class="sm-r"><i>' + I.ret + "</i><b>" + rt + "</b> " + T("مرتجع") + '</span><span class="sm-v"><i>' + I.coin + "</i><b>" + dz(L.reduce((t, r) => t + (Number(r.o.total) || 0), 0)) + "</b> " + T("دج") + "</span>";
-    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button>' + coTxt(r) + '</td><td class="dt"><b>' + esc(ymd(r.o.date)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + (r.o.dtype === "stop" ? ' <em class="sd" title="' + esc(T("توصيل إلى مكتب (Stop Desk)")) + '">SD</em>' : "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + '">' + IC[r.c] + "<span>" + T(LBL[r.c]) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
+    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button>' + coTxt(r) + '</td><td class="dt"><b>' + esc(ymd(r.o.date)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + (r.o.dtype === "stop" ? ' <em class="sd" title="' + esc(T("توصيل إلى مكتب (Stop Desk)")) + '">SD</em>' : "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + ' ' + r.sy + '">' + IC[r.c] + "<span>" + esc(r.sl) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
     const h2 = sh.map(rowHtml).join(""); if (tb.dataset.h !== h2) { tb.innerHTML = h2; tb.dataset.h = h2; }
     const em = $("sh-empty"); em.hidden = !!sh.length; em.textContent = all.length ? T("لا نتائج مطابقة") : T("لا توجد طلبات مسجلة بعد — أكّد طلباً جديداً ليُرسل إلى شركة التوصيل"); const mo = $("sh-more"); mo.hidden = L.length <= sh.length; if (!mo.hidden) mo.textContent = T("عرض المزيد") + " (" + (L.length - sh.length) + ")";
     const ca = $("sh-all"); if (ca) ca.checked = !!sh.length && sh.every(r => S.sel.has(r.t.tracking)); selbar();

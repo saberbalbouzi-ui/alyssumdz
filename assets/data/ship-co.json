@@ -1211,7 +1211,7 @@
    }
   },
   "dhd": {
-   "name": "DHD Express (Ecotrack)",
+   "name": "DHD Express",
    "prices": {
     "1": {
      "home": 1100,
