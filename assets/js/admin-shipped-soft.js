@@ -135,7 +135,7 @@
   /* طباعة بوردرو الطرود المحدَّدة فقط */
   function printSel() { const a = A(); if (!a || !a.bordPrintList) return; if (!S.sel.size) { try { toast(T("حدّد الطلبات المراد طباعتها أولاً")); } catch (e) { } return; } const list = (a.shippedOrders() || []).filter(x => S.sel.has(x.t.tracking)); if (list.length) return a.bordPrintList(list); }
   function bordLabel() { const bb = $("ship-bord-btn"); if (!bb) return; const want = "🖨 " + T("طباعة المحدد") + (S.sel.size ? " (" + S.sel.size + ")" : ""); if (bb.dataset.lbl !== want) { bb.dataset.lbl = want; bb.textContent = want; } }
-  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (S.sel.size) s.innerHTML = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="copysel">' + T("نسخ التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button><button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>"; }
+  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (S.sel.size) s.innerHTML = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="csvsel">CSV</button><button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>"; }
   function draw() {
     const tab = $("tab-shipped"); if (!tab || !tab.offsetParent) return; build(); const a = A(); if (!a) return;
     const all = rowsAll(), set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
