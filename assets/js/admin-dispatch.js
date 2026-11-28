@@ -130,13 +130,13 @@
   }
   function optionsHtml() {
     const c = S.cfg, ens = en(), rules = Array.isArray(c.rules) ? c.rules : [], so = [["", "بالمناطق فقط (الافتراضي)"], ["auto", "🤖 الأفضل أداءً في كل ولاية"], ["cheapest", "💰 الأرخص (من أسعار الشركات)"], ["split", "⚖ توزيع بنسب"]];
-    return `<details style="margin-top:.6rem"${(rules.length || c.strategy || Object.keys(c.caps || {}).length) ? " open" : ""}><summary>⚙ خيارات أخرى للتوجيه (بدل المناطق فقط)</summary>
+    return `<div class="dp-optin">
 <p class="hint" style="margin:.4rem 0">الترتيب: القواعد الشرطية أولاً، ثم تخصيص الولاية/المنطقة أعلاه، ثم الاستراتيجية العامة. «الأرخص» يقارن أسعار الشركات التي جُلبت أسعارها فقط. الحدّ اليومي يحوّل الفائض إلى شركة أخرى.</p>
 <div class="dp-row"><label class="dp-chip">الاستراتيجية العامة للباقي <select id="dp-strat">${so.map(([k, l]) => `<option value="${k}"${(c.strategy || "") === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label></div>
 <div class="dp-g" style="margin-top:.5rem">${ens.map(k => `<label class="dp-chip" title="وزن التوزيع بالنسب (فارغ = لا يدخل) / الحدّ اليومي لطلبات اليوم">${esc(coName(k))}<br>نسبة <input id="dp-sp-${esc(k)}" type="number" min="0" max="100" value="${esc((c.split || {})[k] || "")}" style="width:64px"> % · حدّ يومي <input id="dp-cap-${esc(k)}" type="number" min="0" value="${esc((c.caps || {})[k] || "")}" style="width:72px"></label>`).join("")}</div>
 <h4 style="margin:.8rem 0 .3rem">📐 قواعد شرطية (الأولى المطابقة تفوز)</h4>
 <div id="dp-rules">${rules.map(ruleRow).join("") || '<p class="hint">لا قواعد بعد.</p>'}</div>
-<button class="small blue" type="button" data-dp="addrule">＋ قاعدة جديدة</button></details>`;
+<button class="small blue" type="button" data-dp="addrule">＋ قاعدة جديدة</button></div>`;
   }
   function readRules(keep) {
     const out = []; document.querySelectorAll("#dp-rules .dp-rule").forEach(el => {
@@ -157,7 +157,20 @@
 
   /* ───── الإرسال والطباعة بنقرة ───── */
   const pending = () => { const a = A(); return a ? (a.orders || []).filter(o => o.status === "confirmee" && !a.trackingOf(o) && !a.isBlacklisted(o.phone) && a.priceCheck(o).ok) : []; };
-  const printable = () => { const a = A(); return a ? (a.orders || []).map(o => ({ o, t: a.trackingOf(o) })).filter(x => x.t && (x.o.status === "confirmee" || x.o.status === "nouvelle")) : []; };
+  /* printable = sent to a company that issues an official PDF label, and still in preparation there */
+  const nz = v => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+  const PREP = /preparation|prepar|pret a|pre expedie|brouillon|draft|nouveau|^en attente$|pending|processing|ready|تم الإرسال|قيد التجهيز/;
+  function liveStatus(o, t) {
+    const a = A(); let st = ""; try { const raw = ((a.shipRaw || {})[o.id] || {}).raw; if (raw) st = String(raw); } catch (e) { }
+    if (t && t.company === "yalidine") { try { const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rows = (Y && Y.S && ((Y.S.raw && Y.S.raw.length) ? Y.S.raw : Y.S.rows)) || []; const r = rows.find(x => String(x.tracking) === String(t.tracking)); if (r && r.status) st = String(r.status); } catch (e) { } }
+    return st;
+  }
+  function printInfo() {
+    const a = A(); if (!a) return { ok: [], noLabel: [], gone: [] }; const cos = a.allDeliveryCompanies(), ok = [], noLabel = [], gone = [];
+    (a.orders || []).forEach(o => { const t = a.trackingOf(o); if (!t || !(o.status === "confirmee" || o.status === "nouvelle")) return; const co = cos[t.company]; if (!co || !co.labelRequest) { noLabel.push({ o, t }); return; } const st = liveStatus(o, t); if (st && !PREP.test(nz(st))) { gone.push({ o, t }); return; } ok.push({ o, t }); });
+    return { ok, noLabel, gone };
+  }
+  const printable = () => printInfo().ok;
   async function runAll() {
     const a = A(); if (!a || S.busy) return; const list = pending().slice(0, 150); if (!list.length) { toast("ℹ️ لا طلب مؤكَّد بانتظار الإرسال"); return; }
     const w = window.open("", "_blank");                                  // يُفتح الآن (ضمن النقرة) كي لا يحجبه المتصفح بعد الانتظار
@@ -235,32 +248,56 @@
     const W = typeof WILAYAS !== "undefined" ? WILAYAS.filter(w => !w.par).sort((x, y) => x.id - y.id) : [];
     const perfRows = Object.keys(REGIONS).map(r => `<tr><td>${esc(REGIONS[r].n)}</td>` + ens.map(k => { const c = st[k] || {}; let d = 0, f = 0; REGIONS[r].ids.forEach(i => { if (c[i]) { d += c[i].d; f += c[i].f; } }); return `<td>${d + f ? `<b style="color:${smooth({ d, f }) >= .8 ? "#d4ff4d" : smooth({ d, f }) >= .6 ? "#fcd34d" : "#fca5a5"}">${Math.round(d / (d + f) * 100)}%</b> <small>(${d}/${d + f})</small>` : "—"}</td>`; }).join("") + `</tr>`).join("");
     const L = S.last, c = L ? COL[L.st] : null, o = L && L.info ? L.info.o : null;
-    host.innerHTML = `<div id="dp">
-<div class="card"><h3>🚚 إرسال وطباعة بنقرة واحدة</h3><p class="hint">يرسل كل الطلبات المؤكَّدة غير المرسَلة (حتى 150) كل طلب إلى شركته بحسب قواعد التوجيه أدناه، ثم يفتح بوردرو الجميع في صفحة واحدة مجمّعة بالشركة والولاية (للشركات التي لا تُصدر بوردرو يُنشأ وصل بباركود رقم التتبع).</p>
-<div class="dp-row"><span class="dp-chip">بانتظار الإرسال: <b>${pend.length}</b></span>${Object.keys(split).map(k => `<span class="dp-chip">${esc(k)}: <b>${split[k]}</b></span>`).join("")}<span class="dp-chip">قيد التجهيز (لها بوردرو): <b>${prt.length}</b></span></div>
-<div class="dp-row" style="margin-top:.6rem"><button class="small green dp-big" data-dp="run"${pend.length ? "" : " disabled"}>🚚 أرسل ${pend.length} طلب ثم اطبع البوردرو</button><button class="small blue dp-big" data-dp="print"${prt.length ? "" : " disabled"}>🖨 اطبع بوردرو قيد التجهيز (${prt.length})</button></div></div>
-<div class="card"><h3>🧭 التوجيه الذكي (Auto-Routing)</h3><p class="hint">اختر لكل منطقة شركتها، أو «الأفضل أداءً» ليختار النظام الشركة الأعلى نسبة تسليم في الولاية (من طلباتك المسلَّمة والفاشلة، بعد عيّنة كافية، وإلا الافتراضية). شركة المنتج المحدَّدة في بطاقة المنتج تتقدّم على التوجيه، والطرد المسجَّل يبقى عند شركته.</p>
-<div class="dp-row"><label><input type="checkbox" id="dp-on"${S.cfg.on ? " checked" : ""}> فعّل التوجيه التلقائي</label><label title="إن لم تقبل الشركة الطلب (ولاية غير مخدومة، بلدية لا تطابق، أو رفض صريح) يُجرَّب غيرها من المفعّلة تلقائياً ويظهر إشعار دائم بالشركة التي أُرسل إليها؛ وبدونه يبقى الطلب «مؤكَّداً» وتظهر لك الأسباب لتقرّر بنفسك"><input type="checkbox" id="dp-fb"${S.cfg.fallback === true ? " checked" : ""}> أعد التوجيه تلقائياً عند الرفض (مطفأ افتراضياً)</label>${Object.keys(REGIONS).map(regionRow).join("")}<label class="dp-chip">أقل عيّنة <input id="dp-min" type="number" min="3" max="100" value="${esc(S.cfg.minSample || 8)}" style="width:4rem"></label></div>
-<details style="margin-top:.5rem"><summary>تخصيص ولاية بعينها</summary><div id="dp-wil" class="dp-g" style="margin-top:.5rem">${W.map(w => `<label class="dp-chip">${w.id} ${esc(w.name)} <select data-w="${w.id}">${coOptions((S.cfg.wil || {})[w.id] || "", [["", "حسب المنطقة"], ["auto", "🤖 الأفضل أداءً"]])}</select></label>`).join("")}</div></details>
-${optionsHtml()}
-<div class="dp-row" style="margin-top:.6rem"><span class="hint">الشركات المفعّلة:</span>${ens.length ? ens.map(k => `<span class="dp-chip">${esc(coName(k))}${k === a.activeCompanyKey() ? " ⭐" : ""}</span>`).join("") : '<span class="dp-chip">لا شركة</span>'}<button class="small blue" data-dp="companies">⚙ تفعيل شركات أخرى</button></div>
-${fbLog().length ? `<details style="margin-top:.5rem"><summary>↪ آخر إعادات التوجيه (${fbLog().length})</summary><table><tbody>${fbLog().slice(0, 10).map(x => `<tr><td>${esc(new Date(x.at).toLocaleString("fr-DZ"))}</td><td>${esc(x.name)}</td><td>${esc(x.wilaya)}</td><td>${esc(coName(x.from))} ← ${esc(coName(x.to))}</td></tr>`).join("")}</tbody></table></details>` : ""}
-<div class="dp-row" style="margin-top:.6rem"><button class="small green" data-dp="save">💾 حفظ التوجيه</button>${ens.length < 2 ? '<span class="hint">فعّل شركتين على الأقل من «شركات التوصيل» ليكون للتوجيه معنى.</span>' : ""}</div>
-<h4 style="margin:.8rem 0 .3rem">📊 نسبة التسليم لكل شركة حسب المنطقة <small class="hint">(مسلَّم/ (مسلَّم+فاشل))</small></h4>${ens.length ? `<div style="overflow-x:auto"><table><thead><tr><th>المنطقة</th>${ens.map(k => `<th>${esc(coName(k))}</th>`).join("")}</tr></thead><tbody>${perfRows}</tbody></table></div>` : '<p class="hint">لا شركة مفعّلة.</p>'}</div>
-<div class="card"><h3>📦 محطة المسح (تجهيز الطرود)</h3><p class="hint">امسح باركود كل بوردرو بجهاز الماسح (يكتب الرقم ويضغط Enter) أو بالكاميرا: يظهر محتوى الطلب للتحقق قبل وضعه في الصندوق، ويُسجَّل أنه جُهِّز اليوم.</p>
-<div class="dp-row"><input id="dp-scan" class="dp-scan" placeholder="امسح أو اكتب رقم التتبع ثم Enter" autocomplete="off"><button class="small blue" data-dp="cam">${S.cam ? "⏹ أوقف الكاميرا" : "📷 كاميرا"}</button><button class="small warn" data-dp="undo">↩ تراجع</button></div>
+    const IC = n => ({
+      truck: '<svg viewBox="0 0 24 24"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+      box: '<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+      print: '<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4a1 1 0 01-1-1v-6a1 1 0 011-1h16a1 1 0 011 1v6a1 1 0 01-1 1h-3"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
+      compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+      gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
+      plus: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+      bars: '<svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-8M20 20V8"/></svg>',
+      bc: '<svg viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>',
+      cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+      undo: '<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',
+      trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg>',
+      info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    }[n] || "");
+    const rate = (d, f) => d + f ? d / (d + f) : null, rcol = r => r >= .85 ? "dp-g" : r >= .6 ? "dp-a" : "dp-r";
+    const perfRows2 = Object.keys(REGIONS).map(r => `<tr><th scope="row">${esc(REGIONS[r].n)}</th>` + ens.map(k => { const c = st[k] || {}; let d = 0, f = 0; REGIONS[r].ids.forEach(i => { if (c[i]) { d += c[i].d; f += c[i].f; } }); return `<td>${d + f ? `<b class="${rcol(d / (d + f))}">${Math.round(d / (d + f) * 100)}%</b><small>(${d}/${d + f})</small>` : "—"}</td>`; }).join("") + `</tr>`).join("");
+    let totD = 0, totF = 0; ens.forEach(k => { const c = st[k] || {}; Object.keys(c).forEach(i => { totD += c[i].d || 0; totF += c[i].f || 0; }); }); const totR = rate(totD, totF), defK = a.activeCompanyKey();
+    const pi = printInfo();
+    const comboOn = !!(S.cfg.rules && S.cfg.rules.length || S.cfg.strategy || Object.keys(S.cfg.caps || {}).length);
+    host.innerHTML = `<div id="dp" class="dps">
+<div class="ord-head"><span class="ord-ic">${IC("truck")}</span><div><h2>التوجيه والبوردورو</h2><p>إرسال الطلبات وتوجيهها لشركات التوصيل</p></div></div>
+<div class="card dpc"><h3><i>${IC("truck")}</i>إرسال وطباعة بوردورو</h3><p class="hint">إرسال كل الطلبات المؤكدة والمرسلة (حتى 150 طلب) إلى شركة توصيل وفق قواعد التوجيه المحددة، ثم طباعة بوردرو واحد مجمع.</p>
+<div class="dp-pills"><span class="dp-pill"><i>${IC("truck")}</i>بانتظار الإرسال: <b>${pend.length}</b></span><span class="dp-pill"><i>${IC("box")}</i>قيد التجهيز (بوردرو): <b>${prt.length}</b></span></div>
+${(pi.noLabel.length + pi.gone.length) ? `<p class="hint dp-skip">لا يُطبع ${pi.noLabel.length + pi.gone.length} طلب مسجَّل: ${pi.noLabel.length ? pi.noLabel.length + " لشركات لا تُصدر بوردرو أصلياً عبر واجهتها (اطبعه من حسابك عندها)" : ""}${pi.noLabel.length && pi.gone.length ? "، " : ""}${pi.gone.length ? pi.gone.length + " لم تعد قيد التجهيز عند شركتها" : ""}.</p>` : ""}
+<div class="dp-acts"><button class="dp-lime" data-dp="print"${prt.length ? "" : " disabled"}><i>${IC("print")}</i>اطبع بوردرو قيد التجهيز (${prt.length})</button><button class="dp-lime" data-dp="run"${pend.length ? "" : " disabled"}><i>${IC("truck")}</i>أرسل ${pend.length} طلب ثم اطبع البوردرو</button></div></div>
+<div class="card dpc"><h3><i>${IC("compass")}</i>التوجيه الذكي (Auto-Routing)</h3><p class="hint">اختر لكل منطقة شركتها أو «الأفضل أداءً» ليختار النظام الشركة الأعلى نسبة تسليم في الولاية، بناءً على معدلات التسليم المسجلة.</p>
+<div class="dp-checks"><label class="dp-ck"><input type="checkbox" id="dp-on"${S.cfg.on ? " checked" : ""}> فعل التوجيه التلقائي</label><label class="dp-ck" title="إن لم تقبل الشركة الطلب (ولاية غير مخدومة، بلدية لا تطابق، أو رفض صريح) يُجرَّب غيرها من المفعّلة تلقائياً ويظهر إشعار دائم بالشركة التي أُرسل إليها؛ وبدونه يبقى الطلب «مؤكَّداً» وتظهر لك الأسباب لتقرّر بنفسك"><input type="checkbox" id="dp-fb"${S.cfg.fallback === true ? " checked" : ""}> أعد توجيه تلقائياً عند الرفض</label></div>
+<div class="dp-grid">${Object.keys(REGIONS).map(k => `<label class="dp-f"><span>${esc(REGIONS[k].n)}</span><select id="dp-r-${k}">${coOptions((S.cfg.regions || {})[k] || "", [["", "الافتراضية"], ["auto", "الأفضل أداءً"]])}</select></label>`).join("")}<label class="dp-f dp-min"><span>أقل عينة <i title="أقل عدد طلبات مسجلة لشركة في الولاية قبل أن يعتمد «الأفضل أداءً» على نسبتها (وإلا الافتراضية)">${IC("info")}</i></span><input type="number" id="dp-min" min="3" max="100" value="${Math.max(3, +S.cfg.minSample || 8)}"></label><button type="button" class="dp-opt" data-dp="opts"><i>${IC("gear")}</i>خيارات أخرى للتوجيه</button></div>
+<div id="dp-optp" class="dp-optp"${comboOn || S.optOpen ? "" : " hidden"}>${optionsHtml()}
+<details><summary>تخصيص ولاية بعينها</summary><div id="dp-wil" class="dp-gw">${W.map(w => `<label class="dp-chip">${w.id} ${esc(w.name)} <select data-w="${w.id}">${coOptions((S.cfg.wil || {})[w.id] || "", [["", "حسب المنطقة"], ["auto", "الأفضل أداءً"]])}</select></label>`).join("")}</div></details>
+${fbLog().length ? `<details><summary>آخر إعادات التوجيه (${fbLog().length})</summary><table><tbody>${fbLog().slice(0, 10).map(x => `<tr><td>${esc(new Date(x.at).toLocaleString("fr-DZ"))}</td><td>${esc(x.name)}</td><td>${esc(x.wilaya)}</td><td>${esc(coName(x.from))} ← ${esc(coName(x.to))}</td></tr>`).join("")}</tbody></table></details>` : ""}
+<div class="dp-acts one"><button class="dp-lime" data-dp="save">حفظ التوجيه</button>${ens.length < 2 ? '<span class="hint">فعّل شركتين على الأقل من «شركات التوصيل» ليكون للتوجيه معنى.</span>' : ""}</div></div></div>
+<div class="card dpc"><h3><i>${IC("bars")}</i>نسبة التسليم لكل شركة حسب المنطقة <small>(مُسلم / مسلم+فاشل)</small></h3>
+${ens.length ? `<div class="dp-prog"><i style="width:${totR == null ? 0 : Math.round(totR * 100)}%"></i></div><div class="dp-tw"><table><thead><tr><th>المنطقة</th>${ens.map(k => `<th>${esc(coName(k))}</th>`).join("")}</tr></thead><tbody>${perfRows2}</tbody></table></div>` : '<p class="hint">لا شركة مفعّلة.</p>'}</div>
+<div class="card dpc"><h3><i>${IC("box")}</i>محطة المسح (تجهيز الطرود)</h3>
+<div class="dp-stats"><span>جهّز اليوم: <b>${sc.length}</b></span><button type="button" class="dp-left" data-dp="left">متبقي: <b>${left.length}</b> من ${exp.length}</button></div>
+<div class="dp-scanrow"><button class="dp-lime" data-dp="cam"><i>${IC("cam")}</i>${S.cam ? "أوقف الكاميرا" : "كاميرا"}</button><button class="dp-white" data-dp="undo"><i>${IC("undo")}</i>تراجع</button><label class="dp-scanw"><input id="dp-scan" class="dp-scan" placeholder="امسح أو اكتب رقم التتبع ثم Enter" autocomplete="off"><i>${IC("bc")}</i></label></div>
 <div id="dp-cam" style="margin:.5rem 0"></div>
-<div class="dp-row" style="margin:.5rem 0"><span class="dp-chip">جُهِّز اليوم: <b>${sc.length}</b></span><span class="dp-chip">متبقٍ: <b>${left.length}</b> من ${exp.length}</span><div class="dp-bar" style="flex:1;min-width:140px"><i style="width:${pct}%"></i></div></div>
 ${L ? `<div class="dp-res" style="--c:${c[0]}"><h2>${c[1]}</h2>${o ? `<div><b>${esc(o.name || "")}</b> · <span dir="ltr">${esc(o.phone || "")}</span> · ${esc([o.wilaya, o.commune].filter(Boolean).join(" / "))} · ${o.dtype === "stop" ? "مكتب" : "منزل"}</div><div style="white-space:pre-line;margin:.4rem 0">${esc(a.itemsDisplay(o))}</div><div>التحصيل: <b>${(Math.round(+o.total) || 0).toLocaleString("fr-DZ")} دج</b>${L.info.t ? ` · ${esc(coName(L.info.t.company))} · <span dir="ltr">${esc(L.info.t.tracking)}</span>` : ""}</div>` : `<div dir="ltr">${esc(L.code)}</div>`}</div>` : ""}
-<div class="dp-row" style="margin-top:.6rem"><button class="small green" data-dp="manifest">🖨 كشف التسليم لكل الشركات</button>${[...new Set(sc.map(x => x.co))].map(k => `<button class="small blue" data-dp="manifest:${esc(k)}">كشف ${esc(coName(k))} (${sc.filter(x => x.co === k).length})</button>`).join("")}<button class="small warn" data-dp="reset">مسح سجل اليوم</button></div>
-${left.length ? `<details style="margin-top:.5rem"><summary>المتبقي للتجهيز (${left.length})</summary><div style="overflow-x:auto;max-height:260px"><table><tbody>${left.slice(0, 200).map(x => `<tr><td dir="ltr">${esc(x.t.tracking)}</td><td>${esc(x.o.name || "")}</td><td>${esc(x.o.wilaya || "")}</td><td>${esc(coName(x.t.company))}</td></tr>`).join("")}</tbody></table></div></details>` : ""}</div></div>`;
+<div class="dp-acts"><button class="dp-lime" data-dp="manifest"><i>${IC("print")}</i>كشف التسليم لكل الشركات</button><button class="dp-pink" data-dp="reset"><i>${IC("trash")}</i>مسح سجل اليوم</button></div>
+${sc.length ? `<div class="dp-mf">${[...new Set(sc.map(x => x.co))].map(k => `<button class="dp-white" data-dp="manifest:${esc(k)}">كشف ${esc(coName(k))} (${sc.filter(x => x.co === k).length})</button>`).join("")}</div>` : ""}
+<div id="dp-leftl"${S.leftOpen ? "" : " hidden"}>${left.length ? `<div style="overflow-x:auto;max-height:260px"><table><tbody>${left.slice(0, 200).map(x => `<tr><td dir="ltr">${esc(x.t.tracking)}</td><td>${esc(x.o.name || "")}</td><td>${esc(x.o.wilaya || "")}</td><td>${esc(coName(x.t.company))}</td></tr>`).join("")}</tbody></table></div>` : ""}</div></div></div>`;
     const inp = $("dp-scan"); if (inp && S.open && !S.cam) inp.focus();
     if (S.cam && S.cam.v) { const h = $("dp-cam"); if (h) { h.appendChild(S.cam.v); S.cam.v.style.cssText = "width:100%;max-height:240px;border-radius:12px"; } }
   }
   const fbLog = () => { try { return JSON.parse(localStorage.getItem("alyssum_fb_log") || "[]") || []; } catch (e) { return []; } };
   function onClick(e) {
     const b = e.target.closest && e.target.closest("[data-dp]"); if (!b || !$("dispatch-content") || !$("dispatch-content").contains(b)) return; const a = b.dataset.dp;
-    if (a === "run") runAll(); else if (a === "print") printAll(); else if (a === "save") save(); else if (a === "cam") camToggle(); else if (a === "undo") undo(); else if (a === "companies") { const b = document.querySelector('.nav-btn[onclick*="\'delivery\'"]'); if (b) b.click(); else if (A()) A().tab("delivery"); }
+    if (a === "opts") { const p = $("dp-optp"); if (p) { p.hidden = !p.hidden; S.optOpen = !p.hidden; } } else if (a === "left") { const p = $("dp-leftl"); if (p) { p.hidden = !p.hidden; S.leftOpen = !p.hidden; } } else if (a === "run") runAll(); else if (a === "print") printAll(); else if (a === "save") save(); else if (a === "cam") camToggle(); else if (a === "undo") undo(); else if (a === "companies") { const b = document.querySelector('.nav-btn[onclick*="\'delivery\'"]'); if (b) b.click(); else if (A()) A().tab("delivery"); }
     else if (a === "reset") { if (confirm("مسح سجل المسح لهذا اليوم؟")) { S.scan = {}; saveScan(); S.last = null; draw(); } }
     else if (a === "addrule") { S.cfg.rules = readRules(true).concat([{ on: true, name: "", co: "", when: {} }]); draw(); } else if (a.indexOf("delrule:") === 0) { const l = readRules(true); l.splice(+a.slice(8), 1); S.cfg.rules = l; draw(); }
     else if (a === "manifest") manifest(); else if (a.indexOf("manifest:") === 0) manifest(a.slice(9));
