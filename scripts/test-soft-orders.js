@@ -60,7 +60,7 @@ const { chromium, devices } = require("playwright");
   const exo = await p.evaluate(() => ({ sec: [...document.querySelectorAll("#of-more .fl-l span")].map(e => e.textContent).includes("خيارات إضافية"), lab: getComputedStyle(document.getElementById("order-show-shipped").closest("label")).display }));
   t("قسم «خيارات إضافية / إظهار المسجلة» محذوف", !exo.sec && exo.lab === "none", exo);
   const sm = await p.evaluate(async () => { const s = document.getElementById("order-filter-status"); const vis = () => [...s.options].map(o => o.value).join(); const base = vis(); s.value = "expediee"; const withX = vis(); const sel = s.value; s.value = ""; return { base, withX, sel, after: vis() }; });
-  t("قائمة حالة الطلبات مختصرة، وتقبل الضبط البرمجي لـ«في الطريق» دون أن تبقى فيها", sm.base === ",fresh,nouvelle,confirmee,annulee,reg" && sm.sel === "expediee" && /expediee/.test(sm.withX) && sm.after === sm.base, sm);
+  t("قائمة حالة الطلبات مختصرة، وتقبل الضبط البرمجي لـ«في الطريق» دون أن تبقى فيها", sm.base === ",nouvelle,confirmee,annulee" && sm.sel === "expediee" && /expediee/.test(sm.withX) && sm.after === sm.base, sm);
   t("بلا أخطاء JS", !errs.length, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
