@@ -657,3 +657,14 @@ html.white #customers-app .cc-btn:not(#_){min-height:42px;padding:0 .95rem;borde
 html.white #customers-app .cc-btn.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important;box-shadow:none!important}
 html.white #customers-app .cc-btn:hover:not(#_){transform:none}
 #customers-app .cc-toolbar>*:not(#_),#customers-app .cc-filters>*:not(#_){margin-top:0!important;margin-bottom:0!important;align-self:center}
+
+/* المرتجعات: كل خلية في سطر واحد (لا معلومتين تحت بعض) والجدول يُسحب أفقياً */
+#rt .rts-list .rt-table:not(#_){overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+#rt .rts-list table:not(#_),#rt .rts-list .rt-table table:not(#_){table-layout:auto!important;width:max-content!important;min-width:100%!important;max-width:none!important}
+#rt .rts-list th:not(#_),#rt .rts-list td:not(#_){white-space:nowrap!important;overflow-wrap:normal!important;padding:.5rem .7rem!important}
+#rt .rts-list th:nth-child(n):not(#_){width:auto}
+#rt .rts-list th.ts-c:not(#_),#rt .rts-list td.ts-c:not(#_){width:28px!important;padding-inline:.3rem!important}
+#rt .rts-id b:not(#_),#rt .rts-id small:not(#_),#rt .rts-ph span:not(#_),#rt .rts-cu b:not(#_),#rt .rts-cu small:not(#_){display:inline!important;margin-inline-end:.5rem}
+#rt .rts-id br:not(#_){display:none}
+#rt .rts-ph .rt-cnt:not(#_){vertical-align:middle;margin-inline-start:.3rem}
+#rt .rts-prog:not(#_){width:100%;position:sticky;inset-inline-start:0}

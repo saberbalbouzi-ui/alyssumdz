@@ -113,7 +113,7 @@ const AdminReturns = (() => {
   }
   function courierHtml(list) {
     const rows = list.slice(0, 300).map(x => { const o = x.o, ph = PH[x.ph]; let items = ""; try { items = A().itemsDisplay ? A().itemsDisplay(o) : ""; } catch (_) { }
-      return `<tr><td dir="ltr" class="rts-id"><b>#${esc(String(o.id).slice(-6))}</b><small style="color:${ph[1]}">${ph[0]}</small><small>${waitCell(x).replace(/<br>/g, " · ")}</small></td><td dir="ltr" class="rts-ph">${esc(phone(o))}<span>${counterDot(o)}</span></td><td class="rts-cu"><b>${esc(o.name || "")}</b><small>${IC("pin")}${esc(o.wilaya || "")}</small></td><td class="rts-pr" style="white-space:pre-line">${esc(items)}</td></tr>`; }).join("");
+      return `<tr><td dir="ltr" class="rts-id"><b>#${esc(String(o.id).slice(-6))}</b><small style="color:${ph[1]}">${ph[0]}</small><small>${waitCell(x).replace(/<br>/g, " · ")}</small></td><td dir="ltr" class="rts-ph">${esc(phone(o))}<span>${counterDot(o)}</span></td><td class="rts-cu"><b>${esc(o.name || "")}</b><small>${IC("pin")}${esc(o.wilaya || "")}</small></td><td class="rts-pr">${esc(String(items).split("\n").map(x=>x.trim()).filter(Boolean).join(" · "))}</td></tr>`; }).join("");
     return `<section class="rt-card rts-list"><h3><i>${IC("box")}</i>طرود راجعة (حسب حالة شركة التوصيل)</h3><p class="rt-note">«Retour à récupérer» = جاهز للسحب من مركز الشركة، «Retourné au vendeur» = وصل إليك. الدفع عند الاستلام فلا استرداد أموال.</p><div class="rt-table"><div class="rts-prog"><i style="width:0%"></i></div><table><thead><tr><th>الطلب</th><th>الهاتف</th><th>الزبون / الولاية</th><th>المنتجات</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="rt-note">لا طرود راجعة حالياً.</td></tr>'}</tbody></table></div></section>`;
   }
   function filteredOrders() {
