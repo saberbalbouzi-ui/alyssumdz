@@ -1114,5 +1114,6 @@
  "الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة)": "Commandes archivées et terminées (livrées/retournées/annulées)",
  "للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم. اختر «نسخ كطلب جديد» لإعادة طلب زبون قديم": "Consultation seule, sans effet sur les statistiques ni les listes. Choisissez « Copier comme nouvelle commande » pour refaire une ancienne commande.",
  "بحث بالاسم أو الهاتف أو الولاية": "Recherche par nom, téléphone ou wilaya",
- "لا طلبات في الأرشيف بعد": "Aucune commande dans l’archive pour l’instant"
+ "لا طلبات في الأرشيف بعد": "Aucune commande dans l’archive pour l’instant",
+ "حسب الحالة": "Par statut"
 }

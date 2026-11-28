@@ -44,13 +44,17 @@
   function coTxt(r) { let t = ""; try { const a = A(); t = a && a.coText ? a.coText(r.o) : ""; if (!t && a && a.coLabel) t = a.coLabel(r.t.company); } catch (e) { } return t ? '<small class="co">' + esc(t) + "</small>" : ""; }
   /* حالة الطرد كما تراها كل شركة (ياليدين: من قائمة طرود حسابها المحمَّلة؛ غيرها: الحالة الخام المحفوظة) ولونها كما في السابق (ys-*) */
   function ysOf(s, c) {
-    const n = FD(s); if (!n) return { ok: "sy-liv", ret: "sy-ret", ctr: "sy-go", way: "sy-exp", prep: "sy-go" }[c] || "sy-go";
-    if (/^livre/.test(n) || (/deliver|مسلم|تم التسليم/.test(n) && !/non liv|echou|retour/.test(n))) return "sy-liv";
+    const n = FD(s); if (!n) return { ok: "sy-liv", ret: "sy-ret", ctr: "sy-go", way: "sy-exp", prep: "sy-prep" }[c] || "sy-def";
+    if (/^livre/.test(n) || (/deliver|مسلم|تم التسليم/.test(n) && !/non liv|echou|retour|return/.test(n))) return "sy-liv";
     if (/tentative|echouee/.test(n)) return "sy-try";
     if (/retour a retirer|a retirer/.test(n)) return "sy-ret2";
-    if (/retourn|retour|echec|echou|annul|cancel|refus|rejet|مرتجع|ملغ|فشل/.test(n)) return "sy-ret";
-    if (/expedi|sorti en livraison|en livraison|shipp|transit|livraison|en route|ramass|collect|enleve|dispatch|في الطريق|مشحون/.test(n)) return "sy-exp";
-    return "sy-go";
+    if (/partial|partiel/.test(n)) return "sy-part";
+    if (/retourn|retour|return|مرتجع/.test(n)) return "sy-ret";
+    if (/echec|fail|annul|cancel|refus|rejet|فشل|ملغ/.test(n)) return "sy-fail";
+    if (/expedi|sorti en livraison|en livraison|out for delivery|shipp|في الطريق|مشحون/.test(n)) return "sy-exp";
+    if (/preparation|prepar|pret|ready|pending|attente|processing|قيد التجهيز|تجهيز/.test(n)) return "sy-prep";
+    if (/vers |station|centre|transfert|localisation|transit|ramass|collect|enleve|dispatch|sorti|reception|hub|stop|agence|bureau|مركز|مكتب/.test(n)) return "sy-go";
+    return "sy-def";
   }
   function rowsAll() {
     const a = A(); if (!a || !a.shippedOrders) return []; const raw = a.shipRaw || {}, ydm = new Map();
@@ -104,6 +108,7 @@
   }
   function onClick(e) {
     const b = e.target.closest("[data-sh],[data-trk],[data-kb],[data-co],[data-st]"); if (!b) return; const a = A(), AR = typeof AdminArchive !== "undefined" ? AdminArchive : null;
+    if (b.dataset.sh === "stx") { const c = $("sh-stc"); if (c) c.classList.toggle("open"); return; }
     if (b.dataset.st !== undefined) { S.st = b.dataset.st; S.lim = 25; draw(); return; }
     if (b.dataset.sh === "cof") { const c = b.closest(".sh-cos"); if (c) c.classList.toggle("open"); return; }      // صف شركات التوصيل قابل للطيّ (مطوي افتراضياً) كما في صفحة الطلبات
     if (b.dataset.co !== undefined) { S.co = b.dataset.co; S.lim = 25; if (S.co && a) { try { a._shipCo = S.co; a.renderShipped(); } catch (x) { } } draw(); return; }
@@ -137,11 +142,12 @@
     const ws = [...new Set(all.map(r => r.o.wilaya).filter(Boolean))].sort(), sw = $("sh-wil"); if (sw && sw.dataset.n !== ws.join("|")) { sw.dataset.n = ws.join("|"); sw.innerHTML = '<option value="">' + T("كل الولايات") + "</option>" + ws.map(w => '<option value="' + esc(w) + '"' + (S.wil === w ? " selected" : "") + ">" + esc(w) + "</option>").join(""); }
     // حالات الشركات كما هي (بألوانها وعدد الطلبات لكل حالة) مع بقية الفلاتر
     { const g = new Map(); filtered(all, true).forEach(r => { const e = g.get(r.sk) || { n: 0, l: r.sl, y: r.sy }; e.n++; g.set(r.sk, e); });
-      const tot = [...g.values()].reduce((n, e) => n + e.n, 0), h = '<button type="button" data-st="" class="sy-all' + (!S.st ? " on" : "") + '"><span>' + T("كل الحالات") + "</span><b>" + tot + "</b></button>" + [...g.entries()].sort((x, y) => y[1].n - x[1].n).map(([k, e]) => '<button type="button" data-st="' + esc(k) + '" class="' + e.y + (S.st === k ? " on" : "") + '"><span>' + esc(e.l) + "</span><b>" + e.n + "</b></button>").join("");
+      const tot = [...g.values()].reduce((n, e) => n + e.n, 0), ent = [...g.entries()].sort((x, y) => y[1].n - x[1].n), ch = ([k, e]) => '<button type="button" data-st="' + esc(k) + '" class="' + e.y + (S.st === k ? " on" : "") + '"><span>' + esc(e.l) + "</span><b>" + e.n + "</b></button>";
+      const h = '<button type="button" data-st="" class="sy-all' + (!S.st ? " on" : "") + '"><span>' + T("كل الحالات") + "</span><b>" + tot + '</b></button><button type="button" class="sy-tg" data-sh="stx"><span>' + T("حسب الحالة") + "</span><b>" + ent.length + "</b><i>" + I.chv + "</i></button>" + (S.st && g.has(S.st) ? ch([S.st, g.get(S.st)]) : "") + '<div class="sh-stl">' + ent.map(ch).join("") + "</div>";
       const sc = $("sh-stc"); if (sc && sc.dataset.h !== h) { sc.innerHTML = h; sc.dataset.h = h; } }
     const L = filtered(all), sh = L.slice(0, S.lim), ok = L.filter(r => r.c === "ok").length, rt = L.filter(r => r.c === "ret").length, wy = L.length - ok - rt, pct = ok + rt ? Math.round(ok / (ok + rt) * 100) : 0;
     $("sh-sum").innerHTML = '<span class="sm-t"><i>' + I.box + "</i><b>" + L.length + "</b> " + T("طرد") + '</span><span class="sm-o"><i>' + I.ok + "</i><b>" + ok + "</b> " + T("ناجح") + " " + pct + '%</span><span class="sm-w"><i>' + I.hour + "</i><b>" + wy + "</b> " + T("قيد") + '</span><span class="sm-r"><i>' + I.ret + "</i><b>" + rt + "</b> " + T("مرتجع") + '</span><span class="sm-v"><i>' + I.coin + "</i><b>" + dz(L.reduce((t, r) => t + (Number(r.o.total) || 0), 0)) + "</b> " + T("دج") + "</span>";
-    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button>' + coTxt(r) + '</td><td class="dt"><b>' + esc(ymd(r.o.date)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + (r.o.dtype === "stop" ? ' <em class="sd" title="' + esc(T("توصيل إلى مكتب (Stop Desk)")) + '">SD</em>' : "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + ' ' + r.sy + '">' + IC[r.c] + "<span>" + esc(r.sl) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
+    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button>' + coTxt(r) + '</td><td class="dt"><b title="' + esc(ymd(r.o.date)) + '"><i class="yy">' + esc(ymd(r.o.date).slice(0, 5)) + "</i>" + esc(ymd(r.o.date).slice(5)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + (r.o.dtype === "stop" ? ' <em class="sd" title="' + esc(T("توصيل إلى مكتب (Stop Desk)")) + '">SD</em>' : "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + ' ' + r.sy + '" title="' + esc(r.sl) + '">' + IC[r.c] + "<span>" + esc(r.sl) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
     const h2 = sh.map(rowHtml).join(""); if (tb.dataset.h !== h2) { tb.innerHTML = h2; tb.dataset.h = h2; }
     const em = $("sh-empty"); em.hidden = !!sh.length; em.textContent = all.length ? T("لا نتائج مطابقة") : T("لا توجد طلبات مسجلة بعد — أكّد طلباً جديداً ليُرسل إلى شركة التوصيل"); const mo = $("sh-more"); mo.hidden = L.length <= sh.length; if (!mo.hidden) mo.textContent = T("عرض المزيد") + " (" + (L.length - sh.length) + ")";
     const ca = $("sh-all"); if (ca) ca.checked = !!sh.length && sh.every(r => S.sel.has(r.t.tracking)); selbar();
