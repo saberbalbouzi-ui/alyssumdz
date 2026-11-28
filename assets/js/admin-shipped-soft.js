@@ -84,9 +84,8 @@
       '<div class="sh-ab"><button type="button" data-sh="new">' + I.undo + "<span>" + T("بداية جديدة") + '</span></button><button type="button" data-sh="arch">' + I.arch + "<span>" + T("الأرشيف") + '</span></button><button type="button" data-sh="per">' + I.cal + '<span id="sh-per">' + T("الفترة الحالية") + "</span><i>" + I.chv + "</i></button></div>" +
       '<div class="ord-stats sh-stats"><div class="os">' + I.box + "<span>" + T("إجمالي الطرود") + '</span><b id="shs-t">0</b></div><div class="os os-g">' + I.ok + "<span>" + T("مُسلَّم") + '</span><b id="shs-ok">0</b></div><div class="os os-b">' + I.truck + "<span>" + T("قيد التوصيل") + '</span><b id="shs-way">0</b></div><div class="os os-r">' + I.ret + "<span>" + T("مرتجع") + '</span><b id="shs-ret">0</b></div></div>' +
       '<div class="card sh-cos"><button type="button" class="sh-cosh" data-sh="cof">' + I.truck + "<b>" + T("شركات التوصيل") + '</b><i id="sh-cn"></i><span class="cf-c">' + I.chv + '</span></button><div id="sh-chips"></div></div>' +
-      '<div class="sh-srch"><label class="sh-inp"><i>' + I.srch + '</i><input id="sh-q" type="search" placeholder="' + esc(T("ابحث بالتتبع أو الاسم أو الهاتف أو رقم الطلب...")) + '"></label><button type="button" class="sh-flt" data-sh="tools">' + I.flt + "<span>" + T("فلاتر") + "</span></button></div>" +
+      '<div class="sh-srch"><label class="sh-inp"><i>' + I.srch + '</i><input id="sh-q" type="search" placeholder="' + esc(T("ابحث بالتتبع أو الاسم أو الهاتف أو رقم الطلب...")) + '"></label><button type="button" class="sh-flt" data-sh="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Action</span><i>' + I.chv + '</i></button><div class="sh-tools" id="sh-tools" hidden></div></div>' +
       '<div class="sh-fl"><div class="sh-stc" id="sh-stc"></div><label class="sh-sel"><select id="sh-wil"><option value="">' + T("كل الولايات") + '</option></select><u>' + I.chv + '</u></label><label class="sh-sel sh-dt"><span>' + T("من") + '</span><input id="sh-from" type="date"></label><label class="sh-sel sh-dt"><span>' + T("إلى") + '</span><input id="sh-to" type="date"></label></div>' +
-      '<div class="sh-tools" id="sh-tools" hidden></div>' +
       '<div class="sh-sum" id="sh-sum"></div>' +
       '<div id="sh-selbar" class="sh-selbar" hidden></div>' +
       '<div class="card sh-tbc"><table class="sh-t" data-nomc="1"><thead><tr><th><input type="checkbox" id="sh-all"></th><th>' + T("التتبع") + "</th><th>" + T("الشركة") + "</th><th>" + T("تاريخ التسجيل") + "</th><th>" + T("العميل") + "</th><th>" + T("الولاية") + "</th><th>" + T("التوصيل") + "</th><th>" + T("الحالة") + '</th><th></th></tr></thead><tbody id="sh-body"></tbody></table><div id="sh-empty" class="sh-empty" hidden></div><button type="button" id="sh-more" class="sh-more" data-sh="more" hidden></button></div>' +
@@ -95,6 +94,8 @@
     // الأدوات الثانوية (أزرار الصفحة القديمة) داخل «فلاتر»
     const tools = $("sh-tools");      // أدوات الصفحة القديمة مجمَّعة بعناوين: تحديث ومزامنة / طباعة وتصدير / عرض (بلا تعريفة WeCan ولا مطابقة ياليدين بطلب صاحب المتجر)
     [["تحديث ومزامنة", ["ship-sync-btn", "ship-recent-btn", "ship-imp-btn"]], ["طباعة وتصدير", ["ship-prep-btn", "ship-bord-btn", "ship-csv-btn"]], ["عرض", ["ship-sent-btn"]]].forEach(([t, ids]) => { const g = document.createElement("div"); g.className = "sh-tg"; g.innerHTML = "<h6></h6><div class=\"sh-tgb\"></div>"; g.querySelector("h6").textContent = T(t); ids.forEach(id => { const e = $(id); if (e) g.querySelector(".sh-tgb").appendChild(e); }); tools.appendChild(g); });
+    window.__shSoftOn = true; const bb = $("ship-bord-btn"); if (bb) bb.onclick = printSel;      /* الطباعة للمحدد فقط */
+    document.addEventListener("click", e => { if (!S.tools) return; if (e.target.closest("#sh-tools button")) { setTimeout(() => closeTools(), 0); return; } if (!e.target.closest("#sh-tools,[data-sh=tools]")) closeTools(); }, true);
     box.addEventListener("click", onClick); box.addEventListener("input", onInput); box.addEventListener("change", onInput);
   }
   function onInput(e) {
@@ -130,7 +131,11 @@
     else if (k === "csvsel") { const rows = rowsAll().filter(r => S.sel.has(r.t.tracking)); const csv = "﻿tracking,date,name,wilaya,status,total\n" + rows.map(r => [r.t.tracking, ymd(r.o.date), r.o.name, r.o.wilaya, LBL[r.c], r.o.total].map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), l = document.createElement("a"); l.href = u; l.download = "shipped.csv"; document.body.appendChild(l); l.click(); l.remove(); }
     else if (k === "copysel") { copy([...S.sel].join("\n")); } else if (k === "clrsel") { S.sel.clear(); draw(); }
   }
-  function selbar() { const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (S.sel.size) s.innerHTML = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="copysel">' + T("نسخ التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button><button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>"; }
+  function closeTools() { S.tools = false; const t = $("sh-tools"); if (t) t.hidden = true; const b = document.querySelector("#sh-soft [data-sh=tools]"); if (b) b.classList.remove("on"); }
+  /* طباعة بوردرو الطرود المحدَّدة فقط */
+  function printSel() { const a = A(); if (!a || !a.bordPrintList) return; if (!S.sel.size) { try { toast(T("حدّد الطلبات المراد طباعتها أولاً")); } catch (e) { } return; } const list = (a.shippedOrders() || []).filter(x => S.sel.has(x.t.tracking)); if (list.length) return a.bordPrintList(list); }
+  function bordLabel() { const bb = $("ship-bord-btn"); if (!bb) return; const want = "🖨 " + T("طباعة المحدد") + (S.sel.size ? " (" + S.sel.size + ")" : ""); if (bb.dataset.lbl !== want) { bb.dataset.lbl = want; bb.textContent = want; } }
+  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (S.sel.size) s.innerHTML = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="copysel">' + T("نسخ التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button><button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>"; }
   function draw() {
     const tab = $("tab-shipped"); if (!tab || !tab.offsetParent) return; build(); const a = A(); if (!a) return;
     const all = rowsAll(), set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };

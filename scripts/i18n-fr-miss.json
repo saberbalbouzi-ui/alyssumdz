@@ -1123,5 +1123,8 @@
  "الشركة": "Société",
  "العميل": "Client",
  "الولاية": "Wilaya",
- "التوصيل": "Livraison"
+ "التوصيل": "Livraison",
+ "حدّد الطلبات المراد طباعتها أولاً": "Sélectionnez d’abord les commandes à imprimer",
+ "طباعة المحدد": "Imprimer la sélection",
+ "ابحث بالتتبع أو الاسم أو الهاتف أو رقم الطلب": "Rechercher par suivi, nom, téléphone ou n° de commande"
 }
