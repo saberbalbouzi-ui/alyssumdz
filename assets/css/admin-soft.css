@@ -486,3 +486,13 @@ html:not(.white) #sh-soft .sh-t td.co{color:#4ade80}
 html:not(.white) #sh-soft #sh-tools:not([hidden]){background:#0c1714;color:#f1f5f2;border-color:rgba(255,255,255,.18)}
 #sh-soft .sh-srch{position:relative}
 #sh-soft .sh-srch #sh-tools:not([hidden]){top:100%;inset-inline:0;margin-top:.4rem}
+/* «الصفحات» (مطوّر الصفحات): كل صفحة في سطر واحد: صورة | الاسم والشارات | الرابط (تعديل/نسخ) | التاريخ | الأزرار؛ وما زاد عن الشاشة يُسحب أفقياً بشريط سحب */
+#pb-list .pbx-pl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:.3rem}
+#pb-list .pbx-pl .pbx-pc{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:.9rem;width:max-content;min-width:100%;padding:.55rem .8rem}
+#pb-list .pbx-pc .pbx-pth{flex:0 0 auto;width:52px;height:52px}
+#pb-list .pbx-pc .pbx-pin{display:flex!important;flex-direction:row!important;align-items:center;gap:.9rem;flex:0 0 auto;white-space:nowrap;min-width:0}
+#pb-list .pbx-pc .pbx-pin>b{display:inline-flex;align-items:center;gap:.4rem;margin:0}
+#pb-list .pbx-pc .pbx-url{display:inline-flex!important;align-items:center;gap:.4rem;margin:0;white-space:nowrap}
+#pb-list .pbx-pc .pbx-pin>small{white-space:nowrap;margin:0}
+#pb-list .pbx-pc .pbx-pact{display:flex!important;flex-wrap:nowrap!important;gap:.4rem;flex:0 0 auto;margin:0}
+#pb-list .pbx-pc .pbx-pact button,#pb-list .pbx-pc .pbx-url button{white-space:nowrap;flex:0 0 auto}
