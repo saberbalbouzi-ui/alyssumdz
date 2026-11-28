@@ -376,3 +376,13 @@ html.glass:not(.white) #tab-orders #ord-chiprow #op-bulk.on .ts-btn:not(#_){back
 #sh-soft .sh-t td.trk small.co{display:block;flex:0 0 100%;font-size:.72rem;font-weight:800;color:#15803d;direction:rtl;text-align:start;margin-top:.15rem}
 #sh-soft .sh-t td.cu em.sd{font-style:normal;font-size:.66rem;font-weight:900;padding:.05rem .4rem;border-radius:99px;background:rgba(220,38,38,.12);color:#b91c1c;border:1px solid rgba(220,38,38,.35);vertical-align:middle;letter-spacing:.03em}
 #sh-soft .sh-t td.cu b em.sd{font-size:.62rem!important;padding:.02rem .35rem!important;line-height:1.5;margin-inline-start:.25rem;display:inline-block}
+/* الطلبات المسجلة: صف «شركات التوصيل» مطوي افتراضياً وبسهم وعدّاد كما في صفحة الطلبات */
+#sh-soft .sh-cos{gap:0}
+#sh-soft .sh-cos .sh-cosh{width:100%;justify-content:flex-start;background:none;border:0;box-shadow:none;padding:.2rem .1rem;font:inherit;font-weight:800;color:inherit;cursor:pointer}
+#sh-soft .sh-cos .sh-cosh #sh-cn{font-style:normal;background:#eef9c9;color:#1f2123;border-radius:99px;padding:.1rem .6rem;font-weight:800;font-size:.8rem}
+#sh-soft .sh-cos .sh-cosh .cf-c{margin-inline-start:auto;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(16,24,40,.06);flex:none;transition:transform .2s}
+html:not(.white) #sh-soft .sh-cos .sh-cosh .cf-c{background:rgba(255,255,255,.12)}
+#sh-soft .sh-cos .sh-cosh .cf-c svg{width:16px;height:16px}
+#sh-soft .sh-cos.open .sh-cosh .cf-c{transform:rotate(180deg)}
+#sh-soft .sh-cos:not(.open) #sh-chips{display:none}
+#sh-soft .sh-cos.open #sh-chips{margin-top:.6rem}

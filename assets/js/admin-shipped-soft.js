@@ -53,7 +53,7 @@
     box.innerHTML = '<div class="ord-head"><span class="ord-ic">' + I.box + '</span><div><h2>' + T("الطلبات المسجلة") + "</h2><p>" + T("متابعة حالة الطرود المسجلة لدى شركات التوصيل") + "</p></div></div>" +
       '<div class="sh-ab"><button type="button" data-sh="new">' + I.undo + "<span>" + T("بداية جديدة") + '</span></button><button type="button" data-sh="arch">' + I.arch + "<span>" + T("الأرشيف") + '</span></button><button type="button" data-sh="per">' + I.cal + '<span id="sh-per">' + T("الفترة الحالية") + "</span><i>" + I.chv + "</i></button></div>" +
       '<div class="ord-stats sh-stats"><div class="os">' + I.box + "<span>" + T("إجمالي الطرود") + '</span><b id="shs-t">0</b></div><div class="os os-g">' + I.ok + "<span>" + T("مُسلَّم") + '</span><b id="shs-ok">0</b></div><div class="os os-b">' + I.truck + "<span>" + T("قيد التوصيل") + '</span><b id="shs-way">0</b></div><div class="os os-r">' + I.ret + "<span>" + T("مرتجع") + '</span><b id="shs-ret">0</b></div></div>' +
-      '<div class="card sh-cos"><div class="sh-cosh">' + I.truck + "<b>" + T("شركات التوصيل") + '</b></div><div id="sh-chips"></div></div>' +
+      '<div class="card sh-cos"><button type="button" class="sh-cosh" data-sh="cof">' + I.truck + "<b>" + T("شركات التوصيل") + '</b><i id="sh-cn"></i><span class="cf-c">' + I.chv + '</span></button><div id="sh-chips"></div></div>' +
       '<div class="sh-srch"><label class="sh-inp"><i>' + I.srch + '</i><input id="sh-q" type="search" placeholder="' + esc(T("ابحث بالتتبع أو الاسم أو الهاتف أو رقم الطلب...")) + '"></label><button type="button" class="sh-flt" data-sh="tools">' + I.flt + "<span>" + T("فلاتر") + "</span></button></div>" +
       '<div class="sh-fl"><label class="sh-sel"><select id="sh-st"><option value="">' + T("كل الحالات") + "</option>" + Object.keys(LBL).map(k => '<option value="' + k + '">' + T(LBL[k]) + "</option>").join("") + '</select><u>' + I.chv + '</u></label><label class="sh-sel"><select id="sh-wil"><option value="">' + T("كل الولايات") + '</option></select><u>' + I.chv + '</u></label><label class="sh-sel sh-dt"><span>' + T("من") + '</span><input id="sh-from" type="date"></label><label class="sh-sel sh-dt"><span>' + T("إلى") + '</span><input id="sh-to" type="date"></label></div>' +
       '<div class="sh-tools" id="sh-tools" hidden></div>' +
@@ -85,6 +85,7 @@
   }
   function onClick(e) {
     const b = e.target.closest("[data-sh],[data-trk],[data-kb],[data-co]"); if (!b) return; const a = A(), AR = typeof AdminArchive !== "undefined" ? AdminArchive : null;
+    if (b.dataset.sh === "cof") { const c = b.closest(".sh-cos"); if (c) c.classList.toggle("open"); return; }      // صف شركات التوصيل قابل للطيّ (مطوي افتراضياً) كما في صفحة الطلبات
     if (b.dataset.co !== undefined) { S.co = b.dataset.co; S.lim = 25; if (S.co && a) { try { a._shipCo = S.co; a.renderShipped(); } catch (x) { } } draw(); return; }
     if (b.dataset.trk) { copy(b.dataset.trk); return; }
     if (b.dataset.kb) { const r = rowsAll().find(x => x.t.tracking === b.dataset.kb); if (r) menu(b, r); return; }
@@ -106,7 +107,7 @@
     // شركات التوصيل: «الكل» + كل شركة
     const by = {}; all.forEach(r => { by[r.t.company] = (by[r.t.company] || 0) + 1; }); const keys = Object.keys(by).sort((x, y) => by[y] - by[x]), top = 4, lbl = k => (a.coLabel ? a.coLabel(k) : k);
     const chip = (k, l, n) => '<button type="button" data-co="' + esc(k) + '" class="' + (S.co === k ? "on" : "") + '"><span>' + esc(l) + "</span><b>" + n + "</b></button>";
-    const ch = $("sh-chips"); const html = chip("", T("الكل"), all.length) + keys.slice(0, top).map(k => chip(k, lbl(k), by[k])).join("") + (keys.length > top ? '<details class="sh-mc"><summary>•••</summary><div>' + keys.slice(top).map(k => chip(k, lbl(k), by[k])).join("") + "</div></details>" : ""); if (ch && ch.dataset.h !== html) { ch.innerHTML = html; ch.dataset.h = html; }
+    const cn = $("sh-cn"); if (cn && cn.textContent !== String(keys.length)) cn.textContent = keys.length; const ch = $("sh-chips"); const html = chip("", T("الكل"), all.length) + keys.slice(0, top).map(k => chip(k, lbl(k), by[k])).join("") + (keys.length > top ? '<details class="sh-mc"><summary>•••</summary><div>' + keys.slice(top).map(k => chip(k, lbl(k), by[k])).join("") + "</div></details>" : ""); if (ch && ch.dataset.h !== html) { ch.innerHTML = html; ch.dataset.h = html; }
     // قائمة الولايات
     const ws = [...new Set(all.map(r => r.o.wilaya).filter(Boolean))].sort(), sw = $("sh-wil"); if (sw && sw.dataset.n !== ws.join("|")) { sw.dataset.n = ws.join("|"); sw.innerHTML = '<option value="">' + T("كل الولايات") + "</option>" + ws.map(w => '<option value="' + esc(w) + '"' + (S.wil === w ? " selected" : "") + ">" + esc(w) + "</option>").join(""); }
     const L = filtered(all), sh = L.slice(0, S.lim), ok = L.filter(r => r.c === "ok").length, rt = L.filter(r => r.c === "ret").length, wy = L.length - ok - rt, pct = ok + rt ? Math.round(ok / (ok + rt) * 100) : 0;
