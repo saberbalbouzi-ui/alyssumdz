@@ -452,3 +452,9 @@ html:not(.white) #sh-soft .sy-go:not(#_){color:#5eead4!important}html:not(.white
 #sh-soft .sh-t td.cu small.dk{display:block;font-size:.66rem;font-weight:700;color:#64748b;margin-top:.1rem}
 #sh-soft .sh-t td.cu small.dk.miss{color:#b91c1c;font-weight:800}
 html:not(.white) #sh-soft .sh-t td.cu small.dk{color:#cbd5e1}html:not(.white) #sh-soft .sh-t td.cu small.dk.miss{color:#fca5a5}
+/* الطلبات المسجلة: اسم الشركة والولاية والمكتب كل منها في سطر واحد (قطع بنقاط للطويل) */
+#sh-soft .sh-t td.trk small.co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.66rem;max-width:100%}
+#sh-soft .sh-t td.cu small,#sh-soft .sh-t td.cu b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;overflow-wrap:normal}
+#sh-soft .sh-t td.cu b em.sd{display:inline-block}
+@media(max-width:700px){#sh-soft .sh-t td.cu small{font-size:.66rem}}
+@media(max-width:700px){#sh-soft .sh-t td.trk b{font-size:.62rem;letter-spacing:-.3px;min-width:0;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}#sh-soft .sh-t td.trk button{width:22px!important;height:22px!important;margin-inline-start:.1rem!important}}
