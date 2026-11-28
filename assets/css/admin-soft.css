@@ -720,3 +720,6 @@ html.white #tab-blacklist .blx-tabs button.gray:not(#_){background:#e5e7eb!impor
 #rt .rts-f{flex:1 1 0;min-width:140px;display:flex;flex-direction:column;gap:.25rem;margin:0}
 #rt .rts-f span{font-size:.7rem;font-weight:800;opacity:.8}
 #rt .rts-f select:not(#_){width:100%;min-height:46px;height:46px;padding:0 .8rem;border-radius:14px!important;border:1px solid rgba(16,24,40,.12)!important;background:#fff!important;color:#0f172a!important;font-size:.82rem;font-weight:700;box-shadow:0 3px 10px rgba(16,24,40,.05)!important}
+/* زر «إعدادات الحظر» في المرتجعات: ليموني كامل بدل الباهت */
+#rt .rts-set:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border:0!important;box-shadow:0 4px 12px rgba(143,168,16,.35)!important;font-weight:900}
+#rt .rts-set i:not(#_){color:#1f2123}
