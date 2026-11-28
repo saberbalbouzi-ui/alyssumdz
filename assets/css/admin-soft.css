@@ -670,3 +670,47 @@ html.white #customers-app .cc-btn:hover:not(#_){transform:none}
 #rt .rts-prog:not(#_){width:100%;position:sticky;inset-inline-start:0}
 #rt .rts-list .rts-id{direction:rtl;text-align:start}#rt .rts-list .rts-ph,#rt .rts-list .rts-cu,#rt .rts-list .rts-pr{direction:rtl;text-align:start}
 #rt .rts-pill:not(#_){display:inline-block!important;padding:.15rem .6rem;border-radius:99px;color:#fff!important;font-size:.68rem!important;font-weight:800;opacity:1!important;vertical-align:middle}
+
+/* إعدادات الحظر (تبويب القائمة السوداء) بحسب تصميم صاحب المتجر */
+#tab-blacklist .blx-head{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .9rem}
+#tab-blacklist .blx-hi{flex:0 0 auto;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,#1f9d4a,#0e7a35);color:#fff;box-shadow:0 8px 18px rgba(14,122,53,.28)}
+#tab-blacklist .blx-hi svg{width:32px;height:32px}
+#tab-blacklist .blx-head h2{margin:0;font-size:1.35rem;font-weight:900;color:#0e7a35}
+#tab-blacklist .blx-head p{margin:.2rem 0 0;font-size:.78rem;line-height:1.5;opacity:.85}
+#tab-blacklist .blx-tabs{display:flex;gap:.55rem;align-items:center;overflow-x:auto;padding:.7rem;margin:0 0 .8rem;border-radius:22px;background:#fff;box-shadow:0 6px 18px rgba(16,24,40,.06)}
+#tab-blacklist .blx-tabs button{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:48px;padding:0 .5rem;font-size:.82rem;border-radius:16px!important;white-space:nowrap;font-weight:800;margin:0!important}
+#tab-blacklist .blx-tabs button i svg{width:18px;height:18px;display:block}
+html.white #tab-blacklist .blx-tabs button.gray:not(#_){background:#e5e7eb!important;color:#1f2937!important;border:0!important;box-shadow:0 3px 8px rgba(16,24,40,.08)!important}
+#bl-rule .blx-card{margin:0 0 .7rem;padding:.9rem;border-radius:22px}
+#bl-rule .blx-row{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;cursor:pointer}
+#bl-rule .blx-card>.blx-row{cursor:default}
+#bl-rule .blx-ico{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#e6f6e9;color:#15803d}
+#bl-rule .blx-ico svg{width:24px;height:24px}
+#bl-rule .blx-tx{flex:1 1 0;min-width:0;display:block}
+#bl-rule .blx-tx b{display:block;font-size:.88rem;font-weight:900;line-height:1.35}
+#bl-rule .blx-tx small{display:block;margin-top:.15rem;font-size:.74rem;line-height:1.5;opacity:.85}
+#bl-rule .blx-sw,#bl-rule .blx-ck{position:relative;flex:0 0 auto;display:inline-block}
+#bl-rule .blx-sw input,#bl-rule .blx-ck input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#bl-rule .blx-sw i{display:block;width:54px;height:32px;border-radius:99px;background:#cbd5e1;position:relative;transition:.18s}
+#bl-rule .blx-sw i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.18s}
+#bl-rule .blx-sw input:checked+i{background:#16a34a}
+#bl-rule .blx-sw input:checked+i::after{left:25px}
+#bl-rule .blx-ck i{display:block;width:30px;height:30px;border-radius:9px;border:2px solid #94a3b8;background:#fff;position:relative;transition:.15s}
+#bl-rule .blx-ck input:checked+i{background:#16a34a;border-color:#16a34a}
+#bl-rule .blx-ck input:checked+i::after{content:"";position:absolute;left:9px;top:3px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#bl-rule .blx-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.8rem}
+#bl-rule .blx-f{min-width:0}
+#bl-rule .blx-l{display:flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;line-height:1.3;margin-bottom:.4rem;min-height:2.6em}
+#bl-rule .blx-l i svg{width:17px;height:17px;display:block}
+#bl-rule .blx-f select{width:100%;min-height:46px;margin:0;padding:0 .5rem;border-radius:14px;border:1px solid rgba(16,24,40,.12);background:#fff;font-size:.78rem}
+#bl-rule .blx-warn,#bl-rule .blx-note{flex:0 0 100%;display:flex;align-items:center;gap:.5rem;padding:.65rem .8rem;border-radius:14px;font-size:.74rem;line-height:1.55;background:#eef0f3}
+#bl-rule .blx-note{margin-top:.8rem;background:#eaf6e3;align-items:flex-start}
+#bl-rule .blx-warn i,#bl-rule .blx-note i{flex:0 0 auto;color:#475569}
+#bl-rule .blx-warn i svg,#bl-rule .blx-note i svg{width:20px;height:20px;display:block}
+#bl-rule .blx-cos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.8rem}
+#bl-rule .blx-co{display:flex;align-items:center;justify-content:space-between;gap:.3rem;min-height:52px;padding:0 .5rem;border-radius:14px;border:1px solid rgba(16,24,40,.12);background:#fff;font-size:.7rem;line-height:1.25;font-weight:700;cursor:pointer;margin:0}
+#bl-rule .blx-co>span:first-child{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#bl-rule .blx-co .blx-ck i{width:22px;height:22px;border-radius:7px}
+#bl-rule .blx-co .blx-ck input:checked+i::after{left:6px;top:1px;width:6px;height:12px}
+#bl-rule .blx-scan:not(#_){display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.9rem auto 0;min-height:52px;padding:0 1.6rem;border-radius:16px!important;font-weight:900}
+#bl-rule .blx-scan i svg{width:20px;height:20px;display:block}
