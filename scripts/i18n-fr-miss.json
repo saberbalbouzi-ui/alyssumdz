@@ -1199,5 +1199,6 @@
  "احتساب فشل شركات التوصيل": "Prise en compte des échecs des sociétés de livraison",
  "اختر شركات التوصيل التي يُسجَّل عندها الطلب فاشلاً أو يُرجَع فتُحتسب ضمن حد الحظر. بلا تحديد تُحتسب كل الشركات": "Choisissez les sociétés de livraison dont l'échec ou le retour d'une commande compte dans la limite de blocage. Sans sélection, toutes les sociétés comptent",
  "يُسجَّل عند تحديد الطلب فاشلاً من شركة التوصيل أو عند إرجاعه. عند حذف رقم يدوياً لا يُضاف إلا إذا زادت طلباته الفاشلة": "Enregistré quand la commande est marquée échouée par la société de livraison ou retournée. Un numéro supprimé à la main n'est rajouté que si ses commandes échouées augmentent",
- "فحص الطلبات الحالية الآن": "Analyser les commandes actuelles maintenant"
+ "فحص الطلبات الحالية الآن": "Analyser les commandes actuelles maintenant",
+ "كل المدة": "Toute la période"
 }

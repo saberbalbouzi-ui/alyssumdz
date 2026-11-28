@@ -714,3 +714,9 @@ html.white #tab-blacklist .blx-tabs button.gray:not(#_){background:#e5e7eb!impor
 #bl-rule .blx-co .blx-ck input:checked+i::after{left:6px;top:1px;width:6px;height:12px}
 #bl-rule .blx-scan:not(#_){display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.9rem auto 0;min-height:52px;padding:0 1.6rem;border-radius:16px!important;font-weight:900}
 #bl-rule .blx-scan i svg{width:20px;height:20px;display:block}
+
+/* المرتجعات: فلتر المدة وشركة التوصيل أعلى البطاقات (سطر واحد) */
+#rt .rts-filters{display:flex;gap:.6rem;align-items:center;overflow-x:auto;padding:.1rem 0 .2rem}
+#rt .rts-f{flex:1 1 0;min-width:140px;display:flex;flex-direction:column;gap:.25rem;margin:0}
+#rt .rts-f span{font-size:.7rem;font-weight:800;opacity:.8}
+#rt .rts-f select:not(#_){width:100%;min-height:46px;height:46px;padding:0 .8rem;border-radius:14px!important;border:1px solid rgba(16,24,40,.12)!important;background:#fff!important;color:#0f172a!important;font-size:.82rem;font-weight:700;box-shadow:0 3px 10px rgba(16,24,40,.05)!important}
