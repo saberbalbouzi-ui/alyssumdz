@@ -42,8 +42,8 @@ const AdminArchive = (() => {
     return false;
   }
   const archived = () => (A() && A().archivedOrders) || [];
-  /* ما يعرضه زر «الأرشيف» في الطلبات: المؤرشف ببداية جديدة + الطلبات المنتهية (مسلَّمة/مرتجعة/ملغاة) التي لم تُؤرشف بعد، للاطلاع فقط */
-  const done = () => { const seen = new Set(), out = []; archived().concat(((A() && A().orders) || []).filter(o => FINAL.includes(o.status))).forEach(o => { const k = String(o.id); if (!seen.has(k)) { seen.add(k); out.push(o); } }); return out; };
+  /* ما يعرضه زر «الأرشيف» في الطلبات: كل طلب أُرسل لشركة توصيل (له رقم تتبع) يدخل الأرشيف ويبقى في «الطلبات المسجلة» في الوقت نفسه، + المؤرشف ببداية جديدة؛ للاطلاع فقط */
+  const done = () => { const seen = new Set(), out = [], a = A(); archived().concat(((a && a.orders) || []).filter(o => { try { return !!(a.trackingOf && a.trackingOf(o)); } catch (e) { return false; } })).forEach(o => { const k = String(o.id); if (!seen.has(k)) { seen.add(k); out.push(o); } }); return out; };
   const allOrders = () => ((A() && A().orders) || []).concat(archived());
 
   function eligible(o) {
@@ -129,7 +129,7 @@ const AdminArchive = (() => {
     let bg = document.getElementById("arch-bg"); if (bg) bg.remove(); bg = document.createElement("div"); bg.id = "arch-bg";
     const rows = q => { const k = String(q || "").trim().toLowerCase(), L = list.filter(o => !k || (String(o.name || "") + " " + String(o.phone || "") + " " + String(o.id || "") + " " + String(o.wilaya || "")).toLowerCase().includes(k)).sort((x, y) => dateMs(y.date) - dateMs(x.date)).slice(0, 300);
       return L.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th>التاريخ</th><th>الزبون</th><th>الهاتف</th><th>الولاية</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' + L.map(o => '<tr><td>' + esc(String(o.date || "").slice(0, 10)) + '</td><td>' + esc(o.name || "") + '</td><td dir="ltr">' + esc(o.phone || "") + '</td><td>' + esc(o.wilaya || "") + '</td><td>' + dz(o.total) + '</td><td>' + esc(ST_AR[o.status] || o.status || "") + '</td><td><button type="button" class="small" data-arch="copy" data-id="' + esc(o.id) + '">📄 نسخ كطلب جديد</button></td></tr>').join("") + '</tbody></table></div>' + (list.length > 300 ? '<div class="ar-warn">يُعرض أول 300 فقط — استعمل البحث.</div>' : "") : '<div class="ar-warn">لا نتائج.</div>'; };
-    bg.innerHTML = '<div class="ar-box" dir="rtl"><h3>🗄 الأرشيف (' + list.length + ')</h3><div style="opacity:.85;font-size:.9rem;margin-bottom:8px">الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة) — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم. اختر «نسخ كطلب جديد» لإعادة طلب زبون قديم.</div><input id="ar-q" type="text" placeholder="🔍 بحث بالاسم أو الهاتف أو الولاية"><div id="ar-rows" style="margin-top:10px">' + rows("") + '</div><div class="ar-g"><button type="button" class="small" data-arch="x">إغلاق</button></div></div>';
+    bg.innerHTML = '<div class="ar-box" dir="rtl"><h3>🗄 الأرشيف (' + list.length + ')</h3><div style="opacity:.85;font-size:.9rem;margin-bottom:8px">الطلبات المُرسَلة إلى شركات التوصيل (تبقى أيضاً في «الطلبات المسجلة») والمؤرشفة ببداية جديدة — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم. اختر «نسخ كطلب جديد» لإعادة طلب زبون قديم.</div><input id="ar-q" type="text" placeholder="🔍 بحث بالاسم أو الهاتف أو الولاية"><div id="ar-rows" style="margin-top:10px">' + rows("") + '</div><div class="ar-g"><button type="button" class="small" data-arch="x">إغلاق</button></div></div>';
     document.body.appendChild(bg);
     bg.addEventListener("input", e => { if (e.target.id === "ar-q") document.getElementById("ar-rows").innerHTML = rows(e.target.value); });
     bg.addEventListener("click", e => {
@@ -149,6 +149,7 @@ const AdminArchive = (() => {
 .arch-t{font-weight:700;font-size:.88rem}
 #arch-bg{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
 #arch-bg .ar-box{background:#0b1f18;color:#ecfdf5;border:1px solid rgba(226,254,23,.35);border-radius:18px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:18px}
+#arch-bg table{background:transparent!important;color:inherit!important}#arch-bg tr,#arch-bg td,#arch-bg tbody tr:nth-child(even),#arch-bg tbody tr:nth-child(even) td,#arch-bg tbody tr:nth-child(odd) td{background:transparent!important;color:#ecfdf5!important;border-color:rgba(255,255,255,.12)!important}#arch-bg th{background:rgba(255,255,255,.1)!important;color:#ecfdf5!important}#arch-bg td{padding:.5rem .4rem;white-space:nowrap}
 #arch-bg h3{margin:0 0 6px;font-size:1.15rem}#arch-bg .ar-s{margin:12px 0;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
 #arch-bg .ar-g{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#arch-bg input[type=text]{width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}
 #arch-bg .ar-k{display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.82rem}

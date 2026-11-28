@@ -1116,5 +1116,7 @@
  "بحث بالاسم أو الهاتف أو الولاية": "Recherche par nom, téléphone ou wilaya",
  "لا طلبات في الأرشيف بعد": "Aucune commande dans l’archive pour l’instant",
  "حسب الحالة": "Par statut",
- "المكتب غير محدد": "Bureau non défini"
+ "المكتب غير محدد": "Bureau non défini",
+ "الطلبات المُرسَلة إلى شركات التوصيل (تبقى أيضاً في «الطلبات المسجلة») والمؤرشفة ببداية جديدة — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم.": "Commandes envoyées aux sociétés de livraison (elles restent aussi dans « Commandes enregistrées ») et archivées par « Nouveau départ » — consultation seule, sans effet sur les statistiques ni les listes.",
+ "الطلبات المُرسَلة إلى شركات التوصيل (تبقى أيضاً في «الطلبات المسجلة») والمؤرشفة ببداية جديدة": "Commandes envoyées aux sociétés de livraison (elles restent aussi dans « Commandes enregistrées ») et archivées par « Nouveau départ »"
 }
