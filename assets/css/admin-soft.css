@@ -449,3 +449,6 @@ html:not(.white) #sh-soft .sy-go:not(#_){color:#5eead4!important}html:not(.white
 #sh-soft .sh-t td .st>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;overflow-wrap:normal}
 }
 #sh-soft .sh-t td .st>span{white-space:nowrap}
+#sh-soft .sh-t td.cu small.dk{display:block;font-size:.66rem;font-weight:700;color:#64748b;margin-top:.1rem}
+#sh-soft .sh-t td.cu small.dk.miss{color:#b91c1c;font-weight:800}
+html:not(.white) #sh-soft .sh-t td.cu small.dk{color:#cbd5e1}html:not(.white) #sh-soft .sh-t td.cu small.dk.miss{color:#fca5a5}
