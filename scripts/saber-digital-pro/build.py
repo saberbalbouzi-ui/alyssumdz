@@ -243,6 +243,11 @@ def build():
         c = json.load(open(HERE / "content" / f"{lang}.json", encoding="utf-8"))
         page = head(c, lang, ver) + header(c, lang) + hero(c) + intro(c) + services(c) + proof(c) + work(c) + approach(c) + industries(c) + faq(c) + contact(c) + footer(c, lang)
         page = page.replace("JSVER", ver)
+        if lang == "ar":   # مقابل إنجليزي بين قوسين داخل نص عربي: كتلة LTR مستقلة كي لا تنقسم الأقواس/تنعكس عند التفاف السطر (RTL)
+            head_, body_ = page.split("<body>", 1)
+            body_ = re.sub(r">([^<>{]*)<", lambda m: ">" + re.sub(r"\(([A-Za-z][A-Za-z0-9 /.\-]*)\)", r'<bdi dir="ltr">(\1)</bdi>', m.group(1)) + "<", body_)
+            body_ = re.sub(r"<option[^>]*>.*?</option>", lambda m: re.sub(r"</?bdi[^>]*>", "", m.group(0)), body_, flags=re.S)   # <option> لا يقبل وسوماً داخلية
+            page = head_ + "<body>" + body_
         d = OUT if lang == "en" else OUT / lang
         d.mkdir(exist_ok=True); (d / "index.html").write_text(page, encoding="utf-8")
     (OUT / "seo-urls.txt").write_text("\n".join(URLS[l] for l in LANGS) + "\n", encoding="utf-8")
