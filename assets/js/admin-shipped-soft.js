@@ -63,7 +63,8 @@
       '<button type="button" class="sh-advb" data-sh="adv">' + I.gear + "<span>" + T("أدوات الشركة والتنبيهات") + "</span><i>" + I.chv + "</i></button>";
     tab.insertBefore(box, tab.firstChild); tab.classList.add("sh-soft-on");
     // الأدوات الثانوية (أزرار الصفحة القديمة) داخل «فلاتر»
-    const tools = $("sh-tools"); ["ship-sent-btn", "ship-sync-btn", "ship-csv-btn", "ship-prep-btn", "ship-bord-btn", "ship-imp-btn", "ship-fees-btn", "ship-recent-btn", "ship-rec-btn"].forEach(id => { const e = $(id); if (e) tools.appendChild(e); });
+    const tools = $("sh-tools");      // أدوات الصفحة القديمة مجمَّعة بعناوين: تحديث ومزامنة / طباعة وتصدير / عرض (بلا تعريفة WeCan ولا مطابقة ياليدين بطلب صاحب المتجر)
+    [["تحديث ومزامنة", ["ship-sync-btn", "ship-recent-btn", "ship-imp-btn"]], ["طباعة وتصدير", ["ship-prep-btn", "ship-bord-btn", "ship-csv-btn"]], ["عرض", ["ship-sent-btn"]]].forEach(([t, ids]) => { const g = document.createElement("div"); g.className = "sh-tg"; g.innerHTML = "<h6></h6><div class=\"sh-tgb\"></div>"; g.querySelector("h6").textContent = T(t); ids.forEach(id => { const e = $(id); if (e) g.querySelector(".sh-tgb").appendChild(e); }); tools.appendChild(g); });
     box.addEventListener("click", onClick); box.addEventListener("input", onInput); box.addEventListener("change", onInput);
   }
   function onInput(e) {

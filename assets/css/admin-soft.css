@@ -386,3 +386,13 @@ html:not(.white) #sh-soft .sh-cos .sh-cosh .cf-c{background:rgba(255,255,255,.12
 #sh-soft .sh-cos.open .sh-cosh .cf-c{transform:rotate(180deg)}
 #sh-soft .sh-cos:not(.open) #sh-chips{display:none}
 #sh-soft .sh-cos.open #sh-chips{margin-top:.6rem}
+/* أدوات «الطلبات المسجلة» داخل «فلاتر»: مجموعات بعناوين وشبكة من عمودين، والزر الرئيسي (تحديث الحالة) ليموني وبقيتها بيضاء */
+#tab-shipped #ship-fees-btn,#tab-shipped #ship-rec-btn{display:none!important}
+#sh-soft .sh-tools{display:grid;gap:.9rem;grid-template-columns:1fr}
+#sh-soft .sh-tg h6{margin:0 0 .4rem;font-size:.74rem;font-weight:800;opacity:.65}
+#sh-soft .sh-tgb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#sh-soft .sh-tgb button{display:inline-flex!important;align-items:center;justify-content:center;gap:.4rem;margin:0!important;width:100%;min-height:44px;padding:.5rem .6rem;border-radius:14px!important;font-weight:800;font-size:.84rem;text-align:center;line-height:1.3}
+#sh-soft .sh-tgb button:not(#ship-sync-btn):not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important;box-shadow:none!important;text-shadow:none!important}
+html:not(.white) #sh-soft .sh-tgb button:not(#ship-sync-btn):not(#_){background:rgba(255,255,255,.1)!important;color:rgb(255,255,255)!important;border:1px solid rgba(255,255,255,.25)!important}
+#sh-soft .sh-tgb #ship-sync-btn:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border:0!important;box-shadow:none!important}
+#sh-soft .sh-tgb button svg:not(#_){color:inherit!important;stroke:currentColor!important}
