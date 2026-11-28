@@ -2,7 +2,7 @@
    المصدر دالة الخادم pack_orders (Supabase) أو مسار pack_orders (PHP) — لا يقرأ جدول الطلبات؛ علامة «جُهِّز» تُكتب عبر pack_mark وتُسجَّل في سجلّ النشاط.
    قائمة الجمع (مجموع كل منتج للطلبات غير المجهَّزة)، وصل تجهيز A6 بباركود رقم التتبع (من بيانات الطلب نفسها؛ بوليصة الشركة الأصلية PDF للمالك/المدير). */
 const AdminPack = (() => {
-  const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id), T = s => (window.AdminI18n && AdminI18n.t) ? AdminI18n.t(s) : s;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const S = { rows: [], q: "", f: "todo", wil: "", fopen: false, sel: {}, err: "", busy: false, host: null };
   const CO = { yalidine: "ياليدين", zr: "ZR Express", maystro: "Maystro", noest: "NOEST", ecotrack: "Ecotrack" };
@@ -36,7 +36,17 @@ const AdminPack = (() => {
   /* طلب في التجهيز لا طرد له عند الشركة: بلا وسم تتبع، أو (لحساب المالك إن حُمّلت الطرود) تتبعه غير موجود في قائمة الشركة */
   function noParcel(r) {
     if (!r.tracking) return "لم يُرسل إلى الشركة";
-    try { const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rows = Y && Y.S && (Y.S.raw && Y.S.raw.length ? Y.S.raw : Y.S.rows); if (rows && rows.length > 20 && !rows.some(x => String(x.tracking) === String(r.tracking))) return "الطرد غير موجود عند الشركة"; } catch (e) { }
+    try {
+      /* قائمة ياليدين لا تحوي إلا طرود ياليدين: طلب شركته غيرها (WeCan/ZR/…) لا يُقارَن بها، ولا طلب أقدم من أقدم طرد محمَّل (القائمة جزئية) */
+      const Ad = typeof Admin !== "undefined" ? Admin : null, o = Ad && (Ad.orders || []).find(x => String(x.id) === String(r.id)), tk = o && Ad.trackingOf ? Ad.trackingOf(o) : null;
+      if (tk && tk.company && tk.company !== "yalidine") return "";
+      const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rows = Y && Y.S && (Y.S.raw && Y.S.raw.length ? Y.S.raw : Y.S.rows);
+      if (rows && rows.length > 20 && !rows.some(x => String(x.tracking) === String(r.tracking))) {
+        const ds = rows.map(x => Date.parse(x.date)).filter(n => n > 0), od = o ? Date.parse(o.date) : NaN; if (ds.length && od > 0 && od < Math.min(...ds) - 864e5) return "";
+        if (Y.S.partial && !(od > 0)) return "";
+        return "الطرد غير موجود عند الشركة";
+      }
+    } catch (e) { }
     return "";
   }
   function findRow(rows, code) { const k = normScan(code); if (!k) return null; return (rows || []).find(r => normScan(r.tracking) === k || normScan(r.id) === k) || null; }
@@ -176,7 +186,7 @@ const AdminPack = (() => {
       (r.packed ? '<span class="chip ok">✓</span> <button type="button" class="small gray" data-pk="undo">تراجع</button>' : '<button type="button" class="small" data-pk="one">جُهِّز ✓</button>') + '</td></tr>').join("");
     h.innerHTML = '<div id="pk"><div class="ord-head"><span class="ord-ic">' + PI.box + '</span><div><h2>تجهيز الطلبات</h2><p>اختيار الطلبات وتجهيزها للطباعة والإرسال</p></div><button type="button" class="pk-rl" data-pk="reload" aria-label="تحديث" title="تحديث">' + PI.reload + '</button></div>' + scanCard() +
       '<div class="card pk-about">' + ILL_INFO + '<div><h3>' + PI.box + 'تجهيز الطلبات</h3><p>اختر الطلبات المؤكدة والمرسلة فقط. جهّز الطرد ثم اطبع الوصل والملصقات للتسليم لشركة التوصيل.</p></div></div>' +
-      (S.rows.some(noParcel) ? '<div class="card" style="border:1px solid #f87171"><b style="color:#f87171">⚠️ ' + S.rows.filter(noParcel).length + ' طلب في التجهيز بلا طرد عند الشركة</b><p class="hint" style="margin:.2rem 0 0">مُعلَّمة بالأحمر وعلامة ⚠️: لا تجهّزها قبل إرسالها (أو إعادة إرسالها) إلى الشركة من «الطلبات».</p></div>' : '') +
+      (S.rows.some(noParcel) ? '<div class="card" style="border:1px solid #f87171"><b style="color:#f87171">⚠️ ' + S.rows.filter(noParcel).length + ' طلب في التجهيز بلا طرد عند الشركة</b><p class="hint" style="margin:.2rem 0 0">مُعلَّمة بالأحمر وعلامة ⚠️: لا تجهّزها قبل إرسالها (أو إعادة إرسالها) إلى الشركة من «الطلبات».</p>' + (() => { const n1 = S.rows.filter(r => !r.tracking).length, n2 = S.rows.filter(noParcel).length - n1; return '<p class="hint" style="margin:.2rem 0 0">' + (n1 ? n1 + ' ' + T("بلا رقم تتبع (لم تُرسل)") : "") + (n1 && n2 > 0 ? " · " : "") + (n2 > 0 ? n2 + ' ' + T("لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة") : "") + '</p>'; })() + '</div>' : '') +
       '<div class="pk-seg">' + seg("all", "layers", "الكل", S.rows.length) + seg("todo", "box", "بانتظار التجهيز", todo) + seg("done", "truck", "جاهزة للإرسال", S.rows.length - todo) + '</div>' +
       '<div class="pk-srch"><label class="pk-inp"><i>' + PI.search + '</i><input type="search" id="pk-q" placeholder="بحث: اسم، رقم الطلب، التتبع…" value="' + esc(S.q) + '"></label><button type="button" class="pk-flt' + (S.wil ? " on" : "") + '" data-pk="flt">' + PI.flt + "<span>فلترة</span></button></div>" +
       (S.fopen ? '<div class="pk-fp"><label><span>الولاية</span><select id="pk-wil"><option value="">كل الولايات</option>' + wl.map(w => '<option value="' + esc(w) + '"' + (S.wil === w ? " selected" : "") + ">" + esc(w) + "</option>").join("") + "</select></label></div>" : "") +

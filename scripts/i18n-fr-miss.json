@@ -1102,5 +1102,7 @@
  "توصيل إلى مكتب (Stop Desk)": "Livraison au bureau (Stop Desk)",
  "تحديث ومزامنة": "Mise à jour et synchronisation",
  "طباعة وتصدير": "Impression et export",
- "عرض": "Affichage"
+ "عرض": "Affichage",
+ "بلا رقم تتبع (لم تُرسل)": "sans numéro de suivi (non envoyées)",
+ "لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة": "avec un suivi absent de la liste Yalidine chargée"
 }
