@@ -1202,5 +1202,7 @@
  "فحص الطلبات الحالية الآن": "Analyser les commandes actuelles maintenant",
  "كل المدة": "Toute la période",
  "الزبائن المرتجعون": "Clients avec retours",
- "كل زبون فشل توصيل طلبه ورجع": "chaque client dont la commande n'a pas pu être livrée et est revenue"
+ "كل زبون فشل توصيل طلبه ورجع": "chaque client dont la commande n'a pas pu être livrée et est revenue",
+ "الهاتف / الإرجاعات": "Téléphone / retours",
+ "يُسجَّل الزبون تلقائياً عند كل طلب يفشل توصيله ويرجع. اللون حسب العدد": "Le client est enregistré automatiquement à chaque commande non livrée et retournée. Couleur selon le nombre"
 }

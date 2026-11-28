@@ -727,3 +727,19 @@ html.white #tab-blacklist .blx-tabs button.gray:not(#_){background:#e5e7eb!impor
 #tab-blacklist .blx-back i svg{width:18px;height:18px;display:block}
 #tab-blacklist .blx-tabs button:not(#_){font-size:.76rem;gap:.25rem;padding:0 .35rem;white-space:nowrap}
 #tab-blacklist .blx-tabs button i svg{width:16px;height:16px}
+#rt .rts-list .rts-sh{direction:rtl;text-align:start}#rt .rts-sh small:not(#_){display:inline!important;margin-inline-end:.5rem;font-size:.7rem}
+
+/* وضوح الكتابة في كل اللوحة: وزن أثقل قليلاً (500) ونصوص ثانوية أغمق (طلب صاحب المتجر: الخط رقيق جداً). صفر خصوصية حتى لا نغلب أوزان العناصر الصريحة */
+html:where(.white,.glass) body{font-weight:500}
+html:where(.white,.glass) :where(button,input,select,textarea){font-weight:inherit}
+html.white .hint,html.white .cc-muted,html.white .rt-note,html.white .hint-line{color:#3b4656}
+html.glass{--g-dim:rgba(244,249,252,.86)}
+#rt .rts-half .rt-note,#rt .rts-list .rt-note{opacity:1!important;color:#3b4656!important;font-size:.78rem!important}
+html.glass #rt .rts-half .rt-note,html.glass #rt .rts-list .rt-note{color:inherit!important}
+#bl-rule .blx-tx small{opacity:1;color:#3b4656;font-size:.78rem}
+html.glass #bl-rule .blx-tx small{color:inherit}
+#tab-blacklist .blx-head p{opacity:1;color:#3b4656}
+html.glass #tab-blacklist .blx-head p{color:inherit}
+#rt .rts-list td:not(#_){font-size:.78rem!important;font-weight:600}
+#rt .rts-list th:not(#_){font-size:.8rem!important;font-weight:900}
+#rt .rts-st span{font-weight:800}
