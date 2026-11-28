@@ -1108,5 +1108,7 @@
  "انسخ الرابط:": "Copiez le lien :",
  "انسخ الرابط": "Copiez le lien",
  "بلا رقم تتبع (لم تُرسل)": "sans numéro de suivi (non envoyées)",
- "لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة": "avec un suivi absent de la liste Yalidine chargée"
+ "لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة": "avec un suivi absent de la liste Yalidine chargée",
+ "ℹ️ لا طلبات في الأرشيف بعد": "ℹ️ Aucune commande dans l’archive pour l’instant",
+ "الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة) — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم.": "Commandes archivées et terminées (livrées/retournées/annulées) — consultation seule, sans effet sur les statistiques ni les listes."
 }
