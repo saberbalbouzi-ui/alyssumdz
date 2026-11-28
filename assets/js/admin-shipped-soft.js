@@ -2,8 +2,8 @@
    بحث + «فلاتر»، صف فلاتر (الحالة/الولاية/من/إلى)، شريط ملخص، وجدول موحَّد (التتبع+نسخ، تاريخ التسجيل، العميل/الولاية، الحالة، قائمة ⋮).
    يقرأ Admin.shippedOrders() وAdmin.shipRaw فقط؛ بقية أدوات الصفحة القديمة (بطاقات الشركات، التنبيهات، الإعدادات) تبقى تحت زر «أدوات الشركة والتنبيهات». */
 (function () {
-  /* بطلب صاحب المتجر عادت قائمة «الطلبات المسجلة» القديمة؛ هذا التصميم معطَّل ويُفعَّل فقط بـ localStorage.sh_soft = "1" */
-  try { if (localStorage.getItem("sh_soft") !== "1") { window.AdminShippedSoft = { draw() { }, S: {} }; return; } } catch (e) { window.AdminShippedSoft = { draw() { }, S: {} }; return; }
+  /* التصميم الحالي مفعَّل؛ يُعطَّل فقط بـ localStorage.sh_soft = "0" (يعود عرض بطاقات الشركات القديم) */
+  try { if (localStorage.getItem("sh_soft") === "0") { window.AdminShippedSoft = { draw() { }, S: {} }; return; } } catch (e) { }
   const $ = id => document.getElementById(id), T = s => (window.AdminI18n && AdminI18n.t) ? AdminI18n.t(s) : s;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const S = { co: "", st: "", wil: "", from: "", to: "", q: "", sel: new Set(), tools: false, adv: false, lim: 25 };
@@ -40,6 +40,8 @@
   const ymd = d => { const x = new Date(d); return isNaN(x) ? "" : x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
   const FD = t => String(t == null ? "" : t).normalize("NFD").replace(/[̀-ًͯ-ٰٟ]/g, "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 
+  /* اسم شركة التوصيل (والناقل المختار في نموذج الطلب إن وُجد) تحت رقم التتبع */
+  function coTxt(r) { let t = ""; try { const a = A(); t = a && a.coText ? a.coText(r.o) : ""; if (!t && a && a.coLabel) t = a.coLabel(r.t.company); } catch (e) { } return t ? '<small class="co">' + esc(t) + "</small>" : ""; }
   function rowsAll() { const a = A(); if (!a || !a.shippedOrders) return []; const raw = a.shipRaw || {}; return a.shippedOrders().map(x => Object.assign({}, x, { raw: (raw[x.o.id] || {}).raw || "", c: cls(x.o, (raw[x.o.id] || {}).raw) })); }
   function filtered(all) {
     const q = FD(S.q.trim());
@@ -109,7 +111,7 @@
     const ws = [...new Set(all.map(r => r.o.wilaya).filter(Boolean))].sort(), sw = $("sh-wil"); if (sw && sw.dataset.n !== ws.join("|")) { sw.dataset.n = ws.join("|"); sw.innerHTML = '<option value="">' + T("كل الولايات") + "</option>" + ws.map(w => '<option value="' + esc(w) + '"' + (S.wil === w ? " selected" : "") + ">" + esc(w) + "</option>").join(""); }
     const L = filtered(all), sh = L.slice(0, S.lim), ok = L.filter(r => r.c === "ok").length, rt = L.filter(r => r.c === "ret").length, wy = L.length - ok - rt, pct = ok + rt ? Math.round(ok / (ok + rt) * 100) : 0;
     $("sh-sum").innerHTML = '<span class="sm-t"><i>' + I.box + "</i><b>" + L.length + "</b> " + T("طرد") + '</span><span class="sm-o"><i>' + I.ok + "</i><b>" + ok + "</b> " + T("ناجح") + " " + pct + '%</span><span class="sm-w"><i>' + I.hour + "</i><b>" + wy + "</b> " + T("قيد") + '</span><span class="sm-r"><i>' + I.ret + "</i><b>" + rt + "</b> " + T("مرتجع") + '</span><span class="sm-v"><i>' + I.coin + "</i><b>" + dz(L.reduce((t, r) => t + (Number(r.o.total) || 0), 0)) + "</b> " + T("دج") + "</span>";
-    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button></td><td class="dt"><b>' + esc(ymd(r.o.date)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + '">' + IC[r.c] + "<span>" + T(LBL[r.c]) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
+    const tb = $("sh-body"), rowHtml = r => '<tr><td><input type="checkbox" class="sh-ck" data-t="' + esc(r.t.tracking) + '"' + (S.sel.has(r.t.tracking) ? " checked" : "") + '></td><td class="trk" dir="ltr"><b>' + esc(r.t.tracking) + '</b><button type="button" data-trk="' + esc(r.t.tracking) + '" aria-label="copy">' + I.copy + '</button>' + coTxt(r) + '</td><td class="dt"><b>' + esc(ymd(r.o.date)) + "</b><small>" + I.clock + esc(new Date(r.o.date).toLocaleTimeString("fr-DZ", { hour: "2-digit", minute: "2-digit" })) + '</small></td><td class="cu"><b>' + esc(r.o.name || "") + (r.o.dtype === "stop" ? ' <em class="sd" title="' + esc(T("توصيل إلى مكتب (Stop Desk)")) + '">SD</em>' : "") + "</b><small>" + I.pin + esc(r.o.wilaya || "") + '</small></td><td><span class="st st-' + r.c + '">' + IC[r.c] + "<span>" + T(LBL[r.c]) + '</span></span></td><td><button type="button" class="kb" data-kb="' + esc(r.t.tracking) + '" aria-label="menu">' + I.dots + "</button></td></tr>";
     const h2 = sh.map(rowHtml).join(""); if (tb.dataset.h !== h2) { tb.innerHTML = h2; tb.dataset.h = h2; }
     const em = $("sh-empty"); em.hidden = !!sh.length; em.textContent = all.length ? T("لا نتائج مطابقة") : T("لا توجد طلبات مسجلة بعد — أكّد طلباً جديداً ليُرسل إلى شركة التوصيل"); const mo = $("sh-more"); mo.hidden = L.length <= sh.length; if (!mo.hidden) mo.textContent = T("عرض المزيد") + " (" + (L.length - sh.length) + ")";
     const ca = $("sh-all"); if (ca) ca.checked = !!sh.length && sh.every(r => S.sel.has(r.t.tracking)); selbar();

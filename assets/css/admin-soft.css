@@ -371,3 +371,8 @@ html:is(.glass,.white) body #op-bulk .opb:not(#_) svg,html:is(.glass,.white) bod
 /* المظهر الداكن: زرّا التأكيد والإرسال ليمونيان بنص وأيقونة داكنين، وAction شفاف بنص أبيض */
 html.glass:not(.white) #tab-orders #ord-chiprow #op-bulk.on .opb[data-b="send"]:not(#_),html.glass:not(.white) #tab-orders #ord-chiprow #op-bulk.on .opb[data-b="confirm"]:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border:0!important;border-radius:14px!important;box-shadow:none!important;text-shadow:none!important}
 html.glass:not(.white) #tab-orders #ord-chiprow #op-bulk.on .ts-btn:not(#_){background:rgba(255,255,255,.1)!important;color:rgb(255,255,255)!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:14px!important;box-shadow:none!important;text-shadow:none!important}
+/* الطلبات المسجلة: اسم الشركة تحت التتبع وشارة SD بجانب اسم الزبون */
+#sh-soft .sh-t td.trk{flex-wrap:wrap}
+#sh-soft .sh-t td.trk small.co{display:block;flex:0 0 100%;font-size:.72rem;font-weight:800;color:#15803d;direction:rtl;text-align:start;margin-top:.15rem}
+#sh-soft .sh-t td.cu em.sd{font-style:normal;font-size:.66rem;font-weight:900;padding:.05rem .4rem;border-radius:99px;background:rgba(220,38,38,.12);color:#b91c1c;border:1px solid rgba(220,38,38,.35);vertical-align:middle;letter-spacing:.03em}
+#sh-soft .sh-t td.cu b em.sd{font-size:.62rem!important;padding:.02rem .35rem!important;line-height:1.5;margin-inline-start:.25rem;display:inline-block}
