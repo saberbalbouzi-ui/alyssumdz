@@ -63,7 +63,13 @@
     try { const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rr = (Y && Y.S && ((Y.S.raw && Y.S.raw.length) ? Y.S.raw : Y.S.rows)) || []; rr.forEach(x => { if (x && x.tracking && x.status) ydm.set(String(x.tracking), String(x.status).trim()); }); } catch (e) { }
     return a.shippedOrders().map(x => {
       const rw = String((raw[x.o.id] || {}).raw || "").trim(), st2 = (x.t.company === "yalidine" && ydm.get(String(x.t.tracking))) || rw, c = cls(x.o, rw || st2);
-      let sl = T(LBL[c]), sk = "g:" + c; if (st2) { try { sl = x.t.company === "yalidine" || !a.coStatusLabel ? st2 : (a.coStatusLabel(x.t.company, st2) || st2); } catch (e) { sl = st2; } sk = "s:" + FD(sl); }
+      let sl = T(LBL[c]), sk = "g:" + c;
+      if (st2) {
+        const lab = p => { try { return x.t.company === "yalidine" || !a.coStatusLabel ? p : (a.coStatusLabel(x.t.company, p) || p); } catch (e) { return p; } };
+        const parts = String(st2).split(/\s*[·|]\s*/).filter(Boolean);      /* حالة مركّبة «Livré · delivered»: تُختصر لأول جزء معروف فلا تتكرر الحالة بصيغ مختلفة */
+        sl = parts.length > 1 ? (parts.map(p => ({ p, l: lab(p) })).find(e => e.l !== e.p) || { l: lab(parts[0]) }).l : lab(st2);
+        sk = "s:" + FD(sl);
+      }
       return Object.assign({}, x, { raw: rw, c, sl, sk, sy: ysOf(st2, c) });
     });
   }
@@ -145,7 +151,7 @@
     // حالات الشركات كما هي (بألوانها وعدد الطلبات لكل حالة) مع بقية الفلاتر
     { const g = new Map(); filtered(all, true).forEach(r => { const e = g.get(r.sk) || { n: 0, l: r.sl, y: r.sy }; e.n++; g.set(r.sk, e); });
       const tot = [...g.values()].reduce((n, e) => n + e.n, 0), ent = [...g.entries()].sort((x, y) => y[1].n - x[1].n), ch = ([k, e]) => '<button type="button" data-st="' + esc(k) + '" class="' + e.y + (S.st === k ? " on" : "") + '"><span>' + esc(e.l) + "</span><b>" + e.n + "</b></button>";
-      const h = '<button type="button" data-st="" class="sy-all' + (!S.st ? " on" : "") + '"><span>' + T("كل الحالات") + "</span><b>" + tot + '</b></button><button type="button" class="sy-tg" data-sh="stx"><span>' + T("حسب الحالة") + "</span><b>" + ent.length + "</b><i>" + I.chv + "</i></button>" + (S.st && g.has(S.st) ? ch([S.st, g.get(S.st)]) : "") + '<div class="sh-stl">' + ent.map(ch).join("") + "</div>";
+      const h = '<button type="button" data-st="" class="sy-all' + (!S.st ? " on" : "") + '"><span>' + T("كل الحالات") + "</span><b>" + tot + '</b></button><button type="button" class="sy-tg" data-sh="stx"><span>' + T("حسب الحالة") + (S.co ? " · " + esc(lbl(S.co)) : "") + "</span><b>" + ent.length + "</b><i>" + I.chv + "</i></button>" + (S.st && g.has(S.st) ? ch([S.st, g.get(S.st)]) : "") + '<div class="sh-stl">' + ent.map(ch).join("") + "</div>";
       const sc = $("sh-stc"); if (sc && sc.dataset.h !== h) { sc.innerHTML = h; sc.dataset.h = h; } }
     const L = filtered(all), sh = L.slice(0, S.lim), ok = L.filter(r => r.c === "ok").length, rt = L.filter(r => r.c === "ret").length, wy = L.length - ok - rt, pct = ok + rt ? Math.round(ok / (ok + rt) * 100) : 0;
     $("sh-sum").innerHTML = '<span class="sm-t"><i>' + I.box + "</i><b>" + L.length + "</b> " + T("طرد") + '</span><span class="sm-o"><i>' + I.ok + "</i><b>" + ok + "</b> " + T("ناجح") + " " + pct + '%</span><span class="sm-w"><i>' + I.hour + "</i><b>" + wy + "</b> " + T("قيد") + '</span><span class="sm-r"><i>' + I.ret + "</i><b>" + rt + "</b> " + T("مرتجع") + '</span><span class="sm-v"><i>' + I.coin + "</i><b>" + dz(L.reduce((t, r) => t + (Number(r.o.total) || 0), 0)) + "</b> " + T("دج") + "</span>";
