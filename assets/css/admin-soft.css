@@ -648,3 +648,12 @@ html.white #delivery-active .dlv-co{background:#eef1f6}#delivery-active .dlv-co.
 #rt .ts-menu .ts-g{break-inside:avoid;margin:0 0 .5rem;font-weight:900;font-size:.82rem}#rt .ts-menu .ts-g:nth-of-type(2){break-before:column}
 #rt .ts-menu .ts-i{break-inside:avoid;display:flex!important;width:100%;margin:0 0 .5rem!important;min-height:44px;font-size:.74rem!important;padding:.5rem .7rem!important}
 #rt .ts-menu .ts-i{white-space:normal!important;line-height:1.3;text-align:start}
+
+/* العملاء: مكوّنات القائمة في سطر واحد (شريط الأدوات والشرائح) بمظهر فاتح */
+html.white #customers-app .cc-toolbar input:not(#_),html.white #customers-app .cc-toolbar select:not(#_){min-height:42px;height:42px;box-sizing:border-box;padding:0 .8rem;border:1px solid rgba(16,24,40,.12)!important;border-radius:14px!important;background:#fff!important;color:#0f172a!important;box-shadow:none!important}
+html.white #customers-app .cc-toolbar #cc-threshold:not(#_){width:96px}
+html.white #customers-app .cc-toolbar label:not(#_){height:42px;color:#64748b}
+html.white #customers-app .cc-btn:not(#_){min-height:42px;padding:0 .95rem;border-radius:14px!important;background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important;font-weight:700}
+html.white #customers-app .cc-btn.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important;box-shadow:none!important}
+html.white #customers-app .cc-btn:hover:not(#_){transform:none}
+#customers-app .cc-toolbar>*:not(#_),#customers-app .cc-filters>*:not(#_){margin-top:0!important;margin-bottom:0!important;align-self:center}
