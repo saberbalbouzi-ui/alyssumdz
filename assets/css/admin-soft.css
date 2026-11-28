@@ -668,3 +668,5 @@ html.white #customers-app .cc-btn:hover:not(#_){transform:none}
 #rt .rts-id br:not(#_){display:none}
 #rt .rts-ph .rt-cnt:not(#_){vertical-align:middle;margin-inline-start:.3rem}
 #rt .rts-prog:not(#_){width:100%;position:sticky;inset-inline-start:0}
+#rt .rts-list .rts-id{direction:rtl;text-align:start}#rt .rts-list .rts-ph,#rt .rts-list .rts-cu,#rt .rts-list .rts-pr{direction:rtl;text-align:start}
+#rt .rts-pill:not(#_){display:inline-block!important;padding:.15rem .6rem;border-radius:99px;color:#fff!important;font-size:.68rem!important;font-weight:800;opacity:1!important;vertical-align:middle}
