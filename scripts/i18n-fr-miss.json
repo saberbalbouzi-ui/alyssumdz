@@ -1110,5 +1110,9 @@
  "بلا رقم تتبع (لم تُرسل)": "sans numéro de suivi (non envoyées)",
  "لها تتبع لكنه غير موجود في قائمة ياليدين المحمَّلة": "avec un suivi absent de la liste Yalidine chargée",
  "ℹ️ لا طلبات في الأرشيف بعد": "ℹ️ Aucune commande dans l’archive pour l’instant",
- "الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة) — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم.": "Commandes archivées et terminées (livrées/retournées/annulées) — consultation seule, sans effet sur les statistiques ni les listes."
+ "الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة) — للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم.": "Commandes archivées et terminées (livrées/retournées/annulées) — consultation seule, sans effet sur les statistiques ni les listes.",
+ "الطلبات المؤرشفة والمنتهية (مسلَّمة/مرتجعة/ملغاة)": "Commandes archivées et terminées (livrées/retournées/annulées)",
+ "للاطلاع فقط، لا تغيّر الإحصائيات ولا القوائم. اختر «نسخ كطلب جديد» لإعادة طلب زبون قديم": "Consultation seule, sans effet sur les statistiques ni les listes. Choisissez « Copier comme nouvelle commande » pour refaire une ancienne commande.",
+ "بحث بالاسم أو الهاتف أو الولاية": "Recherche par nom, téléphone ou wilaya",
+ "لا طلبات في الأرشيف بعد": "Aucune commande dans l’archive pour l’instant"
 }
