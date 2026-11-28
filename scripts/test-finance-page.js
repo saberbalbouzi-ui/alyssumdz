@@ -1,0 +1,45 @@
+/* «المخزون والأرباح» بحسب التصميم: رأس، تبويبات + فلتر الفترة، بطاقتا الربح، 4 بطاقات، إعدادات التكاليف (5 حقول)، نقطة التعادل وبطاقة الشرح، جدول المنتجات (7 أعمدة) والبحث، آخر الحركات، الأزرار السفلية. NODE_PATH=/opt/node-tools/node_modules */
+const { chromium, devices } = require("playwright");
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext({ ...devices["iPhone 13"], colorScheme: "light" }), p = await c.newPage(); let bad = 0; const t = (n, ok, x) => { console.log((ok ? "✓ " : "✗ ") + n + (ok ? "" : " " + JSON.stringify(x))); if (!ok) bad++; };
+  const errs = []; p.on("pageerror", e => { const m = String(e); if (!/sandboxed|allow-same-origin/.test(m)) errs.push(m.slice(0, 160)); });
+  await p.route(/fonts\.googleapis\.com|fonts\.gstatic\.com|generativelanguage/, r => r.abort());
+  await p.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "[]" }));
+  await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); localStorage.setItem("admin_theme", "white"); } catch (e) { } });
+  await p.goto("http://localhost:" + (process.env.PORT || 8765) + "/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(7000);
+  const r = await p.evaluate(async () => {
+    document.getElementById("app").classList.remove("hidden"); window.toast = () => { }; document.dispatchEvent(new Event("pointerdown")); await new Promise(r => setTimeout(r, 3500));
+    try { Priv.set = async () => { }; } catch (e) { }
+    const mkp = (i, price, stock) => ({ slug: "fx" + i, title: "منتج اختبار " + i, price, stock, active: true, cat: "x", offers: [{ qty: 1, price }], images: [] });
+    Admin.products = [mkp(1, 1800, 12), mkp(2, 4200, 41), mkp(3, 2400, 9)]; Admin.fin.costs = { fx1: 600, fx2: 1600 };
+    const mko = (i, st) => ({ id: "F" + i, date: new Date().toISOString(), name: "ز" + i, phone: "0550000" + i, wilaya: "Alger", commune: "x", dtype: "home", items: "منتج اختبار 1 ×1 = 1800 DA", subtotal: 1800, fee: 400, total: 2200, status: st, note: "" });
+    Admin.orders = [mko(1, "livree"), mko(2, "livree"), mko(3, "echec"), mko(4, "confirmee")];
+    Admin.tab("finance"); await new Promise(r => setTimeout(r, 2500)); Admin.renderFinance(true); await new Promise(r => setTimeout(r, 500));
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], txt = e => e ? e.textContent.replace(/\s+/g, " ").trim() : "";
+    const o = { title: txt($("#tab-finance .ord-head h2")), sub: txt($("#tab-finance .ord-head p")), tabs: $$("#fin-seg button").map(txt), perSel: !!$("#fin-seg #fin-period"), perOpts: $$("#fin-period option").length,
+      hero: $$("#fin-hero > div").map(e => txt(e.querySelector(".fx-nt span"))), stats: $$("#fin-kpi .fx-st span").map(txt), statCls: $$("#fin-kpi .fx-st").map(e => e.className.replace("fx-st ", "")),
+      fields: $$("#fin-cost-card .fx-l").map(txt), ids: ["fin-pack", "fin-del", "fin-del-mode", "fin-ret", "fin-ins", "fin-ins-mode", "fin-real", "fin-low", "fin-miss", "fin-note", "fin-example"].map(i => !!document.getElementById(i)),
+      be: txt($("#fin-be")), helpBtn: txt($("#fin-help-btn")), th: $$("#fin-table tr.hd th").map(txt), rows: $$("#fin-table tr").length - 1, stk: $$("#fin-table .fx-stk").map(e => e.className.replace("fx-stk ", "")),
+      logSum: txt($(".fx-log > summary")), bottom: $$(".fx-bottom button").map(txt), toolsSum: txt($(".fx-tools > summary")), copyBox: !!$("#cs-fin details") };
+    o.heroFirstIsExp = !!$("#fin-hero > div:first-child.fx-exp"); o.noOver = document.documentElement.scrollWidth <= innerWidth + 1;
+    $("#fin-help-btn").click(); o.helpOpen = !$("#fin-help-box").classList.contains("hidden") && /الربح الصافي/.test(txt($("#fin-help-box")));
+    $("#fin-search").value = "اختبار 2"; $("#fin-search").dispatchEvent(new Event("input")); await new Promise(r => setTimeout(r, 300)); o.searchRows = $$("#fin-table tr").length - 1; $("#fin-search").value = ""; $("#fin-search").dispatchEvent(new Event("input")); await new Promise(r => setTimeout(r, 300));
+    const ci = $$("#fin-table input.fx-num")[0]; ci.value = "700"; ci.dispatchEvent(new Event("change")); await new Promise(r => setTimeout(r, 500)); o.costSaved = Admin.fin.costs.fx1 === 700 || Object.values(Admin.fin.costs).includes(700);
+    $("#fin-pack").value = "50"; $("#fin-pack").dispatchEvent(new Event("change")); await new Promise(r => setTimeout(r, 600)); o.packSaved = Admin.fin.set.packaging === 50;
+    $("#fin-seg [data-fv=set]").click(); await new Promise(r => setTimeout(r, 300)); o.setView = !$("#fin-v-set").classList.contains("hidden") && $("#fin-v-prod").classList.contains("hidden") && !!$("#fin-real");
+    $("#fin-seg [data-fv=prod]").click(); await new Promise(r => setTimeout(r, 300));
+    Admin.finOpen("fx1"); await new Promise(r => setTimeout(r, 600)); o.panelOpen = !$("#fin-panel").classList.contains("hidden") && $("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display === "none"; Admin.finClose(); await new Promise(r => setTimeout(r, 300)); o.backOk = !$("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display !== "none";
+    return o;
+  });
+  t("الرأس والعنوان الفرعي", r.title === "المخزون والأرباح" && /إدارة المنتجات، المخزون، التكاليف والربحية/.test(r.sub), r);
+  t("تبويبان (المنتجات | الإعدادات العامة) وفلتر الفترة بجانبهما", r.tabs[0] === "المنتجات" && r.tabs[1] === "الإعدادات العامة" && r.perSel && r.perOpts === 4, { tabs: r.tabs, per: r.perSel });
+  t("بطاقتا الربح: «الربح المتوقع» يمين و«صافي الربح المحقق» يسار", r.heroFirstIsExp && r.hero.join("|") === "الربح المتوقع|صافي الربح المحقق", r.hero);
+  t("أربع بطاقات بترتيب التصميم وألوانها", r.stats.join("|") === "هامش الربح على المبيعات|إنفاق إعلاني محتسب|تكلفة التوصيل (مدمجة)|منتجات بلا سعر" && r.statCls.join(",") === "green,blue,amber,pink", { s: r.stats, c: r.statCls });
+  t("إعدادات التكاليف والربحية: خمسة حقول بترتيبها وكل المعرّفات موجودة", r.fields.join("|") === "تكلفة التغليف ومصاريف أخرى|سعر الشراء|تكلفة التوصيل المدمجة|تكلفة الإرجاع|نسبة التأمين" && r.ids.every(Boolean), { f: r.fields, ids: r.ids });
+  t("نقطة التعادل وبطاقة «كيف يعمل الحساب» تفتح الشرح", /نقطة التعادل الإعلاني/.test(r.be) && /كيف يعمل الحساب/.test(r.helpBtn) && r.helpOpen, { be: r.be, h: r.helpOpen });
+  t("جدول المنتجات: الأعمدة وصفوفه وشارات المخزون، والبحث يصفّي", r.th.slice(-6).join("|") === "المنتج|المخزون|سعر الشراء|سعر البيع|الربح / وحدة|هامش الربح" && r.rows === 3 && r.stk.every(x => /ok|low|out/.test(x)) && r.searchRows === 1, { th: r.th, rows: r.rows, stk: r.stk, s: r.searchRows });
+  t("آخر حركات المخزون (قابلة للطيّ) والأزرار السفلية الثلاثة وصندوق النسخ وأدوات الاستيراد", /آخر حركات المخزون/.test(r.logSum) && r.bottom.join("|") === "الإعدادات العامة|نسخ الإعدادات|مسح معلومات المنتجات المحددة" && r.copyBox && /أدوات النشر والاستيراد/.test(r.toolsSum), { l: r.logSum, b: r.bottom, c: r.copyBox });
+  t("الوظائف: حفظ سعر الشراء وتكلفة التغليف تلقائياً، وعرض الإعدادات العامة، وفتح المنتج والعودة", r.costSaved && r.packSaved && r.setView && r.panelOpen && r.backOk, { cost: r.costSaved, pack: r.packSaved, set: r.setView, panel: r.panelOpen, back: r.backOk });
+  t("بلا فيضان أفقي وبلا أخطاء JS", r.noOver && errs.length === 0, { noOver: r.noOver, errs });
+  await b.close(); process.exit(bad ? 1 : 0);
+})();
