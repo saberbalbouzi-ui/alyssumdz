@@ -581,3 +581,13 @@ html:not(.white) #dp .dp-scanw .dp-scan{background:rgba(255,255,255,.08);color:i
 #dp .dp-grid>.dp-min{grid-column:span 2}#dp .dp-grid>.dp-min>span{white-space:nowrap}#dp .dp-grid>.dp-opt{grid-column:span 2;font-size:.68rem;line-height:1.25;white-space:normal;text-align:center}
 #dp .dp-co{font-size:.7rem;padding:.35rem .65rem}#dp .dp-cl{gap:.4rem}#dp .dp-more{font-size:.7rem;padding:.3rem .5rem;white-space:normal;max-width:34%;line-height:1.25;text-align:center}
 #dp .dp-scanw .dp-scan{padding:.4rem .5rem!important;padding-inline-end:2.4rem!important}
+/* تبويب «شركات التوصيل»: بطاقة «الشركات المفعلة» (كانت في التوجيه والبوردورو) */
+#delivery-active{padding:1rem;border-radius:24px}
+#delivery-active h3{display:flex;align-items:center;gap:.5rem;margin:0 0 .6rem;font-size:1rem;font-weight:900}#delivery-active h3 svg{width:24px;height:24px}
+#delivery-active svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#delivery-active .dlv-cos{display:flex;align-items:center;justify-content:space-between;gap:.6rem}#delivery-active .dlv-cl{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 auto;min-width:0}
+#delivery-active .dlv-co{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .75rem;border-radius:99px;font-weight:800;font-size:.74rem;background:rgba(255,255,255,.08)}
+html.white #delivery-active .dlv-co{background:#eef1f6}#delivery-active .dlv-co.on:not(#_){background:#e2fe17!important;color:#1f2123!important}#delivery-active .dlv-co.on svg{fill:currentColor;stroke:none;width:15px;height:15px}
+#delivery-active .dlv-more{flex:0 0 auto;display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .7rem;border-radius:14px;font:inherit;font-weight:800;font-size:.74rem;cursor:pointer;max-width:34%;line-height:1.25;text-align:center}
+#delivery-active .dlv-more:not(#_){background:#f1fbbd!important;color:#1f2123!important;border:1px solid rgba(143,168,16,.35)!important;box-shadow:none!important}
+#delivery-active .dlv-more svg{width:18px;height:18px;flex:none}

@@ -157,7 +157,20 @@
 
   /* ───── الإرسال والطباعة بنقرة ───── */
   const pending = () => { const a = A(); return a ? (a.orders || []).filter(o => o.status === "confirmee" && !a.trackingOf(o) && !a.isBlacklisted(o.phone) && a.priceCheck(o).ok) : []; };
-  const printable = () => { const a = A(); return a ? (a.orders || []).map(o => ({ o, t: a.trackingOf(o) })).filter(x => x.t && (x.o.status === "confirmee" || x.o.status === "nouvelle")) : []; };
+  /* printable = sent to a company that issues an official PDF label, and still in preparation there */
+  const nz = v => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+  const PREP = /preparation|prepar|pret a|pre expedie|brouillon|draft|nouveau|^en attente$|pending|processing|ready|تم الإرسال|قيد التجهيز/;
+  function liveStatus(o, t) {
+    const a = A(); let st = ""; try { const raw = ((a.shipRaw || {})[o.id] || {}).raw; if (raw) st = String(raw); } catch (e) { }
+    if (t && t.company === "yalidine") { try { const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rows = (Y && Y.S && ((Y.S.raw && Y.S.raw.length) ? Y.S.raw : Y.S.rows)) || []; const r = rows.find(x => String(x.tracking) === String(t.tracking)); if (r && r.status) st = String(r.status); } catch (e) { } }
+    return st;
+  }
+  function printInfo() {
+    const a = A(); if (!a) return { ok: [], noLabel: [], gone: [] }; const cos = a.allDeliveryCompanies(), ok = [], noLabel = [], gone = [];
+    (a.orders || []).forEach(o => { const t = a.trackingOf(o); if (!t || !(o.status === "confirmee" || o.status === "nouvelle")) return; const co = cos[t.company]; if (!co || !co.labelRequest) { noLabel.push({ o, t }); return; } const st = liveStatus(o, t); if (st && !PREP.test(nz(st))) { gone.push({ o, t }); return; } ok.push({ o, t }); });
+    return { ok, noLabel, gone };
+  }
+  const printable = () => printInfo().ok;
   async function runAll() {
     const a = A(); if (!a || S.busy) return; const list = pending().slice(0, 150); if (!list.length) { toast("ℹ️ لا طلب مؤكَّد بانتظار الإرسال"); return; }
     const w = window.open("", "_blank");                                  // يُفتح الآن (ضمن النقرة) كي لا يحجبه المتصفح بعد الانتظار
@@ -253,11 +266,13 @@
     const rate = (d, f) => d + f ? d / (d + f) : null, rcol = r => r >= .85 ? "dp-g" : r >= .6 ? "dp-a" : "dp-r";
     const perfRows2 = Object.keys(REGIONS).map(r => `<tr><th scope="row">${esc(REGIONS[r].n)}</th>` + ens.map(k => { const c = st[k] || {}; let d = 0, f = 0; REGIONS[r].ids.forEach(i => { if (c[i]) { d += c[i].d; f += c[i].f; } }); return `<td>${d + f ? `<b class="${rcol(d / (d + f))}">${Math.round(d / (d + f) * 100)}%</b><small>(${d}/${d + f})</small>` : "—"}</td>`; }).join("") + `</tr>`).join("");
     let totD = 0, totF = 0; ens.forEach(k => { const c = st[k] || {}; Object.keys(c).forEach(i => { totD += c[i].d || 0; totF += c[i].f || 0; }); }); const totR = rate(totD, totF), defK = a.activeCompanyKey();
+    const pi = printInfo();
     const comboOn = !!(S.cfg.rules && S.cfg.rules.length || S.cfg.strategy || Object.keys(S.cfg.caps || {}).length);
     host.innerHTML = `<div id="dp" class="dps">
 <div class="ord-head"><span class="ord-ic">${IC("truck")}</span><div><h2>التوجيه والبوردورو</h2><p>إرسال الطلبات وتوجيهها لشركات التوصيل</p></div></div>
 <div class="card dpc"><h3><i>${IC("truck")}</i>إرسال وطباعة بوردورو</h3><p class="hint">إرسال كل الطلبات المؤكدة والمرسلة (حتى 150 طلب) إلى شركة توصيل وفق قواعد التوجيه المحددة، ثم طباعة بوردرو واحد مجمع.</p>
 <div class="dp-pills"><span class="dp-pill"><i>${IC("truck")}</i>بانتظار الإرسال: <b>${pend.length}</b></span><span class="dp-pill"><i>${IC("box")}</i>قيد التجهيز (بوردرو): <b>${prt.length}</b></span></div>
+${(pi.noLabel.length + pi.gone.length) ? `<p class="hint dp-skip">لا يُطبع ${pi.noLabel.length + pi.gone.length} طلب مسجَّل: ${pi.noLabel.length ? pi.noLabel.length + " لشركات لا تُصدر بوردرو أصلياً عبر واجهتها (اطبعه من حسابك عندها)" : ""}${pi.noLabel.length && pi.gone.length ? "، " : ""}${pi.gone.length ? pi.gone.length + " لم تعد قيد التجهيز عند شركتها" : ""}.</p>` : ""}
 <div class="dp-acts"><button class="dp-lime" data-dp="print"${prt.length ? "" : " disabled"}><i>${IC("print")}</i>اطبع بوردرو قيد التجهيز (${prt.length})</button><button class="dp-lime" data-dp="run"${pend.length ? "" : " disabled"}><i>${IC("truck")}</i>أرسل ${pend.length} طلب ثم اطبع البوردرو</button></div></div>
 <div class="card dpc"><h3><i>${IC("compass")}</i>التوجيه الذكي (Auto-Routing)</h3><p class="hint">اختر لكل منطقة شركتها أو «الأفضل أداءً» ليختار النظام الشركة الأعلى نسبة تسليم في الولاية، بناءً على معدلات التسليم المسجلة.</p>
 <div class="dp-checks"><label class="dp-ck"><input type="checkbox" id="dp-on"${S.cfg.on ? " checked" : ""}> فعل التوجيه التلقائي</label><label class="dp-ck" title="إن لم تقبل الشركة الطلب (ولاية غير مخدومة، بلدية لا تطابق، أو رفض صريح) يُجرَّب غيرها من المفعّلة تلقائياً ويظهر إشعار دائم بالشركة التي أُرسل إليها؛ وبدونه يبقى الطلب «مؤكَّداً» وتظهر لك الأسباب لتقرّر بنفسك"><input type="checkbox" id="dp-fb"${S.cfg.fallback === true ? " checked" : ""}> أعد توجيه تلقائياً عند الرفض</label></div>
@@ -266,8 +281,6 @@
 <details><summary>تخصيص ولاية بعينها</summary><div id="dp-wil" class="dp-gw">${W.map(w => `<label class="dp-chip">${w.id} ${esc(w.name)} <select data-w="${w.id}">${coOptions((S.cfg.wil || {})[w.id] || "", [["", "حسب المنطقة"], ["auto", "الأفضل أداءً"]])}</select></label>`).join("")}</div></details>
 ${fbLog().length ? `<details><summary>آخر إعادات التوجيه (${fbLog().length})</summary><table><tbody>${fbLog().slice(0, 10).map(x => `<tr><td>${esc(new Date(x.at).toLocaleString("fr-DZ"))}</td><td>${esc(x.name)}</td><td>${esc(x.wilaya)}</td><td>${esc(coName(x.from))} ← ${esc(coName(x.to))}</td></tr>`).join("")}</tbody></table></details>` : ""}
 <div class="dp-acts one"><button class="dp-lime" data-dp="save">حفظ التوجيه</button>${ens.length < 2 ? '<span class="hint">فعّل شركتين على الأقل من «شركات التوصيل» ليكون للتوجيه معنى.</span>' : ""}</div></div></div>
-<div class="card dpc"><h3><i>${IC("truck")}</i>الشركات المفعلة (${ens.length})</h3>
-<div class="dp-cos"><div class="dp-cl">${ens.length ? ens.map(k => `<span class="dp-co${k === defK ? " on" : ""}">${k === defK ? `<i>${IC("star")}</i>` : ""}${esc(coName(k))}</span>`).join("") : '<span class="dp-co">لا شركة</span>'}</div><button class="dp-more" data-dp="companies"><i>${IC("plus")}</i>تفعيل شركات أخرى</button></div></div>
 <div class="card dpc"><h3><i>${IC("bars")}</i>نسبة التسليم لكل شركة حسب المنطقة <small>(مُسلم / مسلم+فاشل)</small></h3>
 ${ens.length ? `<div class="dp-prog"><i style="width:${totR == null ? 0 : Math.round(totR * 100)}%"></i></div><div class="dp-tw"><table><thead><tr><th>المنطقة</th>${ens.map(k => `<th>${esc(coName(k))}</th>`).join("")}</tr></thead><tbody>${perfRows2}</tbody></table></div>` : '<p class="hint">لا شركة مفعّلة.</p>'}</div>
 <div class="card dpc"><h3><i>${IC("box")}</i>محطة المسح (تجهيز الطرود)</h3>

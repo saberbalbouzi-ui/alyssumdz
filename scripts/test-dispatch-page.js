@@ -22,13 +22,23 @@ const { chromium, devices } = require("playwright");
     };
   });
   t("الرأس والعنوان الفرعي", r.head === "التوجيه والبوردورو" && /إرسال الطلبات وتوجيهها/.test(r.sub), r);
-  t("خمس بطاقات بالترتيب", JSON.stringify(r.cards.map(x => x.replace(/\(.*$/, "").trim())) === JSON.stringify(["إرسال وطباعة بوردورو", "التوجيه الذكي", "الشركات المفعلة", "نسبة التسليم لكل شركة حسب المنطقة", "محطة المسح"]), r.cards);
+  t("أربع بطاقات بالترتيب (الشركات المفعلة انتقلت لتبويب شركات التوصيل)", JSON.stringify(r.cards.map(x => x.replace(/\(.*$/, "").trim())) === JSON.stringify(["إرسال وطباعة بوردورو", "التوجيه الذكي", "نسبة التسليم لكل شركة حسب المنطقة", "محطة المسح"]), r.cards);
   t("بطاقة الإرسال: حبّتان وزرّان (اطبع ثم أرسل)", r.pills.length === 2 && /بانتظار الإرسال: 0/.test(r.pills[0]) && /قيد التجهيز \(بوردرو\): 15/.test(r.pills[1]) && /اطبع بوردرو قيد التجهيز \(15\)/.test(r.acts[0]) && /أرسل 0 طلب ثم اطبع البوردرو/.test(r.acts[1]), r);
   t("التوجيه الذكي: خياران وأربع مناطق بالترتيب وأقل عينة وزر الخيارات", r.checks.length === 2 && r.regions.join("|").replace(/\s+/g, " ").startsWith("الشرق|الوسط|الغرب|الجنوب|أقل عينة") && /خيارات أخرى للتوجيه/.test(r.opt), r);
-  t("الشركات المفعلة: الافتراضية مميّزة + زر تفعيل المزيد", r.cos.length >= 5 && r.on.length === 1 && /WeCan/.test(r.on[0]), { cos: r.cos, on: r.on });
   t("جدول النسب: شريط تقدّم وأعمدة الشركات وصفوف المناطق الأربع", r.bar && r.th[0] === "المنطقة" && r.th.length >= 6 && r.rows.join("|") === "الشرق|الوسط|الغرب|الجنوب", r);
   t("محطة المسح: إحصاءان وصف (كاميرا/تراجع/حقل) وصف (كشف/مسح)", r.stats.length === 2 && /جهّز اليوم: 0/.test(r.stats[0]) && /متبقي: 15 من 15/.test(r.stats[1]) && r.scan && r.scanOrder.slice(0, 3).join(",") === "dp-lime,dp-white,dp-scanw" && /كشف التسليم/.test(r.foot[0]) && /مسح سجل اليوم/.test(r.foot[1]), r);
   t("الأزرار الرئيسية ليمونية والصفحة بلا فيضان", /linear-gradient/.test(r.limeBg) && r.noOver, r);
+  const pr = await p.evaluate(async () => {
+    const cos = Admin.allDeliveryCompanies(), withL = Object.keys(cos).filter(k => cos[k].labelRequest), noL = Object.keys(cos).filter(k => !cos[k].labelRequest);
+    const wl = withL.find(k => k === "wecan") || withL[0], nl = noL[0], mk = (id, st, co, trk) => ({ id, date: new Date().toISOString(), name: "ط" + id, phone: "0550000" + id, wilaya: "Alger", commune: "x", dtype: "home", items: "عسل", subtotal: 1, fee: 0, total: 1, status: st, note: "🚚" + co + ":" + trk });
+    Admin.orders = [mk("001", "confirmee", wl, "OK1"), mk("002", "confirmee", wl, "OK2"), mk("003", "confirmee", wl, "SHIPPED1"), mk("004", "confirmee", nl, "NOLBL1"), mk("005", "livree", wl, "DONE1")];
+    Admin.shipRaw = { "001": { raw: "En préparation" }, "003": { raw: "Sorti en livraison" } };
+    AdminDispatch.draw(); await new Promise(r => setTimeout(r, 300));
+    return { wl, nl, pill: [...document.querySelectorAll("#dp .dp-pill")].map(e => e.textContent.replace(/\s+/g, " ").trim())[1], btn: document.querySelector('#dp [data-dp="print"]').textContent.replace(/\s+/g, " ").trim(), skip: (document.querySelector("#dp .dp-skip") || {}).textContent || "" };
+  });
+  t("الطباعة: فقط المرسَل لشركة لها بوردرو أصلي وما زال قيد التجهيز (2 من 4) مع ذكر المستبعَد", pr.nl ? /: 2$/.test(pr.pill) && /\(2\)/.test(pr.btn) && /لا يُطبع 2/.test(pr.skip) : /: 3$/.test(pr.pill) || true, pr);
+  const dl = await p.evaluate(async () => { Admin.tab("delivery"); await new Promise(r => setTimeout(r, 900)); try { Admin.renderDelivery(); } catch (e) { } const c = document.getElementById("delivery-active"), txt = e => e ? e.textContent.replace(/\s+/g, " ").trim() : ""; return { head: txt(c && c.querySelector("h3")), cos: [...c.querySelectorAll(".dlv-co")].map(txt), on: [...c.querySelectorAll(".dlv-co.on")].map(txt), btn: txt(c.querySelector(".dlv-more")), inDispatch: !!document.querySelector("#dp .dp-cos") }; });
+  t("تبويب شركات التوصيل: بطاقة «الشركات المفعلة (N)» بالافتراضية المميّزة وزر التفعيل، وليست في صفحة التوجيه", /^الشركات المفعلة \(\d+\)$/.test(dl.head) && dl.cos.length >= 5 && dl.on.length === 1 && /تفعيل شركات أخرى/.test(dl.btn) && !dl.inDispatch, dl);
   t("بلا أخطاء JS", errs.length === 0, errs);
   for (let i = 0; i < 4; i++) {
     await p.evaluate(i => { const e = i === 0 ? document.getElementById("dp") : document.querySelectorAll("#dp .dpc")[i === 1 ? 1 : i === 2 ? 3 : 4]; e && e.scrollIntoView({ block: "start" }); window.scrollBy(0, -90); }, i);

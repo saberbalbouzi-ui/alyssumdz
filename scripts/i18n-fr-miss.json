@@ -1162,5 +1162,9 @@
  "مُسلم / مسلم": "livré / livré",
  "فاشل)": "échec)",
  "لا شركة مفعّلة": "Aucune société activée",
- "امسح أو اكتب رقم التتبع ثم": "Scannez ou saisissez le numéro de suivi puis"
+ "امسح أو اكتب رقم التتبع ثم": "Scannez ou saisissez le numéro de suivi puis",
+ "لا يُطبع": "Non imprimé",
+ "طلب مسجَّل": "commande enregistrée",
+ "لشركات لا تُصدر بوردرو أصلياً عبر واجهتها (اطبعه من حسابك عندها)": "pour des sociétés qui n’émettent pas de bordereau original via leur API (imprimez-le depuis votre compte chez elles)",
+ "لم تعد قيد التجهيز عند شركتها": "n’étant plus en préparation chez leur société"
 }
