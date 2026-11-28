@@ -183,7 +183,7 @@ for f, v in {"coupons": "[]", "pixels": "[]", "agent-faq": "[]", "agent-training
 (OUT / "assets/data/social.json").write_text(json.dumps({"v": 1, "settings": {"domain": "", "runner": False, "fbNative": True, "hashtags": []}, "rule": {"perDay": 3, "start": "10:00", "end": "21:00", "days": [0, 1, 2, 3, 4, 5, 6], "channels": ["fb", "ig"], "jitter": True}, "posts": [], "campaigns": []}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 (OUT / "assets/data/float-icons.json").write_text(json.dumps({"v": 1}, ensure_ascii=False) + "\n", encoding="utf-8")   # إعداد الأيقونات العائمة (صفحات/منتجات متجرك المحدّدة) لا ينتقل للزبون: الافتراضي كلها مطفأة
 (OUT / "assets/data/med-notes.json").write_text(json.dumps({"slugs": [], "text": json.loads((ROOT / "assets/data/med-notes.json").read_text(encoding="utf-8"))["text"]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")   # قائمة المنتجات الصحية خاصة بكل موقع (أسماء منتجاتك لا تُشحن)
-for f in ("checkout.json", "landing-template-anti-acne.txt"):   # الثاني: تعليمات صور منتجك الخاصة
+for f in ("checkout.json", "landing-template-anti-acne.txt", "static-pages.json"):   # الثاني: تعليمات صور منتجك الخاصة
     (OUT / "assets/data" / f).unlink(missing_ok=True)
 
 # الإعدادات: هوية محايدة وبلا مفاتيح

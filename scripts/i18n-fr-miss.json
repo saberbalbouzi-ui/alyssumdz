@@ -1102,5 +1102,9 @@
  "توصيل إلى مكتب (Stop Desk)": "Livraison au bureau (Stop Desk)",
  "تحديث ومزامنة": "Mise à jour et synchronisation",
  "طباعة وتصدير": "Impression et export",
- "عرض": "Affichage"
+ "عرض": "Affichage",
+ "صفحة ثابتة": "Page statique",
+ "صفحة جاهزة بثلاث لغات: تُفتح للمعاينة والنسخ، ولا تُعدَّل في المطوّر": "Page prête en trois langues : elle s'ouvre pour l'aperçu et la copie, mais ne se modifie pas dans le créateur",
+ "انسخ الرابط:": "Copiez le lien :",
+ "انسخ الرابط": "Copiez le lien"
 }
