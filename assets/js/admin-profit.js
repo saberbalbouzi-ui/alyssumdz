@@ -291,13 +291,13 @@ const AdminProfit = (() => {
     const t0 = Date.now(), iv = setInterval(() => {
       if (Date.now() - t0 > 300000) return clearInterval(iv);
       const app = $("app"); if (typeof Admin === "undefined" || !Admin.tab || !app || app.classList.contains("hidden") || !Array.isArray(Admin.orders)) return;
-      clearInterval(iv); setTimeout(() => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'profit'")); if (b) Admin.tab("profit", b); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }, 3500);
+      clearInterval(iv); setTimeout(() => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'profit'")); Admin.openProfit(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }, 3500);
     }, 500);
   }
   function init() {
     oauthReturn();
     const w = () => { if (typeof Admin === "undefined" || !Admin.tab || Admin._pfWrapped) return; const orig = Admin.tab;
-      Admin.tab = function (t, btn) { const r = orig.call(this, t, btn), el = $("tab-profit"); if (el) el.classList.toggle("hidden", t !== "profit"); if (t === "profit") render(); return r; };
+      Admin.tab = function (t, btn) { const r = orig.call(this, t, btn); return r; };
       Admin._pfWrapped = true; };
     w(); setTimeout(w, 500);
   }

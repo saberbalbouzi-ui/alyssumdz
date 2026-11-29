@@ -18,9 +18,9 @@ const { chromium, devices } = require("playwright");
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], txt = e => e ? e.textContent.replace(/\s+/g, " ").trim() : "";
     const o = { title: txt($("#tab-finance .ord-head h2")), sub: txt($("#tab-finance .ord-head p")), tabs: $$("#fin-seg button").map(txt), perSel: !!$("#fin-seg #fin-period"), perOpts: $$("#fin-period option").length,
       hero: $$("#fin-hero > div").map(e => txt(e.querySelector(".fx-nt span"))), stats: $$("#fin-kpi .fx-st span").map(txt), statCls: $$("#fin-kpi .fx-st").map(e => e.className.replace("fx-st ", "")),
-      fields: $$("#fin-cost-card .fx-l").map(txt), ids: ["fin-pack", "fin-del", "fin-del-mode", "fin-ret", "fin-ins", "fin-ins-mode", "fin-real", "fin-low", "fin-miss", "fin-note", "fin-example"].map(i => !!document.getElementById(i)),
-      be: txt($("#fin-be")), helpBtn: txt($("#fin-help-btn")), th: $$("#fin-table tr.hd th").map(txt), rows: $$("#fin-table tr").length - 1, stk: $$("#fin-table .fx-stk").map(e => e.className.replace("fx-stk ", "")),
-      logSum: txt($(".fx-log > summary")), bottom: $$(".fx-bottom button").map(txt), toolsSum: txt($(".fx-tools > summary")), copyBox: !!$("#cs-fin details") };
+      fields: $$("#fin-cost-card .fx-l").map(txt), ids: ["fin-pack", "fin-del", "fin-del-mode", "fin-ret", "fin-ins", "fin-ins-mode", "fin-real", "fin-miss", "fin-note", "fin-example"].map(i => !!document.getElementById(i)),
+      be: txt($("#fin-be")), helpBtn: txt($("#fin-help-btn")), th: $$("#fin-table tr.hd th").map(txt), rows: $$("#fin-table tr").length - 1, stk: $$("#fin-table .fx-stk").length, noLog: !$("#fin-log") && !$("#fin-low"),
+      bottom: $$(".fx-bottom button").map(txt), toolsSum: txt($(".fx-tools > summary")), copyBox: !!$("#cs-fin details"), hasPub: !!$$("#tab-finance button").find(b => /نشر المخزون/.test(txt(b))) };
     o.heroFirstIsExp = !!$("#fin-hero > div:first-child.fx-exp"); o.noOver = document.documentElement.scrollWidth <= innerWidth + 1;
     $("#fin-help-btn").click(); o.helpOpen = !$("#fin-help-box").classList.contains("hidden") && /الربح الصافي/.test(txt($("#fin-help-box")));
     $("#fin-search").value = "اختبار 2"; $("#fin-search").dispatchEvent(new Event("input")); await new Promise(r => setTimeout(r, 300)); o.searchRows = $$("#fin-table tr").length - 1; $("#fin-search").value = ""; $("#fin-search").dispatchEvent(new Event("input")); await new Promise(r => setTimeout(r, 300));
@@ -30,17 +30,22 @@ const { chromium, devices } = require("playwright");
     $("#fin-seg [data-fv=prod]").click(); await new Promise(r => setTimeout(r, 300));
     o.adBtn = !$("#fin-table .fx-ad") && !$("#fp-2");
     Admin.finOpen("fx1"); await new Promise(r => setTimeout(r, 600)); o.panelOpen = !$("#fin-panel").classList.contains("hidden") && $("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display === "none"; Admin.finClose(); await new Promise(r => setTimeout(r, 300)); o.backOk = !$("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display !== "none";
+    $("#fin-seg [data-fv=real]").click(); await new Promise(r => setTimeout(r, 1500)); o.real = !$("#fin-v-real").classList.contains("hidden") && !!$("#pf-app") && $("#fin-hero").classList.contains("hidden");
+    $("#fin-seg [data-fv=prod]").click(); await new Promise(r => setTimeout(r, 300));
+    Admin.openProfit(); await new Promise(r => setTimeout(r, 1200)); o.profitRedirect = !$("#tab-finance").classList.contains("hidden") && !$("#fin-v-real").classList.contains("hidden") && !document.querySelector('.nav-btn[onclick*="\'profit\'"]');
+    Admin.tab("inventory"); await new Promise(r => setTimeout(r, 1500)); o.inv = !!$("#inventory-content .inv-auto") && /نشر المخزون/.test(txt($("#inventory-content .inv-auto"))) && !!document.getElementById("nb-inventory");
     return o;
   });
-  t("الرأس والعنوان الفرعي", r.title === "المخزون والأرباح" && /إدارة المنتجات، المخزون، التكاليف والربحية/.test(r.sub), r);
-  t("تبويبان (المنتجات | الإعدادات العامة) وفلتر الفترة بجانبهما", r.tabs[0] === "المنتجات" && r.tabs[1] === "الإعدادات العامة" && r.perSel && r.perOpts === 4, { tabs: r.tabs, per: r.perSel });
+  t("الرأس والعنوان الفرعي", r.title === "الأرباح" && /الربح الحقيقي/.test(r.sub), r);
+  t("تبويبان (المنتجات | الإعدادات العامة) وفلتر الفترة بجانبهما", r.tabs[0] === "المنتجات" && r.tabs[1] === "الربح الحقيقي" && r.tabs[2] === "الإعدادات العامة" && r.perSel && r.perOpts === 4, { tabs: r.tabs, per: r.perSel });
   t("بطاقتا الربح: «الربح المتوقع» يمين و«صافي الربح المحقق» يسار", r.heroFirstIsExp && r.hero.join("|") === "الربح المتوقع|صافي الربح المحقق", r.hero);
   t("أربع بطاقات بترتيب التصميم وألوانها", r.stats.join("|") === "هامش الربح على المبيعات|إنفاق إعلاني محتسب|تكلفة المنتجات|منتجات بلا سعر" && r.statCls.join(",") === "green,blue,amber,pink", { s: r.stats, c: r.statCls });
   t("إعدادات التكاليف والربحية: خمسة حقول بترتيبها وكل المعرّفات موجودة", r.fields.join("|") === "تكلفة التغليف ومصاريف أخرى|سعر الشراء|تكلفة التوصيل المدمجة|تكلفة الإرجاع|نسبة التأمين" && r.ids.every(Boolean), { f: r.fields, ids: r.ids });
   t("نقطة التعادل وبطاقة «كيف يعمل الحساب» تفتح الشرح", /نقطة التعادل الإعلاني/.test(r.be) && /كيف يعمل الحساب/.test(r.helpBtn) && r.helpOpen, { be: r.be, h: r.helpOpen });
-  t("جدول المنتجات: الأعمدة وصفوفه وشارات المخزون، والبحث يصفّي", r.th.slice(-6).join("|") === "المنتج|المخزون|سعر الشراء|سعر البيع|الربح / وحدة|هامش الربح" && r.rows === 3 && r.stk.every(x => /ok|low|out/.test(x)) && r.searchRows === 1, { th: r.th, rows: r.rows, stk: r.stk, s: r.searchRows });
-  t("آخر حركات المخزون (قابلة للطيّ) والأزرار السفلية الثلاثة وصندوق النسخ وأدوات الاستيراد", /آخر حركات المخزون/.test(r.logSum) && r.bottom.join("|") === "الإعدادات العامة|نسخ الإعدادات|مسح معلومات المنتجات المحددة" && r.copyBox && /أدوات النشر والاستيراد/.test(r.toolsSum), { l: r.logSum, b: r.bottom, c: r.copyBox });
+  t("جدول المنتجات: أعمدة الربح فقط (بلا مخزون ولا سجلّ مخزون) والبحث يصفّي", r.th.slice(-5).join("|") === "المنتج|سعر الشراء|سعر البيع|الربح / وحدة|هامش الربح" && r.rows === 3 && r.stk === 0 && r.noLog && r.searchRows === 1, { th: r.th, rows: r.rows, stk: r.stk, noLog: r.noLog, s: r.searchRows });
+  t("الأزرار السفلية الثلاثة وصندوق النسخ وأدوات الاستيراد (بلا زر نشر المخزون)", r.bottom.join("|") === "الإعدادات العامة|نسخ الإعدادات|مسح معلومات المنتجات المحددة" && r.copyBox && /أدوات النشر والاستيراد/.test(r.toolsSum) && !r.hasPub, { b: r.bottom, c: r.copyBox, pub: r.hasPub });
   t("الوظائف: حفظ سعر الشراء وتكلفة التغليف تلقائياً، وعرض الإعدادات العامة، وفتح المنتج والعودة", r.costSaved && r.packSaved && r.setView && r.panelOpen && r.backOk && r.adBtn, { ad: r.adBtn, cost: r.costSaved, pack: r.packSaved, set: r.setView, panel: r.panelOpen, back: r.backOk });
+  t("«الربح الحقيقي» تبويب داخل الأرباح، وفتح صفحة profit القديمة يحوّل إليه، والمخزون التلقائي ونشره في صفحة المخزون", r.real && r.profitRedirect && r.inv, { real: r.real, redir: r.profitRedirect, inv: r.inv });
   t("بلا فيضان أفقي وبلا أخطاء JS", r.noOver && errs.length === 0, { noOver: r.noOver, errs });
   await b.close(); process.exit(bad ? 1 : 0);
 })();

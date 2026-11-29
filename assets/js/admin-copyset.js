@@ -18,7 +18,7 @@ const AdminCopySet = (() => {
     offers: { l: "العروض", copy: (s, d) => { if (isGrp(d)) return false; d.offers = clone(s.offers || [{ qty: 1, price: d.price }]); return true; }, clear: d => { if (isGrp(d)) return false; d.offers = [{ qty: 1, price: Number(d.price) || 0 }]; return true; } },
     active: { l: "الحالة (نشط/موقوف)", copy: (s, d) => { d.active = s.active !== false; return true; } }
   };
-  const CTX = { prod: ["price", "old", "cat", "stock", "cost", "tags", "freeShip", "offers", "active"], fin: ["stock", "cost"] };
+  const CTX = { prod: ["price", "old", "cat", "stock", "cost", "tags", "freeShip", "offers", "active"], fin: ["cost"] };
   const S = { prod: { sel: new Set(), src: "", fields: new Set(), open: false }, fin: { sel: new Set(), src: "", fields: new Set(), open: false } };
   const prods = () => (A() && A().products) || [];
   const costs = () => (A() && A().fin && A().fin.costs) || {};
