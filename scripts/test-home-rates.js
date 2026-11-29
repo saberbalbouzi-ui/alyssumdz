@@ -35,7 +35,7 @@ const { chromium } = require("playwright");
   ok("نص النسب: 46,2% مسلَّمة و23,1% مرتجعة و30,8% في الطريق من 13 مؤكَّدة", /46,2%/.test(R.rates) && /23,1%/.test(R.rates) && /30,8%/.test(R.rates) && /من 13 مؤكَّدة/.test(R.rates), R.rates);
   ok("الولايات: سكيكدة أولاً (10 طلبات، نسبة 85,7%)، بشار 0% بالأحمر، ووهران بلا منتهٍ «—»", R.rows[0] && R.rows[0].n === "Skikda" && /85,7/.test(R.rows[0].rate) && R.rows[0].cnt === "10" && R.rows.some(r => r.n === "Béchar" && /^0/.test(r.rate) && /229|e5484d|229, 72, 77/.test(r.color)), R.rows);
   ok("الجملة الترحيبية: طلبات تنتظر مكالمة منذ أكثر من يوم", R.greet, R.greet);
-  ok("بطاقة الربح الصافي: 25 000 دج ومتوقع 8 000 والهامش 50%", /25[\s  ]?000 دج/.test(R.profit) && /8[\s  ]?000/.test(R.profit) && /50%/.test(R.profit), R.profit);
+  ok("بطاقة الربح الصافي: 25 000 دج ومتوقع 8 000 والهامش 50%", /25[\s\u00a0\u202f]?000[\s\u00a0]دج/.test(R.profit) && /8[\s\u00a0\u202f]?000/.test(R.profit) && /50%/.test(R.profit), R.profit);
   ok("الفترة المخصصة: حقلا التاريخ، وتُحسب طلبات آخر 3 أيام (15 دون الطلب القديم) وتظهر تسمية الفترة", R.hasInputs && /15/.test(R.kpiOrders) && R.customLabel, [R.hasInputs, R.kpiOrders, R.customLabel]);
   ok("«هذا الشهر» يعمل", R.month, R.month);
   ok("بلا أخطاء JS", errs.length === 0, errs.slice(0, 3));

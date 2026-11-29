@@ -1073,3 +1073,7 @@ html.glass #ahome .ah-nav{background:rgba(8,12,16,.82);-webkit-backdrop-filter:b
 #ahome .at button{padding-top:.5rem!important;padding-bottom:.5rem!important;min-height:0!important}
 @media(min-width:900px){#ahome .ah-nav{top:8px}#ahome .ah-sec{scroll-margin-top:70px}}
 @media(max-width:899px){#ahome{gap:14px}#ahome .ah-sec{gap:10px}#ahome .ah-sh{padding-bottom:.1rem}}
+@media(max-width:899px){#ahome .ah-card table{table-layout:auto;width:100%}#ahome .ah-card td,#ahome .ah-card th{padding:7px 4px;font-size:.78rem}#ahome .ah-card td .bd{white-space:normal;text-align:center;padding:3px 8px;font-size:.7rem;line-height:1.35}}
+/* الرئيسية: overflow:hidden على body يجعله حاوية تمرير فيكسر sticky لشريط الأقسام على الحاسوب؛ clip يمنع الفيضان دون ذلك (يسري على الرئيسية فقط) */
+body.ah-on{overflow-x:clip!important;overflow-y:visible!important}
+@media(min-width:900px){#ahome .ah-card:has(>.tp){display:flex;flex-direction:column}#ahome .ah-card>.tp{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.4rem}}
