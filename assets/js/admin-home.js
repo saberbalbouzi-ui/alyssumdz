@@ -379,7 +379,7 @@ ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph
     if (w === "aicredit") { try { a.tab("imggen"); if (typeof ImgGen !== "undefined" && ImgGen.tab) ImgGen.tab("set"); } catch (e) { } return; }
     if (w === "orphans") { a.tab("shipped", btn("shipped")); try { AdminYd.showOrphans(); } catch (e) { } return; }
     if (w === "kinddg") { try { AdminStores.newKind("digital"); } catch (e) { } return; }
-    if (w === "ads") { a.tab("finance", btn("finance")); try { a.finView("prod"); const x = a.adStockAlerts(5)[0]; if (x) a.finOpen(x.c.slug, 2); } catch (e) { } return; }
+    if (w === "ads") { a.tab("ads", btn("ads")); return; }
     const b = btn(w); if (b) a.tab(w, b);
   }
   function open() { try { if (typeof AdminEdition !== "undefined" && AdminEdition.edition() === "design") return AdminEdition.land(); } catch (e) { } try { if (typeof AdminKind !== "undefined" && AdminKind.landing() === "digital") { const d = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'digital'")); if (d && A().tab) return A().tab("digital", d); } } catch (e) { } const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'home'")); if (b && A().tab) A().tab("home", b); }

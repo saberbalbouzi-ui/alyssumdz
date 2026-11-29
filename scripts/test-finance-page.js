@@ -28,7 +28,7 @@ const { chromium, devices } = require("playwright");
     $("#fin-pack").value = "50"; $("#fin-pack").dispatchEvent(new Event("change")); await new Promise(r => setTimeout(r, 600)); o.packSaved = Admin.fin.set.packaging === 50;
     $("#fin-seg [data-fv=set]").click(); await new Promise(r => setTimeout(r, 300)); o.setView = !$("#fin-v-set").classList.contains("hidden") && $("#fin-v-prod").classList.contains("hidden") && !!$("#fin-real");
     $("#fin-seg [data-fv=prod]").click(); await new Promise(r => setTimeout(r, 300));
-    $$("#fin-table .fx-ad")[0].click(); await new Promise(r => setTimeout(r, 600)); o.adBtn = !$("#fin-panel").classList.contains("hidden") && !$("#fp-2").classList.contains("hidden") && /الإعلان لكل منتج/.test(txt($("#fp-2"))); Admin.finClose(); await new Promise(r => setTimeout(r, 300));
+    o.adBtn = !$("#fin-table .fx-ad") && !$("#fp-2");
     Admin.finOpen("fx1"); await new Promise(r => setTimeout(r, 600)); o.panelOpen = !$("#fin-panel").classList.contains("hidden") && $("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display === "none"; Admin.finClose(); await new Promise(r => setTimeout(r, 300)); o.backOk = !$("#fin-list-card").classList.contains("hidden") && getComputedStyle($(".fx-bottom")).display !== "none";
     return o;
   });
