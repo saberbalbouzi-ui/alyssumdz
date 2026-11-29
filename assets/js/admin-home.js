@@ -109,8 +109,8 @@ const AdminHome = (() => {
     const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${color}" opacity=".14"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
-  function kpi(ic, label, value, dl, vals, color) {
-    return `<div class="ah-card kpi"><div class="lb"><span class="ic" style="color:${color}"><svg viewBox="0 0 24 24">${ICONS[ic]}</svg></span>${label}</div><div class="v">${value}</div>${dl ? `<div class="d ${dl.c}">${dl.t} <span>عن الفترة السابقة</span></div>` : '<div class="d eq">&nbsp;</div>'}${spark(vals, color)}</div>`;
+  function kpi(ic, label, value, dl, vals, color, go, all) {
+    return `<div class="ah-card kpi${go ? " ah-clk" : ""}"${go ? ` data-go="${go}"${all ? ' data-all="1"' : ""} role="button" tabindex="0"` : ""}><div class="lb"><span class="ic" style="color:${color}"><svg viewBox="0 0 24 24">${ICONS[ic]}</svg></span>${label}</div><div class="v">${value}</div>${dl ? `<div class="d ${dl.c}">${dl.t} <span>عن الفترة السابقة</span></div>` : '<div class="d eq">&nbsp;</div>'}${spark(vals, color)}</div>`;
   }
   const dateLabel = (t, hourly) => { const d = new Date(t); return hourly ? d.getHours() + ":00" : d.toLocaleDateString("ar-DZ", { day: "numeric", month: "short" }); };
 
@@ -243,7 +243,8 @@ const AdminHome = (() => {
     let K = null, K0 = null; try { K = a.computeFinance(0, { from: P.f1, to: P.t1 }).K; K0 = a.computeFinance(0, { from: P.f0, to: P.t0 }).K; } catch (e) { return ""; }
     if (!K) return "";
     const miss = (a.products || []).filter(p => p && p.active !== false && p.slug !== "test" && a.fin && a.fin.costs && a.fin.costs[p.slug] == null).length, d = delta(K.real, K0 ? K0.real : 0), margin = K.revenue ? Math.round(K.real / K.revenue * 100) : 0;
-    return `<div class="ah-card"><h3>الربح الصافي المحقق <small>${perT}</small><button type="button" class="ah-btn gh" data-go="finance" style="padding:6px 11px;font-size:.78rem">التفاصيل</button></h3><div class="pf-v" style="color:${K.real >= 0 ? C_OK : "#e5484d"}">${money(K.real)}</div><div class="kpi"><span class="d ${d.c}">${d.t}</span> <small style="color:${MUT}">عن الفترة السابقة</small></div><div class="rt-g" style="margin-top:12px"><div class="rt-c"><span>ربح متوقع (قيد التوصيل)</span><b>${money(K.exp || 0)}</b></div><div class="rt-c"><span>الهامش على المبيعات</span><b>${margin}%</b></div></div>${miss ? `<p class="rt-n" style="color:#e08a1a">${num(miss)} منتج بلا سعر شراء: الربح المعروض غير دقيق، أدخل أسعار الشراء من تبويب الأرباح.</p>` : ""}</div>`;
+    const est = K.estN || 0, rel = !miss && !est;
+    return `<div class="ah-card"><h3>الربح الصافي المحقق <small>${perT}</small><span class="ah-rel ${rel ? "ok" : "w"}" title="${rel ? "كل المنتجات لها سعر شراء وأرقام التوصيل فعلية" : "الرقم يعتمد على تقديرات: أدخل أسعار الشراء أو استورد كشف الشركة"}">${rel ? "أرقام فعلية" : "تقديري"}</span><button type="button" class="ah-btn gh" data-go="finance" style="padding:6px 11px;font-size:.78rem">التفاصيل</button></h3><div class="pf-v" style="color:${K.real >= 0 ? C_OK : "#e5484d"}">${money(K.real)}</div><div class="kpi"><span class="d ${d.c}">${d.t}</span> <small style="color:${MUT}">عن الفترة السابقة</small></div><div class="rt-g" style="margin-top:12px"><div class="rt-c"><span>ربح متوقع (قيد التوصيل)</span><b>${money(K.exp || 0)}</b></div><div class="rt-c"><span>الهامش على المبيعات</span><b>${margin}%</b></div></div>${miss ? `<p class="rt-n" style="color:#e08a1a">${num(miss)} منتج بلا سعر شراء: الربح المعروض غير دقيق، أدخل أسعار الشراء من تبويب الأرباح.</p>` : ""}${est ? `<p class="rt-n">${num(est)} طلب بتكلفة توصيل مقدَّرة (لم تصل أرقام الشركة بعد) — الربح تقريبي.</p>` : ""}</div>`;
   }
   function render() {
     const root = $("ahome"); if (!root) return;
@@ -269,7 +270,7 @@ const AdminHome = (() => {
     const prodMap = {}; cur.filter(okOrder).forEach(o => (a.orderItemsCanon ? a.orderItemsCanon(o) : a.parseOrderItems ? a.parseOrderItems(o.items) : []).forEach(it => { prodMap[it.title] = (prodMap[it.title] || 0) + it.qty; }));
     const top = Object.entries(prodMap).sort((p, q) => q[1] - p[1]).slice(0, 5), topMax = top.length ? top[0][1] : 1;
     const prods = (a.products || []).filter(p => p.active !== false), low = prods.filter(p => p.stock !== undefined && p.stock !== null && p.stock !== "" && Number(p.stock) > 0 && Number(p.stock) <= 5), out = prods.filter(p => p.stock !== undefined && p.stock !== null && p.stock !== "" && Number(p.stock) <= 0);
-    const fail = all.filter(o => o.status === "echec").length;
+    const fail = all.filter(o => o.status === "echec").length, stockList = out.concat(low).slice(0, 6);
     const sOver = (typeof StockCheck !== "undefined") ? StockCheck.summary() : { orders: 0, products: [] };
     let dh = 0; try { dh = typeof AdminDelHealth !== "undefined" ? AdminDelHealth.attention() : 0; } catch (e) { }      /* شركات توصيل تحتاج انتباهاً (أسعار تغيّرت/فحص فشل/مكاتب غير محمَّلة) */
     let mg = []; try { mg = window.AdminUpsell && AdminUpsell.mergeable ? AdminUpsell.mergeable(a.orders || []) : []; } catch (e) { }
@@ -286,24 +287,42 @@ const AdminHome = (() => {
     const __html = `
 <div class="ah-hd"><div><h2>${greet}، لوحة ${name.replace(/[<>&]/g, "")}</h2><p>${od ? `<button type="button" class="ah-lnk" data-go="callcenter"><b>${num(od)}</b> طلب ينتظر مكالمة منذ أكثر من يوم</button> · ` : ""}نظرة عامة على متجرك ومبيعاتك — تُحسب من طلباتك الحالية.</p></div>
 <div class="ah-act"><div class="ah-seg" role="group" aria-label="الفترة">${[[1, "اليوم"], [7, "7 أيام"], [30, "30 يوماً"], [-1, "هذا الشهر"], [0, "مخصص"]].map(([d, t]) => `<button type="button" data-d="${d}" class="${S.days === d ? "on" : ""}">${t}</button>`).join("")}</div>${S.days === 0 ? `<span class="ah-dr"><input type="date" id="ah-from" value="${S.from}" max="${S.to || iso(Date.now())}" aria-label="من"><span>←</span><input type="date" id="ah-to" value="${S.to}" min="${S.from}" max="${iso(Date.now())}" aria-label="إلى"></span>` : ""}</div></div>
+<nav class="ah-nav" aria-label="أقسام لوحة التحكم">${[["ahs1", "اليوم"], ["ahs2", "شركات التوصيل"], ["ahs3", "المؤشرات والحملات"], ["ahs4", "التسليم والإرجاع"], ["ahs5", "الأرباح والمبيعات"], ["ahs6", "الطلبات والتنبيهات"]].map(([id, t], i) => `<button type="button" class="ah-btn gh ah-nc" data-sec="${id}"><b>${i + 1}</b>${t}</button>`).join("")}</nav>
+<section class="ah-sec" id="ahs1"><header class="ah-sh"><span class="ah-sn">1</span><div class="ah-sx"><h2 class="ah-st">اليوم والمتابعة</h2><p>اختصارات العمل، إحصائيات الإرسال اليوم، والمواعيد</p></div></header>
 ${quickBar(waiting)}
+<div class="ah-g2">
 ${todayCard()}
 ${ruqyaCard()}
+</div></section>
+<section class="ah-sec" id="ahs2"><header class="ah-sh"><span class="ah-sn">2</span><div class="ah-sx"><h2 class="ah-st">صافي شركات التوصيل والتسويات</h2><p>ما تدين به كل شركة لك بعد العمولة والتوصيل والإرجاع — منفصل عن الأرباح</p></div><div class="ah-sl"><button type="button" class="ah-btn gh ah-ml" data-go="payments">المدفوعات</button></div></header>
 ${payCard()}
-${adsCard()}
+</section>
+<section class="ah-sec" id="ahs3"><header class="ah-sh"><span class="ah-sn">3</span><div class="ah-sx"><h2 class="ah-st">مؤشرات المتجر والحملات الإعلانية</h2><p>الأداء في الفترة المختارة مقابل الفترة السابقة، والحملات الجارية</p></div><div class="ah-sl"><button type="button" class="ah-btn gh ah-ml" data-go="ads">صفحة الحملات</button></div></header>
 <div class="ah-kpis">
-${kpi("sales", "المبيعات", money(sales), delta(sales, salesP), sb, MINT)}
-${kpi("orders", "الطلبات", num(cur.length), delta(cur.length, prev.length), ob, "#3987e5")}
-${kpi("wait", "في انتظار التأكيد", num(waiting), null, [], "#c98500")}
-${kpi("avg", "متوسط قيمة الطلب", money(avg), delta(avg, avgP), [], "#d55181")}
+${kpi("sales", "المبيعات", money(sales), delta(sales, salesP), sb, MINT, "orders", 1)}
+${kpi("orders", "الطلبات", num(cur.length), delta(cur.length, prev.length), ob, "#3987e5", "orders", 1)}
+${kpi("wait", "في انتظار التأكيد", num(waiting), null, [], "#c98500", "orders-new")}
+${kpi("avg", "متوسط قيمة الطلب", money(avg), delta(avg, avgP), [], "#d55181", "orders", 1)}
 </div>
+${adsCard()}
+</section>
+<section class="ah-sec" id="ahs4"><header class="ah-sh"><span class="ah-sn">4</span><div class="ah-sx"><h2 class="ah-st">نسب التسليم والإرجاع وتحليل الولايات</h2><p>من الطلبات المؤكَّدة؛ بيانات الشحن وحدها بلا أرباح</p></div><div class="ah-sl"><button type="button" class="ah-btn gh ah-ml" data-go="shipped">الطلبات المسجلة</button><button type="button" class="ah-btn gh ah-ml" data-go="returns">المرتجعات</button></div></header>
+<div class="ah-g2">
 ${ratesCard(cur, perT)}
-<div class="ah-row2">${wilayaCard(all)}${profitCard(P, perT) || ""}</div>
+${wilayaCard(all)}
+</div></section>
+<section class="ah-sec" id="ahs5"><header class="ah-sh"><span class="ah-sn">5</span><div class="ah-sx"><h2 class="ah-st">الأرباح والمبيعات وتوزيع الطلبات</h2><p>الربح من حساب صفحة الأرباح نفسه، والمخططات من الطلبات الحالية</p></div><div class="ah-sl"><button type="button" class="ah-btn gh ah-ml" data-go="finance">صفحة الأرباح</button></div></header>
+<div class="ah-g2">
+${profitCard(P, perT) || ""}
+<div class="ah-card"><h3>أفضل المنتجات مبيعاً <small>${perT}</small></h3>${top.length ? `<div class="tp">${top.map(([t, q], i) => `<div class="r"><span class="n">${i + 1}</span><span class="t"></span><span class="q">${num(q)} قطعة</span><span class="bar"><i style="width:${Math.max(6, q / topMax * 100)}%"></i></span></div>`).join("")}</div>` : '<div class="em" style="padding:10px">لا مبيعات في هذه الفترة.</div>'}</div>
+</div>
 <div class="ah-row">
 <div class="ah-card"><h3>${S.metric === "sales" ? "مخطط المبيعات" : "مخطط الطلبات"}<span class="ah-act"><span class="ah-seg" role="group"><button type="button" data-m="sales" class="${S.metric === "sales" ? "on" : ""}">المبيعات</button><button type="button" data-m="orders" class="${S.metric === "orders" ? "on" : ""}">الطلبات</button></span><button type="button" class="ah-btn gh" data-tb="1" style="padding:6px 11px;font-size:.78rem">${S.table ? "عرض المخطط" : "عرض كجدول"}</button></span></h3>
 ${S.table ? `<div style="max-height:260px;overflow:auto"><table><thead><tr><th>${hourly ? "الساعة" : "اليوم"}</th><th>${S.metric === "sales" ? "المبيعات" : "الطلبات"}</th></tr></thead><tbody>${series.map((v, i) => `<tr><td>${labels[i]}</td><td>${S.metric === "sales" ? money(v) : num(v)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="ch" id="ah-ch">${cur.length || sum(series) ? ch.svg : '<div class="em">لا طلبات في هذه الفترة بعد.</div>'}<div class="tip" id="ah-tip"></div></div>`}</div>
 <div class="ah-card"><h3>الطلبات حسب الحالة <small>${perT}</small></h3><div class="dn-w">${donut(counts)}<div class="lg">${GROUPS.map((g, i) => `<div><i style="background:${g.c}"></i>${g.t}<b>${num(counts[i])}</b></div>`).join("")}</div></div></div>
 </div>
+</section>
+<section class="ah-sec" id="ahs6"><header class="ah-sh"><span class="ah-sn">6</span><div class="ah-sx"><h2 class="ah-st">آخر الطلبات غير المسلَّمة والتنبيهات والمخزون</h2><p>ما يحتاج متابعتك الآن</p></div></header>
 <div class="ah-row2">
 <div class="ah-card"><h3>آخر الطلبات غير المسلَّمة <button type="button" class="ah-btn gh" data-go="orders" data-all="1" style="padding:6px 11px;font-size:.78rem">عرض الكل</button></h3>${last.length ? `<div style="overflow:auto"><table><thead><tr><th>الزبون</th><th>الولاية</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${last.map((o, i) => { const g = lastSt[i]; return `<tr class="cl" data-o="${i}"><td></td><td></td><td>${money(o.total)}</td><td><span class="bd" data-rs="${i}" style="background:${g.c}33;border-color:${g.c}"></span></td><td>${new Date(o.date).toLocaleDateString("ar-DZ", { day: "numeric", month: "short" })}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="em">لا طلبات غير مسلَّمة الآن.</div>'}</div>
 <div class="ah-card"><h3>يحتاج انتباهك</h3><div class="at">
@@ -326,8 +345,10 @@ ${dupN ? `<button type="button" class="w" data-dup="1"><b>${num(dupN)}</b><span>
 ${rr.length ? `<button type="button" class="w" data-go="returns" title="${rr.slice(0, 8).map(x => x.o.id + ": " + x.days + " يوم").join(" | ").replace(/\"/g, "")}"><b>${num(rr.length)}</b><span>طرد راجع جاهز للسحب (Retour à récupérer) — المهلة 10 أيام ثم 10 دج/يوم${rr.some(x => x.late) ? " · غرامة جارية " + num(rr.reduce((t, x) => t + x.late, 0)) + " دج" : rr.some(x => x.days >= 7) ? " · بعضها يقترب من المهلة" : ""}</span></button>` : ""}
 ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph.slice(0, 8).map(r => r.tracking).join(" | ")}"><b>${num(orph.length)}</b><span>طرد عند الشركة بلا طلب في اللوحة — اربطه كي لا يضيع من الحساب</span></button>` : ""}
 <button type="button" class="${fail ? "w" : "ok"}" data-go="shipped"><b>${num(fail)}</b><span>فشل توصيل / مرتجع</span></button></div>
-<h3 style="margin-top:16px">أفضل المنتجات مبيعاً</h3>${top.length ? `<div class="tp">${top.map(([t, q], i) => `<div class="r"><span class="n">${i + 1}</span><span class="t"></span><span class="q">${num(q)} قطعة</span><span class="bar"><i style="width:${Math.max(6, q / topMax * 100)}%"></i></span></div>`).join("")}</div>` : '<div class="em" style="padding:10px">لا مبيعات في هذه الفترة.</div>'}</div>
-</div>`;
+</div>
+</div>
+<div class="ah-card"><h3>المخزون <small>${num(out.length)} نفد · ${num(low.length)} منخفض</small><button type="button" class="ah-btn gh ah-ml" data-go="inventory">إدارة المخزون</button></h3>${stockList.length ? `<div class="sk">${stockList.map((p, i) => `<div class="r"><span class="t" data-sk="${i}"></span><b class="${Number(p.stock) <= 0 ? "o" : "l"}">${Number(p.stock) <= 0 ? "نفد" : num(p.stock)}</b></div>`).join("")}</div>` : '<div class="em">كل المنتجات بمخزون كافٍ.</div>'}</div>
+</section>`;
     /* بلا إعادة رسم إن لم يتغيّر شيء (تُستدعى الصفحة من مؤقّتات وأحداث كثيرة فكانت البطاقات «تتحرك» وتقفز عند كل إعادة بناء)، ومع إعادة الرسم يُحفظ موضع التمرير */
     const __sig = JSON.stringify([last.map(o => [o.name, o.wilaya]), lastSt.map(x => x.t), top.map(t => t[0]), wlTop()]);
     if (root.childElementCount && root._ahHtml === __html && root._ahSig === __sig) return;
@@ -337,6 +358,7 @@ ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph
     { const wl = wlTop(); root.querySelectorAll("td[data-wl]").forEach((td, i) => { td.textContent = wl[i] || "—"; }); }
     root.querySelectorAll("[data-rs]").forEach(el => { el.textContent = lastSt[+el.dataset.rs].t; });
     root.querySelectorAll(".tp .t").forEach((el, i) => { el.textContent = top[i][0]; el.title = top[i][0]; });
+    root.querySelectorAll("[data-sk]").forEach(el => { const p = stockList[+el.dataset.sk]; el.textContent = p ? p.title : "—"; });
     bind(root, ch, series, labels, hourly);
     try { if (Math.abs(window.scrollY - __y) > 2) window.scrollTo(0, __y); } catch (e) { }
   }
@@ -345,6 +367,9 @@ ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph
     root.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { S.days = +b.dataset.d; if (S.days === 0 && (!S.from || !S.to)) { S.to = iso(Date.now()); S.from = iso(Date.now() - 6 * DAY); } render(); });
     { const f = $("ah-from"), g = $("ah-to"); if (f) f.onchange = () => { if (f.value) { S.from = f.value; if (S.to && S.to < S.from) S.to = S.from; render(); } }; if (g) g.onchange = () => { if (g.value) { S.to = g.value; if (S.from && S.from > S.to) S.from = S.to; render(); } }; }
     root.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { S.metric = b.dataset.m; render(); });
+    root.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => { const t = $(b.dataset.sec); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    root.querySelectorAll(".ah-clk").forEach(c => c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } });
+    try { if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) root.querySelectorAll(".ah-nc").forEach(x => x.classList.toggle("on", x.dataset.sec === en.target.id)); }); }, { rootMargin: "-30% 0px -60% 0px" }); root.querySelectorAll(".ah-sec").forEach(x => io.observe(x)); } } catch (e) { }
     root.querySelectorAll("[data-tb]").forEach(b => b.onclick = () => { S.table = !S.table; render(); });
     root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
       /* «عرض الكل»: الطلبات المرسَلة للشركة تُخفى افتراضياً من جدول الطلبات (تنتقل لصفحة الشحن)، فكان الزر لا يعرض ما في البطاقة؛ يفتح الجدول بلا فلاتر وبإظهار المسجَّلة وتظهر حالة الشركة تحت كل طلب */
