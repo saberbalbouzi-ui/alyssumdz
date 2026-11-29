@@ -866,3 +866,6 @@ html.glass #tab-blacklist .blx-head p{color:inherit}
 #tab-finance .fx-im{width:30px;height:30px}
 #tab-finance .fx-g,#tab-finance .fx-r{font-size:.66rem}
 #tab-finance .fx-pn b{font-size:.68rem}
+#tab-finance .fx-ad:not(#_){display:inline-grid;place-items:center;width:28px;height:28px;margin:0 .2rem;padding:0;border-radius:9px!important;background:#e3efff!important;color:#1d4ed8!important;border:0!important;box-shadow:none!important;vertical-align:middle}
+#tab-finance .fx-ad.on:not(#_){background:#1d4ed8!important;color:#fff!important}
+#tab-finance .fx-ad svg{width:16px;height:16px;display:block}
