@@ -123,6 +123,7 @@ svg .ls{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;strok
 .hv2{position:relative;width:100%;max-width:640px;margin-inline:auto}
 .hv-svg{width:100%;height:auto;display:block;overflow:visible}
 [dir=rtl] .hv-svg{transform:scaleX(-1)}
+.hv-svg .dc,.hv-svg .pc{fill:#101412}
 .hv-svg .orb{animation:drift 9s ease-in-out infinite}
 .hv-svg .ph{animation:drift 11s ease-in-out infinite;animation-delay:-3s}
 @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}

@@ -4,9 +4,9 @@
   "locale": "fr_FR",
   "name": "Français",
   "meta": {
-    "title": "SABER DIGITAL PRO — Stratégie digitale, contenu SEO et sites web",
-    "description": "Nous transformons votre présence digitale en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
-    "ogTitle": "SABER DIGITAL PRO — Transformez votre présence digitale en croissance réelle",
+    "title": "SABER DIGITAL PRO — Stratégie numérique, contenu SEO et sites web",
+    "description": "Nous transformons votre présence numérique en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
+    "ogTitle": "SABER DIGITAL PRO — Transformez votre présence numérique en croissance réelle",
     "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises des Émirats, d'Arabie saoudite et du monde, en français, anglais et arabe."
   },
   "ui": {
@@ -48,8 +48,8 @@
     "cta": "Lancer votre projet"
   },
   "hero": {
-    "eyebrow": "Studio digital · Émirats · Arabie saoudite · International",
-    "title": "Nous transformons votre présence digitale en *véritables opportunités* de croissance.",
+    "eyebrow": "Studio numérique · Émirats · Arabie saoudite · International",
+    "title": "Nous transformons votre présence numérique en *véritables opportunités* de croissance.",
     "lead": "Contenu SEO, sites orientés conversion, expériences e-commerce et assistants IA, conçus nativement en français, en anglais et en arabe.",
     "ctaPrimary": "Lancer votre projet",
     "ctaSecondary": "Découvrir nos solutions",
@@ -248,7 +248,7 @@
     ]
   },
   "work": {
-    "eyebrow": "Solutions digitales",
+    "eyebrow": "Solutions numériques",
     "title": "Des interfaces conçues pour convertir.",
     "lead": "Un aperçu des sites, boutiques et tableaux de bord que nous concevons et développons.",
     "cases": [
@@ -265,7 +265,7 @@
         "mock": {
           "brand": "Résidences",
           "head": "Vivez là où la ville rencontre la mer",
-          "sub": "Du studio au trois chambres",
+          "sub": "Du studio aux appartements de trois chambres",
           "cta": "Demander les plans",
           "tags": [
             "Plans",
@@ -500,17 +500,17 @@
     "availability": "Au service de clients aux Émirats, en Arabie saoudite et à l'international."
   },
   "ld": {
-    "orgDescription": "SABER DIGITAL PRO est un studio digital proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
+    "orgDescription": "SABER DIGITAL PRO est un studio numérique proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
     "areaServed": [
       "Émirats arabes unis",
       "Arabie saoudite",
       "International"
     ],
-    "serviceType": "Services de marketing digital et web"
+    "serviceType": "Services de marketing numérique et web"
   },
   "why": {
     "eyebrow": "Pourquoi SABER DIGITAL PRO",
-    "title": "Un partenaire digital centré sur vos objectifs.",
+    "title": "Un partenaire numérique centré sur vos objectifs.",
     "lead": "Stratégie, contenu et design pensés ensemble, en trois langues.",
     "items": [
       {
@@ -523,7 +523,7 @@
       },
       {
         "t": "Trois langues, un vrai RTL",
-        "d": "Le français, l'anglais et l'arabe sont rédigés et mis en page pour leurs lecteurs, y compris en droite à gauche complet."
+        "d": "Le français, l'anglais et l'arabe sont rédigés et mis en page pour leurs lecteurs, y compris avec une mise en page complète de droite à gauche."
       },
       {
         "t": "Périmètre clair et validations",
