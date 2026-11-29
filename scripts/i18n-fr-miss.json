@@ -1335,5 +1335,16 @@
  "التوصيل (ما تتحمله)": "Livraison (à votre charge)",
  "احتياطي المرتجعات": "Réserve pour retours",
  "الربح الحقيقي للقطعة": "Bénéfice réel par pièce",
- "اضغط لعرض تفاصيل الحساب": "Appuyez pour voir le détail du calcul"
+ "اضغط لعرض تفاصيل الحساب": "Appuyez pour voir le détail du calcul",
+ "أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل، وهي نفسها المعروضة في بطاقة «إعدادات التكاليف والربحية» بصفحة المنتجات": "Saisissez chaque poste une seule fois : le système calcule automatiquement le bénéfice de chaque commande et de chaque produit. Les modifications sont enregistrées dès qu'un champ change ; ce sont les mêmes que dans la carte « Paramètres des coûts et de la rentabilité » de la page Produits",
+ "تُحسب على كل طلب (علبة، شريط لاصق، طباعة...). بالدينار": "Comptés sur chaque commande (boîte, ruban adhésif, impression...). En dinars",
+ "يُدخَل لكل منتج في عمود «سعر الشراء» بالجدول أسفله (ثمن ما دفعته لشراء القطعة)": "Se saisit pour chaque produit dans la colonne « Prix d'achat » du tableau ci-dessous (ce que vous avez payé pour acheter la pièce)",
+ "ما تدفعه لشركة التوصيل: نسبة من رسوم جدول الولايات، أو قيمة ثابتة لكل طلب": "Ce que vous payez à la société de livraison : un pourcentage des frais du barème des wilayas, ou un montant fixe par commande",
+ "لتُحتسب من أرقام شركة التوصيل نفسها (رسم الإرجاع المضبوط لها أو الفعلي من كشفها). اكتب رقماً فقط لتطبيق قيمة ثابتة عند غياب أرقام الشركة": "pour qu'ils soient calculés à partir des chiffres de la société de livraison elle-même (frais de retour réglés pour elle ou réels d'après son relevé). Saisissez un chiffre seulement pour appliquer un montant fixe en l'absence de chiffres de la société",
+ "دج لكل مرتجع": "DA par retour",
+ "نسبة من قيمة الطلب، أو قيمة ثابتة لكل طلب. اتركه 0 إن لم تدفع تأميناً": "Pourcentage de la valeur de la commande, ou montant fixe par commande. Laissez 0 si vous ne payez pas d'assurance",
+ "الفائدة المطلوبة الافتراضية": "Bénéfice souhaité par défaut",
+ "الربح الذي تريده في القطعة: نسبة % من سعر الشراء، أو مبلغ ثابت. يُحسب منه «سعر البيع الأدنى المقترح» لكل منتج (ولكل منتج فائدة خاصة من لوحته)": "Le bénéfice que vous voulez par pièce : pourcentage du prix d'achat, ou montant fixe. Il sert à calculer le « prix de vente minimum suggéré » de chaque produit (et chaque produit a son propre bénéfice dans sa fiche)",
+ "نسبة % من سعر الشراء": "Pourcentage du prix d'achat",
+ "عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها": "Quand les chiffres de la société de livraison existent (relevé de paiement importé ou tarif officiel), ils remplacent vos estimations ci-dessus ; vos estimations servent pour les commandes sans chiffres réels"
 }

@@ -1000,3 +1000,17 @@ html.white #pm .pm-dl{border-bottom-color:rgba(16,24,40,.09)}
 #tab-finance .fx-table tr.fx-bd td:not(#_){text-align:start;background:#f5f7fb;padding:.6rem .7rem!important}
 #tab-finance .fx-pc{cursor:pointer}
 #tab-finance .fx-wr.sub{font-weight:900;background:#eef9c9;border-radius:8px;padding:.35rem .4rem;border-bottom:0}
+/* الأرباح ← الإعدادات العامة: صفوف قابلة للتعديل (عنوان وشرح + حقل) */
+#tab-finance .fs-card{border-radius:22px;padding:.9rem}
+#tab-finance .fs-list{margin-top:.4rem}
+#tab-finance .fs-row{display:flex;flex-direction:column;gap:.5rem;padding:.8rem 0;border-bottom:1px solid rgba(16,24,40,.08);margin:0}
+#tab-finance .fs-t b{font-size:.92rem;font-weight:900}
+#tab-finance .fs-t .hint{margin:.2rem 0 0;font-size:.76rem;line-height:1.55;color:#3b4656}
+#tab-finance .fs-c{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#tab-finance .fs-c input:not(#_),#tab-finance .fs-c select:not(#_){margin:0;min-height:46px;border-radius:14px!important;font-weight:800;max-width:100%}
+#tab-finance .fs-c input:not(#_){width:130px}
+#tab-finance .fs-c select:not(#_){flex:1 1 210px;width:auto}
+#tab-finance .fs-c small{font-weight:700;opacity:.85}
+#tab-finance .fs-ck{flex-direction:row;align-items:flex-start;gap:.7rem;cursor:pointer}
+#tab-finance .fs-ck .fs-t{flex:1}
+#tab-finance .fs-ck input[type=checkbox]{flex:0 0 auto;width:24px;height:24px;margin:.15rem 0 0}
