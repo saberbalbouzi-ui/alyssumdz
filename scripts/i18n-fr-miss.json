@@ -1379,5 +1379,10 @@
  "ما يحتاج متابعتك الآن": "Ce qui demande votre suivi maintenant",
  "إدارة المخزون": "Gestion du stock",
  "كل المنتجات بمخزون كافٍ": "Tous les produits ont un stock suffisant",
- "اختصارات العمل، إحصائيات الإرسال اليوم، والمواعيد": "Raccourcis de travail, statistiques d'envoi du jour et rendez-vous"
+ "اختصارات العمل، إحصائيات الإرسال اليوم، والمواعيد": "Raccourcis de travail, statistiques d'envoi du jour et rendez-vous",
+ "كشوف مدفوعة:": "Relevés payés :",
+ "مُسوّى بالكشف": "Réglé par relevé",
+ "مُسوّى بكشوف": "Réglé par relevés",
+ "لا مستحقات": "Rien à régler",
+ "كشوف مدفوعة": "Relevés payés"
 }
