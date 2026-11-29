@@ -86,7 +86,24 @@
       d.set.call(this, v); const cur = d.get.call(this); [...this.querySelectorAll("option[data-dyn]")].forEach(o => { if (o.value !== cur) o.remove(); });
     } });
   }
-  const go = () => { try { statusMin(); } catch (e) { } stats(); try { panel(); } catch (e) { console.warn(e); } try { layout(); } catch (e) { } };
+  /* البطاقات العلوية أزرار: تعرض القائمة بالضبط ما تعدّه البطاقة (فيطابق العدد صفوف القائمة): الكل/اليوم (مع المسجَّلة)/في انتظار التأكيد/في الطريق */
+  function cards() {
+    const box = $("ord-stats"); if (!box || box.dataset.bound) return; box.dataset.bound = "1";
+    const keys = ["all", "today", "wait", "way"];
+    [...box.querySelectorAll(".os")].forEach((e, i) => { if (keys[i]) { e.dataset.k = keys[i]; e.setAttribute("role", "button"); e.tabIndex = 0; e.style.cursor = "pointer"; } });
+    box.addEventListener("click", ev => {
+      const c = ev.target.closest(".os[data-k]"); if (!c || typeof Admin === "undefined") return; const k = c.dataset.k, sel = $("order-filter-status"), sh = $("order-show-shipped");
+      try { Admin.resetOrderFilters(); } catch (x) { return; }
+      if (k !== "wait" && sh) sh.checked = true;
+      if (k === "today") { const t = ymd(new Date()); $("order-filter-from").value = t; $("order-filter-to").value = t; }
+      if (k === "wait" && sel) sel.value = "nouvelle";
+      if (k === "way" && sel) { if ([...sel.options].some(o => o.value === "reg-way")) sel.value = "reg-way"; }
+      box.querySelectorAll(".os").forEach(x => x.classList.toggle("os-sel", x === c && k !== "all"));
+      try { Admin.applyOrderFilters(); } catch (x) { }
+      const l = $("orders-count-label"); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }
+  const go = () => { try { statusMin(); } catch (e) { } try { cards(); } catch (e) { } stats(); try { panel(); } catch (e) { console.warn(e); } try { layout(); } catch (e) { } };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
   setInterval(go, 1200);
 })();

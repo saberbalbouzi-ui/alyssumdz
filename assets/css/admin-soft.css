@@ -1014,3 +1014,5 @@ html.white #pm .pm-dl{border-bottom-color:rgba(16,24,40,.09)}
 #tab-finance .fs-ck{flex-direction:row;align-items:flex-start;gap:.7rem;cursor:pointer}
 #tab-finance .fs-ck .fs-t{flex:1}
 #tab-finance .fs-ck input[type=checkbox]{flex:0 0 auto;width:24px;height:24px;margin:.15rem 0 0}
+#ord-stats .os[data-k]{transition:box-shadow .15s}
+#ord-stats .os.os-sel{box-shadow:0 0 0 2px #1f2123 inset}
