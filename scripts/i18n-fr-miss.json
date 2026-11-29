@@ -1346,5 +1346,9 @@
  "الفائدة المطلوبة الافتراضية": "Bénéfice souhaité par défaut",
  "الربح الذي تريده في القطعة: نسبة % من سعر الشراء، أو مبلغ ثابت. يُحسب منه «سعر البيع الأدنى المقترح» لكل منتج (ولكل منتج فائدة خاصة من لوحته)": "Le bénéfice que vous voulez par pièce : pourcentage du prix d'achat, ou montant fixe. Il sert à calculer le « prix de vente minimum suggéré » de chaque produit (et chaque produit a son propre bénéfice dans sa fiche)",
  "نسبة % من سعر الشراء": "Pourcentage du prix d'achat",
- "عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها": "Quand les chiffres de la société de livraison existent (relevé de paiement importé ou tarif officiel), ils remplacent vos estimations ci-dessus ; vos estimations servent pour les commandes sans chiffres réels"
+ "عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها": "Quand les chiffres de la société de livraison existent (relevé de paiement importé ou tarif officiel), ils remplacent vos estimations ci-dessus ; vos estimations servent pour les commandes sans chiffres réels",
+ "طلب بأرقام كشف الشركة": "commande(s) avec les chiffres du relevé de la société",
+ "تقدير من التعريفة (استورد كشف الدفع ليصير فعلياً)": "estimation d'après le tarif (importez le relevé de paiement pour des chiffres réels)",
+ "من كشف": "Du relevé de",
+ "إلى الربح الحقيقي": "au bénéfice réel"
 }

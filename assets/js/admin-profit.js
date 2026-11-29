@@ -42,8 +42,8 @@ const AdminProfit = (() => {
   function flowHtml(f) {
     if (!f.units && !f.retUnits && !f.ads) return "";
     const col = x => (x >= 0 ? "pos" : "neg"), ln = (t, v, n, b) => `<tr${b ? ' style="font-weight:800"' : ""}><td>${t}</td><td dir="ltr" style="text-align:left;white-space:nowrap" class="${b ? col(v) : ""}">${dz(v)}</td><td class="pf-mut">${n || ""}</td></tr>`;
-    const src = f.nFile ? `✓ ${f.nFile} طلب بأرقام كشف ياليدين` + (f.nReal + f.nEst ? ` + ${f.nReal + f.nEst} بالتعريفة/التقدير` : "") : "≈ تقدير من التعريفة (استورد كشف الدفع ليصير فعلياً)";
-    return `<div class="pf-card"><h3>📐 من كشف ياليدين إلى الربح الحقيقي — كل المنتجات</h3><div class="pf-sub">${src}</div><div class="pf-wrap"><table class="pf-tbl"><tr><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr>
+    const src = f.nFile ? `✓ ${f.nFile} طلب بأرقام كشف الشركة` + (f.nReal + f.nEst ? ` + ${f.nReal + f.nEst} بالتعريفة/التقدير` : "") : "≈ تقدير من التعريفة (استورد كشف الدفع ليصير فعلياً)";
+    return `<div class="pf-card"><h3>📐 من كشف ${esc(coLabel())} إلى الربح الحقيقي — كل المنتجات</h3><div class="pf-sub">${src}</div><div class="pf-wrap"><table class="pf-tbl"><tr><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr>
       ${ln("المسلَّم (" + f.units + " قطعة) — ما حصّلته الشركة", f.revenue, "السعر + التوصيل الذي دفعه الزبون")}
       ${ln("− توصيل وعمولة COD", -f.delivery, "الفعلي من الكشف حين يتوفر")}
       ${ln("= صافي الكشف", f.net, "ما تدفعه لك الشركة", 1)}
@@ -208,7 +208,7 @@ const AdminProfit = (() => {
     let body = "";
     if (typeof Admin === "undefined" || !Admin.computeFinance || !Admin.fin) body = '<div class="pf-card"><div class="pf-sub">بيانات الطلبات لم تُحمَّل بعد.</div></div>';
     else {
-      const g = range(), { K, per } = Admin.computeFinance(0, { from: g.from, to: g.to }), sp = S.spend ? spendBy(S.spend.spend) : null;
+      const g = range(), { K, per } = Admin.computeFinance(0, { from: g.from, to: g.to, co: S.co || "all" }), sp = S.spend ? spendBy(S.spend.spend) : null;
       const c = calc(K, { days: Math.max(1, Math.min(S.days, Math.round((Date.now() - g.from) / 864e5) + 1)), adsApi: S.spend ? S.spend.total_dzd : null, fixedMonthly: S.fixed });
       const shown = (Admin.orders || []).filter(o => { const t = new Date(o.date).getTime(); return t >= g.from && t < g.to && ["confirmee", "expediee", "livree", "echec"].includes(o.status); }).reduce((t, o) => t + (Number(o.total) || 0), 0);
       const subs = (Admin.orders || []).filter(o => { const t = new Date(o.date).getTime(); return t >= g.from && t < g.to && o.status === "livree"; }).reduce((t, o) => { const e = o.extra && typeof o.extra === "object" ? Number(o.extra["🎁 دعم الشحن"]) : 0; return t + (isFinite(e) ? e : 0); }, 0);
@@ -231,7 +231,7 @@ const AdminProfit = (() => {
         <div class="pf-card"><h3>الولايات${bad ? ` — ${bad} ولاية تخسر` : ""}</h3><div class="pf-wrap"><table class="pf-tbl"><tr><th>الولاية</th><th>مسلَّم</th><th>مرتجع</th><th>نسبة التسليم</th><th>الصافي قبل الإعلان</th></tr>${wil.slice(0, 25).map(w => `<tr><td>${esc(w.name)}</td><td>${w.ok}</td><td>${w.ko}</td><td>${pct(w.ok, w.n)}%</td><td class="${w.pre < 0 ? "neg" : "pos"}">${dz(w.pre)}</td></tr>`).join("") || '<tr><td colspan="5" class="pf-mut">لا بيانات</td></tr>'}</table></div></div>
         <div class="pf-card"><h3>مصاريف ثابتة شهرية (اختياري)</h3><div class="pf-row"><input id="pf-fixed" class="pf-in" type="number" min="0" value="${S.fixed || ""}" placeholder="إيجار، رواتب، اشتراكات…" dir="ltr"><button class="pf-btn" data-pf="fixed">حفظ</button></div><div class="pf-sub">تُوزَّع على الفترة المعروضة (${dz(c.fixed)} لآخر ${S.days} يوماً) وتُطرح من الصافي.</div></div>`;
     }
-    host.innerHTML = `<div class="pf-head"><div><h2>💰 الربح الحقيقي</h2><small>ما دخل جيبك فعلاً بعد التوصيل والمرتجعات وكلفة البضاعة والإعلانات</small></div><div class="pf-seg">${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}<button class="pf-btn g" data-pf="refresh">⟳ تحديث</button></div></div>
+    host.innerHTML = `<div class="pf-head"><div><h2>💰 الربح الحقيقي</h2><small>ما دخل جيبك فعلاً بعد التوصيل والمرتجعات وكلفة البضاعة والإعلانات</small></div><div class="pf-seg">${coSel()}${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}<button class="pf-btn g" data-pf="refresh">⟳ تحديث</button></div></div>
       ${S.err ? `<div class="pf-err">${esc(S.err)}</div>` : ""}${body}${S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : accounts()}`;
     const tk = $("pf-tok"); if (tk && S.tok) tk.value = S.tok;
   }
@@ -260,6 +260,10 @@ const AdminProfit = (() => {
     } catch (er) { show("حدث خطأ غير متوقع: " + (er && er.message || er)); }
     finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = lab; } }
   }
+  function coSel() {
+    try { const all = Admin.allDeliveryCompanies(), ks = Admin.enabledCompanyKeys(); if (ks.length < 2) return ""; return `<select id="pf-co" class="pf-in" aria-label="شركة التوصيل"><option value="all">كل الشركات</option>${ks.map(k => `<option value="${esc(k)}"${S.co === k ? " selected" : ""}>${esc((all[k] || {}).name || k)}</option>`).join("")}</select>`; } catch (e) { return ""; }
+  }
+  const coLabel = () => { try { return S.co && S.co !== "all" ? ((Admin.allDeliveryCompanies()[S.co] || {}).name || S.co) : "شركات التوصيل"; } catch (e) { return "شركات التوصيل"; } };
   async function onClick(e) {
     const t = e.target.closest("[data-pf]"); if (!t) return; const a = t.dataset.pf, id = +t.dataset.id; if (S.flash && a !== "fbconnect") { S.flash = ""; }
     if (a === "drange") { const f = ($("pf-d-from") || {}).value, to = ($("pf-d-to") || {}).value; if (!f || !to || dayMs(f) > dayMs(to)) { toast("حدّد فترة صحيحة: البداية قبل النهاية"); return; } S.dFrom = f; S.dTo = to; draw(); }
@@ -283,7 +287,7 @@ const AdminProfit = (() => {
     else if (a === "del") { if (!confirm("فصل هذا الحساب وحذف إنفاقه المخزَّن هنا؟ (حسابك الإعلاني نفسه لا يتأثر)")) return; await call("DELETE", `/v1/ads/accounts/${id}`); await loadAds(); draw(); }
     else if (a === "fixed") { S.fixed = Math.max(0, +($("pf-fixed") || {}).value || 0); try { await Priv.set("profitset", { fixed: S.fixed }); } catch (er) {} draw(); toast("حُفظت المصاريف الثابتة"); }
   }
-  function render() { css(); const host = $("profit-content"); if (!host) return; if (!$("pf-app")) { host.innerHTML = '<div id="pf-app"></div>'; $("pf-app").addEventListener("click", onClick); } refresh(); }
+  function render() { css(); const host = $("profit-content"); if (!host) return; if (!$("pf-app")) { host.innerHTML = '<div id="pf-app"></div>'; $("pf-app").addEventListener("click", onClick); $("pf-app").addEventListener("change", e => { if (e.target && e.target.id === "pf-co") { S.co = e.target.value; draw(); } }); } refresh(); }
   /* عودة من Facebook: #ads_oauth=ok|err — نفتح «الربح الحقيقي» بعد أن تستقر اللوحة (حارس الرئيسية ينتهي خلال 3 ثوانٍ) ثم نمسح الوسم من العنوان */
   function oauthReturn() {
     let h; try { h = new URLSearchParams(location.hash.replace(/^#/, "")); } catch (e) { return; } const st = h.get("ads_oauth"); if (st !== "ok" && st !== "err") return;

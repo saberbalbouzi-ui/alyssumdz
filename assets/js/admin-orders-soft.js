@@ -7,7 +7,9 @@
     const L = list(), today = ymd(new Date());
     const set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
     set("os-total", L.length);
-    set("os-today", L.filter(o => { const d = new Date(o.date); return !isNaN(d) && ymd(d) === today; }).length);
+    /* طلبات اليوم تشمل المؤرشفة أيضاً (أرشفة «بداية جديدة» أو الإرسال لا تُنقص عدد ما وصل اليوم) */
+    let T = L; try { if (typeof AdminArchive !== "undefined" && AdminArchive.allOrders) T = AdminArchive.allOrders(); } catch (_) { }
+    set("os-today", T.filter(o => { const d = new Date(o.date); return !isNaN(d) && ymd(d) === today; }).length);
     set("os-wait", L.filter(o => o.status === "nouvelle").length);
     set("os-way", L.filter(o => o.status === "expediee").length);
     }
