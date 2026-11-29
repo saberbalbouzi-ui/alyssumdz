@@ -8,7 +8,7 @@ import { randHex, sha256Hex } from "../util.js";
 import { verifyActor, hasPerm } from "../laura/actor.js";
 import { TOOLS, toolByName, visibleTools, ToolError } from "../laura/tools.js";
 import { validateArgs } from "../laura/validate.js";
-import { generate, LlmError, llmConfigured } from "../laura/provider.js";
+import { generate, generateStream, LlmError, llmConfigured } from "../laura/provider.js";
 
 const MAX_ROUNDS = 4, MAX_CALLS = 8, PENDING_TTL = 600, MAX_PENDING = 20, MAX_HIST = 12, MAX_TEXT = 2000, RESULT_CAP = 6000, MAX_STATS = 45000, MAX_MEM = 40;
 const SYSTEM = `أنت LAURA، المساعدة التنفيذية لمتجر على منصة ALYSSUM (دفع عند الاستلام في الجزائر). العملة: الدينار الجزائري (دج).
@@ -119,7 +119,8 @@ export const laura = {
       const actor = await resolveActor(req); return ok({ role: actor.role, tools: visible(req, actor, String(req.query.caps ?? "").split(",")).map((t) => ({ name: t.name, tier: t.tier, description: t.description })) });
     });
 
-    r.post("/v1/laura/chat", { scope: "laura:chat", limit: { key: "laura", max: 20, win: 60 }, summary: "محادثة LAURA: { message, history?: [{role:user|assistant,text}], lang? } ← { reply, state, tools[], pending[] }" }, async (req) => {
+    /* المحادثة: chatRun هو المحرّك الوحيد (JSON عادي أو بثّ SSE عند stream:true) — نفس الصلاحيات والأدوات والتحقق؛ emit اختياري لأحداث العرض فقط */
+    const chatRun = async (req, emit) => {
       if (req.raw.length > 90000) throw new HttpError(413, "payload_too_large", "الطلب كبير");
       const b = req.json(), msg = typeof b.message === "string" ? b.message.trim() : ""; if (!msg || msg.length > MAX_TEXT) throw new HttpError(400, "validation_error", "message نص من 1 إلى 2000 حرف");
       const client = ["admin", "spatial"].includes(b.client) ? b.client : "api";                       // الواجهة المستدعية (لا تؤثر على الصلاحيات)
@@ -129,13 +130,13 @@ export const laura = {
       let calls = 0, reply = "", rounds = 0, state = "done";
       try {
         for (; rounds < MAX_ROUNDS; rounds++) {
-          const out = await generate(ctx.config, ctx.fetchFn, { system: SYSTEM + uiNote(b.lang), contents, tools: tools.map(decl) }); if (out.usage) { usage.in += out.usage.in; usage.out += out.usage.out; }
+          emit?.("round", { n: rounds + 1 }); const gen = { system: SYSTEM + uiNote(b.lang), contents, tools: tools.map(decl) }, out = emit ? await generateStream(ctx.config, ctx.fetchFn, { ...gen, onText: (t) => emit("delta", { t }) }) : await generate(ctx.config, ctx.fetchFn, gen); if (out.usage) { usage.in += out.usage.in; usage.out += out.usage.out; }
           if (!out.calls.length) { reply = out.text; break; }
           contents.push({ role: "model", parts: out.parts.filter((p) => p.functionCall || typeof p.text === "string") });
           const resp = [];
           for (const c of out.calls) {
             if (calls >= MAX_CALLS) { resp.push({ functionResponse: { name: c.name, response: { error: "too_many_calls" } } }); continue; } calls++;
-            const t = tools.find((x) => x.name === c.name), t0 = Date.now(); let result, step = { name: String(c.name).slice(0, 40) };
+            const t = tools.find((x) => x.name === c.name), t0 = Date.now(); let result, step = { name: String(c.name).slice(0, 40) }; emit?.("tool", { name: step.name });
             if (!t) { result = { error: "tool_unavailable" }; Object.assign(step, { ok: false, code: toolByName(c.name) ? "forbidden" : "unknown_tool" }); await aud(actor, "laura.denied", req.tenant.id, { tool: step.name, why: toolByName(c.name) ? "no_permission" : "unknown_tool" }); }
             else {
               const v = validateArgs(t.parameters, c.args);
@@ -148,7 +149,7 @@ export const laura = {
                 catch (e) { if (!(e instanceof ToolError)) throw e; result = { error: e.code, message: e.message }; Object.assign(step, { ok: false, code: e.code }); }
               }
             }
-            steps.push(step); resp.push({ functionResponse: { name: c.name, response: { result } } });
+            steps.push(step); emit?.("step", step); if (step.pending) emit?.("pending", pending[pending.length - 1]); resp.push({ functionResponse: { name: c.name, response: { result } } });
           }
           contents.push({ role: "user", parts: resp });
         }
@@ -160,7 +161,21 @@ export const laura = {
       else if (pending.length) state = "awaiting_approval";
       if (!reply && pending.length) { state = "awaiting_approval"; reply = lang === "fr" ? "J'ai demandé votre approbation avant d'exécuter." : lang === "en" ? "I've asked for your approval before doing it." : "طلبتُ موافقتك قبل التنفيذ."; }
       await convSave(req.tenant.id, actor.sub, [...mem, { r: "u", t: msg, at: ctx.nowS(), c: client }, { r: "a", t: reply.slice(0, MAX_TEXT), at: ctx.nowS(), c: client }]);   // الذاكرة تُحفظ بعد نجاح الردّ فقط
-      return ok({ ok: true, reply, state, lang, rounds: rounds >= MAX_ROUNDS ? MAX_ROUNDS : rounds + 1, tools: steps, pending, usage, actor: { role: actor.role, signed: actor.signed } });
+      return { ok: true, reply, state, lang, rounds: rounds >= MAX_ROUNDS ? MAX_ROUNDS : rounds + 1, tools: steps, pending, usage, actor: { role: actor.role, signed: actor.signed } };
+    };
+    r.post("/v1/laura/chat", { scope: "laura:chat", limit: { key: "laura", max: 20, win: 60 }, summary: "محادثة LAURA: { message, history?: [{role:user|assistant,text}], lang?, stream?:true } ← { reply, state, tools[], pending[] } أو (stream:true) تدفّق SSE: round/delta/tool/step/pending ثم final (أو error)" }, async (req) => {
+      let wantStream = false; try { wantStream = req.json().stream === true; } catch { /* يرفضه chatRun بخطأ التحقق */ }
+      if (!wantStream) return ok(await chatRun(req, null));
+      /* فحوص ما قبل البثّ: هوية/تحقق/إعداد النموذج تُرفض بحالة HTTP عادية (لا بثّ يبدأ بخطأ داخله) */
+      if (req.raw.length > 90000) throw new HttpError(413, "payload_too_large", "الطلب كبير"); { const m = req.json().message; if (typeof m !== "string" || !m.trim() || m.trim().length > MAX_TEXT) throw new HttpError(400, "validation_error", "message نص من 1 إلى 2000 حرف"); }
+      await resolveActor(req); if (!llmConfigured(ctx.config)) throw new HttpError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
+      const enc = new TextEncoder(), stream = new ReadableStream({ async start(ctl) {
+        const send = (ev, d) => { try { ctl.enqueue(enc.encode(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`)); } catch { /* العميل أغلق الاتصال */ } };
+        try { send("final", await chatRun(req, send)); }
+        catch (e) { send("error", e instanceof HttpError ? { code: e.code, message: e.message, status: e.status } : { code: "internal", message: "خطأ داخلي", status: 500 }); }
+        try { ctl.close(); } catch { /* مغلق */ }
+      } });
+      return { status: 200, headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" }, stream };
     });
 
     async function queueWrite(t, args, req, actor, lang, h) {

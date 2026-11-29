@@ -175,12 +175,26 @@
     let np = null, source = "store_file"; try { np = await readBack(GH, a.slug); } catch (_) { np = null; } if (!np) { np = p; source = "memory"; }
     return { ok: true, observed: { slug: a.slug, freeShip: !!np.freeShip, source } };
   }
+  async function offerSet(c, a) {
+    const { A, GH } = c; if (!a || !SLUG.test(String(a.slug || "")) || !Number.isInteger(a.qty) || a.qty < 2 || a.qty > 20 || !Number.isInteger(a.price) || a.price < 1 || a.price > 10000000 || (a.free !== undefined && !(Number.isInteger(a.free) && a.free >= 0 && a.free <= 10))) return { ok: false, code: "invalid" };
+    const p = A.products.find(x => x.slug === a.slug); if (!p) return { ok: false, code: "not_found" }; if (!simple(p)) return { ok: false, code: "has_variants" };
+    try { const cfg = GH.cfg(); if (!cfg || !cfg.token) return { ok: false, code: "no_publish" }; } catch (_) { return { ok: false, code: "no_publish" }; }
+    const before = JSON.stringify(Array.isArray(p.offers) ? p.offers : null), offers = (Array.isArray(p.offers) ? p.offers : []).map(o => Object.assign({}, o)), free = a.free || 0, ix = offers.findIndex(o => Number(o.qty) === a.qty);
+    if (ix >= 0) Object.assign(offers[ix], { qty: a.qty, price: a.price, free }); else offers.push({ qty: a.qty, price: a.price, free });
+    if (!offers.some(o => Number(o.qty) === 1)) offers.unshift({ qty: 1, price: Number(p.price) || 0, free: 0 });                  /* عرض القطعة الواحدة يبقى (السعر الأساسي) */
+    offers.sort((x, y) => Number(x.qty) - Number(y.qty)); p.offers = offers; try { A.renderProducts && A.renderProducts(); } catch (_) { }
+    const pub = await publish(A); if (!pub) { p.offers = JSON.parse(before); A._stockDirty = false; try { A.renderProducts && A.renderProducts(); } catch (_) { } return { ok: false, code: "publish_failed" }; }
+    let np = null, source = "store_file"; try { np = await readBack(GH, a.slug); } catch (_) { np = null; } if (!np) { np = p; source = "memory"; }
+    const o = (np.offers || []).find(x => Number(x.qty) === a.qty); if (!o) return { ok: false, code: "not_saved" };
+    return { ok: true, observed: { slug: a.slug, qty: Number(o.qty), price: Number(o.price), free: Number(o.free) || 0, source } };
+  }
   async function run(action) {
     snapAt = 0;                                                                                          /* بعد أي تنفيذ تُقرأ اللقطة من جديد */
     try {
       if (!action || typeof action !== "object") return { ok: false, code: "unsupported" };
       if (action.tool === "product_set_stock") return await apply("stock", action.args);
       if (action.tool === "product_set_price") return await apply("price", action.args);
+      if (action.tool === "product_set_offer") { const c = ctx(); if (!c) return { ok: false, code: "no_session" }; return await offerSet(c, action.args); }
       if (action.tool === "shipping_fee_set" || action.tool === "shipping_zone_set" || action.tool === "product_set_free_shipping") { const c = ctx(); if (!c) return { ok: false, code: "no_session" }; return action.tool === "shipping_fee_set" ? await shippingFee(c, action.args) : action.tool === "shipping_zone_set" ? await shippingZone(c, action.args) : await freeShip(c, action.args); }
       if (action.tool === "payment_method_set") { const c = ctx(); if (!c) return { ok: false, code: "no_session" }; return await paymentMethod(c, action.args); }
       if (action.tool === "maintenance_set" || action.tool === "announcement_set") { const c = ctx(); if (!c) return { ok: false, code: "no_session" }; return action.tool === "maintenance_set" ? await maintenance(c, action.args) : await announcement(c, action.args); }
