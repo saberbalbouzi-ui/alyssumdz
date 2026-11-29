@@ -137,7 +137,7 @@ const AdminProfit = (() => {
   /* ── واجهة ── */
   const css = () => {
     if ($("pf-css")) return; const st = document.createElement("style"); st.id = "pf-css";
-    st.textContent = `#pf-app{max-width:1200px;margin:0 auto;display:grid;gap:.9rem;color:#fff}.pf-head{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.pf-head h2{margin:0;font-size:1.45rem}.pf-head small{display:block;opacity:.75}
+    st.textContent = `#pf-app,#pf-acc-app{max-width:1200px;margin:0 auto;display:grid;gap:.9rem;color:#fff}.pf-head{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.pf-head h2{margin:0;font-size:1.45rem}.pf-head small{display:block;opacity:.75}
 .pf-btn{padding:.55rem 1rem;border-radius:12px;font:inherit;font-weight:800;font-size:.88rem;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;border:1px solid rgba(170,220,10,.6);background:linear-gradient(180deg,rgba(170,220,10,.45),rgba(170,220,10,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.22),0 3px 10px rgba(0,0,0,.25);backdrop-filter:blur(6px);transition:.15s}
 .pf-btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.pf-btn:disabled{opacity:.45;pointer-events:none}.pf-btn.g{border-color:rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}.pf-btn.o{border-color:rgba(251,146,60,.65);background:linear-gradient(180deg,rgba(251,146,60,.45),rgba(251,146,60,.16))}.pf-btn.r{border-color:rgba(239,68,68,.6);background:linear-gradient(180deg,rgba(239,68,68,.42),rgba(239,68,68,.14))}
 .pf-seg{display:flex;gap:.3rem;flex-wrap:wrap}.pf-seg button{padding:.35rem .8rem;border-radius:99px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}.pf-seg button.on{background:linear-gradient(180deg,rgba(170,220,10,.42),rgba(170,220,10,.16));border-color:rgba(170,220,10,.65)}
@@ -197,12 +197,28 @@ const AdminProfit = (() => {
   }
 
   /* ما كتبه المستخدم في نموذج الربط يبقى عند أي إعادة رسم (تحديث/تبديل الفترة) بدل أن يُمسح قبل الضغط على «حفظ» */
+  /* حسابات الإعلانات المربوطة (Meta/TikTok) تُدار من صفحة «الحملات الإعلانية» (#ads-accounts) لا من «الربح الحقيقي»؛ نفس البيانات والمعالج */
+  function drawAcc() {
+    const h = $("pf-acc-app"); if (!h) return; keepDraft();
+    h.innerHTML = (S.err ? `<div class="pf-err">${esc(S.err)}</div>` : "") + (S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : accounts());
+    const tk = $("pf-tok"); if (tk && S.tok) tk.value = S.tok;
+    const n = $("ads-acc-n"); if (n) n.textContent = S.off ? "" : (S.ads.length ? S.ads.length + " مربوط" : "لا حساب مربوط");
+  }
+  async function mountAccounts(open) {
+    const host = $("ads-accounts"); if (!host) return; const card = $("ads-acc-card");
+    try { if (typeof AdminRoles !== "undefined" && AdminRoles.isReadOnly && AdminRoles.isReadOnly()) { if (card) card.hidden = true; return; } } catch (e) { } if (card) card.hidden = false;
+    css(); if (!$("pf-acc-app")) { host.innerHTML = '<div id="pf-acc-app"></div>'; $("pf-acc-app").addEventListener("click", onClick); }
+    if (open && card) card.open = true;
+    if (!S.accBusy && (!S.accT || Date.now() - S.accT > 60000)) { S.accBusy = true; S.accT = Date.now(); try { await loadAds(); } catch (e) { } S.accBusy = false; }
+    drawAcc();
+  }
   function keepDraft() {
     const f = S.form, g = id => $(id); if (!f || !g("pf-form")) return;
     ["pf-acc:account_id", "pf-name:name", "pf-cur:currency", "pf-fx:fx", "pf-prov:provider"].forEach(x => { const [id, k] = x.split(":"); if (g(id) && !g(id).disabled) f[k] = g(id).value; });
     if (g("pf-tok")) S.tok = g("pf-tok").value;
   }
-  function draw() {
+  function draw() { drawMain(); drawAcc(); }
+  function drawMain() {
     css(); const host = $("pf-app"); if (!host) return; keepDraft();
     if (S.busy && !S.fin) { host.innerHTML = '<div class="pf-card"><div class="pf-sub">جارٍ الحساب…</div></div>'; return; }
     let body = "";
@@ -232,7 +248,7 @@ const AdminProfit = (() => {
         <div class="pf-card"><h3>مصاريف ثابتة شهرية (اختياري)</h3><div class="pf-row"><input id="pf-fixed" class="pf-in" type="number" min="0" value="${S.fixed || ""}" placeholder="إيجار، رواتب، اشتراكات…" dir="ltr"><button class="pf-btn" data-pf="fixed">حفظ</button></div><div class="pf-sub">تُوزَّع على الفترة المعروضة (${dz(c.fixed)} لآخر ${S.days} يوماً) وتُطرح من الصافي.</div></div>`;
     }
     host.innerHTML = `<div class="pf-head"><div><h2>💰 الربح الحقيقي</h2><small>ما دخل جيبك فعلاً بعد التوصيل والمرتجعات وكلفة البضاعة والإعلانات</small></div><div class="pf-seg">${coSel()}${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}<button class="pf-btn g" data-pf="refresh">⟳ تحديث</button></div></div>
-      ${S.err ? `<div class="pf-err">${esc(S.err)}</div>` : ""}${body}${S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : accounts()}`;
+      ${S.err ? `<div class="pf-err">${esc(S.err)}</div>` : ""}${body}${S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : `<div class="pf-card"><div class="pf-head"><div><b>🔗 حسابات الإعلانات</b><div class="pf-sub">${S.ads.length ? S.ads.length + " حساب مربوط" : "لا حساب مربوط"} — يُدار الربط من صفحة «الحملات الإعلانية».</div></div><button class="pf-btn g" data-pf="goads">فتح الحملات الإعلانية</button></div></div>`}`;
     const tk = $("pf-tok"); if (tk && S.tok) tk.value = S.tok;
   }
 
@@ -266,6 +282,7 @@ const AdminProfit = (() => {
   const coLabel = () => { try { return S.co && S.co !== "all" ? ((Admin.allDeliveryCompanies()[S.co] || {}).name || S.co) : "شركات التوصيل"; } catch (e) { return "شركات التوصيل"; } };
   async function onClick(e) {
     const t = e.target.closest("[data-pf]"); if (!t) return; const a = t.dataset.pf, id = +t.dataset.id; if (S.flash && a !== "fbconnect") { S.flash = ""; }
+    if (a === "goads") { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'ads'")); try { Admin.tab("ads", b); } catch (er) { } return; }
     if (a === "drange") { const f = ($("pf-d-from") || {}).value, to = ($("pf-d-to") || {}).value; if (!f || !to || dayMs(f) > dayMs(to)) { toast("حدّد فترة صحيحة: البداية قبل النهاية"); return; } S.dFrom = f; S.dTo = to; draw(); }
     else if (a === "dq") { const d = t.dataset.d, now = new Date(); S.dTo = iso(now); S.dFrom = d === "m" ? iso(new Date(now.getFullYear(), now.getMonth(), 1)) : iso(new Date(Date.now() - (+d - 1) * 864e5)); draw(); }
     else if (a === "days") { S.days = +t.dataset.d; await loadAds(); draw(); }
@@ -295,7 +312,7 @@ const AdminProfit = (() => {
     const t0 = Date.now(), iv = setInterval(() => {
       if (Date.now() - t0 > 300000) return clearInterval(iv);
       const app = $("app"); if (typeof Admin === "undefined" || !Admin.tab || !app || app.classList.contains("hidden") || !Array.isArray(Admin.orders)) return;
-      clearInterval(iv); setTimeout(() => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'profit'")); Admin.openProfit(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }, 3500);
+      clearInterval(iv); setTimeout(() => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'ads'")); try { Admin.tab("ads", b); } catch (er) { } setTimeout(() => mountAccounts(true), 400); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }, 3500);
     }, 500);
   }
   function init() {
@@ -306,6 +323,6 @@ const AdminProfit = (() => {
     w(); setTimeout(w, 500);
   }
   if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init(); }
-  return { render, refresh, S, calc, flow, flowHtml, daily, oauthReturn, spendBy, campaigns, _t: { norm, pct } };
+  return { render, refresh, mountAccounts, S, calc, flow, flowHtml, daily, oauthReturn, spendBy, campaigns, _t: { norm, pct } };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AdminProfit;

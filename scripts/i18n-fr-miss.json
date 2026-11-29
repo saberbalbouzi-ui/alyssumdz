@@ -1422,5 +1422,20 @@
  "اليوم": "Aujourd'hui",
  "أمس": "Hier",
  "فترة مخصصة": "Période personnalisée",
- "إجمالي": "Total"
+ "إجمالي": "Total",
+ "ربط حسابات الإعلانات": "Relier les comptes publicitaires",
+ "مربوط": "relié",
+ "لا حساب مربوط": "Aucun compte relié",
+ "يُدار الربط من صفحة «الحملات الإعلانية»": "La liaison se gère depuis la page « Campagnes publicitaires »",
+ "حسابات الإعلانات": "Comptes publicitaires",
+ "حساب مربوط": "compte relié",
+ "ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح»": "La liaison des comptes publicitaires n'est pas disponible dans cette configuration ; les chiffres reposent sur l'estimation de la publicité dans « Stock et bénéfices »",
+ "حسب شركة التوصيل": "Par société de livraison",
+ "مؤكَّدة": "Confirmées",
+ "تسليم": "Livraison",
+ "إرجاع": "Retour",
+ "لم تُرسَل بعد": "Pas encore envoyées",
+ "الطلبات": "Commandes",
+ "الصافي": "Net",
+ "السعر الإجمالي": "Prix total"
 }

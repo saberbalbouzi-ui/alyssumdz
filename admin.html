@@ -274,7 +274,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=f532abb7">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=09eee431">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=2945ffcc">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=68211c30">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -676,6 +676,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <button type="button" class="small ad-new" onclick="Admin.addAdRow()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة حملة جديدة</button>
     <div id="fin-ads-rows"></div>
     <div id="fin-ads-rep"></div>
+    <details class="card ads-acc" id="ads-acc-card"><summary>🔗 ربط حسابات الإعلانات <small id="ads-acc-n"></small></summary><div id="ads-accounts"></div></details>
   </div>
 
   <div id="tab-analytics" class="hidden">
@@ -1797,6 +1798,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-home.js?v=173ad9bc"></script>
 <script src="assets/js/admin-tablesel.js?v=766477a2"></script>
 <script src="assets/js/admin-mtables.js?v=de8a93bd"></script>
+<script src="assets/js/admin-readable.js?v=bd7ba842"></script>
 <script src="assets/js/admin-coparcels.js?v=68b8b789"></script>
 <script src="assets/js/admin-orders-plus.js?v=21a0f587"></script>
 <script src="assets/js/admin-keys.js?v=9424e8a1"></script>
@@ -1825,7 +1827,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-callcenter.js?v=1520d386"></script>
 <script src="assets/js/admin-callsync.js?v=17265a9a"></script>
 <script src="assets/js/admin-dispatch.js?v=dbf65026"></script>
-<script src="assets/js/admin-profit.js?v=60167351"></script>
+<script src="assets/js/admin-profit.js?v=232037ce"></script>
 <script src="assets/js/admin-wallet.js?v=5827c8ee"></script>
 <script src="assets/js/admin-edition.js?v=59d38a2d"></script>
 <script src="assets/js/admin-kind.js?v=5dec6f2b"></script>
@@ -2914,7 +2916,7 @@ const Admin = {
       if(el) el.classList.toggle("hidden", x!==t);
     });
     if(t==="finance"){ this.renderFinance(); if(this._finV === "real"){ try{ AdminProfit.render(); }catch(e){} } }
-    if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } }
+    if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } try{ if(typeof AdminProfit !== "undefined") AdminProfit.mountAccounts(); }catch(e){ console.warn("ads-acc", e); } }
     if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._rc = null; this.ccView(this._ccV || "cost"); }
     if(t==="setup") this.renderSetup();
     if(t==="repeat") this.renderRepeat();

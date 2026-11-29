@@ -1672,8 +1672,8 @@
   "id": "fb-connect-oneclick",
   "t": "Relier votre compte publicitaire Facebook en un clic",
   "k": "relier Facebook Meta Instagram publicités compte publicitaire dépenses bénéfice réel connexion jeton d'accès renouvellement lien expiré reconnecter ads ربط فيسبوك facebook meta انستغرام اعلانات حساب اعلاني الانفاق الربح الحقيقي تسجيل الدخول رمز الوصول تجديد انتهى الربط اعادة الربط ads",
-  "a": "Depuis **Bénéfice réel ← Relier les comptes**, cliquez sur **« Relier via Facebook »** : vous vous connectez et acceptez l'autorisation **de lecture des publicités uniquement** (nous ne modifions rien à vos campagnes), puis vous choisissez le compte publicitaire dont vous voulez récupérer les dépenses.\n\nSi le compte est en dollars ou en euros, saisissez le **taux de change vers le dinar** avec lequel vous payez réellement (vous pourrez le modifier plus tard, il s'appliquera à toute la période). Aucun code n'est à copier.\n\nLa liaison se renouvelle automatiquement avant expiration. Si « La liaison Facebook a expiré » apparaît, cliquez sur **« Reconnecter »**. Vous pouvez toujours passer par la **liaison manuelle avec le jeton** si la liaison rapide n'apparaît pas.",
-  "go": "profit"
+  "a": "Depuis **Campagnes publicitaires ← Relier les comptes publicitaires** (en bas de la page), cliquez sur **« Relier via Facebook »** : vous vous connectez et acceptez l'autorisation **de lecture des publicités uniquement** (nous ne modifions rien à vos campagnes), puis vous choisissez le compte publicitaire dont vous voulez récupérer les dépenses.\n\nSi le compte est en dollars ou en euros, saisissez le **taux de change vers le dinar** avec lequel vous payez réellement (vous pourrez le modifier plus tard, il s'appliquera à toute la période). Aucun code n'est à copier.\n\nLa liaison se renouvelle automatiquement avant expiration. Si « La liaison Facebook a expiré » apparaît, cliquez sur **« Reconnecter »**. Vous pouvez toujours passer par la **liaison manuelle avec le jeton** si la liaison rapide n'apparaît pas.",
+  "go": "ads"
  },
  {
   "id": "wallet-tab",

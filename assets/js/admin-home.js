@@ -168,7 +168,7 @@ const AdminHome = (() => {
       const x = reg[tr]; if (!x || !(x.at >= from && x.at < to) || seen.has(String(x.id))) return; seen.add(String(x.id)); n++;
       const o = (a.orders || []).find(q => String(q.id) === String(x.id)); if (!o) { miss++; return; }
       const t = Number(o.total) || 0; let fee = 0; try { fee = a.carrierFee ? (a.carrierFee(x.co, o) || 0) : 0; } catch (e) { } if (!fee) { fee = Number(o.fee) || 0; est++; }
-      total += t; del += fee; by[x.co || ""] = (by[x.co || ""] || 0) + 1;
+      total += t; del += fee; const g = by[x.co || ""] || (by[x.co || ""] = { n: 0, total: 0, del: 0 }); g.n++; g.total += t; g.del += fee;
     });
     return { n, total, del, net: total - del, miss, est, by };
   }
@@ -180,7 +180,14 @@ const AdminHome = (() => {
     const hint = (T.miss ? " · " + num(T.miss) + " طلب محذوف لا يُحسب مبلغه" : "") + (T.est ? " · تعريفة الشركة غير معروفة لـ" + num(T.est) + " فاستُعمل رسم الطلب" : "");
     return '<div class="ah-card" style="margin:0 0 14px"><h3>إحصائيات اليوم <small>الطلبات المرسَلة اليوم إلى شركات التوصيل</small></h3><div class="ah-pay ah-pays">'
       + tile("عدد الطلبات المرسَلة", num(T.n), "اليوم") + tile("السعر الإجمالي", money(T.total), "مجموع ما يدفعه الزبائن") + tile("سعر التوصيل", money(T.del), "تعريفة الشركات") + tile("الصافي", money(T.net), "الإجمالي − التوصيل", T.net < 0) + "</div>"
-      + (hint ? '<div class="hint" style="margin:.5rem 0 0">' + hint.slice(3) + "</div>" : "") + "</div>";
+      + coToday(T) + (hint ? '<div class="hint" style="margin:.5rem 0 0">' + hint.slice(3) + "</div>" : "") + "</div>";
+  }
+  /* لا تُخلط حسابات الشركات: عند وجود أكثر من شركة أُرسل إليها اليوم يظهر جدول لكل شركة على حدة */
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const coName = k => { try { return (typeof AdminCoStats !== "undefined" ? AdminCoStats.nameOf(k) : "") || ((A().allDeliveryCompanies() || {})[k] || {}).name || k || "—"; } catch (e) { return k || "—"; } };
+  function coToday(T) {
+    const ks = Object.keys(T.by || {}).filter(k => T.by[k] && T.by[k].n); if (ks.length < 2) return "";
+    return '<div class="ah-cot"><b>حسب شركة التوصيل</b><table><thead><tr><th></th><th>الطلبات</th><th>السعر الإجمالي</th><th>التوصيل</th><th>الصافي</th></tr></thead><tbody>' + ks.map(k => { const g = T.by[k]; return "<tr><td>" + esc(coName(k)) + "</td><td>" + num(g.n) + "</td><td>" + money(g.total) + "</td><td>" + money(g.del) + "</td><td>" + money(g.total - g.del) + "</td></tr>"; }).join("") + "</tbody></table></div>";
   }
   function payCard() {
     if (typeof AdminPayments === "undefined" || !hasTab("payments")) return "";
@@ -230,7 +237,14 @@ const AdminHome = (() => {
     const c = cur.filter(isConf), n = c.length, d = c.filter(o => o.status === "livree").length, r = c.filter(o => o.status === "echec").length, p = n - d - r;
     const seg = (v, col) => v ? `<i style="flex:${v};background:${col}"></i>` : "";
     const col = (lb, v, col, cls) => `<div class="rt-c"><span><u style="background:${col}"></u>${lb}</span><b>${num(v)}</b><div class="rt-m"><i style="width:${n ? Math.max(2, v / n * 100) : 0}%;background:${col}"></i></div><small>${pct(v, n)} من ${num(n)} مؤكَّدة</small></div>`;
-    return `<div class="ah-card"><h3>نسب التسليم والإرجاع <small>${perT} · ${num(cur.length)} طلب أُنشئ</small></h3>${n ? `<div class="rt-bar">${seg(d, C_OK)}${seg(p, C_RUN)}${seg(r, C_RET)}</div><div class="rt-g">${col("تم التسليم", d, C_OK)}${col("مرتجعة / فشل", r, C_RET)}${col("قيد الطريق", p, C_RUN)}</div>` : '<div class="em">لا طلبات مؤكَّدة في هذه الفترة</div>'}</div>`;
+    return `<div class="ah-card"><h3>نسب التسليم والإرجاع <small>${perT} · ${num(cur.length)} طلب أُنشئ</small></h3>${n ? `<div class="rt-bar">${seg(d, C_OK)}${seg(p, C_RUN)}${seg(r, C_RET)}</div><div class="rt-g">${col("تم التسليم", d, C_OK)}${col("مرتجعة / فشل", r, C_RET)}${col("قيد الطريق", p, C_RUN)}</div>${coRates(c)}` : '<div class="em">لا طلبات مؤكَّدة في هذه الفترة</div>'}</div>`;
+  }
+  /* نسب التسليم والإرجاع لكل شركة توصيل على حدة (أكثر من شركة فقط)؛ الطلبات المؤكَّدة التي لم تُرسَل بعد في سطر مستقل */
+  function coRates(c) {
+    const a = A(), g = {}; c.forEach(o => { let k = ""; try { const t = a.trackingOf && a.trackingOf(o); k = (t && t.company) || ""; } catch (e) { } const x = g[k] || (g[k] = { n: 0, d: 0, r: 0 }); x.n++; if (o.status === "livree") x.d++; else if (o.status === "echec") x.r++; });
+    const ks = Object.keys(g).filter(k => k); if (ks.length < 2) return "";
+    const row = (lb, x) => "<tr><td>" + lb + "</td><td>" + num(x.n) + "</td><td>" + pct(x.d, x.n) + "</td><td>" + pct(x.r, x.n) + "</td><td>" + pct(x.n - x.d - x.r, x.n) + "</td></tr>";
+    return '<div class="ah-cot"><b>حسب شركة التوصيل</b><table><thead><tr><th></th><th>مؤكَّدة</th><th>تسليم</th><th>إرجاع</th><th>في الطريق</th></tr></thead><tbody>' + ks.map(k => row(esc(coName(k)), g[k])).join("") + (g[""] ? row("لم تُرسَل بعد", g[""]) : "") + "</tbody></table></div>";
   }
   /* نسبة التسليم لكل ولاية: أكثر 8 ولايات طلباً (كل التواريخ)، والنسبة من الطلبات المنتهية (سُلّمت أو رجعت)؛ الولاية الصفرية تظهر بالأحمر */
   function wilayaCard(all) {
