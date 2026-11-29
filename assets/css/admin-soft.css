@@ -954,3 +954,36 @@ html.white #pf-app .pf-note{background:#fff3d6;border-color:rgba(183,121,31,.35)
 html.white #pf-app .pf-err{background:#fde7e7;border-color:rgba(198,40,40,.4);color:#8a1c1c}
 html.white #pf-app .pf-form input,html.white #pf-app .pf-form select,html.white #pf-app .pf-in{background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important}
 html.white #pf-app .pf-acc{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
+
+/* ═══ المدفوعات + تكلفة المنتجات بمظهر الصفحات الجديدة (فاتح) ═══ */
+html.white #pm{color:#0f172a}
+html.white #pm .pm-head.ord-head{justify-content:flex-start;margin:.2rem 0 .8rem}
+html.white #pm .pm-note{color:#3b4656;font-weight:600}
+html.white #pm .pm-card{background:#fff;border:0;border-radius:22px;box-shadow:0 6px 18px rgba(16,24,40,.07);color:#0f172a}
+html.white #pm .pm-tabs{flex-wrap:nowrap!important;overflow-x:auto;gap:.5rem!important;padding:.1rem 0 .3rem}
+html.white #pm .pm-btn:not(#_){flex:0 0 auto;min-height:46px;padding:0 1.1rem;border-radius:16px;background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.08)!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important;font-weight:900;white-space:nowrap}
+html.white #pm .pm-btn.pm-primary:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;border-color:transparent!important;box-shadow:none!important}
+html.white #pm .pm-btn:hover{transform:none}
+html.white #pm .pm-del:not(#_){background:#fde7e7!important;color:#c62828!important;border-color:transparent!important}
+html.white #pm input,html.white #pm select,html.white #pm textarea{background:#fff;color:#0f172a;border:1px solid rgba(16,24,40,.14);border-radius:12px}
+html.white #pm select option{background:#fff;color:#0f172a}
+html.white #pm th{color:#475569;font-weight:900}
+html.white #pm th,html.white #pm td{border-bottom-color:rgba(16,24,40,.09)}
+html.white #pm .pm-add{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
+html.white #pm .pm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.5rem}
+html.white #pm .pm-stat{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:.35rem;padding:.8rem .5rem;border-radius:20px;box-shadow:none}
+html.white #pm .pm-stat small{color:#1f2937;font-weight:800;white-space:normal;font-size:.74rem;line-height:1.35;display:block}
+html.white #pm .pm-stat b{font-size:1.25rem;font-weight:900;white-space:nowrap}
+html.white #pm .pm-grid>.pm-stat:nth-child(1){background:#eaf8dc}html.white #pm .pm-grid>.pm-stat:nth-child(2){background:#fff3d6}
+html.white #pm .pm-grid>.pm-stat:nth-child(3){background:#e3efff}html.white #pm .pm-grid>.pm-stat:nth-child(4){background:#fde7e7}
+html.white #pm .pm-paid{color:#15803d}html.white #pm .pm-refunded{color:#c62828}html.white #pm .pm-error{color:#c62828}
+html.white #pm .pm-badge{background:#f1f3f6;color:#0f172a}
+html.white #pm .pm-auto{color:#15803d;border-color:rgba(21,128,61,.4)}html.white #pm .pm-man{color:#b26a00;border-color:rgba(178,106,0,.4)}
+html.white #pm .pm-dl{border-bottom-color:rgba(16,24,40,.09)}
+/* تكلفة المنتجات */
+#tab-costs .ord-head{margin-bottom:.7rem}
+#tab-costs #cc-seg{display:flex;gap:.5rem;overflow-x:auto;padding:.1rem 0 .3rem;margin-bottom:.7rem}
+#tab-costs #cc-seg button{flex:0 0 auto;min-height:48px;padding:0 1.1rem;border-radius:16px!important;font-weight:900;white-space:nowrap;margin:0!important}
+#tab-costs #cc-seg button:not(.on):not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.08)!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important}
+#tab-costs #fin-cc{border-radius:22px;padding:.9rem}
+#tab-costs #fin-cc>div:first-child>b{display:none}
