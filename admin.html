@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1525">
+<meta name="admin-version" content="1.89.1538">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -274,7 +274,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=f532abb7">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=09eee431">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=7f25890a">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=51696a46">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -390,15 +390,15 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <!--WAQS:end-->
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('returns',this)"><span class="nav-ic">↩</span><span class="nav-txt"><b>المرتجعات</b><small>الطرود الراجعة من شركة التوصيل وحالتها</small></span></button>
       <div class="nav-sec" data-grp="shop">المال والربح</div>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('finance',this)"><span class="nav-ic">💼</span><span class="nav-txt"><b>المخزون والأرباح<span class="nb hidden" id="nb-finance"></span></b><small>مخزون يتحدث مع الطلبات، وربح حقيقي لكل منتج</small></span></button>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('profit',this)"><span class="nav-ic">💰</span><span class="nav-txt"><b>الربح الحقيقي</b><small>صافي ما دخل جيبك بعد التوصيل والمرتجعات والبضاعة وإعلانات Meta وتيك توك</small></span></button>
+      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('finance',this)"><span class="nav-ic">💼</span><span class="nav-txt"><b>الأرباح</b><small>التكاليف والربح الحقيقي وربح كل منتج</small></span></button>
+      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('ads',this)"><span class="nav-ic">📣</span><span class="nav-txt"><b>الحملات الإعلانية</b><small>إنفاق الإعلانات وتكلفتها لكل منتج وحملة</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('payments',this)"><span class="nav-ic">₪</span><span class="nav-txt"><b>المدفوعات</b><small>حالة الدفع اليدوية: مدفوع/غير مدفوع/مسترد والمبالغ المعلّقة</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('costs',this)"><span class="nav-ic">🧪</span><span class="nav-txt"><b>تكلفة المنتجات</b><small>سعر الشراء: مباشرة للمشترى جاهزاً، أو يُحسب من المواد الأولية للمصنَّع</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('wallet',this)"><span class="nav-ic">👛</span><span class="nav-txt"><b>المحفظة</b><small>رصيدك على المنصة: الضمان والسحب ورصيد الإعلانات بالدولار ودفتر الحركات</small></span></button>
       <div class="nav-sec" data-grp="shop">الشحن والمخزون</div>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('delivery',this)"><span class="nav-ic">🔗</span><span class="nav-txt"><b>شركات التوصيل</b><small>ربط حسابات ومفاتيح API لشركات التوصيل</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('fees',this)"><span class="nav-ic">🚚</span><span class="nav-txt"><b>رسوم التوصيل</b><small>سعر التوصيل لكل ولاية من 58 ولاية</small></span></button>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('inventory',this)"><span class="nav-ic">▤</span><span class="nav-txt"><b>المخزون</b><small>الكميات والتنبيهات والتعديلات الجماعية</small></span></button>
+      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('inventory',this)"><span class="nav-ic">▤</span><span class="nav-txt"><b>المخزون<span class="nb hidden" id="nb-inventory"></span></b><small>الكميات والتنبيهات والتعديلات الجماعية</small></span></button>
       <div class="nav-sec" data-grp="shop">التسويق والمبيعات</div>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('coupons',this)"><span class="nav-ic">🎟️</span><span class="nav-txt"><b>أكواد الخصم</b><small>إنشاء أكواد تخفيض تظهر تلقائياً في الموقع</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('upsell',this)"><span class="nav-ic">🎯</span><span class="nav-txt"><b>العروض الإضافية</b><small>Order Bump وعرض بعد الشراء لرفع متوسط الطلب</small></span></button>
@@ -607,82 +607,16 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   </div>
 
   <div id="tab-finance" class="hidden">
-    <div class="card">
-      <div class="search-bar">
-        <b style="color:var(--green)">💼 المخزون والأرباح</b>
-        <select id="fin-period" onchange="Admin.renderFinance()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="0">كل الفترة</option></select>
-        <button class="small gold" type="button" onclick="Admin.publishStockNow()">⬆️ نشر المخزون على الموقع الآن</button>
-        <button class="small gold" type="button" onclick="document.getElementById('fin-import').click()" title="ارفع ملف exportation_paiement من ياليدين (xlsx أو csv) فتُستعمل أرقامها الفعلية لكل طرد">📥 استيراد كشف دفع ياليدين</button>
-        <input type="file" id="fin-import" accept=".xlsx,.csv" class="hidden" onchange="Admin.importYdPayment(this)">
-        <span id="fin-co-imp" style="display:contents"></span><input type="file" id="fin-import-co" accept=".xlsx,.csv" class="hidden" onchange="Admin.importCoPayment(this)">
-        <button class="small blue" type="button" onclick="Admin.ensureYdFees(Number($f('fin-period').value)||0, true)" title="يجلب من ياليدين تعريفة التوصيل والإرجاع والتأمين الحقيقية لولايات طلباتك">💰 تحديث تكاليف ياليدين</button>
-      </div>
-      <div class="hint" id="fin-note"></div>
-    </div>
-    <div class="stat" id="fin-kpi"></div>
-    <div class="tab-seg" id="fin-seg" style="margin-top:.8rem"><button type="button" class="small green on" data-fv="prod" onclick="Admin.finView('prod')">📦 المنتجات</button><button type="button" class="small gold" data-fv="set" onclick="Admin.finView('set')">⚙️ الإعدادات العامة</button></div>
+    <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h2>الأرباح</h2><p>التكاليف والربحية والربح الحقيقي وربح كل منتج</p></div></div>
+    <div class="fx-tabs" id="fin-seg"><button type="button" class="small on" data-fv="prod" onclick="Admin.finView('prod')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>المنتجات</button><button type="button" class="small" data-fv="real" onclick="Admin.finView('real')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>الربح الحقيقي</button><button type="button" class="small" data-fv="set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>الإعدادات العامة</button><label class="fx-per fx-co"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i><select id="fin-co" aria-label="شركة التوصيل" onchange="Admin.finCoSet(this.value)"><option value="all">كل الشركات</option></select></label><label class="fx-per"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><select id="fin-period" aria-label="الفترة" onchange="Admin.renderFinance()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="0">كل الفترة</option></select></label></div>
+    <div class="fx-hero" id="fin-hero"></div>
+    <div class="fx-stats" id="fin-kpi"></div>
+    <div class="fx-more" id="fin-more"></div>
+    <details class="fx-why" id="fin-why" open></details>
     <div id="fin-v-prod">
-    <div id="cs-fin"></div>
-    <div class="card" id="fin-list-card">
-      <b style="color:var(--green);font-size:1.02rem">📦 المنتجات</b>
-      <div class="hint">اضغط على اسم منتج لفتح تبويباته: التكاليف والمصاريف · الحملة الإعلانية · المخزون والأرباح · المدفوعات · التحاليل. الأرقام حسب الفترة المختارة في الأعلى.</div>
-      <div class="rtw" style="overflow:auto"><table id="fin-table" class="rt"></table></div>
-    </div>
-    <div class="card hidden" id="fin-panel">
-      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><button class="small gray" type="button" onclick="Admin.finClose()">◀ كل المنتجات</button><b id="fp-title" style="color:var(--green);font-size:1.05rem"></b><span id="fp-verdict"></span></div>
-      <div class="tab-seg" id="fp-tabs" style="margin-top:.7rem"><button type="button" class="small green on" data-fp="1" onclick="Admin.finTab(1)">🧾 التكاليف والمصاريف</button><button type="button" class="small green" data-fp="2" onclick="Admin.finTab(2)">📣 الحملة الإعلانية</button><button type="button" class="small green" data-fp="3" onclick="Admin.finTab(3)">📦 المخزون والأرباح</button><button type="button" class="small green" data-fp="4" onclick="Admin.finTab(4)">💳 المدفوعات</button><button type="button" class="small green" data-fp="5" onclick="Admin.finTab(5)">🔍 التحاليل</button></div>
-      <div id="fp-1" class="fp-pane"></div>
-      <div id="fp-2" class="fp-pane hidden">
-      <div id="fin-ads">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem"><b style="color:var(--green);font-size:1.02rem">📣 الإعلان لكل منتج</b><button class="small green" type="button" onclick="Admin.addAdRow()">➕ إضافة حملة</button></div>
-        <details style="margin:.2rem 0 .6rem"><summary style="cursor:pointer;font-weight:700">كيف تُحسب تكلفة الإعلان؟</summary><div class="hint" style="margin:.4rem 0">اختر المنتج ثم أدخل <b>تكلفة الحملة</b> (ما أنفقته على الإعلان) و<b>عدد الطلبات</b> (اتركه فارغاً ليُؤخذ عدد الطلبات الناجحة تلقائياً). <b>الحملة والفترة:</b> اكتب اسم الحملة ومن/إلى؛ تُحمَّل التكلفة على طلبات الفترة فقط، وعند إيقاف الإعلان اضغط «⏹ إيقاف الحملة» فتتوقف عن الطلبات الجديدة (و«🆕 حملة جديدة» تؤرشف القديمة)، وتحت الجدول نتائج كل حملة والمخزون المتبقي. <b>عدة حملات لنفس المنتج:</b> اضغط «➕ إضافة حملة» واختر المنتج نفسه مرة أخرى؛ اكتب لكل حملة اسمها كما في <b>utm_campaign</b> فتُحمَّل على كل طلب تكلفة الحملة التي يطابق اسمُها وسمَ الطلب «📣 الحملة»، وإلا تُحمَّل أول حملة تغطي تاريخ الطلب. القائمة في عمود «تكلفة الإعلان» تعرض <b>Cost الحقيقي</b> = التكلفة ÷ الطلبات، وخيارات <b>Cost × 1.5 … × 4</b> لأن ليس كل طلب ينجح، أو <b>قيمة ثابتة</b> لكل طلب تكتبها بنفسك. الرقم المختار هو الذي يدخل حساب الربح، ويتغير فور تغيير الأرقام؛ ثم اضغط «حفظ» في نهاية السطر. المنتج الذي لا حملة له تكلفة إعلانه 0.</div></details>
-        <div id="fin-ads-rows" style="overflow-x:auto"></div>
-        <div id="fin-ads-rep"></div>
-      </div>
-      </div>
-      <div id="fp-3" class="fp-pane hidden"><div class="rtw" style="overflow:auto"><table id="fp-stock" class="rt"></table></div></div>
-      <div id="fp-4" class="fp-pane hidden"></div>
-      <div id="fp-5" class="fp-pane hidden"></div>
-    </div>
-    </div>
-    <div id="fin-v-set" class="hidden">
-    <div class="card">
-      <b style="color:var(--green)">⚙️ مصاريفك وتكاليفك</b>
-      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. البنود التي تقبل «قيمة أو نسبة» تختار نوعها من القائمة.</div>
-      <div style="margin-top:.4rem">
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>📦 تكلفة التغليف ومصاريف أخرى</b><div class="hint" style="margin:.15rem 0 0">تُحسب على كل طلب (علبة، شريط لاصق، طباعة...). بالدينار.</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap"><input id="fin-pack" type="number" min="0" placeholder="0" style="max-width:140px"><span class="hint" style="margin:0;align-self:center">دج / طلب</span></div>
-        </div>
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>🛒 سعر الشراء</b><div class="hint" style="margin:.15rem 0 0">يُدخَل لكل منتج في عمود «سعر الشراء» بالجدول أسفله (ثمن ما دفعته لشراء القطعة).</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap"><b id="fin-miss" style="align-self:center"></b></div>
-        </div>
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>🚚 تكلفة التوصيل المدمجة</b><div class="hint" style="margin:.15rem 0 0">ما تدفعه لشركة التوصيل: نسبة من رسوم جدول الولايات، أو قيمة ثابتة لكل طلب.</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap"><select id="fin-del-mode" style="min-width:250px;flex:1"><option value="pct">نسبة % من رسوم الجدول</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-del" type="number" min="0" placeholder="100" style="max-width:130px"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>↩️ تكلفة الإرجاع</b><div class="hint" style="margin:.15rem 0 0">تُخصم عند فشل التوصيل. اتركها <b>0</b> لتُحتسب من أرقام شركة التوصيل نفسها (رسم الإرجاع المضبوط لها في «شركات التوصيل ← إعداد»، أو الفعلي من كشفها). اكتب رقماً فقط لتطبيق قيمة ثابتة عند غياب أرقام الشركة.</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center"><span class="hint" style="margin:0">قيمة ثابتة لكل مرتجع (دج)</span><input id="fin-ret" type="number" min="0" placeholder="0" style="max-width:130px"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>🛡️ التأمين</b><div class="hint" style="margin:.15rem 0 0">نسبة من قيمة الطلب، أو قيمة ثابتة لكل طلب. اتركه 0 إن لم تدفع تأميناً.</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap"><select id="fin-ins-mode" style="min-width:250px;flex:1"><option value="pct">نسبة % من قيمة الطلب</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-ins" type="number" min="0" placeholder="0" style="max-width:130px"></div>
-        </div>
-        
-        <label style="display:flex;gap:.5rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid var(--line)"><input type="checkbox" id="fin-real" style="width:auto;margin-top:.25rem"><span><b>🤖 الأرقام الفعلية تلقائياً</b><span class="hint" style="display:block;margin:.15rem 0 0">عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها.</span></span></label>
-        <div style="display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(220px,1.4fr);gap:.6rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line)">
-          <div><b>🔔 حدّ تنبيه انخفاض المخزون</b><div class="hint" style="margin:.15rem 0 0">يتلوّن المخزون بالبرتقالي عند وصوله لهذا العدد.</div></div>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap"><input id="fin-low" type="number" min="0" placeholder="5" style="max-width:110px"><span class="hint" style="margin:0;align-self:center">قطع</span></div>
-        </div>
-      </div>
-      <button class="small gold" style="margin-top:.6rem" onclick="Admin.saveFinSettings()">💾 حفظ</button>
-    </div>
-    <div class="card">
-      <details>
-        <summary style="cursor:pointer;font-weight:800;color:var(--green)">📖 كيف يعمل الحساب وكيف أقرأ الجدول؟</summary>
-        <div style="line-height:2;font-size:.9rem;margin-top:.5rem">
+    <div class="card fx-card fx-po" id="fin-cost-card"><div class="fx-ch"><span class="fx-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><b>إعدادات التكاليف والربحية</b></div><div class="fx-fields"><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>تكلفة التغليف ومصاريف أخرى</span><div class="fx-v"><input id="fin-pack" type="number" min="0" placeholder="0" onchange="Admin.saveFinSettings()"><small>دج / طلب</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg></i>سعر الشراء</span><div class="fx-v fx-ro" role="button" tabindex="0" style="cursor:pointer" title="سعر الشراء يُدخَل لكل منتج في الجدول أسفله (اضغط للانتقال إليه)" onclick="document.getElementById('fin-list-card').scrollIntoView({behavior:'smooth',block:'start'})"><b id="fin-avgbuy">—</b><small>منتج</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i>تكلفة التوصيل المدمجة</span><div class="fx-v"><input id="fin-del" type="number" min="0" placeholder="100" onchange="Admin.saveFinSettings()"><select id="fin-del-mode" onchange="Admin.saveFinSettings()" title="نسبة % من رسوم الجدول، أو قيمة ثابتة لكل طلب (دج)"><option value="pct">%</option><option value="val">دج</option></select></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></i>تكلفة الإرجاع</span><div class="fx-v"><input id="fin-ret" type="number" min="0" placeholder="0" onchange="Admin.saveFinSettings()"><small>دج</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-7 7M9 9h.01M15 15h.01"/></svg></i>نسبة التأمين</span><div class="fx-v"><input id="fin-ins" type="number" min="0" step="any" placeholder="0" onchange="Admin.saveFinSettings()"><select id="fin-ins-mode" onchange="Admin.saveFinSettings()" title="نسبة % من قيمة الطلب، أو قيمة ثابتة لكل طلب (دج)"><option value="pct">%</option><option value="val">دج</option></select></div></div></div></div>
+    <div class="fx-two fx-po"><div class="fx-be" id="fin-be"></div><button type="button" class="fx-help" id="fin-help-btn" onclick="Admin.finHelp()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 012-2h5a2 2 0 012 2v15a2 2 0 00-2-2H3zM21 5a2 2 0 00-2-2h-5a2 2 0 00-2 2v15a2 2 0 012-2h7z"/></svg></i><span>كيف يعمل الحساب وكيف أقرأ الجدول؟</span><i class="fx-chv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></i></button></div>
+    <div class="card fx-po hidden" id="fin-help-box"><div style="line-height:2;font-size:.9rem">
           <b>الإعلان:</b> «قيمة ثابتة» تُحسب على كل طلب (حتى الفاشل). أما «Cost × معامل» و«الإنفاق ÷ الطلبات» فتُحسب على الطلب الناجح وتتضمن كلفة الطلبات الفاشلة داخلها، فلا تُكرَّر عليها.<br>
           <b>الربح الصافي لطلب مُسلَّم</b> = ما دفعه الزبون (المنتجات بعد الخصم + التوصيل) − سعر شراء البضاعة − تكلفة التوصيل − التأمين − التغليف والمصاريف − الإعلان.<br>
           <b>طلب فشل (مرتجع)</b> = خسارة: رسم الإرجاع + التغليف + الإعلان، (+ التوصيل إن لم تتوفر أرقام فعلية). والبضاعة تعود للمخزون.<br>
@@ -690,13 +624,56 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
           <b>مصدر الأرقام (بالأولوية):</b> كشف الدفع الذي استوردته ← التعريفة الرسمية لشركة التوصيل ← تقديراتك في الأعلى.<br>
           <b>الربح الحقيقي</b> = سعر بيعك الحالي − (سعر الشراء + التغليف + الإعلان + ما تتحمله من التوصيل + احتياطي الإرجاع + التأمين)، أي ما تربحه فعلاً في القطعة الواحدة بسعرك الحالي. عند وضع المؤشر عليه ترى التفصيل ومعه سعر البيع الأدنى الذي يحقق فائدتك المطلوبة.<br>
           <b>ربح القطعة</b> = الربح الصافي ÷ القطع المُسلَّمة، بعد احتساب خسائر المرتجعات، وبالأرقام النهائية من شركة التوصيل (نقطة خضراء ●) متى توفرت، وإلا بتقديراتك (نقطة برتقالية).<br>
-          <b>أعمدة الجدول:</b> المخزون (يمكن تعديله مباشرة) · التغطية (كم يوماً يكفي المخزون بحسب مبيعات آخر 14 يوماً) · سعر الشراء (أدخله لكل منتج) · سُلّم (عدد القطع المُسلَّمة، وبين قوسين المُرجَعة) · سعر البيع الحالي · الربح الحقيقي · سُلّم · الإيراد · التكاليف (بضاعة + توصيل وتأمين + تغليف + إعلان) · خسارة الإرجاع · الربح الصافي (للمُسلَّم) · الربح المتوقع (للمؤكَّد وقيد التوصيل) · ربح القطعة (الصافي ÷ القطع المُسلَّمة).
+          <b>أعمدة الجدول:</b> سعر الشراء (أدخله لكل منتج) · سعر البيع الحالي (يمكن تعديله مباشرة) · الربح / وحدة (الربح الحقيقي للقطعة بسعر بيعك الحالي) · هامش الربح (الربح ÷ سعر البيع). أما كميات المخزون وحركاته وتنبيهاته فلها صفحة «المخزون».
         </div>
         <div id="fin-example" style="background:#faf6ec;border-radius:12px;padding:.8rem 1rem;margin-top:.6rem;font-size:.88rem;line-height:1.9"></div>
-      </details>
     </div>
-    <div class="card"><b style="color:var(--green)">🧾 آخر حركات المخزون</b><div class="rtw" style="overflow:auto;margin-top:.5rem"><table id="fin-log" class="rt"></table></div></div>
+    <div class="card fx-card" id="fin-list-card"><div class="fx-lh"><span class="fx-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><b>المنتجات والأرباح</b><button type="button" class="small fx-add" onclick="Admin.editProduct(null)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة منتج</button><label class="fx-srch"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><input id="fin-search" type="search" placeholder="ابحث عن منتج..." oninput="Admin.renderFinance(true)"></label></div>
+      <div class="rtw" style="overflow:auto"><table id="fin-table" class="rt fx-table"></table></div>
     </div>
+    <div class="card hidden" id="fin-panel">
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><button class="small gray" type="button" onclick="Admin.finClose()">◀ كل المنتجات</button><b id="fp-title" style="color:var(--green);font-size:1.05rem"></b><span id="fp-verdict"></span></div>
+      <div class="tab-seg" id="fp-tabs" style="margin-top:.7rem"><button type="button" class="small green on" data-fp="1" onclick="Admin.finTab(1)">🧾 التكاليف والمصاريف</button><button type="button" class="small green" data-fp="3" onclick="Admin.finTab(3)">📦 المخزون والأرباح</button><button type="button" class="small green" data-fp="4" onclick="Admin.finTab(4)">💳 المدفوعات</button><button type="button" class="small green" data-fp="5" onclick="Admin.finTab(5)">🔍 التحاليل</button></div>
+      <div id="fp-1" class="fp-pane"></div>
+      <div id="fp-3" class="fp-pane hidden"><div class="rtw" style="overflow:auto"><table id="fp-stock" class="rt"></table></div></div>
+      <div id="fp-4" class="fp-pane hidden"></div>
+      <div id="fp-5" class="fp-pane hidden"></div>
+    </div>
+    <div class="fx-bottom fx-po"><button type="button" class="small fx-b-set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>الإعدادات العامة</button><button type="button" class="small fx-b-copy" onclick="Admin.finCopyOpen()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></i>نسخ الإعدادات</button><button type="button" class="small warn fx-b-clear" onclick="AdminCopySet.run('fin','clear')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></i>مسح معلومات المنتجات المحددة</button></div>
+    <div id="cs-fin" class="fx-po"></div>
+    <details class="card fx-po fx-tools"><summary><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></i><b>أدوات النشر والاستيراد</b><i class="fx-chv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></i></summary><div class="search-bar" style="margin-top:.6rem">
+        <button class="small gold" type="button" onclick="document.getElementById('fin-import').click()" title="ارفع ملف exportation_paiement من ياليدين (xlsx أو csv) فتُستعمل أرقامها الفعلية لكل طرد">📥 استيراد كشف دفع ياليدين</button>
+        <input type="file" id="fin-import" accept=".xlsx,.csv" class="hidden" onchange="Admin.importYdPayment(this)">
+        <span id="fin-co-imp" style="display:contents"></span><input type="file" id="fin-import-co" accept=".xlsx,.csv" class="hidden" onchange="Admin.importCoPayment(this)">
+        <button class="small blue" type="button" onclick="Admin.ensureYdFees(Number($f('fin-period').value)||0, true)" title="يجلب من ياليدين تعريفة التوصيل والإرجاع والتأمين الحقيقية لولايات طلباتك">💰 تحديث تكاليف ياليدين</button>
+    </div>
+      <div class="hint" id="fin-note"></div></details>
+    </div>
+    <div id="fin-v-real" class="hidden"><div id="profit-content"></div></div>
+    <div id="fin-v-set" class="hidden">
+    <div class="card fs-card">
+      <b style="color:var(--green)">⚙️ مصاريفك وتكاليفك</b>
+      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل، وهي نفسها المعروضة في بطاقة «إعدادات التكاليف والربحية» بصفحة المنتجات.</div>
+      <div class="fs-list">
+        <div class="fs-row"><div class="fs-t"><b>📦 تكلفة التغليف ومصاريف أخرى</b><div class="hint">تُحسب على كل طلب (علبة، شريط لاصق، طباعة...). بالدينار.</div></div><div class="fs-c"><input id="fin-s-pack" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج / طلب</small></div></div>
+        <div class="fs-row"><div class="fs-t"><b>🛒 سعر الشراء</b><div class="hint">يُدخَل لكل منتج في عمود «سعر الشراء» بالجدول أسفله (ثمن ما دفعته لشراء القطعة).</div></div><div class="fs-c"><b id="fin-miss"></b></div></div>
+        <div class="fs-row"><div class="fs-t"><b>🚚 تكلفة التوصيل المدمجة</b><div class="hint">ما تدفعه لشركة التوصيل: نسبة من رسوم جدول الولايات، أو قيمة ثابتة لكل طلب.</div></div><div class="fs-c"><select id="fin-s-del-mode" onchange="Admin.finSync(this)"><option value="pct">نسبة % من رسوم الجدول</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-s-del" type="number" min="0" placeholder="100" onchange="Admin.finSync(this)"></div></div>
+        <div class="fs-row"><div class="fs-t"><b>↩️ تكلفة الإرجاع</b><div class="hint">تُخصم عند فشل التوصيل. اتركها <b>0</b> لتُحتسب من أرقام شركة التوصيل نفسها (رسم الإرجاع المضبوط لها أو الفعلي من كشفها). اكتب رقماً فقط لتطبيق قيمة ثابتة عند غياب أرقام الشركة.</div></div><div class="fs-c"><input id="fin-s-ret" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج لكل مرتجع</small></div></div>
+        <div class="fs-row"><div class="fs-t"><b>🛡️ التأمين</b><div class="hint">نسبة من قيمة الطلب، أو قيمة ثابتة لكل طلب. اتركه 0 إن لم تدفع تأميناً.</div></div><div class="fs-c"><select id="fin-s-ins-mode" onchange="Admin.finSync(this)"><option value="pct">نسبة % من قيمة الطلب</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-s-ins" type="number" min="0" step="any" placeholder="0" onchange="Admin.finSync(this)"></div></div>
+        <div class="fs-row"><div class="fs-t"><b>🎯 الفائدة المطلوبة الافتراضية</b><div class="hint">الربح الذي تريده في القطعة: نسبة % من سعر الشراء، أو مبلغ ثابت. يُحسب منه «سعر البيع الأدنى المقترح» لكل منتج (ولكل منتج فائدة خاصة من لوحته).</div></div><div class="fs-c"><select id="fin-s-pw-mode" onchange="Admin.saveFinSettings()"><option value="pct">نسبة % من سعر الشراء</option><option value="val">مبلغ ثابت (دج)</option></select><input id="fin-s-pw" type="number" min="0" step="any" placeholder="30" onchange="Admin.saveFinSettings()"></div></div>
+        <label class="fs-row fs-ck"><span class="fs-t"><b>🤖 الأرقام الفعلية تلقائياً</b><span class="hint" style="display:block">عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها.</span></span><input type="checkbox" id="fin-real" onchange="Admin.saveFinSettings()"></label>
+      </div>
+      <button class="small" type="button" style="margin-top:.7rem" onclick="Admin.saveFinSettings()">💾 حفظ</button>
+    </div>
+    </div>
+  </div>
+
+  <div id="tab-ads" class="hidden">
+    <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4l12 5V5z"/><path d="M16 9a3 3 0 010 6M7 15l1 5h3l-1-4"/></svg></span><div><h2>الحملات الإعلانية</h2><p>تتبّع إنفاق الإعلانات وتكلفتها لكل منتج وحملة</p></div></div>
+    <div id="ad-sum"></div>
+    <button type="button" class="small ad-new" onclick="Admin.addAdRow()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة حملة جديدة</button>
+    <div id="fin-ads-rows"></div>
+    <div id="fin-ads-rep"></div>
   </div>
 
   <div id="tab-analytics" class="hidden">
@@ -902,7 +879,6 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   <div id="tab-callcenter" class="hidden admin-extra-tab"><div id="callcenter-content"></div></div>
   <div id="tab-experts" class="hidden admin-extra-tab"><div id="experts-content"></div></div>
   <div id="tab-dispatch" class="hidden admin-extra-tab"><div id="dispatch-content"></div></div>
-  <div id="tab-profit" class="hidden admin-extra-tab"><div id="profit-content"></div></div>
   <div id="tab-wallet" class="hidden admin-extra-tab"><div id="wallet-content"></div></div>
   <div id="tab-studio" class="hidden admin-extra-tab"><div id="studio-content"></div></div>
   <div id="tab-agency" class="hidden admin-extra-tab"><div id="agency-content"></div></div>
@@ -914,6 +890,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   <div id="tab-addons" class="hidden admin-extra-tab"><div id="addons-content"></div></div>
   <div id="tab-sources" class="hidden admin-extra-tab"><div id="sources-content"></div></div>
   <div id="tab-costs" class="hidden">
+    <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a2 2 0 002 3h10a2 2 0 002-3l-5-10V3"/><path d="M8 15h8"/></svg></span><div><h2>تكلفة المنتجات</h2><p>سعر الشراء: مباشرة للمشترى جاهزاً، أو يُحسب من المواد الأولية للمصنَّع</p></div></div>
     <div class="tab-seg" id="cc-seg"><button type="button" class="small green" data-cv="rcp" onclick="Admin.ccView('rcp')">🧪 الوصفات</button><button type="button" class="small gold on" data-cv="cost" onclick="Admin.ccView('cost')">🏭 التكلفة</button></div>
     <div class="card" id="fin-cc">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="color:var(--green);font-size:1.02rem">🧪 تكلفة المنتجات</b><span style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="small blue" type="button" onclick="Admin.matOpen()" title="المواد الأولية وأسعارها في مكان واحد تُستعمل في كل الوصفات">📚 مكتبة المواد الأولية</button><button class="small warn" type="button" onclick="Admin.ccClearAll()" title="يحذف سعر الشراء وبيانات التكلفة لكل المنتجات لتبدأ من جديد">🗑 مسح كل الأسعار</button></span></div>
@@ -1799,23 +1776,23 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/float-icons.js?v=eeb75b82"></script>
 <script src="assets/js/admin-float.js?v=f7f25222"></script>
 <script src="assets/js/admin-protect.js?v=b40d6352"></script>
-<script src="assets/js/admin-orders-soft.js?v=6317ca4d"></script>
-<script src="assets/js/admin-shipped-soft.js?v=1db4cc3c"></script>
+<script src="assets/js/admin-orders-soft.js?v=00e701cb"></script>
+<script src="assets/js/admin-shipped-soft.js?v=0ea46d3a"></script>
 <script src="assets/js/admin-colorpick.js?v=809f2690"></script>
 <script src="assets/js/admin-update.js?v=00fea177"></script>
 <script defer src="assets/js/laura-actions.js?v=2a850b1f"></script>
 <script defer src="assets/js/laura-stats.js?v=bfca0800"></script>
 <script defer src="assets/js/laura.js?v=df6da349"></script>
-<script src="assets/js/admin-search.js?v=efe64c0b"></script>
+<script src="assets/js/admin-search.js?v=1dbd523f"></script>
 <script src="assets/js/admin-hand.js?v=162845f8"></script>
-<script src="assets/js/admin-inventory.js?v=4610792e"></script>
+<script src="assets/js/admin-inventory.js?v=cb82c0a5"></script>
 <script src="assets/js/admin-zones.js?v=80e5036b"></script>
 <script src="assets/js/admin-zones-io.js?v=baf86994"></script>
 <script src="assets/js/admin-archive.js?v=1d40210c"></script>
 <script src="assets/js/admin-yalidine.js?v=78c6b708"></script>
 <script src="assets/js/admin-busy.js?v=9486d0f8"></script>
 <script src="assets/js/admin-shoppages.js?v=d197aa36"></script>
-<script src="assets/js/admin-home.js?v=695ae8f9"></script>
+<script src="assets/js/admin-home.js?v=13a65972"></script>
 <script src="assets/js/admin-tablesel.js?v=766477a2"></script>
 <script src="assets/js/admin-mtables.js?v=de8a93bd"></script>
 <script src="assets/js/admin-coparcels.js?v=68b8b789"></script>
@@ -1846,12 +1823,12 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-callcenter.js?v=1520d386"></script>
 <script src="assets/js/admin-callsync.js?v=17265a9a"></script>
 <script src="assets/js/admin-dispatch.js?v=dbf65026"></script>
-<script src="assets/js/admin-profit.js?v=cbe34c28"></script>
+<script src="assets/js/admin-profit.js?v=60167351"></script>
 <script src="assets/js/admin-wallet.js?v=5827c8ee"></script>
 <script src="assets/js/admin-edition.js?v=59d38a2d"></script>
 <script src="assets/js/admin-kind.js?v=5dec6f2b"></script>
 <script src="assets/js/admin-wh.js?v=34766355"></script>
-<script src="assets/js/admin-roles.js?v=cd9f2e6d"></script>
+<script src="assets/js/admin-roles.js?v=ea278eb9"></script>
 <script src="assets/js/admin-shipagg.js?v=d94afcc2"></script>
 <script src="assets/js/admin-order-docs.js?v=6718c0cc"></script>
 <script src="assets/js/ai-vision.js?v=1b59e844"></script>
@@ -2756,6 +2733,9 @@ const Admin = {
     if(this.alerts.timer) return;
     this.refreshAlerts();
     this.alerts.timer = setInterval(()=>this.refreshAlerts(), 60000);
+    /* الهاتف يوقف المؤقّتات والتطبيق في الخلفية: عند العودة للوحة (ظهور/تركيز/رجوع من الذاكرة) نجلب الطلبات فوراً فيتبع العدّاد الطلبات الجديدة تلقائياً (بفاصل 10 ثوانٍ) */
+    const kick = ()=>{ if(document.hidden) return; const now = Date.now(); if(now - (this._alKick || 0) < 10000) return; this._alKick = now; try{ this.refreshAlerts(); }catch(e){} };
+    document.addEventListener("visibilitychange", kick); window.addEventListener("focus", kick); window.addEventListener("pageshow", kick); window.addEventListener("online", kick);
   },
   beep(){ try{ const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); setTimeout(()=>{ o.stop(); a.close(); }, 220); }catch(e){} },
   setBadge(id, n){ const el = $f(id); if(!el) return; el.textContent = n > 99 ? "99+" : n; el.classList.toggle("hidden", !(n > 0)); },
@@ -2923,14 +2903,16 @@ const Admin = {
   },
 
   tab(t, btn){
+    if(t === "profit"){ t = "finance"; this._finV = "real"; btn = null; }
     document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("on"));
     if(!btn) btn = [...document.querySelectorAll(".nav-btn")].find(x=>{ const c = x.getAttribute("onclick") || ""; return c.indexOf("tab('" + t + "'") >= 0 || c.indexOf('tab("' + t + '"') >= 0; });     // استدعاء برمجي بلا زر (بحث/صوت/لقطات) لا يكسر الدالة
     if(btn) btn.classList.add("on");
-    ["home","orders","shipped","finance","setup","repeat","analytics","products","builder","pbgen","imgtools","imggen","appcfg","tpl","genpage","categories","fees","delivery","coupons","attributes","blacklist","loyalty","theme","admtheme","store","chromeh","chromef","checkout","pixels","agent","pending","costs"].forEach(x=>{
+    ["home","orders","shipped","finance","setup","repeat","analytics","products","builder","pbgen","imgtools","imggen","appcfg","tpl","genpage","categories","fees","delivery","coupons","attributes","blacklist","loyalty","theme","admtheme","store","chromeh","chromef","checkout","pixels","agent","pending","costs","ads"].forEach(x=>{
       const el = $f("tab-"+x);
       if(el) el.classList.toggle("hidden", x!==t);
     });
-    if(t==="finance") this.renderFinance();
+    if(t==="finance"){ this.renderFinance(); if(this._finV === "real"){ try{ AdminProfit.render(); }catch(e){} } }
+    if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } }
     if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._rc = null; this.ccView(this._ccV || "cost"); }
     if(t==="setup") this.renderSetup();
     if(t==="repeat") this.renderRepeat();
@@ -2953,7 +2935,7 @@ const Admin = {
 
   renderStats(){
     const today = new Date().toDateString();
-    const tOrders = this.orders.filter(o => new Date(o.date).toDateString() === today);
+    const tOrders = ((typeof AdminArchive !== "undefined" && AdminArchive.allOrders) ? AdminArchive.allOrders() : this.orders).filter(o => new Date(o.date).toDateString() === today);
     const revenue = this.orders.filter(o=>!["annulee","echec"].includes(o.status)).reduce((s,o)=>s+(Number(o.total)||0),0);
     $f("stats").innerHTML =
       '<div><b>' + this.orders.length + '</b><span>إجمالي الطلبات</span></div>' +
@@ -3078,8 +3060,8 @@ const Admin = {
         if(!skipCo && f.company && this.orderCoKey(o) !== f.company) return false;
         if(f.src){ const man = this.isManualOrder(o); if(f.src === "manual"){ if(!man) return false; } else if(man) return false; else if(f.src === "campaign" || f.src === "link"){ const og = this.orderOrigin(o); if(!og || og.k !== f.src) return false; } else if(f.src === "messenger"){ const og = this.orderOrigin(o); if(!og || og.app !== "ماسنجر") return false; } }
         if(q &&!(String(o.name||"").toLowerCase().includes(q) || String(o.phone||"").includes(q) || String(o.id||"").toLowerCase().includes(q))) return false;
-        if(f.dateFrom){ const d = new Date(o.date); if(d < new Date(f.dateFrom)) return false; }
-        if(f.dateTo){ const d = new Date(o.date); const to = new Date(f.dateTo); to.setHours(23,59,59,999); if(d > to) return false; }
+        if(f.dateFrom){ const d = new Date(o.date); if(d < new Date(f.dateFrom + "T00:00:00")) return false; }
+        if(f.dateTo){ const d = new Date(o.date); const to = new Date(f.dateTo + "T00:00:00"); to.setHours(23,59,59,999); if(d > to) return false; }
         return true;
       })
       /* ترتيب تلقائي بالحالة (يتبدّل فور تغيير نتيجة الاتصال): في انتظار التأكيد في الأعلى ثم المؤكَّدة ثم بقية الحالات ثم الملغاة في الأسفل؛ داخل كل مجموعة يبقى الترتيب الزمني كما هو (ترتيب مستقر) */
@@ -6178,7 +6160,7 @@ const Admin = {
   },
   async saveFinSettings(){
     const n = (id, d)=>{ const v = Number($f(id).value); return isFinite(v) && $f(id).value !== "" ? v : d; };
-    this.fin.set = { packaging: n("fin-pack", 0), ad: this.fin.set.ad || { method:"fixed", a:0 }, delMode: $f("fin-del-mode").value, delVal: n("fin-del", 100), retMode: "val", retVal: n("fin-ret", 0), insMode: $f("fin-ins-mode").value, insVal: n("fin-ins", 0), useReal: $f("fin-real").checked, low: n("fin-low", 5), profMode: this.fin.set.profMode || "pct", profVal: this.fin.set.profVal == null ? 30 : this.fin.set.profVal };
+    this.fin.set = { packaging: n("fin-pack", 0), ad: this.fin.set.ad || { method:"fixed", a:0 }, delMode: $f("fin-del-mode").value, delVal: n("fin-del", 100), retMode: "val", retVal: n("fin-ret", 0), insMode: $f("fin-ins-mode").value, insVal: n("fin-ins", 0), useReal: $f("fin-real").checked, low: this.fin.set.low == null ? 5 : this.fin.set.low, profMode: $f("fin-s-pw-mode") ? ($f("fin-s-pw-mode").value === "val" ? "val" : "pct") : (this.fin.set.profMode || "pct"), profVal: ($f("fin-s-pw") && $f("fin-s-pw").value !== "") ? Math.max(0, Number($f("fin-s-pw").value) || 0) : (this.fin.set.profVal == null ? 30 : this.fin.set.profVal) };
     await Priv.set("finset", this.fin.set); toast("✅ حُفظت إعدادات الحساب"); this.renderFinance();
   },
   /* ════════ استيراد كشف دفع ياليدين: أرقام فعلية لكل طرد (توصيل، إرجاع، COD، تأمين) تحلّ محلّ التقدير ════════ */
@@ -6341,7 +6323,12 @@ const Admin = {
     const co = this.allDeliveryCompanies().yalidine, cfg = this.deliveryCfg.yalidine || {}, want = this.normName(cfg.fromWilayaName || "Alger");
     const w = (typeof WILAYAS !== "undefined") ? WILAYAS.find(x=>this.normName(x.name) === want) : null; return w ? w.id : 16;
   },
+  /* شركة الطلب لحساب التكلفة: شركة تتبّعه، وإلا الشركة الافتراضية المفعّلة، وإلا ياليدين */
+  costCo(o){ let k = ""; try{ k = this.orderCoKey(o); }catch(e){} if(!k || k === "none") k = (this.activeCompanyKey && this.activeCompanyKey()) || "yalidine"; return k; },
+  /* نسبة COD لشركة الطلب من «شركات التوصيل ← إعداد» (codPct)؛ وإلا الافتراضية */
+  coCodPct(o){ const c = ((this.deliveryCfg || {})[this.costCo(o)] || {}).codPct, v = Number(c); return (c !== undefined && c !== null && c !== "" && isFinite(v) && v >= 0) ? v : ((window.AdminPayments && AdminPayments.DEF_COD) || 0.75); },
   realFees(o){
+    if(this.costCo(o) !== "yalidine") return null;          /* تعريفة ياليدين الرسمية لطلبات ياليدين فقط (ويكان وغيرها لها أرقامها/إعداداتها) */
     const w = Admin.wCo(o.wilaya); if(!w || !this.ydFees) return null;
     const f = this.ydFees[this.fromWilayaId() + "-" + w.id]; if(!f) return null;
     const c = f.pc[this.normName(o.commune)] || null;
@@ -6409,14 +6396,16 @@ const Admin = {
         else if(pk && pk.win) v = this.adCalc(pk.cfg, succW[pk.id] || 0); else { const c = pk ? pk.cfg : (this.fin.set.ad || { method:"fixed", a:0 }); v = this.adCalc(c, c === S.ad ? succAll.n : (succ[sl] || 0)); }
         return (adNow[key] = v); }, adFixed = (sl, t, o)=>{ const pk = this.adPick(sl, t, o), c = pk ? pk.cfg : (this.fin.set.ad || { method:"fixed", a:0 }); return (c.method === "fixed" || (c.daily && c.method === "spend")) ? adFor(sl, t) : 0; };   // الطرق الأخرى تحمل كلفة الطلبات الفاشلة داخلها
     const row = p=>per[p.slug] || (per[p.slug] = { p, units:0, expUnits:0, retUnits:0, revenue:0, cogs:0, delivery:0, pack:0, ad:0, feeIn:0, realN:0, estN:0, loss:0, adL:0, retC:0, profit:0, expProfit:0 });
+    const coF = range && range.co && range.co !== "all" ? range.co : "";          /* تصفية بشركة توصيل واحدة (اختياري) */
     this.orders.forEach(o=>{
       const t = new Date(o.date).getTime(); if(since && !(t >= since)) return; if(until && !(t < until)) return;
       if(!["livree","echec","confirmee","expediee"].includes(o.status)) return;
+      if(coF && this.costCo(o) !== coF) return;
       const lines = this.orderLines(o); if(!lines.length) return;
       const sum = lines.reduce((a,l)=>a + l.total, 0) || lines.length, fee = Number(o.fee) || 0, disc = Number(o.discount) || 0, est = this.carrierCost(o), act = this.actualFees(o), real = this.realFees(o), price = Math.max(0, (Number(o.total) || 0) - fee), pack = S.packaging,
         fin = ((this.shipRaw[o.id] || {}).fin) || null, useFin = S.useReal !== false && !!fin && fin.fee != null && fin.fee >= 0,      // أرقام الطرد الفعلية من قائمة الشركة (توصيل، نسبة COD، رسم الإرجاع) تسبق التعريفة
         useReal = useFin || (S.useReal !== false && !!(real && real.delivery != null)), useAct = S.useReal !== false && !!act && (/livr/i.test(act.st) ? o.status === "livree" : /retour/i.test(act.st) ? o.status === "echec" : false),
-        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price) : est + this.insCost(price) + Math.round(price * (((window.AdminPayments && AdminPayments.DEF_COD) || 0.75)) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
+        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price) : est + this.insCost(price) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
         ret = useAct ? act.ret : (fin && fin.tr > 0 ? Number(fin.tr) : this.retCost(est, o) + this.retLate(o));      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
       K.actN = (K.actN || 0) + (useAct ? 1 : 0); K.realN = (K.realN || 0) + (!useAct && useReal ? 1 : 0); K.estN = (K.estN || 0) + (!useAct && !useReal ? 1 : 0);
       let od = 0, odPre = 0;      // أثر الطلب على الربح المحقق (od) وقبل الإعلان (odPre)
@@ -6501,26 +6490,84 @@ const Admin = {
     const drafts = (this._adRows || []).filter(r=>!r.saved);
     this._adRows = Object.keys(this.fin.ads || {}).filter(sl=>this.products.some(p=>p.slug === this.adBase(sl))).map(sl=>({ slug: this.adBase(sl), orig: sl, saved: true, cfg: this.adNorm(this.fin.ads[sl]) })).concat(drafts);
   },
-  renderAds(force){
-    const box = $f("fin-ads-rows"); if(!box) return; try{ this.renderAdReport(); }catch(e){ console.warn("adReport", e); }
-    if(!force && document.activeElement && box.contains(document.activeElement)) return;
-    this.adRowsInit(); const rows = this._adRows, sel = this._finSel || "", act = this.products.filter(p=>p.slug !== "test" && p.active !== false && (!sel || p.slug === sel));
-    if(sel && !rows.some(r=>r.slug === sel)){ box.innerHTML = '<div class="hint" style="padding:.8rem 0">لا توجد حملة لهذا المنتج بعد — تكلفة إعلانه الآن ' + Math.round((this._adNow || {})[sel] || 0).toLocaleString("fr-DZ") + ' دج للطلب. اضغط «➕ إضافة حملة» وأدخل تكلفة الحملة وعدد الطلبات.</div>'; return; }
-    if(!rows.length){ box.innerHTML = '<div class="hint" style="padding:.8rem 0">لا توجد حملات بعد — اضغط «➕ إضافة حملة» ثم اختر المنتج وأدخل تكلفة الحملة وعدد الطلبات.</div>'; return; }
-    const th = 'style="text-align:start;padding:.45rem .5rem;border-bottom:2px solid var(--line);white-space:nowrap"', td = 'style="padding:.5rem;border-bottom:1px solid var(--line);vertical-align:middle"', v = x=>(x == null || x === 0 || x === "") ? "" : x;
-    box.innerHTML = '<table class="m-cards" style="width:100%;min-width:1120px;border-collapse:collapse"><thead><tr><th ' + th + '>المنتج</th><th ' + th + '>الحملة والفترة</th><th ' + th + '>تكلفة الحملة (دج)</th><th ' + th + '>عدد الطلبات</th><th ' + th + '>تكلفة الإعلان (لكل طلب)</th><th ' + th + '></th></tr></thead><tbody>' + rows.map((r, i)=>{
-      if(sel && r.slug !== sel) return "";
-      const c = r.cfg, used = new Set(rows.filter((x, j)=>j !== i).map(x=>x.slug)), nS = ((this._adSucc || {})[r.slug]) || 0, mode = c.method === "fixed" ? "fixed" : "m:" + (Number(c.m) || 1);
-      const opts = '<option value="">اختر منتجاً…</option>' + act.map(p=>'<option value="' + escH(p.slug) + '"' + (p.slug === r.slug ? " selected" : "") + '>' + escH(p.title) + '</option>').join("");
-      const today = this.isoDay(), ended = !!(c.to && c.to < today), st = !r.saved ? "" : c.off ? '<span class="pill st-annulee">⏸ معطّلة</span>' : ended ? '<span class="pill st-annulee">⏹ متوقفة</span>' : '<span class="pill st-livree">🟢 نشطة</span>';
-      return '<tr data-ar="' + i + '" oninput="Admin.adLive(' + i + ')" onchange="Admin.adLive(' + i + ')"><td ' + td + ' data-l="المنتج"><select id="fin-p' + i + '-prod" style="min-width:170px">' + opts + '</select><div style="margin-top:.3rem">' + st + '</div></td>' +
-        '<td ' + td + ' data-l="الحملة والفترة"><input id="fin-p' + i + '-name" type="text" placeholder="اسم الحملة (كما في utm_campaign)" value="' + escH(c.name || "") + '" style="min-width:170px"><div style="display:flex;gap:.3rem;margin-top:.3rem;align-items:center;flex-wrap:wrap"><label class="hint" style="margin:0"><b>بداية الحملة</b> <input id="fin-p' + i + '-from" type="date" value="' + escH(c.from || "") + '" style="max-width:140px"></label><label class="hint" style="margin:0">النهاية (اختياري) <input id="fin-p' + i + '-to" type="date" value="' + escH(c.to || "") + '" style="max-width:140px"></label></div><div class="hint" style="margin:.2rem 0 0">الحملة مفتوحة حتى تضغط «⏹ إيقاف الحملة» أو تحدّد نهاية</div><input id="fin-p' + i + '-note" type="text" placeholder="ملاحظة (سبب الإيقاف، النتيجة…)" value="' + escH(c.note || "") + '" style="margin-top:.3rem;min-width:170px"></td>' +
-        '<td ' + td + ' data-l="تكلفة الحملة (دج)"><input id="fin-p' + i + '-spend" type="number" min="0" step="any" placeholder="' + (c.daily ? "الإنفاق اليومي" : "إنفاق الحملة") + '" value="' + v(c.method === "fixed" ? "" : c.a) + '" style="max-width:150px"><select id="fin-p' + i + '-dly" style="margin-top:.3rem;max-width:150px"><option value="0"' + (c.daily ? "" : " selected") + '>إجمالي الحملة</option><option value="1"' + (c.daily ? " selected" : "") + '>إنفاق يومي (لكل يوم)</option></select></td>' +
-        '<td ' + td + ' data-l="عدد الطلبات"><input id="fin-p' + i + '-n" type="number" min="0" step="1" placeholder="تلقائي" value="' + v(c.n) + '" style="max-width:110px;' + (c.daily ? "display:none" : "") + '"><div id="fin-p' + i + '-auto" class="hint" style="margin:.15rem 0 0">' + (c.daily ? "يوزَّع كل يوم على طلبات ذلك اليوم المسلَّمة (حدّد «من» أول يوم للحملة)" : "الفارغ = الناجحة (" + nS + ")") + '</div></td>' +
-        '<td ' + td + ' data-l="تكلفة الإعلان (لكل طلب)"><div style="display:flex;gap:.35rem;align-items:center;flex-wrap:wrap"><select id="fin-p' + i + '-mode" style="min-width:230px;font-weight:800">' + this.adOpts(c, nS).map(o=>'<option value="' + o.v + '"' + (o.v === mode ? " selected" : "") + '>' + o.t + '</option>').join("") + '</select><input id="fin-p' + i + '-fx" type="number" min="0" step="any" placeholder="دج / طلب" value="' + v(c.method === "fixed" ? c.a : "") + '" style="max-width:110px;' + (mode === "fixed" ? "" : "display:none") + '"></div></td>' +
-        '<td ' + td + '><div style="display:flex;gap:.35rem;flex-wrap:wrap"><button class="small green" type="button" onclick="Admin.saveAdRow(' + i + ')">💾 حفظ</button>' + (r.saved ? '<button class="small ' + (c.off ? "gold" : "gray") + '" type="button" onclick="Admin.toggleAdRow(' + i + ')" title="' + (c.off ? "تعيد احتساب تكلفة الحملة" : "تتوقف تكلفة الحملة عن الاحتساب كلياً وتبقى الحملة محفوظة") + '">' + (c.off ? "▶ تفعيل الحملة" : "⏸ تعطيل الحملة") + '</button>' + (ended ? '<button class="small gold" type="button" onclick="Admin.resumeAdRow(' + i + ')" title="تعيد احتساب تكلفة الإعلان على الطلبات الجديدة">▶ استئناف</button><button class="small blue" type="button" onclick="Admin.newAdCampaign(' + i + ')" title="تؤرشف هذه الحملة بأرقامها وتبدأ حملة جديدة للمنتج">🆕 حملة جديدة</button>' : '<button class="small warn" type="button" onclick="Admin.stopAdRow(' + i + ')" title="تتوقف تكلفة الإعلان عن الطلبات التي بعد اليوم">⏹ إيقاف الحملة</button>') : '') + '<button class="small warn" type="button" onclick="Admin.delAdRow(' + i + ')" title="حذف الحملة">🗑</button></div></td></tr>';
-    }).join("") + '</tbody></table>';
+  /* حصيلة كل حملة ضمن نافذتها ∩ الفترة المختارة (range: {from,to} بالميلي ثانية؛ 0 = مفتوح؛ to حصري) + المجموع */
+  adSummary(range){
+    const keep = { n: this._adNow, s: this._adSucc, w: this._adWin }, now = Date.now(), DAY = 86400000, out = [], rf = (range && range.from) || 0, rt = (range && range.to) || 0;
+    this.adAllCamps().forEach(c=>{
+      const p = this.products.find(x=>x.slug === c.slug); if(!p) return; const W = c.win, k = c.cfg, f = W && isFinite(W.f) ? W.f : 0, e = W && isFinite(W.e) ? W.e + 1 : 0;
+      const F = Math.max(f, rf), T = e && rt ? Math.min(e, rt) : (e || rt); if(F && T && T <= F) return;
+      const R = this.computeFinance(0, { from: F, to: T }), r = R.per[c.slug] || { units:0, expUnits:0, retUnits:0, revenue:0, ad:0, profit:0, loss:0, expProfit:0 };
+      const campEnd = Math.min(e || now, now), ovEnd = Math.min(T || now, now), campDays = f ? Math.max(1, Math.ceil((campEnd - f) / DAY)) : 0, ovDays = Math.max(0, Math.ceil((ovEnd - (F || f || (now - 30 * DAY))) / DAY));
+      let spend;
+      if(k.method === "fixed") spend = Math.round(r.ad);
+      else if(k.daily) spend = Math.round((Number(k.a) || 0) * Math.max(0, Math.min(800, ovDays)));
+      else spend = Math.round((Number(k.a) || 0) * (rf || rt ? (campDays ? Math.min(1, ovDays / campDays) : 1) : 1));
+      const pre = Math.round(r.profit + r.ad), net = Math.round(r.profit - (k.method === "fixed" ? 0 : Math.max(0, spend - r.ad)));
+      out.push({ c, p, spend, pre, net, units: r.units, exp: r.expUnits, ret: r.retUnits, roi: spend > 0 ? net / spend * 100 : null, f, e, ended: !!(k.to && k.to < this.isoDay()) });
+    });
+    this._adNow = keep.n; this._adSucc = keep.s; this._adWin = keep.w; this._adCampsC = null;
+    const tot = out.reduce((a, x)=>({ spend: a.spend + x.spend, net: a.net + x.net, pre: a.pre + x.pre, units: a.units + x.units, exp: a.exp + x.exp, ret: a.ret + x.ret }), { spend: 0, net: 0, pre: 0, units: 0, exp: 0, ret: 0 });
+    tot.roi = tot.spend > 0 ? tot.net / tot.spend * 100 : null; return { rows: out, tot };
   },
+  adRangeMs(){
+    const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), now = new Date(), day0 = d=>{ const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }, DAY = 86400000;
+    if(R.preset === "7") return { from: day0(now) - 6 * DAY, to: day0(now) + DAY };
+    if(R.preset === "30") return { from: day0(now) - 29 * DAY, to: day0(now) + DAY };
+    if(R.preset === "month") return { from: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), to: day0(now) + DAY };
+    if(R.preset === "custom") return { from: R.from ? new Date(R.from + "T00:00:00").getTime() : 0, to: R.to ? new Date(R.to + "T23:59:59.999").getTime() + 1 : 0 };
+    return { from: 0, to: 0 };
+  },
+  adRange(kind, val){
+    const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" });
+    if(kind === "preset") R.preset = val; else { R[kind] = val; R.preset = "custom"; }
+    this.renderAdSummary();
+  },
+  renderAdSummary(){
+    const box = $f("ad-sum"); if(!box) return; const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), rg = this.adRangeMs(), S = this.adSummary(rg), nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), I = n=>this.fxIc(n), DAY = 86400000, now = Date.now();
+    const chips = [["all", "كل المدة"], ["7", "آخر 7 أيام"], ["30", "آخر 30 يوماً"], ["month", "هذا الشهر"]].map(x=>'<button type="button" class="ads-ch' + (R.preset === x[0] ? " on" : "") + '" onclick="Admin.adRange(\'preset\',\'' + x[0] + '\')">' + x[1] + '</button>').join("");
+    const bar = '<div class="ads-cal"><span class="ads-ci">' + I("cal") + '</span><div class="ads-chips">' + chips + '</div><label>من <input type="date" value="' + escH(R.preset === "custom" ? R.from : "") + '" onchange="Admin.adRange(\'from\',this.value)"></label><label>إلى <input type="date" value="' + escH(R.preset === "custom" ? R.to : "") + '" onchange="Admin.adRange(\'to\',this.value)"></label></div>';
+    if(!S.rows.length){ box.innerHTML = bar + '<div class="ad-empty">لا توجد حملات ضمن هذه الفترة.</div>'; return; }
+    const T = S.tot, hero = '<div class="ads-hero"><div class="ads-h1"><span>إجمالي الإنفاق الإعلاني</span><b>' + nf(T.spend) + ' دج</b></div><div class="ads-h2 ' + (T.net >= 0 ? "pos" : "neg") + '"><span>الصافي بعد الإعلان</span><b>' + nf(T.net) + ' دج</b></div><div class="ads-h3"><span>طلبات (مسلّمة / في الطريق / مرتجعة)</span><b>' + T.units + ' / ' + T.exp + ' / ' + T.ret + '</b></div><div class="ads-h3"><span>العائد على الإنفاق</span><b>' + (T.roi == null ? "—" : Math.round(T.roi) + "%") + '</b></div></div>';
+    // الخط الزمني: محور من أبكر بداية (أو بداية الفترة) إلى اليوم/أبعد نهاية
+    const starts = S.rows.map(x=>x.f || (now - 30 * DAY)), ends = S.rows.map(x=>x.e || now);
+    let A = rg.from || Math.min.apply(null, starts), B = rg.to ? Math.min(rg.to, Math.max(now, Math.max.apply(null, ends))) : Math.max(now, Math.max.apply(null, ends)); if(B <= A) B = A + DAY; const span = B - A, pc = t=>Math.max(0, Math.min(100, (t - A) / span * 100));
+    const ticks = []; { const d = new Date(A); d.setDate(1); d.setHours(0, 0, 0, 0); if(d.getTime() < A) d.setMonth(d.getMonth() + 1); for(let n = 0; d.getTime() <= B && n < 24; n++){ ticks.push({ p: pc(d.getTime()), t: d.toLocaleDateString("ar-DZ", { month: "short", year: "2-digit" }) }); d.setMonth(d.getMonth() + 1); } }
+    const tl = '<div class="ads-tl"><div class="ads-tl-h"><b>الخط الزمني للحملات</b><small>' + new Date(A).toLocaleDateString("fr-DZ") + ' ← ' + new Date(B).toLocaleDateString("fr-DZ") + '</small></div><div class="ads-axis">' + ticks.map(x=>'<span style="inset-inline-start:' + x.p + '%">' + x.t + '</span>').join("") + '</div>' +
+      S.rows.map(x=>{ const a = pc(x.f || A), b2 = pc(x.e || now), w = Math.max(1.5, b2 - a), nm = (x.c.cfg.name && String(x.c.cfg.name).trim()) || x.p.title; return '<div class="ads-tr"><span class="ads-tn">' + escH(nm) + '</span><div class="ads-tk"><i class="' + (x.c.cfg.off ? "off" : x.ended ? "end" : "on") + '" style="inset-inline-start:' + a + '%;width:' + w + '%"></i></div></div>'; }).join("") + '</div>';
+    const cards = '<div class="ads-cards">' + S.rows.map(x=>{ const k = x.c.cfg, nm = (k.name && String(k.name).trim()) || x.p.title, st = k.off ? "معطّلة" : x.ended ? "متوقفة" : "نشطة";
+      return '<div class="ads-card' + (k.off ? " off" : "") + '"><div class="ads-ct"><b>' + escH(nm) + '</b><span class="ads-st ' + (k.off ? "off" : x.ended ? "end" : "on") + '">' + st + '</span></div><small>' + escH(x.p.title) + (k.from ? " · من " + escH(k.from) : "") + (k.to ? " إلى " + escH(k.to) : "") + '</small>' +
+        '<div class="ads-cm"><div><span>الإنفاق</span><b>' + nf(x.spend) + ' دج</b></div><div><span>الصافي بعد الإعلان</span><b class="' + (x.net >= 0 ? "pos" : "neg") + '">' + nf(x.net) + ' دج</b></div><div><span>الطلبات</span><b>' + x.units + ' / ' + x.exp + ' / ' + x.ret + '</b></div><div><span>العائد</span><b class="' + (x.roi != null && x.roi < 0 ? "neg" : "") + '">' + (x.roi == null ? "—" : Math.round(x.roi) + "%") + '</b></div></div></div>'; }).join("") + '</div>';
+    box.innerHTML = bar + hero + tl + cards;
+  },
+  renderAds(force){
+    const box = $f("fin-ads-rows"); if(!box) return; try{ this.renderAdReport(); }catch(e){ console.warn("adReport", e); } try{ this.renderAdSummary(); }catch(e){ console.warn("adSummary", e); }
+    if(!force && document.activeElement && box.contains(document.activeElement)) return;
+    this.adRowsInit(); const rows = this._adRows, act = this.products.filter(p=>p.slug !== "test" && p.active !== false), open = this._adOpen || (this._adOpen = new Set());
+    if(!rows.length){ box.innerHTML = '<div class="ad-empty">لا توجد حملات بعد — اضغط «إضافة حملة جديدة» ثم اختر المنتج وأدخل تكلفة الحملة وعدد الطلبات.</div>'; return; }
+    const nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), v = x=>(x == null || x === 0 || x === "") ? "" : x, today = this.isoDay(), I = n=>this.fxIc(n);
+    box.innerHTML = rows.map((r, i)=>{
+      const c = r.cfg, used = new Set(rows.filter((x, j)=>j !== i).map(x=>x.slug)), nS = ((this._adSucc || {})[r.slug]) || 0, mode = c.method === "fixed" ? "fixed" : "m:" + (Number(c.m) || 1), key = r.orig || ("draft" + i);
+      const prod = this.products.find(p=>p.slug === r.slug), opts = '<option value="">اختر منتجاً…</option>' + act.map(p=>'<option value="' + escH(p.slug) + '"' + (p.slug === r.slug ? " selected" : "") + '>' + escH(p.title) + '</option>').join("");
+      const ended = !!(c.to && c.to < today), st = !r.saved ? '<span class="pill st-pending">جديدة</span>' : c.off ? '<span class="pill st-annulee">⏸ معطّلة</span>' : ended ? '<span class="pill st-annulee">⏹ متوقفة</span>' : '<span class="pill st-livree">🟢 نشطة</span>';
+      const title = (c.name && String(c.name).trim()) || (prod ? prod.title : "حملة جديدة"), sub = (prod ? prod.title : "") + (c.from ? (prod ? " · " : "") + "من " + c.from : "") + (c.to ? " إلى " + c.to : "");
+      const amt = c.method === "fixed" ? (Number(c.a) ? nf(c.a) + " دج / طلب" : "") : (Number(c.a) ? nf(c.a) + " دج" + (c.daily ? " / يوم" : "") : "");
+      const fld = (label, body)=>'<label class="ad-f"><span>' + label + '</span>' + body + '</label>';
+      const btns = '<button class="small" type="button" onclick="Admin.saveAdRow(' + i + ')">💾 حفظ</button>' + (r.saved ? '<button class="small ' + (c.off ? "gold" : "gray") + '" type="button" onclick="Admin.toggleAdRow(' + i + ')" title="' + (c.off ? "تعيد احتساب تكلفة الحملة" : "تتوقف تكلفة الحملة عن الاحتساب كلياً وتبقى الحملة محفوظة") + '">' + (c.off ? "▶ تفعيل الحملة" : "⏸ تعطيل الحملة") + '</button>' + (ended ? '<button class="small gold" type="button" onclick="Admin.resumeAdRow(' + i + ')" title="تعيد احتساب تكلفة الإعلان على الطلبات الجديدة">▶ استئناف</button><button class="small blue" type="button" onclick="Admin.newAdCampaign(' + i + ')" title="تؤرشف هذه الحملة بأرقامها وتبدأ حملة جديدة للمنتج">🆕 حملة جديدة</button>' : '<button class="small warn" type="button" onclick="Admin.stopAdRow(' + i + ')" title="تتوقف تكلفة الإعلان عن الطلبات التي بعد اليوم">⏹ إيقاف الحملة</button>') : '') + '<button class="small warn" type="button" onclick="Admin.delAdRow(' + i + ')" title="حذف الحملة">🗑</button>';
+      return '<details class="ad-camp' + (c.off ? " off" : "") + '" data-ar="' + i + '" data-k="' + escH(key) + '"' + (open.has(key) || !r.saved ? " open" : "") + ' ontoggle="Admin.adTog(this)" oninput="Admin.adLive(' + i + ')" onchange="Admin.adLive(' + i + ')">' +
+        '<summary><span class="ad-ic">' + I("mega") + '</span><span class="ad-t"><b>' + escH(title) + '</b><small>' + escH(sub) + '</small></span>' + st + (amt ? '<span class="ad-amt">' + amt + '</span>' : '') + '<span class="ad-chv">' + I("chev") + '</span></summary>' +
+        '<div class="ad-body"><div class="ad-grid">' +
+        fld("المنتج", '<select id="fin-p' + i + '-prod">' + opts + '</select>') +
+        fld("اسم الحملة (كما في utm_campaign)", '<input id="fin-p' + i + '-name" type="text" placeholder="اسم الحملة (كما في utm_campaign)" value="' + escH(c.name || "") + '">') +
+        fld("بداية الحملة", '<input id="fin-p' + i + '-from" type="date" value="' + escH(c.from || "") + '">') +
+        fld("النهاية (اختياري)", '<input id="fin-p' + i + '-to" type="date" value="' + escH(c.to || "") + '">') +
+        fld("تكلفة الحملة (دج)", '<input id="fin-p' + i + '-spend" type="number" min="0" step="any" placeholder="' + (c.daily ? "الإنفاق اليومي" : "إنفاق الحملة") + '" value="' + v(c.method === "fixed" ? "" : c.a) + '"><select id="fin-p' + i + '-dly"><option value="0"' + (c.daily ? "" : " selected") + '>إجمالي الحملة</option><option value="1"' + (c.daily ? " selected" : "") + '>إنفاق يومي (لكل يوم)</option></select>') +
+        fld("عدد الطلبات", '<input id="fin-p' + i + '-n" type="number" min="0" step="1" placeholder="تلقائي" value="' + v(c.n) + '" style="' + (c.daily ? "display:none" : "") + '"><small id="fin-p' + i + '-auto" class="hint">' + (c.daily ? "يوزَّع كل يوم على طلبات ذلك اليوم المسلَّمة (حدّد «من» أول يوم للحملة)" : "الفارغ = الناجحة (" + nS + ")") + '</small>') +
+        fld("تكلفة الإعلان (لكل طلب)", '<select id="fin-p' + i + '-mode">' + this.adOpts(c, nS).map(o=>'<option value="' + o.v + '"' + (o.v === mode ? " selected" : "") + '>' + o.t + '</option>').join("") + '</select><input id="fin-p' + i + '-fx" type="number" min="0" step="any" placeholder="دج / طلب" value="' + v(c.method === "fixed" ? c.a : "") + '" style="' + (mode === "fixed" ? "" : "display:none") + '">') +
+        fld("ملاحظة", '<input id="fin-p' + i + '-note" type="text" placeholder="ملاحظة (سبب الإيقاف، النتيجة…)" value="' + escH(c.note || "") + '">') +
+        '</div><div class="hint">الحملة مفتوحة حتى تضغط «⏹ إيقاف الحملة» أو تحدّد نهاية</div><div class="ad-btns">' + btns + '</div></div></details>';
+    }).join("");
+  },
+  adTog(d){ const k = d && d.dataset && d.dataset.k; if(!k) return; this._adOpen = this._adOpen || new Set(); d.open ? this._adOpen.add(k) : this._adOpen.delete(k); },
   /* v1.89.228: إيقاف/استئناف/أرشفة حملة */
   async stopAdRow(i){
     this.adSync(); const r = (this._adRows || [])[i]; if(!r || !r.slug) return; if(!confirm("إيقاف حملة هذا المنتج اليوم؟ تتوقف تكلفة الإعلان عن الطلبات التي تصل بعد اليوم، وتبقى أرقام الفترة السابقة كما هي.")) return;
@@ -6872,9 +6919,10 @@ const Admin = {
     const au = $f("fin-p" + i + "-auto"), ni = $f("fin-p" + i + "-n"); if(ni) ni.style.display = cfg.daily ? "none" : ""; if(au) au.textContent = cfg.daily ? "يوزَّع كل يوم على طلبات ذلك اليوم المسلَّمة (حدّد «من» أول يوم للحملة)" : "الفارغ = الناجحة (" + nS + ")";
   },
   addAdRow(){
-    this.adSync(); const free = this.products.filter(p=>p.slug !== "test" && p.active !== false && (!this._finSel || p.slug === this._finSel));
+    this.adSync(); const free = this.products.filter(p=>p.slug !== "test" && p.active !== false);
     if(!free.length){ toast("لا توجد منتجات لإضافة حملة لها"); return }
-    this.adRowsInit(); this._adRows.push({ slug: this._finSel || "", orig: "", saved: false, cfg: { method: "spend", a: 0, n: 0, m: 1, from: this.isoDay() } }); this.renderAds(true);
+    this.adRowsInit(); this._adRows.push({ slug: "", orig: "", saved: false, cfg: { method: "spend", a: 0, n: 0, m: 1, from: this.isoDay() } }); this.renderAds(true);
+    try{ const d = document.querySelector('#fin-ads-rows details[data-ar="' + (this._adRows.length - 1) + '"]'); if(d && d.scrollIntoView) d.scrollIntoView({ block: "center", behavior: "smooth" }); }catch(e){}
   },
   async saveAdRow(i, quiet){
     this.adSync(); const r = (this._adRows || [])[i]; if(!r) return; if(!r.slug){ toast("اختر المنتج أولاً"); return }
@@ -6931,12 +6979,33 @@ const Admin = {
   },
   /* ════════ المنتجات: قائمة ← 5 تبويبات لكل منتج (تكاليف · حملة · مخزون وأرباح · مدفوعات · تحاليل) ════════ */
   _finV: "prod", _finSel: "", _finTab: 1, _finAi: {},
-  finView(v){ this._finV = v === "set" ? "set" : "prod"; this.finApplyView(); },
+  stockLogHtml(){ return this.fin.log.length ? '<tr class="hd"><th>الوقت</th><th>المنتج</th><th>التغيّر</th><th>المخزون بعده</th><th>السبب</th></tr>' +
+      this.fin.log.slice(0, 15).map(l=>'<tr><td>' + new Date(l.ts).toLocaleString("ar-DZ") + '</td><td>' + l.title + '</td><td dir="ltr" style="color:' + (l.delta < 0 ? "var(--red)" : "var(--ok)") + '">' + (l.delta > 0 ? "+" : "") + l.delta + '</td><td>' + (l.after == null ? "∞" : l.after) + '</td><td>' + l.why + (l.ref ? ' <small dir="ltr" style="color:#999">' + l.ref + '</small>' : "") + '</td></tr>').join("")
+      : "<tr><td style='text-align:center;padding:1.2rem;color:#999'>لا حركات بعد — تظهر هنا عند تأكيد أو إلغاء الطلبات</td></tr>"; },
+  /* تفصيل ربح القطعة: سعر البيع − شراء = ربح قبل المصاريف، ثم تغليف/إعلان/توصيل/مرتجعات/تأمين = الربح الحقيقي (يُفتح بالضغط على الربح أو الهامش) */
+  finBdRow(p, sg, rp, price){
+    if(!sg || rp == null) return ""; const t = sg.parts, S = this.fin.set, insPct = S.insMode === "pct" ? (Number(S.insVal) || 0) : 0, insVal = S.insMode === "val" ? (Number(S.insVal) || 0) : 0, ins = Math.round(insVal + price * insPct / 100), f = n=>Math.round(Math.abs(n)).toLocaleString("fr-DZ");
+    const row = (sg2, label, v, cls)=>'<div class="fx-wr ' + (cls || "") + '"><span>' + label + '</span><b dir="ltr">' + sg2 + " " + f(v) + ' دج</b></div>';
+    const gross = Math.round(price - t.buy);
+    return '<tr class="fx-bd hidden"><td colspan="6"><div class="fx-wl">' + row("+", "سعر البيع", price, "pos") + row("−", "سعر الشراء", t.buy, "neg") + '<div class="fx-wr sub"><span>= الربح قبل المصاريف</span><b dir="ltr">' + (gross < 0 ? "−" : "") + f(gross) + ' دج</b></div>' +
+      (t.pack ? row("−", "التغليف", t.pack, "neg") : "") + (t.ad ? row("−", "الإعلان (لكل طلب)", t.ad, "neg") : "") + (t.burden ? row("−", "التوصيل (ما تتحمله)", t.burden, "neg") : "") + (t.risk ? row("−", "احتياطي المرتجعات", t.risk, "neg") : "") + (ins ? row("−", "التأمين", ins, "neg") : "") +
+      '<div class="fx-wr tot"><span>= الربح الحقيقي للقطعة</span><b dir="ltr">' + (rp < 0 ? "−" : "") + f(rp) + ' دج</b></div></div></td></tr>';
+  },
+  finBd(td){ const tr = td && td.parentElement && td.parentElement.nextElementSibling; if(tr && tr.classList.contains("fx-bd")) tr.classList.toggle("hidden"); },
+  fxIc(n){ const P = {"box": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z\"/>", "cal": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M8 3v4M16 3v4\"/>", "chart": "<path d=\"M5 20V11M10 20V5M15 20v-7M20 20V9\"/>", "truck": "<path d=\"M3 6h11v10H3zM14 9h4l3 3v4h-7z\"/><circle cx=\"7.5\" cy=\"18\" r=\"1.8\"/><circle cx=\"17\" cy=\"18\" r=\"1.8\"/>", "pct": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-7 7M9 9h.01M15 15h.01\"/>", "mega": "<path d=\"M4 10v4l12 5V5z\"/><path d=\"M16 9a3 3 0 010 6M7 15l1 5h3l-1-4\"/>", "layers": "<path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>", "calc": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01\"/>", "book": "<path d=\"M3 5a2 2 0 012-2h5a2 2 0 012 2v15a2 2 0 00-2-2H3zM21 5a2 2 0 00-2-2h-5a2 2 0 00-2 2v15a2 2 0 012-2h7z\"/>", "chev": "<path d=\"M15 6l-6 6 6 6\"/>", "folder": "<path d=\"M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "plus": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>", "up": "<path d=\"M3 17l6-6 4 4 8-8M15 7h6v6\"/>", "down": "<path d=\"M3 7l6 6 4-4 8 8M15 17h6v-6\"/>", "tools": "<path d=\"M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>"}; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || "") + '</svg>'; },
+  finCoFill(){ const sel = $f("fin-co"); if(!sel) return; const all = this.allDeliveryCompanies(), ks = this.enabledCompanyKeys(), cur = this._finCo || "all", sig = ks.join(",") + "|" + cur; if(sel.dataset.sig === sig) return; sel.dataset.sig = sig; sel.innerHTML = '<option value="all">كل الشركات</option>' + ks.map(k=>'<option value="' + escH(k) + '">' + escH((all[k] || {}).name || k) + '</option>').join(""); sel.value = ks.includes(cur) ? cur : "all"; },
+  finCoSet(v){ this._finCo = v === "all" ? "" : v; this.renderFinance(true); },
+  finSync(el){ if(!el || !el.id) return; const t = $f(el.id.replace("fin-s-", "fin-")); if(t) t.value = el.value; this.saveFinSettings(); },
+  openProfit(){ this._finV = "real"; const b = [...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'finance'")); this.tab("finance", b); },
+  openAds(){ const b = [...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'ads'")); this.tab("ads", b); },
+  finHelp(){ const b = $f("fin-help-box"); if(!b) return; b.classList.toggle("hidden"); const btn = $f("fin-help-btn"); if(btn) btn.classList.toggle("open", !b.classList.contains("hidden")); try{ this.finExample(); }catch(e){} },
+  finCopyOpen(){ const d = document.querySelector("#cs-fin details"); if(!d) return; d.open = true; try{ AdminCopySet.S.fin.open = true; }catch(e){} d.scrollIntoView({ block:"center", behavior:"smooth" }); },
+  finView(v){ this._finV = v === "set" ? "set" : v === "real" ? "real" : "prod"; this.finApplyView(); if(this._finV === "real"){ try{ AdminProfit.render(); }catch(e){ console.warn("profit", e); } } },
   finApplyView(){
     if(!$f("fin-v-prod")) return; const open = !!this._finSel;
     document.querySelectorAll("#fin-seg button").forEach(b=>b.classList.toggle("on", b.dataset.fv === this._finV));
-    $f("fin-v-prod").classList.toggle("hidden", this._finV !== "prod"); $f("fin-v-set").classList.toggle("hidden", this._finV !== "set");
-    $f("fin-list-card").classList.toggle("hidden", open); $f("cs-fin").classList.toggle("hidden", open); $f("fin-panel").classList.toggle("hidden", !open);
+    $f("fin-v-prod").classList.toggle("hidden", this._finV !== "prod"); $f("fin-v-set").classList.toggle("hidden", this._finV !== "set"); { const vr = $f("fin-v-real"); if(vr) vr.classList.toggle("hidden", this._finV !== "real"); ["fin-hero", "fin-kpi", "fin-more", "fin-why"].forEach(id=>{ const e = $f(id); if(e) e.classList.toggle("hidden", this._finV === "real"); }); }
+    $f("fin-list-card").classList.toggle("hidden", open); $f("cs-fin").classList.toggle("hidden", open); document.querySelectorAll("#tab-finance .fx-po").forEach(e=>e.classList.toggle("fx-open-hide", open)); $f("fin-panel").classList.toggle("hidden", !open);
   },
   finOpen(slug, tab){ this._finSel = slug; this._finTab = tab || 1; this._finV = "prod"; this._adSig = null; this._finFetched = false; this.finApplyView(); this.renderFinance(true); this.renderAds(true); const el = $f("fin-panel"); if(el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); },
   finClose(){ this._finSel = ""; this.finApplyView(); this.renderFinance(true); },
@@ -6972,7 +7041,7 @@ const Admin = {
     const r = C.per[sel] || { units: 0, expUnits: 0, retUnits: 0, revenue: 0, cogs: 0, delivery: 0, pack: 0, loss: 0, profit: 0, expProfit: 0 }, sg = this.suggestPrice(p, r, C.K), v = this.finVerdict(p, r, sg), n = this._finTab || 1;
     $f("fp-title").textContent = p.title; $f("fp-verdict").innerHTML = this.finChip(v);
     document.querySelectorAll("#fp-tabs button").forEach(b=>b.classList.toggle("on", Number(b.dataset.fp) === n));
-    for(let i = 1; i <= 5; i++) $f("fp-" + i).classList.toggle("hidden", i !== n);
+    for(let i = 1; i <= 5; i++){ const pe = $f("fp-" + i); if(pe) pe.classList.toggle("hidden", i !== n); }
     if(n === 1) $f("fp-1").innerHTML = this.finCostsHtml(p, sg);
     else if(n === 3) this.finStockDraw(p, r, sg, C);
     else if(n === 4) $f("fp-4").innerHTML = this.finPayHtml(p);
@@ -6988,7 +7057,7 @@ const Admin = {
     const rows = [
       line("🛒", "سعر الشراء", buyIn, made ? "منتج مصنَّع: يُحسب من الوصفة والمواد الأولية" : "ثمن شراء القطعة الواحدة", go("تكلفة المنتجات", "Admin.tab('costs')")),
       line("📦", "التغليف والمصاريف", t ? nf(t.pack) + " دج" : "—", "تُحسب على كل طلب — من الإعدادات العامة", go("تعديل", "Admin.finView('set')")),
-      line("📣", "الإعلان", t ? nf(t.ad) + " دج" : "—", "تكلفة الإعلان لكل طلب — من حملة هذا المنتج", go("الحملة", "Admin.finTab(2)")),
+      line("📣", "الإعلان", t ? nf(t.ad) + " دج" : "—", "تكلفة الإعلان لكل طلب — من حملة هذا المنتج", go("الحملة", "Admin.openAds()")),
       line("🚚", "توصيل تتحمله", t ? nf(t.burden) + " دج" : "—", p.freeShip ? "المنتج بشحن مجاني: تتحمل تكلفة التوصيل كلها" : "الفرق بين تكلفة شركة التوصيل وما يدفعه الزبون", go("الإعدادات", "Admin.finView('set')")),
       line("↩️", "احتياطي الإرجاع", t ? nf(t.risk) + " دج" : "—", "خسارة المرتجعات موزَّعة على القطع المُسلَّمة", ""),
       line("🛡️", "التأمين", t ? nf(t.ins) + " دج" : "—", S.insMode === "pct" ? "نسبة " + (Number(S.insVal) || 0) + "% من قيمة الطلب" : "قيمة ثابتة لكل طلب", go("تعديل", "Admin.finView('set')")),
@@ -7121,8 +7190,8 @@ const Admin = {
     try{ this.paintCoImportBtns(); }catch(e){}
     if(!noFetch) this.ensureYdFees(Number($f("fin-period").value) || 0);
     if(typeof AdminReturns !== "undefined" && AdminReturns.ensure && !AdminReturns.loaded()){ AdminReturns.ensure().then(()=>{ if(AdminReturns.items().length) this.renderFinance(true); }); }
-    const days = Number($f("fin-period").value) || 0, { per, K } = this.computeFinance(days), S = this.fin.set, nf = n=>Math.round(n).toLocaleString("fr-DZ");
-    if(!document.activeElement || !["fin-pack","fin-del","fin-ret","fin-ins","fin-low"].includes(document.activeElement.id)){ $f("fin-pack").value = S.packaging; $f("fin-del-mode").value = S.delMode; $f("fin-del").value = S.delVal; $f("fin-ret").value = S.retVal; $f("fin-ins-mode").value = S.insMode; $f("fin-ins").value = S.insVal; $f("fin-real").checked = S.useReal !== false; $f("fin-low").value = S.low; }
+    this.finCoFill(); const days = Number($f("fin-period").value) || 0, { per, K } = this.computeFinance(days, { co: this._finCo || "all" }), S = this.fin.set, nf = n=>Math.round(n).toLocaleString("fr-DZ");
+    if(!document.activeElement || !["fin-pack","fin-del","fin-ret","fin-ins","fin-s-pack","fin-s-del","fin-s-ret","fin-s-ins","fin-s-pw"].includes(document.activeElement.id)){ $f("fin-pack").value = S.packaging; $f("fin-del-mode").value = S.delMode; $f("fin-del").value = S.delVal; $f("fin-ret").value = S.retVal; $f("fin-ins-mode").value = S.insMode; $f("fin-ins").value = S.insVal; $f("fin-real").checked = S.useReal !== false; const sv = (id, v)=>{ const e = $f(id); if(e) e.value = v; }; sv("fin-s-pack", S.packaging); sv("fin-s-del-mode", S.delMode); sv("fin-s-del", S.delVal); sv("fin-s-ret", S.retVal); sv("fin-s-ins-mode", S.insMode); sv("fin-s-ins", S.insVal); sv("fin-s-pw-mode", S.profMode === "val" ? "val" : "pct"); sv("fin-s-pw", S.profVal == null ? 30 : S.profVal); }
     this.finExample(); this.renderAds();
     const sold14 = {}; const since14 = Date.now() - 14 * 86400000;
     this.orders.forEach(o=>{ if(!["confirmee","expediee","livree"].includes(o.status) || !(new Date(o.date).getTime() >= since14)) return; this.orderLines(o).forEach(l=>{ sold14[l.p.slug] = (sold14[l.p.slug] || 0) + l.qty; }); });
@@ -7133,37 +7202,45 @@ const Admin = {
     let cashPend = 0; try{ cashPend = (typeof AdminPayments !== "undefined" && AdminPayments.totals) ? AdminPayments.totals().pending : 0; }catch(e){}
     const grossPer = K.delivered ? (K.real + K.adTotal) / K.delivered : 0, beN = grossPer > 0 ? Math.ceil(K.adTotal / grossPer) : 0;
     const srcNote = (K.actN || K.realN || K.estN) ? " التكاليف: " + (K.actN ? K.actN + " طلب بالأرقام الفعلية من كشف ياليدين، " : "") + (K.realN || 0) + " بتعريفة ياليدين الرسمية (توصيل البلدية + COD + رسم الإرجاع)" + (K.estN ? "، و" + K.estN + " بتقدير من جدول الرسوم" : "") + "." : "";
-    $f("fin-note").textContent = srcNote + " تتبّع المخزون التلقائي للطلبات منذ " + new Date(this.fin.cfg.since).toLocaleDateString("ar-DZ") + " — الطلبات الأقدم لا تُخصم. الربح المحقق = طلبات سُلّمت − طلبات فشلت (توصيل + إرجاع + تغليف).";
+    $f("fin-note").textContent = srcNote + " الربح المحقق = طلبات سُلّمت − طلبات فشلت (توصيل + إرجاع + تغليف).";
     $f("fin-miss").innerHTML = (missing ? '<span style="color:var(--red)">⚠️ ' + missing + ' منتج بلا سعر شراء — أرباحه المعروضة غير موثوقة، أدخله في الجدول</span>' : '<span style="color:var(--ok)">✅ كل المنتجات لها سعر شراء</span>') + ((K.adIdle) ? ' <span style="color:var(--red)">· ⚠️ ' + K.adIdle.toLocaleString("fr-DZ") + ' دج إنفاق إعلاني بلا طلبات ناجحة (خُصم من الربح)</span>' : "");
-    $f("fin-kpi").innerHTML = '<div><b style="color:' + (K.real >= 0 ? "var(--ok)" : "var(--red)") + '">' + nf(K.real) + ' دج</b><span>صافي الربح المحقق</span></div>' +
-      '<div><b>' + nf(K.exp) + ' دج</b><span>ربح متوقع (قيد التوصيل: ' + K.open + ')</span></div>' +
-      '<div><b>' + (done ? Math.round(K.delivered / done * 100) : 0) + '%</b><span>نسبة التسليم (' + K.delivered + ' / ' + done + ')</span></div>' +
-      '<div><b>' + margin + '%</b><span>هامش الربح على المبيعات</span></div>' +
-      (K.adTotal ? '<div><b>' + nf(K.adTotal) + ' دج</b><span>إنفاق إعلاني محتسب</span></div>' : "") +
-      (cashPend > 0 ? '<div title="طلبات سُلّمت أو في الطريق وقبضتها شركة التوصيل ولم تُحوَّل إليك بعد (حسب سجل المدفوعات)"><b style="color:#B26A00">' + nf(cashPend) + ' دج</b><span>عند شركة التوصيل (لم تصلك بعد)</span></div>' : "") +
-      (K.adTotal && K.delivered ? '<div title="عدد الطلبات المسلَّمة اللازمة لتغطية الإنفاق الإعلاني بمتوسط الربح الحالي قبل الإعلان"><b style="color:' + (beN && K.delivered >= beN ? "var(--ok)" : "#B26A00") + '">' + (beN ? K.delivered + ' / ' + beN : "—") + '</b><span>نقطة تعادل الإعلان (مسلَّم / لازم)</span></div>' : "") +
-      (K.refunds ? '<div><b style="color:var(--red)">−' + nf(K.refunds) + ' دج</b><span>مبالغ مستردة (مرتجعات بعد التسليم)</span></div>' : "") +
-      '<div><b style="color:' + (missing ? "var(--red)" : "var(--ok)") + '">' + missing + '</b><span>منتجات بلا سعر تكلفة</span></div>';
+    { const I = n=>this.fxIc(n), buys = active.map(p=>this.fin.costs[p.slug]).filter(v=>v != null && isFinite(v));
+      const ab = $f("fin-avgbuy"); if(ab) ab.textContent = buys.length + " / " + active.filter(p=>p.active !== false).length;
+      const coins = '<svg class="fx-coins" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="44" rx="22" ry="8" fill="#f5c542"/><ellipse cx="32" cy="36" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="30" rx="22" ry="8" fill="#f5c542"/><ellipse cx="32" cy="22" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="16" rx="22" ry="8" fill="#ffd966"/></svg>';
+      $f("fin-hero").innerHTML = '<div class="fx-exp"><span class="fx-ec">' + I("truck") + '</span><div class="fx-nt"><span>الربح المتوقع</span><small>(قيد التوصيل: ' + K.open + ')</small><b>' + nf(K.exp) + ' دج</b></div></div>' +
+        '<div class="fx-net' + (K.real < 0 ? " neg" : "") + '">' + coins + '<div class="fx-nt"><span>صافي الربح المحقق</span><b>' + nf(K.real) + ' دج<i>' + I(K.real >= 0 ? "up" : "down") + '</i></b></div><span class="fx-nc">' + I("chart") + '</span></div>';
+      $f("fin-kpi").innerHTML = '<div class="fx-st green"><i>' + I("pct") + '</i><span>هامش الربح على المبيعات</span><b>' + margin + '%</b></div>' +
+        '<div class="fx-st blue"><i>' + I("mega") + '</i><span>إنفاق إعلاني محتسب</span><b>' + nf(K.adTotal || 0) + ' دج</b></div>' +
+        '<div class="fx-st amber" title="سعر الشراء × القطع المسلَّمة في الفترة"><i>' + I("box") + '</i><span>تكلفة المنتجات</span><b>' + nf(Object.values(per).reduce((n, r)=>n + (r.cogs || 0), 0)) + ' دج</b></div>' +
+        '<div class="fx-st pink"><i>' + I("tag") + '</i><span>منتجات بلا سعر</span><b' + (missing ? ' class="bad"' : "") + '>' + missing + '</b></div>';
+      $f("fin-more").innerHTML = '<span class="fx-chip">نسبة التسليم: <b>' + (done ? Math.round(K.delivered / done * 100) : 0) + '%</b> (' + K.delivered + ' / ' + done + ')</span>' +
+        (cashPend > 0 ? '<span class="fx-chip" title="طلبات سُلّمت أو في الطريق وقبضتها شركة التوصيل ولم تُحوَّل إليك بعد (حسب سجل المدفوعات)">عند شركة التوصيل (لم تصلك بعد): <b>' + nf(cashPend) + ' دج</b></span>' : "") +
+        (K.refunds ? '<span class="fx-chip">مبالغ مستردة (مرتجعات بعد التسليم): <b style="color:var(--red)">−' + nf(K.refunds) + ' دج</b></span>' : "");
+      { const P = K.parts || {}, W = $f("fin-why"); if(W){ const nfs = n=>Math.round(Math.abs(n)).toLocaleString("fr-DZ"), row = (sg, label, v, cls)=>'<div class="fx-wr ' + (cls || "") + '"><span>' + label + '</span><b dir="ltr">' + sg + " " + nfs(v) + ' دج</b></div>';
+        const dl = (P.del || 0) + (P.pack || 0), ret = P.retLoss || 0, adT = K.adTotal || 0, rf = K.refunds || 0, chk = (P.rev || 0) - (P.cogs || 0) - dl - adT - ret - rf;
+        W.innerHTML = '<summary>من أين جاء الربح؟ <small>(كيف يُحسب صافي الربح المحقق)</small></summary><div class="fx-wl">' + row("+", "المبيعات المسلَّمة (المنتجات + التوصيل المدفوع من الزبون)", P.rev || 0, "pos") + row("−", "تكلفة المنتجات (سعر الشراء)", P.cogs || 0, "neg") + row("−", "التوصيل والتغليف (ما تتحمله)", dl, "neg") + row("−", "الإنفاق الإعلاني", adT, "neg") + row("−", "خسائر المرتجعات", ret, "neg") + (rf ? row("−", "مبالغ مستردة", rf, "neg") : "") +
+          '<div class="fx-wr tot"><span>= صافي الربح المحقق</span><b dir="ltr">' + (K.real < 0 ? "−" : "") + nfs(K.real) + ' دج</b></div></div>' + (Math.abs(chk - K.real) > 2 ? '<div class="hint" style="margin-top:.4rem">فرق التقريب بين البنود والصافي: ' + nfs(K.real - chk) + ' دج (تقديرات الإعلان والتسويات).</div>' : ""); } }
+      $f("fin-be").innerHTML = '<i class="fx-bi">' + I("calc") + '</i><div class="fx-nt"><span>نقطة التعادل الإعلاني</span><small>(مسلّم / لازم)</small></div><b class="' + (K.adTotal && K.delivered && beN && K.delivered >= beN ? "ok" : "") + '">' + (K.adTotal && K.delivered && beN ? K.delivered + " / " + beN : "—") + '</b>'; }
     const rows = active.map(p=>{ const r = per[p.slug] || { units:0, expUnits:0, retUnits:0, revenue:0, cogs:0, delivery:0, pack:0, loss:0, profit:0, expProfit:0 }; return Object.assign({ p }, r); })
       .sort((a,b)=>this.finTier(a.p.slug) - this.finTier(b.p.slug) || ((b.units + b.retUnits + b.expUnits) > 0) - ((a.units + a.retUnits + a.expUnits) > 0) || b.profit - a.profit);
     const low = Number(S.low) || 0; this._finC = { per, K, sold14, pend, low };
     if(!this._finSel){
-    $f("fin-table").innerHTML = '<tr class="hd">' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.th("fin") : "") + '<th>المنتج</th><th title="الكمية المتوفرة">المخزون</th><th title="سعر البيع الحالي في المتجر">سعر البيع</th><th title="ربحك الحقيقي في القطعة الواحدة بسعر البيع الحالي">الربح الحقيقي</th><th title="مربح أو خاسر مقارنةً بفائدتك المطلوبة">الحكم</th><th></th></tr>' +
-      rows.map(r=>{ const p = r.p, si = this.stockInfo(p), st = si.total, sg = this.suggestPrice(p, r, K), v = this.finVerdict(p, r, sg), rp = v.rp;
-        const stCls = st != null && st <= 0 ? "color:var(--red);font-weight:800" : (st != null && st <= low ? "color:#B26A00;font-weight:800" : "");
-        return '<tr>' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.cell("fin", p.slug) : "") + '<td class="t"><a href="#" onclick="Admin.finOpen(\'' + p.slug + '\');return false" style="color:inherit"><b>' + p.title + '</b></a>' + (pend[p.slug] ? (()=>{ const si = this.stockInfo(p), have = si.tracked && !si.mixed ? (si.total || 0) : null, over = have !== null && pend[p.slug] > have; return over ? '<br><small style="color:#e5484d;font-weight:700" title="الطلبات الجديدة التي لم تُؤكَّد تحتاج أكثر مما هو متاح؛ المخزون ليس صفراً">' + pend[p.slug] + ' قيد التأكيد — أكثر من المخزون (' + have + ') بـ ' + (pend[p.slug] - have) + '</small>' : '<br><small style="color:#777">' + pend[p.slug] + ' قيد التأكيد</small>'; })() : "") + '</td>' +
-          '<td data-l="المخزون">' + (si.vars ? '<small style="color:#999">المجموع: <b style="color:inherit">' + (st == null ? "∞" : st) + '</b> · عام:</small> ' : "") + '<input type="number" min="0" value="' + (p.stock == null ? "" : p.stock) + '" placeholder="∞" style="width:76px;' + stCls + '" onchange="Admin.setStock(\'' + p.slug + '\', this.value)"></td>' +
-          '<td data-l="سعر البيع"><input type="number" min="1" value="' + (Number(p.price) || "") + '" style="width:84px;font-weight:800" title="سعر البيع في المتجر — عدّله مباشرة" onchange="Admin.setPrice(\'' + p.slug + '\', this.value)"></td>' +
-          '<td data-l="الربح الحقيقي">' + (rp == null ? '<small style="color:#999">أدخل سعر الشراء</small>' : '<b style="color:' + (rp >= 0 ? "var(--ok)" : "var(--red)") + '">' + (rp >= 0 ? "+" : "") + nf(rp) + ' دج</b>') + '</td>' +
-          '<td data-l="الحكم">' + this.finChip(v) + '</td>' +
-          '<td><button class="small green" type="button" onclick="Admin.finOpen(\'' + p.slug + '\')">فتح ▸</button></td></tr>'; }).join("");
+    { const fq = String(($f("fin-search") || {}).value || "").trim().toLowerCase(), fmt = n=>Math.round(n).toLocaleString("fr-DZ");
+    $f("fin-table").innerHTML = '<tr class="hd">' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.th("fin") : "") + '<th>المنتج</th><th title="ثمن ما دفعته لشراء القطعة">سعر الشراء</th><th title="سعر البيع الحالي في المتجر">سعر البيع</th><th title="ربحك الحقيقي في القطعة الواحدة بسعر البيع الحالي">الربح / وحدة</th><th title="الربح الحقيقي ÷ سعر البيع">هامش الربح</th></tr>' +
+      rows.filter(r=>!fq || String(r.p.title || "").toLowerCase().includes(fq) || String(r.p.slug || "").toLowerCase().includes(fq)).map(r=>{ const p = r.p, si = this.stockInfo(p), st = si.total, sg = this.suggestPrice(p, r, K), v = this.finVerdict(p, r, sg), rp = v.rp, price = Number(p.price) || 0, cost = this.fin.costs[p.slug], img = p.cover || (p.images && p.images[0]) || "";
+        const stCls = st != null && st <= 0 ? " out" : (st != null && st <= low ? " low" : " ok"), mg = rp != null && price > 0 ? rp / price * 100 : null;
+        const pendTxt = pend[p.slug] ? (()=>{ const have = si.tracked && !si.mixed ? (si.total || 0) : null, over = have !== null && pend[p.slug] > have; return over ? '<br><small style="color:#e5484d;font-weight:700" title="الطلبات الجديدة التي لم تُؤكَّد تحتاج أكثر مما هو متاح؛ المخزون ليس صفراً">' + pend[p.slug] + ' قيد التأكيد — أكثر من المخزون (' + have + ') بـ ' + (pend[p.slug] - have) + '</small>' : '<br><small style="color:#777">' + pend[p.slug] + ' قيد التأكيد</small>'; })() : "";
+        return '<tr>' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.cell("fin", p.slug) : "") +
+          '<td class="t fx-pn"><a href="#" onclick="Admin.finOpen(\'' + p.slug + '\');return false" title="افتح تبويبات المنتج: التكاليف والمصاريف · الحملة الإعلانية · المخزون والأرباح · المدفوعات · التحاليل" style="color:inherit"><span class="fx-im">' + (img ? '<img src="' + img + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : "") + '</span><b>' + p.title + '</b></a></td>' +
+          '<td data-l="سعر الشراء"><input type="number" min="0" class="fx-num" value="' + (cost == null ? "" : cost) + '" placeholder="؟" onchange="Admin.setCost(\'' + p.slug + '\', this.value)"></td>' +
+          '<td data-l="سعر البيع"><input type="number" min="1" class="fx-num" value="' + (price || "") + '" title="سعر البيع في المتجر — عدّله مباشرة" onchange="Admin.setPrice(\'' + p.slug + '\', this.value)"></td>' +
+          '<td data-l="الربح / وحدة" class="fx-pc" onclick="Admin.finBd(this)" title="اضغط لعرض تفاصيل الحساب">' + (rp == null ? '<small style="color:#999">أدخل سعر الشراء</small>' : '<b class="' + (rp >= 0 ? "fx-g" : "fx-r") + '">' + fmt(rp) + ' دج</b>') + '</td>' +
+          '<td data-l="هامش الربح" class="fx-pc" onclick="Admin.finBd(this)" title="اضغط لعرض تفاصيل الحساب">' + (mg == null ? "—" : '<b class="' + (mg >= 0 ? "fx-g" : "fx-r") + '">' + (Math.round(mg * 10) / 10).toLocaleString("fr-DZ") + '%</b>') + '</td></tr>' + this.finBdRow(p, sg, rp, price); }).join(""); }
     }
-    $f("fin-log").innerHTML = this.fin.log.length ? '<tr class="hd"><th>الوقت</th><th>المنتج</th><th>التغيّر</th><th>المخزون بعده</th><th>السبب</th></tr>' +
-      this.fin.log.slice(0, 15).map(l=>'<tr><td>' + new Date(l.ts).toLocaleString("ar-DZ") + '</td><td>' + l.title + '</td><td dir="ltr" style="color:' + (l.delta < 0 ? "var(--red)" : "var(--ok)") + '">' + (l.delta > 0 ? "+" : "") + l.delta + '</td><td>' + (l.after == null ? "∞" : l.after) + '</td><td>' + l.why + (l.ref ? ' <small dir="ltr" style="color:#999">' + l.ref + '</small>' : "") + '</td></tr>').join("")
-      : "<tr><td style='text-align:center;padding:1.2rem;color:#999'>لا حركات بعد — تظهر هنا عند تأكيد أو إلغاء الطلبات</td></tr>";
+    { const fl = $f("fin-log"); if(fl) fl.innerHTML = this.stockLogHtml(); }
     if((typeof AdminCopySet !== "undefined") && !this._finSel) AdminCopySet.mount("fin");
     this.finApplyView(); this.finPanelRender(noFetch === true);
-    this.setBadge("nb-finance", active.filter(p=>{ const t = this.stockInfo(p).total; return p.active !== false && t != null && t <= low; }).length);
+    this.setBadge("nb-inventory", active.filter(p=>{ const t = this.stockInfo(p).total; return p.active !== false && t != null && t <= low; }).length);
   },
 
   /* ════════ إعادة الشراء عبر واتساب (assets/data/repeat.json + كود تخفيض يُنشأ في coupons.json) ════════ */
@@ -11384,9 +11461,9 @@ if(Admin.phpMode()){
 ;window.__cm&&window.__cm.push(Math.round(performance.now()));
 </script>
 <!-- مكتبات أقسام تُستعمل عند الطلب (صوت/سوشيال/دفع/سرعة/رقمي/تسويق/خبراء…): بعد بدء الدخول أيضاً -->
-<script src="assets/js/admin-voice.js?v=abf02e2f"></script>
+<script src="assets/js/admin-voice.js?v=baf534de"></script>
 <script src="assets/js/admin-social.js?v=8a73808a"></script>
-<script src="assets/js/admin-payments.js?v=30fb87b2"></script>
+<script src="assets/js/admin-payments.js?v=7c421818"></script>
 <script src="assets/js/seo-box.js?v=aa1d6fc2"></script>
 <script src="assets/js/admin-seo.js?v=de4b03e8"></script>
 <script src="assets/js/admin-blog.js?v=98b5bb66"></script>
@@ -11427,7 +11504,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-imgqa.js?v=006b5c24"></script>
 <script src="assets/js/admin-pagerater.js?v=e6082095"></script>
 <script src="assets/js/img-upscale.js?v=1cadbea2"></script>
-<script src="assets/js/admin-copyset.js?v=13456e27"></script>
+<script src="assets/js/admin-copyset.js?v=86fcaa7e"></script>
 <script src="assets/js/ai-capture.js?v=091af25f"></script>
 <script src="assets/js/admin-bgeditor.js?v=89850127"></script>
 <!--PB:start-->
@@ -11469,6 +11546,7 @@ if(Admin.phpMode()){
     ruqya:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     waqs:'<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8c-.9-.4-1.6-1.1-2-2l.8-.8-1-2z"/>',
     waqsin:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
+    ads:'<path d="M4 10v4l12 5V5z"/><path d="M16 9a3 3 0 010 6M7 15l1 5h3l-1-4"/>',
     returns:'<path d="M3 7v6h6"/><path d="M3 13a9 9 0 109-9 9 9 0 00-6.7 3"/>',
     inventory:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 002 2h12a2 2 0 002-2V8M10 12h4"/>',
     reports:'<path d="M18 20V10M12 20V4M6 20v-6"/>',

@@ -139,8 +139,9 @@
   function draw() {
     const tab = $("tab-shipped"); if (!tab || !tab.offsetParent) return; build(); const a = A(); if (!a) return;
     const all = rowsAll(), set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
-    const cnt = k => all.filter(r => r.c === k).length;
-    set("shs-t", all.length); set("shs-ok", cnt("ok")); set("shs-way", cnt("way") + cnt("ctr") + cnt("prep")); set("shs-ret", cnt("ret"));
+    /* بطاقات الأعلى تتبع الشركة المختارة وبقية الفلاتر (عدا حالة الشركة) فتطابق الملخّص تحت القائمة؛ وشرائح الشركات تبقى بإجمالي كل شركة */
+    const base = filtered(all, true), cnt = k => base.filter(r => r.c === k).length;
+    set("shs-t", base.length); set("shs-ok", cnt("ok")); set("shs-way", cnt("way") + cnt("ctr") + cnt("prep")); set("shs-ret", cnt("ret"));
     const AR = typeof AdminArchive !== "undefined" ? AdminArchive : null; if (AR && AR.S) { const p = $("sh-per"); if (p) { const want = T("الفترة الحالية"); if (p.textContent !== want) p.textContent = want; p.parentElement.title = AR.S.cut ? new Date(AR.S.cut).toISOString().slice(0, 10) : ""; } }
     // شركات التوصيل: «الكل» + كل شركة
     const by = {}; all.forEach(r => { by[r.t.company] = (by[r.t.company] || 0) + 1; });

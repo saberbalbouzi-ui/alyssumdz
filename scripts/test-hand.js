@@ -1934,9 +1934,9 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       if (/\/sync$/.test(b.path)) return E({ ok: true, rows: 1 });
       if (b.path === "/v1/ads/spend") return E({ total_dzd: accounts.length ? 1500 : 0, spend: accounts.length ? [{ day: dk, campaign_id: "c1", campaign_name: "Summer-A", provider: "meta", currency: "USD", spend: 10, spend_dzd: 1500, impressions: 1000, clicks: 40 }] : [] });
       return E({}); };
-    const r = {}; Admin.tab("profit"); await wait(500);
+    const r = {}; Admin.openProfit(); await wait(500);
     const hero = () => (document.querySelector("#pf-app .pf-big") || {}).textContent || "";
-    r.shown = !document.getElementById("tab-profit").classList.contains("hidden"); r.hero0 = hero();
+    r.shown = !document.getElementById("fin-v-real").classList.contains("hidden"); r.hero0 = hero();
     const g = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 29); return { from: d.getTime(), to: Date.now() + 1 }; })(), K = Admin.computeFinance(0, g).K;
     const fm = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("fr-DZ") + " دج";
     r.expect0 = fm(K.real); r.rows = document.querySelectorAll("#pf-app .pf-wf > div").length; r.tbl = document.querySelectorAll("#pf-app .pf-tbl").length; r.noAccounts = /لم تربط أي حساب/.test(document.getElementById("pf-app").textContent);
@@ -1954,7 +1954,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     r.hero1 = hero(); r.expect1 = fm(K.real + K.adTotal - 1500); r.acc = /حسابي/.test(document.getElementById("pf-app").textContent); r.camp = [...document.querySelectorAll("#pf-app .pf-tbl")].some(t => /Summer-A/.test(t.textContent));      /* جدول الحملات لم يعد الأول بعد بطاقة «من كشف ياليدين» */
     r.spendCell = /1[\s ]?500/.test(document.querySelectorAll("#pf-app .pf-tbl")[0].textContent);
     set("pf-fixed", "30000"); document.querySelector('#pf-app [data-pf="fixed"]').click(); await wait(150); r.fixedSaved = sets.some(x => x[0] === "profitset" && /30000/.test(x[1])); r.hero2 = hero();
-    API.sb.token = t0; API.sb.url = u0; API.sb.headers = h0; window.fetch = f0; Priv.set = ps0; Admin.tab("orders"); await wait(100); r.hidden = document.getElementById("tab-profit").classList.contains("hidden");
+    API.sb.token = t0; API.sb.url = u0; API.sb.headers = h0; window.fetch = f0; Priv.set = ps0; Admin.tab("orders"); await wait(100); r.hidden = document.getElementById("tab-finance").classList.contains("hidden");
     return r;
   });
   ok("الربح الحقيقي: التبويب يظهر والرقم الرئيسي = صافي computeFinance بلا ربط (تقدير الإعلان)", pfT.shown && pfT.hero0.trim() === pfT.expect0, pfT);
@@ -1978,7 +1978,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       if (/\/sync$/.test(b.path)) return E({ ok: true, rows: 1 });
       if (b.path === "/v1/ads/spend") return E({ total_dzd: 0, spend: [] });
       return E({}); };
-    Admin.tab("profit"); await wait(500); const host = () => document.getElementById("pf-app");
+    Admin.openProfit(); await wait(500); const host = () => document.getElementById("pf-app");
     R.soon = /سيتوفر قريباً/.test(host().textContent) && !host().querySelector('[data-pf="fbconnect"]');
     conf = true; await AdminProfit.refresh(); await wait(300); R.btn = !!host().querySelector('[data-pf="fbconnect"]');
     host().querySelector('[data-pf="fbconnect"]').click(); await wait(300); const st = calls.find(c => c.path === "/v1/ads/oauth/meta/start"); R.startBody = st ? st.body.return_to === location.origin + location.pathname : false; R.hash = location.hash === "#fbstart";

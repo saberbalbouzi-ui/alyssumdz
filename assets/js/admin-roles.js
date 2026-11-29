@@ -21,7 +21,7 @@
     { id: "pack", label: "تجهيز الطلبات وطباعة وصل التجهيز (بلا أرقام الهاتف ولا الأسعار ولا المالية)" },
   ];
   const SOON = PERMS.filter(p => p.soon).map(p => p.id);
-  const RO_TABS = { finance: 1, payments: 1, costs: 1, customers: 1 };      // أقسام تُفتح للموظف قراءةً فقط
+  const RO_TABS = { finance: 1, payments: 1, costs: 1, ads: 1, customers: 1 };      // أقسام تُفتح للموظف قراءةً فقط
   const ROLES = {
     owner: { label: "المالك", perms: ["*"] },
     manager: { label: "مدير مساعد", perms: ["orders", "orders.write", "orders.edit", "orders.create", "orders.delete", "callcenter", "analytics", "customers"] },
@@ -33,7 +33,7 @@
   const TAB_PERM = {
     home: "analytics", orders: "orders", callcenter: "callcenter",
     shipped: "ship", delivery: "ship", fees: "ship",
-    finance: "finance", payments: "finance", costs: "finance",
+    finance: "finance", payments: "finance", costs: "finance", ads: "finance",
     customers: "customers", repeat: "marketing", coupons: "marketing", upsell: "marketing", loyalty: "marketing", social: "marketing", pixels: "marketing",
     reports: "analytics", pack: "pack",
     products: "products", bulkp: "products", inventory: "products", categories: "products", attributes: "products", audit: "products",

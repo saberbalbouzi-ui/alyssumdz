@@ -27,6 +27,7 @@ const AdminInventory = (() => {
     });
     return counts;
   }
+  function syncLow() { try { if (Admin.fin && Admin.fin.set) Admin.fin.set.low = state.low; } catch (_) { } }
   async function loadLow() {
     if (state.loaded) return;
     state.loaded = true;
@@ -53,12 +54,12 @@ const AdminInventory = (() => {
   async function saveLow(value) {
     const n = Number(value); if (!Number.isInteger(n) || n < 0) { toast("أدخل حداً صحيحاً غير سالب"); return; }
     state.low = n;
-    try { await persistMeta("تحديث حد المخزون المنخفض"); toast("تم حفظ حد المخزون"); render(); }
+    try { await persistMeta("تحديث حد المخزون المنخفض"); try { if (Admin.fin && Admin.fin.set) { Admin.fin.set.low = n; await Priv.set("finset", Admin.fin.set); } } catch (_) { } toast("تم حفظ حد المخزون"); render(); }
     catch (e) { toast("تعذّر حفظ الحد: " + (e.message || "")); }
   }
   function render() {
     const host = $("inventory-content"); if (!host) return;
-    loadLow().then(() => {
+    loadLow().then(() => { syncLow();
       if (state.mode === "count") return drawCount(host);
       if (state.mode === "log") return drawLog(host);
       const all = rows(), sold = soldCounts(), low = all.filter(r => statusOf(stockOf(r)) === "low").length, out = all.filter(r => statusOf(stockOf(r)) === "out").length;
@@ -79,6 +80,7 @@ const AdminInventory = (() => {
       $("inv-export").onclick = exportCsv;
       $("inv-import").onclick = () => $("inv-file").click();
       $("inv-file").onchange = e => { const f=e.target.files[0]; if(f){const r=new FileReader();r.onload=()=>previewCsv(String(r.result||""));r.readAsText(f);} };
+      try { const A = Admin; host.insertAdjacentHTML("beforeend", '<details class="card inv-auto"><summary><b>حركات المخزون التلقائية (خصم الطلبات وإرجاعها)</b></summary><div class="rtw" style="overflow:auto;margin-top:.5rem"><table class="rt">' + A.stockLogHtml() + '</table></div><div class="hint" style="margin-top:.5rem">تتبّع المخزون التلقائي للطلبات منذ ' + new Date(A.fin.cfg.since).toLocaleDateString("ar-DZ") + ' — الطلبات الأقدم لا تُخصم.</div><button class="small" type="button" onclick="Admin.publishStockNow()" style="margin-top:.5rem">⬆️ نشر المخزون على الموقع الآن</button></details>'); } catch (_) { }
     });
   }
   async function saveChanges() {
