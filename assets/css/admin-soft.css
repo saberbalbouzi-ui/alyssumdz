@@ -278,6 +278,8 @@ html:not(.white) #pk .pk-ab .pk-mark{background:rgba(255,255,255,.08);color:inhe
 #tab-shipped.sh-soft-on:not(.sh-adv-on)>*:not(#sh-soft){display:none!important}
 #tab-shipped.sh-adv-on>*:not(#sh-soft):not(.arch-bar){order:5}
 #tab-shipped.sh-soft-on>.arch-bar{display:none!important}
+/* بطاقة الشركات القديمة (أزرار الشركات + سطر الإحصاء + البحث + الحالة) مكرَّرة تماماً ببطاقة الشركات والبحث والفلاتر في التصميم الجديد؛ تبقى عناصرها في الصفحة مخفيةً لأن المزامنة تكتب فيها، وتعود بـ sh_soft=0 */
+#tab-shipped.sh-soft-on>.card:has(#ship-co-tabs){display:none!important}
 #sh-soft{display:grid;gap:.8rem;min-width:0}
 #sh-soft svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #sh-soft .sh-ab{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:.5rem}
@@ -1078,3 +1080,16 @@ html.glass #ahome .ah-nav{background:rgba(8,12,16,.82);-webkit-backdrop-filter:b
 body.ah-on{overflow-x:clip!important;overflow-y:visible!important}
 @media(min-width:900px){#ahome .ah-card:has(>.tp){display:flex;flex-direction:column}#ahome .ah-card>.tp{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.4rem}}
 #ahome .ah-sd{color:#4ade80;font-weight:800}html.white #ahome .ah-sd{color:#047857}
+/* نوافذ الأرشيف وبداية جديدة: كانت داكنة دائماً؛ في المظهر الفاتح تصير فاتحة */
+html.white #arch-bg{background:rgba(15,23,42,.4)!important}
+html.white #arch-bg .ar-box{background:#ffffff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 24px 60px rgba(16,24,40,.22)}
+html.white #arch-bg h3,html.white #arch-bg label.ar-c,html.white #arch-bg b{color:#0f172a}
+html.white #arch-bg .ar-s{background:#f6f8fc!important;border-color:rgba(16,24,40,.1)!important}
+html.white #arch-bg .ar-k{background:#e8edf5!important;color:#334155!important}
+html.white #arch-bg .ar-warn{color:#92400e!important}
+html.white #arch-bg input[type=text],html.white #arch-bg input[type=search],html.white #arch-bg #ar-q{background:#ffffff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.2)!important}
+html.white #arch-bg input::placeholder{color:#64748b!important}
+html.white #arch-bg table{color:#0f172a!important}
+html.white #arch-bg tr,html.white #arch-bg td,html.white #arch-bg tbody tr:nth-child(even),html.white #arch-bg tbody tr:nth-child(even) td,html.white #arch-bg tbody tr:nth-child(odd) td{color:#0f172a!important;border-color:rgba(16,24,40,.1)!important}
+html.white #arch-bg th{background:#eef2f7!important;color:#334155!important}
+html.white .arch-bar{background:#f6f8fc;border-color:rgba(16,24,40,.12);color:#0f172a}
