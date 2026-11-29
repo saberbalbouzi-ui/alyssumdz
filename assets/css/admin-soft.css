@@ -1115,3 +1115,18 @@ html:not(.white) #tab-finance .fx-v{background:rgba(255,255,255,.07)!important;b
 html:not(.white) #tab-finance .fx-v input,html:not(.white) #tab-finance .fx-v b,html:not(.white) #tab-finance .fx-v select{color:#f1f5f2!important}
 html:not(.white) #tab-finance .fx-v input::placeholder{color:rgba(241,245,242,.5)!important}
 html:not(.white) #tab-finance .fx-srch input{color:#0f172a!important}html:not(.white) #tab-finance .fx-srch input::placeholder{color:#64748b!important}
+/* الأرباح: شريط مرشّحات الفترة والشركة (كانا داخل شريط التبويبات الأفقي فيختفيان على الهاتف) */
+#tab-finance .fx-flt{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .8rem}
+#tab-finance .fx-flt>.fx-per,#tab-finance .fx-flt .fx-rng>.fx-per{flex:1 1 150px;min-width:0}
+#tab-finance .fx-flt .fx-per select:not(#_){flex:1;min-width:0;width:100%}
+#tab-finance .fx-flt .fx-rng{display:flex;gap:.5rem;flex:1 1 100%}
+#tab-finance .fx-flt .fx-rng[hidden]{display:none}
+#tab-finance .fx-flt .fx-per span{font-weight:800;font-size:.8rem;opacity:.8;white-space:nowrap}
+#tab-finance .fx-flt .fx-per input[type=date]:not(#_){flex:1;min-width:0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 .2rem;font-weight:800;font-size:.85rem;min-height:40px}
+#tab-finance .fx-flt .fx-fn{flex:1 1 100%;font-size:.78rem;opacity:.8;line-height:1.5}
+html:not(.white) #tab-finance .fx-flt .fx-per{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+html:not(.white) #tab-finance .fx-flt .fx-per select,html:not(.white) #tab-finance .fx-flt .fx-per input{color:#f1f5f2!important}
+html:not(.white) #tab-finance .fx-flt .fx-per option{color:#0f172a}
+#tab-finance .fx-flt .fx-rng{min-width:0;max-width:100%}
+#tab-finance .fx-flt .fx-rng>.fx-per{flex:1 1 0;padding:0 .55rem;gap:.3rem;overflow:hidden}
+#tab-finance .fx-flt .fx-per input[type=date]:not(#_){width:100%;font-size:.8rem}

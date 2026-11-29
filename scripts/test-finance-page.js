@@ -16,7 +16,7 @@ const { chromium, devices } = require("playwright");
     Admin.orders = [mko(1, "livree"), mko(2, "livree"), mko(3, "echec"), mko(4, "confirmee")];
     Admin.tab("finance"); await new Promise(r => setTimeout(r, 2500)); Admin.renderFinance(true); await new Promise(r => setTimeout(r, 500));
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], txt = e => e ? e.textContent.replace(/\s+/g, " ").trim() : "";
-    const o = { title: txt($("#tab-finance .ord-head h2")), sub: txt($("#tab-finance .ord-head p")), tabs: $$("#fin-seg button").map(txt), perSel: !!$("#fin-seg #fin-period"), perOpts: $$("#fin-period option").length,
+    const o = { title: txt($("#tab-finance .ord-head h2")), sub: txt($("#tab-finance .ord-head p")), tabs: $$("#fin-seg button").map(txt), perSel: !!$("#fin-flt #fin-period") && !$("#fin-seg #fin-period"), perOpts: $$("#fin-period option").length,
       hero: $$("#fin-hero > div").map(e => txt(e.querySelector(".fx-nt span"))), stats: $$("#fin-kpi .fx-st span").map(txt), statCls: $$("#fin-kpi .fx-st").map(e => e.className.replace("fx-st ", "")),
       fields: $$("#fin-cost-card .fx-l").map(txt), ids: ["fin-pack", "fin-del", "fin-del-mode", "fin-ret", "fin-ins", "fin-ins-mode", "fin-real", "fin-miss", "fin-note", "fin-example"].map(i => !!document.getElementById(i)),
       be: txt($("#fin-be")), helpBtn: txt($("#fin-help-btn")), th: $$("#fin-table tr.hd th").map(txt), rows: $$("#fin-table tr:not(.hd):not(.fx-bd)").length, stk: $$("#fin-table .fx-stk").length, noLog: !$("#fin-log") && !$("#fin-low"),
@@ -41,7 +41,7 @@ const { chromium, devices } = require("playwright");
     return o;
   });
   t("الرأس والعنوان الفرعي", r.title === "الأرباح" && /الربح الحقيقي/.test(r.sub), r);
-  t("تبويبان (المنتجات | الإعدادات العامة) وفلتر الفترة بجانبهما", r.tabs[0] === "المنتجات" && r.tabs[1] === "الربح الحقيقي" && r.tabs[2] === "الإعدادات العامة" && r.perSel && r.perOpts === 4, { tabs: r.tabs, per: r.perSel });
+  t("تبويبان (المنتجات | الإعدادات العامة) وشريط مرشّحات (الفترة والشركة) تحتهما لا داخلهما (9 خيارات فترة)", r.tabs[0] === "المنتجات" && r.tabs[1] === "الربح الحقيقي" && r.tabs[2] === "الإعدادات العامة" && r.perSel && r.perOpts === 9, { tabs: r.tabs, per: r.perSel });
   t("بطاقتا الربح: «الربح المتوقع» يمين و«صافي الربح المحقق» يسار", r.heroFirstIsExp && r.hero.join("|") === "الربح المتوقع|صافي الربح المحقق", r.hero);
   t("أربع بطاقات بترتيب التصميم وألوانها", r.stats.join("|") === "هامش الربح على المبيعات|إنفاق إعلاني محتسب|تكلفة المنتجات|منتجات بلا سعر" && r.statCls.join(",") === "green,blue,amber,pink", { s: r.stats, c: r.statCls });
   t("إعدادات التكاليف والربحية: خمسة حقول بترتيبها وكل المعرّفات موجودة", r.fields.join("|") === "تكلفة التغليف ومصاريف أخرى|سعر الشراء|تكلفة التوصيل المدمجة|تكلفة الإرجاع|نسبة التأمين" && r.ids.every(Boolean), { f: r.fields, ids: r.ids });

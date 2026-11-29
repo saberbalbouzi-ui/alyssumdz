@@ -2349,5 +2349,12 @@
   "k": "bénéfices bénéfice réalisé attendu estimé chiffres réels fiabilité produits sans prix d'achat seuil de rentabilité publicité d'où vient le bénéfice non réalisé الأرباح الربح المحقق المتوقع تقديري أرقام فعلية موثوقية منتجات بلا سعر شراء نقطة التعادل الاعلاني من أين جاء الربح غير محقق",
   "a": "Dans la page **Bénéfices** : la carte **Bénéfice net réalisé** porte un badge de fiabilité : **« Chiffres réels »** quand chaque produit vendu a un prix d'achat et que toutes les commandes ont les chiffres de la société de livraison, et **« Estimé »** quand un produit vendu n'a pas de prix d'achat ou que des commandes ont un coût de livraison estimé (la raison est écrite dans la bande en dessous). Dans « D'où vient le bénéfice ? », le net = ventes livrées moins coût des produits, livraison, emballage, publicité et retours ; puis viennent des lignes **non réalisées, exclues du net** : le bénéfice attendu des commandes en cours de livraison et l'argent encore chez la société de livraison. La carte **Seuil de rentabilité publicitaire** affiche la dépense, les livrées et le nombre requis, et combien il manque ou de combien vous l'avez dépassé. Au-dessus du tableau des produits, une alerte indique le nombre de produits sans prix d'achat avec le bouton **« Afficher seulement les produits sans prix »** ; aucun bénéfice ni marge n'est affiché pour eux tant que le prix d'achat n'est pas saisi.",
   "go": "finance"
+ },
+ {
+  "id": "fin-filters",
+  "t": "Bénéfices : filtre par période, dates et société de livraison",
+  "k": "filtre filtrer période date du au personnalisée ce mois mois dernier hier aujourd'hui société de livraison bénéfices مرشح فلتر الفترة التاريخ شركة التوصيل الأرباح",
+  "a": "Dans la page **Bénéfices**, une **barre de filtres** toujours visible apparaît au-dessus des chiffres (elle était dans la barre d'onglets défilante, donc cachée sur mobile) : la **période** (aujourd'hui, hier, 7/30/90 derniers jours, ce mois, mois dernier, toute la période, ou **période personnalisée** avec « du » et « au », corrigée automatiquement si vous les inversez) et la **société de livraison** (toutes ou une seule). La carte du bénéfice net, le bénéfice attendu, les indicateurs, le détail de l'origine du bénéfice et le tableau suivent ces filtres, et une ligne en dessous indique la période, les dates et la société retenues. La barre est masquée dans l'onglet « Bénéfice réel » qui a sa propre période.",
+  "go": "finance"
  }
 ]

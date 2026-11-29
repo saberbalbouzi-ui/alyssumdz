@@ -1415,5 +1415,11 @@
  "منتج بلا سعر شراء": "produit sans prix d'achat",
  "لا يُعرض لها ربح ولا هامش حتى تُدخل سعر شرائها": "aucun bénéfice ni marge n'est affiché tant que le prix d'achat n'est pas saisi",
  "أموال عند شركة التوصيل لم تصلك بعد": "Argent chez la société de livraison pas encore reçu",
- "ليست ربحاً إضافياً": "ce n'est pas un bénéfice supplémentaire"
+ "ليست ربحاً إضافياً": "ce n'est pas un bénéfice supplémentaire",
+ "الشهر الماضي": "Mois dernier",
+ "فترة مخصصة (من / إلى)": "Période personnalisée (du / au)",
+ "الأرقام أدناه": "Chiffres ci-dessous",
+ "اليوم": "Aujourd'hui",
+ "أمس": "Hier",
+ "فترة مخصصة": "Période personnalisée"
 }
