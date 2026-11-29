@@ -1093,3 +1093,25 @@ html.white #arch-bg table{color:#0f172a!important}
 html.white #arch-bg tr,html.white #arch-bg td,html.white #arch-bg tbody tr:nth-child(even),html.white #arch-bg tbody tr:nth-child(even) td,html.white #arch-bg tbody tr:nth-child(odd) td{color:#0f172a!important;border-color:rgba(16,24,40,.1)!important}
 html.white #arch-bg th{background:#eef2f7!important;color:#334155!important}
 html.white .arch-bar{background:#f6f8fc;border-color:rgba(16,24,40,.12);color:#0f172a}
+/* الأرباح: موثوقية الربح (فعلي/تقديري) وبنود غير محققة وبطاقة التعادل وتنبيه المنتجات بلا سعر شراء */
+#tab-finance .fx-rel{display:inline-block;margin-inline-start:.4rem;padding:2px 9px;border-radius:99px;font-size:.66rem;font-weight:900;font-style:normal;vertical-align:middle;line-height:1.5}
+#tab-finance .fx-rel.ok{background:rgba(25,158,112,.2);color:#199e70}#tab-finance .fx-rel.w{background:rgba(224,138,26,.24);color:#b45309}
+#tab-finance .fx-net .fx-rel{display:block;width:fit-content;margin:.15rem 0 .1rem;background:rgba(255,255,255,.2);color:#fff}
+#tab-finance .fx-net .fx-rel.w{background:#fde68a;color:#7c2d12}
+html.white #tab-finance .fx-rel.ok{color:#047857}html.white #tab-finance .fx-rel.w{color:#92400e}
+#tab-finance .fx-chip.fx-warn{background:rgba(224,138,26,.16);color:#b45309;border:1px solid rgba(224,138,26,.35);font-weight:800}
+#tab-finance .fx-chip.fx-okc{background:rgba(25,158,112,.14);color:#047857;border:1px solid rgba(25,158,112,.3);font-weight:800}
+html:not(.white) #tab-finance .fx-chip.fx-warn{color:#fcd34d}html:not(.white) #tab-finance .fx-chip.fx-okc{color:#4ade80}
+#tab-finance .fx-wr.ghost{opacity:.78;font-size:.85rem;border-top:1px dashed rgba(127,127,127,.35);margin-top:.15rem}
+#tab-finance .fx-be .fx-bs{display:block;margin-top:.15rem;font-size:.74rem;opacity:.85;line-height:1.5}
+#tab-finance .fx-unp{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 .6rem;padding:.55rem .75rem;border-radius:14px;background:rgba(224,138,26,.14);border:1px solid rgba(224,138,26,.35);color:#92400e;font-size:.85rem;font-weight:700}
+#tab-finance .fx-unp[hidden]{display:none}
+html:not(.white) #tab-finance .fx-unp{color:#fcd34d}
+#tab-finance .fx-unp button.on{outline:2px solid rgba(226,254,23,.7)}
+#tab-finance .fx-more .fx-chip.fx-warn,#tab-finance .fx-more .fx-chip.fx-okc{flex:0 0 100%;white-space:normal;line-height:1.7}
+@media(max-width:560px){#tab-finance .fx-two.fx-po{grid-template-columns:minmax(0,1fr)}#tab-finance .fx-be{flex-wrap:wrap}}
+/* الإعدادات: صناديق القيم كانت بيضاء ثابتة فتختفي أرقامها في المظهر الداكن */
+html:not(.white) #tab-finance .fx-v{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.18)!important;color:#f1f5f2;box-shadow:none}
+html:not(.white) #tab-finance .fx-v input,html:not(.white) #tab-finance .fx-v b,html:not(.white) #tab-finance .fx-v select{color:#f1f5f2!important}
+html:not(.white) #tab-finance .fx-v input::placeholder{color:rgba(241,245,242,.5)!important}
+html:not(.white) #tab-finance .fx-srch input{color:#0f172a!important}html:not(.white) #tab-finance .fx-srch input::placeholder{color:#64748b!important}
