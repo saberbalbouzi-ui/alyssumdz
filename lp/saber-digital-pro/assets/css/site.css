@@ -85,10 +85,10 @@ section{position:relative}
   .panel{display:block;position:fixed;inset:0;z-index:99;background:rgba(9,11,10,.96);backdrop-filter:blur(22px);padding:104px var(--gut) 40px;overflow:auto;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .3s}
   .panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .4s var(--ease)}
   .panel nav{display:grid;gap:.2rem;margin-block-end:2rem}
-  .panel nav a{font:var(--dw) clamp(2rem,9vw,3rem)/1.15 var(--ff-display);padding:.7rem 0;border-block-end:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .panel nav a{font:var(--dw) clamp(1.3rem,5.6vw,1.7rem)/1.3 var(--ff-display);padding:.95rem 0;border-block-end:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
   :lang(ar) .panel nav a{font-weight:700}
   .panel .btn{width:100%}
-  .panel nav a svg{width:26px;height:26px;color:var(--lime)}
+  .panel nav a svg{width:20px;height:20px;color:var(--lime)}
 }
 /* shared editorial atoms */
 .lb{display:flex;align-items:center;gap:.5rem;font:600 .72rem/1.2 var(--ff-body);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 .6rem}
