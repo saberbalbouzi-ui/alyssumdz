@@ -1388,5 +1388,7 @@
  "انتهت الجلسة — سجّل الدخول من جديد": "Session expirée — reconnectez-vous",
  "تعذّر تجديد الجلسة الآن (الاتصال ضعيف أو الخدمة مشغولة) — أعد المحاولة بعد لحظات": "Impossible de renouveler la session pour l'instant (connexion faible ou service occupé) — réessayez dans un instant",
  "أعد المحاولة بعد لحظات": "Réessayez dans un instant",
- "تعذّر تحميل الطلبات": "Impossible de charger les commandes"
+ "تعذّر تحميل الطلبات": "Impossible de charger les commandes",
+ "ليس لديك صلاحية «تجهيز الطلبات»": "Vous n'avez pas la permission « Préparation des commandes ».",
+ "تعذّر تجديد الجلسة الآن (الاتصال ضعيف أو الخدمة مشغولة)": "Impossible de renouveler la session pour l'instant (connexion faible ou service occupé)"
 }
