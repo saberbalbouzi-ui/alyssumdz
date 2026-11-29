@@ -987,3 +987,16 @@ html.white #pm .pm-dl{border-bottom-color:rgba(16,24,40,.09)}
 #tab-costs #cc-seg button:not(.on):not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.08)!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important}
 #tab-costs #fin-cc{border-radius:22px;padding:.9rem}
 #tab-costs #fin-cc>div:first-child>b{display:none}
+#tab-finance .fx-why{margin:0 0 .7rem;padding:.8rem .9rem;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(16,24,40,.06)}
+#tab-finance .fx-why>summary{cursor:pointer;list-style:none;font-weight:900;font-size:.92rem}
+#tab-finance .fx-why>summary::-webkit-details-marker{display:none}
+#tab-finance .fx-why>summary small{font-size:.7rem;font-weight:700;opacity:.8}
+#tab-finance .fx-wl{margin-top:.5rem;display:grid;gap:.15rem}
+#tab-finance .fx-wr{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.4rem 0;border-bottom:1px solid rgba(16,24,40,.07);font-size:.78rem;font-weight:700}
+#tab-finance .fx-wr b{font-weight:900;white-space:nowrap}
+#tab-finance .fx-wr.pos b{color:#15803d}#tab-finance .fx-wr.neg b{color:#c62828}
+#tab-finance .fx-wr.tot{border-bottom:0;border-top:2px solid rgba(16,24,40,.2);margin-top:.2rem;padding-top:.5rem;font-size:.86rem;font-weight:900}
+#tab-finance .fx-table tr.fx-bd.hidden:not(#_){display:none!important}
+#tab-finance .fx-table tr.fx-bd td:not(#_){text-align:start;background:#f5f7fb;padding:.6rem .7rem!important}
+#tab-finance .fx-pc{cursor:pointer}
+#tab-finance .fx-wr.sub{font-weight:900;background:#eef9c9;border-radius:8px;padding:.35rem .4rem;border-bottom:0}
