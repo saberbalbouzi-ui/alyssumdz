@@ -168,8 +168,9 @@ const AdminPayments = (() => {
     if(it.manual||it.co!=="yalidine") return false; const r=record(it); if(!(r.status==="paid"&&!r.auto)) return false;
     const k=trkOf(it), a=k&&((A().ydActual)||{})[k]; return !(a&&!a.pend);
   }
-  function ydRecv(is) {
-    const act=(A().ydActual)||{}, st={}; Object.keys(act).forEach(k=>{ const a=act[k]; if(a&&!a.pend) st[k]=a; });
+  /* sc = مفتاح الشركة (أو "all"/فارغ لكل الشركات): كشف الدفع المستورد «المدفوع» لأي شركة (ويكان وغيرها لا ياليدين وحدها) يُحسب مستلَماً لشركته؛ كان يُحسب لياليدين وحدها فيظهر 0 لويكان رغم استيراد كشفها */
+  function ydRecv(is, sc) {
+    const act=(A().ydActual)||{}, st={}; Object.keys(act).forEach(k=>{ const a=act[k]; if(a&&!a.pend&&(!sc||sc==="all"||(a.co||"yalidine")===sc)) st[k]=a; });
     let amt=0, n=0; Object.keys(st).forEach(k=>{ amt+=Number(st[k].net)||0; n++; });
     let temp=0, nTemp=0; is.forEach(it=>{ const k=trkOf(it); if(k&&st[k]) return; const r=record(it); if(r.status==="paid"&&!r.auto){ amt+=amount(it,r); n++; if(isTemp(it)){ temp+=amount(it,r); nTemp++; } } });
     return { amt, n, temp, nTemp };
@@ -178,10 +179,9 @@ const AdminPayments = (() => {
     const is=items().filter(it=>!co||co==="all"||it.co===co);
     const got=it=>{const r=record(it);return r.status==="paid"&&!r.auto;}, due=it=>{const r=record(it);return r.status==="paid"&&!!r.auto;};   /* المستلم = ما سجّلتَه أنت فقط؛ المسلَّم تلقائياً من الشركة «بانتظار القبض» لا «مستلم» */
     const pst=(A().ydActual)||{}, dueU=it=>{ if(!due(it)) return false; const k=trkOf(it), a=k&&pst[k]; return !(a&&!a.pend); };      /* المسلَّم الداخل في كشف مدفوع لا يُعدّ «بانتظار القبض» */
-    const yIs=is.filter(it=>it.co==="yalidine"), withYd=!co||co==="all"||co==="yalidine", rIs=withYd?is.filter(it=>it.co!=="yalidine"):is;
-    const yR=withYd?ydRecv(yIs):{ amt:0, temp:0, nTemp:0 };
+    const yR=ydRecv(is, co||"all");
     const CS={ due:0, nDue:0, pending:0, nExp:0 }; try{ const C=coStats(); C.keys.filter(k=>k!=="manual"&&(!co||co==="all"||k===co)).forEach(k=>{ const g=C.by[k]; if(g){ CS.due+=g.due; CS.nDue+=g.nDue; CS.pending+=g.pending; CS.nExp+=g.nExp; } }); }catch(_){ }      /* نفس أرقام جدول الشركات والرئيسية */
-    return { temp:yR.temp, nTemp:yR.nTemp, received:rIs.filter(got).reduce((n,it)=>n+amount(it,record(it)),0)+yR.amt, due:CS.due, nDue:CS.nDue, pending:CS.pending, nExp:CS.nExp, refunded:is.filter(it=>record(it).status==="refunded").reduce((n,it)=>n+amount(it,record(it)),0) };
+    return { temp:yR.temp, nTemp:yR.nTemp, received:yR.amt, due:CS.due, nDue:CS.nDue, pending:CS.pending, nExp:CS.nExp, refunded:is.filter(it=>record(it).status==="refunded").reduce((n,it)=>n+amount(it,record(it)),0) };
   }
   function draftFor(it) { return S.drafts[it.id] || Object.assign({},record(it),{ name:view(it).name, phone:view(it).phone, product:view(it).product, total:view(it).total }); }
   function csv() {
@@ -371,7 +371,7 @@ const AdminPayments = (() => {
       g.n++; if(r.status==="paid"&&!r.auto){ g.paidN++; g.received+=amount(it,r); }
       if(r.status==="refunded") g.refunded+=amount(it,r); });
     const real=seen.filter(k=>k!=="manual"&&k!=="none"), keys=(typeof AdminCoStats!=="undefined"?AdminCoStats.keysFor(real).filter(k=>k!=="none"):real); keys.forEach(k=>{ if(!by[k]) by[k]={n:0,paidN:0,received:0,pending:0,refunded:0,retN:0,due:0,nDue:0,nExp:0,net:0,netExp:0}; });
-    try{ if(by.yalidine){ const R=ydRecv(items().filter(it=>it.co==="yalidine")); by.yalidine.received=R.amt; by.yalidine.paidN=R.n; } }catch(_){ }
+    try{ Object.keys(by).forEach(k=>{ if(k==='manual'||!by[k]) return; const R=ydRecv(items().filter(it=>it.co===k), k); by[k].received=R.amt; by[k].paidN=R.n; }); }catch(_){ }
     /* مصدر واحد لأرقام كل شركة (يستعمله الرئيسية والمدفوعات): حالة الطرد كما تبلّغها الشركة عبر settle()، فلا اختلاف بين الصفحتين */
     keys.forEach(k=>{ try{ const g=by[k]; if(!g) return; const T=sumSettle(sItems(k==="yalidine"?undefined:k), k==="yalidine"?undefined:k); g.due=T.got; g.nDue=T.nDone; g.pending=T.gotExp; g.nExp=T.nExp; g.net=T.net; g.netExp=T.netExp; g.retN=T.nRet; }catch(_){ } });
     if(by.manual) keys.push("manual"); return { by, keys };

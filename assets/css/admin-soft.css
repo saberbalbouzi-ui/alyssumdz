@@ -1077,3 +1077,4 @@ html.glass #ahome .ah-nav{background:rgba(8,12,16,.82);-webkit-backdrop-filter:b
 /* الرئيسية: overflow:hidden على body يجعله حاوية تمرير فيكسر sticky لشريط الأقسام على الحاسوب؛ clip يمنع الفيضان دون ذلك (يسري على الرئيسية فقط) */
 body.ah-on{overflow-x:clip!important;overflow-y:visible!important}
 @media(min-width:900px){#ahome .ah-card:has(>.tp){display:flex;flex-direction:column}#ahome .ah-card>.tp{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.4rem}}
+#ahome .ah-sd{color:#4ade80;font-weight:800}html.white #ahome .ah-sd{color:#047857}
