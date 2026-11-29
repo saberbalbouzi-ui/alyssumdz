@@ -1293,5 +1293,11 @@
  "حملة اعلانية": "campagne publicitaire",
  "مطوّر الصفحات (المحرّر)": "Éditeur de pages (l'éditeur)",
  "التعديل الجماعي": "Modification groupée",
- "أدوات الصور": "Outils d'images"
+ "أدوات الصور": "Outils d'images",
+ "لا توجد حملات ضمن هذه الفترة": "Aucune campagne sur cette période",
+ "إجمالي الإنفاق الإعلاني": "Total des dépenses publicitaires",
+ "الصافي بعد الإعلان": "Net après publicité",
+ "طلبات (مسلّمة / في الطريق / مرتجعة)": "Commandes (livrées / en route / retournées)",
+ "العائد على الإنفاق": "Retour sur dépense",
+ "الخط الزمني للحملات": "Chronologie des campagnes"
 }
