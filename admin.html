@@ -5918,6 +5918,7 @@ const Admin = {
     this.ydFees = (await Priv.get("ydfees", {})) || {};
     this.ydActual = (await Priv.get("ydactual", {})) || {};
     this.stmts = (await Priv.get("stmts", [])) || [];
+    try{ await this.cleanStmtData(); }catch(e){ console.warn("stmt-clean", e); }
     const old = set || {}, S0 = Object.assign(this.finDefaults(), old);
     if(old.delVal == null && old.carrierPct != null) S0.delVal = old.carrierPct;      // ترحيل الإعدادات القديمة
     if(old.retVal == null && old.returnPct != null) S0.retVal = old.returnPct;
@@ -6220,10 +6221,11 @@ const Admin = {
       const g = (r, k)=>{ const v = r[H[k]]; return v == null ? "" : v; }, num = v=>{ let t = String(v == null ? "" : v).replace(/[\s\u00a0\u202f]/g, "").replace(/[^0-9.,\-]/g, ""); const lc = t.lastIndexOf(","), ld = t.lastIndexOf("."); if(lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""); else if(lc >= 0) t = (/,\d{3}$/.test(t) && t.indexOf(",") === lc) ? t.replace(",", "") : t.replace(",", "."); const n = Number(t); return isFinite(n) ? n : 0; };      /* فواصل الآلاف والعشري بكل صيغها: 1,234.50 و1.234,50 و1 234,5 (كان 1,234.50 يصير 0) */
       const act = (await Priv.get("ydactual", {})) || {}; let n = 0, matched = 0, net = 0; const unknown = [], sid = Date.now().toString(36), kept = [], impSt = (()=>{ try{ const v = AdminPayments.S.impState; return v === "next" || v === "nr" ? v : undefined; }catch(e){ return undefined; } })();
       rows.slice(hi + 1).forEach(r=>{
-        const trk = String(g(r, "tracking")).trim(); if(!/^[A-Za-z0-9._-]{4,40}$/.test(trk) || !/\d/.test(trk)) return;
+        const trk = String(g(r, "tracking")).trim(); if(!AdminStmt.isTrk(trk)) return;      /* صفّ «TOTAL/Total/المجموع» ليس طرداً؛ ولا يُشترط وجود رقم في التتبع (تتبع ويكان قد يكون حروفاً فقط) */
         act[trk] = { sid, pend: impSt, st: String(g(r, "dernierstatut")), price: num(g(r, "prix")), del: Math.abs(num(g(r, "fraislivraison"))), ret: Math.abs(num(g(r, "taxeretour"))), ins: Math.abs(num(g(r, "taxedassurance"))), cod: Math.abs(num(g(r, "taxecod"))), net: num(g(r, "netclient")), ts: Date.now() };
         n++; net += act[trk].net; kept.push(r); if(this.orders.some(o=>(this.trackingOf(o)||{}).tracking === trk)) matched++; else unknown.push(trk);
       });
+      { const d = AdminStmt.dropTotal(kept.map(r=>{ const k = String(g(r, "tracking")).trim(); return { k, net: (act[k] || {}).net, r }; })); d.drop.forEach(x=>{ delete act[x.k]; kept.splice(kept.indexOf(x.r), 1); n--; net -= x.net; const u = unknown.indexOf(x.k); if(u >= 0) unknown.splice(u, 1); else matched--; }); }      /* صفّ مجموع بلا تسمية: صافيه = مجموع صافي بقية الصفوف */
       if(!n) throw new Error("لا توجد طرود في الملف");
       this.ydActual = act; await Priv.set("ydactual", act);
       try{ await this.saveStmt({ sid, co: "yalidine", pend: impSt, file: file.name, n, net, hdr: rows[hi], trk: H.tracking, rows: kept }); }catch(e){ console.error(e); }
@@ -6260,15 +6262,16 @@ const Admin = {
       const g = (r, k)=>idx[k] == null ? "" : (r[idx[k]] == null ? "" : r[idx[k]]);
       const act = (await Priv.get("ydactual", {})) || {}; let n = 0, matched = 0, net = 0; const unknown = [], sid = Date.now().toString(36), kept = [], impSt = (()=>{ try{ const v = AdminPayments.S.impState; return v === "next" || v === "nr" ? v : undefined; }catch(e){ return undefined; } })();
       rows.slice(hi + 1).forEach(r=>{
-        const trk = String(g(r, "trk")).trim(); if(!/^[A-Za-z0-9._-]{4,40}$/.test(trk) || !/\d/.test(trk)) return;      /* صفّ المجموع (TOTAL…) ليس طرداً: أرقام التتبع تحوي رقماً دائماً */
+        const trk = String(g(r, "trk")).trim(); if(!AdminStmt.isTrk(trk)) return;      /* صفّ المجموع (TOTAL/المجموع…) ليس طرداً؛ ولا يُشترط رقم في التتبع (تتبع ويكان حروف فقط أحياناً) */
         const del = Math.abs(num(g(r, "del"))), ret = Math.abs(num(g(r, "ret"))), ins = Math.abs(num(g(r, "ins"))), cod = Math.abs(num(g(r, "cod")));
         let price = num(g(r, "price")), nt = idx.net != null ? num(g(r, "net")) : price - del - cod - ins - ret;
         if(idx.price == null) price = nt + del + cod + ins + ret;
         act[trk] = { sid, pend: impSt, st: String(g(r, "st")), price, del, ret, ins, cod, net: nt, co, ts: Date.now() };
         n++; net += nt; kept.push(r); if(this.orders.some(o=>(this.trackingOf(o) || {}).tracking === trk)) matched++; else unknown.push(trk);
       });
+      { const d = AdminStmt.dropTotal(kept.map(r=>{ const k = String(g(r, "trk")).trim(); return { k, net: (act[k] || {}).net, r }; })); d.drop.forEach(x=>{ delete act[x.k]; kept.splice(kept.indexOf(x.r), 1); n--; net -= x.net; const u = unknown.indexOf(x.k); if(u >= 0) unknown.splice(u, 1); else matched--; }); }      /* صفّ مجموع بلا تسمية: صافيه = مجموع صافي بقية الصفوف */
       if(!n) throw new Error("لا توجد طرود في الملف");
-      Object.keys(act).forEach(k=>{ if(!/\d/.test(k)) delete act[k]; });
+      Object.keys(act).forEach(k=>{ if(!AdminStmt.isTrk(k)) delete act[k]; });
       this.ydActual = act; await Priv.set("ydactual", act);
       try{ await this.saveStmt({ sid, co, pend: impSt, file: file.name, n, net, hdr: rows[hi], trk: idx.trk, rows: kept }); }catch(e){ console.error(e); }
       this.renderFinance(true);
@@ -6290,12 +6293,23 @@ const Admin = {
     try{ document.getElementById("notice-modal-bg").classList.remove("open"); }catch(e){}
     toast("تمّ. اختر ملف الكشف مرة أخرى وحدّد الأعمدة في النافذة.");
   },
+  /* تنظيف كشوف قديمة استُوردت وفيها صفّ «TOTAL» كأنه طرد (ضاعف صافي الكشف والمستلَم في المدفوعات والرئيسية): يُحذف من أرقام الشركة ومن الكشف المحفوظ ويُعاد حساب عدد طرود الكشف وصافيه من أرقام طرودها، وتُدمج الكشوف المكرَّرة (نفس الملف مستورداً مرتين) */
+  async cleanStmtData(){
+    if(typeof AdminStmt === "undefined" || !AdminStmt.isTrk) return false; const act = this.ydActual || {}; let chA = false, chS = false;
+    Object.keys(act).forEach(k=>{ if(!AdminStmt.isTrk(k)){ delete act[k]; chA = true; } });
+    const key = x=>[x.co, x.file, x.n, Math.round(Number(x.net) || 0), x.pend || ""].join("|"), seen = new Set(), out = [];
+    (this.stmts || []).slice().reverse().forEach(x=>{ if(!x || !Array.isArray(x.rows)) return; const t = Number(x.trk) || 0, rows = x.rows.filter(r=>AdminStmt.isTrk(String(r[t] == null ? "" : r[t]).trim()));
+      if(rows.length !== x.rows.length){ x.rows = rows; x.n = rows.length; x.net = Math.round(rows.reduce((a, r)=>a + (Number((act[String(r[t]).trim()] || {}).net) || 0), 0) * 100) / 100; chS = true; }
+      const k = key(x); if(seen.has(k)){ chS = true; return; } seen.add(k); out.push(x); });
+    if(chS) this.stmts = out.reverse();
+    if(chA) await Priv.set("ydactual", act); if(chS) await Priv.set("stmts", this.stmts); return chA || chS;
+  },
   async saveStmt(m){
     const sid = m.sid || Date.now().toString(36), cell = v=>String(v == null ? "" : v).slice(0, 80);
     const st = { id: sid, co: m.co, pend: m.pend || "", ts: Date.now(), file: String(m.file || "").slice(0, 80), n: m.n, net: Math.round(m.net * 100) / 100, hdr: m.hdr.map(cell), trk: m.trk, rows: m.rows.slice(0, 3000).map(r=>m.hdr.map((_, i)=>cell(r[i]))) };
     const have = new Set(m.rows.map(r=>String(r[m.trk] == null ? "" : r[m.trk]).trim()));
     /* كشف أقدم لنفس الشركة كل طرده موجود في الكشف الجديد = استُبدل (أرقام الطرود تُكتب فوق بعضها)، فلا يبقى مكرَّراً */
-    const old = ((await Priv.get("stmts", [])) || []).filter(x=>!(x.co === m.co && (x.rows || []).every(r=>{ const k = String(r[x.trk] == null ? "" : r[x.trk]).trim(); return !/\d/.test(k) || have.has(k); })));
+    const old = ((await Priv.get("stmts", [])) || []).filter(x=>!(x.co === m.co && (x.rows || []).every(r=>{ const k = String(r[x.trk] == null ? "" : r[x.trk]).trim(); return !AdminStmt.isTrk(k) || have.has(k); })));
     const L = old.concat([st]).slice(-40); this.stmts = L; await Priv.set("stmts", L); return sid;
   },
   async delStmt(sid){
