@@ -562,8 +562,8 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       A.orders = [mk("HS001", 4), mk("HS002", 3), mk("HS003", 2), mk("HS004", 1), mk("HS005", 0)]; A.fin.adh = []; A._asaC = null; A._adCampsC = null;
       A.fin.ads = { [slug]: { method: "spend", a: 5000, n: 0, m: 1, from: day(5), to: "" } };
       pr.stock = 3; A._asaC = null; const low = A.adStockAlerts(5); r.low = low.length === 1 && low[0].c.slug === slug && low[0].left <= 5;
-      AdminHome.render(); await new Promise(z => setTimeout(z, 100)); const btn = document.querySelector('#ahome [data-go="ads"]'); r.btn = !!btn && btn.classList.contains("w") && btn.querySelector("b").textContent.trim() === "1";
-      pr.stock = 500; A._asaC = null; r.ok = A.adStockAlerts(5).length === 0; AdminHome.render(); await new Promise(z => setTimeout(z, 100)); const b2 = document.querySelector('#ahome [data-go="ads"]'); r.ok2 = !!b2 && b2.classList.contains("ok");
+      AdminHome.render(); await new Promise(z => setTimeout(z, 100)); const btn = [...document.querySelectorAll('#ahome button[data-go="ads"]')].find(x => x.querySelector("b")); r.btn = !!btn && btn.classList.contains("w") && btn.querySelector("b").textContent.trim() === "1";
+      pr.stock = 500; A._asaC = null; r.ok = A.adStockAlerts(5).length === 0; AdminHome.render(); await new Promise(z => setTimeout(z, 100)); const b2 = [...document.querySelectorAll('#ahome button[data-go="ads"]')].find(x => x.querySelector("b")); r.ok2 = !!b2 && b2.classList.contains("ok");
       pr.stock = 3; A.fin.ads = { [slug]: { method: "spend", a: 5000, n: 0, m: 1, from: day(5), to: day(1) } }; A._asaC = null; A._adCampsC = null; r.stopped = A.adStockAlerts(5).length === 0;
       pr.stock = st0.stock; A.fin.ads = fin0.ads; A.fin.adh = fin0.adh; A.fin.costs = fin0.costs; A.fin.set = fin0.set; A.orders = ao0; Priv.set = ps0; window.confirm = cf0; A._asaC = null; A._adCampsC = null; AdminHome.render(); return r; });
     ok("الرئيسية: بطاقة «حملة نشطة مخزونها يكفي 5 أيام أو أقل» تظهر بعدّاد للحملة النشطة قليلة المخزون فقط (لا المتوقفة ولا الوفيرة)", hs.low && hs.btn && hs.ok && hs.ok2 && hs.stopped, hs); }
