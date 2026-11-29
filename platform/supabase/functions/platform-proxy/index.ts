@@ -112,7 +112,9 @@ Deno.serve(async (req) => {
     const h: Record<string, string> = { Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
     if (b.idempotencyKey) h["Idempotency-Key"] = String(b.idempotencyKey).slice(0, 120);
     if (actorHdr) h["X-Laura-Actor"] = actorHdr;
-    const r = await fetch(PF + path + (q ? "?" + q : ""), { method, headers: h, body: method === "GET" || method === "DELETE" || b.body == null ? undefined : JSON.stringify(b.body), redirect: "manual", signal: AbortSignal.timeout(30000) });
+    const r = await fetch(PF + path + (q ? "?" + q : ""), { method, headers: h, body: method === "GET" || method === "DELETE" || b.body == null ? undefined : JSON.stringify(b.body), redirect: "manual", signal: AbortSignal.timeout(b.body?.stream === true ? 60000 : 30000) });
+    // بثّ LAURA التدريجي (SSE): يُمرَّر الجسم كما هو دون تخزين؛ ما عداه يبقى JSON ملفوفاً كالمعتاد
+    if (lauraReq && b.body?.stream === true && r.ok && (r.headers.get("content-type") ?? "").includes("text/event-stream") && r.body) return new Response(r.body, { status: 200, headers: { ...CORS, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform" } });
     let data: unknown = null; const t = (await r.text()).slice(0, 500000); try { data = JSON.parse(t); } catch { data = t; }
     return json({ ok: true, status: r.status, data });
   } catch (e) { return json({ error: "upstream_failed", detail: String(e).slice(0, 120) }, 502); }

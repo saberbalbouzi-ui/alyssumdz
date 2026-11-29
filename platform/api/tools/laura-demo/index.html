@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAURA — عرض محلي</title>
+<link rel="stylesheet" href="/assets/css/admin-glass-auto.css"><link rel="stylesheet" href="/assets/css/admin-glass.css"><link rel="stylesheet" href="/assets/css/admin-theme.css"><link rel="stylesheet" href="/assets/css/admin-lime.css">
+<style>
+:root{--bg:#0b1519;--card:rgba(255,255,255,.05);--bd:rgba(160,255,240,.18);--tx:#e8f6f8;--mut:#8fb7bf;--lime:#e2fe17}
+html,body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#12323a 0,#0b1519 60%);color:var(--tx);font-family:Cairo,system-ui,sans-serif;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd)}.top b{font-size:18px}.top .tag{margin-inline-start:auto;font-size:12px;color:#1f2123;background:var(--lime);border-radius:99px;padding:3px 12px;font-weight:800}
+.note{margin:12px 20px;padding:9px 14px;border:1px dashed var(--bd);border-radius:12px;color:var(--mut);font-size:12.5px;line-height:1.7}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;padding:0 20px 120px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px}.card h3{margin:0 0 10px;font-size:14px;color:#bff6ff}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07)}th{color:var(--mut);font-weight:700}
+.off{display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:99px;background:rgba(226,254,23,.12);border:1px solid rgba(226,254,23,.45);font-size:11.5px}.off.new{animation:flash 1.6s ease 2}@keyframes flash{50%{background:rgba(78,240,163,.5)}}
+pre{margin:0;direction:ltr;text-align:left;font-size:11.5px;line-height:1.55;color:#bff;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sug button{border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--tx);border-radius:12px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+</style></head><body>
+<div class="top"><b>لوحة التحكم</b><span>المنتجات · الطلبات · LAURA</span><span class="tag">عرض محلي</span></div>
+<div class="note">عرض محلي للدورة الكاملة: <b>الـWorker حقيقي</b> (workerd + D1 ببيانات طلبات)، و<b>laura.js وlaura-actions.js حقيقيان</b> من المستودع، والتنفيذ والتحقق من «ملف المتجر المنشور» حقيقيان (ملف في ذاكرة الصفحة بدل GitHub). <b>النموذج مخطِّط قواعد محلي وليس ذكاءً حقيقياً</b> — في الإنتاج يحلّ محلّه النموذج الحقيقي. اضغط «LAURA» أسفل الصفحة.</div>
+<div class="grid">
+  <div class="card"><h3>المنتجات (كما في اللوحة)</h3><table><thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>عروض الكمية</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="sug" id="sug"></div></div>
+  <div class="card"><h3>ملف المتجر المنشور — <code>assets/js/data.js</code> (عروض كل منتج)</h3><pre id="file"></pre></div>
+</div>
+<script>
+/* واجهة وهمية بقدر ما تحتاجه LAURA: Admin/GH/API (نفس العقود التي تستعملها لوحة التحكم الحقيقية) */
+const API = { sb: { token: async () => "demo", url: () => location.origin + "/pf", headers: () => ({ "Content-Type": "application/json" }) } };
+const GH = (() => { const files = {}; const b64 = (t) => btoa(unescape(encodeURIComponent(t))); let n = 1;
+  return { files, cfg: () => ({ token: "demo" }), async getFile(p) { if (!(p in files)) throw new Error("404"); return { content: b64(files[p]), sha: "s" + n }; }, async putFile(p, content64) { files[p] = decodeURIComponent(escape(atob(content64))); n++; return { content: { sha: "s" + n } }; } }; })();
+const Admin = { products: [], _stockTimer: 0, _stockDirty: false, _stockBusy: false,
+  setStock(slug, v) { const p = this.products.find((x) => x.slug === slug); p.stock = v === "" ? null : Number(v); this._stockDirty = true; this.renderProducts(); },
+  setPrice(slug, v) { const p = this.products.find((x) => x.slug === slug); p.price = Number(v); this._stockDirty = true; this.renderProducts(); },
+  async flushStockPublish() { this._stockBusy = true; await new Promise((r) => setTimeout(r, 700)); GH.files["assets/js/data.js"] = "/* منتجات المتجر */\nvar CATEGORIES = {};\nvar PRODUCTS = " + JSON.stringify(this.products) + ";\n"; this._stockDirty = false; this._stockBusy = false; showFile(); },
+  renderProducts() { document.getElementById("rows").innerHTML = this.products.map((p) => `<tr><td>${p.title}</td><td>${p.price} دج</td><td>${p.stock ?? "∞"}</td><td>${(p.offers || []).filter((o) => o.qty > 1).map((o) => `<span class="off" data-k="${p.slug}:${o.qty}:${o.price}">${o.qty} قطع = ${o.price} دج${o.free ? " + " + o.free + " مجاناً" : ""}</span>`).join("") || "<small style='color:#8fb7bf'>—</small>"}</td></tr>`).join(""); } };
+let seen = new Set();
+function showFile() { const t = GH.files["assets/js/data.js"] || ""; const i = t.indexOf("var PRODUCTS = "); let list = []; try { list = JSON.parse(t.slice(i + 15, t.lastIndexOf(";\n"))); } catch (e) { } document.getElementById("file").textContent = list.map((p) => `{ "slug": "${p.slug}", "price": ${p.price}, "offers": ${JSON.stringify((p.offers || []).map((o) => ({ qty: o.qty, price: o.price, free: o.free || 0 })))} }`).join("\n"); }
+(async () => { const j = await (await fetch("/__store.json")).json(); Admin.products = j.products.map((p) => Object.assign({}, p, { offers: (p.offers || []).map((o) => Object.assign({}, o)) })); GH.files["assets/js/data.js"] = "/* منتجات المتجر */\nvar CATEGORIES = {};\nvar PRODUCTS = " + JSON.stringify(Admin.products) + ";\n"; Admin.renderProducts(); showFile();
+  const S = ["حلّلي مبيعات اليوم، وأخبريني بأكثر المنتجات مبيعاً، ثم أنشئي عرضاً على المنتج الأول", "chhal 3andi lyoum mabi3at w achno ahsen montaj, w dirli 3ard 3la lawal", "Analyse les ventes d'aujourd'hui, donne-moi le produit le plus vendu et crée une offre dessus"];
+  document.getElementById("sug").innerHTML = S.map((s) => `<button type="button">${s}</button>`).join(""); document.querySelectorAll("#sug button").forEach((b) => (b.onclick = () => { Laura.show(); const i = document.querySelector("#laura .lm-f input"); i.value = b.textContent; })); })();
+</script>
+<script src="/assets/js/laura-actions.js"></script><script src="/assets/js/laura.js"></script>
+</body></html>

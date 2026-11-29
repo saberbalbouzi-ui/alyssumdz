@@ -41,6 +41,28 @@
     if (r.status >= 400) { const e = r.data && r.data.error || {}; throw { code: e.code || "http_" + r.status, message: e.message, status: r.status }; }
     return r.data;
   }
+  /* ── البثّ التدريجي (SSE): الخادم يرسل round/delta/tool/step/pending ثم final. ثلاث حالات استقبال: تدفّق حقيقي · نص SSE ملفوف (وسيط قديم) · JSON نهائي (خادم قديم) ── */
+  function parseSSE(buf, onEv) {
+    let i; while ((i = buf.indexOf("\n\n")) >= 0) { const blk = buf.slice(0, i); buf = buf.slice(i + 2); const m = /^event: (\w+)\ndata: ([\s\S]*)$/.exec(blk.replace(/\r/g, "").trim()); if (m) { let d = null; try { d = JSON.parse(m[2]); } catch (_) { } if (d) onEv(m[1], d); } } return buf;
+  }
+  async function readStream(resp, onEv) {
+    const rd = resp.body.getReader(), dec = new TextDecoder(); let buf = ""; for (;;) { const r = await rd.read(); if (r.done) break; buf += dec.decode(r.value, { stream: true }); buf = parseSSE(buf, onEv); } if (buf.trim()) parseSSE(buf + "\n\n", onEv);
+  }
+  async function replay(text, onEv) {                                                                   /* نص SSE وصل دفعة واحدة: يُعاد عرضه تدريجياً (لا تأخير مصطنع للأحداث غير النصية) */
+    const evs = []; parseSSE(text.replace(/\r/g, "") + "\n\n", (e, d) => evs.push([e, d]));
+    for (const [e, d] of evs) { if (e === "delta" && d.t) { for (let k = 0; k < d.t.length; k += 4) { onEv("delta", { t: d.t.slice(k, k + 4) }); await new Promise(r => setTimeout(r, 18)); } } else onEv(e, d); }
+  }
+  async function streamCall(path, body, onEv) {
+    if (S.streamTransport) return S.streamTransport(path, body, onEv);
+    if (S.transport) { const d = await call("POST", path, body); onEv("final", d); return; }                 /* نقل مخصّص بلا بثّ (اختبار/بيئات أخرى) */
+    const A = findAPI(); if (!A) throw { code: "no_session" }; const tk = await A.sb.token(); if (!tk) throw { code: "unauthorized" };
+    let r; try { r = await fetch(A.sb.url("/functions/v1/platform-proxy"), { method: "POST", headers: A.sb.headers(tk), body: JSON.stringify({ method: "POST", path, body: Object.assign({}, body, { stream: true }) }) }); } catch (_) { throw { code: "network" }; }
+    S.calls++; if (r.status === 404) throw { code: "unavailable" }; if (r.status === 401) throw { code: "unauthorized" };
+    if (/text\/event-stream/.test(r.headers.get("content-type") || "") && r.body) { await readStream(r, onEv); return; }
+    const j = await r.json().catch(() => ({})); if (r.status === 503 && j.error) throw { code: j.error }; if (!r.ok || !j.ok) throw { code: j.error || "unavailable" };
+    if (j.status >= 400) { const e = j.data && j.data.error || {}; throw { code: e.code || "http_" + j.status, message: e.message, status: j.status }; }
+    if (typeof j.data === "string" && /^event: /.test(j.data)) { await replay(j.data, onEv); return; } onEv("final", j.data);
+  }
   /* ── الواجهة ── */
   let root, msgs, pendBox, input, stEl, dot, micBtn, storeEl, fab, xB, rsB, spB, goB;
   const say = (cls, text, steps) => { const m = $("div", "lm-" + cls); m.append($("p", "", text)); if (steps && steps.length) { const c = $("div", "lm-steps"); steps.forEach(s => c.append($("span", "lm-chip " + (s.ok ? "ok" : "no"), (t(LABEL[s.name]) || s.name) + (s.ok ? "" : t(" — تعذّر"))))); m.append(c); } msgs.append(m); msgs.scrollTop = msgs.scrollHeight; return m; };
@@ -75,13 +97,27 @@
   }
   async function send(text) {
     text = String(text || "").trim(); if (!text || S.busy) return; S.busy = true; input.value = ""; say("u", text); core("thinking"); status(t("LAURA تفكّر…"), "think");
+    let live = null, fin = null; const steps = [], live_ = () => { if (!live) { const m = $("div", "lm-a streaming"); m.append($("p", "", ""), $("div", "lm-steps")); msgs.append(m); live = m; } return live; };
+    const chip = (name, cls) => { const L = live_(), c = L.querySelector(".lm-steps"); let el = c.querySelector('[data-t="' + name + '"][data-run="1"]'); if (!el) { el = $("span", "lm-chip run", t(LABEL[name]) || name); el.dataset.t = name; el.dataset.run = "1"; c.append(el); } if (cls) { el.className = "lm-chip " + cls; el.dataset.run = ""; if (cls === "no") el.textContent = (t(LABEL[name]) || name) + t(" — تعذّر"); } msgs.scrollTop = msgs.scrollHeight; };
+    const onEv = (ev, d) => {
+      if (ev === "round") { if (live && live.querySelector("p").textContent) { live.classList.remove("streaming"); live = null; } core("thinking"); }
+      else if (ev === "delta") { const L = live_(); L.querySelector("p").textContent += d.t; status(t("LAURA تكتب…"), "think"); msgs.scrollTop = msgs.scrollHeight; }
+      else if (ev === "tool") { chip(d.name); status((t(LABEL[d.name]) || d.name) + "…", "exec"); core("executing"); }
+      else if (ev === "step") { chip(d.name, d.ok ? "ok" : "no"); steps.push(d); }
+      else if (ev === "pending") { S.pend.set(d.id, d); renderPending(); }
+      else if (ev === "final") fin = d;
+      else if (ev === "error") throw { code: d.code || "network", message: d.message, status: d.status };
+    };
     try {
-      const stats = await collectStats(), caps = window.LauraActions && LauraActions.available() ? ["client_exec"] : null, settings = caps ? await LauraActions.settingsSnapshot() : null, d = await call("POST", "/v1/laura/chat", { message: text.slice(0, 2000), client: HOST, ...(LANG() === "fr" ? { lang: "fr" } : {}), ...(caps ? { caps } : {}), ...(caps && settings ? { settings } : {}), ...(stats ? { stats } : {}) });
-      say("a", d.reply, d.tools);
+      const stats = await collectStats(), caps = window.LauraActions && LauraActions.available() ? ["client_exec"] : null, settings = caps ? await LauraActions.settingsSnapshot() : null;
+      await streamCall("/v1/laura/chat", { message: text.slice(0, 2000), client: HOST, ...(LANG() === "fr" ? { lang: "fr" } : {}), ...(caps ? { caps } : {}), ...(caps && settings ? { settings } : {}), ...(stats ? { stats } : {}) }, onEv);
+      if (!fin) throw { code: "network" }; const d = fin;
+      const L = live_(); L.classList.remove("streaming"); const p = L.querySelector("p"); if (p.textContent !== d.reply) p.textContent = d.reply;                       /* الردّ النهائي هو المرجع */
+      if (!L.querySelector(".lm-chip")) L.querySelector(".lm-steps").remove(); L.querySelectorAll(".lm-chip.run").forEach(c => c.remove()); msgs.scrollTop = msgs.scrollHeight;
       (d.pending || []).forEach(p => S.pend.set(p.id, p)); renderPending();
       const bad = (d.tools || []).some(s => !s.ok); core(d.state === "awaiting_approval" ? "idle" : bad ? "error" : "success"); status(d.state === "awaiting_approval" ? t("بانتظار موافقتك") : "", d.state === "awaiting_approval" ? "wait" : "ok"); speakText(d.reply, d.lang);
       if (!bad && d.state !== "awaiting_approval") setTimeout(() => core("idle"), 1600);
-    } catch (e) { const c = e && e.code || "network"; S.lastErr = c; say("e", t(ERR[c]) || (e && e.message) || t("تعذّر تنفيذ الطلب.")); core("error"); status("", "err"); setTimeout(() => core("idle"), 2200); }
+    } catch (e) { if (live) live.remove(); const c = e && e.code || "network"; S.lastErr = c; say("e", t(ERR[c]) || (e && e.message) || t("تعذّر تنفيذ الطلب.")); core("error"); status("", "err"); setTimeout(() => core("idle"), 2200); }
     finally { S.busy = false; }
   }
   async function decide(id, approve) {
@@ -137,7 +173,7 @@
   }
   const api = {
     get ready() { return S.ready === true; }, get open() { return S.open; }, state: () => ({ ready: S.ready, open: S.open, busy: S.busy, pending: [...S.pend.values()], err: S.lastErr, calls: S.calls, speak: S.speak }),
-    probe, send, collectStats, setStatsProvider(fn) { S.statsProvider = fn || null; S.stats = null; }, setTransport(fn) { S.transport = fn || null; S.ready = null; },
+    probe, send, collectStats, setStatsProvider(fn) { S.statsProvider = fn || null; S.stats = null; }, setTransport(fn) { S.transport = fn || null; S.ready = null; }, setStreamTransport(fn) { S.streamTransport = fn || null; },
     show() { if (!root) build(); root.hidden = false; S.open = true; document.body.classList.add("laura-on"); if (fab) fab.setAttribute("aria-expanded", "true"); if (!S.hydrated || Date.now() - S.hydrated > 4000) hydrate(); setTimeout(() => { try { input.focus(); } catch (_) { } }, 50); if (S.ready === null) probe().then(r => { if (r === false) say("e", t(ERR[S.lastErr]) || t(ERR.unavailable)); }); },
     close() { if (root) root.hidden = true; S.open = false; document.body.classList.remove("laura-on"); if (fab) fab.setAttribute("aria-expanded", "false"); try { speechSynthesis.cancel(); } catch (_) { } },
     toggle() { S.open ? api.close() : api.show(); },

@@ -9,8 +9,8 @@ import { startMock } from "./laura-mock-server.mjs";
 const here = dirname(fileURLToPath(import.meta.url)), API = join(here, ".."), CFG = join(API, "dev/wrangler.laura-local.toml");
 export const BASE = "http://127.0.0.1:8787", ADMIN = "local-admin-token", ASECRET = "local-actor-secret-0123456789abcdef", MOCKKEY = "mock-key";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function startStack({ wrangler = process.env.WRANGLER_BIN || "wrangler", vars = {} } = {}) {
-  const persist = mkdtempSync(join(tmpdir(), "laura-stack-")), env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, mock = await startMock(8799); let child = null;
+export async function startStack({ wrangler = process.env.WRANGLER_BIN || "wrangler", vars = {}, ...opts } = {}) {
+  const persist = mkdtempSync(join(tmpdir(), "laura-stack-")), env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, mock = await (opts.startMock ?? startMock)(8799); let child = null;
   const stop = () => { try { child?.kill("SIGTERM"); } catch { } try { mock.srv.close(); } catch { } try { rmSync(persist, { recursive: true, force: true }); } catch { } };
   const ex = spawnSync(wrangler, ["d1", "execute", "DB", "--local", "--config", CFG, "--persist-to", persist, "--file", join(API, "schema.sql")], { env, encoding: "utf8" }); if (ex.status !== 0) { stop(); throw new Error("d1_schema_failed:" + (ex.stderr || "").slice(0, 200)); }
   child = spawn(wrangler, ["dev", "--local", "--config", CFG, "--persist-to", persist, "--port", "8787", "--ip", "127.0.0.1", ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { env, stdio: "ignore" });
