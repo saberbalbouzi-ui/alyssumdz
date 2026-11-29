@@ -69,10 +69,11 @@ const AdminPack = (() => {
     const b = backend();
     if (b === "php") { const r = await PHPAPI.call(name, name === "pack_orders" ? { method: "GET" } : { method: "POST", body: JSON.stringify(body || {}) }); const j = r.j || {}; if (!r.ok || j.error) throw new Error(j.error || ("http_" + r.status)); return j.orders || j; }
     if (b === "sb") {
-      const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة");
+      const t = await API.sb.token(); if (!t) { const e = new Error("انتهت الجلسة"); e.sess = API.sb.session() ? "retry" : "gone"; throw e; }      /* retry: تجديد مؤقت فشل والجلسة باقية؛ gone: الجلسة مرفوضة ومُسحت فلا تنفع إعادة المحاولة */
       const r = await fetch(API.sb.url("/rest/v1/rpc/" + name), { method: "POST", headers: API.sb.headers(t), body: JSON.stringify(body || {}) });
       const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && (j.message || j.error)) || ("http_" + r.status)); return j;
     }
+    if (typeof API !== "undefined" && API.sb && API.sb.enabled() && !API.sb.session()) { const e = new Error("انتهت الجلسة"); e.sess = "gone"; throw e; }      /* الجلسة مُسحت أثناء العمل (رمز التجديد رُفض) */
     throw new Error("no_backend");
   }
   /* v1.89.696: قيد التجهيز عند الشركة فقط — للمالك (قائمة الطرود محمّلة) نستبعد ما خرج من حالة «En préparation» */
@@ -89,7 +90,12 @@ const AdminPack = (() => {
   }
   async function load() {
     S.busy = true; draw();
-    try { S.rows = ((await call("pack_orders")) || []).filter(r => r.status !== "expediee" && !outOfPrep(r)); /* v1.89.694: المرسَلة للزبون لا تُجهَّز ثانية (الخادم يستبعدها أيضاً) */ S.err = ""; CNT.n = S.rows.filter(r => !r.packed).length; CNT.t = Date.now(); } catch (e) { S.err = /42501|forbidden|unauthorized|401|403/.test(String(e.message)) ? "ليس لديك صلاحية «تجهيز الطلبات»." : "تعذّر تحميل الطلبات: " + e.message; }
+    try { S.rows = ((await call("pack_orders")) || []).filter(r => r.status !== "expediee" && !outOfPrep(r)); /* v1.89.694: المرسَلة للزبون لا تُجهَّز ثانية (الخادم يستبعدها أيضاً) */ S.err = ""; S.gone = false; CNT.n = S.rows.filter(r => !r.packed).length; CNT.t = Date.now(); } catch (e) {
+      /* انتهاء الجلسة: إن كانت باقية (تجديد مؤقت فشل) نعيد المحاولة تلقائياً مرتين؛ وإن مُسحت فنعرض «تسجيل الدخول» بدل زر إعادة محاولة لا ينفع */
+      if (e && e.sess === "retry" && (S.auto = (S.auto || 0) + 1) <= 2) { S.busy = false; setTimeout(load, 1500 * S.auto); return; }
+      S.auto = 0; S.gone = !!(e && e.sess === "gone");
+      S.err = /42501|forbidden|unauthorized|401|403/.test(String(e.message)) ? "ليس لديك صلاحية «تجهيز الطلبات»." : S.gone ? "انتهت الجلسة — سجّل الدخول من جديد" : e && e.sess === "retry" ? "تعذّر تجديد الجلسة الآن (الاتصال ضعيف أو الخدمة مشغولة) — أعد المحاولة بعد لحظات" : "تعذّر تحميل الطلبات: " + e.message; }
+    if (!S.err) S.auto = 0;
     S.busy = false; draw();
   }
   async function mark(ids, undo) {
@@ -177,7 +183,7 @@ const AdminPack = (() => {
   function draw0() {
     const h = S.host; if (!h) return; css(); live(S.rows);
     if (S.busy && !S.rows.length) { h.innerHTML = '<div id="pk" class="card"><p class="hint">جارٍ التحميل…</p></div>'; return; }
-    if (S.err) { h.innerHTML = '<div id="pk" class="card"><b>تجهيز الطلبات</b><p class="hint" style="color:#fca5a5">' + esc(S.err) + '</p><button type="button" data-pk="reload">إعادة المحاولة</button></div>'; bind(); return; }
+    if (S.err) { h.innerHTML = '<div id="pk" class="card"><b>تجهيز الطلبات</b><p class="hint" style="color:#fca5a5">' + esc(S.err) + '</p><button type="button" data-pk="reload">' + (S.gone ? "تسجيل الدخول" : "إعادة المحاولة") + '</button></div>'; bind(); return; }
     const todo = S.rows.filter(r => !r.packed).length, list = filter(S.rows, S.f, S.q), pl = pickList(S.rows), ids = list.map(r => r.id), nSel = ids.filter(i => S.sel[i]).length;
     const tab = (k, l, n) => '<button type="button" class="small ' + (S.f === k ? "" : "gray") + '" data-pk="f" data-f="' + k + '">' + l + ' (' + n + ')</button>';
     const wl = [...new Set(S.rows.map(r => r.wilaya).filter(Boolean))].sort(), list2 = S.wil ? list.filter(r => r.wilaya === S.wil) : list, ids2 = list2.map(r => r.id), nSel2 = ids2.filter(i => S.sel[i]).length;
@@ -201,7 +207,7 @@ const AdminPack = (() => {
     h.addEventListener("click", async e => {
       const b = e.target.closest("[data-pk]"); if (!b) return; const k = b.dataset.pk, tr = b.closest("tr[data-id]"), id = tr && tr.dataset.id, list = visible();
       if (k === "flt") { S.fopen = !S.fopen; return draw(); }
-      if (k === "reload") return load(); if (k === "f") { S.f = b.dataset.f; return draw(); }
+      if (k === "reload") { if (S.gone) { try { location.reload(); } catch (x) { } return; } S.auto = 0; return load(); } if (k === "f") { S.f = b.dataset.f; return draw(); }
       if (k === "sel") { if (b.checked) S.sel[id] = 1; else delete S.sel[id]; return draw(); }
       if (k === "all") { const all = list.length && list.every(r => S.sel[r.id]); S.sel = {}; if (!all) list.forEach(r => S.sel[r.id] = 1); return draw(); }
       if (k === "one") { b.disabled = true; return void await mark([id], false); }
