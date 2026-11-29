@@ -1144,3 +1144,12 @@ html:not(.white) #tab-finance .fx-flt .fx-per option{color:#0f172a}
 #ahome .ah-cot th{font-weight:800;opacity:.8;text-align:center;padding:.3rem .3rem;border-bottom:1px solid rgba(127,127,127,.25);white-space:nowrap}
 #ahome .ah-cot td{padding:.35rem .3rem;text-align:center;border-bottom:1px solid rgba(127,127,127,.12);white-space:nowrap}
 #ahome .ah-cot td:first-child,#ahome .ah-cot th:first-child{text-align:start;font-weight:800}
+/* الحملات الإعلانية: تدقيق القيمة والفترة وتداخل الحملات */
+#tab-ads .ads-aud{display:grid;gap:.4rem;margin:.5rem 0 .8rem}
+#tab-ads .ads-an{padding:.55rem .75rem;border-radius:12px;font-size:.84rem;font-weight:700;line-height:1.6;border:1px solid transparent}
+#tab-ads .ads-an.warn,#tab-ads .ads-w li.warn{background:rgba(224,138,26,.14);border-color:rgba(224,138,26,.4);color:#92400e}
+#tab-ads .ads-an.err,#tab-ads .ads-w li.err{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.4);color:#b42318}
+#tab-ads .ads-an.info,#tab-ads .ads-w li.info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:#1d4ed8}
+html:not(.white) #tab-ads .ads-an.warn,html:not(.white) #tab-ads .ads-w li.warn{color:#fcd34d}html:not(.white) #tab-ads .ads-an.err,html:not(.white) #tab-ads .ads-w li.err{color:#fca5a5}html:not(.white) #tab-ads .ads-an.info,html:not(.white) #tab-ads .ads-w li.info{color:#93c5fd}
+#tab-ads .ads-w{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.3rem}
+#tab-ads .ads-w li{padding:.4rem .6rem;border-radius:10px;font-size:.8rem;font-weight:700;line-height:1.55;border:1px solid transparent}

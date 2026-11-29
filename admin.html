@@ -6430,11 +6430,12 @@ const Admin = {
       lines.forEach(l=>{
         const share = (sum === lines.length && !lines.reduce((a,x)=>a + x.total, 0)) ? 1 / lines.length : l.total / sum, r = row(l.p);
         const cost = Number(this.fin.costs[l.p.slug]) || 0;
-        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; const loss = Math.round((ret + pack) * share) + adF; r.loss += loss; r.adL += adF; r.retC += loss - adF; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (loss - adF); K.parts.retLoss += loss - adF; }
+        const bc = (cp=>{ const id = cp ? cp.id : "-"; return (K.byCamp || (K.byCamp = {}))[id] || (K.byCamp[id] = { units:0, exp:0, ret:0, profit:0, ad:0, rev:0 }); })(this.adPick(l.p.slug, t, o));
+        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; bc.ret += l.qty; bc.profit -= Math.round((ret + pack) * share) + adF; bc.ad += adF; const loss = Math.round((ret + pack) * share) + adF; r.loss += loss; r.adL += adF; r.retC += loss - adF; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (loss - adF); K.parts.retLoss += loss - adF; }
         else{
           const rev = l.total - Math.round(disc * share) + Math.round(fee * share), cogs = this.lineCogs(l.p.slug, l.qty), del = Math.round(car * share), pk = Math.round(pack * share), ad = Math.round(adFor(l.p.slug, t, o)), pr = rev - cogs - del - pk - ad; K.adTotal += ad;
-          if(o.status === "livree"){ r.units += l.qty; r.revenue += rev; r.cogs += cogs; r.delivery += del; r.pack += pk; r.ad += ad; r.feeIn += Math.round(fee * share); (useReal || useAct) ? r.realN++ : r.estN++; r.profit += pr; K.real += pr; K.revenue += rev; od += pr; odPre += pr + ad; K.parts.rev += rev; K.parts.cogs += cogs; K.parts.del += del; K.parts.pack += pk; }
-          else { r.expUnits += l.qty; r.expProfit += pr; K.exp += pr; }
+          if(o.status === "livree"){ bc.units += l.qty; bc.profit += pr; bc.ad += ad; bc.rev += rev; r.units += l.qty; r.revenue += rev; r.cogs += cogs; r.delivery += del; r.pack += pk; r.ad += ad; r.feeIn += Math.round(fee * share); (useReal || useAct) ? r.realN++ : r.estN++; r.profit += pr; K.real += pr; K.revenue += rev; od += pr; odPre += pr + ad; K.parts.rev += rev; K.parts.cogs += cogs; K.parts.del += del; K.parts.pack += pk; }
+          else { bc.exp += l.qty; r.expUnits += l.qty; r.expProfit += pr; K.exp += pr; }
         }
       });
       if(o.status === "livree") K.delivered++; else if(o.status === "echec") K.failed++; else K.open++;
@@ -6445,7 +6446,7 @@ const Admin = {
       }
     });
     /* v1.89.132 (لجنة الخبراء): إنفاق حملة بلا أي طلب ناجح كان يُحسب 0 فيبدو الربح سليماً — صار خسارة صريحة */
-    K.adIdle = 0; K.adIdleBy = {}; const idl = (sl, v)=>{ K.adIdle += v; K.adIdleBy[sl] = (K.adIdleBy[sl] || 0) + v; }; this.adAllCamps().forEach(c=>{ const k = c.cfg; if(!k || k.off) return; if(!(k && k.method === "spend" && (Number(k.a) || 0) > 0 && !(Number(k.n) > 0)) || !this.products.some(p=>p.slug === c.slug)) return;
+    K.adIdle = 0; K.adIdleBy = {}; const idl = (sl, v)=>{ K.adIdle += v; K.adIdleBy[sl] = (K.adIdleBy[sl] || 0) + v; }; this.adCampsEff().forEach(c=>{ const k = c.cfg; if(!k || k.off) return; if(!(k && (k.method === "spend" || k.method === "pool") && (Number(k.a) || 0) > 0 && !(Number(k.n) > 0)) || !this.products.some(p=>p.slug === c.slug)) return;
       if(k.daily){      /* أيام الحملة اليومية بلا أي طلب مسلَّم: إنفاقها خسارة صريحة */
         const now = Date.now(); let st = c.win && isFinite(c.win.f) ? c.win.f : 0; if(!st){ this.orders.forEach(o=>{ const t = new Date(o.date).getTime(); if(o.status === "livree" && this.orderLines(o).some(l=>l.p.slug === c.slug) && (!st || t < st)) st = t; }); } if(!st) return;
         const en = Math.min(c.win && isFinite(c.win.e) ? c.win.e : now, now); let n = 0;
@@ -6473,9 +6474,34 @@ const Admin = {
   /* مفتاح الحملة في fin.ads: «slug» للأولى و«slug#2» و«slug#3»… لحملات إضافية لنفس المنتج */
   adBase(k){ return String(k == null ? "" : k).split("#")[0]; },
   adNewKey(ads, sl){ if(!ads[sl]) return sl; let n = 2; while(ads[sl + "#" + n]) n++; return sl + "#" + n; },
+  /* multi-campaign products: overlapping non-off campaigns form clusters; tracked cluster (orders tagged with each campaign name) -> per-campaign attribution via adPick; untracked -> pooled campaign (sum of spends over all product orders in the cluster window) */
+  adClusters(list){
+    const L = list.slice().sort((a, b)=>(a.win ? a.win.f : -Infinity) - (b.win ? b.win.f : -Infinity)), out = []; let cur = null, end = -Infinity;
+    L.forEach(c=>{ const f = c.win ? c.win.f : -Infinity, e = c.win ? c.win.e : Infinity; if(cur && f <= end){ cur.push(c); end = Math.max(end, e); } else { cur = [c]; out.push(cur); end = e; } });
+    return out;
+  },
+  adTracked(sl, g){
+    const names = g.map(c=>String((c.cfg && c.cfg.name) || "").trim().toLowerCase()); if(names.some(n=>!n)) return false; const hit = names.map(()=>0);
+    this.orders.forEach(o=>{ const nm = o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : ""; if(!nm) return; const t = new Date(o.date).getTime(); if(!this.orderLines(o).some(l=>l.p.slug === sl)) return;
+      g.forEach((c, i)=>{ const W = c.win; if(names[i] === nm && (!W || (t >= W.f && t <= W.e))) hit[i]++; }); });
+    return hit.every(x=>x > 0);
+  },
+  adPool(sl, g){
+    const D = c=>!!(c.cfg.daily && c.cfg.method === "spend"), all = g.every(D); if(!all && g.some(D)) return null;      /* يومية مع غير يومية: لا تجميع (تبقى منفصلة وتُنبَّه) */
+    let sp = 0, po = 0; g.forEach(c=>{ const k = c.cfg; if(k.method === "fixed") po += Number(k.a) || 0; else sp += (Number(k.a) || 0) * (Number(k.m) || 1); });
+    const fs = g.map(c=>c.cfg.from || ""), ts = g.map(c=>c.cfg.to || ""), cfg = { method: all ? "spend" : (po && !sp ? "fixed" : (po ? "pool" : "spend")), a: po && !sp && !all ? po : sp, po, m: 1, n: 0, name: g.map(c=>(c.cfg.name && String(c.cfg.name).trim()) || sl).join(" + "), from: fs.some(x=>!x) ? "" : fs.slice().sort()[0], to: ts.some(x=>!x) ? "" : ts.slice().sort().pop() };
+    if(all) cfg.daily = true; if(!cfg.from) delete cfg.from; if(!cfg.to) delete cfg.to; if(!cfg.po) delete cfg.po;
+    return { id: sl + "#pool:" + g.map(c=>c.id).join("+"), slug: sl, cur: true, pooled: true, parts: g, cfg, win: this.adWinOf(cfg) };
+  },
+  adCampsEff(){
+    const L = this.adAllCamps(), by = {}, out = L.filter(c=>!c.cfg || c.cfg.off);
+    L.forEach(c=>{ if(c.cfg && !c.cfg.off) (by[c.slug] || (by[c.slug] = [])).push(c); });
+    Object.keys(by).forEach(sl=>{ this.adClusters(by[sl]).forEach(g=>{ const P = g.length > 1 && !this.adTracked(sl, g) ? this.adPool(sl, g) : null; if(P) out.push(P); else g.forEach(c=>out.push(c)); }); });
+    return out;
+  },
   /* حملة الطلب: عدة حملات لنفس المنتج ⟵ الأولوية للحملة التي يطابق اسمُها (utm_campaign) وسمَ الطلب «📣 الحملة» داخل نافذتها، وإلا أول حملة تغطي تاريخ الطلب، وإلا حملة بلا نافذة */
   adPick(sl, t, o){
-    let legacy = null, first = null; const L = this._adCampsC || (this._adCampsC = this.adAllCamps());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
+    let legacy = null, first = null; const L = this._adCampsC || (this._adCampsC = this.adCampsEff());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
     const nm = o && o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : "";
     for(const c of L){ if(c.slug !== sl || (c.cfg && c.cfg.off)) continue;
       const inW = c.win ? (t >= c.win.f && t <= c.win.e) : true; if(!inW) continue;
@@ -6485,7 +6511,7 @@ const Admin = {
   },
   adCfgFor(sl){ const c = this.fin.ads && this.fin.ads[sl]; return (c && c.method && c.method !== "inherit") ? c : (this.fin.set.ad || { method:"fixed", a:0 }); },
   adCalc(c, nSucc){
-    if(!c) return 0; const a = Number(c.a) || 0, b = Number(c.b) || 0, m = Number(c.m) || 2, n = Number(c.n) || 0;
+    if(!c) return 0; if(c.method === "pool") return (nSucc ? (Number(c.a) || 0) / nSucc : 0) + (Number(c.po) || 0); const a = Number(c.a) || 0, b = Number(c.b) || 0, m = Number(c.m) || 2, n = Number(c.n) || 0;
     if(c.method === "costx"){ const cost = a > 0 ? a : (b > 0 && nSucc ? b / nSucc : 0); return cost * m; }     // Cost غير معروف ⟵ إنفاق الحملة ÷ الطلبات الناجحة
     if(c.method === "spend"){ const d = n > 0 ? n : nSucc; return d ? a / d * (Number(c.m) || 1) : 0; }
     return a;
@@ -6511,22 +6537,47 @@ const Admin = {
   /* حصيلة كل حملة ضمن نافذتها ∩ الفترة المختارة (range: {from,to} بالميلي ثانية؛ 0 = مفتوح؛ to حصري) + المجموع */
   adSummary(range){
     const keep = { n: this._adNow, s: this._adSucc, w: this._adWin }, now = Date.now(), DAY = 86400000, out = [], rf = (range && range.from) || 0, rt = (range && range.to) || 0;
-    this.adAllCamps().forEach(c=>{
+    const R = this.computeFinance(0, { from: rf, to: rt }), BC = (R.K && R.K.byCamp) || {}, ZERO = { units:0, exp:0, ret:0, profit:0, ad:0, rev:0 };      /* نسبة كل طلب إلى حملته (adPick) لا إلى نافذتها فقط: تداخل النوافذ لا يضاعف الطلبات */
+    this.adCampsEff().forEach(c=>{
       const p = this.products.find(x=>x.slug === c.slug); if(!p) return; const W = c.win, k = c.cfg, f = W && isFinite(W.f) ? W.f : 0, e = W && isFinite(W.e) ? W.e + 1 : 0;
       const F = Math.max(f, rf), T = e && rt ? Math.min(e, rt) : (e || rt); if(F && T && T <= F) return;
-      const R = this.computeFinance(0, { from: F, to: T }), r = R.per[c.slug] || { units:0, expUnits:0, retUnits:0, revenue:0, ad:0, profit:0, loss:0, expProfit:0 };
-      const campEnd = Math.min(e || now, now), ovEnd = Math.min(T || now, now), campDays = f ? Math.max(1, Math.ceil((campEnd - f) / DAY)) : 0, ovDays = Math.max(0, Math.ceil((ovEnd - (F || f || (now - 30 * DAY))) / DAY));
+      const r = BC[c.id] || ZERO, campEnd = Math.min(e || now, now), ovEnd = Math.min(T || now, now), campDays = f ? Math.max(1, Math.ceil((campEnd - f) / DAY)) : 0, ovDays = Math.max(0, Math.ceil((ovEnd - (F || f || (now - 30 * DAY))) / DAY));
+      const one = kk=>{ if(kk.daily) return (Number(kk.a) || 0) * Math.max(0, Math.min(800, ovDays)); return (Number(kk.a) || 0) * (rf || rt ? (campDays ? Math.min(1, ovDays / campDays) : 1) : 1); };
       let spend;
-      if(k.method === "fixed") spend = Math.round(r.ad);
-      else if(k.daily) spend = Math.round((Number(k.a) || 0) * Math.max(0, Math.min(800, ovDays)));
-      else spend = Math.round((Number(k.a) || 0) * (rf || rt ? (campDays ? Math.min(1, ovDays / campDays) : 1) : 1));
-      const pre = Math.round(r.profit + r.ad), net = Math.round(r.profit - (k.method === "fixed" ? 0 : Math.max(0, spend - r.ad)));
-      out.push({ c, p, spend, pre, net, units: r.units, exp: r.expUnits, ret: r.retUnits, roi: spend > 0 ? net / spend * 100 : null, f, e, ended: !!(k.to && k.to < this.isoDay()) });
+      if(k.off) spend = 0;
+      else if(k.method === "fixed") spend = Math.round(r.ad);
+      else if(k.method === "pool") spend = Math.round(one(Object.assign({}, k, { daily: false })) + (Number(k.po) || 0) * (r.units + r.ret));
+      else spend = Math.round(one(k));
+      const fixedLike = k.method === "fixed", pre = Math.round(r.profit + r.ad), net = Math.round(r.profit - (fixedLike ? 0 : Math.max(0, spend - r.ad)));
+      out.push({ c, p, spend, pre, net, units: r.units, exp: r.exp, ret: r.ret, roi: spend > 0 ? net / spend * 100 : null, f, e, ended: !!(k.to && k.to < this.isoDay()), pooled: !!c.pooled });
     });
     this._adNow = keep.n; this._adSucc = keep.s; this._adWin = keep.w; this._adCampsC = null;
+    /* الأعلى: النشطة ثم المنتهية ثم المعطَّلة (ثابت الترتيب داخل كل مجموعة) */
+    const rank = x=>x.c.cfg.off ? 3 : x.ended ? 2 : 1; out.forEach((x, i)=>{ x.i = i; }); out.sort((x, y)=>rank(x) - rank(y) || x.i - y.i);
     const tot = out.reduce((a, x)=>({ spend: a.spend + x.spend, net: a.net + x.net, pre: a.pre + x.pre, units: a.units + x.units, exp: a.exp + x.exp, ret: a.ret + x.ret }), { spend: 0, net: 0, pre: 0, units: 0, exp: 0, ret: 0 });
     tot.roi = tot.spend > 0 ? tot.net / tot.spend * 100 : null; return { rows: out, tot };
   },
+  /* تدقيق الحملات: قيمة الإنفاق والفترة، وتداخل حملات المنتج الواحد وإمكان تتبع طلبات كل حملة. يعيد { W: {معرّف الحملة: [{lv,t}]}, notes: [نص لكل منتج] } */
+  adAudit(){
+    const today = this.isoDay(), L = this.adAllCamps().filter(c=>this.products.some(p=>p.slug === c.slug)), W = {}, notes = [], add = (id, lv, t)=>{ (W[id] || (W[id] = [])).push({ lv, t }); };
+    const title = sl=>{ const p = this.products.find(x=>x.slug === sl); return p ? p.title : sl; }, nm = c=>(c.cfg.name && String(c.cfg.name).trim()) || title(c.slug), per = c=>(c.cfg.from ? "من " + c.cfg.from : "بلا بداية") + (c.cfg.to ? " إلى " + c.cfg.to : "");
+    L.forEach(c=>{ if(!c.cur) return; const k = c.cfg, val = Number(k.a) || 0; if(k.off) return;
+      if(!val) add(c.id, "err", k.method === "fixed" ? "قيمة الإعلان لكل طلب صفر" : "لا قيمة محدَّدة لتكلفة الحملة");
+      if(k.from && k.to && k.to < k.from) add(c.id, "err", "تاريخ النهاية قبل البداية");
+      if(k.daily && !k.from) add(c.id, "err", "الإنفاق اليومي يحتاج تاريخ بداية");
+      if(!k.from && !(k.daily)) add(c.id, "warn", "بلا تاريخ بداية: تُحمَّل على كل طلبات المنتج منذ البداية");
+      if(k.from && k.from > today) add(c.id, "info", "لم تبدأ بعد (تبدأ " + k.from + ")");
+      if(k.to && k.to < today) add(c.id, "info", "انتهت فترتها: تُحتسب على طلباتها حتى " + k.to + " فقط");
+    });
+    const by = {}; L.forEach(c=>{ if(c.cfg && !c.cfg.off) (by[c.slug] || (by[c.slug] = [])).push(c); });
+    Object.keys(by).forEach(sl=>{ this.adClusters(by[sl]).forEach(g=>{ if(g.length < 2) return; const names = g.map(nm).join(" + "), tr = this.adTracked(sl, g);
+      if(tr){ g.forEach(c=>{ if(c.cur) add(c.id, "info", "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن طلباتها موسومة باسم كل حملة فتُنسب كل حملة لطلباتها"); }); notes.push({ lv: "info", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ") وطلباتها موسومة بأسمائها ← تُحسب ربحية كل حملة على طلباتها وبحالتها عند شركة التوصيل" }); return; }
+      const P = this.adPool(sl, g), why = g.some(c=>!(c.cfg.name && String(c.cfg.name).trim())) ? "بعض الحملات بلا اسم utm_campaign" : "لا طلبات موسومة بأسماء الحملات في المنصة";
+      if(P){ g.forEach(c=>{ if(c.cur) add(c.id, "warn", "تتداخل مع حملة أخرى لهذا المنتج ولا يمكن تمييز طلباتها (" + why + "): يُحسب مجموع الحملات على كل طلبات المنتج"); }); notes.push({ lv: "warn", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ") — تعذّر تتبع الطلبات بحملاتها (" + why + ") فيُحسب مجموع الحملات على كل طلبات المنتج دون تمييز" }); }
+      else { g.forEach(c=>{ if(c.cur) add(c.id, "err", "حملات يومية وغير يومية متداخلة لهذا المنتج: لا يمكن تجميعها"); }); notes.push({ lv: "err", t: title(sl) + ": حملات يومية وغير يومية متداخلة (" + names + ") — لا يمكن تجميعها؛ افصل فتراتها" }); } }); });
+    return { W, notes };
+  },
+  adAuditHtml(list){ return (list || []).length ? '<ul class="ads-w">' + list.map(w=>'<li class="' + w.lv + '">' + escH(w.t) + '</li>').join("") + '</ul>' : ""; },
   adRangeMs(){
     const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), now = new Date(), day0 = d=>{ const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }, DAY = 86400000;
     if(R.preset === "7") return { from: day0(now) - 6 * DAY, to: day0(now) + DAY };
@@ -6544,7 +6595,8 @@ const Admin = {
     const box = $f("ad-sum"); if(!box) return; const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), rg = this.adRangeMs(), S = this.adSummary(rg), nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), I = n=>this.fxIc(n), DAY = 86400000, now = Date.now();
     const chips = [["all", "كل المدة"], ["7", "آخر 7 أيام"], ["30", "آخر 30 يوماً"], ["month", "هذا الشهر"]].map(x=>'<button type="button" class="ads-ch' + (R.preset === x[0] ? " on" : "") + '" onclick="Admin.adRange(\'preset\',\'' + x[0] + '\')">' + x[1] + '</button>').join("");
     const bar = '<div class="ads-cal"><span class="ads-ci">' + I("cal") + '</span><div class="ads-chips">' + chips + '</div><label>من <input type="date" value="' + escH(R.preset === "custom" ? R.from : "") + '" onchange="Admin.adRange(\'from\',this.value)"></label><label>إلى <input type="date" value="' + escH(R.preset === "custom" ? R.to : "") + '" onchange="Admin.adRange(\'to\',this.value)"></label></div>';
-    if(!S.rows.length){ box.innerHTML = bar + '<div class="ad-empty">لا توجد حملات ضمن هذه الفترة.</div>'; return; }
+    const AU = this.adAudit(), notes = AU.notes.length ? '<div class="ads-aud">' + AU.notes.map(n=>'<div class="ads-an ' + n.lv + '">' + escH(n.t) + '</div>').join("") + '</div>' : "";
+    if(!S.rows.length){ box.innerHTML = bar + notes + '<div class="ad-empty">لا توجد حملات ضمن هذه الفترة.</div>'; return; }
     const T = S.tot, hero = '<div class="ads-hero"><div class="ads-h1"><span>إجمالي الإنفاق الإعلاني</span><b>' + nf(T.spend) + ' دج</b></div><div class="ads-h2 ' + (T.net >= 0 ? "pos" : "neg") + '"><span>الصافي بعد الإعلان</span><b>' + nf(T.net) + ' دج</b></div><div class="ads-h3"><span>طلبات (مسلّمة / في الطريق / مرتجعة)</span><b>' + T.units + ' / ' + T.exp + ' / ' + T.ret + '</b></div><div class="ads-h3"><span>العائد على الإنفاق</span><b>' + (T.roi == null ? "—" : Math.round(T.roi) + "%") + '</b></div></div>';
     // الخط الزمني: محور من أبكر بداية (أو بداية الفترة) إلى اليوم/أبعد نهاية
     const starts = S.rows.map(x=>x.f || (now - 30 * DAY)), ends = S.rows.map(x=>x.e || now);
@@ -6552,10 +6604,10 @@ const Admin = {
     const ticks = []; { const d = new Date(A); d.setDate(1); d.setHours(0, 0, 0, 0); if(d.getTime() < A) d.setMonth(d.getMonth() + 1); for(let n = 0; d.getTime() <= B && n < 24; n++){ ticks.push({ p: pc(d.getTime()), t: d.toLocaleDateString("ar-DZ", { month: "short", year: "2-digit" }) }); d.setMonth(d.getMonth() + 1); } }
     const tl = '<div class="ads-tl"><div class="ads-tl-h"><b>الخط الزمني للحملات</b><small>' + new Date(A).toLocaleDateString("fr-DZ") + ' ← ' + new Date(B).toLocaleDateString("fr-DZ") + '</small></div><div class="ads-axis">' + ticks.map(x=>'<span style="inset-inline-start:' + x.p + '%">' + x.t + '</span>').join("") + '</div>' +
       S.rows.map(x=>{ const a = pc(x.f || A), b2 = pc(x.e || now), w = Math.max(1.5, b2 - a), nm = (x.c.cfg.name && String(x.c.cfg.name).trim()) || x.p.title; return '<div class="ads-tr"><span class="ads-tn">' + escH(nm) + '</span><div class="ads-tk"><i class="' + (x.c.cfg.off ? "off" : x.ended ? "end" : "on") + '" style="inset-inline-start:' + a + '%;width:' + w + '%"></i></div></div>'; }).join("") + '</div>';
-    const cards = '<div class="ads-cards">' + S.rows.map(x=>{ const k = x.c.cfg, nm = (k.name && String(k.name).trim()) || x.p.title, st = k.off ? "معطّلة" : x.ended ? "متوقفة" : "نشطة";
+    const cards = '<div class="ads-cards">' + S.rows.map(x=>{ const k = x.c.cfg, nm = (k.name && String(k.name).trim()) || x.p.title, st = k.off ? "معطّلة" : x.ended ? "متوقفة" : x.pooled ? "مجمَّعة" : "نشطة", wl = x.pooled ? [{ lv: "warn", t: "مجموع " + x.c.parts.length + " حملات يُحسب على كل طلبات المنتج دون تمييز (تعذّر تتبع الطلبات بحملاتها)" }] : (AU.W[x.c.id] || []);
       return '<div class="ads-card' + (k.off ? " off" : "") + '"><div class="ads-ct"><b>' + escH(nm) + '</b><span class="ads-st ' + (k.off ? "off" : x.ended ? "end" : "on") + '">' + st + '</span></div><small>' + escH(x.p.title) + (k.from ? " · من " + escH(k.from) : "") + (k.to ? " إلى " + escH(k.to) : "") + '</small>' +
-        '<div class="ads-cm"><div><span>الإنفاق</span><b>' + nf(x.spend) + ' دج</b></div><div><span>الصافي بعد الإعلان</span><b class="' + (x.net >= 0 ? "pos" : "neg") + '">' + nf(x.net) + ' دج</b></div><div><span>الطلبات</span><b>' + x.units + ' / ' + x.exp + ' / ' + x.ret + '</b></div><div><span>العائد</span><b class="' + (x.roi != null && x.roi < 0 ? "neg" : "") + '">' + (x.roi == null ? "—" : Math.round(x.roi) + "%") + '</b></div></div></div>'; }).join("") + '</div>';
-    box.innerHTML = bar + hero + tl + cards;
+        this.adAuditHtml(wl) + '<div class="ads-cm"><div><span>الإنفاق</span><b>' + nf(x.spend) + ' دج</b></div><div><span>الصافي بعد الإعلان</span><b class="' + (x.net >= 0 ? "pos" : "neg") + '">' + nf(x.net) + ' دج</b></div><div><span>الطلبات</span><b>' + x.units + ' / ' + x.exp + ' / ' + x.ret + '</b></div><div><span>العائد</span><b class="' + (x.roi != null && x.roi < 0 ? "neg" : "") + '">' + (x.roi == null ? "—" : Math.round(x.roi) + "%") + '</b></div></div></div>'; }).join("") + '</div>';
+    box.innerHTML = bar + notes + hero + tl + cards;
   },
   renderAds(force){
     const box = $f("fin-ads-rows"); if(!box) return; try{ this.renderAdReport(); }catch(e){ console.warn("adReport", e); } try{ this.renderAdSummary(); }catch(e){ console.warn("adSummary", e); }
@@ -6563,7 +6615,8 @@ const Admin = {
     this.adRowsInit(); const rows = this._adRows, act = this.products.filter(p=>p.slug !== "test" && p.active !== false), open = this._adOpen || (this._adOpen = new Set());
     if(!rows.length){ box.innerHTML = '<div class="ad-empty">لا توجد حملات بعد — اضغط «إضافة حملة جديدة» ثم اختر المنتج وأدخل تكلفة الحملة وعدد الطلبات.</div>'; return; }
     const nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), v = x=>(x == null || x === 0 || x === "") ? "" : x, today = this.isoDay(), I = n=>this.fxIc(n);
-    box.innerHTML = rows.map((r, i)=>{
+    const AUD = this.adAudit(), rk = o=>{ const c = o.r.cfg; return !o.r.saved ? 1 : c.off ? 3 : (c.to && c.to < today) ? 2 : 1; };      /* النشطة (والجديدة بعدها) ثم المنتهية ثم المعطَّلة */
+    box.innerHTML = rows.map((r, i)=>({ r, i })).sort((x, y)=>rk(x) - rk(y) || x.i - y.i).map(({ r, i })=>{
       const c = r.cfg, used = new Set(rows.filter((x, j)=>j !== i).map(x=>x.slug)), nS = ((this._adSucc || {})[r.slug]) || 0, mode = c.method === "fixed" ? "fixed" : "m:" + (Number(c.m) || 1), key = r.orig || ("draft" + i);
       const prod = this.products.find(p=>p.slug === r.slug), opts = '<option value="">اختر منتجاً…</option>' + act.map(p=>'<option value="' + escH(p.slug) + '"' + (p.slug === r.slug ? " selected" : "") + '>' + escH(p.title) + '</option>').join("");
       const ended = !!(c.to && c.to < today), st = !r.saved ? '<span class="pill st-pending">جديدة</span>' : c.off ? '<span class="pill st-annulee">⏸ معطّلة</span>' : ended ? '<span class="pill st-annulee">⏹ متوقفة</span>' : '<span class="pill st-livree">🟢 نشطة</span>';
@@ -6573,7 +6626,7 @@ const Admin = {
       const btns = '<button class="small" type="button" onclick="Admin.saveAdRow(' + i + ')">💾 حفظ</button>' + (r.saved ? '<button class="small ' + (c.off ? "gold" : "gray") + '" type="button" onclick="Admin.toggleAdRow(' + i + ')" title="' + (c.off ? "تعيد احتساب تكلفة الحملة" : "تتوقف تكلفة الحملة عن الاحتساب كلياً وتبقى الحملة محفوظة") + '">' + (c.off ? "▶ تفعيل الحملة" : "⏸ تعطيل الحملة") + '</button>' + (ended ? '<button class="small gold" type="button" onclick="Admin.resumeAdRow(' + i + ')" title="تعيد احتساب تكلفة الإعلان على الطلبات الجديدة">▶ استئناف</button><button class="small blue" type="button" onclick="Admin.newAdCampaign(' + i + ')" title="تؤرشف هذه الحملة بأرقامها وتبدأ حملة جديدة للمنتج">🆕 حملة جديدة</button>' : '<button class="small warn" type="button" onclick="Admin.stopAdRow(' + i + ')" title="تتوقف تكلفة الإعلان عن الطلبات التي بعد اليوم">⏹ إيقاف الحملة</button>') : '') + '<button class="small warn" type="button" onclick="Admin.delAdRow(' + i + ')" title="حذف الحملة">🗑</button>';
       return '<details class="ad-camp' + (c.off ? " off" : "") + '" data-ar="' + i + '" data-k="' + escH(key) + '"' + (open.has(key) || !r.saved ? " open" : "") + ' ontoggle="Admin.adTog(this)" oninput="Admin.adLive(' + i + ')" onchange="Admin.adLive(' + i + ')">' +
         '<summary><span class="ad-ic">' + I("mega") + '</span><span class="ad-t"><b>' + escH(title) + '</b><small>' + escH(sub) + '</small></span>' + st + (amt ? '<span class="ad-amt">' + amt + '</span>' : '') + '<span class="ad-chv">' + I("chev") + '</span></summary>' +
-        '<div class="ad-body"><div class="ad-grid">' +
+        '<div class="ad-body">' + this.adAuditHtml(AUD.W[(r.orig || "") + "#cur"]) + '<div class="ad-grid">' +
         fld("المنتج", '<select id="fin-p' + i + '-prod">' + opts + '</select>') +
         fld("اسم الحملة (كما في utm_campaign)", '<input id="fin-p' + i + '-name" type="text" placeholder="اسم الحملة (كما في utm_campaign)" value="' + escH(c.name || "") + '">') +
         fld("بداية الحملة", '<input id="fin-p' + i + '-from" type="date" value="' + escH(c.from || "") + '">') +
