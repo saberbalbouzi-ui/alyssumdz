@@ -30,3 +30,4 @@
 .lm-cx{display:block;margin:-2px 0 8px;font-size:11.5px;color:#9fdcea}
 .lm-a.streaming p::after{content:"";display:inline-block;width:7px;height:14px;margin-inline-start:3px;vertical-align:-2px;background:#3be6ff;animation:lmblink .9s steps(2) infinite}@keyframes lmblink{50%{opacity:0}}
 .lm-chip.run{opacity:.85}.lm-chip.run::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:5px;background:#a98bff;animation:lmblink .7s steps(2) infinite}
+.lm-u p,.lm-a p,.lm-e p,.lm-pend p{unicode-bidi:plaintext;white-space:pre-wrap}

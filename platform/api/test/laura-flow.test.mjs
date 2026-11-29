@@ -60,4 +60,7 @@ state.fail = 401; { const [, , , r] = await chat({ message: "x", stream: true })
 { const [s4] = await call("POST", "/v1/laura/chat", { message: "", stream: true }, wk, {}, await OW()); ok("رسالة فارغة مع stream ← 400 قبل بدء البثّ", s4 === 400, s4); }
 { const [s5, , , r5] = await call("POST", "/v1/laura/chat", { message: "x", stream: true }, ro, {}, {}); ok("بلا هوية موقَّعة: لا بثّ ولا بيانات (مرفوض كالعادة)", s5 >= 400 && !r5.stream, s5); }
 state.plan = [{ text: "ردّ عادي." }]; [s, b] = await chat({ message: "مرحباً" }); ok("بلا stream: JSON عادي كما كان", s === 200 && b.reply === "ردّ عادي." && state.plainCalls > 0);
+/* لغة الدارجة اللاتينية: ملخّص الموافقة بالعربية (لا الإنجليزية)؛ والفرنسية تبقى فرنسية */
+state.plan = [{ calls: [{ name: "product_set_offer", args: { slug: "honey", qty: 2, price: 4300 } }] }, { text: "x" }]; [, b] = await chat({ message: "chhal 3andi lyoum, dirli 3ard 3la lawal", lang: undefined }); ok("دارجة لاتينية ← ملخّص عربي", /عرض على/.test(b.pending?.[0]?.summary ?? ""), b.pending);
+state.plan = [{ calls: [{ name: "product_set_offer", args: { slug: "honey", qty: 2, price: 4300 } }] }, { text: "x" }]; [, b] = await chat({ message: "Analyse les ventes et crée une offre", lang: undefined }); ok("فرنسية ← ملخّص فرنسي", /Offre sur/.test(b.pending?.[0]?.summary ?? ""), b.pending);
 done();
