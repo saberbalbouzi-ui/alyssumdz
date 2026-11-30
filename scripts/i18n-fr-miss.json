@@ -1494,5 +1494,13 @@
  "تغليف المرتجعات": "Emballage des retours",
  "الفعلية)": "réelles)",
  "تقدير)": "estimation)",
- "تكلفة تغليف كل مرتجع من إعدادات التكاليف": "coût d'emballage de chaque retour depuis les paramètres des coûts"
+ "تكلفة تغليف كل مرتجع من إعدادات التكاليف": "coût d'emballage de chaque retour depuis les paramètres des coûts",
+ "تعذّر تحميل بياناتك الخاصة من الخادم (الجلسة أو الاتصال)": "Impossible de charger vos données privées depuis le serveur (session ou connexion)",
+ "لن يُحفظ هذا التعديل فوق نسختك المحفوظة. أعد تحميل الصفحة أو سجّل الدخول من جديد ثم أعد المحاولة": "Cette modification ne sera pas enregistrée par-dessus votre copie sauvegardée. Rechargez la page ou reconnectez-vous puis réessayez",
+ "ما زال تحميل بياناتك متعذّراً": "Le chargement de vos données est toujours impossible",
+ "حُمّلت بياناتك الخاصة": "Vos données privées ont été chargées",
+ "تعذّر تحميل بياناتك الخاصة من الخادم (أسعار الشراء وإعدادات الأرباح والحملات): الأرقام أدناه غير صحيحة، ولن يُحفظ أي تعديل حتى تنجح القراءة": "Impossible de charger vos données privées depuis le serveur (prix d'achat, paramètres des bénéfices et campagnes) : les chiffres ci-dessous sont faux et aucune modification ne sera enregistrée tant que la lecture échoue",
+ "إعادة التحميل": "Recharger",
+ "تعذّر تحميل أسعار الشراء والحملات من الخادم: الرقم غير صحيح": "Impossible de charger les prix d'achat et les campagnes depuis le serveur : le chiffre est faux",
+ "أعد تحميل الصفحة أو سجّل الدخول من جديد": "Rechargez la page ou reconnectez-vous"
 }

@@ -1153,3 +1153,7 @@ html:not(.white) #tab-finance .fx-flt .fx-per option{color:#0f172a}
 html:not(.white) #tab-ads .ads-an.warn,html:not(.white) #tab-ads .ads-w li.warn{color:#fcd34d}html:not(.white) #tab-ads .ads-an.err,html:not(.white) #tab-ads .ads-w li.err{color:#fca5a5}html:not(.white) #tab-ads .ads-an.info,html:not(.white) #tab-ads .ads-w li.info{color:#93c5fd}
 #tab-ads .ads-w{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.3rem}
 #tab-ads .ads-w li{padding:.4rem .6rem;border-radius:10px;font-size:.8rem;font-weight:700;line-height:1.55;border:1px solid transparent}
+/* الأرباح: تعذّر تحميل البيانات الخاصة */
+#tab-finance .fx-fail{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.7rem .9rem;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);color:#b42318;font-weight:800;font-size:.88rem;line-height:1.6}
+#tab-finance .fx-fail[hidden]{display:none}
+html:not(.white) #tab-finance .fx-fail{color:#fca5a5}

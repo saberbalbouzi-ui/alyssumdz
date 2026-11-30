@@ -609,6 +609,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   <div id="tab-finance" class="hidden">
     <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h2>الأرباح</h2><p>التكاليف والربحية والربح الحقيقي وربح كل منتج</p></div></div>
     <div class="fx-tabs" id="fin-seg"><button type="button" class="small on" data-fv="prod" onclick="Admin.finView('prod')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>المنتجات</button><button type="button" class="small" data-fv="real" onclick="Admin.finView('real')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>الربح الحقيقي</button><button type="button" class="small" data-fv="set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>إعدادات التكاليف</button></div>
+    <div class="fx-fail" id="fin-loadfail" hidden></div>
     <div class="fx-flt" id="fin-flt"><label class="fx-per"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><select id="fin-period" aria-label="الفترة" onchange="Admin.finPeriodSet()"><option value="t">اليوم</option><option value="y">أمس</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="m">هذا الشهر</option><option value="pm">الشهر الماضي</option><option value="0">كل الفترة</option><option value="c">فترة مخصصة</option></select></label><label class="fx-per fx-co"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i><select id="fin-co" aria-label="شركة التوصيل" onchange="Admin.finCoSet(this.value)"><option value="all">كل الشركات</option></select></label><span class="fx-rng" id="fin-rng" hidden><label class="fx-per"><span>من</span><input type="date" id="fin-from" onchange="Admin.renderFinance()"></label><label class="fx-per"><span>إلى</span><input type="date" id="fin-to" onchange="Admin.renderFinance()"></label></span><small class="fx-fn" id="fin-fn"></small></div>
     <div class="fx-hero" id="fin-hero"></div>
     <div class="fx-stats" id="fin-kpi"></div>
@@ -1873,13 +1874,16 @@ const PHPAPI = {
 /* تخزين خاص بالمدير (أسعار التكلفة وإعدادات الأرباح وسجلّ المخزون): Supabase جدول admin_kv (RLS للمدير فقط) | PHP قاعدة SQLite | نسخة احتياطية محلية.
    لا يُكتب أبداً في ملفات الموقع العامة (data.js) حتى لا يراه الزوار والمنافسون. */
 const Priv = {
+  _bad: {},      /* مفاتيح فشلت قراءتها من الخادم (جلسة منتهية/شبكة): تُعرض بياناتها المحلية فقط، ولا يُكتب فوق نسختها في الخادم حتى تنجح قراءتها */
+  health(){ return Object.keys(this._bad); },
   loc(k, def){ try{ const v = localStorage.getItem("alyssum_priv_" + k); return v == null ? def : JSON.parse(v); }catch(e){ return def; } },
   async get(k, def){
     try{
-      if(PHPAPI.on()){ const r = await PHPAPI.call("kv", {}, "&k=" + k); if(r.ok && r.j.ok && r.j.v != null) { try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(r.j.v)); }catch(e){} return r.j.v; } }
+      if(PHPAPI.on()){ const r = await PHPAPI.call("kv", {}, "&k=" + k); if(r.ok && r.j.ok && r.j.v != null) { try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(r.j.v)); }catch(e){} delete this._bad[k]; return r.j.v; } if(r.ok && r.j && r.j.ok) delete this._bad[k]; else this._bad[k] = Date.now(); }
       else if(API.sb.enabled() && API.ordersBackend() !== "sheets"){
         const rows = await API.sb.adminFetch("/rest/v1/admin_kv?key=eq." + k + "&select=value");
-        if(Array.isArray(rows) && rows.length){ try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(rows[0].value)); }catch(e){} return rows[0].value; }
+        if(Array.isArray(rows) && rows.length){ try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(rows[0].value)); }catch(e){} delete this._bad[k]; return rows[0].value; }
+        if(Array.isArray(rows)) delete this._bad[k]; else this._bad[k] = Date.now();
       }
     }catch(e){}
     return this.loc(k, def);
@@ -1893,6 +1897,7 @@ const Priv = {
     return undefined;
   },
   async set(k, v){
+    if(this._bad[k]){ try{ toast("⚠️ تعذّر تحميل بياناتك الخاصة من الخادم (الجلسة أو الاتصال) — لن يُحفظ هذا التعديل فوق نسختك المحفوظة. أعد تحميل الصفحة أو سجّل الدخول من جديد ثم أعد المحاولة."); }catch(e){} return false; }
     try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(v)); }catch(e){}
     try{
       if(PHPAPI.on()) await PHPAPI.call("kv", { method:"POST", body: JSON.stringify({ k, v }) });
@@ -5925,7 +5930,6 @@ const Admin = {
     this.ydActual = (await Priv.get("ydactual", {})) || {};
     this.stmts = (await Priv.get("stmts", [])) || [];
     try{ await this.cleanStmtData(); }catch(e){ console.warn("stmt-clean", e); }
-    try{ await this.coExpMigrate(); }catch(e){ console.warn("coexp-migrate", e); }
     const old = set || {}, S0 = Object.assign(this.finDefaults(), old);
     if(old.delVal == null && old.carrierPct != null) S0.delVal = old.carrierPct;      // ترحيل الإعدادات القديمة
     if(old.retVal == null && old.returnPct != null) S0.retVal = old.returnPct;
@@ -5935,6 +5939,7 @@ const Admin = {
     this.fin = { costs: costs || {}, oc: (await Priv.get("offercosts", {})) || {}, ads: (await Priv.get("adcfg", {})) || {}, adh: (await Priv.get("adhist", [])) || [], pw: (await Priv.get("profwant", {})) || {}, cc: (await Priv.get("costcalc", {})) || {}, mats: (await Priv.get("costmats", {})) || {}, rcp: (await Priv.get("recipes", {})) || {}, set: S0, cfg: cfg || { since: null }, log: Array.isArray(log) ? log : [] };
     if(!this.fin.cfg.since){ this.fin.cfg.since = new Date().toISOString(); Priv.set("stockcfg", this.fin.cfg); }
     try{ this.rcpMigrate(); }catch(e){ }
+    try{ await this.coExpMigrate(); }catch(e){ console.warn("coexp-migrate", e); }
     this.reconcileStatusChanges();
   },
   /* رابط الـ Webhook: نسخة PHP تستقبله مباشرة (api/index.php?r=webhook)، ونسخة Supabase عبر دالة Edge باسم yalidine-webhook (انظر platform/supabase/README.md) */
@@ -6379,14 +6384,14 @@ const Admin = {
   /* مصاريف خاصة بكل شركة توصيل (شركات التوصيل ← ⚙️ إعداد): تغليف، تكلفة توصيل تقديرية، تأمين؛ فارغ = الإعداد العام في «إعدادات التكاليف». تُطبَّق على طلبات الشركة نفسها فقط فلا تختلط مصاريف ياليدين بويكان */
   /* مرة واحدة: الشركات غير الافتراضية (ياليدين حين كانت الافتراضية سابقاً…) تُثبَّت لها المصاريف العامة الحالية كمصاريف خاصة، فتبقى أرقام فترتها كما هي ولا يغيّرها تعديل مصاريف الشركة الافتراضية الجديدة (ويكان) */
   async coExpMigrate(){
-    const set = this.fin && this.fin.set, cfg = this.deliveryCfg; if(!set || !cfg || !Object.keys(cfg).length) return false;
-    if(await Priv.get("coexpmig", false)) return false;
+    const set = this.fin && this.fin.set, cfg = this.deliveryCfg; if(!set || !cfg || !Object.keys(cfg).length || Priv._bad.finset) return false;
+    if(await Priv.get("coexpmig2", false)) return false;
     const def = Object.keys(cfg).find(k=>cfg[k] && cfg[k].isDefault); if(!def) return false; let ch = false;
+    const real = { xPack: Number(set.packaging) || 0, xDel: Number(set.delVal) || 0, xDelMode: set.delMode === "val" ? "val" : undefined, xIns: Number(set.insVal) || 0, xInsMode: set.insMode === "val" ? "val" : undefined };
     Object.keys(cfg).forEach(k=>{ const c = cfg[k]; if(!c || k === def) return;
-      if(c.xPack === undefined){ c.xPack = Number(set.packaging) || 0; ch = true; }
-      if(c.xDel === undefined){ c.xDel = Number(set.delVal) || 0; c.xDelMode = set.delMode === "val" ? "val" : "pct"; if(c.xDelMode !== "val") delete c.xDelMode; ch = true; }
-      if(c.xIns === undefined){ c.xIns = Number(set.insVal) || 0; if(set.insMode === "val") c.xInsMode = "val"; ch = true; } });
-    if(ch){ try{ this.saveDeliveryCfgToStorage(); }catch(e){} } await Priv.set("coexpmig", true); return ch;
+      const none = c.xPack === undefined && c.xDel === undefined && c.xIns === undefined, faulty = c.xPack === 0 && c.xDel === 100 && c.xDelMode === undefined && c.xIns === 0 && c.xInsMode === undefined;      /* faulty: توقيع الترحيل الأول الذي ثبّت الافتراضيات بدل إعداداتك الفعلية */
+      if(none || faulty){ ["xPack", "xDel", "xDelMode", "xIns", "xInsMode"].forEach(f=>{ if(real[f] === undefined) delete c[f]; else c[f] = real[f]; }); ch = true; } });
+    if(ch){ try{ this.saveDeliveryCfgToStorage(); }catch(e){} } await Priv.set("coexpmig2", true); return ch;
   },
   coExp(o){
     const S = this.fin.set, c = ((this.deliveryCfg || {})[this.costCo(o)]) || {}, has = v=>v !== undefined && v !== null && v !== "" && isFinite(Number(v)) && Number(v) >= 0;
@@ -7103,6 +7108,8 @@ const Admin = {
     if(from != null) lab += " · " + ymd(from) + (to != null ? " ← " + ymd(to - DAY) : " ← " + ymd(Date.now()));
     return { days, range, label: lab, v };
   },
+  /* قراءة بياناتك الخاصة (أسعار الشراء، إعدادات الأرباح، الحملات…) من الخادم فشلت (جلسة منتهية/شبكة): تُعرض أصفار ولا يُحفظ شيء فوق نسختك حتى تنجح القراءة */
+  async reloadPrivate(){ try{ await API.sb.token(); }catch(e){} try{ await this.loadFinance(); this.renderAll(); }catch(e){ console.warn("reload", e); } toast(Priv.health().length ? "⚠️ ما زال تحميل بياناتك متعذّراً — سجّل الدخول من جديد" : "✓ حُمّلت بياناتك الخاصة"); },
   finPeriodSet(){ const sel = $f("fin-period"), r = $f("fin-rng"); if(r) r.hidden = !(sel && sel.value === "c"); if(sel && sel.value === "c"){ const f = $f("fin-from"), t = $f("fin-to"), n = new Date(); if(f && !f.value) f.value = this.isoDay(new Date(n.getTime() - 29 * 86400000)); if(t && !t.value) t.value = this.isoDay(n); } this.renderFinance(); },
   finSync(el){ if(!el || !el.id) return; this.saveFinSettings(); },
   openProfit(){ this._finV = "real"; const b = [...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'finance'")); this.tab("finance", b); },
@@ -7302,6 +7309,7 @@ const Admin = {
     try{ this.paintCoImportBtns(); }catch(e){}
     if(!noFetch) this.ensureYdFees(this.finRange().days);
     if(typeof AdminReturns !== "undefined" && AdminReturns.ensure && !AdminReturns.loaded()){ AdminReturns.ensure().then(()=>{ if(AdminReturns.items().length) this.renderFinance(true); }); }
+    { const bad = Priv.health().filter(k=>["costs", "finset", "adcfg", "adhist", "offercosts"].includes(k)), fe = $f("fin-loadfail"); if(fe){ fe.hidden = !bad.length; fe.innerHTML = bad.length ? '<span>⛔ تعذّر تحميل بياناتك الخاصة من الخادم (أسعار الشراء وإعدادات الأرباح والحملات): الأرقام أدناه غير صحيحة، ولن يُحفظ أي تعديل حتى تنجح القراءة.</span><button type="button" class="small" onclick="Admin.reloadPrivate()">إعادة التحميل</button>' : ""; } }
     this.finCoFill(); const FR = this.finRange(), days = FR.days, { per, K } = this.computeFinance(days, FR.range), S = this.fin.set, nf = n=>Math.round(n).toLocaleString("fr-DZ");
     if(!document.activeElement || !["fin-pack","fin-del","fin-ret","fin-ins","fin-s-pack","fin-s-retpack","fin-s-del","fin-s-ret","fin-s-ins","fin-s-pw"].includes(document.activeElement.id)){ $f("fin-real").checked = S.useReal !== false; const sv = (id, v)=>{ const e = $f(id); if(e) e.value = v; }; sv("fin-s-pack", S.packaging); sv("fin-s-retpack", S.retPack == null ? 50 : S.retPack); sv("fin-s-del-mode", S.delMode); sv("fin-s-del", S.delVal); sv("fin-s-ret", S.retVal); sv("fin-s-ins-mode", S.insMode); sv("fin-s-ins", S.insVal); sv("fin-s-pw-mode", S.profMode === "val" ? "val" : "pct"); sv("fin-s-pw", S.profVal == null ? 30 : S.profVal); }
     this.finExample(); this.renderAds();
