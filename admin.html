@@ -1138,7 +1138,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <input id="co-wa-pay" placeholder="💵 الدفع عند الاستلام" oninput="Admin.waMsgPreview()">
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» بجانب المنتج</label>
       <div class="hint">مثال على الرسالة</div>
-      <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;line-height:1.7"></pre>
+      <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;line-height:1.7"></pre>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
       <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
@@ -1157,6 +1157,16 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
         <input id="co-label-phone" placeholder="تسمية حقل الهاتف (افتراضي: رقم الهاتف)">
       </div>
       <input id="co-label-commune" placeholder="تسمية حقل البلدية (افتراضي: البلدية)">
+    </div>
+
+    <div class="card" id="co-oc-card">
+      <div class="section-title">نصوص النموذج وعناصره</div>
+      <div class="hint">كل نص يظهر بقيمته الحالية فعدّله كما تشاء. هذه نفس إعدادات عنصر «نموذج الطلب» في مطوّر الصفحات لكن لكل المتجر، وما ضُبط داخل صفحة بعينها في المطوّر يتقدّم عليها.</div>
+      <div id="co-oc-texts"></div>
+      <div class="section-title" style="margin-top:1rem">إظهار العناصر</div>
+      <div id="co-oc-toggles"></div>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
 
     <div class="card">
@@ -8022,6 +8032,47 @@ const Admin = {
     }
   },
 
+  /* نصوص نموذج الطلب وعناصره (مثل عنصر «نموذج الطلب» في المطوّر): [المفتاح في L (أو t)، التسمية، الافتراضي] */
+  CO_OC_TEXTS: [
+    ["t", "عنوان النموذج", "📝 املأ معلوماتك — الدفع عند الاستلام"],
+    ["wl", "عنوان خانة الولاية", "الولاية"],
+    ["sw", "أول خيار في قائمة الولاية", "— اختر ولايتك —"],
+    ["sc", "أول خيار في قائمة البلدية", "— اختر البلدية —"],
+    ["cp", "نص خانة كود الخصم", "🎟️ كود الخصم (إن وُجد)"],
+    ["ap", "نص زر تطبيق كود الخصم", "تطبيق"],
+    ["gp", "نص زر «حدّد موقعك»", "📍 حدّد موقعك على الخريطة (اختياري — يسهّل وصول الموزّع)"],
+    ["dh", "نص خيار التوصيل للمنزل", "🏠 توصيل للمنزل"],
+    ["ds", "نص خيار مكتب Stop Desk", "🏢 مكتب Stop Desk (أرخص)"],
+    ["fe", "عنوان «رسوم التوصيل» في الملخص", "رسوم التوصيل"],
+    ["gt", "عنوان «الإجمالي» في الملخص", "الإجمالي"],
+    ["nt", "نص الملاحظة تحت الزر", "💵 لا نطلب أي دفع مسبق — تدفع عند استلام طلبك"],
+    ["o1", "نص العرض: قطعة واحدة", "قطعة واحدة"],
+    ["o2", "نص العرض: قطعتان", "قطعتان"],
+    ["on", "نص العرض: عدة قطع ({n} = العدد)", "{n} قطع"],
+    ["ofr", "نص العرض مع هدية", "قطعتان + الثالثة 🎁"],
+    ["ou", "نص «للقطعة» في العرض", "للقطعة"],
+    ["ov", "نص «وفر» في العرض", "وفر"],
+    ["of", "نص «مجاناً داخل العرض»", "مجاناً داخل العرض"],
+    ["osp", "نص «شحن مجاني» في العرض", "🚚 شحن مجاني"],
+    ["obs", "شارة العرض الأفضل", "الأكثر طلباً 🔥"],
+  ],
+  CO_OC_TOGGLES: [["cm", "إظهار خانة البلدية"], ["gp", "إظهار زر «حدّد موقعك» (دبوس الخريطة)"], ["dt", "إظهار اختيار نوع التوصيل (منزل / مكتب)"], ["cp", "إظهار خانة كود الخصم"], ["nt", "إظهار ملاحظة الدفع عند الاستلام"], ["oq", "إظهار عنوان العرض على البطاقة (قطعة واحدة، قطعتان…)"], ["ou", "إظهار السطر تحت سعر العرض (السعر للقطعة والوفر والهدية)"], ["ob", "إظهار شارة «الأكثر طلباً»"]],
+  ocRender(c){
+    const oc = c.oc || {}, L = oc.L || {}, box = $f("co-oc-texts"), tg = $f("co-oc-toggles"); if(!box || !tg) return;
+    const esc2 = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = this.CO_OC_TEXTS.map(([k, l, d]) => '<label class="hint" style="margin:.5rem 0 .2rem">' + l + '</label><input data-oc="' + k + '" value="' + esc2(k === "t" ? (oc.t || d) : (L[k] || d)) + '" data-def="' + esc2(d) + '">').join("");
+    const hid = Array.isArray(oc.x) ? oc.x : [];
+    tg.innerHTML = this.CO_OC_TOGGLES.map(([k, l]) => '<label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.6rem"><input type="checkbox" data-ocx="' + k + '" style="width:auto"' + (hid.indexOf(k) < 0 ? " checked" : "") + '>' + l + '</label>').join("");
+  },
+  /* يُحفظ ما خالف الافتراضي فقط، فيبقى كل نص لم يُغيَّر يتبع الأصل دائماً */
+  ocCollect(){
+    const L = {}; let t = "";
+    document.querySelectorAll("#co-oc-texts input[data-oc]").forEach(i => { const v = i.value.trim(); if(!v || v === i.getAttribute("data-def")) return; if(i.getAttribute("data-oc") === "t") t = v; else L[i.getAttribute("data-oc")] = v.slice(0, 120); });
+    const x = Array.from(document.querySelectorAll("#co-oc-toggles input[data-ocx]")).filter(i => !i.checked).map(i => i.getAttribute("data-ocx"));
+    const oc = {}; if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
+    return Object.keys(oc).length ? oc : undefined;
+  },
+  ocReset(){ this.ocRender({ oc: {} }); },
   /* النصوص الافتراضية تظهر في الحقول قابلةً للتعديل؛ ما طابق الافتراضي يُحفظ فارغاً فيتبع الافتراضي دائماً */
   WA_MSG_DEF: { greet: "السلام عليكم {الموقع}،", intro: "أريد طلب:", pay: "💵 الدفع عند الاستلام" },
   waMsgVal(id, k){ const v = ($f(id).value || "").trim(); return v === this.WA_MSG_DEF[k] ? "" : v; },
@@ -8043,14 +8094,15 @@ const Admin = {
     $f("co-show-offers").checked = c.showOffers !== false;
     $f("co-steps").checked = c.steps === true;
     const gd = c.guard || {}; $f("co-antibot").checked = !!gd.antibot; $f("co-dup").checked = !!gd.dup; $f("co-dup-hours").value = gd.hours || 24; $f("co-phonedz").checked = c.phoneDz !== false;
-    $f("co-order-btn-text").value = c.orderBtnText || "";
-    $f("co-wa-btn-text").value = c.whatsappBtnText || "";
-    $f("co-cart-btn-text").value = c.cartBtnText || "";
+    $f("co-order-btn-text").value = c.orderBtnText || this.CHECKOUT_DEFAULTS.orderBtnText;
+    $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
+    $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
+    this.ocRender(c);
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
-    $f("co-label-name").value = labels.name || "";
-    $f("co-label-phone").value = labels.phone || "";
-    $f("co-label-commune").value = labels.commune || "";
+    $f("co-label-name").value = labels.name || this.CHECKOUT_DEFAULTS.fieldLabels.name;
+    $f("co-label-phone").value = labels.phone || this.CHECKOUT_DEFAULTS.fieldLabels.phone;
+    $f("co-label-commune").value = labels.commune || this.CHECKOUT_DEFAULTS.fieldLabels.commune;
 
     this.checkoutExtraFields = JSON.parse(JSON.stringify(c.extraFields || []));
     this.renderCheckoutExtraFields();
@@ -8167,6 +8219,7 @@ const Admin = {
       },
       extraFields,
       colors,
+      oc: this.ocCollect(),
     };
     toast("⏳ جارِ النشر...");
     try{

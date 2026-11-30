@@ -73,3 +73,6 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## رسالة الطلب على واتساب (v1.89.1558)
 تُبنى في `app.js` (`waTxt`/`waQtyText`) من إعدادات `checkout.json`: `waGreet` `waIntro` `waPay` `waShowOld` (فارغ = الافتراضي؛ `{الموقع}` = اسم المتجر)، وتحريرها من بطاقة «رسالة الطلب على واتساب» في «نموذج الطلب» (`co-wa-*` + `waMsgPreview`). اختبار: `scripts/test-wa-msg.js`. الإرسال يدوي من الزبون (wa.me) لا آلي.
+
+## نصوص نموذج الطلب العامة = إعدادات عنصر المطوّر (v1.89.1561)
+`checkout.json` ← `oc: {t, L:{…}, x:[…]}` بالشكل نفسه الذي يرسله عنصر «نموذج الطلب» في `oc` (مفاتيح `L` من `ofParam` في pagebuilder.js)، تُدخَل من بطاقة «نصوص النموذج وعناصره» (`CO_OC_TEXTS`/`CO_OC_TOGGLES` في admin.html) وتُحفظ المخالِفة للافتراضي فقط. المحرّك في `app.js`: `applyOcTexts(oc, W, noBtn)` + `__ocHideCss` + `__ocMerge` (إعداد الصفحة فوق العام). رسالة واتساب للصفحة: `oc.wg/wi/wp` وx:`wo`. اختبار: `scripts/test-checkout-oc.js`. لإضافة نص جديد: ضعه في مصفوفة `CO_OC_TEXTS` وفي `ofParam` وفي `applyOcTexts`.
