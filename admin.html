@@ -1128,6 +1128,8 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div class="section-title">نصوص النموذج وعناصره</div>
       <div class="hint">كل نص يظهر بقيمته الحالية فعدّله كما تشاء. هذه نفس إعدادات عنصر «نموذج الطلب» في مطوّر الصفحات لكن لكل المتجر، وما ضُبط داخل صفحة بعينها في المطوّر يتقدّم عليها.</div>
       <div id="co-oc-texts"></div>
+      <label class="hint" style="margin:.7rem 0 .2rem">عرض الخانات</label>
+      <select id="co-oc-w"><option value="">الأصلي</option><option value="50">50% (خانتان في كل صف)</option><option value="100">100% (خانة في كل صف)</option></select>
       <div class="section-title" style="margin-top:1rem">إظهار العناصر</div>
       <div id="co-oc-toggles"></div>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
@@ -8086,6 +8088,7 @@ const Admin = {
     const oc = c.oc || {}, L = oc.L || {}, box = $f("co-oc-texts"), tg = $f("co-oc-toggles"); if(!box || !tg) return;
     const esc2 = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     box.innerHTML = this.CO_OC_TEXTS.map(([k, l, d]) => '<label class="hint" style="margin:.5rem 0 .2rem">' + l + '</label><input data-oc="' + k + '" value="' + esc2(k === "t" ? (oc.t || d) : (L[k] || d)) + '" data-def="' + esc2(d) + '">').join("");
+    const wsel = $f("co-oc-w"); if(wsel) wsel.value = oc.w === "50" || oc.w === "100" ? oc.w : "";
     const hid = Array.isArray(oc.x) ? oc.x : [];
     tg.innerHTML = this.CO_OC_TOGGLES.map(([k, l]) => '<label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.6rem"><input type="checkbox" data-ocx="' + k + '" style="width:auto"' + (hid.indexOf(k) < 0 ? " checked" : "") + '>' + l + '</label>').join("");
   },
@@ -8094,7 +8097,7 @@ const Admin = {
     const L = {}; let t = "";
     document.querySelectorAll("#co-oc-texts input[data-oc]").forEach(i => { const v = i.value.trim(); if(!v || v === i.getAttribute("data-def")) return; if(i.getAttribute("data-oc") === "t") t = v; else L[i.getAttribute("data-oc")] = v.slice(0, 120); });
     const x = Array.from(document.querySelectorAll("#co-oc-toggles input[data-ocx]")).filter(i => !i.checked).map(i => i.getAttribute("data-ocx"));
-    const oc = {}; if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
+    const oc = {}; { const w = ($f("co-oc-w") || {}).value; if(w === "50" || w === "100") oc.w = w; } if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
     return Object.keys(oc).length ? oc : undefined;
   },
   ocReset(){ this.ocRender({ oc: {} }); },
@@ -11752,7 +11755,7 @@ if(Admin.phpMode()){
 <script src="assets/js/ai-capture.js?v=091af25f"></script>
 <script src="assets/js/admin-bgeditor.js?v=89850127"></script>
 <!--PB:start-->
-<script src="assets/js/admin-pb.js?v=d74c4312"></script>
+<script src="assets/js/admin-pb.js?v=cea2b463"></script>
 <!--PB:end-->
 <script>
 /* أيقونات SVG للقائمة الجانبية بدل الإيموجي */

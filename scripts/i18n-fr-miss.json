@@ -1631,5 +1631,8 @@
  "عنوان «رسوم التوصيل» في الملخص (فارغ": "Titre « Frais de livraison » dans le récapitulatif (vide",
  "نص خيار التوصيل للمنزل (فارغ": "Texte de l'option livraison à domicile (vide",
  "استُوردت أرقام ياليدين": "Chiffres importés pour Yalidine",
- "استُوردت أرقام ياليدين الفعلية": "Chiffres réels de Yalidine importés"
+ "استُوردت أرقام ياليدين الفعلية": "Chiffres réels de Yalidine importés",
+ "عرض الخانات": "Largeur des champs",
+ "خانتان في كل صف)": "deux champs par ligne)",
+ "خانة في كل صف)": "un champ par ligne)"
 }
