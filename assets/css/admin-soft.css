@@ -938,24 +938,24 @@ html.glass #tab-blacklist .blx-head p{color:inherit}
 
 /* الأرباح: «الربح الحقيقي» داخل الصفحة بمظهر فاتح (بدل الداكن) + إخفاء ما يُخفى فعلاً */
 #tab-finance .hidden{display:none!important}
-html.white :is(#pf-app,#pf-acc-app){color:#0f172a}
-html.white :is(#pf-app,#pf-acc-app) .pf-card{background:#fff;border:0;box-shadow:0 6px 18px rgba(16,24,40,.07);border-radius:22px}
-html.white :is(#pf-app,#pf-acc-app) .pf-hero{background:linear-gradient(135deg,#eaf8dc,#fff)}
-html.white :is(#pf-app,#pf-acc-app) .pf-hero.neg{background:linear-gradient(135deg,#fde7e7,#fff)}
-html.white :is(#pf-app,#pf-acc-app) .pf-k{background:#f5f7fb;border:0}
-html.white :is(#pf-app,#pf-acc-app) .pf-btn:not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 3px 8px rgba(16,24,40,.06)!important}
-html.white :is(#pf-app,#pf-acc-app) .pf-btn.o:not(#_){background:#ffe9c2!important;color:#7a4a00!important;border-color:transparent!important}
-html.white :is(#pf-app,#pf-acc-app) .pf-btn.r:not(#_){background:#fde7e7!important;color:#c62828!important;border-color:transparent!important}
-html.white :is(#pf-app,#pf-acc-app) .pf-seg button:not(#_){background:#f5f7fb!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important}
-html.white :is(#pf-app,#pf-acc-app) .pf-seg button.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;border-color:transparent!important}
-html.white :is(#pf-app,#pf-acc-app) .pos{color:#15803d}html.white :is(#pf-app,#pf-acc-app) .neg{color:#c62828}
-html.white :is(#pf-app,#pf-acc-app) .pf-tbl th{border-bottom-color:rgba(16,24,40,.14);opacity:1;font-weight:900}
-html.white :is(#pf-app,#pf-acc-app) .pf-tbl td{border-bottom-color:rgba(16,24,40,.08)}
-html.white :is(#pf-app,#pf-acc-app) .pf-wf .tot{border-top-color:rgba(16,24,40,.25)}
-html.white :is(#pf-app,#pf-acc-app) .pf-note{background:#fff3d6;border-color:rgba(183,121,31,.35);color:#5b3a00}
-html.white :is(#pf-app,#pf-acc-app) .pf-err{background:#fde7e7;border-color:rgba(198,40,40,.4);color:#8a1c1c}
-html.white :is(#pf-app,#pf-acc-app) .pf-form input,html.white :is(#pf-app,#pf-acc-app) .pf-form select,html.white :is(#pf-app,#pf-acc-app) .pf-in{background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important}
-html.white :is(#pf-app,#pf-acc-app) .pf-acc{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app){color:#0f172a}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-card{background:#fff;border:0;box-shadow:0 6px 18px rgba(16,24,40,.07);border-radius:22px}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-hero{background:linear-gradient(135deg,#eaf8dc,#fff)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-hero.neg{background:linear-gradient(135deg,#fde7e7,#fff)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-k{background:#f5f7fb;border:0}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn:not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 3px 8px rgba(16,24,40,.06)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn.o:not(#_){background:#ffe9c2!important;color:#7a4a00!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn.r:not(#_){background:#fde7e7!important;color:#c62828!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-seg button:not(#_){background:#f5f7fb!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-seg button.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pos{color:#15803d}html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .neg{color:#c62828}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-tbl th{border-bottom-color:rgba(16,24,40,.14);opacity:1;font-weight:900}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-tbl td{border-bottom-color:rgba(16,24,40,.08)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-wf .tot{border-top-color:rgba(16,24,40,.25)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-note{background:#fff3d6;border-color:rgba(183,121,31,.35);color:#5b3a00}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-err{background:#fde7e7;border-color:rgba(198,40,40,.4);color:#8a1c1c}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-form input,html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-form select,html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-in{background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-acc{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
 
 /* ═══ المدفوعات + تكلفة المنتجات بمظهر الصفحات الجديدة (فاتح) ═══ */
 html.white #pm{color:#0f172a}

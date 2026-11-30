@@ -677,6 +677,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <button type="button" class="small ad-new" onclick="Admin.addAdRow()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة حملة جديدة</button>
     <div id="fin-ads-rows"></div>
     <div id="fin-ads-rep"></div>
+    <div id="ads-camp-perf"></div>
     <details class="card ads-acc" id="ads-acc-card"><summary>🔗 ربط حسابات الإعلانات <small id="ads-acc-n"></small></summary><div id="ads-accounts"></div></details>
   </div>
 
@@ -6408,6 +6409,8 @@ const Admin = {
   insCost(price, o){ const S = o ? this.coExp(o) : this.fin.set; return S.insMode === "val" ? (Number(S.insVal) || 0) : Math.round(price * (Number(S.insVal) || 0) / 100); },
   retCo(o){ try{ const k = o ? this.orderCoKey(o) : ""; return k && k !== "none" ? k : ""; }catch(e){ return ""; } },
   /* رقم «رسم الإرجاع» المضبوط لشركة الطلب في «شركات التوصيل ← إعداد» (مثلاً DHD = 50) ← قيمة الإعدادات ← 0 (لا ثابت مفترض)؛ وغرامة التأخر لياليدين */
+  /* رسم الإرجاع الذي ضبطه صاحب المتجر لشركة الطلب (شركات التوصيل ← ⚙️ إعداد؛ 0 مقبول) يسبق الرقم المستخرَج من طرد الشركة (taxe_retour ليس مبلغاً بالدينار عند ويكان)؛ null = لم يُضبط فيُؤخذ رقم الطرد ثم الافتراضي */
+  retFeeSet(o){ const k = this.retCo(o); if(!k) return null; const c = ((this.deliveryCfg || {})[k] || {}).retFee, r = Number(c); return (c !== undefined && c !== null && c !== "" && isFinite(r) && r >= 0) ? r : null; },
   retCost(est, o){ const S = this.fin.set, k = this.retCo(o); if(k){ const c = ((this.deliveryCfg || {})[k] || {}).retFee, r = Number(c); if(c !== undefined && c !== null && c !== "" && isFinite(r) && r >= 0) return r; } return S.retMode === "val" && Number(S.retVal) > 0 ? Number(S.retVal) : 0; },
   /* حساب الأرباح لكل منتج في فترة: livree = محقق، echec = خسارة (توصيل + إرجاع + تغليف؛ البضاعة تعود للمخزون)، confirmee/expediee = متوقع */
   /* تكلفة بند في الطلب: إن عُرّفت للمنتج «تكلفة عرض» لهذا العدد من القطع (مثلاً عرض 2+1 = علبتان + قارورة) تُستعمل كما هي، وإلا سعر الشراء × الكمية */
@@ -6452,7 +6455,7 @@ const Admin = {
         fin = ((this.shipRaw[o.id] || {}).fin) || null, useFin = S.useReal !== false && !!fin && fin.fee != null && fin.fee >= 0,      // أرقام الطرد الفعلية من قائمة الشركة (توصيل، نسبة COD، رسم الإرجاع) تسبق التعريفة
         useReal = useFin || (S.useReal !== false && !!(real && real.delivery != null)), useAct = S.useReal !== false && !!act && (/livr/i.test(act.st) ? o.status === "livree" : /retour/i.test(act.st) ? o.status === "echec" : false),
         car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price, o) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price, o) : est + this.insCost(price, o) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
-        ret = useAct ? act.ret : (fin && fin.tr > 0 ? Number(fin.tr) : this.retCost(est, o) + this.retLate(o));      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
+        ret = useAct ? act.ret : (this.retFeeSet(o) != null ? this.retFeeSet(o) + this.retLate(o) : (fin && fin.tr > 0 ? Number(fin.tr) : this.retCost(est, o) + this.retLate(o)));      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
       K.actN = (K.actN || 0) + (useAct ? 1 : 0); K.realN = (K.realN || 0) + (!useAct && useReal ? 1 : 0); K.estN = (K.estN || 0) + (!useAct && !useReal ? 1 : 0);
       let od = 0, odPre = 0;      // أثر الطلب على الربح المحقق (od) وقبل الإعلان (odPre)
       lines.forEach(l=>{

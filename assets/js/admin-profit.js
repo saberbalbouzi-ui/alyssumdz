@@ -138,7 +138,7 @@ const AdminProfit = (() => {
   /* ── واجهة ── */
   const css = () => {
     if ($("pf-css")) return; const st = document.createElement("style"); st.id = "pf-css";
-    st.textContent = `#pf-app,#pf-acc-app{max-width:1200px;margin:0 auto;display:grid;gap:.9rem;color:#fff}.pf-head{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.pf-head h2{margin:0;font-size:1.45rem}.pf-head small{display:block;opacity:.75}
+    st.textContent = `#pf-app,#pf-acc-app,#pf-cp-app{max-width:1200px;margin:0 auto;display:grid;gap:.9rem;color:#fff}.pf-head{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between}.pf-head h2{margin:0;font-size:1.45rem}.pf-head small{display:block;opacity:.75}
 .pf-btn{padding:.55rem 1rem;border-radius:12px;font:inherit;font-weight:800;font-size:.88rem;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;border:1px solid rgba(170,220,10,.6);background:linear-gradient(180deg,rgba(170,220,10,.45),rgba(170,220,10,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.22),0 3px 10px rgba(0,0,0,.25);backdrop-filter:blur(6px);transition:.15s}
 .pf-btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.pf-btn:disabled{opacity:.45;pointer-events:none}.pf-btn.g{border-color:rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}.pf-btn.o{border-color:rgba(251,146,60,.65);background:linear-gradient(180deg,rgba(251,146,60,.45),rgba(251,146,60,.16))}.pf-btn.r{border-color:rgba(239,68,68,.6);background:linear-gradient(180deg,rgba(239,68,68,.42),rgba(239,68,68,.14))}
 .pf-seg{display:flex;gap:.3rem;flex-wrap:wrap}.pf-seg button{padding:.35rem .8rem;border-radius:99px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}.pf-seg button.on{background:linear-gradient(180deg,rgba(170,220,10,.42),rgba(170,220,10,.16));border-color:rgba(170,220,10,.65)}
@@ -149,7 +149,7 @@ const AdminProfit = (() => {
 .pf-tbl th,.pf-tbl td{white-space:nowrap}.pf-wrap{overflow:auto;border-radius:14px}.pos{color:#e2fe17}.neg{color:#f87171}.pf-mut{opacity:.7}
 .pf-note{padding:.5rem .7rem;border-radius:12px;font-size:.82rem;background:rgba(251,146,60,.14);border:1px solid rgba(251,146,60,.45)}.pf-err{padding:.45rem .65rem;border-radius:10px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);font-size:.8rem}
 .pf-form{display:grid;gap:.5rem}.pf-form label{display:grid;gap:.2rem;font-size:.82rem;opacity:.95}.pf-form input,.pf-form select,.pf-in{padding:.55rem .7rem;border-radius:12px;font:inherit;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.2);min-width:0}.pf-form select option{color:#111}.pf-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end}.pf-acc{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:.6rem;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
-.pf-chart{width:100%;height:150px}`;
+.pf-cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.pf-cs .pf-k{padding:.55rem .7rem}.pf-cs .pf-k b{font-size:1.05rem}.pf-bars{position:relative;display:flex;align-items:stretch;margin-top:.5rem}.pf-bc{position:relative;flex:1 1 0;min-width:2px;padding:0;border:0;background:transparent;cursor:pointer}.pf-bc i{position:absolute;inset-inline:0;border-radius:3px}.pf-bc i.p{background:#22c55e}.pf-bc i.n{background:#f87171}.pf-bc:hover i,.pf-bc:focus-visible i{filter:brightness(1.15);outline:2px solid currentColor}.pf-zero{position:absolute;inset-inline:0;height:0;border-top:1px dashed currentColor;opacity:.4;pointer-events:none}.pf-bx{display:flex;justify-content:space-between;font-size:.78rem;opacity:.75;margin-top:.3rem}.pf-rd{margin-top:.5rem;padding:.5rem .7rem;border-radius:12px;background:rgba(127,127,127,.12);font-weight:800;font-size:.9rem;min-height:1.6em}`;
     document.head.appendChild(st);
   };
 
@@ -158,11 +158,20 @@ const AdminProfit = (() => {
     let h = c.steps.map(s => `<div><span>${esc(s[0])}</span><span><i style="width:${Math.max(1, Math.abs(s[1]) / mx * 100)}%;background:${s[2] || s[1] >= 0 ? "#22c55e" : "#f87171"}"></i></span><em class="${s[1] < 0 ? "neg" : "pos"}">${s[1] < 0 ? "−" : ""}${nf(Math.abs(s[1]))}</em></div>`).join("");
     h += `<div class="tot"><span>الربح الصافي الحقيقي</span><span></span><em class="${c.net < 0 ? "neg" : "pos"}">${dz(c.net)}</em></div>`; return `<div class="pf-wf">${h}</div>`;
   }
+  /* الربح اليومي: عمود لكل يوم (أخضر ربح/أحمر خسارة) بخط أساس صفر، ومؤشرات (الإجمالي/المتوسط/أفضل وأضعف يوم)، وتواريخ البداية والوسط والنهاية، واضغط على عمود لقراءة يومه */
+  const dm = k => String(k).slice(8, 10) + "/" + String(k).slice(5, 7);
   function chart(K, sp) {
     const keys = Object.keys(K.byDay || {}).sort(); if (!keys.length) return '<div class="pf-sub">لا طلبات مسلَّمة أو مرتجعة في هذه الفترة.</div>';
-    const vals = keys.map(k => ({ k, v: Math.round(K.byDay[k].pre - ((sp && sp.day[k]) || 0)) })), mx = Math.max(1, ...vals.map(x => Math.abs(x.v))), W = 600, Hh = 130, z = Hh / 2, bw = Math.max(3, Math.min(26, W / vals.length - 3));
-    const bars = vals.map((x, i) => { const hh = Math.abs(x.v) / mx * (z - 6), xx = 6 + i * (W - 12) / vals.length; return `<rect x="${xx.toFixed(1)}" y="${(x.v >= 0 ? z - hh : z).toFixed(1)}" width="${bw}" height="${Math.max(1, hh).toFixed(1)}" rx="2" fill="${x.v >= 0 ? "#22c55e" : "#f87171"}"><title>${x.k}: ${dz(x.v)}</title></rect>`; }).join("");
-    return `<svg class="pf-chart" viewBox="0 0 ${W} ${Hh + 20}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="rgba(255,255,255,.3)"/>${bars}<text x="4" y="${Hh + 14}" fill="#fff" opacity=".7" font-size="11">${vals[0].k}</text><text x="${W - 4}" y="${Hh + 14}" fill="#fff" opacity=".7" font-size="11" text-anchor="end">${vals[vals.length - 1].k}</text></svg>`;
+    const vals = keys.map(k => ({ k, v: Math.round(K.byDay[k].pre - ((sp && sp.day[k]) || 0)) })), tot = vals.reduce((t, x) => t + x.v, 0), best = vals.reduce((m, x) => (x.v > m.v ? x : m), vals[0]), worst = vals.reduce((m, x) => (x.v < m.v ? x : m), vals[0]);
+    const mp = Math.max(0, ...vals.map(x => x.v)), mn = Math.max(0, ...vals.map(x => -x.v)), H = 150, pos = mp + mn ? Math.round(H * mp / (mp + mn)) : H, neg = H - pos, gap = vals.length > 45 ? 1 : 3;
+    const bars = vals.map(x => { const h = x.v >= 0 ? (mp ? Math.max(2, Math.round(x.v / mp * pos)) : 0) : (mn ? Math.max(2, Math.round(-x.v / mn * neg)) : 0), st = x.v >= 0 ? `bottom:${neg}px;height:${h}px` : `top:${pos}px;height:${h}px`;
+      return `<button type="button" class="pf-bc" data-pf="bar" data-d="${esc(dm(x.k))}" data-v="${x.v}" aria-label="${esc(dm(x.k))}: ${dz(x.v)}" style="margin-inline:${gap / 2}px"><i class="${x.v >= 0 ? "p" : "n"}" style="${st}"></i></button>`; }).join("");
+    const mid = vals[Math.floor(vals.length / 2)];
+    return `<div class="pf-sub">صافي ربح كل يوم بعد التكلفة والتوصيل والتغليف والإعلان، <b>قبل المصاريف الثابتة الشهرية</b>. أخضر = ربح، أحمر = خسارة.</div>
+      <div class="pf-cs"><div class="pf-k"><b class="${tot >= 0 ? "pos" : "neg"}">${dz(tot)}</b><span>إجمالي الفترة (${vals.length} يوماً)</span></div><div class="pf-k"><b>${dz(Math.round(tot / vals.length))}</b><span>متوسط اليوم</span></div><div class="pf-k"><b class="pos">${dz(best.v)}</b><span>أفضل يوم (${dm(best.k)})</span></div><div class="pf-k"><b class="${worst.v < 0 ? "neg" : ""}">${dz(worst.v)}</b><span>أضعف يوم (${dm(worst.k)})</span></div></div>
+      <div class="pf-bars" dir="ltr" style="height:${H}px">${bars}<u class="pf-zero" style="top:${pos}px"></u></div>
+      <div class="pf-bx" dir="ltr"><span>${dm(vals[0].k)}</span><span>${vals.length > 2 ? dm(mid.k) : ""}</span><span>${vals.length > 1 ? dm(vals[vals.length - 1].k) : ""}</span></div>
+      <div class="pf-rd" id="pf-rd">اضغط على أي عمود لقراءة ربح يومه</div>`;
   }
   /* ربط Facebook بنقرة واحدة: تسجيل دخول وموافقة على قراءة الإعلانات فقط، ثم اختيار الحسابات؛ الرمز لا يمرّ بالمتصفح */
   function oauthCard() {
@@ -209,16 +218,26 @@ const AdminProfit = (() => {
     const host = $("ads-accounts"); if (!host) return; const card = $("ads-acc-card");
     try { if (typeof AdminRoles !== "undefined" && AdminRoles.isReadOnly && AdminRoles.isReadOnly()) { if (card) card.hidden = true; return; } } catch (e) { } if (card) card.hidden = false;
     css(); if (!$("pf-acc-app")) { host.innerHTML = '<div id="pf-acc-app"></div>'; $("pf-acc-app").addEventListener("click", onClick); }
+    const cph = $("ads-camp-perf"); if (cph && !$("pf-cp-app")) { cph.innerHTML = '<div id="pf-cp-app"></div>'; $("pf-cp-app").addEventListener("click", onClick); }
     if (open && card) card.open = true;
     if (!S.accBusy && (!S.accT || Date.now() - S.accT > 60000)) { S.accBusy = true; S.accT = Date.now(); try { await loadAds(); } catch (e) { } S.accBusy = false; }
-    drawAcc();
+    drawAcc(); drawCp();
   }
   function keepDraft() {
     const f = S.form, g = id => $(id); if (!f || !g("pf-form")) return;
     ["pf-acc:account_id", "pf-name:name", "pf-cur:currency", "pf-fx:fx", "pf-prov:provider"].forEach(x => { const [id, k] = x.split(":"); if (g(id) && !g(id).disabled) f[k] = g(id).value; });
     if (g("pf-tok")) S.tok = g("pf-tok").value;
   }
-  function draw() { drawMain(); drawAcc(); }
+  function draw() { drawMain(); drawAcc(); drawCp(); }
+  /* «أداء الحملات»: إنفاق كل حملة (من حساباتك الإعلانية المربوطة) مقابل صافي الطلبات الموسومة باسمها؛ في صفحة «الحملات الإعلانية» (#ads-camp-perf) */
+  function drawCp() {
+    const h = $("pf-cp-app"); if (!h) return; if (S.off) { h.innerHTML = ""; return; }
+    if (typeof Admin === "undefined" || !Admin.computeFinance || !Admin.fin) { h.innerHTML = ""; return; }
+    const g = range(), K = Admin.computeFinance(0, { from: g.from, to: g.to }).K, sp = S.spend ? spendBy(S.spend.spend) : null, cm = sp ? campaigns(K.bySrc, sp.camp) : null;
+    const seg = `<div class="pf-seg">${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}</div>`;
+    h.innerHTML = `<div class="pf-card"><div class="pf-head"><h3>أداء الحملات: الإنفاق مقابل صافي الطلبات</h3>${seg}</div>` + (cm ? `<div class="pf-wrap"><table class="pf-tbl"><tr><th>الحملة</th><th>مسلَّم</th><th>مرتجع</th><th>محصَّل</th><th>إنفاق</th><th>الصافي</th></tr>${cm.rows.map(r => `<tr><td>${esc(r.name)}${!r.matched && !r.raw ? ' <span class="pf-mut" title="لم نجد حملة بهذا الاسم في حساباتك الإعلانية">·غير مطابقة</span>' : ""}</td><td>${r.ok}</td><td>${r.ko}</td><td>${nf(r.rev)}</td><td>${r.spend ? nf(r.spend) : "—"}</td><td class="${r.net < 0 ? "neg" : "pos"}">${dz(r.net)}</td></tr>`).join("") || '<tr><td colspan="6" class="pf-mut">لا بيانات</td></tr>'}</table></div>
+      ${cm.orphanSpend ? `<div class="pf-note">إنفاق ${dz(cm.orphanSpend)} لا يقابله طلب منسوب بالاسم: ${cm.orphan.slice(0, 5).map(x => esc(x.name)).join("، ")}. اجعل اسم الحملة في رابط الإعلان (utm_campaign) مطابقاً لاسمها في المنصة ليُنسب كل طلب لحملته.</div>` : ""}` : '<div class="pf-sub">اربط حساباً إعلانياً من «ربط حسابات الإعلانات» أسفل الصفحة لتقارن إنفاق كل حملة بصافي طلباتها.</div>') + "</div>";
+  }
   function drawMain() {
     css(); const host = $("pf-app"); if (!host) return; keepDraft();
     if (S.busy && !S.fin) { host.innerHTML = '<div class="pf-card"><div class="pf-sub">جارٍ الحساب…</div></div>'; return; }
@@ -234,22 +253,20 @@ const AdminProfit = (() => {
       const wil = Object.keys(K.byWil || {}).map(k => ({ name: k, ...K.byWil[k] })).sort((a, b) => b.pre - a.pre);
       const bad = wil.filter(w => w.n >= 3 && w.pre < 0).length;
       body = `<div class="pf-card pf-hero ${c.net < 0 ? "neg" : ""}"><div class="pf-sub">الربح الصافي الحقيقي · آخر ${S.days} يوماً</div><div class="pf-big ${c.net < 0 ? "neg" : "pos"}">${dz(c.net)}</div>
-        <div class="pf-sub">النقد الذي دخل فعلاً من الطرود المسلَّمة (${dz(c.rev)}) بعد كل التكاليف · هامش ${c.margin}% · ${c.hasApi ? "الإعلان من حساباتك الفعلية" : "الإعلان تقدير — اربط حساباتك للدقة"}</div>
+        <div class="pf-sub">النقد الذي دخل فعلاً من الطرود المسلَّمة (${dz(c.rev)}) بعد كل التكاليف · هامش ${c.margin}% · ${c.hasApi ? "الإعلان من حساباتك الفعلية" : "الإعلان تقدير — اربط حساباتك من «الحملات الإعلانية» للدقة"}</div>
         <div class="pf-sub">المبيعات «الظاهرة» (كل الطلبات المؤكّدة والمشحونة والمسلَّمة والمرتجعة) <b>${dz(shown)}</b> — منها ${dz(c.rev)} فقط تحصّلت، والباقي مرتجع أو لم يصل بعد (متوقع ${dz(c.exp)}).</div></div>
         ${flowHtml(fl)}
         ${dailyHtml()}
         <div class="pf-grid">${subs ? `<div class="pf-k"><b>${dz(subs)}</b><span>${subs > 0 ? "دعم الشحن — تكلفة تُغطّيها زيادة سعر المنتج (الفرق بين سعر الشركة وما دفعه الزبائن، للطلبات المسلَّمة)؛ يدخل في التكاليف لا في الربح" : "زيادة الشحن المحصَّلة فوق سعر الشركة"}</span></div>` : ""}<div class="pf-k"><b>${c.rate}%</b><span>نسبة التسليم (${c.delivered} مسلَّم / ${c.failed} مرتجع)</span></div><div class="pf-k"><b>${dz(c.perOrder)}</b><span>الصافي لكل طلب مسلَّم</span></div><div class="pf-k"><b>${c.cpa ? dz(c.cpa) : "—"}</b><span>تكلفة الإعلان لكل طلب مسلَّم (CPA الحقيقي)</span></div><div class="pf-k"><b>${c.roas ? c.roas + "×" : "—"}</b><span>العائد الفعلي على الإعلان (ROAS)</span></div><div class="pf-k"><b>${dz(c.ads)}</b><span>الإعلانات ${c.hasApi ? "(فعلية)" : "(تقدير)"}</span></div><div class="pf-k"><b>${c.open}</b><span>طلبات في الطريق (لم تُحسب بعد)</span></div></div>
         ${c.rate && c.rate < 60 ? `<div class="pf-note">⚠️ نسبة التسليم ${c.rate}% — كل مرتجع يكلّفك رسم الإرجاع وتغليفاً، فالإعلان الذي يجلب مرتجعات أغلى من مظهره.</div>` : ""}
         ${c.ads > 0 && c.net < 0 ? '<div class="pf-note">🔴 أنت تخسر فعلاً بعد حساب الإعلان والمرتجعات: ارفع نسبة التأكيد أو أوقف الحملات الأضعف (انظر الجدول أدناه).</div>' : ""}
-        <div class="pf-card"><h3>من المبيعات إلى الجيب</h3>${waterfall(c)}<div class="pf-sub">المرتجعات: يخسر المرتجع رسم الإرجاع والتغليف فقط (البضاعة تعود للمخزون). الأرقام الفعلية من كشف الشركة تسبق التقدير.</div></div>
-        <div class="pf-card"><h3>الربح قبل الثابت يوماً بيوم</h3>${chart(K, sp)}</div>
-        <div class="pf-card"><h3>الحملات: ما أنفقته وما عاد عليك</h3>${cm ? `<div class="pf-wrap"><table class="pf-tbl"><tr><th>الحملة</th><th>مسلَّم</th><th>مرتجع</th><th>محصَّل</th><th>إنفاق</th><th>الصافي</th></tr>${cm.rows.map(r => `<tr><td>${esc(r.name)}${!r.matched && !r.raw ? ' <span class="pf-mut" title="لم نجد حملة بهذا الاسم في حساباتك الإعلانية">·غير مطابقة</span>' : ""}</td><td>${r.ok}</td><td>${r.ko}</td><td>${nf(r.rev)}</td><td>${r.spend ? nf(r.spend) : "—"}</td><td class="${r.net < 0 ? "neg" : "pos"}">${dz(r.net)}</td></tr>`).join("") || '<tr><td colspan="6" class="pf-mut">لا بيانات</td></tr>'}</table></div>
-          ${cm.orphanSpend ? `<div class="pf-note">إنفاق ${dz(cm.orphanSpend)} لا يقابله طلب منسوب بالاسم: ${cm.orphan.slice(0, 5).map(x => esc(x.name)).join("، ")}. اجعل اسم الحملة في رابط الإعلان (utm_campaign) مطابقاً لاسمها في المنصة ليُنسب كل طلب لحملته.</div>` : ""}` : '<div class="pf-sub">اربط حساباً إعلانياً لتقارن إنفاق كل حملة بصافي طلباتها.</div>'}</div>
+        <div class="pf-card"><h3>من المبيعات إلى صافي الربح</h3>${waterfall(c)}<div class="pf-sub">المرتجعات: يخسر المرتجع رسم الإرجاع والتغليف فقط (البضاعة تعود للمخزون). الأرقام الفعلية من كشف الشركة تسبق التقدير.</div></div>
+        <div class="pf-card"><h3>الربح اليومي</h3>${chart(K, sp)}</div>
         <div class="pf-card"><h3>الولايات${bad ? ` — ${bad} ولاية تخسر` : ""}</h3><div class="pf-wrap"><table class="pf-tbl"><tr><th>الولاية</th><th>مسلَّم</th><th>مرتجع</th><th>نسبة التسليم</th><th>الصافي قبل الإعلان</th></tr>${wil.slice(0, 25).map(w => `<tr><td>${esc(w.name)}</td><td>${w.ok}</td><td>${w.ko}</td><td>${pct(w.ok, w.n)}%</td><td class="${w.pre < 0 ? "neg" : "pos"}">${dz(w.pre)}</td></tr>`).join("") || '<tr><td colspan="5" class="pf-mut">لا بيانات</td></tr>'}</table></div></div>
         <div class="pf-card"><h3>مصاريف ثابتة شهرية (اختياري)</h3><div class="pf-row"><input id="pf-fixed" class="pf-in" type="number" min="0" value="${S.fixed || ""}" placeholder="إيجار، رواتب، اشتراكات…" dir="ltr"><button class="pf-btn" data-pf="fixed">حفظ</button></div><div class="pf-sub">تُوزَّع على الفترة المعروضة (${dz(c.fixed)} لآخر ${S.days} يوماً) وتُطرح من الصافي.</div></div>`;
     }
     host.innerHTML = `<div class="pf-head"><div><h2>💰 الربح الحقيقي</h2><small>ما دخل جيبك فعلاً بعد التوصيل والمرتجعات وكلفة البضاعة والإعلانات</small></div><div class="pf-seg">${coSel()}${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}<button class="pf-btn g" data-pf="refresh">⟳ تحديث</button></div></div>
-      ${S.err ? `<div class="pf-err">${esc(S.err)}</div>` : ""}${body}${S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : `<div class="pf-card"><div class="pf-head"><div><b>🔗 حسابات الإعلانات</b><div class="pf-sub">${S.ads.length ? S.ads.length + " حساب مربوط" : "لا حساب مربوط"} — يُدار الربط من صفحة «الحملات الإعلانية».</div></div><button class="pf-btn g" data-pf="goads">فتح الحملات الإعلانية</button></div></div>`}`;
+      ${S.err ? `<div class="pf-err">${esc(S.err)}</div>` : ""}${body}`;
     const tk = $("pf-tok"); if (tk && S.tok) tk.value = S.tok;
   }
 
@@ -283,6 +300,7 @@ const AdminProfit = (() => {
   const coLabel = () => { try { return S.co && S.co !== "all" ? ((Admin.allDeliveryCompanies()[S.co] || {}).name || S.co) : "شركات التوصيل"; } catch (e) { return "شركات التوصيل"; } };
   async function onClick(e) {
     const t = e.target.closest("[data-pf]"); if (!t) return; const a = t.dataset.pf, id = +t.dataset.id; if (S.flash && a !== "fbconnect") { S.flash = ""; }
+    if (a === "bar") { const rd = $("pf-rd"); if (rd) { const v = +t.dataset.v; rd.textContent = t.dataset.d + " — " + (v >= 0 ? "ربح " : "خسارة ") + dz(Math.abs(v)); rd.style.color = v >= 0 ? "#16a34a" : "#dc2626"; } return; }
     if (a === "goads") { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'ads'")); try { Admin.tab("ads", b); } catch (er) { } return; }
     if (a === "drange") { const f = ($("pf-d-from") || {}).value, to = ($("pf-d-to") || {}).value; if (!f || !to || dayMs(f) > dayMs(to)) { toast("حدّد فترة صحيحة: البداية قبل النهاية"); return; } S.dFrom = f; S.dTo = to; draw(); }
     else if (a === "dq") { const d = t.dataset.d, now = new Date(); S.dTo = iso(now); S.dFrom = d === "m" ? iso(new Date(now.getFullYear(), now.getMonth(), 1)) : iso(new Date(Date.now() - (+d - 1) * 864e5)); draw(); }

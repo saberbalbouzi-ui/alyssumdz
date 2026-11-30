@@ -20,13 +20,14 @@ const { chromium, devices } = require("playwright");
     app.querySelector('[data-pf="cancel"]').click(); await wait(200); out.formClosed = !$("pf-form");
     // صفحة الربح الحقيقي: لا قائمة حسابات، رابط إلى الحملات
     Admin.tab("finance"); await wait(1000); Admin.finView("real"); await wait(1500);
-    const pf = $("pf-app"); out.real = pf ? { accList: pf.querySelectorAll(".pf-acc").length, form: !!pf.querySelector("#pf-form"), link: !!pf.querySelector('[data-pf="goads"]'), text: nz(pf.textContent).includes("الحملات الإعلانية") } : null;
-    if (pf && pf.querySelector('[data-pf="goads"]')) { pf.querySelector('[data-pf="goads"]').click(); await wait(800); out.opened = !$("tab-ads").classList.contains("hidden"); }
+    const pf = $("pf-app"); out.real = pf ? { accList: pf.querySelectorAll(".pf-acc").length, form: !!pf.querySelector("#pf-form"), link: !!pf.querySelector('[data-pf="goads"]'), camp: [...pf.querySelectorAll("h3")].some(h => /الحملات: ما أنفقته|أداء الحملات/.test(h.textContent)) } : null;
+    Admin.tab("ads"); await wait(1200); await PF.mountAccounts(); await wait(500); const cp = $("pf-cp-app"); out.cp = { exists: !!cp, title: cp ? nz(cp.querySelector("h3").textContent) : "", chips: cp ? cp.querySelectorAll('[data-pf="days"]').length : 0, table: !!(cp && cp.querySelector("table")), hint: cp ? /اربط حساباً|الحملة/.test(nz(cp.textContent)) : false };
     window.fetch = f0; return out;
   });
   t("بطاقة «ربط حسابات الإعلانات» داخل صفحة الحملات، ظاهرة ومفتوحة، بعنوانها", R.card.exists && R.card.visible && R.card.open && R.card.inAds && /ربط حسابات الإعلانات/.test(R.card.title), R.card);
   t("تعرض الحساب المربوط وزر «ربط يدوي»، ويفتح نموذج الربط ويُغلق", R.card.accs === 1 && R.card.accName && R.card.manual && R.form && R.formClosed, { card: R.card, form: R.form, closed: R.formClosed });
-  t("«الربح الحقيقي»: لا قائمة حسابات ولا نموذج، بل رابط «فتح الحملات الإعلانية» الذي يفتحها", R.real && R.real.accList === 0 && !R.real.form && R.real.link && R.real.text && R.opened, R.real);
+  t("«الربح الحقيقي»: لا قائمة حسابات ولا نموذج ولا رابط ولا بطاقة «الحملات» (نُقلت كلها إلى صفحة الحملات الإعلانية)", R.real && R.real.accList === 0 && !R.real.form && !R.real.link && !R.real.camp, R.real);
+  t("صفحة الحملات الإعلانية: بطاقة «أداء الحملات: الإنفاق مقابل صافي الطلبات» بأزرار 7/30/90 يوماً وجدولها وإرشاد الربط", R.cp.exists && /أداء الحملات/.test(R.cp.title) && R.cp.chips === 3 && R.cp.table && R.cp.hint, R.cp);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
