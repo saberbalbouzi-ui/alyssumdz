@@ -1087,60 +1087,25 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">🛡️ الحماية من الطلبات الكاذبة والمكررة</div>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
-        <input type="checkbox" id="co-antibot" style="width:auto;margin-top:.3rem"><span><b>منع الطلبات الكاذبة الآلية (الروبوتات)</b><br><small style="color:#777">حقل مخفي يملؤه الروبوت فقط، ورمز نموذج موقَّع من الخادم لا يُقبل قبل 3 ثوانٍ ولا بعد ساعتين، وتحقق من رقم الهاتف (أرقام وهمية مثل 0000000000) والاسم، وحدّ 8 طلبات في الساعة من نفس الجهاز.</small></span>
-      </label>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.5rem">
-        <input type="checkbox" id="co-dup" style="width:auto;margin-top:.3rem"><span><b>منع طلب نفس المنتج مرتين من نفس الـ IP</b><br><small style="color:#777">يُحسب من بصمة مجزّأة لعنوان الـ IP (لا يُخزَّن العنوان نفسه). يُمنع الطلب الثاني للمنتج نفسه خلال المدة أدناه، ويظهر للزبون أنه سبق أن أرسله. الطلبات الملغاة لا تُحتسب.</small></span>
-      </label>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
-        <input type="checkbox" id="co-phonedz" style="width:auto;margin-top:.3rem"><span><b>التحقق من رقم الهاتف الجزائري</b><br><small style="color:#777">الرقم 10 أرقام ويبدأ بـ 05 أو 06 أو 07، ولا يقبل الحقل حروفاً ولا رموزاً (ويُحوَّل +213 تلقائياً إلى 0). يُطبَّق في نموذج المنتج والسلة وتسجيل الحساب، ويُتحقَّق منه أيضاً على الخادم عند تفعيل منع الطلبات الآلية.</small></span>
-      </label>
-      <label class="hint" style="margin:0">مدة المنع (ساعات)<input id="co-dup-hours" type="number" min="1" max="720" placeholder="24" style="max-width:140px"></label>
-      <div class="hint">تنبيه: عدة زبائن خلف نفس شبكة (حيّ أو مقهى) يشتركون في IP واحد، فلا تجعل المدة طويلة جداً.</div>
-      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+    <div class="fx-tabs co-seg" id="co-seg">
+      <button type="button" class="small" data-co="content" onclick="Admin.coTab('content')">المحتوى</button>
+      <button type="button" class="small gray" data-co="style" onclick="Admin.coTab('style')">المظهر</button>
+      <button type="button" class="small gray" data-co="adv" onclick="Admin.coTab('adv')">إعدادات متقدمة</button>
     </div>
 
+    <div id="co-pane-content">
     <div class="card">
       <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
         <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
       </label>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
         <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
       </label>
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
         <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
       </label>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
-        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
-      </label>
       <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">واتساب</div>
-      <label class="hint" style="margin:0 0 .2rem">رقم واتساب (بدون + وبدون مسافات، مثال: 213XXXXXXXXX)</label>
-      <input id="co-wa-number" dir="ltr" placeholder="213XXXXXXXXX">
-    </div>
-
-    <div class="card" id="co-wamsg-card">
-      <div class="section-title">رسالة الطلب على واتساب</div>
-      <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
-      <label class="hint" style="margin:.4rem 0 .2rem">التحية</label>
-      <input id="co-wa-greet" placeholder="السلام عليكم {الموقع}،" oninput="Admin.waMsgPreview()">
-      <label class="hint" style="margin:.4rem 0 .2rem">سطر المقدّمة</label>
-      <input id="co-wa-intro" placeholder="أريد طلب:" oninput="Admin.waMsgPreview()">
-      <label class="hint" style="margin:.4rem 0 .2rem">السطر الأخير</label>
-      <input id="co-wa-pay" placeholder="💵 الدفع عند الاستلام" oninput="Admin.waMsgPreview()">
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» بجانب المنتج</label>
-      <div class="hint">مثال على الرسالة</div>
-      <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;line-height:1.7"></pre>
-      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
-      <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
 
     <div class="card">
@@ -1169,17 +1134,68 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
 
+    <div class="card" id="co-wamsg-card">
+      <div class="section-title">رسالة الطلب على واتساب</div>
+      <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
+      <label class="hint" style="margin:.4rem 0 .2rem">التحية</label>
+      <input id="co-wa-greet" placeholder="السلام عليكم {الموقع}،" oninput="Admin.waMsgPreview()">
+      <label class="hint" style="margin:.4rem 0 .2rem">سطر المقدّمة</label>
+      <input id="co-wa-intro" placeholder="أريد طلب:" oninput="Admin.waMsgPreview()">
+      <label class="hint" style="margin:.4rem 0 .2rem">السطر الأخير</label>
+      <input id="co-wa-pay" placeholder="💵 الدفع عند الاستلام" oninput="Admin.waMsgPreview()">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» بجانب المنتج</label>
+      <div class="hint">مثال على الرسالة</div>
+      <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;line-height:1.7"></pre>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
+    </div>
+
     <div class="card">
       <div class="section-title">حقول إضافية مخصصة</div>
       <div class="hint">تُضاف إلى نموذج الطلب في كل صفحات المنتجات، وتُرفَق قيمتها تلقائياً برسالة واتساب عند تأكيد الطلب.</div>
       <div id="co-extra-list"></div>
       <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
     </div>
+    </div>
 
+    <div id="co-pane-style" class="hidden">
     <div class="card">
       <div class="section-title">ألوان النموذج</div>
       <div class="hint">ألوان كل زر (الخلفية والنص) مجمّعة معاً، زر تحت الآخر</div>
       <div id="co-colors-groups" style="display:flex;flex-direction:column;gap:.8rem"></div>
+    </div>
+    </div>
+
+    <div id="co-pane-adv" class="hidden">
+    <div class="card">
+      <div class="section-title">🛡️ الحماية من الطلبات الكاذبة والمكررة</div>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
+        <input type="checkbox" id="co-antibot" style="width:auto;margin-top:.3rem"><span><b>منع الطلبات الكاذبة الآلية (الروبوتات)</b><br><small style="color:#777">حقل مخفي يملؤه الروبوت فقط، ورمز نموذج موقَّع من الخادم لا يُقبل قبل 3 ثوانٍ ولا بعد ساعتين، وتحقق من رقم الهاتف (أرقام وهمية مثل 0000000000) والاسم، وحدّ 8 طلبات في الساعة من نفس الجهاز.</small></span>
+      </label>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.5rem">
+        <input type="checkbox" id="co-dup" style="width:auto;margin-top:.3rem"><span><b>منع طلب نفس المنتج مرتين من نفس الـ IP</b><br><small style="color:#777">يُحسب من بصمة مجزّأة لعنوان الـ IP (لا يُخزَّن العنوان نفسه). يُمنع الطلب الثاني للمنتج نفسه خلال المدة أدناه، ويظهر للزبون أنه سبق أن أرسله. الطلبات الملغاة لا تُحتسب.</small></span>
+      </label>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
+        <input type="checkbox" id="co-phonedz" style="width:auto;margin-top:.3rem"><span><b>التحقق من رقم الهاتف الجزائري</b><br><small style="color:#777">الرقم 10 أرقام ويبدأ بـ 05 أو 06 أو 07، ولا يقبل الحقل حروفاً ولا رموزاً (ويُحوَّل +213 تلقائياً إلى 0). يُطبَّق في نموذج المنتج والسلة وتسجيل الحساب، ويُتحقَّق منه أيضاً على الخادم عند تفعيل منع الطلبات الآلية.</small></span>
+      </label>
+      <label class="hint" style="margin:0">مدة المنع (ساعات)<input id="co-dup-hours" type="number" min="1" max="720" placeholder="24" style="max-width:140px"></label>
+      <div class="hint">تنبيه: عدة زبائن خلف نفس شبكة (حيّ أو مقهى) يشتركون في IP واحد، فلا تجعل المدة طويلة جداً.</div>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">واتساب</div>
+      <label class="hint" style="margin:0 0 .2rem">رقم واتساب (بدون + وبدون مسافات، مثال: 213XXXXXXXXX)</label>
+      <input id="co-wa-number" dir="ltr" placeholder="213XXXXXXXXX">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.7rem 0 0"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
+    </div>
+
+    <div class="card">
+      <div class="section-title">سلوك الطلب</div>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
+        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
+      </label>
+    </div>
     </div>
   </div>
 
@@ -8032,6 +8048,12 @@ const Admin = {
     }
   },
 
+  /* أقسام «نموذج الطلب»: المحتوى / المظهر / إعدادات متقدمة (يُتذكَّر القسم المفتوح) */
+  coTab(k){
+    if(["content", "style", "adv"].indexOf(k) < 0) k = "content";
+    ["content", "style", "adv"].forEach(x => { const e = $f("co-pane-" + x); if(e) e.classList.toggle("hidden", x !== k); const b = document.querySelector('#co-seg [data-co="' + x + '"]'); if(b) b.classList.toggle("gray", x !== k); });
+    try{ localStorage.setItem("alyssum_co_seg", k); }catch(e){}
+  },
   /* نصوص نموذج الطلب وعناصره (مثل عنصر «نموذج الطلب» في المطوّر): [المفتاح في L (أو t)، التسمية، الافتراضي] */
   CO_OC_TEXTS: [
     ["t", "عنوان النموذج", "📝 املأ معلوماتك — الدفع عند الاستلام"],
@@ -8098,6 +8120,7 @@ const Admin = {
     $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
     $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
     this.ocRender(c);
+    { let k = "content"; try{ k = localStorage.getItem("alyssum_co_seg") || "content"; }catch(e){} this.coTab(k); }
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
     $f("co-label-name").value = labels.name || this.CHECKOUT_DEFAULTS.fieldLabels.name;
