@@ -7,7 +7,7 @@
     "title": "SABER DIGITAL PRO — Digital Strategy, SEO Content & Websites",
     "description": "We turn your digital presence into real opportunities for business growth: SEO content, conversion-focused websites, e-commerce optimization and AI assistants.",
     "ogTitle": "SABER DIGITAL PRO — Turn your digital presence into real business growth",
-    "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses in the UAE, Saudi Arabia and worldwide, in English, French and Arabic."
+    "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses and brands in every market, in English, French and Arabic."
   },
   "ui": {
     "skip": "Skip to content",
@@ -48,7 +48,7 @@
     "cta": "Start your project"
   },
   "hero": {
-    "eyebrow": "Digital studio · UAE · Saudi Arabia · International",
+    "eyebrow": "Digital studio for businesses and brands",
     "title": "We turn your digital presence into *real opportunities* for business growth.",
     "lead": "SEO content, conversion-focused websites, e-commerce experiences and AI assistants, designed natively in English, French and Arabic.",
     "ctaPrimary": "Start your project",
@@ -59,7 +59,7 @@
       "Optimization & AI"
     ],
     "visual": {
-      "label": "Illustration: a website, a mobile store and an analytics dashboard",
+      "label": "A laptop and a smartphone on a dark studio desk, showing an abstract analytics dashboard with a lime-green data curve.",
       "chips": [
         "Content & search",
         "Sites & stores",
@@ -77,7 +77,7 @@
       "bestFor": "Best fit",
       "provide": "You provide",
       "start": "Start with this service",
-      "badge": "Most requested",
+      "badge": "Suggested starting point",
       "details": "Service details"
     },
     "groups": [
@@ -115,7 +115,8 @@
           "On-page SEO: structure, internal links, meta and schema suggestions"
         ],
         "bestFor": "Brands that want a lasting organic channel rather than paying for every visit.",
-        "provide": "A short interview or briefing, plus subject-matter review where accuracy matters."
+        "provide": "A short interview or briefing, plus subject-matter review where accuracy matters.",
+        "alt": "A writer's desk with a notebook, a keyboard, a tablet showing an article layout and a magnifying glass."
       },
       {
         "id": "refresh",
@@ -131,7 +132,8 @@
           "Refreshed calls to action aligned with your services"
         ],
         "bestFor": "Websites with a library of articles that has stopped performing.",
-        "provide": "Read access to your analytics and content, and a current list of services and facts."
+        "provide": "Read access to your analytics and content, and a current list of services and facts.",
+        "alt": "A stack of older articles beside a laptop showing a rising lime-green performance chart."
       },
       {
         "id": "landing",
@@ -147,7 +149,8 @@
           "Metadata and structured-data suggestions for each page"
         ],
         "bestFor": "Service businesses and clinics that need pages their ideal client responds to.",
-        "provide": "Service details, credentials you can document, and approval of every claim."
+        "provide": "Service details, credentials you can document, and approval of every claim.",
+        "alt": "A wide monitor showing a landing-page layout with a bold headline and a lime call-to-action button."
       },
       {
         "id": "product",
@@ -163,7 +166,8 @@
           "Bulk delivery in the format your store platform needs"
         ],
         "bestFor": "E-commerce brands with growing catalogues and thin or duplicated copy.",
-        "provide": "A product data sheet or spreadsheet, and approval of specifications."
+        "provide": "A product data sheet or spreadsheet, and approval of specifications.",
+        "alt": "Matte-black product bottles on a stone plinth in front of a tablet showing a product grid."
       },
       {
         "id": "guides",
@@ -179,7 +183,8 @@
           "Briefs that your team or ours can follow"
         ],
         "bestFor": "Considered purchases where trust and clarity decide the sale.",
-        "provide": "Access to the people who answer customers' questions today."
+        "provide": "Access to the people who answer customers' questions today.",
+        "alt": "A wall planner of editorial cards above a tablet showing an expandable FAQ list."
       },
       {
         "id": "website",
@@ -195,7 +200,8 @@
           "SEO-ready structure, metadata and analytics setup"
         ],
         "bestFor": "Businesses relaunching a site or launching one focused campaign page.",
-        "provide": "Brand assets, hosting access and a named approver for each review."
+        "provide": "Brand assets, hosting access and a named approver for each review.",
+        "alt": "A laptop, a tablet and a phone showing the same responsive website layout."
       },
       {
         "id": "ecommerce",
@@ -211,13 +217,14 @@
           "Test ideas and a measurement plan for ongoing improvement"
         ],
         "bestFor": "Online stores with traffic that is not turning into orders.",
-        "provide": "Analytics access and a view of the store's cart and checkout."
+        "provide": "Analytics access and a view of the store's cart and checkout.",
+        "alt": "A phone showing a checkout screen beside a shopping bag and a parcel."
       },
       {
         "id": "audit",
         "group": "optimize",
         "priority": true,
-        "name": "Website Audits & Technical / Front-end Improvements",
+        "name": "Website Audits & Technical Front-end Improvements",
         "short": "A prioritized diagnosis of what holds your site back, and the front-end fixes.",
         "problem": "You suspect the site underperforms but cannot tell whether the cause is technical, content or conversion.",
         "items": [
@@ -227,7 +234,8 @@
           "Front-end fixes implemented on request"
         ],
         "bestFor": "Teams who need a clear starting point before investing further.",
-        "provide": "Site access or a staging link, and analytics access where available."
+        "provide": "Site access or a staging link, and analytics access where available.",
+        "alt": "A curved monitor showing a performance gauge and a checklist, with a magnifying glass on the desk."
       },
       {
         "id": "ai",
@@ -243,14 +251,15 @@
           "Clear limits: the assistant answers only what you have approved"
         ],
         "bestFor": "Businesses with repetitive enquiries that want faster first responses.",
-        "provide": "Approved answers, escalation rules and a named owner for the assistant's content."
+        "provide": "Approved answers, escalation rules and a named owner for the assistant's content.",
+        "alt": "A laptop and a phone showing a chat assistant, with a glowing network of connected nodes."
       }
     ]
   },
   "work": {
     "eyebrow": "Digital solutions",
     "title": "Interfaces designed to convert.",
-    "lead": "A look at the kind of websites, stores and dashboards we design and build.",
+    "lead": "Illustrative samples of the websites, stores and dashboards we design and build.",
     "cases": [
       {
         "id": "realestate",
@@ -262,17 +271,7 @@
           "Floor plans and payment plan on one page",
           "WhatsApp enquiry button"
         ],
-        "mock": {
-          "brand": "Residences",
-          "head": "Live where the city meets the sea",
-          "sub": "Studios to three-bedroom homes",
-          "cta": "Request floor plans",
-          "tags": [
-            "Plans",
-            "Location",
-            "Payment"
-          ]
-        }
+        "alt": "A tablet showing a residential tower launch page with a floor plan and an enquiry button."
       },
       {
         "id": "clinic",
@@ -284,17 +283,7 @@
           "Patient FAQ",
           "Appointment request"
         ],
-        "mock": {
-          "brand": "Clinic",
-          "head": "What to expect from your visit",
-          "sub": "Written with the clinic and approved by its doctors",
-          "cta": "Book an appointment",
-          "tags": [
-            "Services",
-            "FAQ",
-            "Contact"
-          ]
-        }
+        "alt": "A laptop and a phone showing a calm healthcare service page with an appointment slot."
       },
       {
         "id": "ecom",
@@ -306,17 +295,7 @@
           "Delivery and returns visible early",
           "Guest checkout"
         ],
-        "mock": {
-          "brand": "Store",
-          "head": "Everything for your morning ritual",
-          "sub": "Delivery and returns explained up front",
-          "cta": "Add to cart",
-          "tags": [
-            "Delivery",
-            "Returns",
-            "Payment"
-          ]
-        }
+        "alt": "A laptop and a phone showing an online store with a product grid and a one-step checkout."
       },
       {
         "id": "dash",
@@ -328,19 +307,10 @@
           "Speed and accessibility",
           "Priorities ranked by impact and effort"
         ],
-        "mock": {
-          "brand": "Dashboard",
-          "head": "Visibility and performance",
-          "sub": "Priorities ranked by impact and effort",
-          "cta": "View report",
-          "tags": [
-            "Visibility",
-            "Speed",
-            "Conversion"
-          ]
-        }
+        "alt": "A wide monitor and a tablet showing an analytics dashboard with line, bar and donut charts."
       }
-    ]
+    ],
+    "note": "Visuals on this page are illustrative scenes created for it. They do not show real clients, projects or results."
   },
   "approach": {
     "eyebrow": "Process",
@@ -374,7 +344,10 @@
         "d": "We check what happened after launch, learn from it and keep improving what matters.",
         "approve": "What to improve next, if you continue."
       }
-    ]
+    ],
+    "visual": {
+      "alt": "Four objects joined by a glowing lime line: a magnifying glass, a folded plan, an assembled cube and a glass dome holding a rising chart, one for each stage."
+    }
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -489,7 +462,7 @@
     "emailSubject": "Project enquiry"
   },
   "footer": {
-    "tagline": "SEO content, websites and optimization for businesses in the UAE, Saudi Arabia and worldwide, in English, French and Arabic.",
+    "tagline": "SEO content, websites and optimization for businesses and brands in every market, in English, French and Arabic.",
     "colServices": "Services",
     "colCompany": "Studio",
     "colContact": "Contact",
@@ -497,13 +470,11 @@
     "whatsapp": "WhatsApp",
     "email": "Email",
     "legal": "© 2026 SABER DIGITAL PRO. All rights reserved.",
-    "availability": "Working with clients in the UAE, Saudi Arabia and internationally."
+    "availability": "Open to new projects in every market."
   },
   "ld": {
     "orgDescription": "SABER DIGITAL PRO is a digital studio offering SEO content strategy, website design and development, e-commerce optimization, website audits and AI website assistants in English, French and Arabic.",
     "areaServed": [
-      "United Arab Emirates",
-      "Saudi Arabia",
       "Worldwide"
     ],
     "serviceType": "Digital marketing and web services"
@@ -559,16 +530,19 @@
       ]
     },
     "sectors": {
-      "label": "Sectors we work with",
+      "label": "Sectors we design for",
       "items": [
         "Real estate",
         "Healthcare & clinics",
         "Hospitality",
         "E-commerce brands",
         "Professional services",
-        "Regional & global brands",
+        "Emerging and established brands",
         "International businesses"
       ]
+    },
+    "visual": {
+      "alt": "A top-down view of a designer's desk: a tablet showing two mirrored page layouts, left-to-right and right-to-left, beside a notebook."
     }
   }
 }
