@@ -279,7 +279,7 @@ const Cart = {
     if(Guard.active()){ const gr = await Guard.submit(__order); if(!gr.ok){ if(__pre) __pre.close(); toast(gr.msg); return } } else API.submitOrder(__order);
     Gifts.markUsed(AppliedCoupon.record); markCouponPhoneUsed(AppliedCoupon.record, phone);
     try{ if(window.PFOrder) PFOrder.send(__order, __pfr, items.map(it=>({ slug: it.slug, vid: it.vid || "", qty: it.qty, price: it.price, title: it.slug }))); }catch(e){}
-    let msg = `السلام عليكم ${SITE_NAME}، أريد تأكيد طلبي:\n`;
+    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + " " + waTxt("waIntro", "أريد تأكيد طلبي:") + "\n";
     items.forEach(it=>{
       const p = PRODUCTS.find(p=>p.slug===it.slug)||it;
       msg += `\n• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${fmt(Math.round(it.price*it.qty))}`;
@@ -291,6 +291,7 @@ const Cart = {
     msg += `\nالتوصيل (${dtype==="stop"?"مكتب":"للمنزل"} - ${wl.name}${commune?" / "+commune:""}): ${fmt(fee)}`;
     msg += `\n*الإجمالي: ${fmt(total)}*`;
     msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
+    { const __wp = waTxt("waPay", ""); if(__wp) msg += `\n\n` + __wp; }
     try{ const f0 = items[0] && (PRODUCTS.find(x=>x.slug===items[0].slug) || items[0]); trackEvent("Lead", { slug: items[0] && items[0].slug, title: f0 && f0.title, qty: items.reduce((a,i)=>a+i.qty,0), value: total }); if(f0) firePixelPurchase(f0, total, items.reduce((a,i)=>a+i.qty,0)); }catch(e){}
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: wl.name, commune, dtype }, slugs: items.map(i=>i.slug), cats: items.map(i=>{ const q = PRODUCTS.find(x=>x.slug===i.slug); return q ? q.cat : ""; }), total, grp: __cgrp, page: PageSrc || "" }, lines: items.map(it=>{ const q = PRODUCTS.find(x=>x.slug===it.slug)||it; return q.title + (it.qty>1?" ×"+it.qty:""); }), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
@@ -495,6 +496,10 @@ async function initTheme(){
 let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
+/* نصوص رسالة الطلب على واتساب القابلة للتعديل من «نموذج الطلب» (فارغ = الصيغة الافتراضية؛ {الموقع} = اسم المتجر) */
+function waTxt(k, d){ const v = __checkoutCache ? String(__checkoutCache[k] || "").trim() : ""; return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
+/* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
+function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
 async function loadCheckout(){
   if(__checkoutCache) return __checkoutCache;
   try{
@@ -1486,12 +1491,12 @@ function initProduct(slug){
     // حدث «شراء» لكل بكسل تتبع مفعّل على هذا المنتج (فيسبوك/تيك توك/جوجل) — لوحة التحكم ⟵ البكسلات
     try{ trackEvent("Lead", { slug: p.slug, title: p.title, qty: state.offer.qty, value: total }); }catch(e){}
     firePixelPurchase(p, total, state.offer.qty, undefined, fee);
-    let msg = `السلام عليكم ${SITE_NAME}،\nأريد طلب:\n` + (type==="grouped"
+    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + "\n" + waTxt("waIntro", "أريد طلب:") + "\n" + (type==="grouped"
       ? state.group.kids.map((c,i)=> state.group.qty[i] ? `\n• ${c.title}\n  الكمية: ${state.group.qty[i]} × ${fmt(c.price)} = ${fmt(state.group.qty[i]*c.price)}` : "").join("")
-      : `\n• ${p.title}${state.variation?" — "+variationLabel(p,state.variation):""}\n  الكمية: ${state.offer.qty} × ${fmt(Math.round(state.offer.price/(state.offer.qty-(state.offer.free||0))))} = ${fmt(state.offer.price)}`);
+      : `\n• ${p.title}${state.variation?" — "+variationLabel(p,state.variation):""}\n  الكمية: ${waQtyText(state.offer)} = ${fmt(state.offer.price)}`);
     if(bumpSel) msg += `\n\n• ${bumpSel.title} (إضافة سريعة)\n  الكمية: 1 × ${fmt(bumpSel.price)} = ${fmt(bumpSel.price)}`;
     if(state.offer.free) msg += `\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً`;
-    if(p.old) msg += `\n  (السعر الأصلي: ${fmt(p.old)} ✂️)`;
+    if(p.old && !(__checkoutCache && __checkoutCache.waShowOld === false)) msg += `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${fmt(p.old)} ✂️)`;
     if(discount>0) msg += `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`;
     else if(couponFreeShip()) msg += `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})`;
     if(couponGiftTitle()) msg += `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}`;
@@ -1499,7 +1504,7 @@ function initProduct(slug){
     msg += `\n*الإجمالي: ${fmt(total)}*`;
     msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
     Object.entries(extraValues).forEach(([label,val])=>{ msg += `\n${label}: ${val}`; });
-    msg += `\n\n💵 الدفع عند الاستلام`;
+    msg += `\n\n` + waTxt("waPay", "💵 الدفع عند الاستلام");
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: state.wilaya.name, commune, dtype: state.dtype, desk }, slugs: __order.items.map(x=>x.slug), cats:[p.cat], total, grp: __grp, page: PageSrc || ("p/" + slug) }, lines: (type==="grouped" ? state.group.kids.filter((c,i)=>state.group.qty[i]).map(c=>c.title) : [p.title + (state.offer.qty>1?" ×"+state.offer.qty:"")]).concat(bumpSel ? [bumpSel.title] : []), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
   });

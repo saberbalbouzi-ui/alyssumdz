@@ -70,3 +70,6 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## تنبيهات التسليم (v1.89.1345)
 - `assets/js/admin-delivery-alerts.js` (`AdminDlvAlerts`): يلفّ `Admin.setShipRaw` ويصنّف نص الحالة بـ`stageOf` (desk = وصل المكتب وينتظر الزبون، noans = لم يردّ على الموزّع) ويحفظ الحالة في `Priv("dlv_alerts")`؛ بطاقة أعلى `#ship-banner` في «الطلبات المسجلة». حالة شركة جديدة لا تُطلق تنبيهاً ← أضف كلماتها إلى `DESK`/`NOANS` (بعد `fold`: بلا تشكيل لاتيني، `_` و`-` مسافات). الاختبار `scripts/test-dlv-alerts.js`.
+
+## رسالة الطلب على واتساب (v1.89.1558)
+تُبنى في `app.js` (`waTxt`/`waQtyText`) من إعدادات `checkout.json`: `waGreet` `waIntro` `waPay` `waShowOld` (فارغ = الافتراضي؛ `{الموقع}` = اسم المتجر)، وتحريرها من بطاقة «رسالة الطلب على واتساب» في «نموذج الطلب» (`co-wa-*` + `waMsgPreview`). اختبار: `scripts/test-wa-msg.js`. الإرسال يدوي من الزبون (wa.me) لا آلي.

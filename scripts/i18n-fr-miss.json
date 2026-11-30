@@ -1534,5 +1534,21 @@
  "إعداد»، وإن لم يُضبط فهذا الرقم العام": "Configuration », à défaut ce chiffre général",
  "بلا رسم). لا يُؤخذ رقم من طرد الشركة": "aucun frais). Aucun chiffre n'est repris du colis de la société",
  "بلا عمولة)": "aucune commission)",
- "الإعداد العام في «إعدادات التكاليف»": "le réglage général dans « Paramètres des coûts »"
+ "الإعداد العام في «إعدادات التكاليف»": "le réglage général dans « Paramètres des coûts »",
+ "رسالة الطلب على واتساب": "Message de commande sur WhatsApp",
+ "النص الذي يصلك على واتساب مع كل طلب. اترك أي حقل فارغاً ليبقى النص الافتراضي. اكتب": "Le texte que vous recevez sur WhatsApp à chaque commande. Laissez un champ vide pour garder le texte par défaut. Écrivez",
+ "لإدراج اسم متجرك": "pour insérer le nom de votre boutique",
+ "التحية": "Salutation",
+ "سطر المقدّمة": "Ligne d'introduction",
+ "السطر الأخير": "Dernière ligne",
+ "إظهار «السعر الأصلي» بجانب المنتج": "Afficher le « prix d'origine » à côté du produit",
+ "مثال على الرسالة": "Exemple de message",
+ "السلام عليكم {الموقع}،": "Bonjour {الموقع},",
+ "أريد طلب:": "Je voudrais commander :",
+ "💵 الدفع عند الاستلام": "💵 Paiement à la livraison",
+ "أريد طلب": "Je voudrais commander",
+ "الكمية: 3 (2 مدفوعة": "Quantité : 3 (2 payées",
+ "السعر الأصلي": "Prix d'origine",
+ "السعر الأصلي للقطعة: 3 100": "Prix d'origine par pièce : 3 100",
+ "السعر الأصلي للقطعة": "Prix d'origine par pièce"
 }
