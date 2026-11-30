@@ -193,6 +193,7 @@
     "assets/js/admin-manualorder.js",
     "assets/js/admin-marketplace.js",
     "assets/js/admin-mtables.js",
+    "assets/js/admin-readable.js",
     "assets/js/admin-nav.js",
     "assets/js/admin-order-docs.js",
     "assets/js/admin-orderedit.js",

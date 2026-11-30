@@ -70,7 +70,7 @@ const AdminHome = (() => {
   /* الحالة الحقيقية عند الشركة: حالة الطرد من قائمة الشركة ثم آخر حالة خام مزامَنة، وإلا حالة الطلب المحلية (والجديد/المؤكَّد غير المرسَل بوسم صريح) */
   function realSt(o) {
     const a = A(), g = stOf(o.status); let t = null; try { t = a.trackingOf && a.trackingOf(o); } catch (e) { }
-    if (!t) return o.status === "nouvelle" || !o.status ? { t: "🆕 جديد — في انتظار التأكيد", c: g.c } : o.status === "confirmee" ? { t: "مؤكَّد — لم يُرسل للشركة", c: g.c } : { t: g.t, c: g.c };
+    if (!t) return o.status === "nouvelle" || !o.status ? { t: "جديد", c: g.c } : o.status === "confirmee" ? { t: "مؤكَّد — لم يُرسل للشركة", c: g.c } : { t: g.t, c: g.c };
     let raw = "", gone = false; try {
       const Y = typeof AdminYd !== "undefined" ? AdminYd : null, rows = (Y && Y.S.rows) || [], r = rows.find(x => String(x.tracking) === String(t.tracking)); raw = (r && r.status) || "";
       /* طرد مسجَّل محلياً لكنه غير موجود في قائمة الشركة (حُذف هناك) ⟵ لا نعرض حالة قديمة محفوظة */
@@ -168,7 +168,7 @@ const AdminHome = (() => {
       const x = reg[tr]; if (!x || !(x.at >= from && x.at < to) || seen.has(String(x.id))) return; seen.add(String(x.id)); n++;
       const o = (a.orders || []).find(q => String(q.id) === String(x.id)); if (!o) { miss++; return; }
       const t = Number(o.total) || 0; let fee = 0; try { fee = a.carrierFee ? (a.carrierFee(x.co, o) || 0) : 0; } catch (e) { } if (!fee) { fee = Number(o.fee) || 0; est++; }
-      total += t; del += fee; by[x.co || ""] = (by[x.co || ""] || 0) + 1;
+      total += t; del += fee; const g = by[x.co || ""] || (by[x.co || ""] = { n: 0, total: 0, del: 0 }); g.n++; g.total += t; g.del += fee;
     });
     return { n, total, del, net: total - del, miss, est, by };
   }
@@ -180,7 +180,14 @@ const AdminHome = (() => {
     const hint = (T.miss ? " · " + num(T.miss) + " طلب محذوف لا يُحسب مبلغه" : "") + (T.est ? " · تعريفة الشركة غير معروفة لـ" + num(T.est) + " فاستُعمل رسم الطلب" : "");
     return '<div class="ah-card" style="margin:0 0 14px"><h3>إحصائيات اليوم <small>الطلبات المرسَلة اليوم إلى شركات التوصيل</small></h3><div class="ah-pay ah-pays">'
       + tile("عدد الطلبات المرسَلة", num(T.n), "اليوم") + tile("السعر الإجمالي", money(T.total), "مجموع ما يدفعه الزبائن") + tile("سعر التوصيل", money(T.del), "تعريفة الشركات") + tile("الصافي", money(T.net), "الإجمالي − التوصيل", T.net < 0) + "</div>"
-      + (hint ? '<div class="hint" style="margin:.5rem 0 0">' + hint.slice(3) + "</div>" : "") + "</div>";
+      + coToday(T) + (hint ? '<div class="hint" style="margin:.5rem 0 0">' + hint.slice(3) + "</div>" : "") + "</div>";
+  }
+  /* لا تُخلط حسابات الشركات: عند وجود أكثر من شركة أُرسل إليها اليوم يظهر جدول لكل شركة على حدة */
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const coName = k => { try { return (typeof AdminCoStats !== "undefined" ? AdminCoStats.nameOf(k) : "") || ((A().allDeliveryCompanies() || {})[k] || {}).name || k || "—"; } catch (e) { return k || "—"; } };
+  function coToday(T) {
+    const ks = Object.keys(T.by || {}).filter(k => T.by[k] && T.by[k].n); if (ks.length < 2) return "";
+    return '<div class="ah-cot"><b>حسب شركة التوصيل</b><table><thead><tr><th></th><th>الطلبات</th><th>السعر الإجمالي</th><th>التوصيل</th><th>الصافي</th></tr></thead><tbody>' + ks.map(k => { const g = T.by[k]; return "<tr><td>" + esc(coName(k)) + "</td><td>" + num(g.n) + "</td><td>" + money(g.total) + "</td><td>" + money(g.del) + "</td><td>" + money(g.total - g.del) + "</td></tr>"; }).join("") + "</tbody></table></div>";
   }
   function payCard() {
     if (typeof AdminPayments === "undefined" || !hasTab("payments")) return "";
@@ -230,7 +237,14 @@ const AdminHome = (() => {
     const c = cur.filter(isConf), n = c.length, d = c.filter(o => o.status === "livree").length, r = c.filter(o => o.status === "echec").length, p = n - d - r;
     const seg = (v, col) => v ? `<i style="flex:${v};background:${col}"></i>` : "";
     const col = (lb, v, col, cls) => `<div class="rt-c"><span><u style="background:${col}"></u>${lb}</span><b>${num(v)}</b><div class="rt-m"><i style="width:${n ? Math.max(2, v / n * 100) : 0}%;background:${col}"></i></div><small>${pct(v, n)} من ${num(n)} مؤكَّدة</small></div>`;
-    return `<div class="ah-card"><h3>نسب التسليم والإرجاع <small>${perT} · ${num(cur.length)} طلب أُنشئ</small></h3>${n ? `<div class="rt-bar">${seg(d, C_OK)}${seg(p, C_RUN)}${seg(r, C_RET)}</div><div class="rt-g">${col("تم التسليم", d, C_OK)}${col("مرتجعة / فشل", r, C_RET)}${col("قيد الطريق", p, C_RUN)}</div>` : '<div class="em">لا طلبات مؤكَّدة في هذه الفترة</div>'}</div>`;
+    return `<div class="ah-card"><h3>نسب التسليم والإرجاع <small>${perT} · ${num(cur.length)} طلب أُنشئ</small></h3>${n ? `<div class="rt-bar">${seg(d, C_OK)}${seg(p, C_RUN)}${seg(r, C_RET)}</div><div class="rt-g">${col("تم التسليم", d, C_OK)}${col("مرتجعة / فشل", r, C_RET)}${col("قيد الطريق", p, C_RUN)}</div>${coRates(c)}` : '<div class="em">لا طلبات مؤكَّدة في هذه الفترة</div>'}</div>`;
+  }
+  /* نسب التسليم والإرجاع لكل شركة توصيل على حدة (أكثر من شركة فقط)؛ الطلبات المؤكَّدة التي لم تُرسَل بعد في سطر مستقل */
+  function coRates(c) {
+    const a = A(), g = {}; c.forEach(o => { let k = ""; try { const t = a.trackingOf && a.trackingOf(o); k = (t && t.company) || ""; } catch (e) { } const x = g[k] || (g[k] = { n: 0, d: 0, r: 0 }); x.n++; if (o.status === "livree") x.d++; else if (o.status === "echec") x.r++; });
+    const ks = Object.keys(g).filter(k => k); if (ks.length < 2) return "";
+    const row = (lb, x) => "<tr><td>" + lb + "</td><td>" + num(x.n) + "</td><td>" + pct(x.d, x.n) + "</td><td>" + pct(x.r, x.n) + "</td><td>" + pct(x.n - x.d - x.r, x.n) + "</td></tr>";
+    return '<div class="ah-cot"><b>حسب شركة التوصيل</b><table><thead><tr><th></th><th>مؤكَّدة</th><th>تسليم</th><th>إرجاع</th><th>في الطريق</th></tr></thead><tbody>' + ks.map(k => row(esc(coName(k)), g[k])).join("") + (g[""] ? row("لم تُرسَل بعد", g[""]) : "") + "</tbody></table></div>";
   }
   /* نسبة التسليم لكل ولاية: أكثر 8 ولايات طلباً (كل التواريخ)، والنسبة من الطلبات المنتهية (سُلّمت أو رجعت)؛ الولاية الصفرية تظهر بالأحمر */
   function wilayaCard(all) {
@@ -243,11 +257,11 @@ const AdminHome = (() => {
   /* الربح الصافي المحقق للفترة (من حساب تبويب الأرباح نفسه): سعر الشراء + التوصيل + المرتجع + التغليف... */
   function profitCard(P, perT) {
     const a = A(); if (!hasTab("finance") || !a.computeFinance) return "";
-    let K = null, K0 = null; try { K = a.computeFinance(0, { from: P.f1, to: P.t1 }).K; K0 = a.computeFinance(0, { from: P.f0, to: P.t0 }).K; } catch (e) { return ""; }
+    let K = null, K0 = null, per1 = null; try { const r1 = a.computeFinance(0, { from: P.f1, to: P.t1 }); K = r1.K; per1 = r1.per; K0 = a.computeFinance(0, { from: P.f0, to: P.t0 }).K; } catch (e) { return ""; }
     if (!K) return "";
-    const miss = (a.products || []).filter(p => p && p.active !== false && p.slug !== "test" && a.fin && a.fin.costs && a.fin.costs[p.slug] == null).length, d = delta(K.real, K0 ? K0.real : 0), margin = K.revenue ? Math.round(K.real / K.revenue * 100) : 0;
-    const est = K.estN || 0, rel = !miss && !est;
-    return `<div class="ah-card"><h3>الربح الصافي المحقق <small>${perT}</small><span class="ah-rel ${rel ? "ok" : "w"}" title="${rel ? "كل المنتجات لها سعر شراء وأرقام التوصيل فعلية" : "الرقم يعتمد على تقديرات: أدخل أسعار الشراء أو استورد كشف الشركة"}">${rel ? "أرقام فعلية" : "تقديري"}</span><button type="button" class="ah-btn gh" data-go="finance" style="padding:6px 11px;font-size:.78rem">التفاصيل</button></h3><div class="pf-v" style="color:${K.real >= 0 ? C_OK : "#e5484d"}">${money(K.real)}</div><div class="kpi"><span class="d ${d.c}">${d.t}</span> <small style="color:${MUT}">عن الفترة السابقة</small></div><div class="rt-g" style="margin-top:12px"><div class="rt-c"><span>ربح متوقع (قيد التوصيل)</span><b>${money(K.exp || 0)}</b></div><div class="rt-c"><span>الهامش على المبيعات</span><b>${margin}%</b></div></div>${miss ? `<p class="rt-n" style="color:#e08a1a">${num(miss)} منتج بلا سعر شراء: الربح المعروض غير دقيق، أدخل أسعار الشراء من تبويب الأرباح.</p>` : ""}${est ? `<p class="rt-n">${num(est)} طلب بتكلفة توصيل مقدَّرة (لم تصل أرقام الشركة بعد) — الربح تقريبي.</p>` : ""}</div>`;
+    const miss = a.finUnpriced ? a.finUnpriced(per1).length : (a.products || []).filter(p => p && p.active !== false && p.slug !== "test" && a.fin && a.fin.costs && a.fin.costs[p.slug] == null).length, d = delta(K.real, K0 ? K0.real : 0), margin = K.revenue ? Math.round(K.real / K.revenue * 100) : 0;
+    const bad = typeof Priv !== "undefined" && Priv.health && Priv.health().some(k => ["costs", "finset", "adcfg"].indexOf(k) >= 0), est = K.estN || 0, rel = !miss && !est && !bad;
+    return `<div class="ah-card"><h3>الربح الصافي المحقق <small>${perT}</small><span class="ah-rel ${rel ? "ok" : "w"}" title="${rel ? "كل المنتجات لها سعر شراء وأرقام التوصيل فعلية" : "الرقم يعتمد على تقديرات: أدخل أسعار الشراء أو استورد كشف الشركة"}">${rel ? "أرقام فعلية" : "تقديري"}</span><button type="button" class="ah-btn gh" data-go="finance" style="padding:6px 11px;font-size:.78rem">التفاصيل</button></h3><div class="pf-v" style="color:${K.real >= 0 ? C_OK : "#e5484d"}">${money(K.real)}</div>${bad ? '<div class="hint" style="color:#e5484d;font-weight:800">⛔ تعذّر تحميل أسعار الشراء والحملات من الخادم: الرقم غير صحيح — أعد تحميل الصفحة أو سجّل الدخول من جديد.</div>' : ""}<div class="kpi"><span class="d ${d.c}">${d.t}</span> <small style="color:${MUT}">عن الفترة السابقة</small></div><div class="rt-g" style="margin-top:12px"><div class="rt-c"><span>ربح متوقع (قيد التوصيل)</span><b>${money(K.exp || 0)}</b></div><div class="rt-c"><span>الهامش على المبيعات</span><b>${margin}%</b></div></div>${miss ? `<p class="rt-n" style="color:#e08a1a">${num(miss)} منتج بلا سعر شراء: الربح المعروض غير دقيق، أدخل أسعار الشراء من تبويب الأرباح.</p>` : ""}${est ? `<p class="rt-n">${num(est)} طلب بتكلفة توصيل مقدَّرة (لم تصل أرقام الشركة بعد) — الربح تقريبي.</p>` : ""}</div>`;
   }
   function render() {
     const root = $("ahome"); if (!root) return;

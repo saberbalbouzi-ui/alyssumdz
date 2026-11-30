@@ -85,5 +85,14 @@ const AdminStmt = (() => {
       paint();
     });
   }
-  return { analyze, ask, sig, num, nrm, FIELDS };
+  /* صفّ المجموع في كشوف الشركات (TOTAL/Total/Somme/المجموع…) ليس طرداً؛ أرقام التتبع قد تكون حروفاً فقط فلا يُشترط فيها رقم */
+  const TOTL = /^(total|totaux|totale|grandtotal|subtotal|sum|somme|montanttotal|total[a-z]{0,8}|المجموع|المجموعالكلي|الاجمالي|الإجمالي|اجمالي|إجمالي)$/;
+  const isTotalLabel = v => TOTL.test(String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s:._-]+/g, ""));
+  const isTrk = v => { const t = String(v == null ? "" : v).trim(); return /^[A-Za-z0-9._-]{4,40}$/.test(t) && !isTotalLabel(t) && !/^-?\d+[.,]\d+$/.test(t) && !/^[._-]+$/.test(t); };
+  /* صفّ مجموع بلا تسمية معروفة: آخر صفّ صافيه = مجموع صافي كل ما قبله (≥ 3 صفوف) فيُستبعد. list: [{k, net, r}] */
+  function dropTotal(list) {
+    const L = (list || []).filter(x => x && isFinite(Number(x.net))); if (L.length < 3) return { drop: [] }; const last = L[L.length - 1], sum = L.slice(0, -1).reduce((a, x) => a + Number(x.net), 0);
+    return Math.abs(sum) > 0 && Math.abs(Number(last.net) - sum) <= Math.max(1, Math.abs(sum) * 0.001) ? { drop: [last] } : { drop: [] };
+  }
+  return { analyze, ask, sig, num, nrm, FIELDS, isTrk, isTotalLabel, dropTotal };
 })();

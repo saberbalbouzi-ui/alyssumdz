@@ -278,6 +278,8 @@ html:not(.white) #pk .pk-ab .pk-mark{background:rgba(255,255,255,.08);color:inhe
 #tab-shipped.sh-soft-on:not(.sh-adv-on)>*:not(#sh-soft){display:none!important}
 #tab-shipped.sh-adv-on>*:not(#sh-soft):not(.arch-bar){order:5}
 #tab-shipped.sh-soft-on>.arch-bar{display:none!important}
+/* بطاقة الشركات القديمة (أزرار الشركات + سطر الإحصاء + البحث + الحالة) مكرَّرة تماماً ببطاقة الشركات والبحث والفلاتر في التصميم الجديد؛ تبقى عناصرها في الصفحة مخفيةً لأن المزامنة تكتب فيها، وتعود بـ sh_soft=0 */
+#tab-shipped.sh-soft-on>.card:has(#ship-co-tabs){display:none!important}
 #sh-soft{display:grid;gap:.8rem;min-width:0}
 #sh-soft svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #sh-soft .sh-ab{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:.5rem}
@@ -936,24 +938,24 @@ html.glass #tab-blacklist .blx-head p{color:inherit}
 
 /* الأرباح: «الربح الحقيقي» داخل الصفحة بمظهر فاتح (بدل الداكن) + إخفاء ما يُخفى فعلاً */
 #tab-finance .hidden{display:none!important}
-html.white #pf-app{color:#0f172a}
-html.white #pf-app .pf-card{background:#fff;border:0;box-shadow:0 6px 18px rgba(16,24,40,.07);border-radius:22px}
-html.white #pf-app .pf-hero{background:linear-gradient(135deg,#eaf8dc,#fff)}
-html.white #pf-app .pf-hero.neg{background:linear-gradient(135deg,#fde7e7,#fff)}
-html.white #pf-app .pf-k{background:#f5f7fb;border:0}
-html.white #pf-app .pf-btn:not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 3px 8px rgba(16,24,40,.06)!important}
-html.white #pf-app .pf-btn.o:not(#_){background:#ffe9c2!important;color:#7a4a00!important;border-color:transparent!important}
-html.white #pf-app .pf-btn.r:not(#_){background:#fde7e7!important;color:#c62828!important;border-color:transparent!important}
-html.white #pf-app .pf-seg button:not(#_){background:#f5f7fb!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important}
-html.white #pf-app .pf-seg button.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;border-color:transparent!important}
-html.white #pf-app .pos{color:#15803d}html.white #pf-app .neg{color:#c62828}
-html.white #pf-app .pf-tbl th{border-bottom-color:rgba(16,24,40,.14);opacity:1;font-weight:900}
-html.white #pf-app .pf-tbl td{border-bottom-color:rgba(16,24,40,.08)}
-html.white #pf-app .pf-wf .tot{border-top-color:rgba(16,24,40,.25)}
-html.white #pf-app .pf-note{background:#fff3d6;border-color:rgba(183,121,31,.35);color:#5b3a00}
-html.white #pf-app .pf-err{background:#fde7e7;border-color:rgba(198,40,40,.4);color:#8a1c1c}
-html.white #pf-app .pf-form input,html.white #pf-app .pf-form select,html.white #pf-app .pf-in{background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important}
-html.white #pf-app .pf-acc{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app){color:#0f172a}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-card{background:#fff;border:0;box-shadow:0 6px 18px rgba(16,24,40,.07);border-radius:22px}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-hero{background:linear-gradient(135deg,#eaf8dc,#fff)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-hero.neg{background:linear-gradient(135deg,#fde7e7,#fff)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-k{background:#f5f7fb;border:0}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn:not(#_){background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 3px 8px rgba(16,24,40,.06)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn.o:not(#_){background:#ffe9c2!important;color:#7a4a00!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-btn.r:not(#_){background:#fde7e7!important;color:#c62828!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-seg button:not(#_){background:#f5f7fb!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-seg button.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;border-color:transparent!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pos{color:#15803d}html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .neg{color:#c62828}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-tbl th{border-bottom-color:rgba(16,24,40,.14);opacity:1;font-weight:900}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-tbl td{border-bottom-color:rgba(16,24,40,.08)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-wf .tot{border-top-color:rgba(16,24,40,.25)}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-note{background:#fff3d6;border-color:rgba(183,121,31,.35);color:#5b3a00}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-err{background:#fde7e7;border-color:rgba(198,40,40,.4);color:#8a1c1c}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-form input,html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-form select,html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-in{background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.14)!important}
+html.white :is(#pf-app,#pf-acc-app,#pf-cp-app) .pf-acc{background:#f5f7fb;border-color:rgba(16,24,40,.1)}
 
 /* ═══ المدفوعات + تكلفة المنتجات بمظهر الصفحات الجديدة (فاتح) ═══ */
 html.white #pm{color:#0f172a}
@@ -1078,3 +1080,80 @@ html.glass #ahome .ah-nav{background:rgba(8,12,16,.82);-webkit-backdrop-filter:b
 body.ah-on{overflow-x:clip!important;overflow-y:visible!important}
 @media(min-width:900px){#ahome .ah-card:has(>.tp){display:flex;flex-direction:column}#ahome .ah-card>.tp{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:.4rem}}
 #ahome .ah-sd{color:#4ade80;font-weight:800}html.white #ahome .ah-sd{color:#047857}
+/* نوافذ الأرشيف وبداية جديدة: كانت داكنة دائماً؛ في المظهر الفاتح تصير فاتحة */
+html.white #arch-bg{background:rgba(15,23,42,.4)!important}
+html.white #arch-bg .ar-box{background:#ffffff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.12)!important;box-shadow:0 24px 60px rgba(16,24,40,.22)}
+html.white #arch-bg h3,html.white #arch-bg label.ar-c,html.white #arch-bg b{color:#0f172a}
+html.white #arch-bg .ar-s{background:#f6f8fc!important;border-color:rgba(16,24,40,.1)!important}
+html.white #arch-bg .ar-k{background:#e8edf5!important;color:#334155!important}
+html.white #arch-bg .ar-warn{color:#92400e!important}
+html.white #arch-bg input[type=text],html.white #arch-bg input[type=search],html.white #arch-bg #ar-q{background:#ffffff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.2)!important}
+html.white #arch-bg input::placeholder{color:#64748b!important}
+html.white #arch-bg table{color:#0f172a!important}
+html.white #arch-bg tr,html.white #arch-bg td,html.white #arch-bg tbody tr:nth-child(even),html.white #arch-bg tbody tr:nth-child(even) td,html.white #arch-bg tbody tr:nth-child(odd) td{color:#0f172a!important;border-color:rgba(16,24,40,.1)!important}
+html.white #arch-bg th{background:#eef2f7!important;color:#334155!important}
+html.white .arch-bar{background:#f6f8fc;border-color:rgba(16,24,40,.12);color:#0f172a}
+/* الأرباح: موثوقية الربح (فعلي/تقديري) وبنود غير محققة وبطاقة التعادل وتنبيه المنتجات بلا سعر شراء */
+#tab-finance .fx-rel{display:inline-block;margin-inline-start:.4rem;padding:2px 9px;border-radius:99px;font-size:.66rem;font-weight:900;font-style:normal;vertical-align:middle;line-height:1.5}
+#tab-finance .fx-rel.ok{background:rgba(25,158,112,.2);color:#199e70}#tab-finance .fx-rel.w{background:rgba(224,138,26,.24);color:#b45309}
+#tab-finance .fx-net .fx-rel{display:block;width:fit-content;margin:.15rem 0 .1rem;background:rgba(255,255,255,.2);color:#fff}
+#tab-finance .fx-net .fx-rel.w{background:#fde68a;color:#7c2d12}
+html.white #tab-finance .fx-rel.ok{color:#047857}html.white #tab-finance .fx-rel.w{color:#92400e}
+#tab-finance .fx-chip.fx-warn{background:rgba(224,138,26,.16);color:#b45309;border:1px solid rgba(224,138,26,.35);font-weight:800}
+#tab-finance .fx-chip.fx-okc{background:rgba(25,158,112,.14);color:#047857;border:1px solid rgba(25,158,112,.3);font-weight:800}
+html:not(.white) #tab-finance .fx-chip.fx-warn{color:#fcd34d}html:not(.white) #tab-finance .fx-chip.fx-okc{color:#4ade80}
+#tab-finance .fx-wr.ghost{opacity:.78;font-size:.85rem;border-top:1px dashed rgba(127,127,127,.35);margin-top:.15rem}
+#tab-finance .fx-be .fx-bs{display:block;margin-top:.15rem;font-size:.74rem;opacity:.85;line-height:1.5}
+#tab-finance .fx-unp{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 .6rem;padding:.55rem .75rem;border-radius:14px;background:rgba(224,138,26,.14);border:1px solid rgba(224,138,26,.35);color:#92400e;font-size:.85rem;font-weight:700}
+#tab-finance .fx-unp[hidden]{display:none}
+html:not(.white) #tab-finance .fx-unp{color:#fcd34d}
+#tab-finance .fx-unp button.on{outline:2px solid rgba(226,254,23,.7)}
+#tab-finance .fx-more .fx-chip.fx-warn,#tab-finance .fx-more .fx-chip.fx-okc{flex:0 0 100%;white-space:normal;line-height:1.7}
+@media(max-width:560px){#tab-finance .fx-two.fx-po{grid-template-columns:minmax(0,1fr)}#tab-finance .fx-be{flex-wrap:wrap}}
+/* الإعدادات: صناديق القيم كانت بيضاء ثابتة فتختفي أرقامها في المظهر الداكن */
+html:not(.white) #tab-finance .fx-v{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.18)!important;color:#f1f5f2;box-shadow:none}
+html:not(.white) #tab-finance .fx-v input,html:not(.white) #tab-finance .fx-v b,html:not(.white) #tab-finance .fx-v select{color:#f1f5f2!important}
+html:not(.white) #tab-finance .fx-v input::placeholder{color:rgba(241,245,242,.5)!important}
+html:not(.white) #tab-finance .fx-srch input{color:#0f172a!important}html:not(.white) #tab-finance .fx-srch input::placeholder{color:#64748b!important}
+/* الأرباح: شريط مرشّحات الفترة والشركة (كانا داخل شريط التبويبات الأفقي فيختفيان على الهاتف) */
+#tab-finance .fx-flt{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .8rem}
+#tab-finance .fx-flt>.fx-per,#tab-finance .fx-flt .fx-rng>.fx-per{flex:1 1 150px;min-width:0}
+#tab-finance .fx-flt .fx-per select:not(#_){flex:1;min-width:0;width:100%}
+#tab-finance .fx-flt .fx-rng{display:flex;gap:.5rem;flex:1 1 100%}
+#tab-finance .fx-flt .fx-rng[hidden]{display:none}
+#tab-finance .fx-flt .fx-per span{font-weight:800;font-size:.8rem;opacity:.8;white-space:nowrap}
+#tab-finance .fx-flt .fx-per input[type=date]:not(#_){flex:1;min-width:0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 .2rem;font-weight:800;font-size:.85rem;min-height:40px}
+#tab-finance .fx-flt .fx-fn{flex:1 1 100%;font-size:.78rem;opacity:.8;line-height:1.5}
+html:not(.white) #tab-finance .fx-flt .fx-per{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+html:not(.white) #tab-finance .fx-flt .fx-per select,html:not(.white) #tab-finance .fx-flt .fx-per input{color:#f1f5f2!important}
+html:not(.white) #tab-finance .fx-flt .fx-per option{color:#0f172a}
+#tab-finance .fx-flt .fx-rng{min-width:0;max-width:100%}
+#tab-finance .fx-flt .fx-rng>.fx-per{flex:1 1 0;padding:0 .55rem;gap:.3rem;overflow:hidden}
+#tab-finance .fx-flt .fx-per input[type=date]:not(#_){width:100%;font-size:.8rem}
+/* الحملات الإعلانية: بطاقة «ربط حسابات الإعلانات» */
+#tab-ads .ads-acc{margin-top:.9rem}
+#tab-ads .ads-acc>summary{cursor:pointer;font-weight:900;font-size:1rem;list-style:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#tab-ads .ads-acc>summary::-webkit-details-marker{display:none}
+#tab-ads .ads-acc>summary small{font-weight:700;opacity:.75;font-size:.8rem}
+#tab-ads .ads-acc[open]>summary{margin-bottom:.7rem}
+#tab-ads .ads-acc[hidden]{display:none}
+/* الرئيسية: جداول مفصولة لكل شركة توصيل (بلا خلط الحسابات) */
+#ahome .ah-cot{margin-top:.7rem;overflow-x:auto}
+#ahome .ah-cot>b{display:block;margin-bottom:.3rem;font-size:.85rem}
+#ahome .ah-cot table{width:100%;border-collapse:collapse;font-size:.82rem}
+#ahome .ah-cot th{font-weight:800;opacity:.8;text-align:center;padding:.3rem .3rem;border-bottom:1px solid rgba(127,127,127,.25);white-space:nowrap}
+#ahome .ah-cot td{padding:.35rem .3rem;text-align:center;border-bottom:1px solid rgba(127,127,127,.12);white-space:nowrap}
+#ahome .ah-cot td:first-child,#ahome .ah-cot th:first-child{text-align:start;font-weight:800}
+/* الحملات الإعلانية: تدقيق القيمة والفترة وتداخل الحملات */
+#tab-ads .ads-aud{display:grid;gap:.4rem;margin:.5rem 0 .8rem}
+#tab-ads .ads-an{padding:.55rem .75rem;border-radius:12px;font-size:.84rem;font-weight:700;line-height:1.6;border:1px solid transparent}
+#tab-ads .ads-an.warn,#tab-ads .ads-w li.warn{background:rgba(224,138,26,.14);border-color:rgba(224,138,26,.4);color:#92400e}
+#tab-ads .ads-an.err,#tab-ads .ads-w li.err{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.4);color:#b42318}
+#tab-ads .ads-an.info,#tab-ads .ads-w li.info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:#1d4ed8}
+html:not(.white) #tab-ads .ads-an.warn,html:not(.white) #tab-ads .ads-w li.warn{color:#fcd34d}html:not(.white) #tab-ads .ads-an.err,html:not(.white) #tab-ads .ads-w li.err{color:#fca5a5}html:not(.white) #tab-ads .ads-an.info,html:not(.white) #tab-ads .ads-w li.info{color:#93c5fd}
+#tab-ads .ads-w{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.3rem}
+#tab-ads .ads-w li{padding:.4rem .6rem;border-radius:10px;font-size:.8rem;font-weight:700;line-height:1.55;border:1px solid transparent}
+/* الأرباح: تعذّر تحميل البيانات الخاصة */
+#tab-finance .fx-fail{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.7rem .9rem;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);color:#b42318;font-weight:800;font-size:.88rem;line-height:1.6}
+#tab-finance .fx-fail[hidden]{display:none}
+html:not(.white) #tab-finance .fx-fail{color:#fca5a5}

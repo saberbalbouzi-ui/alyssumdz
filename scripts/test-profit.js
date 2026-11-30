@@ -10,7 +10,7 @@ const d = P.calc(K, { days: 30, adsApi: 6500, fixedMonthly: 3000 });
 ok("بعد الربط: الإعلان الفعلي يحل محل التقدير والثابت يُطرح", d.hasApi && d.ads === 6500 && d.fixed === 3000 && d.net === 5000 - 6500 - 3000, d);
 ok("الثابت يتناسب مع الفترة (7 أيام)", P.calc(K, { days: 7, fixedMonthly: 3000 }).fixed === 700);
 ok("نسبة التسليم والـROAS وCPA والصافي لكل طلب", d.rate === 66.7 && d.roas === 3.08 && d.cpa === 650 && d.perOrder === Math.round(d.net / 10), d);
-ok("الشلال: 8 خطوات والإعلان فيه سالب بالقيمة الفعلية",d.steps.length === 8 && d.steps[6][1] === -6500 && d.steps[7][1] === -3000 && d.steps[0][1] === 20000, d.steps.map(s => s[1]));
+ok("الشلال: 9 خطوات (منها تغليف المرتجعات) والإعلان فيه سالب بالقيمة الفعلية",d.steps.length === 9 && d.steps[7][1] === -6500 && d.steps[8][1] === -3000 && d.steps[0][1] === 20000 && d.steps[5][0] === "تغليف المرتجعات", d.steps.map(s => s[1]));
 const z = P.calc({ real: 0, adTotal: 0, parts: {} }, {});
 ok("بلا بيانات: أصفار بلا NaN", z.net === 0 && z.rate === 0 && z.roas === 0 && z.cpa === 0 && z.perOrder === 0 && z.margin === 0, z);
 const sp = P.spendBy([{ day: "2026-10-01", campaign_name: "Summer-A", spend_dzd: 1000, clicks: 10, impressions: 100, provider: "meta" }, { day: "2026-10-01", campaign_name: "Summer-A", spend_dzd: 500, provider: "meta" }, { day: "2026-10-02", campaign_name: "Other", spend_dzd: 300, provider: "tiktok" }]);

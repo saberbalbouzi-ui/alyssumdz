@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1542">
+<meta name="admin-version" content="1.89.1562">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -161,6 +161,7 @@ tr:hover td{background:#FAF7F0}
 .small{background:var(--green);color:#fff;border-radius:8px;padding:.35rem .8rem;font-size:.8rem;font-weight:800;display:inline-block;margin:.1rem;border:none;cursor:pointer}
 .small.warn{background:var(--red)}
 .small.gold{background:var(--gold)}
+.chk-row{font-size:.85rem;font-weight:700;line-height:1.7;color:inherit;background:none;border:0;box-shadow:none;padding:0}
 .small.blue{background:var(--blue)}
 .small.gray{background:#999}
 .fee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.8rem}
@@ -274,7 +275,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=f532abb7">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=09eee431">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=022772e3">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=5d05b945">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -608,13 +609,14 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 
   <div id="tab-finance" class="hidden">
     <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h2>الأرباح</h2><p>التكاليف والربحية والربح الحقيقي وربح كل منتج</p></div></div>
-    <div class="fx-tabs" id="fin-seg"><button type="button" class="small on" data-fv="prod" onclick="Admin.finView('prod')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>المنتجات</button><button type="button" class="small" data-fv="real" onclick="Admin.finView('real')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>الربح الحقيقي</button><button type="button" class="small" data-fv="set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>الإعدادات العامة</button><label class="fx-per fx-co"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i><select id="fin-co" aria-label="شركة التوصيل" onchange="Admin.finCoSet(this.value)"><option value="all">كل الشركات</option></select></label><label class="fx-per"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><select id="fin-period" aria-label="الفترة" onchange="Admin.renderFinance()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="0">كل الفترة</option></select></label></div>
+    <div class="fx-tabs" id="fin-seg"><button type="button" class="small on" data-fv="prod" onclick="Admin.finView('prod')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>المنتجات</button><button type="button" class="small" data-fv="real" onclick="Admin.finView('real')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>الربح الحقيقي</button><button type="button" class="small" data-fv="set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>إعدادات التكاليف</button></div>
+    <div class="fx-fail" id="fin-loadfail" hidden></div>
+    <div class="fx-flt" id="fin-flt"><label class="fx-per"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><select id="fin-period" aria-label="الفترة" onchange="Admin.finPeriodSet()"><option value="t">اليوم</option><option value="y">أمس</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="m">هذا الشهر</option><option value="pm">الشهر الماضي</option><option value="0">كل الفترة</option><option value="c">فترة مخصصة</option></select></label><label class="fx-per fx-co"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i><select id="fin-co" aria-label="شركة التوصيل" onchange="Admin.finCoSet(this.value)"><option value="all">كل الشركات</option></select></label><span class="fx-rng" id="fin-rng" hidden><label class="fx-per"><span>من</span><input type="date" id="fin-from" onchange="Admin.renderFinance()"></label><label class="fx-per"><span>إلى</span><input type="date" id="fin-to" onchange="Admin.renderFinance()"></label></span><small class="fx-fn" id="fin-fn"></small></div>
     <div class="fx-hero" id="fin-hero"></div>
     <div class="fx-stats" id="fin-kpi"></div>
     <div class="fx-more" id="fin-more"></div>
     <details class="fx-why" id="fin-why" open></details>
     <div id="fin-v-prod">
-    <div class="card fx-card fx-po" id="fin-cost-card"><div class="fx-ch"><span class="fx-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><b>إعدادات التكاليف والربحية</b></div><div class="fx-fields"><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>تكلفة التغليف ومصاريف أخرى</span><div class="fx-v"><input id="fin-pack" type="number" min="0" placeholder="0" onchange="Admin.saveFinSettings()"><small>دج / طلب</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg></i>سعر الشراء</span><div class="fx-v fx-ro" role="button" tabindex="0" style="cursor:pointer" title="سعر الشراء يُدخَل لكل منتج في الجدول أسفله (اضغط للانتقال إليه)" onclick="document.getElementById('fin-list-card').scrollIntoView({behavior:'smooth',block:'start'})"><b id="fin-avgbuy">—</b><small>منتج</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i>تكلفة التوصيل المدمجة</span><div class="fx-v"><input id="fin-del" type="number" min="0" placeholder="100" onchange="Admin.saveFinSettings()"><select id="fin-del-mode" onchange="Admin.saveFinSettings()" title="نسبة % من رسوم الجدول، أو قيمة ثابتة لكل طلب (دج)"><option value="pct">%</option><option value="val">دج</option></select></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></i>تكلفة الإرجاع</span><div class="fx-v"><input id="fin-ret" type="number" min="0" placeholder="0" onchange="Admin.saveFinSettings()"><small>دج</small></div></div><div class="fx-f"><span class="fx-l"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-7 7M9 9h.01M15 15h.01"/></svg></i>نسبة التأمين</span><div class="fx-v"><input id="fin-ins" type="number" min="0" step="any" placeholder="0" onchange="Admin.saveFinSettings()"><select id="fin-ins-mode" onchange="Admin.saveFinSettings()" title="نسبة % من قيمة الطلب، أو قيمة ثابتة لكل طلب (دج)"><option value="pct">%</option><option value="val">دج</option></select></div></div></div></div>
     <div class="fx-two fx-po"><div class="fx-be" id="fin-be"></div><button type="button" class="fx-help" id="fin-help-btn" onclick="Admin.finHelp()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 012-2h5a2 2 0 012 2v15a2 2 0 00-2-2H3zM21 5a2 2 0 00-2-2h-5a2 2 0 00-2 2v15a2 2 0 012-2h7z"/></svg></i><span>كيف يعمل الحساب وكيف أقرأ الجدول؟</span><i class="fx-chv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></i></button></div>
     <div class="card fx-po hidden" id="fin-help-box"><div style="line-height:2;font-size:.9rem">
           <b>الإعلان:</b> «قيمة ثابتة» تُحسب على كل طلب (حتى الفاشل). أما «Cost × معامل» و«الإنفاق ÷ الطلبات» فتُحسب على الطلب الناجح وتتضمن كلفة الطلبات الفاشلة داخلها، فلا تُكرَّر عليها.<br>
@@ -622,13 +624,14 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
           <b>طلب فشل (مرتجع)</b> = خسارة: رسم الإرجاع + التغليف + الإعلان، (+ التوصيل إن لم تتوفر أرقام فعلية). والبضاعة تعود للمخزون.<br>
           <b>ربح متوقع</b> = الطلبات المؤكدة أو المشحونة التي لم تُسلَّم بعد، بنفس القاعدة.<br>
           <b>مصدر الأرقام (بالأولوية):</b> كشف الدفع الذي استوردته ← التعريفة الرسمية لشركة التوصيل ← تقديراتك في الأعلى.<br>
-          <b>الربح الحقيقي</b> = سعر بيعك الحالي − (سعر الشراء + التغليف + الإعلان + ما تتحمله من التوصيل + احتياطي الإرجاع + التأمين)، أي ما تربحه فعلاً في القطعة الواحدة بسعرك الحالي. عند وضع المؤشر عليه ترى التفصيل ومعه سعر البيع الأدنى الذي يحقق فائدتك المطلوبة.<br>
+          <b>الربح الحقيقي</b> = سعر بيعك الحالي − (سعر الشراء + التغليف + الإعلان + ما تتحمله من التوصيل + احتياطي رسوم الإرجاع (صفر إن كانت تكلفة الإرجاع صفراً) + التأمين)، أي ما تربحه فعلاً في القطعة الواحدة بسعرك الحالي. عند وضع المؤشر عليه ترى التفصيل ومعه سعر البيع الأدنى الذي يحقق فائدتك المطلوبة.<br>
           <b>ربح القطعة</b> = الربح الصافي ÷ القطع المُسلَّمة، بعد احتساب خسائر المرتجعات، وبالأرقام النهائية من شركة التوصيل (نقطة خضراء ●) متى توفرت، وإلا بتقديراتك (نقطة برتقالية).<br>
           <b>أعمدة الجدول:</b> سعر الشراء (أدخله لكل منتج) · سعر البيع الحالي (يمكن تعديله مباشرة) · الربح / وحدة (الربح الحقيقي للقطعة بسعر بيعك الحالي) · هامش الربح (الربح ÷ سعر البيع). أما كميات المخزون وحركاته وتنبيهاته فلها صفحة «المخزون».
         </div>
         <div id="fin-example" style="background:#faf6ec;border-radius:12px;padding:.8rem 1rem;margin-top:.6rem;font-size:.88rem;line-height:1.9"></div>
     </div>
     <div class="card fx-card" id="fin-list-card"><div class="fx-lh"><span class="fx-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><b>المنتجات والأرباح</b><button type="button" class="small fx-add" onclick="Admin.editProduct(null)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة منتج</button><label class="fx-srch"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><input id="fin-search" type="search" placeholder="ابحث عن منتج..." oninput="Admin.renderFinance(true)"></label></div>
+      <div class="fx-unp" id="fin-unp" hidden></div>
       <div class="rtw" style="overflow:auto"><table id="fin-table" class="rt fx-table"></table></div>
     </div>
     <div class="card hidden" id="fin-panel">
@@ -639,26 +642,27 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div id="fp-4" class="fp-pane hidden"></div>
       <div id="fp-5" class="fp-pane hidden"></div>
     </div>
-    <div class="fx-bottom fx-po"><button type="button" class="small fx-b-set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>الإعدادات العامة</button><button type="button" class="small fx-b-copy" onclick="Admin.finCopyOpen()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></i>نسخ الإعدادات</button><button type="button" class="small warn fx-b-clear" onclick="AdminCopySet.run('fin','clear')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></i>مسح معلومات المنتجات المحددة</button></div>
+    <div class="fx-bottom fx-po"><button type="button" class="small fx-b-set" onclick="Admin.finView('set')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i>إعدادات التكاليف</button><button type="button" class="small fx-b-copy" onclick="Admin.finCopyOpen()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></i>نسخ الإعدادات</button><button type="button" class="small warn fx-b-clear" onclick="AdminCopySet.run('fin','clear')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></i>مسح معلومات المنتجات المحددة</button></div>
     <div id="cs-fin" class="fx-po"></div>
     <details class="card fx-po fx-tools"><summary><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></i><b>أدوات النشر والاستيراد</b><i class="fx-chv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></i></summary><div class="search-bar" style="margin-top:.6rem">
         <button class="small gold" type="button" onclick="document.getElementById('fin-import').click()" title="ارفع ملف exportation_paiement من ياليدين (xlsx أو csv) فتُستعمل أرقامها الفعلية لكل طرد">📥 استيراد كشف دفع ياليدين</button>
         <input type="file" id="fin-import" accept=".xlsx,.csv" class="hidden" onchange="Admin.importYdPayment(this)">
         <span id="fin-co-imp" style="display:contents"></span><input type="file" id="fin-import-co" accept=".xlsx,.csv" class="hidden" onchange="Admin.importCoPayment(this)">
-        <button class="small blue" type="button" onclick="Admin.ensureYdFees(Number($f('fin-period').value)||0, true)" title="يجلب من ياليدين تعريفة التوصيل والإرجاع والتأمين الحقيقية لولايات طلباتك">💰 تحديث تكاليف ياليدين</button>
+        <button class="small blue" type="button" onclick="Admin.ensureYdFees(Admin.finRange().days, true)" title="يجلب من ياليدين تعريفة التوصيل والإرجاع والتأمين الحقيقية لولايات طلباتك">💰 تحديث تكاليف ياليدين</button>
     </div>
       <div class="hint" id="fin-note"></div></details>
     </div>
     <div id="fin-v-real" class="hidden"><div id="profit-content"></div></div>
     <div id="fin-v-set" class="hidden">
     <div class="card fs-card">
-      <b style="color:var(--green)">⚙️ مصاريفك وتكاليفك</b>
-      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل، وهي نفسها المعروضة في بطاقة «إعدادات التكاليف والربحية» بصفحة المنتجات.</div>
+      <b style="color:var(--green)">⚙️ إعدادات التكاليف والربحية</b>
+      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل. هذه القيم هي <b>الافتراضية لكل الشركات</b>؛ ولكل شركة مصاريفها الخاصة (تغليف، توصيل تقديري، تأمين، COD، إرجاع) من «شركات التوصيل ← ⚙️ إعداد»، وتُحسب بها طلبات تلك الشركة وحدها.</div>
       <div class="fs-list">
         <div class="fs-row"><div class="fs-t"><b>📦 تكلفة التغليف ومصاريف أخرى</b><div class="hint">تُحسب على كل طلب (علبة، شريط لاصق، طباعة...). بالدينار.</div></div><div class="fs-c"><input id="fin-s-pack" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج / طلب</small></div></div>
         <div class="fs-row"><div class="fs-t"><b>🛒 سعر الشراء</b><div class="hint">يُدخَل لكل منتج في عمود «سعر الشراء» بالجدول أسفله (ثمن ما دفعته لشراء القطعة).</div></div><div class="fs-c"><b id="fin-miss"></b></div></div>
         <div class="fs-row"><div class="fs-t"><b>🚚 تكلفة التوصيل المدمجة</b><div class="hint">ما تدفعه لشركة التوصيل: نسبة من رسوم جدول الولايات، أو قيمة ثابتة لكل طلب.</div></div><div class="fs-c"><select id="fin-s-del-mode" onchange="Admin.finSync(this)"><option value="pct">نسبة % من رسوم الجدول</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-s-del" type="number" min="0" placeholder="100" onchange="Admin.finSync(this)"></div></div>
-        <div class="fs-row"><div class="fs-t"><b>↩️ تكلفة الإرجاع</b><div class="hint">تُخصم عند فشل التوصيل. اتركها <b>0</b> لتُحتسب من أرقام شركة التوصيل نفسها (رسم الإرجاع المضبوط لها أو الفعلي من كشفها). اكتب رقماً فقط لتطبيق قيمة ثابتة عند غياب أرقام الشركة.</div></div><div class="fs-c"><input id="fin-s-ret" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج لكل مرتجع</small></div></div>
+        <div class="fs-row"><div class="fs-t"><b>↩️ تكلفة الإرجاع</b><div class="hint">تُخصم عند فشل التوصيل. يتبع الحساب الإعدادات دائماً: رسم الإرجاع المضبوط لكل شركة في «شركات التوصيل ← ⚙️ إعداد»، وإن لم يُضبط فهذا الرقم العام (0 = بلا رسم). لا يُؤخذ رقم من طرد الشركة.</div></div><div class="fs-c"><input id="fin-s-ret" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج لكل مرتجع</small></div></div>
+        <div class="fs-row"><div class="fs-t"><b>📦 تكلفة تغليف المرتجعات</b><div class="hint">تُخصم عن كل طلب يفشل توصيله ويرجع (علبة جديدة أو إعادة تغليف)، منفصلة عن رسم الإرجاع. اكتب 0 إن لم تتكبّد شيئاً.</div></div><div class="fs-c"><input id="fin-s-retpack" type="number" min="0" placeholder="50" onchange="Admin.finSync(this)"><small>دج لكل مرتجع</small></div></div>
         <div class="fs-row"><div class="fs-t"><b>🛡️ التأمين</b><div class="hint">نسبة من قيمة الطلب، أو قيمة ثابتة لكل طلب. اتركه 0 إن لم تدفع تأميناً.</div></div><div class="fs-c"><select id="fin-s-ins-mode" onchange="Admin.finSync(this)"><option value="pct">نسبة % من قيمة الطلب</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="fin-s-ins" type="number" min="0" step="any" placeholder="0" onchange="Admin.finSync(this)"></div></div>
         <div class="fs-row"><div class="fs-t"><b>🎯 الفائدة المطلوبة الافتراضية</b><div class="hint">الربح الذي تريده في القطعة: نسبة % من سعر الشراء، أو مبلغ ثابت. يُحسب منه «سعر البيع الأدنى المقترح» لكل منتج (ولكل منتج فائدة خاصة من لوحته).</div></div><div class="fs-c"><select id="fin-s-pw-mode" onchange="Admin.saveFinSettings()"><option value="pct">نسبة % من سعر الشراء</option><option value="val">مبلغ ثابت (دج)</option></select><input id="fin-s-pw" type="number" min="0" step="any" placeholder="30" onchange="Admin.saveFinSettings()"></div></div>
         <label class="fs-row fs-ck"><span class="fs-t"><b>🤖 الأرقام الفعلية تلقائياً</b><span class="hint" style="display:block">عند توفر أرقام شركة التوصيل (كشف الدفع المستورد أو التعريفة الرسمية) تُستعمل بدل تقديراتك أعلاه؛ تقديراتك تُستعمل للطلبات التي لا أرقام فعلية لها.</span></span><input type="checkbox" id="fin-real" onchange="Admin.saveFinSettings()"></label>
@@ -674,6 +678,8 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <button type="button" class="small ad-new" onclick="Admin.addAdRow()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></i>إضافة حملة جديدة</button>
     <div id="fin-ads-rows"></div>
     <div id="fin-ads-rep"></div>
+    <div id="ads-camp-perf"></div>
+    <details class="card ads-acc" id="ads-acc-card"><summary>🔗 ربط حسابات الإعلانات <small id="ads-acc-n"></small></summary><div id="ads-accounts"></div></details>
   </div>
 
   <div id="tab-analytics" class="hidden">
@@ -1083,13 +1089,13 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 
     <div class="card">
       <div class="section-title">🛡️ الحماية من الطلبات الكاذبة والمكررة</div>
-      <label class="small" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
         <input type="checkbox" id="co-antibot" style="width:auto;margin-top:.3rem"><span><b>منع الطلبات الكاذبة الآلية (الروبوتات)</b><br><small style="color:#777">حقل مخفي يملؤه الروبوت فقط، ورمز نموذج موقَّع من الخادم لا يُقبل قبل 3 ثوانٍ ولا بعد ساعتين، وتحقق من رقم الهاتف (أرقام وهمية مثل 0000000000) والاسم، وحدّ 8 طلبات في الساعة من نفس الجهاز.</small></span>
       </label>
-      <label class="small" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.5rem">
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.5rem">
         <input type="checkbox" id="co-dup" style="width:auto;margin-top:.3rem"><span><b>منع طلب نفس المنتج مرتين من نفس الـ IP</b><br><small style="color:#777">يُحسب من بصمة مجزّأة لعنوان الـ IP (لا يُخزَّن العنوان نفسه). يُمنع الطلب الثاني للمنتج نفسه خلال المدة أدناه، ويظهر للزبون أنه سبق أن أرسله. الطلبات الملغاة لا تُحتسب.</small></span>
       </label>
-      <label class="small" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-bottom:.8rem">
         <input type="checkbox" id="co-phonedz" style="width:auto;margin-top:.3rem"><span><b>التحقق من رقم الهاتف الجزائري</b><br><small style="color:#777">الرقم 10 أرقام ويبدأ بـ 05 أو 06 أو 07، ولا يقبل الحقل حروفاً ولا رموزاً (ويُحوَّل +213 تلقائياً إلى 0). يُطبَّق في نموذج المنتج والسلة وتسجيل الحساب، ويُتحقَّق منه أيضاً على الخادم عند تفعيل منع الطلبات الآلية.</small></span>
       </label>
       <label class="hint" style="margin:0">مدة المنع (ساعات)<input id="co-dup-hours" type="number" min="1" max="720" placeholder="24" style="max-width:140px"></label>
@@ -1099,17 +1105,17 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 
     <div class="card">
       <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
-      <label class="small" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
         <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
       </label>
-      <label class="small" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
-      <label class="small" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
         <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
       </label>
-      <label class="small" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
         <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
       </label>
-      <label class="small" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
         <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
       </label>
       <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
@@ -1119,6 +1125,22 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div class="section-title">واتساب</div>
       <label class="hint" style="margin:0 0 .2rem">رقم واتساب (بدون + وبدون مسافات، مثال: 213XXXXXXXXX)</label>
       <input id="co-wa-number" dir="ltr" placeholder="213XXXXXXXXX">
+    </div>
+
+    <div class="card" id="co-wamsg-card">
+      <div class="section-title">رسالة الطلب على واتساب</div>
+      <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
+      <label class="hint" style="margin:.4rem 0 .2rem">التحية</label>
+      <input id="co-wa-greet" placeholder="السلام عليكم {الموقع}،" oninput="Admin.waMsgPreview()">
+      <label class="hint" style="margin:.4rem 0 .2rem">سطر المقدّمة</label>
+      <input id="co-wa-intro" placeholder="أريد طلب:" oninput="Admin.waMsgPreview()">
+      <label class="hint" style="margin:.4rem 0 .2rem">السطر الأخير</label>
+      <input id="co-wa-pay" placeholder="💵 الدفع عند الاستلام" oninput="Admin.waMsgPreview()">
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» بجانب المنتج</label>
+      <div class="hint">مثال على الرسالة</div>
+      <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;line-height:1.7"></pre>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
 
     <div class="card">
@@ -1135,6 +1157,16 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
         <input id="co-label-phone" placeholder="تسمية حقل الهاتف (افتراضي: رقم الهاتف)">
       </div>
       <input id="co-label-commune" placeholder="تسمية حقل البلدية (افتراضي: البلدية)">
+    </div>
+
+    <div class="card" id="co-oc-card">
+      <div class="section-title">نصوص النموذج وعناصره</div>
+      <div class="hint">كل نص يظهر بقيمته الحالية فعدّله كما تشاء. هذه نفس إعدادات عنصر «نموذج الطلب» في مطوّر الصفحات لكن لكل المتجر، وما ضُبط داخل صفحة بعينها في المطوّر يتقدّم عليها.</div>
+      <div id="co-oc-texts"></div>
+      <div class="section-title" style="margin-top:1rem">إظهار العناصر</div>
+      <div id="co-oc-toggles"></div>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
 
     <div class="card">
@@ -1699,7 +1731,11 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div id="delivery-modal-fields"></div>
     <div class="hint" style="margin-top:-.4rem">التفعيل والتعطيل من مفتاح الشركة في جدول «شركات التوصيل» — يمكن تفعيل أكثر من شركة، وإحداها «⭐ الافتراضية».</div>
     <div id="dlv-price-box" style="margin:.6rem 0"></div>
-    <div id="dlv-fin-box" class="field" style="margin:.6rem 0"><label class="fl-t" for="dlv-cod">عمولة التحصيل COD (٪ من سعر المنتج) — فارغ = الافتراضي</label><input id="dlv-cod" type="number" step="0.01" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-ret" style="margin-top:.6rem">رسم الإرجاع (دج لكل طرد مرتجع) — فارغ = الافتراضي</label><input id="dlv-ret" type="number" step="10" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-late" style="margin-top:.6rem">غرامة تأخر سحب المرتجع (دج لكل يوم بعد 10 أيام) — فارغ أو 0 = بلا غرامة</label><input id="dlv-late" type="number" step="5" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-dprio" style="margin-top:.6rem">علامات المكاتب المفضّلة للزبون (الأرخص أولاً، افصل بفاصلة) — فارغ = كل المكاتب</label><input id="dlv-dprio" type="text" maxlength="120" placeholder="مثال: Hub, Zimou" dir="ltr"><div class="hint" style="margin-top:.3rem">للشركات التي تجمع مكاتب شركات عدة (مثل WeCan): إن وُجد في بلدية الزبون مكتب اسمه يحوي أول كلمة هنا يُعرض هو (أو هي) فقط، وإلا الكلمة التالية، وإلا تُعرض كل المكاتب. «Hub» = مكاتب ZR.</div><div class="hint" style="margin-top:.3rem">تُحسب بها «تسوية الشركة» في قسم المدفوعات. بعض الشركات لا تأخذ عمولة تحصيل أو رسم إرجاع فاترك الحقل صفراً.</div></div>
+    <div id="dlv-fin-box" class="field" style="margin:.6rem 0"><label class="fl-t" for="dlv-cod">عمولة التحصيل COD (٪ من سعر المنتج) — فارغ = 0 (بلا عمولة)</label><input id="dlv-cod" type="number" step="0.01" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-ret" style="margin-top:.6rem">رسم الإرجاع (دج لكل طرد مرتجع) — فارغ = الإعداد العام في «إعدادات التكاليف»</label><input id="dlv-ret" type="number" step="10" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-late" style="margin-top:.6rem">غرامة تأخر سحب المرتجع (دج لكل يوم بعد 10 أيام) — فارغ أو 0 = بلا غرامة</label><input id="dlv-late" type="number" step="5" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-dprio" style="margin-top:.6rem">علامات المكاتب المفضّلة للزبون (الأرخص أولاً، افصل بفاصلة) — فارغ = كل المكاتب</label><input id="dlv-dprio" type="text" maxlength="120" placeholder="مثال: Hub, Zimou" dir="ltr"><div class="hint" style="margin-top:.3rem">للشركات التي تجمع مكاتب شركات عدة (مثل WeCan): إن وُجد في بلدية الزبون مكتب اسمه يحوي أول كلمة هنا يُعرض هو (أو هي) فقط، وإلا الكلمة التالية، وإلا تُعرض كل المكاتب. «Hub» = مكاتب ZR.</div><div class="hint" style="margin-top:.3rem">تُحسب بها «تسوية الشركة» في قسم المدفوعات. بعض الشركات لا تأخذ عمولة تحصيل أو رسم إرجاع فاترك الحقل صفراً.</div>
+      <label class="fl-t" for="dlv-xpack" style="margin-top:.8rem">تكلفة التغليف لطلبات هذه الشركة (دج / طلب) — فارغ = الإعداد العام</label><input id="dlv-xpack" type="number" step="1" min="0" placeholder="" dir="ltr">
+      <label class="fl-t" for="dlv-xdel" style="margin-top:.6rem">تكلفة التوصيل التقديرية لها (تُستعمل حين لا أرقام فعلية) — فارغ = الإعداد العام</label><div style="display:flex;gap:.4rem"><select id="dlv-xdelmode" style="max-width:48%"><option value="pct">نسبة % من رسوم الجدول</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="dlv-xdel" type="number" step="any" min="0" placeholder="" dir="ltr"></div>
+      <label class="fl-t" for="dlv-xins" style="margin-top:.6rem">التأمين لطلبات هذه الشركة — فارغ = الإعداد العام</label><div style="display:flex;gap:.4rem"><select id="dlv-xinsmode" style="max-width:48%"><option value="pct">نسبة % من قيمة الطلب</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="dlv-xins" type="number" step="any" min="0" placeholder="" dir="ltr"></div>
+      <div class="hint" style="margin-top:.3rem">لكل شركة مصاريفها الخاصة: تُحسب طلبات هذه الشركة بها وحدها في الأرباح والمدفوعات والرئيسية، فلا تتأثر بها طلبات شركة أخرى.</div></div>
     <div id="dlv-adj-box" class="field" style="margin:.6rem 0" hidden><label class="fl-t" for="dlv-adj">المبلغ المنقوص من سعر التوصيل (دج) — اختياري</label><input id="dlv-adj" type="number" step="10" placeholder="0" dir="ltr" oninput="Admin.dlvAdjHint()"><div class="hint" id="dlv-adj-hint" style="margin-top:.3rem"></div><label class="fl-t" for="dlv-adjmode" style="margin-top:.6rem">أين يُطبَّق المبلغ المنقوص؟</label><select id="dlv-adjmode"><option value="">على سعر الولاية وسعر كل بلدية</option><option value="wilaya">على سعر الولاية فقط — وكل البلديات بسعر الولاية الأصلي</option></select></div>
     <details id="dlv-manual" style="margin:.6rem 0" hidden>
       <summary style="cursor:pointer;font-weight:700;color:var(--green)">🏷️ تعريفة هذه الشركة (تُدخل يدوياً لأنها لا تدعم الجلب التلقائي)</summary>
@@ -1792,9 +1828,10 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-yalidine.js?v=78c6b708"></script>
 <script src="assets/js/admin-busy.js?v=9486d0f8"></script>
 <script src="assets/js/admin-shoppages.js?v=d197aa36"></script>
-<script src="assets/js/admin-home.js?v=ddb78ff5"></script>
+<script src="assets/js/admin-home.js?v=b41437ce"></script>
 <script src="assets/js/admin-tablesel.js?v=766477a2"></script>
 <script src="assets/js/admin-mtables.js?v=de8a93bd"></script>
+<script src="assets/js/admin-readable.js?v=bd7ba842"></script>
 <script src="assets/js/admin-coparcels.js?v=68b8b789"></script>
 <script src="assets/js/admin-orders-plus.js?v=21a0f587"></script>
 <script src="assets/js/admin-keys.js?v=9424e8a1"></script>
@@ -1813,7 +1850,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <!--WAQS:start--><script>if(typeof CONFIG!=="undefined"&&CONFIG.SELLER)document.write('<script src="assets/js/admin-waqs-lib.js?v=84a6ae94"><\/script><script src="assets/js/admin-waqs.js?v=707094b4"><\/script><script src="assets/js/admin-waqs-inbox.js?v=b5b4abf7"><\/script>')</script><!--WAQS:end-->
 <script src="assets/js/admin-costats.js?v=565007cd"></script>
 <script src="assets/js/admin-upsell.js?v=e26d67bf"></script>
-<script src="assets/js/admin-pack.js?v=bf92ee03"></script>
+<script src="assets/js/admin-pack.js?v=3ac8cabd"></script>
 <script src="assets/js/admin-insights.js?v=4664e019"></script>
 <script src="assets/js/admin-confirm-svc.js?v=665e3b15"></script>
 <script src="assets/js/admin-carts.js?v=a12c2dc6"></script>
@@ -1823,7 +1860,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-callcenter.js?v=1520d386"></script>
 <script src="assets/js/admin-callsync.js?v=17265a9a"></script>
 <script src="assets/js/admin-dispatch.js?v=dbf65026"></script>
-<script src="assets/js/admin-profit.js?v=60167351"></script>
+<script src="assets/js/admin-profit.js?v=13c4f668"></script>
 <script src="assets/js/admin-wallet.js?v=5827c8ee"></script>
 <script src="assets/js/admin-edition.js?v=59d38a2d"></script>
 <script src="assets/js/admin-kind.js?v=5dec6f2b"></script>
@@ -1865,13 +1902,16 @@ const PHPAPI = {
 /* تخزين خاص بالمدير (أسعار التكلفة وإعدادات الأرباح وسجلّ المخزون): Supabase جدول admin_kv (RLS للمدير فقط) | PHP قاعدة SQLite | نسخة احتياطية محلية.
    لا يُكتب أبداً في ملفات الموقع العامة (data.js) حتى لا يراه الزوار والمنافسون. */
 const Priv = {
+  _bad: {},      /* مفاتيح فشلت قراءتها من الخادم (جلسة منتهية/شبكة): تُعرض بياناتها المحلية فقط، ولا يُكتب فوق نسختها في الخادم حتى تنجح قراءتها */
+  health(){ return Object.keys(this._bad); },
   loc(k, def){ try{ const v = localStorage.getItem("alyssum_priv_" + k); return v == null ? def : JSON.parse(v); }catch(e){ return def; } },
   async get(k, def){
     try{
-      if(PHPAPI.on()){ const r = await PHPAPI.call("kv", {}, "&k=" + k); if(r.ok && r.j.ok && r.j.v != null) { try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(r.j.v)); }catch(e){} return r.j.v; } }
+      if(PHPAPI.on()){ const r = await PHPAPI.call("kv", {}, "&k=" + k); if(r.ok && r.j.ok && r.j.v != null) { try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(r.j.v)); }catch(e){} delete this._bad[k]; return r.j.v; } if(r.ok && r.j && r.j.ok) delete this._bad[k]; else this._bad[k] = Date.now(); }
       else if(API.sb.enabled() && API.ordersBackend() !== "sheets"){
         const rows = await API.sb.adminFetch("/rest/v1/admin_kv?key=eq." + k + "&select=value");
-        if(Array.isArray(rows) && rows.length){ try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(rows[0].value)); }catch(e){} return rows[0].value; }
+        if(Array.isArray(rows) && rows.length){ try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(rows[0].value)); }catch(e){} delete this._bad[k]; return rows[0].value; }
+        if(Array.isArray(rows)) delete this._bad[k]; else this._bad[k] = Date.now();
       }
     }catch(e){}
     return this.loc(k, def);
@@ -1885,6 +1925,7 @@ const Priv = {
     return undefined;
   },
   async set(k, v){
+    if(this._bad[k]){ try{ toast("⚠️ تعذّر تحميل بياناتك الخاصة من الخادم (الجلسة أو الاتصال) — لن يُحفظ هذا التعديل فوق نسختك المحفوظة. أعد تحميل الصفحة أو سجّل الدخول من جديد ثم أعد المحاولة."); }catch(e){} return false; }
     try{ localStorage.setItem("alyssum_priv_" + k, JSON.stringify(v)); }catch(e){}
     try{
       if(PHPAPI.on()) await PHPAPI.call("kv", { method:"POST", body: JSON.stringify({ k, v }) });
@@ -2912,7 +2953,7 @@ const Admin = {
       if(el) el.classList.toggle("hidden", x!==t);
     });
     if(t==="finance"){ this.renderFinance(); if(this._finV === "real"){ try{ AdminProfit.render(); }catch(e){} } }
-    if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } }
+    if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } try{ if(typeof AdminProfit !== "undefined") AdminProfit.mountAccounts(); }catch(e){ console.warn("ads-acc", e); } }
     if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._rc = null; this.ccView(this._ccV || "cost"); }
     if(t==="setup") this.renderSetup();
     if(t==="repeat") this.renderRepeat();
@@ -4598,7 +4639,7 @@ const Admin = {
     const others = this.products.filter(p=>p.slug && p.slug!==currentSlug);
     if(!others.length){ toast("لا توجد صفحات منتجات أخرى"); return }
     $f("scope-modal-picker-list").innerHTML = others.map(p=>
-      '<label class="small" style="display:flex;align-items:center;gap:.4rem;cursor:pointer;font-weight:400">' +
+      '<label class="chk-row" style="display:flex;align-items:center;gap:.4rem;cursor:pointer;font-weight:400">' +
         '<input type="checkbox" value="' + this._escHtml(p.slug) + '" class="scope-pick-cb"> ' +
         this._escHtml(p.name || p.slug) +
       '</label>'
@@ -5908,14 +5949,15 @@ const Admin = {
   /* ════════ المخزون الحي + الأرباح الحقيقية ════════
      المخزون يتحدث تلقائياً مع الطلبات الفعلية: يُخصم عند التأكيد (confirmee/expediee/livree) ويُعاد عند الإلغاء أو فشل التوصيل (المرتجع يعود للمخزون).
      علامة 📦 في ملاحظة الطلب تمنع الخصم المزدوج. تُحتسب الطلبات الواردة بعد تاريخ بدء التتبع فقط (حتى لا تُخصم طلبات قديمة سبق أن حُسبت في رقم المخزون). */
-  finDefaults(){ return { packaging:0, ad:{ method:"fixed", a:0, b:0, m:2, n:0 }, delMode:"pct", delVal:100, retMode:"val", retVal:0, insMode:"pct", insVal:0, useReal:true, low:5, profMode:"pct", profVal:30 }; },
+  finDefaults(){ return { packaging:0, retPack:50, ad:{ method:"fixed", a:0, b:0, m:2, n:0 }, delMode:"pct", delVal:100, retMode:"val", retVal:0, insMode:"pct", insVal:0, useReal:true, low:5, profMode:"pct", profVal:30 }; },
   wh: { cfg:{ on:false, main:"المستودع الرئيسي", list:[], routing:{}, retPolicy:"received" }, stock:{} },
-  fin: { costs:{}, ads:{}, set:{ packaging:0, ad:{ method:"fixed", a:0, b:0, m:2, n:0 }, delMode:"pct", delVal:100, retMode:"val", retVal:0, insMode:"pct", insVal:0, useReal:true, low:5, profMode:"pct", profVal:30 }, cfg:{ since:null }, log:[] },
+  fin: { costs:{}, ads:{}, set:{ packaging:0, retPack:50, ad:{ method:"fixed", a:0, b:0, m:2, n:0 }, delMode:"pct", delVal:100, retMode:"val", retVal:0, insMode:"pct", insVal:0, useReal:true, low:5, profMode:"pct", profVal:30 }, cfg:{ since:null }, log:[] },
   async loadFinance(){
     const [costs, set, cfg, log] = await Promise.all([Priv.get("costs", {}), Priv.get("finset", {}), Priv.get("stockcfg", null), Priv.get("stocklog", [])]);
     this.ydFees = (await Priv.get("ydfees", {})) || {};
     this.ydActual = (await Priv.get("ydactual", {})) || {};
     this.stmts = (await Priv.get("stmts", [])) || [];
+    try{ await this.cleanStmtData(); }catch(e){ console.warn("stmt-clean", e); }
     const old = set || {}, S0 = Object.assign(this.finDefaults(), old);
     if(old.delVal == null && old.carrierPct != null) S0.delVal = old.carrierPct;      // ترحيل الإعدادات القديمة
     if(old.retVal == null && old.returnPct != null) S0.retVal = old.returnPct;
@@ -5925,6 +5967,7 @@ const Admin = {
     this.fin = { costs: costs || {}, oc: (await Priv.get("offercosts", {})) || {}, ads: (await Priv.get("adcfg", {})) || {}, adh: (await Priv.get("adhist", [])) || [], pw: (await Priv.get("profwant", {})) || {}, cc: (await Priv.get("costcalc", {})) || {}, mats: (await Priv.get("costmats", {})) || {}, rcp: (await Priv.get("recipes", {})) || {}, set: S0, cfg: cfg || { since: null }, log: Array.isArray(log) ? log : [] };
     if(!this.fin.cfg.since){ this.fin.cfg.since = new Date().toISOString(); Priv.set("stockcfg", this.fin.cfg); }
     try{ this.rcpMigrate(); }catch(e){ }
+    try{ await this.coExpMigrate(); await this.coExpMigrate3(); }catch(e){ console.warn("coexp-migrate", e); }
     this.reconcileStatusChanges();
   },
   /* رابط الـ Webhook: نسخة PHP تستقبله مباشرة (api/index.php?r=webhook)، ونسخة Supabase عبر دالة Edge باسم yalidine-webhook (انظر platform/supabase/README.md) */
@@ -6160,7 +6203,7 @@ const Admin = {
   },
   async saveFinSettings(){
     const n = (id, d)=>{ const v = Number($f(id).value); return isFinite(v) && $f(id).value !== "" ? v : d; };
-    this.fin.set = { packaging: n("fin-pack", 0), ad: this.fin.set.ad || { method:"fixed", a:0 }, delMode: $f("fin-del-mode").value, delVal: n("fin-del", 100), retMode: "val", retVal: n("fin-ret", 0), insMode: $f("fin-ins-mode").value, insVal: n("fin-ins", 0), useReal: $f("fin-real").checked, low: this.fin.set.low == null ? 5 : this.fin.set.low, profMode: $f("fin-s-pw-mode") ? ($f("fin-s-pw-mode").value === "val" ? "val" : "pct") : (this.fin.set.profMode || "pct"), profVal: ($f("fin-s-pw") && $f("fin-s-pw").value !== "") ? Math.max(0, Number($f("fin-s-pw").value) || 0) : (this.fin.set.profVal == null ? 30 : this.fin.set.profVal) };
+    this.fin.set = { packaging: n("fin-s-pack", 0), retPack: n("fin-s-retpack", 50), ad: this.fin.set.ad || { method:"fixed", a:0 }, delMode: $f("fin-s-del-mode").value, delVal: n("fin-s-del", 100), retMode: "val", retVal: n("fin-s-ret", 0), insMode: $f("fin-s-ins-mode").value, insVal: n("fin-s-ins", 0), useReal: $f("fin-real").checked, low: this.fin.set.low == null ? 5 : this.fin.set.low, profMode: $f("fin-s-pw-mode") ? ($f("fin-s-pw-mode").value === "val" ? "val" : "pct") : (this.fin.set.profMode || "pct"), profVal: ($f("fin-s-pw") && $f("fin-s-pw").value !== "") ? Math.max(0, Number($f("fin-s-pw").value) || 0) : (this.fin.set.profVal == null ? 30 : this.fin.set.profVal) };
     await Priv.set("finset", this.fin.set); toast("✅ حُفظت إعدادات الحساب"); this.renderFinance();
   },
   /* ════════ استيراد كشف دفع ياليدين: أرقام فعلية لكل طرد (توصيل، إرجاع، COD، تأمين) تحلّ محلّ التقدير ════════ */
@@ -6218,10 +6261,11 @@ const Admin = {
       const g = (r, k)=>{ const v = r[H[k]]; return v == null ? "" : v; }, num = v=>{ let t = String(v == null ? "" : v).replace(/[\s\u00a0\u202f]/g, "").replace(/[^0-9.,\-]/g, ""); const lc = t.lastIndexOf(","), ld = t.lastIndexOf("."); if(lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""); else if(lc >= 0) t = (/,\d{3}$/.test(t) && t.indexOf(",") === lc) ? t.replace(",", "") : t.replace(",", "."); const n = Number(t); return isFinite(n) ? n : 0; };      /* فواصل الآلاف والعشري بكل صيغها: 1,234.50 و1.234,50 و1 234,5 (كان 1,234.50 يصير 0) */
       const act = (await Priv.get("ydactual", {})) || {}; let n = 0, matched = 0, net = 0; const unknown = [], sid = Date.now().toString(36), kept = [], impSt = (()=>{ try{ const v = AdminPayments.S.impState; return v === "next" || v === "nr" ? v : undefined; }catch(e){ return undefined; } })();
       rows.slice(hi + 1).forEach(r=>{
-        const trk = String(g(r, "tracking")).trim(); if(!/^[A-Za-z0-9._-]{4,40}$/.test(trk) || !/\d/.test(trk)) return;
+        const trk = String(g(r, "tracking")).trim(); if(!AdminStmt.isTrk(trk)) return;      /* صفّ «TOTAL/Total/المجموع» ليس طرداً؛ ولا يُشترط وجود رقم في التتبع (تتبع ويكان قد يكون حروفاً فقط) */
         act[trk] = { sid, pend: impSt, st: String(g(r, "dernierstatut")), price: num(g(r, "prix")), del: Math.abs(num(g(r, "fraislivraison"))), ret: Math.abs(num(g(r, "taxeretour"))), ins: Math.abs(num(g(r, "taxedassurance"))), cod: Math.abs(num(g(r, "taxecod"))), net: num(g(r, "netclient")), ts: Date.now() };
         n++; net += act[trk].net; kept.push(r); if(this.orders.some(o=>(this.trackingOf(o)||{}).tracking === trk)) matched++; else unknown.push(trk);
       });
+      { const d = AdminStmt.dropTotal(kept.map(r=>{ const k = String(g(r, "tracking")).trim(); return { k, net: (act[k] || {}).net, r }; })); d.drop.forEach(x=>{ delete act[x.k]; kept.splice(kept.indexOf(x.r), 1); n--; net -= x.net; const u = unknown.indexOf(x.k); if(u >= 0) unknown.splice(u, 1); else matched--; }); }      /* صفّ مجموع بلا تسمية: صافيه = مجموع صافي بقية الصفوف */
       if(!n) throw new Error("لا توجد طرود في الملف");
       this.ydActual = act; await Priv.set("ydactual", act);
       try{ await this.saveStmt({ sid, co: "yalidine", pend: impSt, file: file.name, n, net, hdr: rows[hi], trk: H.tracking, rows: kept }); }catch(e){ console.error(e); }
@@ -6258,15 +6302,16 @@ const Admin = {
       const g = (r, k)=>idx[k] == null ? "" : (r[idx[k]] == null ? "" : r[idx[k]]);
       const act = (await Priv.get("ydactual", {})) || {}; let n = 0, matched = 0, net = 0; const unknown = [], sid = Date.now().toString(36), kept = [], impSt = (()=>{ try{ const v = AdminPayments.S.impState; return v === "next" || v === "nr" ? v : undefined; }catch(e){ return undefined; } })();
       rows.slice(hi + 1).forEach(r=>{
-        const trk = String(g(r, "trk")).trim(); if(!/^[A-Za-z0-9._-]{4,40}$/.test(trk) || !/\d/.test(trk)) return;      /* صفّ المجموع (TOTAL…) ليس طرداً: أرقام التتبع تحوي رقماً دائماً */
+        const trk = String(g(r, "trk")).trim(); if(!AdminStmt.isTrk(trk)) return;      /* صفّ المجموع (TOTAL/المجموع…) ليس طرداً؛ ولا يُشترط رقم في التتبع (تتبع ويكان حروف فقط أحياناً) */
         const del = Math.abs(num(g(r, "del"))), ret = Math.abs(num(g(r, "ret"))), ins = Math.abs(num(g(r, "ins"))), cod = Math.abs(num(g(r, "cod")));
         let price = num(g(r, "price")), nt = idx.net != null ? num(g(r, "net")) : price - del - cod - ins - ret;
         if(idx.price == null) price = nt + del + cod + ins + ret;
         act[trk] = { sid, pend: impSt, st: String(g(r, "st")), price, del, ret, ins, cod, net: nt, co, ts: Date.now() };
         n++; net += nt; kept.push(r); if(this.orders.some(o=>(this.trackingOf(o) || {}).tracking === trk)) matched++; else unknown.push(trk);
       });
+      { const d = AdminStmt.dropTotal(kept.map(r=>{ const k = String(g(r, "trk")).trim(); return { k, net: (act[k] || {}).net, r }; })); d.drop.forEach(x=>{ delete act[x.k]; kept.splice(kept.indexOf(x.r), 1); n--; net -= x.net; const u = unknown.indexOf(x.k); if(u >= 0) unknown.splice(u, 1); else matched--; }); }      /* صفّ مجموع بلا تسمية: صافيه = مجموع صافي بقية الصفوف */
       if(!n) throw new Error("لا توجد طرود في الملف");
-      Object.keys(act).forEach(k=>{ if(!/\d/.test(k)) delete act[k]; });
+      Object.keys(act).forEach(k=>{ if(!AdminStmt.isTrk(k)) delete act[k]; });
       this.ydActual = act; await Priv.set("ydactual", act);
       try{ await this.saveStmt({ sid, co, pend: impSt, file: file.name, n, net, hdr: rows[hi], trk: idx.trk, rows: kept }); }catch(e){ console.error(e); }
       this.renderFinance(true);
@@ -6288,12 +6333,23 @@ const Admin = {
     try{ document.getElementById("notice-modal-bg").classList.remove("open"); }catch(e){}
     toast("تمّ. اختر ملف الكشف مرة أخرى وحدّد الأعمدة في النافذة.");
   },
+  /* تنظيف كشوف قديمة استُوردت وفيها صفّ «TOTAL» كأنه طرد (ضاعف صافي الكشف والمستلَم في المدفوعات والرئيسية): يُحذف من أرقام الشركة ومن الكشف المحفوظ ويُعاد حساب عدد طرود الكشف وصافيه من أرقام طرودها، وتُدمج الكشوف المكرَّرة (نفس الملف مستورداً مرتين) */
+  async cleanStmtData(){
+    if(typeof AdminStmt === "undefined" || !AdminStmt.isTrk) return false; const act = this.ydActual || {}; let chA = false, chS = false;
+    Object.keys(act).forEach(k=>{ if(!AdminStmt.isTrk(k)){ delete act[k]; chA = true; } });
+    const key = x=>[x.co, x.file, x.n, Math.round(Number(x.net) || 0), x.pend || ""].join("|"), seen = new Set(), out = [];
+    (this.stmts || []).slice().reverse().forEach(x=>{ if(!x || !Array.isArray(x.rows)) return; const t = Number(x.trk) || 0, rows = x.rows.filter(r=>AdminStmt.isTrk(String(r[t] == null ? "" : r[t]).trim()));
+      if(rows.length !== x.rows.length){ x.rows = rows; x.n = rows.length; x.net = Math.round(rows.reduce((a, r)=>a + (Number((act[String(r[t]).trim()] || {}).net) || 0), 0) * 100) / 100; chS = true; }
+      const k = key(x); if(seen.has(k)){ chS = true; return; } seen.add(k); out.push(x); });
+    if(chS) this.stmts = out.reverse();
+    if(chA) await Priv.set("ydactual", act); if(chS) await Priv.set("stmts", this.stmts); return chA || chS;
+  },
   async saveStmt(m){
     const sid = m.sid || Date.now().toString(36), cell = v=>String(v == null ? "" : v).slice(0, 80);
     const st = { id: sid, co: m.co, pend: m.pend || "", ts: Date.now(), file: String(m.file || "").slice(0, 80), n: m.n, net: Math.round(m.net * 100) / 100, hdr: m.hdr.map(cell), trk: m.trk, rows: m.rows.slice(0, 3000).map(r=>m.hdr.map((_, i)=>cell(r[i]))) };
     const have = new Set(m.rows.map(r=>String(r[m.trk] == null ? "" : r[m.trk]).trim()));
     /* كشف أقدم لنفس الشركة كل طرده موجود في الكشف الجديد = استُبدل (أرقام الطرود تُكتب فوق بعضها)، فلا يبقى مكرَّراً */
-    const old = ((await Priv.get("stmts", [])) || []).filter(x=>!(x.co === m.co && (x.rows || []).every(r=>{ const k = String(r[x.trk] == null ? "" : r[x.trk]).trim(); return !/\d/.test(k) || have.has(k); })));
+    const old = ((await Priv.get("stmts", [])) || []).filter(x=>!(x.co === m.co && (x.rows || []).every(r=>{ const k = String(r[x.trk] == null ? "" : r[x.trk]).trim(); return !AdminStmt.isTrk(k) || have.has(k); })));
     const L = old.concat([st]).slice(-40); this.stmts = L; await Priv.set("stmts", L); return sid;
   },
   async delStmt(sid){
@@ -6326,7 +6382,7 @@ const Admin = {
   /* شركة الطلب لحساب التكلفة: شركة تتبّعه، وإلا الشركة الافتراضية المفعّلة، وإلا ياليدين */
   costCo(o){ let k = ""; try{ k = this.orderCoKey(o); }catch(e){} if(!k || k === "none") k = (this.activeCompanyKey && this.activeCompanyKey()) || "yalidine"; return k; },
   /* نسبة COD لشركة الطلب من «شركات التوصيل ← إعداد» (codPct)؛ وإلا الافتراضية */
-  coCodPct(o){ const c = ((this.deliveryCfg || {})[this.costCo(o)] || {}).codPct, v = Number(c); return (c !== undefined && c !== null && c !== "" && isFinite(v) && v >= 0) ? v : ((window.AdminPayments && AdminPayments.DEF_COD) || 0.75); },
+  coCodPct(o){ const c = ((this.deliveryCfg || {})[this.costCo(o)] || {}).codPct, v = Number(c); return (c !== undefined && c !== null && c !== "" && isFinite(v) && v >= 0) ? v : 0; },      /* من إعدادات الشركة فقط (شركات التوصيل ← ⚙️ إعداد)؛ لا قيمة مثبَّتة في الكود */
   realFees(o){
     if(this.costCo(o) !== "yalidine") return null;          /* تعريفة ياليدين الرسمية لطلبات ياليدين فقط (ويكان وغيرها لها أرقامها/إعداداتها) */
     const w = Admin.wCo(o.wilaya); if(!w || !this.ydFees) return null;
@@ -6353,15 +6409,41 @@ const Admin = {
     } finally { this._feesBusy = false; }
     if(got) this.renderFinance(true);
   },
+  /* مصاريف خاصة بكل شركة توصيل (شركات التوصيل ← ⚙️ إعداد): تغليف، تكلفة توصيل تقديرية، تأمين؛ فارغ = الإعداد العام في «إعدادات التكاليف». تُطبَّق على طلبات الشركة نفسها فقط فلا تختلط مصاريف ياليدين بويكان */
+  /* مرة واحدة: الشركات غير الافتراضية (ياليدين حين كانت الافتراضية سابقاً…) تُثبَّت لها المصاريف العامة الحالية كمصاريف خاصة، فتبقى أرقام فترتها كما هي ولا يغيّرها تعديل مصاريف الشركة الافتراضية الجديدة (ويكان) */
+  async coExpMigrate(){
+    const set = this.fin && this.fin.set, cfg = this.deliveryCfg; if(!set || !cfg || !Object.keys(cfg).length || Priv._bad.finset) return false;
+    if(await Priv.get("coexpmig2", false)) return false;
+    const def = Object.keys(cfg).find(k=>cfg[k] && cfg[k].isDefault); if(!def) return false; let ch = false;
+    const real = { xPack: Number(set.packaging) || 0, xDel: Number(set.delVal) || 0, xDelMode: set.delMode === "val" ? "val" : undefined, xIns: Number(set.insVal) || 0, xInsMode: set.insMode === "val" ? "val" : undefined };
+    Object.keys(cfg).forEach(k=>{ const c = cfg[k]; if(!c || k === def) return;
+      const none = c.xPack === undefined && c.xDel === undefined && c.xIns === undefined, faulty = c.xPack === 0 && c.xDel === 100 && c.xDelMode === undefined && c.xIns === 0 && c.xInsMode === undefined;      /* faulty: توقيع الترحيل الأول الذي ثبّت الافتراضيات بدل إعداداتك الفعلية */
+      if(none || faulty){ ["xPack", "xDel", "xDelMode", "xIns", "xInsMode"].forEach(f=>{ if(real[f] === undefined) delete c[f]; else c[f] = real[f]; }); ch = true; } });
+    if(ch){ try{ this.saveDeliveryCfgToStorage(); }catch(e){} } await Priv.set("coexpmig2", true); return ch;
+  },
+  /* مرة واحدة: ياليدين كانت تحمل في الكود عمولة COD 0.75٪ ورسم إرجاع 250 بلا إعداد؛ صارت كل الأرقام من الإعدادات فقط، فتُكتب هاتان القيمتان في إعداد ياليدين صراحةً (فتبقى أرقامك كما هي وتعدّلها متى شئت) */
+  async coExpMigrate3(){
+    const cfg = this.deliveryCfg; if(!cfg || !cfg.yalidine || await Priv.get("coexpmig3", false)) return false; let ch = false; const y = cfg.yalidine;
+    if(y.codPct === undefined || y.codPct === ""){ y.codPct = 0.75; ch = true; } if(y.retFee === undefined || y.retFee === ""){ y.retFee = 250; ch = true; }
+    if(ch){ try{ this.saveDeliveryCfgToStorage(); }catch(e){} } await Priv.set("coexpmig3", true); return ch;
+  },
+  coExp(o){
+    const S = this.fin.set, c = ((this.deliveryCfg || {})[this.costCo(o)]) || {}, has = v=>v !== undefined && v !== null && v !== "" && isFinite(Number(v)) && Number(v) >= 0;
+    return { pack: has(c.xPack) ? Number(c.xPack) : (Number(S.packaging) || 0),
+      delMode: has(c.xDel) ? (c.xDelMode === "val" ? "val" : "pct") : S.delMode, delVal: has(c.xDel) ? Number(c.xDel) : (Number(S.delVal) || 0),
+      insMode: has(c.xIns) ? (c.xInsMode === "val" ? "val" : "pct") : S.insMode, insVal: has(c.xIns) ? Number(c.xIns) : (Number(S.insVal) || 0) };
+  },
   carrierCost(o){
     const w = Admin.wCo(o.wilaya);
-    const S = this.fin.set; if(S.delMode === "val") return Number(S.delVal) || 0;
+    const E = this.coExp(o); if(E.delMode === "val") return Number(E.delVal) || 0;
     const base = w ? (o.dtype === "stop" ? w.stop : w.home) : (Number(o.fee) || 0);
-    return Math.round(base * ((Number(S.delVal) || 0) / 100));
+    return Math.round(base * ((Number(E.delVal) || 0) / 100));
   },
-  insCost(price){ const S = this.fin.set; return S.insMode === "val" ? (Number(S.insVal) || 0) : Math.round(price * (Number(S.insVal) || 0) / 100); },
+  insCost(price, o){ const S = o ? this.coExp(o) : this.fin.set; return S.insMode === "val" ? (Number(S.insVal) || 0) : Math.round(price * (Number(S.insVal) || 0) / 100); },
   retCo(o){ try{ const k = o ? this.orderCoKey(o) : ""; return k && k !== "none" ? k : ""; }catch(e){ return ""; } },
   /* رقم «رسم الإرجاع» المضبوط لشركة الطلب في «شركات التوصيل ← إعداد» (مثلاً DHD = 50) ← قيمة الإعدادات ← 0 (لا ثابت مفترض)؛ وغرامة التأخر لياليدين */
+  /* رسم الإرجاع الذي ضبطه صاحب المتجر لشركة الطلب (شركات التوصيل ← ⚙️ إعداد؛ 0 مقبول) يسبق الرقم المستخرَج من طرد الشركة (taxe_retour ليس مبلغاً بالدينار عند ويكان)؛ null = لم يُضبط فيُؤخذ رقم الطرد ثم الافتراضي */
+  retFeeSet(o){ const k = this.retCo(o); if(!k) return null; const c = ((this.deliveryCfg || {})[k] || {}).retFee, r = Number(c); return (c !== undefined && c !== null && c !== "" && isFinite(r) && r >= 0) ? r : null; },
   retCost(est, o){ const S = this.fin.set, k = this.retCo(o); if(k){ const c = ((this.deliveryCfg || {})[k] || {}).retFee, r = Number(c); if(c !== undefined && c !== null && c !== "" && isFinite(r) && r >= 0) return r; } return S.retMode === "val" && Number(S.retVal) > 0 ? Number(S.retVal) : 0; },
   /* حساب الأرباح لكل منتج في فترة: livree = محقق، echec = خسارة (توصيل + إرجاع + تغليف؛ البضاعة تعود للمخزون)، confirmee/expediee = متوقع */
   /* تكلفة بند في الطلب: إن عُرّفت للمنتج «تكلفة عرض» لهذا العدد من القطع (مثلاً عرض 2+1 = علبتان + قارورة) تُستعمل كما هي، وإلا سعر الشراء × الكمية */
@@ -6385,7 +6467,7 @@ const Admin = {
   computeFinance(days, range){
     this._adCampsC = null;
     /* range = {from,to} بالمللي ثانية (اختياري) يغلب days؛ to حصرية. يملأ أيضاً K.parts/pre/byDay/bySrc/byWil لتبويب «الربح الحقيقي» (إضافة فقط: لا يغيّر الأرقام الأصلية) */
-    let since = range && range.from != null ? range.from : (days > 0 ? Date.now() - days * 86400000 : 0); { const _c = (typeof AdminArchive !== "undefined") ? AdminArchive.cut() : 0; if(_c && since < _c) since = _c; } const until = range && range.to != null ? range.to : 0, S = this.fin.set, per = {}, K = { real:0, exp:0, delivered:0, failed:0, open:0, revenue:0, adTotal:0, parts:{ rev:0, cogs:0, del:0, pack:0, retLoss:0 }, byDay:{}, bySrc:{}, byWil:{} };
+    let since = range && range.from != null ? range.from : (days > 0 ? Date.now() - days * 86400000 : 0); { const _c = (typeof AdminArchive !== "undefined") ? AdminArchive.cut() : 0; if(_c && since < _c) since = _c; } const until = range && range.to != null ? range.to : 0, S = this.fin.set, per = {}, K = { real:0, exp:0, delivered:0, failed:0, open:0, revenue:0, adTotal:0, parts:{ rev:0, cogs:0, del:0, pack:0, retLoss:0, retPack:0 }, byDay:{}, bySrc:{}, byWil:{} };
     const succ = {}, succAll = { n:0 }; this.orders.forEach(o=>{ const t = new Date(o.date).getTime(); if(since && !(t >= since)) return; if(until && !(t < until)) return; if(o.status !== "livree") return; const ls = this.orderLines(o); if(!ls.length) return; succAll.n++; new Set(ls.map(l=>l.p.slug)).forEach(sl=>{ succ[sl] = (succ[sl] || 0) + 1; }); });
     /* v1.89.228: لكل حملة نافذة زمنية (من/إلى): تكلفة الإعلان تُحمَّل فقط على طلبات تاريخها داخل النافذة، وعدد الطلبات الناجحة للحملة يُحسب داخل نافذتها كلها (لا الفترة المعروضة)؛ حملة بلا نافذة = السلوك القديم (تشمل كل الطلبات) */
     const succW = {}; this.orders.forEach(o=>{ if(o.status !== "livree") return; const t = new Date(o.date).getTime(); new Set(this.orderLines(o).map(l=>l.p.slug)).forEach(sl=>{ const c = this.adPick(sl, t, o); if(c && c.win){ succW[c.id] = (succW[c.id] || 0) + 1; } }); });
@@ -6395,28 +6477,29 @@ const Admin = {
         if(dly) v = succD[pk.id + "|" + dk] ? (Number(pk.cfg.a) || 0) / succD[pk.id + "|" + dk] * (Number(pk.cfg.m) || 1) : (Number(pk.cfg.a) || 0) * (Number(pk.cfg.m) || 1);
         else if(pk && pk.win) v = this.adCalc(pk.cfg, succW[pk.id] || 0); else { const c = pk ? pk.cfg : (this.fin.set.ad || { method:"fixed", a:0 }); v = this.adCalc(c, c === S.ad ? succAll.n : (succ[sl] || 0)); }
         return (adNow[key] = v); }, adFixed = (sl, t, o)=>{ const pk = this.adPick(sl, t, o), c = pk ? pk.cfg : (this.fin.set.ad || { method:"fixed", a:0 }); return (c.method === "fixed" || (c.daily && c.method === "spend")) ? adFor(sl, t) : 0; };   // الطرق الأخرى تحمل كلفة الطلبات الفاشلة داخلها
-    const row = p=>per[p.slug] || (per[p.slug] = { p, units:0, expUnits:0, retUnits:0, revenue:0, cogs:0, delivery:0, pack:0, ad:0, feeIn:0, realN:0, estN:0, loss:0, adL:0, retC:0, profit:0, expProfit:0 });
+    const row = p=>per[p.slug] || (per[p.slug] = { p, units:0, expUnits:0, retUnits:0, revenue:0, cogs:0, delivery:0, pack:0, retPk:0, ad:0, feeIn:0, realN:0, estN:0, loss:0, adL:0, retC:0, profit:0, expProfit:0 });
     const coF = range && range.co && range.co !== "all" ? range.co : "";          /* تصفية بشركة توصيل واحدة (اختياري) */
     this.orders.forEach(o=>{
       const t = new Date(o.date).getTime(); if(since && !(t >= since)) return; if(until && !(t < until)) return;
       if(!["livree","echec","confirmee","expediee"].includes(o.status)) return;
       if(coF && this.costCo(o) !== coF) return;
       const lines = this.orderLines(o); if(!lines.length) return;
-      const sum = lines.reduce((a,l)=>a + l.total, 0) || lines.length, fee = Number(o.fee) || 0, disc = Number(o.discount) || 0, est = this.carrierCost(o), act = this.actualFees(o), real = this.realFees(o), price = Math.max(0, (Number(o.total) || 0) - fee), pack = S.packaging,
+      const sum = lines.reduce((a,l)=>a + l.total, 0) || lines.length, fee = Number(o.fee) || 0, disc = Number(o.discount) || 0, est = this.carrierCost(o), act = this.actualFees(o), real = this.realFees(o), price = Math.max(0, (Number(o.total) || 0) - fee), pack = this.coExp(o).pack,
         fin = ((this.shipRaw[o.id] || {}).fin) || null, useFin = S.useReal !== false && !!fin && fin.fee != null && fin.fee >= 0,      // أرقام الطرد الفعلية من قائمة الشركة (توصيل، نسبة COD، رسم الإرجاع) تسبق التعريفة
         useReal = useFin || (S.useReal !== false && !!(real && real.delivery != null)), useAct = S.useReal !== false && !!act && (/livr/i.test(act.st) ? o.status === "livree" : /retour/i.test(act.st) ? o.status === "echec" : false),
-        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price) : est + this.insCost(price) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
-        ret = useAct ? act.ret : (fin && fin.tr > 0 ? Number(fin.tr) : this.retCost(est, o) + this.retLate(o));      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
+        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * this.coCodPct(o) / 100) + this.insCost(price, o) : useReal ? real.delivery + Math.round(price * this.coCodPct(o) / 100) + this.insCost(price, o) : est + this.insCost(price, o) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
+        ret = useAct ? act.ret : this.retCost(est, o) + this.retLate(o);      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
       K.actN = (K.actN || 0) + (useAct ? 1 : 0); K.realN = (K.realN || 0) + (!useAct && useReal ? 1 : 0); K.estN = (K.estN || 0) + (!useAct && !useReal ? 1 : 0);
       let od = 0, odPre = 0;      // أثر الطلب على الربح المحقق (od) وقبل الإعلان (odPre)
       lines.forEach(l=>{
         const share = (sum === lines.length && !lines.reduce((a,x)=>a + x.total, 0)) ? 1 / lines.length : l.total / sum, r = row(l.p);
         const cost = Number(this.fin.costs[l.p.slug]) || 0;
-        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; const loss = Math.round((ret + pack) * share) + adF; r.loss += loss; r.adL += adF; r.retC += loss - adF; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (loss - adF); K.parts.retLoss += loss - adF; }
+        const bc = (cp=>{ const id = cp ? cp.id : "-"; return (K.byCamp || (K.byCamp = {}))[id] || (K.byCamp[id] = { units:0, exp:0, ret:0, profit:0, ad:0, rev:0 }); })(this.adPick(l.p.slug, t, o));
+        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; bc.ret += l.qty; bc.profit -= Math.round(ret * share) + Math.round((S.retPack == null ? 50 : Number(S.retPack) || 0) * share) + adF; bc.ad += adF; K.retFeeTotal = (K.retFeeTotal || 0) + Math.round(ret * share); const rf = Math.round(ret * share), pk2 = Math.round((S.retPack == null ? 50 : Number(S.retPack) || 0) * share), loss = rf + pk2 + adF; r.loss += loss; r.adL += adF; r.retC += rf; r.retPk += pk2; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (rf + pk2); K.parts.retLoss += rf; K.parts.retPack += pk2; }      /* «خسارة المرتجعات» = رسم الإرجاع فقط (0 مع ويكان إن كان رسمها 0)؛ تغليف الطلب الراجع يُحسب مع التغليف لا مع المرتجعات (المجموع كما هو) */
         else{
           const rev = l.total - Math.round(disc * share) + Math.round(fee * share), cogs = this.lineCogs(l.p.slug, l.qty), del = Math.round(car * share), pk = Math.round(pack * share), ad = Math.round(adFor(l.p.slug, t, o)), pr = rev - cogs - del - pk - ad; K.adTotal += ad;
-          if(o.status === "livree"){ r.units += l.qty; r.revenue += rev; r.cogs += cogs; r.delivery += del; r.pack += pk; r.ad += ad; r.feeIn += Math.round(fee * share); (useReal || useAct) ? r.realN++ : r.estN++; r.profit += pr; K.real += pr; K.revenue += rev; od += pr; odPre += pr + ad; K.parts.rev += rev; K.parts.cogs += cogs; K.parts.del += del; K.parts.pack += pk; }
-          else { r.expUnits += l.qty; r.expProfit += pr; K.exp += pr; }
+          if(o.status === "livree"){ bc.units += l.qty; bc.profit += pr; bc.ad += ad; bc.rev += rev; r.units += l.qty; r.revenue += rev; r.cogs += cogs; r.delivery += del; r.pack += pk; r.ad += ad; r.feeIn += Math.round(fee * share); (useReal || useAct) ? r.realN++ : r.estN++; r.profit += pr; K.real += pr; K.revenue += rev; od += pr; odPre += pr + ad; K.parts.rev += rev; K.parts.cogs += cogs; K.parts.del += del; K.parts.pack += pk; }
+          else { bc.exp += l.qty; r.expUnits += l.qty; r.expProfit += pr; K.exp += pr; }
         }
       });
       if(o.status === "livree") K.delivered++; else if(o.status === "echec") K.failed++; else K.open++;
@@ -6427,7 +6510,7 @@ const Admin = {
       }
     });
     /* v1.89.132 (لجنة الخبراء): إنفاق حملة بلا أي طلب ناجح كان يُحسب 0 فيبدو الربح سليماً — صار خسارة صريحة */
-    K.adIdle = 0; K.adIdleBy = {}; const idl = (sl, v)=>{ K.adIdle += v; K.adIdleBy[sl] = (K.adIdleBy[sl] || 0) + v; }; this.adAllCamps().forEach(c=>{ const k = c.cfg; if(!k || k.off) return; if(!(k && k.method === "spend" && (Number(k.a) || 0) > 0 && !(Number(k.n) > 0)) || !this.products.some(p=>p.slug === c.slug)) return;
+    K.adIdle = 0; K.adIdleBy = {}; const idl = (sl, v)=>{ K.adIdle += v; K.adIdleBy[sl] = (K.adIdleBy[sl] || 0) + v; }; this.adCampsEff().forEach(c=>{ const k = c.cfg; if(!k || k.off) return; if(!(k && (k.method === "spend" || k.method === "pool") && (Number(k.a) || 0) > 0 && !(Number(k.n) > 0)) || !this.products.some(p=>p.slug === c.slug)) return;
       if(k.daily){      /* أيام الحملة اليومية بلا أي طلب مسلَّم: إنفاقها خسارة صريحة */
         const now = Date.now(); let st = c.win && isFinite(c.win.f) ? c.win.f : 0; if(!st){ this.orders.forEach(o=>{ const t = new Date(o.date).getTime(); if(o.status === "livree" && this.orderLines(o).some(l=>l.p.slug === c.slug) && (!st || t < st)) st = t; }); } if(!st) return;
         const en = Math.min(c.win && isFinite(c.win.e) ? c.win.e : now, now); let n = 0;
@@ -6455,9 +6538,34 @@ const Admin = {
   /* مفتاح الحملة في fin.ads: «slug» للأولى و«slug#2» و«slug#3»… لحملات إضافية لنفس المنتج */
   adBase(k){ return String(k == null ? "" : k).split("#")[0]; },
   adNewKey(ads, sl){ if(!ads[sl]) return sl; let n = 2; while(ads[sl + "#" + n]) n++; return sl + "#" + n; },
+  /* multi-campaign products: overlapping non-off campaigns form clusters; tracked cluster (orders tagged with each campaign name) -> per-campaign attribution via adPick; untracked -> pooled campaign (sum of spends over all product orders in the cluster window) */
+  adClusters(list){
+    const L = list.slice().sort((a, b)=>(a.win ? a.win.f : -Infinity) - (b.win ? b.win.f : -Infinity)), out = []; let cur = null, end = -Infinity;
+    L.forEach(c=>{ const f = c.win ? c.win.f : -Infinity, e = c.win ? c.win.e : Infinity; if(cur && f <= end){ cur.push(c); end = Math.max(end, e); } else { cur = [c]; out.push(cur); end = e; } });
+    return out;
+  },
+  adTracked(sl, g){
+    const names = g.map(c=>String((c.cfg && c.cfg.name) || "").trim().toLowerCase()); if(names.some(n=>!n)) return false; const hit = names.map(()=>0);
+    this.orders.forEach(o=>{ const nm = o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : ""; if(!nm) return; const t = new Date(o.date).getTime(); if(!this.orderLines(o).some(l=>l.p.slug === sl)) return;
+      g.forEach((c, i)=>{ const W = c.win; if(names[i] === nm && (!W || (t >= W.f && t <= W.e))) hit[i]++; }); });
+    return hit.every(x=>x > 0);
+  },
+  adPool(sl, g){
+    const D = c=>!!(c.cfg.daily && c.cfg.method === "spend"), all = g.every(D); if(!all && g.some(D)) return null;      /* يومية مع غير يومية: لا تجميع (تبقى منفصلة وتُنبَّه) */
+    let sp = 0, po = 0; g.forEach(c=>{ const k = c.cfg; if(k.method === "fixed") po += Number(k.a) || 0; else sp += (Number(k.a) || 0) * (Number(k.m) || 1); });
+    const fs = g.map(c=>c.cfg.from || ""), ts = g.map(c=>c.cfg.to || ""), cfg = { method: all ? "spend" : (po && !sp ? "fixed" : (po ? "pool" : "spend")), a: po && !sp && !all ? po : sp, po, m: 1, n: 0, name: g.map(c=>(c.cfg.name && String(c.cfg.name).trim()) || sl).join(" + "), from: fs.some(x=>!x) ? "" : fs.slice().sort()[0], to: ts.some(x=>!x) ? "" : ts.slice().sort().pop() };
+    if(all) cfg.daily = true; if(!cfg.from) delete cfg.from; if(!cfg.to) delete cfg.to; if(!cfg.po) delete cfg.po;
+    return { id: sl + "#pool:" + g.map(c=>c.id).join("+"), slug: sl, cur: true, pooled: true, parts: g, cfg, win: this.adWinOf(cfg) };
+  },
+  adCampsEff(){
+    const L = this.adAllCamps(), by = {}, out = L.filter(c=>!c.cfg || c.cfg.off);
+    L.forEach(c=>{ if(c.cfg && !c.cfg.off) (by[c.slug] || (by[c.slug] = [])).push(c); });
+    Object.keys(by).forEach(sl=>{ this.adClusters(by[sl]).forEach(g=>{ const P = g.length > 1 && !this.adTracked(sl, g) ? this.adPool(sl, g) : null; if(P) out.push(P); else g.forEach(c=>out.push(c)); }); });
+    return out;
+  },
   /* حملة الطلب: عدة حملات لنفس المنتج ⟵ الأولوية للحملة التي يطابق اسمُها (utm_campaign) وسمَ الطلب «📣 الحملة» داخل نافذتها، وإلا أول حملة تغطي تاريخ الطلب، وإلا حملة بلا نافذة */
   adPick(sl, t, o){
-    let legacy = null, first = null; const L = this._adCampsC || (this._adCampsC = this.adAllCamps());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
+    let legacy = null, first = null; const L = this._adCampsC || (this._adCampsC = this.adCampsEff());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
     const nm = o && o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : "";
     for(const c of L){ if(c.slug !== sl || (c.cfg && c.cfg.off)) continue;
       const inW = c.win ? (t >= c.win.f && t <= c.win.e) : true; if(!inW) continue;
@@ -6467,7 +6575,7 @@ const Admin = {
   },
   adCfgFor(sl){ const c = this.fin.ads && this.fin.ads[sl]; return (c && c.method && c.method !== "inherit") ? c : (this.fin.set.ad || { method:"fixed", a:0 }); },
   adCalc(c, nSucc){
-    if(!c) return 0; const a = Number(c.a) || 0, b = Number(c.b) || 0, m = Number(c.m) || 2, n = Number(c.n) || 0;
+    if(!c) return 0; if(c.method === "pool") return (nSucc ? (Number(c.a) || 0) / nSucc : 0) + (Number(c.po) || 0); const a = Number(c.a) || 0, b = Number(c.b) || 0, m = Number(c.m) || 2, n = Number(c.n) || 0;
     if(c.method === "costx"){ const cost = a > 0 ? a : (b > 0 && nSucc ? b / nSucc : 0); return cost * m; }     // Cost غير معروف ⟵ إنفاق الحملة ÷ الطلبات الناجحة
     if(c.method === "spend"){ const d = n > 0 ? n : nSucc; return d ? a / d * (Number(c.m) || 1) : 0; }
     return a;
@@ -6493,22 +6601,47 @@ const Admin = {
   /* حصيلة كل حملة ضمن نافذتها ∩ الفترة المختارة (range: {from,to} بالميلي ثانية؛ 0 = مفتوح؛ to حصري) + المجموع */
   adSummary(range){
     const keep = { n: this._adNow, s: this._adSucc, w: this._adWin }, now = Date.now(), DAY = 86400000, out = [], rf = (range && range.from) || 0, rt = (range && range.to) || 0;
-    this.adAllCamps().forEach(c=>{
+    const R = this.computeFinance(0, { from: rf, to: rt }), BC = (R.K && R.K.byCamp) || {}, ZERO = { units:0, exp:0, ret:0, profit:0, ad:0, rev:0 };      /* نسبة كل طلب إلى حملته (adPick) لا إلى نافذتها فقط: تداخل النوافذ لا يضاعف الطلبات */
+    this.adCampsEff().forEach(c=>{
       const p = this.products.find(x=>x.slug === c.slug); if(!p) return; const W = c.win, k = c.cfg, f = W && isFinite(W.f) ? W.f : 0, e = W && isFinite(W.e) ? W.e + 1 : 0;
       const F = Math.max(f, rf), T = e && rt ? Math.min(e, rt) : (e || rt); if(F && T && T <= F) return;
-      const R = this.computeFinance(0, { from: F, to: T }), r = R.per[c.slug] || { units:0, expUnits:0, retUnits:0, revenue:0, ad:0, profit:0, loss:0, expProfit:0 };
-      const campEnd = Math.min(e || now, now), ovEnd = Math.min(T || now, now), campDays = f ? Math.max(1, Math.ceil((campEnd - f) / DAY)) : 0, ovDays = Math.max(0, Math.ceil((ovEnd - (F || f || (now - 30 * DAY))) / DAY));
+      const r = BC[c.id] || ZERO, campEnd = Math.min(e || now, now), ovEnd = Math.min(T || now, now), campDays = f ? Math.max(1, Math.ceil((campEnd - f) / DAY)) : 0, ovDays = Math.max(0, Math.ceil((ovEnd - (F || f || (now - 30 * DAY))) / DAY));
+      const one = kk=>{ if(kk.daily) return (Number(kk.a) || 0) * Math.max(0, Math.min(800, ovDays)); return (Number(kk.a) || 0) * (rf || rt ? (campDays ? Math.min(1, ovDays / campDays) : 1) : 1); };
       let spend;
-      if(k.method === "fixed") spend = Math.round(r.ad);
-      else if(k.daily) spend = Math.round((Number(k.a) || 0) * Math.max(0, Math.min(800, ovDays)));
-      else spend = Math.round((Number(k.a) || 0) * (rf || rt ? (campDays ? Math.min(1, ovDays / campDays) : 1) : 1));
-      const pre = Math.round(r.profit + r.ad), net = Math.round(r.profit - (k.method === "fixed" ? 0 : Math.max(0, spend - r.ad)));
-      out.push({ c, p, spend, pre, net, units: r.units, exp: r.expUnits, ret: r.retUnits, roi: spend > 0 ? net / spend * 100 : null, f, e, ended: !!(k.to && k.to < this.isoDay()) });
+      if(k.off) spend = 0;
+      else if(k.method === "fixed") spend = Math.round(r.ad);
+      else if(k.method === "pool") spend = Math.round(one(Object.assign({}, k, { daily: false })) + (Number(k.po) || 0) * (r.units + r.ret));
+      else spend = Math.round(one(k));
+      const fixedLike = k.method === "fixed", pre = Math.round(r.profit + r.ad), net = Math.round(r.profit - (fixedLike ? 0 : Math.max(0, spend - r.ad)));
+      out.push({ c, p, spend, pre, net, units: r.units, exp: r.exp, ret: r.ret, roi: spend > 0 ? net / spend * 100 : null, f, e, ended: !!(k.to && k.to < this.isoDay()), pooled: !!c.pooled });
     });
     this._adNow = keep.n; this._adSucc = keep.s; this._adWin = keep.w; this._adCampsC = null;
+    /* الأعلى: النشطة ثم المنتهية ثم المعطَّلة (ثابت الترتيب داخل كل مجموعة) */
+    const rank = x=>x.c.cfg.off ? 3 : x.ended ? 2 : 1; out.forEach((x, i)=>{ x.i = i; }); out.sort((x, y)=>rank(x) - rank(y) || x.i - y.i);
     const tot = out.reduce((a, x)=>({ spend: a.spend + x.spend, net: a.net + x.net, pre: a.pre + x.pre, units: a.units + x.units, exp: a.exp + x.exp, ret: a.ret + x.ret }), { spend: 0, net: 0, pre: 0, units: 0, exp: 0, ret: 0 });
     tot.roi = tot.spend > 0 ? tot.net / tot.spend * 100 : null; return { rows: out, tot };
   },
+  /* تدقيق الحملات: قيمة الإنفاق والفترة، وتداخل حملات المنتج الواحد وإمكان تتبع طلبات كل حملة. يعيد { W: {معرّف الحملة: [{lv,t}]}, notes: [نص لكل منتج] } */
+  adAudit(){
+    const today = this.isoDay(), L = this.adAllCamps().filter(c=>this.products.some(p=>p.slug === c.slug)), W = {}, notes = [], add = (id, lv, t)=>{ (W[id] || (W[id] = [])).push({ lv, t }); };
+    const title = sl=>{ const p = this.products.find(x=>x.slug === sl); return p ? p.title : sl; }, nm = c=>(c.cfg.name && String(c.cfg.name).trim()) || title(c.slug), per = c=>(c.cfg.from ? "من " + c.cfg.from : "بلا بداية") + (c.cfg.to ? " إلى " + c.cfg.to : "");
+    L.forEach(c=>{ if(!c.cur) return; const k = c.cfg, val = Number(k.a) || 0; if(k.off) return;
+      if(!val) add(c.id, "err", k.method === "fixed" ? "قيمة الإعلان لكل طلب صفر" : "لا قيمة محدَّدة لتكلفة الحملة");
+      if(k.from && k.to && k.to < k.from) add(c.id, "err", "تاريخ النهاية قبل البداية");
+      if(k.daily && !k.from) add(c.id, "err", "الإنفاق اليومي يحتاج تاريخ بداية");
+      if(!k.from && !(k.daily)) add(c.id, "warn", "بلا تاريخ بداية: تُحمَّل على كل طلبات المنتج منذ البداية");
+      if(k.from && k.from > today) add(c.id, "info", "لم تبدأ بعد (تبدأ " + k.from + ")");
+      if(k.to && k.to < today) add(c.id, "info", "انتهت فترتها: تُحتسب على طلباتها حتى " + k.to + " فقط");
+    });
+    const by = {}; L.forEach(c=>{ if(c.cfg && !c.cfg.off) (by[c.slug] || (by[c.slug] = [])).push(c); });
+    Object.keys(by).forEach(sl=>{ this.adClusters(by[sl]).forEach(g=>{ if(g.length < 2) return; const names = g.map(nm).join(" + "), tr = this.adTracked(sl, g);
+      if(tr){ g.forEach(c=>{ if(c.cur) add(c.id, "info", "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن طلباتها موسومة باسم كل حملة فتُنسب كل حملة لطلباتها"); }); notes.push({ lv: "info", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ") وطلباتها موسومة بأسمائها ← تُحسب ربحية كل حملة على طلباتها وبحالتها عند شركة التوصيل" }); return; }
+      const P = this.adPool(sl, g), why = g.some(c=>!(c.cfg.name && String(c.cfg.name).trim())) ? "بعض الحملات بلا اسم utm_campaign" : "لا طلبات موسومة بأسماء الحملات في المنصة";
+      if(P){ g.forEach(c=>{ if(c.cur) add(c.id, "warn", "تتداخل مع حملة أخرى لهذا المنتج ولا يمكن تمييز طلباتها (" + why + "): يُحسب مجموع الحملات على كل طلبات المنتج"); }); notes.push({ lv: "warn", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ") — تعذّر تتبع الطلبات بحملاتها (" + why + ") فيُحسب مجموع الحملات على كل طلبات المنتج دون تمييز" }); }
+      else { g.forEach(c=>{ if(c.cur) add(c.id, "err", "حملات يومية وغير يومية متداخلة لهذا المنتج: لا يمكن تجميعها"); }); notes.push({ lv: "err", t: title(sl) + ": حملات يومية وغير يومية متداخلة (" + names + ") — لا يمكن تجميعها؛ افصل فتراتها" }); } }); });
+    return { W, notes };
+  },
+  adAuditHtml(list){ return (list || []).length ? '<ul class="ads-w">' + list.map(w=>'<li class="' + w.lv + '">' + escH(w.t) + '</li>').join("") + '</ul>' : ""; },
   adRangeMs(){
     const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), now = new Date(), day0 = d=>{ const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }, DAY = 86400000;
     if(R.preset === "7") return { from: day0(now) - 6 * DAY, to: day0(now) + DAY };
@@ -6526,7 +6659,8 @@ const Admin = {
     const box = $f("ad-sum"); if(!box) return; const R = this._adRange || (this._adRange = { preset: "all", from: "", to: "" }), rg = this.adRangeMs(), S = this.adSummary(rg), nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), I = n=>this.fxIc(n), DAY = 86400000, now = Date.now();
     const chips = [["all", "كل المدة"], ["7", "آخر 7 أيام"], ["30", "آخر 30 يوماً"], ["month", "هذا الشهر"]].map(x=>'<button type="button" class="ads-ch' + (R.preset === x[0] ? " on" : "") + '" onclick="Admin.adRange(\'preset\',\'' + x[0] + '\')">' + x[1] + '</button>').join("");
     const bar = '<div class="ads-cal"><span class="ads-ci">' + I("cal") + '</span><div class="ads-chips">' + chips + '</div><label>من <input type="date" value="' + escH(R.preset === "custom" ? R.from : "") + '" onchange="Admin.adRange(\'from\',this.value)"></label><label>إلى <input type="date" value="' + escH(R.preset === "custom" ? R.to : "") + '" onchange="Admin.adRange(\'to\',this.value)"></label></div>';
-    if(!S.rows.length){ box.innerHTML = bar + '<div class="ad-empty">لا توجد حملات ضمن هذه الفترة.</div>'; return; }
+    const AU = this.adAudit(), notes = AU.notes.length ? '<div class="ads-aud">' + AU.notes.map(n=>'<div class="ads-an ' + n.lv + '">' + escH(n.t) + '</div>').join("") + '</div>' : "";
+    if(!S.rows.length){ box.innerHTML = bar + notes + '<div class="ad-empty">لا توجد حملات ضمن هذه الفترة.</div>'; return; }
     const T = S.tot, hero = '<div class="ads-hero"><div class="ads-h1"><span>إجمالي الإنفاق الإعلاني</span><b>' + nf(T.spend) + ' دج</b></div><div class="ads-h2 ' + (T.net >= 0 ? "pos" : "neg") + '"><span>الصافي بعد الإعلان</span><b>' + nf(T.net) + ' دج</b></div><div class="ads-h3"><span>طلبات (مسلّمة / في الطريق / مرتجعة)</span><b>' + T.units + ' / ' + T.exp + ' / ' + T.ret + '</b></div><div class="ads-h3"><span>العائد على الإنفاق</span><b>' + (T.roi == null ? "—" : Math.round(T.roi) + "%") + '</b></div></div>';
     // الخط الزمني: محور من أبكر بداية (أو بداية الفترة) إلى اليوم/أبعد نهاية
     const starts = S.rows.map(x=>x.f || (now - 30 * DAY)), ends = S.rows.map(x=>x.e || now);
@@ -6534,10 +6668,10 @@ const Admin = {
     const ticks = []; { const d = new Date(A); d.setDate(1); d.setHours(0, 0, 0, 0); if(d.getTime() < A) d.setMonth(d.getMonth() + 1); for(let n = 0; d.getTime() <= B && n < 24; n++){ ticks.push({ p: pc(d.getTime()), t: d.toLocaleDateString("ar-DZ", { month: "short", year: "2-digit" }) }); d.setMonth(d.getMonth() + 1); } }
     const tl = '<div class="ads-tl"><div class="ads-tl-h"><b>الخط الزمني للحملات</b><small>' + new Date(A).toLocaleDateString("fr-DZ") + ' ← ' + new Date(B).toLocaleDateString("fr-DZ") + '</small></div><div class="ads-axis">' + ticks.map(x=>'<span style="inset-inline-start:' + x.p + '%">' + x.t + '</span>').join("") + '</div>' +
       S.rows.map(x=>{ const a = pc(x.f || A), b2 = pc(x.e || now), w = Math.max(1.5, b2 - a), nm = (x.c.cfg.name && String(x.c.cfg.name).trim()) || x.p.title; return '<div class="ads-tr"><span class="ads-tn">' + escH(nm) + '</span><div class="ads-tk"><i class="' + (x.c.cfg.off ? "off" : x.ended ? "end" : "on") + '" style="inset-inline-start:' + a + '%;width:' + w + '%"></i></div></div>'; }).join("") + '</div>';
-    const cards = '<div class="ads-cards">' + S.rows.map(x=>{ const k = x.c.cfg, nm = (k.name && String(k.name).trim()) || x.p.title, st = k.off ? "معطّلة" : x.ended ? "متوقفة" : "نشطة";
+    const cards = '<div class="ads-cards">' + S.rows.map(x=>{ const k = x.c.cfg, nm = (k.name && String(k.name).trim()) || x.p.title, st = k.off ? "معطّلة" : x.ended ? "متوقفة" : x.pooled ? "مجمَّعة" : "نشطة", wl = x.pooled ? [{ lv: "warn", t: "مجموع " + x.c.parts.length + " حملات يُحسب على كل طلبات المنتج دون تمييز (تعذّر تتبع الطلبات بحملاتها)" }] : (AU.W[x.c.id] || []);
       return '<div class="ads-card' + (k.off ? " off" : "") + '"><div class="ads-ct"><b>' + escH(nm) + '</b><span class="ads-st ' + (k.off ? "off" : x.ended ? "end" : "on") + '">' + st + '</span></div><small>' + escH(x.p.title) + (k.from ? " · من " + escH(k.from) : "") + (k.to ? " إلى " + escH(k.to) : "") + '</small>' +
-        '<div class="ads-cm"><div><span>الإنفاق</span><b>' + nf(x.spend) + ' دج</b></div><div><span>الصافي بعد الإعلان</span><b class="' + (x.net >= 0 ? "pos" : "neg") + '">' + nf(x.net) + ' دج</b></div><div><span>الطلبات</span><b>' + x.units + ' / ' + x.exp + ' / ' + x.ret + '</b></div><div><span>العائد</span><b class="' + (x.roi != null && x.roi < 0 ? "neg" : "") + '">' + (x.roi == null ? "—" : Math.round(x.roi) + "%") + '</b></div></div></div>'; }).join("") + '</div>';
-    box.innerHTML = bar + hero + tl + cards;
+        this.adAuditHtml(wl) + '<div class="ads-cm"><div><span>الإنفاق</span><b>' + nf(x.spend) + ' دج</b></div><div><span>الصافي بعد الإعلان</span><b class="' + (x.net >= 0 ? "pos" : "neg") + '">' + nf(x.net) + ' دج</b></div><div><span>الطلبات</span><b>' + x.units + ' / ' + x.exp + ' / ' + x.ret + '</b></div><div><span>العائد</span><b class="' + (x.roi != null && x.roi < 0 ? "neg" : "") + '">' + (x.roi == null ? "—" : Math.round(x.roi) + "%") + '</b></div></div></div>'; }).join("") + '</div>';
+    box.innerHTML = bar + notes + hero + tl + cards;
   },
   renderAds(force){
     const box = $f("fin-ads-rows"); if(!box) return; try{ this.renderAdReport(); }catch(e){ console.warn("adReport", e); } try{ this.renderAdSummary(); }catch(e){ console.warn("adSummary", e); }
@@ -6545,7 +6679,8 @@ const Admin = {
     this.adRowsInit(); const rows = this._adRows, act = this.products.filter(p=>p.slug !== "test" && p.active !== false), open = this._adOpen || (this._adOpen = new Set());
     if(!rows.length){ box.innerHTML = '<div class="ad-empty">لا توجد حملات بعد — اضغط «إضافة حملة جديدة» ثم اختر المنتج وأدخل تكلفة الحملة وعدد الطلبات.</div>'; return; }
     const nf = x=>Math.round(Number(x) || 0).toLocaleString("fr-DZ"), v = x=>(x == null || x === 0 || x === "") ? "" : x, today = this.isoDay(), I = n=>this.fxIc(n);
-    box.innerHTML = rows.map((r, i)=>{
+    const AUD = this.adAudit(), rk = o=>{ const c = o.r.cfg; return !o.r.saved ? 1 : c.off ? 3 : (c.to && c.to < today) ? 2 : 1; };      /* النشطة (والجديدة بعدها) ثم المنتهية ثم المعطَّلة */
+    box.innerHTML = rows.map((r, i)=>({ r, i })).sort((x, y)=>rk(x) - rk(y) || x.i - y.i).map(({ r, i })=>{
       const c = r.cfg, used = new Set(rows.filter((x, j)=>j !== i).map(x=>x.slug)), nS = ((this._adSucc || {})[r.slug]) || 0, mode = c.method === "fixed" ? "fixed" : "m:" + (Number(c.m) || 1), key = r.orig || ("draft" + i);
       const prod = this.products.find(p=>p.slug === r.slug), opts = '<option value="">اختر منتجاً…</option>' + act.map(p=>'<option value="' + escH(p.slug) + '"' + (p.slug === r.slug ? " selected" : "") + '>' + escH(p.title) + '</option>').join("");
       const ended = !!(c.to && c.to < today), st = !r.saved ? '<span class="pill st-pending">جديدة</span>' : c.off ? '<span class="pill st-annulee">⏸ معطّلة</span>' : ended ? '<span class="pill st-annulee">⏹ متوقفة</span>' : '<span class="pill st-livree">🟢 نشطة</span>';
@@ -6555,7 +6690,7 @@ const Admin = {
       const btns = '<button class="small" type="button" onclick="Admin.saveAdRow(' + i + ')">💾 حفظ</button>' + (r.saved ? '<button class="small ' + (c.off ? "gold" : "gray") + '" type="button" onclick="Admin.toggleAdRow(' + i + ')" title="' + (c.off ? "تعيد احتساب تكلفة الحملة" : "تتوقف تكلفة الحملة عن الاحتساب كلياً وتبقى الحملة محفوظة") + '">' + (c.off ? "▶ تفعيل الحملة" : "⏸ تعطيل الحملة") + '</button>' + (ended ? '<button class="small gold" type="button" onclick="Admin.resumeAdRow(' + i + ')" title="تعيد احتساب تكلفة الإعلان على الطلبات الجديدة">▶ استئناف</button><button class="small blue" type="button" onclick="Admin.newAdCampaign(' + i + ')" title="تؤرشف هذه الحملة بأرقامها وتبدأ حملة جديدة للمنتج">🆕 حملة جديدة</button>' : '<button class="small warn" type="button" onclick="Admin.stopAdRow(' + i + ')" title="تتوقف تكلفة الإعلان عن الطلبات التي بعد اليوم">⏹ إيقاف الحملة</button>') : '') + '<button class="small warn" type="button" onclick="Admin.delAdRow(' + i + ')" title="حذف الحملة">🗑</button>';
       return '<details class="ad-camp' + (c.off ? " off" : "") + '" data-ar="' + i + '" data-k="' + escH(key) + '"' + (open.has(key) || !r.saved ? " open" : "") + ' ontoggle="Admin.adTog(this)" oninput="Admin.adLive(' + i + ')" onchange="Admin.adLive(' + i + ')">' +
         '<summary><span class="ad-ic">' + I("mega") + '</span><span class="ad-t"><b>' + escH(title) + '</b><small>' + escH(sub) + '</small></span>' + st + (amt ? '<span class="ad-amt">' + amt + '</span>' : '') + '<span class="ad-chv">' + I("chev") + '</span></summary>' +
-        '<div class="ad-body"><div class="ad-grid">' +
+        '<div class="ad-body">' + this.adAuditHtml(AUD.W[(r.orig || "") + "#cur"]) + '<div class="ad-grid">' +
         fld("المنتج", '<select id="fin-p' + i + '-prod">' + opts + '</select>') +
         fld("اسم الحملة (كما في utm_campaign)", '<input id="fin-p' + i + '-name" type="text" placeholder="اسم الحملة (كما في utm_campaign)" value="' + escH(c.name || "") + '">') +
         fld("بداية الحملة", '<input id="fin-p' + i + '-from" type="date" value="' + escH(c.from || "") + '">') +
@@ -6957,7 +7092,7 @@ const Admin = {
     const pack = Number(S.packaging) || 0, ad = (this._adNow && this._adNow[p.slug]) || 0;
     const est = S.delMode === "val" ? (Number(S.delVal) || 0) : Math.round(600 * (Number(S.delVal) || 0) / 100);
     const burden = Math.max(r.units > 0 ? Math.max(0, (r.delivery - r.feeIn) / r.units) : (p.freeShip ? est : 0), p.freeShip ? 0 : this.shipSubsidyOf(p));          // ما تتحمله من التوصيل فوق ما يدفعه الزبون (يشمل «المبلغ المنقوص» المضبوط حتى قبل وصول طلبات به)
-    const risk = K.delivered ? (K.lossTotal || 0) / K.delivered : 0;                                              // احتياطي الإرجاع لكل طلب مُسلَّم
+    const risk = K.delivered ? (K.retFeeTotal || 0) / K.delivered : 0;      /* احتياطي الإرجاع لكل طلب مُسلَّم = رسوم الإرجاع فقط (تكلفة الإرجاع المضبوطة/الفعلية)؛ كان يشمل تغليف وإعلان الطلبات الراجعة فيظهر مبلغ ولو كانت تكلفة الإرجاع 0 (ذلك يبقى خسارة في الربح المحقق لا في ربح القطعة) */
     const W = this.profWant(p.slug), profit = W.mode === "val" ? W.val : buy * W.val / 100;
     const insPct = S.insMode === "pct" ? (Number(S.insVal) || 0) : 0, insVal = S.insMode === "val" ? (Number(S.insVal) || 0) : 0;
     const base = buy + pack + ad + burden + risk + profit + insVal, price = Math.ceil(base / Math.max(0.2, 1 - insPct / 100) / 50) * 50;
@@ -6995,7 +7130,24 @@ const Admin = {
   fxIc(n){ const P = {"box": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z\"/>", "cal": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M8 3v4M16 3v4\"/>", "chart": "<path d=\"M5 20V11M10 20V5M15 20v-7M20 20V9\"/>", "truck": "<path d=\"M3 6h11v10H3zM14 9h4l3 3v4h-7z\"/><circle cx=\"7.5\" cy=\"18\" r=\"1.8\"/><circle cx=\"17\" cy=\"18\" r=\"1.8\"/>", "pct": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-7 7M9 9h.01M15 15h.01\"/>", "mega": "<path d=\"M4 10v4l12 5V5z\"/><path d=\"M16 9a3 3 0 010 6M7 15l1 5h3l-1-4\"/>", "layers": "<path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>", "calc": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01\"/>", "book": "<path d=\"M3 5a2 2 0 012-2h5a2 2 0 012 2v15a2 2 0 00-2-2H3zM21 5a2 2 0 00-2-2h-5a2 2 0 00-2 2v15a2 2 0 012-2h7z\"/>", "chev": "<path d=\"M15 6l-6 6 6 6\"/>", "folder": "<path d=\"M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "plus": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>", "up": "<path d=\"M3 17l6-6 4 4 8-8M15 7h6v6\"/>", "down": "<path d=\"M3 7l6 6 4-4 8 8M15 17h6v-6\"/>", "tools": "<path d=\"M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>"}; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || "") + '</svg>'; },
   finCoFill(){ const sel = $f("fin-co"); if(!sel) return; const all = this.allDeliveryCompanies(), ks = this.enabledCompanyKeys(), cur = this._finCo || "all", sig = ks.join(",") + "|" + cur; if(sel.dataset.sig === sig) return; sel.dataset.sig = sig; sel.innerHTML = '<option value="all">كل الشركات</option>' + ks.map(k=>'<option value="' + escH(k) + '">' + escH((all[k] || {}).name || k) + '</option>').join(""); sel.value = ks.includes(cur) ? cur : "all"; },
   finCoSet(v){ this._finCo = v === "all" ? "" : v; this.renderFinance(true); },
-  finSync(el){ if(!el || !el.id) return; const t = $f(el.id.replace("fin-s-", "fin-")); if(t) t.value = el.value; this.saveFinSettings(); },
+  /* مرشّح الفترة والشركة في الأرباح: أيام متحركة (7/30/90)، اليوم، أمس، هذا الشهر، الشهر الماضي، كل الفترة، أو مخصص من/إلى. يعيد {days (لجلب تعريفة الشركة)، range (لـcomputeFinance)، label} */
+  finRange(){
+    const sel = $f("fin-period"), v = sel ? sel.value : "30", DAY = 86400000, d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime(), co = this._finCo || "all", ago = f=>Math.max(1, Math.ceil((Date.now() - f) / DAY)), ymd = t=>this.isoDay(new Date(t));
+    let days = 0, from, to, lab = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "";
+    if(v === "t"){ from = t0; to = t0 + DAY; days = 1; }
+    else if(v === "y"){ from = t0 - DAY; to = t0; days = 2; }
+    else if(v === "m"){ from = new Date(d0.getFullYear(), d0.getMonth(), 1).getTime(); days = ago(from); }
+    else if(v === "pm"){ from = new Date(d0.getFullYear(), d0.getMonth() - 1, 1).getTime(); to = new Date(d0.getFullYear(), d0.getMonth(), 1).getTime(); days = ago(from); }
+    else if(v === "c"){ const fv = ($f("fin-from") || {}).value, tv = ($f("fin-to") || {}).value; if(fv) from = new Date(fv + "T00:00:00").getTime(); if(tv) to = new Date(tv + "T00:00:00").getTime() + DAY; if(from != null && to != null && to <= from){ const x = from; from = to - DAY; to = x + DAY; } days = from != null ? ago(from) : 0; }
+    else days = Number(v) || 0;
+    const range = { co }; if(from != null) range.from = from; if(to != null) range.to = to;
+    if(from != null) lab += " · " + ymd(from) + (to != null ? " ← " + ymd(to - DAY) : " ← " + ymd(Date.now()));
+    return { days, range, label: lab, v };
+  },
+  /* قراءة بياناتك الخاصة (أسعار الشراء، إعدادات الأرباح، الحملات…) من الخادم فشلت (جلسة منتهية/شبكة): تُعرض أصفار ولا يُحفظ شيء فوق نسختك حتى تنجح القراءة */
+  async reloadPrivate(){ try{ await API.sb.token(); }catch(e){} try{ await this.loadFinance(); this.renderAll(); }catch(e){ console.warn("reload", e); } toast(Priv.health().length ? "⚠️ ما زال تحميل بياناتك متعذّراً — سجّل الدخول من جديد" : "✓ حُمّلت بياناتك الخاصة"); },
+  finPeriodSet(){ const sel = $f("fin-period"), r = $f("fin-rng"); if(r) r.hidden = !(sel && sel.value === "c"); if(sel && sel.value === "c"){ const f = $f("fin-from"), t = $f("fin-to"), n = new Date(); if(f && !f.value) f.value = this.isoDay(new Date(n.getTime() - 29 * 86400000)); if(t && !t.value) t.value = this.isoDay(n); } this.renderFinance(); },
+  finSync(el){ if(!el || !el.id) return; this.saveFinSettings(); },
   openProfit(){ this._finV = "real"; const b = [...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'finance'")); this.tab("finance", b); },
   openAds(){ const b = [...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'ads'")); this.tab("ads", b); },
   finHelp(){ const b = $f("fin-help-box"); if(!b) return; b.classList.toggle("hidden"); const btn = $f("fin-help-btn"); if(btn) btn.classList.toggle("open", !b.classList.contains("hidden")); try{ this.finExample(); }catch(e){} },
@@ -7004,7 +7156,7 @@ const Admin = {
   finApplyView(){
     if(!$f("fin-v-prod")) return; const open = !!this._finSel;
     document.querySelectorAll("#fin-seg button").forEach(b=>b.classList.toggle("on", b.dataset.fv === this._finV));
-    $f("fin-v-prod").classList.toggle("hidden", this._finV !== "prod"); $f("fin-v-set").classList.toggle("hidden", this._finV !== "set"); { const vr = $f("fin-v-real"); if(vr) vr.classList.toggle("hidden", this._finV !== "real"); ["fin-hero", "fin-kpi", "fin-more", "fin-why"].forEach(id=>{ const e = $f(id); if(e) e.classList.toggle("hidden", this._finV === "real"); }); }
+    $f("fin-v-prod").classList.toggle("hidden", this._finV !== "prod"); $f("fin-v-set").classList.toggle("hidden", this._finV !== "set"); { const vr = $f("fin-v-real"); if(vr) vr.classList.toggle("hidden", this._finV !== "real"); ["fin-flt", "fin-hero", "fin-kpi", "fin-more", "fin-why"].forEach(id=>{ const e = $f(id); if(e) e.classList.toggle("hidden", this._finV === "real"); }); }
     $f("fin-list-card").classList.toggle("hidden", open); $f("cs-fin").classList.toggle("hidden", open); document.querySelectorAll("#tab-finance .fx-po").forEach(e=>e.classList.toggle("fx-open-hide", open)); $f("fin-panel").classList.toggle("hidden", !open);
   },
   finOpen(slug, tab){ this._finSel = slug; this._finTab = tab || 1; this._finV = "prod"; this._adSig = null; this._finFetched = false; this.finApplyView(); this.renderFinance(true); this.renderAds(true); const el = $f("fin-panel"); if(el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); },
@@ -7056,7 +7208,7 @@ const Admin = {
     const line = (ic, name, val, note, act, col)=>'<tr><td style="white-space:nowrap"><b class="fc-t">' + ic + ' ' + name + '</b></td><td style="white-space:nowrap">' + val + '</td><td class="hint" style="margin:0">' + note + '</td><td>' + (act || "") + '</td></tr>';
     const rows = [
       line("🛒", "سعر الشراء", buyIn, made ? "منتج مصنَّع: يُحسب من الوصفة والمواد الأولية" : "ثمن شراء القطعة الواحدة", go("تكلفة المنتجات", "Admin.tab('costs')")),
-      line("📦", "التغليف والمصاريف", t ? nf(t.pack) + " دج" : "—", "تُحسب على كل طلب — من الإعدادات العامة", go("تعديل", "Admin.finView('set')")),
+      line("📦", "التغليف والمصاريف", t ? nf(t.pack) + " دج" : "—", "تُحسب على كل طلب — من إعدادات التكاليف", go("تعديل", "Admin.finView('set')")),
       line("📣", "الإعلان", t ? nf(t.ad) + " دج" : "—", "تكلفة الإعلان لكل طلب — من حملة هذا المنتج", go("الحملة", "Admin.openAds()")),
       line("🚚", "توصيل تتحمله", t ? nf(t.burden) + " دج" : "—", p.freeShip ? "المنتج بشحن مجاني: تتحمل تكلفة التوصيل كلها" : "الفرق بين تكلفة شركة التوصيل وما يدفعه الزبون", go("الإعدادات", "Admin.finView('set')")),
       line("↩️", "احتياطي الإرجاع", t ? nf(t.risk) + " دج" : "—", "خسارة المرتجعات موزَّعة على القطع المُسلَّمة", ""),
@@ -7068,7 +7220,7 @@ const Admin = {
       sum = '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:.8rem 0 .3rem">' + parts.filter(x=>x[1] > 0).map(x=>'<div title="' + x[0] + ' ' + nf(x[1]) + ' دج" style="width:' + (x[1] / tot * 100) + '%;background:' + x[2] + '"></div>').join("") + '</div><div class="hint" style="display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 .6rem">' + parts.filter(x=>x[1] > 0).map(x=>'<span><i style="display:inline-block;width:.7rem;height:.7rem;border-radius:3px;background:' + x[2] + ';margin-inline-end:.25rem"></i>' + x[0] + ' ' + nf(x[1]) + '</span>').join("") + '</div>' +
         '<div class="stat"><div><b>' + nf(base) + ' دج</b><span>التكلفة الكاملة للقطعة</span></div><div><b>' + nf(sg.price) + ' دج</b><span>سعر البيع الأدنى</span></div><div><b>' + nf(Number(p.price) || 0) + ' دج</b><span>سعر البيع الحالي</span></div></div>'; }
     else sum = '<div class="hint" style="color:var(--red)">أدخل سعر الشراء أعلاه لتظهر بقية الأرقام.</div>';
-    return '<div class="hint" style="margin:.6rem 0">كل ما يُخصم من القطعة الواحدة حتى تُحسب فائدتك. أدخل سعر الشراء هنا مباشرة؛ بقية البنود تأتي من الإعدادات العامة والحملة وأرقام طلباتك.</div><div class="rtw" style="overflow:auto"><table class="rt"><tr class="hd"><th>البند</th><th>القيمة للقطعة</th><th>المصدر</th><th></th></tr>' + rows + '</table></div>' + sum;
+    return '<div class="hint" style="margin:.6rem 0">كل ما يُخصم من القطعة الواحدة حتى تُحسب فائدتك. أدخل سعر الشراء هنا مباشرة؛ بقية البنود تأتي من إعدادات التكاليف والحملة وأرقام طلباتك.</div><div class="rtw" style="overflow:auto"><table class="rt"><tr class="hd"><th>البند</th><th>القيمة للقطعة</th><th>المصدر</th><th></th></tr>' + rows + '</table></div>' + sum;
   },
   /* التبويب 3 — صف المنتج حتى «الربح الحقيقي» */
   finStockDraw(p, r, sg, C){
@@ -7101,7 +7253,7 @@ const Admin = {
   finProfitFlow(p){
     const C = this._finC, r = C && C.per && C.per[p.slug]; if(!r || !(r.units || r.retUnits || r.ad || r.adL)) return "";
     const nf = x=>Math.round(x).toLocaleString("fr-DZ"), idle = Math.round((C.K.adIdleBy && C.K.adIdleBy[p.slug]) || 0), ad = Math.round(r.ad + r.adL) + idle;
-    const net = r.revenue - r.delivery, pre = net - r.cogs - r.pack - r.retC, real = pre - ad, T = this.finPayAgg(p);
+    const net = r.revenue - r.delivery, pre = net - r.cogs - r.pack - r.retC - (r.retPk || 0), real = pre - ad, T = this.finPayAgg(p);
     const col = x=>x >= 0 ? "var(--ok)" : "var(--red)", sg = x=>(x >= 0 ? "" : "−") + nf(Math.abs(x)) + " دج";
     const ln = (t, v, o)=>'<tr' + (o && o.b ? ' style="font-weight:800;background:rgba(255,255,255,.04)"' : '') + '><td>' + t + '</td><td style="white-space:nowrap;text-align:left" dir="ltr"><span style="color:' + (o && o.c ? o.c : "inherit") + '">' + v + '</span></td><td class="hint" style="margin:0">' + ((o && o.n) || "") + '</td></tr>';
     const src = T.nFile ? "✓ " + T.nFile + " طلب من كشف ياليدين المستورد" + (r.estN ? " + " + r.estN + " بالتقدير" : "") : "≈ تقدير من التعريفة (استورد كشف الدفع ليصير فعلياً)";
@@ -7112,7 +7264,7 @@ const Admin = {
       ln("= صافي الكشف", sg(net), { b: 1, c: col(net), n: "ما تدفعه لك الشركة عن هذا المنتج" }) +
       ln("− تكلفة المنتجات", sg(-r.cogs), { n: "سعر الشراء × القطع المسلَّمة" }) +
       ln("− التغليف", sg(-r.pack), {}) +
-      ln("− خسارة المرتجعات", sg(-r.retC), { n: r.retUnits + " قطعة مرتجعة: رسم الإرجاع الفعلي + تغليفها" }) +
+      ln("− خسارة المرتجعات", sg(-r.retC), { n: r.retUnits + " قطعة مرتجعة: رسم الإرجاع الفعلي" }) + (r.retPk ? ln("− تغليف المرتجعات", sg(-r.retPk), { n: r.retUnits + " قطعة × تكلفة تغليف المرتجعات" }) : "") +
       ln("= الربح الصافي بلا إعلان", sg(pre), { b: 1, c: col(pre), n: r.units ? "≈ " + nf(pre / r.units) + " دج للقطعة المسلَّمة" : "" }) +
       ln("− الحملة الإعلانية", sg(-ad), { n: "إنفاق الحملة على طلبات هذا المنتج" + (idle ? " (منها " + nf(idle) + " دج أيام بلا طلبات)" : "") }) +
       ln("= الربح الحقيقي", sg(real), { b: 1, c: col(real), n: r.units ? "≈ " + nf(real / r.units) + " دج للقطعة المسلَّمة" : "" }) +
@@ -7185,49 +7337,57 @@ const Admin = {
     }
     if($f("fp-ai-st")) $f("fp-ai-st").textContent = "❌ " + ((last && last.message) || "تعذّر التحليل");
   },
+  /* منتجات بلا سعر شراء لها نشاط في الفترة (مباعة/مرتجعة/قيد التوصيل): هي التي تجعل الربح المعروض تقديرياً؛ منتج بلا سعر ولا مبيعات لا يؤثر */
+  finUnpriced(per){ const c = (this.fin && this.fin.costs) || {}; return (this.products || []).filter(p=>p && p.slug !== "test" && p.active !== false && c[p.slug] == null && per && per[p.slug] && ((per[p.slug].units || 0) + (per[p.slug].retUnits || 0) + (per[p.slug].expUnits || 0)) > 0).map(p=>p.slug); },
+  finUnpFilter(){ this._finUnp = !this._finUnp; this.renderFinance(true); },
   renderFinance(noFetch){
     if(!$f("fin-table")) return;
     try{ this.paintCoImportBtns(); }catch(e){}
-    if(!noFetch) this.ensureYdFees(Number($f("fin-period").value) || 0);
+    if(!noFetch) this.ensureYdFees(this.finRange().days);
     if(typeof AdminReturns !== "undefined" && AdminReturns.ensure && !AdminReturns.loaded()){ AdminReturns.ensure().then(()=>{ if(AdminReturns.items().length) this.renderFinance(true); }); }
-    this.finCoFill(); const days = Number($f("fin-period").value) || 0, { per, K } = this.computeFinance(days, { co: this._finCo || "all" }), S = this.fin.set, nf = n=>Math.round(n).toLocaleString("fr-DZ");
-    if(!document.activeElement || !["fin-pack","fin-del","fin-ret","fin-ins","fin-s-pack","fin-s-del","fin-s-ret","fin-s-ins","fin-s-pw"].includes(document.activeElement.id)){ $f("fin-pack").value = S.packaging; $f("fin-del-mode").value = S.delMode; $f("fin-del").value = S.delVal; $f("fin-ret").value = S.retVal; $f("fin-ins-mode").value = S.insMode; $f("fin-ins").value = S.insVal; $f("fin-real").checked = S.useReal !== false; const sv = (id, v)=>{ const e = $f(id); if(e) e.value = v; }; sv("fin-s-pack", S.packaging); sv("fin-s-del-mode", S.delMode); sv("fin-s-del", S.delVal); sv("fin-s-ret", S.retVal); sv("fin-s-ins-mode", S.insMode); sv("fin-s-ins", S.insVal); sv("fin-s-pw-mode", S.profMode === "val" ? "val" : "pct"); sv("fin-s-pw", S.profVal == null ? 30 : S.profVal); }
+    { const bad = Priv.health().filter(k=>["costs", "finset", "adcfg", "adhist", "offercosts"].includes(k)), fe = $f("fin-loadfail"); if(fe){ fe.hidden = !bad.length; fe.innerHTML = bad.length ? '<span>⛔ تعذّر تحميل بياناتك الخاصة من الخادم (أسعار الشراء وإعدادات الأرباح والحملات): الأرقام أدناه غير صحيحة، ولن يُحفظ أي تعديل حتى تنجح القراءة.</span><button type="button" class="small" onclick="Admin.reloadPrivate()">إعادة التحميل</button>' : ""; } }
+    this.finCoFill(); const FR = this.finRange(), days = FR.days, { per, K } = this.computeFinance(days, FR.range), S = this.fin.set, nf = n=>Math.round(n).toLocaleString("fr-DZ");
+    if(!document.activeElement || !["fin-pack","fin-del","fin-ret","fin-ins","fin-s-pack","fin-s-retpack","fin-s-del","fin-s-ret","fin-s-ins","fin-s-pw"].includes(document.activeElement.id)){ $f("fin-real").checked = S.useReal !== false; const sv = (id, v)=>{ const e = $f(id); if(e) e.value = v; }; sv("fin-s-pack", S.packaging); sv("fin-s-retpack", S.retPack == null ? 50 : S.retPack); sv("fin-s-del-mode", S.delMode); sv("fin-s-del", S.delVal); sv("fin-s-ret", S.retVal); sv("fin-s-ins-mode", S.insMode); sv("fin-s-ins", S.insVal); sv("fin-s-pw-mode", S.profMode === "val" ? "val" : "pct"); sv("fin-s-pw", S.profVal == null ? 30 : S.profVal); }
     this.finExample(); this.renderAds();
+    { const fnE = $f("fin-fn"); if(fnE){ const cn = this._finCo ? ((this.allDeliveryCompanies()[this._finCo] || {}).name || this._finCo) : "كل الشركات"; fnE.textContent = "الأرقام أدناه: " + FR.label + " · " + cn; } }
     const sold14 = {}; const since14 = Date.now() - 14 * 86400000;
     this.orders.forEach(o=>{ if(!["confirmee","expediee","livree"].includes(o.status) || !(new Date(o.date).getTime() >= since14)) return; this.orderLines(o).forEach(l=>{ sold14[l.p.slug] = (sold14[l.p.slug] || 0) + l.qty; }); });
     const pend = {}; this.orders.forEach(o=>{ if(o.status === "nouvelle") this.orderLines(o).forEach(l=>{ pend[l.p.slug] = (pend[l.p.slug] || 0) + l.qty; }); });
     const active = this.products.filter(p=>p.slug !== "test");
     const missing = active.filter(p=>p.active !== false && this.fin.costs[p.slug] == null).length;
-    const done = K.delivered + K.failed, margin = K.revenue ? Math.round(K.real / K.revenue * 100) : 0;
+    const done = K.delivered + K.failed, margin = K.revenue ? Math.round(K.real / K.revenue * 100) : 0, unp = this.finUnpriced(per), rel = !unp.length && !K.estN;
     let cashPend = 0; try{ cashPend = (typeof AdminPayments !== "undefined" && AdminPayments.totals) ? AdminPayments.totals().pending : 0; }catch(e){}
     const grossPer = K.delivered ? (K.real + K.adTotal) / K.delivered : 0, beN = grossPer > 0 ? Math.ceil(K.adTotal / grossPer) : 0;
     const srcNote = (K.actN || K.realN || K.estN) ? " التكاليف: " + (K.actN ? K.actN + " طلب بالأرقام الفعلية من كشف ياليدين، " : "") + (K.realN || 0) + " بتعريفة ياليدين الرسمية (توصيل البلدية + COD + رسم الإرجاع)" + (K.estN ? "، و" + K.estN + " بتقدير من جدول الرسوم" : "") + "." : "";
     $f("fin-note").textContent = srcNote + " الربح المحقق = طلبات سُلّمت − طلبات فشلت (توصيل + إرجاع + تغليف).";
+    { const ub = $f("fin-unp"); if(ub){ ub.hidden = !missing; ub.innerHTML = missing ? '<span>⚠️ ' + missing + ' منتج بلا سعر شراء — لا يُعرض لها ربح ولا هامش حتى تُدخل سعر شرائها' + (unp.length ? ' (منها ' + unp.length + ' بيعت وتجعل الصافي تقديرياً)' : "") + '</span><button type="button" class="small' + (this._finUnp ? " on" : "") + '" onclick="Admin.finUnpFilter()">' + (this._finUnp ? "عرض كل المنتجات" : "عرض المنتجات بلا سعر فقط") + '</button>' : ""; } }
     $f("fin-miss").innerHTML = (missing ? '<span style="color:var(--red)">⚠️ ' + missing + ' منتج بلا سعر شراء — أرباحه المعروضة غير موثوقة، أدخله في الجدول</span>' : '<span style="color:var(--ok)">✅ كل المنتجات لها سعر شراء</span>') + ((K.adIdle) ? ' <span style="color:var(--red)">· ⚠️ ' + K.adIdle.toLocaleString("fr-DZ") + ' دج إنفاق إعلاني بلا طلبات ناجحة (خُصم من الربح)</span>' : "");
     { const I = n=>this.fxIc(n), buys = active.map(p=>this.fin.costs[p.slug]).filter(v=>v != null && isFinite(v));
       const ab = $f("fin-avgbuy"); if(ab) ab.textContent = buys.length + " / " + active.filter(p=>p.active !== false).length;
       const coins = '<svg class="fx-coins" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="44" rx="22" ry="8" fill="#f5c542"/><ellipse cx="32" cy="36" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="30" rx="22" ry="8" fill="#f5c542"/><ellipse cx="32" cy="22" rx="22" ry="8" fill="#b8860b"/><ellipse cx="32" cy="16" rx="22" ry="8" fill="#ffd966"/></svg>';
       $f("fin-hero").innerHTML = '<div class="fx-exp"><span class="fx-ec">' + I("truck") + '</span><div class="fx-nt"><span>الربح المتوقع</span><small>(قيد التوصيل: ' + K.open + ')</small><b>' + nf(K.exp) + ' دج</b></div></div>' +
-        '<div class="fx-net' + (K.real < 0 ? " neg" : "") + '">' + coins + '<div class="fx-nt"><span>صافي الربح المحقق</span><b>' + nf(K.real) + ' دج<i>' + I(K.real >= 0 ? "up" : "down") + '</i></b></div><span class="fx-nc">' + I("chart") + '</span></div>';
+        '<div class="fx-net' + (K.real < 0 ? " neg" : "") + '">' + coins + '<div class="fx-nt"><span>صافي الربح المحقق</span><em class="fx-rel ' + (rel ? "ok" : "w") + '" title="' + (rel ? "كل المنتجات المباعة لها سعر شراء وكل الطلبات بأرقام الشركة" : "بيانات التكلفة غير مكتملة: الرقم تقريبي حتى تُستكمل") + '">' + (rel ? "أرقام فعلية" : "تقديري") + '</em><b>' + nf(K.real) + ' دج<i>' + I(K.real >= 0 ? "up" : "down") + '</i></b></div><span class="fx-nc">' + I("chart") + '</span></div>';
       $f("fin-kpi").innerHTML = '<div class="fx-st green"><i>' + I("pct") + '</i><span>هامش الربح على المبيعات</span><b>' + margin + '%</b></div>' +
         '<div class="fx-st blue"><i>' + I("mega") + '</i><span>إنفاق إعلاني محتسب</span><b>' + nf(K.adTotal || 0) + ' دج</b></div>' +
         '<div class="fx-st amber" title="سعر الشراء × القطع المسلَّمة في الفترة"><i>' + I("box") + '</i><span>تكلفة المنتجات</span><b>' + nf(Object.values(per).reduce((n, r)=>n + (r.cogs || 0), 0)) + ' دج</b></div>' +
         '<div class="fx-st pink"><i>' + I("tag") + '</i><span>منتجات بلا سعر</span><b' + (missing ? ' class="bad"' : "") + '>' + missing + '</b></div>';
-      $f("fin-more").innerHTML = '<span class="fx-chip">نسبة التسليم: <b>' + (done ? Math.round(K.delivered / done * 100) : 0) + '%</b> (' + K.delivered + ' / ' + done + ')</span>' +
+      $f("fin-more").innerHTML = (rel ? '<span class="fx-chip fx-okc">الرقم نهائي: كل المنتجات المباعة لها سعر شراء وكل الطلبات بأرقام الشركة</span>' : '<span class="fx-chip fx-warn">الرقم تقديري: ' + [unp.length ? unp.length + ' منتج مباع بلا سعر شراء' : "", K.estN ? K.estN + ' طلب بتكلفة توصيل مقدَّرة' : ""].filter(Boolean).join(" · ") + '</span>') + '<span class="fx-chip">نسبة التسليم: <b>' + (done ? Math.round(K.delivered / done * 100) : 0) + '%</b> (' + K.delivered + ' / ' + done + ')</span>' +
         (cashPend > 0 ? '<span class="fx-chip" title="طلبات سُلّمت أو في الطريق وقبضتها شركة التوصيل ولم تُحوَّل إليك بعد (حسب سجل المدفوعات)">عند شركة التوصيل (لم تصلك بعد): <b>' + nf(cashPend) + ' دج</b></span>' : "") +
         (K.refunds ? '<span class="fx-chip">مبالغ مستردة (مرتجعات بعد التسليم): <b style="color:var(--red)">−' + nf(K.refunds) + ' دج</b></span>' : "");
       { const P = K.parts || {}, W = $f("fin-why"); if(W){ const nfs = n=>Math.round(Math.abs(n)).toLocaleString("fr-DZ"), row = (sg, label, v, cls)=>'<div class="fx-wr ' + (cls || "") + '"><span>' + label + '</span><b dir="ltr">' + sg + " " + nfs(v) + ' دج</b></div>';
-        const dl = (P.del || 0) + (P.pack || 0), ret = P.retLoss || 0, adT = K.adTotal || 0, rf = K.refunds || 0, chk = (P.rev || 0) - (P.cogs || 0) - dl - adT - ret - rf;
-        W.innerHTML = '<summary>من أين جاء الربح؟ <small>(كيف يُحسب صافي الربح المحقق)</small></summary><div class="fx-wl">' + row("+", "المبيعات المسلَّمة (المنتجات + التوصيل المدفوع من الزبون)", P.rev || 0, "pos") + row("−", "تكلفة المنتجات (سعر الشراء)", P.cogs || 0, "neg") + row("−", "التوصيل والتغليف (ما تتحمله)", dl, "neg") + row("−", "الإنفاق الإعلاني", adT, "neg") + row("−", "خسائر المرتجعات", ret, "neg") + (rf ? row("−", "مبالغ مستردة", rf, "neg") : "") +
-          '<div class="fx-wr tot"><span>= صافي الربح المحقق</span><b dir="ltr">' + (K.real < 0 ? "−" : "") + nfs(K.real) + ' دج</b></div></div>' + (Math.abs(chk - K.real) > 2 ? '<div class="hint" style="margin-top:.4rem">فرق التقريب بين البنود والصافي: ' + nfs(K.real - chk) + ' دج (تقديرات الإعلان والتسويات).</div>' : ""); } }
-      $f("fin-be").innerHTML = '<i class="fx-bi">' + I("calc") + '</i><div class="fx-nt"><span>نقطة التعادل الإعلاني</span><small>(مسلّم / لازم)</small></div><b class="' + (K.adTotal && K.delivered && beN && K.delivered >= beN ? "ok" : "") + '">' + (K.adTotal && K.delivered && beN ? K.delivered + " / " + beN : "—") + '</b>'; }
+        const dl = (P.del || 0) + (P.pack || 0), ret = P.retLoss || 0, rpk = P.retPack || 0, adT = K.adTotal || 0, rf = K.refunds || 0, chk = (P.rev || 0) - (P.cogs || 0) - dl - adT - ret - rpk - rf;
+        W.innerHTML = '<summary>من أين جاء الربح؟ <small>(كيف يُحسب صافي الربح المحقق)</small><em class="fx-rel ' + (rel ? "ok" : "w") + '">' + (rel ? "أرقام فعلية" : "تقديري") + '</em></summary><div class="fx-wl">' + row("+", "المبيعات المسلَّمة (المنتجات + التوصيل المدفوع من الزبون)", P.rev || 0, "pos") + row("−", "تكلفة المنتجات (سعر الشراء)", P.cogs || 0, "neg") + row("−", "التوصيل والتغليف (ما تتحمله)", dl, "neg") + row("−", "الإنفاق الإعلاني", adT, "neg") + row("−", "خسائر المرتجعات", ret, "neg") + (rpk ? row("−", "تغليف المرتجعات", rpk, "neg") : "") + (rf ? row("−", "مبالغ مستردة", rf, "neg") : "") +
+          '<div class="fx-wr tot"><span>= صافي الربح المحقق</span><b dir="ltr">' + (K.real < 0 ? "−" : "") + nfs(K.real) + ' دج</b></div>' + (K.open ? '<div class="fx-wr ghost"><span>ربح متوقع قيد التوصيل (' + K.open + ' طلب) — غير محقق ولا يدخل في الصافي</span><b dir="ltr">' + (K.exp < 0 ? "−" : "") + nfs(K.exp) + ' دج</b></div>' : "") + (cashPend > 0 ? '<div class="fx-wr ghost"><span>أموال عند شركة التوصيل لم تصلك بعد — ليست ربحاً إضافياً</span><b dir="ltr">' + nfs(cashPend) + ' دج</b></div>' : "") + '</div>' + (Math.abs(chk - K.real) > 2 ? '<div class="hint" style="margin-top:.4rem">فرق التقريب بين البنود والصافي: ' + nfs(K.real - chk) + ' دج (تقديرات الإعلان والتسويات).</div>' : ""); } }
+      { const reached = !!(K.adTotal && K.delivered && beN && K.delivered >= beN), has = !!(K.adTotal && K.delivered && beN), left = Math.max(0, beN - K.delivered);
+        $f("fin-be").innerHTML = '<i class="fx-bi">' + I("calc") + '</i><div class="fx-nt"><span>نقطة التعادل الإعلاني' + (has && !rel ? ' <em class="fx-rel w">تقديري</em>' : "") + '</span><small>(مسلّم / لازم)</small>' +
+          '<small class="fx-bs">' + (!K.adTotal ? "لا إنفاق إعلاني محتسب في الفترة" : !K.delivered ? "لا طلبات مسلَّمة في الفترة بعد" : !beN ? "لا ربح إجمالي يغطي الإعلان بعد" : 'الإنفاق ' + nf(K.adTotal) + ' دج · ' + (reached ? "بلغتها بزيادة " + (K.delivered - beN) + " طلب" : "ينقصك " + left + " طلباً مسلَّماً")) + '</small></div><b class="' + (reached ? "ok" : "") + '">' + (has ? K.delivered + " / " + beN : "—") + '</b>'; } }
     const rows = active.map(p=>{ const r = per[p.slug] || { units:0, expUnits:0, retUnits:0, revenue:0, cogs:0, delivery:0, pack:0, loss:0, profit:0, expProfit:0 }; return Object.assign({ p }, r); })
       .sort((a,b)=>this.finTier(a.p.slug) - this.finTier(b.p.slug) || ((b.units + b.retUnits + b.expUnits) > 0) - ((a.units + a.retUnits + a.expUnits) > 0) || b.profit - a.profit);
     const low = Number(S.low) || 0; this._finC = { per, K, sold14, pend, low };
     if(!this._finSel){
     { const fq = String(($f("fin-search") || {}).value || "").trim().toLowerCase(), fmt = n=>Math.round(n).toLocaleString("fr-DZ");
     $f("fin-table").innerHTML = '<tr class="hd">' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.th("fin") : "") + '<th>المنتج</th><th title="ثمن ما دفعته لشراء القطعة">سعر الشراء</th><th title="سعر البيع الحالي في المتجر">سعر البيع</th><th title="ربحك الحقيقي في القطعة الواحدة بسعر البيع الحالي">الربح / وحدة</th><th title="الربح الحقيقي ÷ سعر البيع">هامش الربح</th></tr>' +
-      rows.filter(r=>!fq || String(r.p.title || "").toLowerCase().includes(fq) || String(r.p.slug || "").toLowerCase().includes(fq)).map(r=>{ const p = r.p, si = this.stockInfo(p), st = si.total, sg = this.suggestPrice(p, r, K), v = this.finVerdict(p, r, sg), rp = v.rp, price = Number(p.price) || 0, cost = this.fin.costs[p.slug], img = p.cover || (p.images && p.images[0]) || "";
+      rows.filter(r=>(!this._finUnp || this.fin.costs[r.p.slug] == null) && (!fq || String(r.p.title || "").toLowerCase().includes(fq) || String(r.p.slug || "").toLowerCase().includes(fq))).map(r=>{ const p = r.p, si = this.stockInfo(p), st = si.total, sg = this.suggestPrice(p, r, K), v = this.finVerdict(p, r, sg), rp = v.rp, price = Number(p.price) || 0, cost = this.fin.costs[p.slug], img = p.cover || (p.images && p.images[0]) || "";
         const stCls = st != null && st <= 0 ? " out" : (st != null && st <= low ? " low" : " ok"), mg = rp != null && price > 0 ? rp / price * 100 : null;
         const pendTxt = pend[p.slug] ? (()=>{ const have = si.tracked && !si.mixed ? (si.total || 0) : null, over = have !== null && pend[p.slug] > have; return over ? '<br><small style="color:#e5484d;font-weight:700" title="الطلبات الجديدة التي لم تُؤكَّد تحتاج أكثر مما هو متاح؛ المخزون ليس صفراً">' + pend[p.slug] + ' قيد التأكيد — أكثر من المخزون (' + have + ') بـ ' + (pend[p.slug] - have) + '</small>' : '<br><small style="color:#777">' + pend[p.slug] + ' قيد التأكيد</small>'; })() : "";
         return '<tr>' + ((typeof AdminCopySet !== "undefined") ? AdminCopySet.cell("fin", p.slug) : "") +
@@ -7849,6 +8009,7 @@ const Admin = {
     waNumber: SITE_CFG.waNumber,
     showWhatsappBtn: true,
     waAuto: true,
+    waShowOld: true,
     showAddToCart: true,
     showOffers: true,
     orderBtnText: "✅ تأكيد الطلب",
@@ -7871,24 +8032,77 @@ const Admin = {
     }
   },
 
+  /* نصوص نموذج الطلب وعناصره (مثل عنصر «نموذج الطلب» في المطوّر): [المفتاح في L (أو t)، التسمية، الافتراضي] */
+  CO_OC_TEXTS: [
+    ["t", "عنوان النموذج", "📝 املأ معلوماتك — الدفع عند الاستلام"],
+    ["wl", "عنوان خانة الولاية", "الولاية"],
+    ["sw", "أول خيار في قائمة الولاية", "— اختر ولايتك —"],
+    ["sc", "أول خيار في قائمة البلدية", "— اختر البلدية —"],
+    ["cp", "نص خانة كود الخصم", "🎟️ كود الخصم (إن وُجد)"],
+    ["ap", "نص زر تطبيق كود الخصم", "تطبيق"],
+    ["gp", "نص زر «حدّد موقعك»", "📍 حدّد موقعك على الخريطة (اختياري — يسهّل وصول الموزّع)"],
+    ["dh", "نص خيار التوصيل للمنزل", "🏠 توصيل للمنزل"],
+    ["ds", "نص خيار مكتب Stop Desk", "🏢 مكتب Stop Desk (أرخص)"],
+    ["fe", "عنوان «رسوم التوصيل» في الملخص", "رسوم التوصيل"],
+    ["gt", "عنوان «الإجمالي» في الملخص", "الإجمالي"],
+    ["nt", "نص الملاحظة تحت الزر", "💵 لا نطلب أي دفع مسبق — تدفع عند استلام طلبك"],
+    ["o1", "نص العرض: قطعة واحدة", "قطعة واحدة"],
+    ["o2", "نص العرض: قطعتان", "قطعتان"],
+    ["on", "نص العرض: عدة قطع ({n} = العدد)", "{n} قطع"],
+    ["ofr", "نص العرض مع هدية", "قطعتان + الثالثة 🎁"],
+    ["ou", "نص «للقطعة» في العرض", "للقطعة"],
+    ["ov", "نص «وفر» في العرض", "وفر"],
+    ["of", "نص «مجاناً داخل العرض»", "مجاناً داخل العرض"],
+    ["osp", "نص «شحن مجاني» في العرض", "🚚 شحن مجاني"],
+    ["obs", "شارة العرض الأفضل", "الأكثر طلباً 🔥"],
+  ],
+  CO_OC_TOGGLES: [["cm", "إظهار خانة البلدية"], ["gp", "إظهار زر «حدّد موقعك» (دبوس الخريطة)"], ["dt", "إظهار اختيار نوع التوصيل (منزل / مكتب)"], ["cp", "إظهار خانة كود الخصم"], ["nt", "إظهار ملاحظة الدفع عند الاستلام"], ["oq", "إظهار عنوان العرض على البطاقة (قطعة واحدة، قطعتان…)"], ["ou", "إظهار السطر تحت سعر العرض (السعر للقطعة والوفر والهدية)"], ["ob", "إظهار شارة «الأكثر طلباً»"]],
+  ocRender(c){
+    const oc = c.oc || {}, L = oc.L || {}, box = $f("co-oc-texts"), tg = $f("co-oc-toggles"); if(!box || !tg) return;
+    const esc2 = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = this.CO_OC_TEXTS.map(([k, l, d]) => '<label class="hint" style="margin:.5rem 0 .2rem">' + l + '</label><input data-oc="' + k + '" value="' + esc2(k === "t" ? (oc.t || d) : (L[k] || d)) + '" data-def="' + esc2(d) + '">').join("");
+    const hid = Array.isArray(oc.x) ? oc.x : [];
+    tg.innerHTML = this.CO_OC_TOGGLES.map(([k, l]) => '<label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.6rem"><input type="checkbox" data-ocx="' + k + '" style="width:auto"' + (hid.indexOf(k) < 0 ? " checked" : "") + '>' + l + '</label>').join("");
+  },
+  /* يُحفظ ما خالف الافتراضي فقط، فيبقى كل نص لم يُغيَّر يتبع الأصل دائماً */
+  ocCollect(){
+    const L = {}; let t = "";
+    document.querySelectorAll("#co-oc-texts input[data-oc]").forEach(i => { const v = i.value.trim(); if(!v || v === i.getAttribute("data-def")) return; if(i.getAttribute("data-oc") === "t") t = v; else L[i.getAttribute("data-oc")] = v.slice(0, 120); });
+    const x = Array.from(document.querySelectorAll("#co-oc-toggles input[data-ocx]")).filter(i => !i.checked).map(i => i.getAttribute("data-ocx"));
+    const oc = {}; if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
+    return Object.keys(oc).length ? oc : undefined;
+  },
+  ocReset(){ this.ocRender({ oc: {} }); },
+  /* النصوص الافتراضية تظهر في الحقول قابلةً للتعديل؛ ما طابق الافتراضي يُحفظ فارغاً فيتبع الافتراضي دائماً */
+  WA_MSG_DEF: { greet: "السلام عليكم {الموقع}،", intro: "أريد طلب:", pay: "💵 الدفع عند الاستلام" },
+  waMsgVal(id, k){ const v = ($f(id).value || "").trim(); return v === this.WA_MSG_DEF[k] ? "" : v; },
+  waMsgReset(){ $f("co-wa-greet").value = this.WA_MSG_DEF.greet; $f("co-wa-intro").value = this.WA_MSG_DEF.intro; $f("co-wa-pay").value = this.WA_MSG_DEF.pay; this.waMsgPreview(); },
+  /* معاينة رسالة واتساب حسب الحقول الحالية (الصيغة نفسها التي تبنيها صفحة المنتج) */
+  waMsgPreview(){
+    const el = $f("co-wa-prev"); if(!el) return;
+    const site = (typeof SITE_CFG !== "undefined" && (SITE_CFG.name || SITE_CFG.domain)) || "ALYSSUM", v = id => ($f(id).value || "").trim().replace(/\{(?:الموقع|site)\}/g, site);
+    el.textContent = (v("co-wa-greet") || "السلام عليكم " + site + "،") + "\n" + (v("co-wa-intro") || "أريد طلب:") + "\n\n• اسم المنتج\n  الكمية: 3 (2 مدفوعة × 1 600 + 1 مجانية) = 3 200" + ($f("co-wa-showold").checked ? "\n  (السعر الأصلي للقطعة: 3 100 ✂️)" : "") + "\n\nالتوصيل: 700\n*الإجمالي: 3 900*\n\nالاسم: …\nالهاتف: …\n\n" + (v("co-wa-pay") || "💵 الدفع عند الاستلام");
+  },
   renderCheckoutSettings(){
     if(!$f("co-wa-number")) return;
     const c = Object.assign({}, this.CHECKOUT_DEFAULTS, this.checkout || {});
     $f("co-wa-number").value = c.waNumber || "";
     $f("co-show-wa").checked = c.showWhatsappBtn !== false;
     $f("co-wa-auto").checked = c.waAuto !== false;
+    $f("co-wa-greet").value = c.waGreet || this.WA_MSG_DEF.greet; $f("co-wa-intro").value = c.waIntro || this.WA_MSG_DEF.intro; $f("co-wa-pay").value = c.waPay || this.WA_MSG_DEF.pay; $f("co-wa-showold").checked = c.waShowOld !== false; this.waMsgPreview();
     $f("co-show-cart").checked = c.showAddToCart !== false;
     $f("co-show-offers").checked = c.showOffers !== false;
     $f("co-steps").checked = c.steps === true;
     const gd = c.guard || {}; $f("co-antibot").checked = !!gd.antibot; $f("co-dup").checked = !!gd.dup; $f("co-dup-hours").value = gd.hours || 24; $f("co-phonedz").checked = c.phoneDz !== false;
-    $f("co-order-btn-text").value = c.orderBtnText || "";
-    $f("co-wa-btn-text").value = c.whatsappBtnText || "";
-    $f("co-cart-btn-text").value = c.cartBtnText || "";
+    $f("co-order-btn-text").value = c.orderBtnText || this.CHECKOUT_DEFAULTS.orderBtnText;
+    $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
+    $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
+    this.ocRender(c);
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
-    $f("co-label-name").value = labels.name || "";
-    $f("co-label-phone").value = labels.phone || "";
-    $f("co-label-commune").value = labels.commune || "";
+    $f("co-label-name").value = labels.name || this.CHECKOUT_DEFAULTS.fieldLabels.name;
+    $f("co-label-phone").value = labels.phone || this.CHECKOUT_DEFAULTS.fieldLabels.phone;
+    $f("co-label-commune").value = labels.commune || this.CHECKOUT_DEFAULTS.fieldLabels.commune;
 
     this.checkoutExtraFields = JSON.parse(JSON.stringify(c.extraFields || []));
     this.renderCheckoutExtraFields();
@@ -7949,7 +8163,7 @@ const Admin = {
         '<input placeholder="تسمية الحقل (مثال: البريد الإلكتروني)" value="' + String(f.label||"").replace(/"/g,"&quot;") + '" oninput="Admin.updateCheckoutExtraField(' + i + ',\'label\',this.value)">' +
         '<div style="display:flex;gap:.5rem;align-items:center">' +
           '<input placeholder="نص توضيحي (اختياري)" value="' + String(f.placeholder||"").replace(/"/g,"&quot;") + '" oninput="Admin.updateCheckoutExtraField(' + i + ',\'placeholder\',this.value)" style="flex:1;margin-bottom:0">' +
-          '<label class="small" style="display:flex;gap:.3rem;align-items:center;white-space:nowrap;cursor:pointer;margin:0"><input type="checkbox" style="width:auto" ' + (f.required?"checked":"") + ' onchange="Admin.updateCheckoutExtraField(' + i + ',\'required\',this.checked)">إلزامي</label>' +
+          '<label class="chk-row" style="display:flex;gap:.3rem;align-items:center;white-space:nowrap;cursor:pointer;margin:0"><input type="checkbox" style="width:auto" ' + (f.required?"checked":"") + ' onchange="Admin.updateCheckoutExtraField(' + i + ',\'required\',this.checked)">إلزامي</label>' +
           '<button class="small warn" type="button" onclick="Admin.removeCheckoutExtraField(' + i + ')">🗑️</button>' +
         '</div>' +
       '</div>'
@@ -7989,6 +8203,7 @@ const Admin = {
       waNumber,
       showWhatsappBtn: $f("co-show-wa").checked,
       waAuto: $f("co-wa-auto").checked,
+      waGreet: this.waMsgVal("co-wa-greet", "greet"), waIntro: this.waMsgVal("co-wa-intro", "intro"), waPay: this.waMsgVal("co-wa-pay", "pay"), waShowOld: $f("co-wa-showold").checked,
       showAddToCart: $f("co-show-cart").checked,
       showOffers: $f("co-show-offers").checked,
       steps: $f("co-steps").checked,
@@ -8004,6 +8219,7 @@ const Admin = {
       },
       extraFields,
       colors,
+      oc: this.ocCollect(),
     };
     toast("⏳ جارِ النشر...");
     try{
@@ -9332,7 +9548,7 @@ const Admin = {
     }).join("");
     $f("dlv-price-search").value = "";
     this.renderDeliveryPriceBox(key);
-    { const fc = $f("dlv-cod"), fr = $f("dlv-ret"); if(fc) fc.value = cfg.codPct != null && cfg.codPct !== "" ? String(cfg.codPct) : ""; if(fr) fr.value = cfg.retFee != null && cfg.retFee !== "" ? String(cfg.retFee) : ""; const fl = $f("dlv-late"); if(fl) fl.value = cfg.lateFee != null && cfg.lateFee !== "" ? String(cfg.lateFee) : ""; const fd = $f("dlv-dprio"); if(fd) fd.value = cfg.deskPrio ? String(cfg.deskPrio) : ""; }
+    { const fc = $f("dlv-cod"), fr = $f("dlv-ret"); if(fc) fc.value = cfg.codPct != null && cfg.codPct !== "" ? String(cfg.codPct) : ""; if(fr) fr.value = cfg.retFee != null && cfg.retFee !== "" ? String(cfg.retFee) : ""; const fl = $f("dlv-late"); if(fl) fl.value = cfg.lateFee != null && cfg.lateFee !== "" ? String(cfg.lateFee) : ""; const fd = $f("dlv-dprio"); if(fd) fd.value = cfg.deskPrio ? String(cfg.deskPrio) : ""; const hv = v=>v != null && v !== "" ? String(v) : ""; if($f("dlv-xpack")) $f("dlv-xpack").value = hv(cfg.xPack); if($f("dlv-xdel")) $f("dlv-xdel").value = hv(cfg.xDel); if($f("dlv-xdelmode")) $f("dlv-xdelmode").value = cfg.xDelMode === "val" ? "val" : "pct"; if($f("dlv-xins")) $f("dlv-xins").value = hv(cfg.xIns); if($f("dlv-xinsmode")) $f("dlv-xinsmode").value = cfg.xInsMode === "val" ? "val" : "pct"; }
     { const ab = $f("dlv-adj-box"), ai = $f("dlv-adj"); if(ab && ai){ ab.hidden = !co.feesRequest; ai.value = Number(cfg.adj) ? String(Number(cfg.adj)) : ""; { const am = $f("dlv-adjmode"); if(am) am.value = cfg.adjMode === "wilaya" ? "wilaya" : ""; } this.dlvAdjHint(); } }
     const delBtn = $f("dlv-delete-btn");
     if(delBtn) delBtn.classList.toggle("hidden", !this.customDeliveryCompanies[key]);
@@ -9346,6 +9562,8 @@ const Admin = {
     const cfg = Object.assign({}, this.deliveryCfg[key]);
     (co.fields||[]).forEach(f=>{ cfg[f.key] = ($f("dlv-f-" + f.key)||{}).value ? $f("dlv-f-" + f.key).value.trim() : ""; if(f.key === "apiId" || f.key === "apiToken") cfg[f.key] = cfg[f.key].replace(/[\u200b-\u200f\u202a-\u202e\ufeff"'“”‘’\s]/g,""); });          // مفاتيح الـAPI: نزع المسافات والأحرف الخفية وعلامات الاقتباس الملتصقة عند النسخ
     { const fc = $f("dlv-cod"), fr = $f("dlv-ret"), fl = $f("dlv-late"); [[fc, "codPct"], [fr, "retFee"], [fl, "lateFee"]].forEach(([el, k])=>{ if(!el) return; const v = String(el.value).trim().replace(",", "."), n = Number(v); if(v !== "" && isFinite(n) && n >= 0) cfg[k] = n; else delete cfg[k]; }); }
+    [["dlv-xpack", "xPack"], ["dlv-xdel", "xDel"], ["dlv-xins", "xIns"]].forEach(([id, k])=>{ const el = $f(id); if(!el) return; const v = String(el.value).trim().replace(",", "."), n = Number(v); if(v !== "" && isFinite(n) && n >= 0) cfg[k] = n; else delete cfg[k]; });
+    { const m1 = $f("dlv-xdelmode"), m2 = $f("dlv-xinsmode"); if(m1 && cfg.xDel != null && m1.value === "val") cfg.xDelMode = "val"; else delete cfg.xDelMode; if(m2 && cfg.xIns != null && m2.value === "val") cfg.xInsMode = "val"; else delete cfg.xInsMode; }
     { const fd = $f("dlv-dprio"); if(fd){ const v = String(fd.value || "").replace(/[<>"']/g, "").replace(/\s*,\s*/g, ", ").trim().slice(0, 120); if(v) cfg.deskPrio = v; else delete cfg.deskPrio; } }
     { const ai = $f("dlv-adj"), ab = $f("dlv-adj-box"); if(ai && ab && !ab.hidden){ const n = Number(String(ai.value).replace(",", ".")); cfg.adj = isFinite(n) ? Math.round(n) : 0; if(!cfg.adj) delete cfg.adj; const am = $f("dlv-adjmode"); if(am && am.value === "wilaya" && cfg.adj) cfg.adjMode = "wilaya"; else delete cfg.adjMode; } }
     if(this._dlvManual) cfg.prices = this.collectDeliveryPriceGrid();      // يدوي فقط للشركات التي لا تُجلب أسعارها تلقائياً (لئلا تُمحى التعريفة المجلوبة)
@@ -11463,7 +11681,7 @@ if(Admin.phpMode()){
 <!-- مكتبات أقسام تُستعمل عند الطلب (صوت/سوشيال/دفع/سرعة/رقمي/تسويق/خبراء…): بعد بدء الدخول أيضاً -->
 <script src="assets/js/admin-voice.js?v=baf534de"></script>
 <script src="assets/js/admin-social.js?v=8a73808a"></script>
-<script src="assets/js/admin-payments.js?v=383bc1f2"></script>
+<script src="assets/js/admin-payments.js?v=2821868e"></script>
 <script src="assets/js/seo-box.js?v=aa1d6fc2"></script>
 <script src="assets/js/admin-seo.js?v=de4b03e8"></script>
 <script src="assets/js/admin-blog.js?v=98b5bb66"></script>
@@ -11475,7 +11693,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-marketplace.js?v=188b6957"></script>
 <script src="assets/js/admin-appstore.js?v=9d4f46a1"></script>
 <script src="assets/js/admin-addons.js?v=834a8e5f"></script>
-<script src="assets/js/admin-stmt.js?v=6bf2770e"></script>
+<script src="assets/js/admin-stmt.js?v=38ab644d"></script>
 <script src="assets/js/admin-dupalert.js?v=a0f9adbe"></script>
 <script src="assets/js/admin-modal-stable.js?v=f46fc5ad"></script>
 <script src="assets/js/admin-delivery-alerts.js?v=59dbb708"></script>
@@ -11508,7 +11726,7 @@ if(Admin.phpMode()){
 <script src="assets/js/ai-capture.js?v=091af25f"></script>
 <script src="assets/js/admin-bgeditor.js?v=89850127"></script>
 <!--PB:start-->
-<script src="assets/js/admin-pb.js?v=5e585e85"></script>
+<script src="assets/js/admin-pb.js?v=d74c4312"></script>
 <!--PB:end-->
 <script>
 /* أيقونات SVG للقائمة الجانبية بدل الإيموجي */

@@ -1,0 +1,78 @@
+/* «نموذج الطلب» العام = نفس إعدادات عنصر «نموذج الطلب» في المطوّر: (1) اللوحة: كل نص افتراضي يظهر بقيمته (الأزرار والتسميات والنصوص الإضافية) والعناصر مفعّلة، وحفظها كما هي لا يكتب شيئاً (oc غائب)، وتعديل نص وإخفاء عنصر يُحفظان في oc فقط، وزر الاسترجاع يعيد؛ (2) صفحة المنتج: النصوص المخصّصة تظهر والعناصر المخفاة تختفي ويبقى زر التأكيد كما هو؛ (3) التضمين: العام يُدمج تحت إعداد الصفحة؛ (4) رسالة واتساب: إعداد الصفحة (wg/wi/wp/x:wo في oc) يتقدّم على العام. NODE_PATH=/opt/node-tools/node_modules  (خادم: python3 -m http.server 8765) */
+const { chromium, devices } = require("playwright"), declareProtect = require("../tests/_declared-protect");
+(async () => {
+  let bad = 0; const t = (n, ok, x) => { console.log((ok ? "✓ " : "✗ ") + n + (ok ? "" : " " + JSON.stringify(x))); if (!ok) bad++; };
+  const PORT = process.env.PORT || 8765, b = await chromium.launch(), errs = [];
+  const OC = { t: "عنوان جديد للنموذج", L: { wl: "ولايتك", ds: "مكتب جديد", cp: "كود الهدية", obs: "الأفضل", nm: "اسمك الكريم" }, x: ["gp"] };
+  const store = async (ck, qs, wait) => {
+    const c = await b.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" }); await declareProtect(c); const p = await c.newPage();
+    p.on("pageerror", e => { const m = String(e); if (!/sandboxed|allow-same-origin/.test(m)) errs.push(m.slice(0, 160)); });
+    await p.route(/supabase\.co|fonts\.|generativelanguage|facebook|google|tiktok/, r => r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: "[]" }));
+    await p.route(/assets\/data\/checkout\.json/, r => r.fulfill({ status: 200, headers: { "content-type": "application/json" }, body: JSON.stringify(ck) }));
+    await p.addInitScript(() => { window.__opened = []; window.open = u => { window.__opened.push(String(u || "")); return { location: { set href(v) { window.__opened.push(String(v)); } }, close() { } }; }; });
+    await p.goto("http://localhost:" + PORT + qs, { waitUntil: "load" });
+    await p.waitForFunction(() => { const w = document.getElementById("wilaya"), o = document.querySelector("#offers .offer"); return w && w.options.length > 1 && o; }, null, { timeout: 25000 });
+    await p.waitForTimeout(wait || 1800); return { c, p };
+  };
+  // (2) صفحة المنتج
+  { const { c, p } = await store({ waAuto: true, orderBtnText: "✅ تأكيد الطلب", oc: OC }, "/p/anti-acne/");
+    const R = await p.evaluate(() => { const vis = q => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== "none"; }; const ds = document.querySelectorAll(".dtype label span"); return { h: (document.querySelector("#order-form h3, .order-wide h3") || {}).textContent, wl: (document.querySelector('label[for="wilaya"]') || {}).textContent, nm: (document.querySelector('label[for="name"]') || {}).textContent, cp: (document.getElementById("prod-coupon-input") || {}).placeholder, ds: ds[1] && ds[1].textContent, gp: vis(".gp"), dt: vis(".dtype"), btn: (document.querySelector(".btn-order") || {}).textContent, best: Array.from(document.querySelectorAll("#offers .offer .best")).map(e => e.textContent).join("|") }; });
+    t("صفحة المنتج: العنوان والتسميات والنصوص المخصّصة تظهر (عنوان، ولاية، اسم، كود، مكتب، شارة العرض)", R.h && R.h.trim() === OC.t && /ولايتك/.test(R.wl) && /اسمك الكريم/.test(R.nm) && R.cp === "كود الهدية" && R.ds === "مكتب جديد" && /الأفضل/.test(R.best), R);
+    t("صفحة المنتج: العنصر المُخفى (زر الموقع) يختفي وغيره (نوع التوصيل) يبقى، وزر التأكيد على صيغته الأصلية (يُكتب فيه الإجمالي مرة واحدة)", R.gp === false && R.dt === true && /^✅ تأكيد الطلب — الإجمالي: [\d\s\u00a0\u202f]+ دج$/.test(R.btn.trim()), R);
+    await c.close(); }
+  // بلا oc: لا شيء يتغيّر
+  { const { c, p } = await store({ waAuto: true }, "/p/anti-acne/");
+    const R = await p.evaluate(() => ({ h: (document.querySelector("#order-form h3, .order-wide h3") || {}).textContent, gp: !!document.querySelector(".gp") && getComputedStyle(document.querySelector(".gp")).display !== "none", wl: (document.querySelector('label[for="wilaya"]') || {}).textContent }));
+    t("بلا إعداد oc: الأصل كما هو (عنوان النموذج والموقع وعنوان الولاية)", R.gp === true && /الولاية/.test(R.wl) && R.h.trim() !== OC.t, R);
+    await c.close(); }
+  // (3) التضمين: العام تحت الصفحة
+  { const oc = encodeURIComponent(JSON.stringify({ L: { nm: "اسم الصفحة" } }));
+    const { c, p } = await store({ waAuto: true, oc: OC }, "/order-embed.html?p=anti-acne&embed=1&oc=" + oc, 2600);
+    const R = await p.evaluate(() => ({ nm: (document.querySelector('label[for="name"]') || {}).textContent, wl: (document.querySelector('label[for="wilaya"]') || {}).textContent, h: (document.querySelector("#order-form h3, .order-wide h3") || {}).textContent }));
+    t("التضمين: إعداد الصفحة (الاسم) يتقدّم، والعام (الولاية والعنوان) يظهر معه", /اسم الصفحة/.test(R.nm) && /ولايتك/.test(R.wl) && R.h.trim() === OC.t, R);
+    await c.close(); }
+  // (4) رسالة واتساب: الصفحة فوق العام
+  const order = async (ck, qs, retry) => {
+    const { c, p } = await store(ck, qs);
+    const offs = await p.$$("#offers .offer"); await offs[0].click(); await p.waitForTimeout(300);
+    await p.fill("#name", "اختبار"); await p.fill("#phone", "0555123456");
+    await p.evaluate(() => { const w = document.getElementById("wilaya"); w.selectedIndex = 16; w.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { const m = document.getElementById("commune"); if (m && m.tagName === "SELECT" && m.options.length > 1) { m.selectedIndex = 1; m.dispatchEvent(new Event("change", { bubbles: true })); } }); await p.waitForTimeout(300);
+    await p.evaluate(() => { const f = document.getElementById("order-form"); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    await p.waitForFunction(() => window.__opened.length > 0, null, { timeout: 15000 }).catch(() => { });
+    const u = (await p.evaluate(() => window.__opened.slice())).find(x => /wa\.me/.test(x)) || ""; await c.close(); const m = decodeURIComponent(u.split("?text=")[1] || ""); return m || retry ? m : order(ck, qs, true);
+  };
+  const M1 = await order({ waAuto: true, waGreet: "تحية المتجر", waIntro: "مقدمة المتجر", waPay: "سطر المتجر" }, "/p/anti-acne/");
+  t("رسالة واتساب: إعداد المتجر وحده يطبَّق", /^تحية المتجر\nمقدمة المتجر\n/.test(M1) && /سطر المتجر\s*$/.test(M1) && /السعر الأصلي/.test(M1), M1);
+  const pc = encodeURIComponent(JSON.stringify({ wg: "تحية الصفحة", wp: "سطر الصفحة", x: ["wo"] }));
+  const M2 = await order({ waAuto: true, waGreet: "تحية المتجر", waIntro: "مقدمة المتجر", waPay: "سطر المتجر" }, "/p/anti-acne/?oc=" + pc);
+  t("رسالة واتساب: إعداد الصفحة يتقدّم (تحية وسطر أخير) وتبقى مقدّمة المتجر، ويُخفى السعر الأصلي", /^تحية الصفحة\nمقدمة المتجر\n/.test(M2) && /سطر الصفحة\s*$/.test(M2) && !/السعر الأصلي/.test(M2), M2);
+  // (1) اللوحة
+  const pcx = await b.newContext({ ...devices["iPhone 13"] }), pp = await pcx.newPage();
+  pp.on("pageerror", e => { const m = String(e); if (!/sandboxed|allow-same-origin/.test(m)) errs.push(m.slice(0, 160)); });
+  await pp.route(/supabase\.co/, r => r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: "[]" }));
+  await pp.route(/fonts\.|generativelanguage/, r => r.abort());
+  await pp.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); } catch (e) { } });
+  await pp.goto("http://localhost:" + PORT + "/admin.html", { waitUntil: "commit" }); await pp.waitForTimeout(9000);
+  const P = await pp.evaluate(async () => {
+    const out = {}, g = id => document.getElementById(id); window.toast = () => { };
+    Admin.checkout = { waNumber: "213541138189", orderBtnText: "", whatsappBtnText: "", cartBtnText: "", fieldLabels: { name: "", phone: "", commune: "" } };
+    Admin.tab("checkout"); await new Promise(r => setTimeout(r, 500)); Admin.renderCheckoutSettings();
+    out.btn = [g("co-order-btn-text").value, g("co-wa-btn-text").value, g("co-cart-btn-text").value]; out.lab = [g("co-label-name").value, g("co-label-phone").value, g("co-label-commune").value];
+    const ins = Array.from(document.querySelectorAll("#co-oc-texts input[data-oc]")); out.n = ins.length; out.empty = ins.filter(i => !i.value.trim()).length; out.title = ins[0].value; out.tg = Array.from(document.querySelectorAll("#co-oc-toggles input")).map(i => i.checked);
+    let sv = null; const o0 = GH.putFile, c0 = GH.cfg, p0 = Priv.set; GH.cfg = () => ({ token: "x" }); Priv.set = async () => true; GH.putFile = async (path, c) => { if (/checkout\.json/.test(path)) sv = JSON.parse(decodeURIComponent(escape(atob(c)))); return { content: { sha: "x" } }; };
+    await Admin.publishCheckout(); out.saved0 = sv && ("oc" in sv); sv = null;
+    const gp = document.querySelector('#co-oc-texts input[data-oc="gp"]'); gp.value = "موقعي"; document.querySelector('#co-oc-toggles input[data-ocx="cm"]').checked = false;
+    await Admin.publishCheckout(); out.oc = sv && sv.oc; sv = null;
+    Admin.ocReset(); out.reset = [document.querySelector('#co-oc-texts input[data-oc="gp"]').value === document.querySelector('#co-oc-texts input[data-oc="gp"]').getAttribute("data-def"), document.querySelector('#co-oc-toggles input[data-ocx="cm"]').checked];
+    Admin.checkout = { waNumber: "213541138189", oc: { t: "عنوان", L: { ap: "طبّق" }, x: ["dt"] } }; Admin.renderCheckoutSettings();
+    out.reload = [document.querySelector('#co-oc-texts input[data-oc="t"]').value, document.querySelector('#co-oc-texts input[data-oc="ap"]').value, document.querySelector('#co-oc-toggles input[data-ocx="dt"]').checked, document.querySelector('#co-oc-toggles input[data-ocx="cm"]').checked];
+    GH.putFile = o0; GH.cfg = c0; Priv.set = p0; return out;
+  });
+  t("اللوحة: الأزرار والتسميات تظهر بقيمها الافتراضية (لا حقول فارغة)", P.btn.every(Boolean) && P.lab.every(Boolean) && /تأكيد الطلب/.test(P.btn[0]) && /واتساب/.test(P.btn[1]) && /السلة/.test(P.btn[2]), P);
+  t("اللوحة: كل النصوص الإضافية مملوءة بالافتراضي والعناصر الثمانية مفعّلة", P.n >= 20 && P.empty === 0 && /املأ معلوماتك/.test(P.title) && P.tg.length === 8 && P.tg.every(Boolean), P);
+  t("اللوحة: حفظ الافتراضي كما هو لا يكتب oc، وتعديل نص وإخفاء عنصر يُحفظان فقط (L.gp وx:cm)", P.saved0 === false && P.oc && P.oc.L && P.oc.L.gp === "موقعي" && Object.keys(P.oc.L).length === 1 && JSON.stringify(P.oc.x) === '["cm"]' && !P.oc.t, P);
+  t("اللوحة: زر الاسترجاع يعيد الافتراضي والعناصر، وإعداد محفوظ يُحمَّل ثانيةً", P.reset[0] === true && P.reset[1] === true && P.reload[0] === "عنوان" && P.reload[1] === "طبّق" && P.reload[2] === false && P.reload[3] === true, P);
+  t("بلا أخطاء JS", errs.length === 0, errs);
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

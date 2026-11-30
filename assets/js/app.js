@@ -279,7 +279,7 @@ const Cart = {
     if(Guard.active()){ const gr = await Guard.submit(__order); if(!gr.ok){ if(__pre) __pre.close(); toast(gr.msg); return } } else API.submitOrder(__order);
     Gifts.markUsed(AppliedCoupon.record); markCouponPhoneUsed(AppliedCoupon.record, phone);
     try{ if(window.PFOrder) PFOrder.send(__order, __pfr, items.map(it=>({ slug: it.slug, vid: it.vid || "", qty: it.qty, price: it.price, title: it.slug }))); }catch(e){}
-    let msg = `السلام عليكم ${SITE_NAME}، أريد تأكيد طلبي:\n`;
+    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + " " + waTxt("waIntro", "أريد تأكيد طلبي:") + "\n";
     items.forEach(it=>{
       const p = PRODUCTS.find(p=>p.slug===it.slug)||it;
       msg += `\n• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${fmt(Math.round(it.price*it.qty))}`;
@@ -291,6 +291,7 @@ const Cart = {
     msg += `\nالتوصيل (${dtype==="stop"?"مكتب":"للمنزل"} - ${wl.name}${commune?" / "+commune:""}): ${fmt(fee)}`;
     msg += `\n*الإجمالي: ${fmt(total)}*`;
     msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
+    { const __wp = waTxt("waPay", ""); if(__wp) msg += `\n\n` + __wp; }
     try{ const f0 = items[0] && (PRODUCTS.find(x=>x.slug===items[0].slug) || items[0]); trackEvent("Lead", { slug: items[0] && items[0].slug, title: f0 && f0.title, qty: items.reduce((a,i)=>a+i.qty,0), value: total }); if(f0) firePixelPurchase(f0, total, items.reduce((a,i)=>a+i.qty,0)); }catch(e){}
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: wl.name, commune, dtype }, slugs: items.map(i=>i.slug), cats: items.map(i=>{ const q = PRODUCTS.find(x=>x.slug===i.slug); return q ? q.cat : ""; }), total, grp: __cgrp, page: PageSrc || "" }, lines: items.map(it=>{ const q = PRODUCTS.find(x=>x.slug===it.slug)||it; return q.title + (it.qty>1?" ×"+it.qty:""); }), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
@@ -495,6 +496,45 @@ async function initTheme(){
 let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
+/* نصوص نموذج الطلب القابلة للتعديل (عنوان/تسميات/أزرار/عروض/ملخص): من عنصر «نموذج الطلب» في مطوّر الصفحات (W="#pb-embed-wrap ") ومن «نموذج الطلب» العام في اللوحة (W="")؛ إعداد الصفحة يتقدّم على العام */
+function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; return r; }
+function __ocHideCss(x, W){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}, hs = []; (Array.isArray(x) ? x : []).forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); return hs.length ? hs.join(",")+"{display:none!important}" : ""; }
+function applyOcTexts(oc, W, noBtn){
+  const nz = t=>String(t).replace(/[^\p{L}\p{N}]/gu,""), same = (e,t)=>nz(e.textContent) === nz(t);
+  try{
+      if(oc.t){ const h = document.querySelector(W+"#order-form h3, "+W+".order-wide h3"); if(h && !same(h, oc.t)) h.textContent = String(oc.t); }
+      { const bn = noBtn ? null : document.querySelector(W+".btn-order"); if(bn){ const sp = bn.querySelector("#btn-total"), noT = Array.isArray(oc.x) && oc.x.indexOf("bt") > -1, gl = (oc.L && oc.L.gt) ? String(oc.L.gt) : "الإجمالي"; if(noT){ if(sp){ const t = (oc.b ? String(oc.b) : bn.textContent.replace(/\s*—[\s\S]*$/, "")).trim(); bn.textContent = t; } } else if(sp && (oc.b || oc.L)){ const lead = (oc.b ? String(oc.b) : bn.textContent.replace(/\s*—[\s\S]*$/, "").trim()) + " — " + gl + ": "; if(bn.__oc !== lead || bn.firstChild === sp || (()=>{ let cur = ""; for(let n = bn.firstChild; n && n !== sp; n = n.nextSibling) cur += n.textContent; return nz(cur) !== nz(lead); })()){ while(bn.firstChild && bn.firstChild !== sp) bn.removeChild(bn.firstChild); bn.insertBefore(document.createTextNode(lead), sp); bn.__oc = lead; } } } }
+      if(oc.L && typeof oc.L === "object"){
+        const L = oc.L, lab = (id,t)=>{ const e = document.querySelector(W+'label[for="'+id+'"]'); if(e && t){ const nt = String(t) + (/\*\s*$/.test(e.textContent) ? " *" : ""); if(e.textContent !== nt) e.textContent = nt; } };
+        lab("name", L.nm); lab("phone", L.ph); lab("wilaya", L.wl); lab("commune", L.cm);
+        if(L.cp){ const i = document.getElementById("prod-coupon-input"); if(i && i.placeholder !== L.cp) i.placeholder = String(L.cp); }
+        if(L.o1||L.o2||L.on||L.ofr||L.ou||L.ov||L.of||L.osp||L.obs){
+          document.querySelectorAll(W+"#offers .offer").forEach(of=>{
+            const q = of.querySelector(".q"), u = of.querySelector(".u"), bs = of.querySelector(".best");
+            if(q){ if(q.__o === undefined) q.__o = q.textContent.trim(); const o = q.__o, m = /^(\d+) قطع$/.exec(o); const t = o==="قطعة واحدة"?L.o1 : o==="قطعتان"?L.o2 : m?(L.on&&String(L.on).replace("{n}",m[1])) : /الثالثة/.test(o)?L.ofr : ""; if(t && !same(q,t)) q.textContent = String(t); }
+            if(u){ if(u.__o === undefined) u.__o = u.innerHTML; let h = u.__o; if(L.ou) h = h.replace("للقطعة", L.ou.replace(/[<>&]/g,"")); if(L.ov) h = h.replace("وفر", L.ov.replace(/[<>&]/g,"")); if(L.of) h = h.replace("مجاناً داخل العرض", L.of.replace(/[<>&]/g,"")); if(L.osp) h = h.replace("🚚 شحن مجاني", L.osp.replace(/[<>&]/g,"")); if(u.innerHTML !== h) u.innerHTML = h; }
+            if(bs && L.obs && !same(bs,L.obs)) bs.textContent = String(L.obs);
+          });
+        }
+        if(L.gp){ const e = document.querySelector(W+".gp-open"); if(e){ const t = String(L.gp); if(!same(e,t)) e.textContent = t; } }
+        if(L.sw){ const e = document.querySelector(W+'#wilaya option[value=""]'); if(e && !same(e,L.sw)) e.textContent = String(L.sw); }
+        if(L.sc){ const e = document.querySelector(W+'#commune option[value=""]'); if(e && !same(e,L.sc)) e.textContent = String(L.sc); }
+        if(L.ap){ const e = document.querySelector(W+"#prod-coupon-btn"); if(e && !same(e,L.ap)) e.textContent = String(L.ap); }
+        if(L.ac){ const e = document.getElementById("add-cart"); if(e && !same(e,L.ac)) e.textContent = String(L.ac); }
+        if(L.wa){ const e = document.querySelector(W+".btn-wa"); if(e && !same(e,L.wa)) e.textContent = String(L.wa); }
+        if(L.nt){ const e = document.querySelector(W+".cod-note"); if(e && !same(e,L.nt)) e.textContent = String(L.nt); }
+        const sm = document.querySelectorAll(W+".total-box small"); if(L.fe && sm[0] && !same(sm[0],L.fe)) sm[0].textContent = String(L.fe); if(L.gt && sm[1] && !same(sm[1],L.gt)) sm[1].textContent = String(L.gt);
+        const dl = document.querySelectorAll(W+".dtype label span"); if(L.dh && dl[0] && !same(dl[0],L.dh)) dl[0].textContent = String(L.dh); if(L.ds && dl[1] && !same(dl[1],L.ds)) dl[1].textContent = String(L.ds);
+      }
+  }catch(e){}
+}
+/* رسالة واتساب: إعداد الصفحة (متغيّر oc في رابط التضمين) يتقدّم على إعداد المتجر */
+const __OCP = (()=>{ try{ const m = location.search.match(/[?&]oc=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; }catch(e){ return null; } })();
+/* نصوص رسالة الطلب على واتساب القابلة للتعديل من «نموذج الطلب» (فارغ = الصيغة الافتراضية؛ {الموقع} = اسم المتجر) */
+function waTxt(k, d){ const pk = {waGreet:"wg", waIntro:"wi", waPay:"wp"}[k], pv = __OCP && pk ? String(__OCP[pk] || "").trim() : "", v = pv || (__checkoutCache ? String(__checkoutCache[k] || "").trim() : ""); return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
+function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false) && !(__OCP && Array.isArray(__OCP.x) && __OCP.x.indexOf("wo") > -1); }
+/* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
+function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
 async function loadCheckout(){
   if(__checkoutCache) return __checkoutCache;
   try{
@@ -555,6 +595,12 @@ function applyCheckout(cfg){
     }
     const cartBtn = document.getElementById("add-cart");
     if(cartBtn && cfg.cartBtnText) cartBtn.textContent = cfg.cartBtnText;
+    // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
+    if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
+      window.__ocGlobal = 1;
+      const hc = __ocHideCss(cfg.oc.x, ""); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
+      if(cfg.oc.t || (cfg.oc.L && Object.keys(cfg.oc.L).length)){ const tx = ()=>{ applyOcTexts(__ocMerge({}), "", true); }; setInterval(tx, 700); setTimeout(tx, 200); }
+    }
     // تسميات الحقول (الاسم/الهاتف/البلدية) — تُطبَّق هنا أيضاً لأنها ثابتة في HTML قبل استبدال initProduct لحقل البلدية
     if(cfg.fieldLabels){
       Object.entries(cfg.fieldLabels).forEach(([id,label])=>{
@@ -1486,12 +1532,12 @@ function initProduct(slug){
     // حدث «شراء» لكل بكسل تتبع مفعّل على هذا المنتج (فيسبوك/تيك توك/جوجل) — لوحة التحكم ⟵ البكسلات
     try{ trackEvent("Lead", { slug: p.slug, title: p.title, qty: state.offer.qty, value: total }); }catch(e){}
     firePixelPurchase(p, total, state.offer.qty, undefined, fee);
-    let msg = `السلام عليكم ${SITE_NAME}،\nأريد طلب:\n` + (type==="grouped"
+    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + "\n" + waTxt("waIntro", "أريد طلب:") + "\n" + (type==="grouped"
       ? state.group.kids.map((c,i)=> state.group.qty[i] ? `\n• ${c.title}\n  الكمية: ${state.group.qty[i]} × ${fmt(c.price)} = ${fmt(state.group.qty[i]*c.price)}` : "").join("")
-      : `\n• ${p.title}${state.variation?" — "+variationLabel(p,state.variation):""}\n  الكمية: ${state.offer.qty} × ${fmt(Math.round(state.offer.price/(state.offer.qty-(state.offer.free||0))))} = ${fmt(state.offer.price)}`);
+      : `\n• ${p.title}${state.variation?" — "+variationLabel(p,state.variation):""}\n  الكمية: ${waQtyText(state.offer)} = ${fmt(state.offer.price)}`);
     if(bumpSel) msg += `\n\n• ${bumpSel.title} (إضافة سريعة)\n  الكمية: 1 × ${fmt(bumpSel.price)} = ${fmt(bumpSel.price)}`;
     if(state.offer.free) msg += `\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً`;
-    if(p.old) msg += `\n  (السعر الأصلي: ${fmt(p.old)} ✂️)`;
+    if(p.old && waShowOldOn()) msg += `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${fmt(p.old)} ✂️)`;
     if(discount>0) msg += `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`;
     else if(couponFreeShip()) msg += `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})`;
     if(couponGiftTitle()) msg += `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}`;
@@ -1499,7 +1545,7 @@ function initProduct(slug){
     msg += `\n*الإجمالي: ${fmt(total)}*`;
     msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
     Object.entries(extraValues).forEach(([label,val])=>{ msg += `\n${label}: ${val}`; });
-    msg += `\n\n💵 الدفع عند الاستلام`;
+    msg += `\n\n` + waTxt("waPay", "💵 الدفع عند الاستلام");
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: state.wilaya.name, commune, dtype: state.dtype, desk }, slugs: __order.items.map(x=>x.slug), cats:[p.cat], total, grp: __grp, page: PageSrc || ("p/" + slug) }, lines: (type==="grouped" ? state.group.kids.filter((c,i)=>state.group.qty[i]).map(c=>c.title) : [p.title + (state.offer.qty>1?" ×"+state.offer.qty:"")]).concat(bumpSel ? [bumpSel.title] : []), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
   });
@@ -2351,38 +2397,12 @@ const PhoneDZ = {
     if(isFinite(r) && oc.r !== "" && oc.r != null) c += "#pb-embed-wrap{--o-r:"+Math.max(0,Math.min(60,r))+"px}";
     { const bw = Number(oc.bw); if(isFinite(bw) && oc.bw !== "" && oc.bw != null) c += W+".order-wide,"+W+"#order-form{border-width:"+Math.max(0,Math.min(40,bw))+"px!important}"; }
     if(vars) c += "#pb-embed-wrap{"+vars+"}html.pb-embed{--gold:"+(ok(oc.ac)||"#16a34a")+"}";
-    if(Array.isArray(oc.x)){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}; const hs = []; oc.x.forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); if(hs.length) c += hs.join(",")+"{display:none!important}"; }
+    if(Array.isArray(oc.x)) c += __ocHideCss(oc.x, W);
     if(oc.w === "100") c += W+".frow{grid-template-columns:1fr!important}"; else if(oc.w === "50") c += "@media(min-width:561px){"+W+".frow{grid-template-columns:1fr 1fr!important}}";
     if(c){ const s2 = document.createElement("style"); s2.textContent = c; document.head.appendChild(s2); }
-    const nz = t=>String(t).replace(/[^\p{L}\p{N}]/gu,""), same = (e,t)=>nz(e.textContent) === nz(t);
-    const txt = ()=>{ try{
-      if(oc.t){ const h = document.querySelector(W+"#order-form h3, "+W+".order-wide h3"); if(h && !same(h, oc.t)) h.textContent = String(oc.t); }
-      { const bn = document.querySelector(W+".btn-order"); if(bn){ const sp = bn.querySelector("#btn-total"), noT = Array.isArray(oc.x) && oc.x.indexOf("bt") > -1, gl = (oc.L && oc.L.gt) ? String(oc.L.gt) : "الإجمالي"; if(noT){ if(sp){ const t = (oc.b ? String(oc.b) : bn.textContent.replace(/\s*—[\s\S]*$/, "")).trim(); bn.textContent = t; } } else if(sp && (oc.b || oc.L)){ const lead = (oc.b ? String(oc.b) : bn.textContent.replace(/\s*—[\s\S]*$/, "").trim()) + " — " + gl + ": "; if(bn.__oc !== lead || bn.firstChild === sp || (()=>{ let cur = ""; for(let n = bn.firstChild; n && n !== sp; n = n.nextSibling) cur += n.textContent; return nz(cur) !== nz(lead); })()){ while(bn.firstChild && bn.firstChild !== sp) bn.removeChild(bn.firstChild); bn.insertBefore(document.createTextNode(lead), sp); bn.__oc = lead; } } } }
-      if(oc.L && typeof oc.L === "object"){
-        const L = oc.L, lab = (id,t)=>{ const e = document.querySelector(W+'label[for="'+id+'"]'); if(e && t){ const nt = String(t) + (/\*\s*$/.test(e.textContent) ? " *" : ""); if(e.textContent !== nt) e.textContent = nt; } };
-        lab("name", L.nm); lab("phone", L.ph); lab("wilaya", L.wl); lab("commune", L.cm);
-        if(L.cp){ const i = document.getElementById("prod-coupon-input"); if(i && i.placeholder !== L.cp) i.placeholder = String(L.cp); }
-        if(L.o1||L.o2||L.on||L.ofr||L.ou||L.ov||L.of||L.osp||L.obs){
-          document.querySelectorAll(W+"#offers .offer").forEach(of=>{
-            const q = of.querySelector(".q"), u = of.querySelector(".u"), bs = of.querySelector(".best");
-            if(q){ if(q.__o === undefined) q.__o = q.textContent.trim(); const o = q.__o, m = /^(\d+) قطع$/.exec(o); const t = o==="قطعة واحدة"?L.o1 : o==="قطعتان"?L.o2 : m?(L.on&&String(L.on).replace("{n}",m[1])) : /الثالثة/.test(o)?L.ofr : ""; if(t && !same(q,t)) q.textContent = String(t); }
-            if(u){ if(u.__o === undefined) u.__o = u.innerHTML; let h = u.__o; if(L.ou) h = h.replace("للقطعة", L.ou.replace(/[<>&]/g,"")); if(L.ov) h = h.replace("وفر", L.ov.replace(/[<>&]/g,"")); if(L.of) h = h.replace("مجاناً داخل العرض", L.of.replace(/[<>&]/g,"")); if(L.osp) h = h.replace("🚚 شحن مجاني", L.osp.replace(/[<>&]/g,"")); if(u.innerHTML !== h) u.innerHTML = h; }
-            if(bs && L.obs && !same(bs,L.obs)) bs.textContent = String(L.obs);
-          });
-        }
-        if(L.gp){ const e = document.querySelector(W+".gp-open"); if(e){ const t = String(L.gp); if(!same(e,t)) e.textContent = t; } }
-        if(L.sw){ const e = document.querySelector(W+'#wilaya option[value=""]'); if(e && !same(e,L.sw)) e.textContent = String(L.sw); }
-        if(L.sc){ const e = document.querySelector(W+'#commune option[value=""]'); if(e && !same(e,L.sc)) e.textContent = String(L.sc); }
-        if(L.ap){ const e = document.querySelector(W+"#prod-coupon-btn"); if(e && !same(e,L.ap)) e.textContent = String(L.ap); }
-        if(L.ac){ const e = document.getElementById("add-cart"); if(e && !same(e,L.ac)) e.textContent = String(L.ac); }
-        if(L.wa){ const e = document.querySelector(W+".btn-wa"); if(e && !same(e,L.wa)) e.textContent = String(L.wa); }
-        if(L.nt){ const e = document.querySelector(W+".cod-note"); if(e && !same(e,L.nt)) e.textContent = String(L.nt); }
-        const sm = document.querySelectorAll(W+".total-box small"); if(L.fe && sm[0] && !same(sm[0],L.fe)) sm[0].textContent = String(L.fe); if(L.gt && sm[1] && !same(sm[1],L.gt)) sm[1].textContent = String(L.gt);
-        const dl = document.querySelectorAll(W+".dtype label span"); if(L.dh && dl[0] && !same(dl[0],L.dh)) dl[0].textContent = String(L.dh); if(L.ds && dl[1] && !same(dl[1],L.ds)) dl[1].textContent = String(L.ds);
-      }
-    }catch(e){} };
+    const txt = ()=>{ applyOcTexts(__ocMerge(oc), W); };
     setInterval(txt, 700); setTimeout(txt, 200);
-  }
+  } else { const tx0 = ()=>{ const m = __ocMerge({}); if(m.t || m.L) applyOcTexts(m, "#pb-embed-wrap ", true); }; setInterval(tx0, 700); }
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || typeof e.data.pbOffer!=="number") return; const b = document.querySelectorAll("#offers .offer")[e.data.pbOffer]; if(b) b.click(); });
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || typeof e.data.pbCoupon!=="string") return; const i = document.getElementById("prod-coupon-input"), b = i && i.closest(".coupon-box") && i.closest(".coupon-box").querySelector("button"); if(i && b){ i.value = e.data.pbCoupon.slice(0,40); b.click(); } });
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || !e.data.pbSubmit) return; const b = document.querySelector("#order-form .btn-order, .order-wide .btn-order") || document.querySelector(".btn-order"); if(b) b.click(); });
