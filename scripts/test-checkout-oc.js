@@ -1,5 +1,5 @@
 /* «نموذج الطلب» العام = نفس إعدادات عنصر «نموذج الطلب» في المطوّر: (1) اللوحة: كل نص افتراضي يظهر بقيمته (الأزرار والتسميات والنصوص الإضافية) والعناصر مفعّلة، وحفظها كما هي لا يكتب شيئاً (oc غائب)، وتعديل نص وإخفاء عنصر يُحفظان في oc فقط، وزر الاسترجاع يعيد؛ (2) صفحة المنتج: النصوص المخصّصة تظهر والعناصر المخفاة تختفي ويبقى زر التأكيد كما هو؛ (3) التضمين: العام يُدمج تحت إعداد الصفحة؛ (4) رسالة واتساب: إعداد الصفحة (wg/wi/wp/x:wo في oc) يتقدّم على العام. NODE_PATH=/opt/node-tools/node_modules  (خادم: python3 -m http.server 8765) */
-const { chromium, devices } = require("playwright"), declareProtect = require("../tests/_declared-protect");
+const { chromium, devices } = require("playwright"), declareProtect = require("../tests/_declared-protect"), fs = require("fs"), path = require("path"), PBCODE = fs.readFileSync(path.join(__dirname, "pagebuilder.js"), "utf8");
 (async () => {
   let bad = 0; const t = (n, ok, x) => { console.log((ok ? "✓ " : "✗ ") + n + (ok ? "" : " " + JSON.stringify(x))); if (!ok) bad++; };
   const PORT = process.env.PORT || 8765, b = await chromium.launch(), errs = [];
@@ -47,6 +47,30 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
   const pc = encodeURIComponent(JSON.stringify({ wg: "تحية الصفحة", wp: "سطر الصفحة", x: ["wo"] }));
   const M2 = await order({ waAuto: true, waGreet: "تحية المتجر", waIntro: "مقدمة المتجر", waPay: "سطر المتجر" }, "/p/anti-acne/?oc=" + pc);
   t("رسالة واتساب: إعداد الصفحة يتقدّم (تحية وسطر أخير) وتبقى مقدّمة المتجر، ويُخفى السعر الأصلي", /^تحية الصفحة\nمقدمة المتجر\n/.test(M2) && /سطر الصفحة\s*$/.test(M2) && !/السعر الأصلي/.test(M2), M2);
+  // (3b) التضمين: إخفاء العام (x) يسري على الهبوط إلا ما أظهرته الصفحة (y)، وعرض الخانات العام
+  { const ock = { waAuto: true, oc: { x: ["gp", "cp"], w: "100" } }, y = encodeURIComponent(JSON.stringify({ y: ["gp"] }));
+    const { c, p } = await store(ock, "/order-embed.html?p=anti-acne&embed=1&oc=" + y, 2600);
+    const R = await p.evaluate(() => { const vis = q => { const e = document.querySelector("#pb-embed-wrap " + q); return !!e && getComputedStyle(e).display !== "none"; }; const fr = document.querySelector("#pb-embed-wrap .frow"); return { gp: vis(".gp"), cp: vis(".coupon-box"), dt: vis(".dtype"), nCp: document.querySelectorAll("#pb-embed-wrap .coupon-box").length, cols: fr ? getComputedStyle(fr).gridTemplateColumns.split(" ").length : -1 }; });
+    t("التضمين: ما أخفاه العام (كود الخصم) مخفي، وما أظهرته الصفحة (الموقع) ظاهر، وغيره باقٍ، وعرض الخانات 100% من العام", R.cp === false && R.gp === true && R.dt === true && R.cols === 1, R);
+    await c.close(); }
+  { const { c, p } = await store({ waAuto: true, oc: { x: ["gp"], w: "100" } }, "/p/anti-acne/");
+    const R = await p.evaluate(() => { const fr = document.querySelector("#order-form .frow"); return { gp: !!document.querySelector(".gp") && getComputedStyle(document.querySelector(".gp")).display !== "none", cols: fr ? getComputedStyle(fr).gridTemplateColumns.split(" ").length : -1 }; });
+    t("صفحة المنتج: الإخفاء العام وعرض الخانات 100%", R.gp === false && R.cols === 1, R);
+    await c.close(); }
+  // (3c) المطوّر: عنصر النموذج يعرض إعداد المتجر العام افتراضياً، ونص الصفحة يتقدّم، والمخفي عاماً يظهر بقرار الصفحة (fy→y)
+  { const c0 = await b.newContext(), p0 = await c0.newPage(); await p0.goto("about:blank");
+    const R = await p0.evaluate(([code]) => {
+      window.Admin = { checkout: { orderBtnText: "زر المتجر", fieldLabels: { name: "اسم المتجر" }, oc: { t: "عنوان المتجر", L: { wl: "ولاية المتجر" }, x: ["gp", "cp"] }, waGreet: "تحية المتجر" }, products: [{ slug: "pack4", title: "ب", price: 4200, offers: [] }] };
+      const PB = new Function(code + ";return PB;")(), pg = set => ({ v: 1, title: "t", slug: "oc", bg: "#fff", ff: "Cairo", header: false, footer: false, css: "", sections: [{ id: "s1", set: { cls: "t-sec", layout: "boxed" }, cols: [{ id: "c1", set: {}, widgets: [{ id: "o1", type: "orderorig", set: Object.assign({ prod: "pack4" }, set) }] }] }] });
+      const mock = set => PB.fullHtml(pg(set), { base: "../../", edit: true, site: { name: "x", domain: "x.com", wa: "1" }, products: [{ slug: "pack4", title: "ب", price: 4200, offers: [] }], meta: { tabs: [], cats: {} } });
+      const par = set => { const h = PB.fullHtml(pg(set), { base: "../../", site: { name: "x", domain: "x.com", wa: "1" }, products: [{ slug: "pack4", title: "ب", price: 4200, offers: [] }], meta: { tabs: [], cats: {} } }), m = h.match(/order-embed\.html\?[^"]*oc=([^"&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; };
+      const m1 = mock({}), m2 = mock({ lwl: "ولاية الصفحة", fy: ["gp"] });
+      return { get: [PB.ocGet("ottl"), PB.ocGet("lwl"), PB.ocGet("lnm"), PB.ocGet("obtn"), PB.ocGet("wag"), PB.ocGet("lsw")], hid: PB.ocHidden(), tog: PB.OC_TOG.fgp, m1: [/عنوان المتجر/.test(m1), /ولاية المتجر/.test(m1), /زر المتجر/.test(m1), /اسم المتجر/.test(m1), /حدّد موقعك/.test(m1), /كود الخصم/.test(m1)], m2: [/ولاية الصفحة/.test(m2), !/ولاية المتجر/.test(m2), /حدّد موقعك/.test(m2)], p1: par({}), p2: par({ fy: ["gp"], lwl: "صفحتي" }) };
+    }, [PBCODE]);
+    t("المطوّر: القيم الافتراضية تُقرأ من إعداد المتجر العام (عنوان، ولاية، اسم، زر، تحية واتساب) والمخفي عاماً معروف", R.get[0] === "عنوان المتجر" && R.get[1] === "ولاية المتجر" && R.get[2] === "اسم المتجر" && R.get[3] === "زر المتجر" && R.get[4] === "تحية المتجر" && R.get[5] === "" && JSON.stringify(R.hid) === '["gp","cp"]' && R.tog === "gp", R);
+    t("المطوّر: معاينة العنصر بلا ضبط تعرض نصوص المتجر وتخفي الموقع وكود الخصم، ونص الصفحة يتقدّم، وتفعيل الموقع في الصفحة (fy) يُظهره", R.m1[0] && R.m1[1] && R.m1[2] && R.m1[3] && !R.m1[4] && !R.m1[5] && R.m2[0] && R.m2[1] && R.m2[2], { m1: R.m1, m2: R.m2 });
+    t("المطوّر: رابط الإطار يحمل y (ما أظهرته الصفحة) ونصها، ولا شيء بلا ضبط", R.p1 === null || (!R.p1.y && !R.p1.L), R.p1) ; t("المطوّر: fy → oc.y وlwl → oc.L.wl", R.p2 && JSON.stringify(R.p2.y) === '["gp"]' && R.p2.L && R.p2.L.wl === "صفحتي", R.p2);
+    await c0.close(); }
   // (1) اللوحة
   const pcx = await b.newContext({ ...devices["iPhone 13"] }), pp = await pcx.newPage();
   pp.on("pageerror", e => { const m = String(e); if (!/sandboxed|allow-same-origin/.test(m)) errs.push(m.slice(0, 160)); });
@@ -70,6 +94,18 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     const pane = id => { const e = g(id); const q = e && e.closest('[id^="co-pane-"]'); return q ? q.id.replace("co-pane-", "") : ""; }, vis = () => ["content", "style", "adv"].map(k => !g("co-pane-" + k).classList.contains("hidden"));
     out.seg = { btns: Array.from(document.querySelectorAll("#co-seg [data-co]")).map(b => b.textContent.trim()), v0: vis(), adv: ["co-antibot", "co-dup", "co-phonedz", "co-wa-number", "co-wa-auto", "co-steps"].map(pane), content: ["co-show-wa", "co-show-cart", "co-show-offers", "co-order-btn-text", "co-label-name", "co-oc-texts", "co-wa-greet", "co-extra-list"].map(pane), style: pane("co-colors-groups") };
     Admin.coTab("style"); out.seg.v1 = vis(); Admin.coTab("adv"); out.seg.v2 = vis(); out.seg.first = (g("co-pane-adv").querySelector(".section-title") || {}).textContent; Admin.coTab("content"); out.seg.v3 = vis();
+    // المطوّر الحقيقي: مفتش عنصر النموذج يعرض إعداد المتجر العام افتراضياً ويحفظ قرار الصفحة (fy)
+    Admin.checkout = { waNumber: "213541138189", orderBtnText: "زر المتجر", fieldLabels: { name: "اسم المتجر" }, oc: { t: "عنوان المتجر", L: { wl: "ولاية المتجر" }, x: ["gp"] }, waGreet: "تحية المتجر" };
+    Admin.products = [{ slug: "pack4", title: "ب", price: 4200, offers: [], images: [], active: true, cat: "x", stock: 5 }];
+    const pg = { v: 1, title: "t", slug: "oc", bg: "#fff", ff: "Cairo", header: false, footer: false, css: "", sections: [{ id: "s1", set: { cls: "t-sec", layout: "boxed" }, cols: [{ id: "c1", set: {}, widgets: [{ id: "o1", type: "orderorig", set: { prod: "pack4" } }] }] }] };
+    try {
+      PBApp.open(pg, "", true); await new Promise(r => setTimeout(r, 2500)); PBApp.E.sel = "o1"; PBApp.E.tab = "c"; PBApp.E.accT = { c: { ct: true, co: true } }; PBApp.renderInspectorNow(); await new Promise(r => setTimeout(r, 500));
+      const q = k => document.querySelector('[data-k="' + k + '"]'), cb = q("fgp");
+      out.ed = { ttl: q("ottl") && q("ottl").value, wl: q("lwl") && q("lwl").value, nm: q("lnm") && q("lnm").value, btn: q("obtn") && q("obtn").value, wag: q("wag") && q("wag").value, gpOn: cb && cb.checked, note: !!(cb && cb.closest("div,label") && /مخفي في إعداد/.test((cb.parentElement.parentElement || {}).textContent || "")), cmOn: q("fcm") && q("fcm").checked };
+      if (cb) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); cb.dispatchEvent(new Event("input", { bubbles: true })); }
+      await new Promise(r => setTimeout(r, 400)); out.edJson = PBApp.pageJson().match(/"fy":\[[^\]]*\]/);
+      const wl = q("lwl"); if (wl) { wl.value = "ولاية الصفحة"; wl.dispatchEvent(new Event("input", { bubbles: true })); wl.dispatchEvent(new Event("change", { bubbles: true })); } await new Promise(r => setTimeout(r, 400)); out.edJson2 = /"lwl":"ولاية الصفحة"/.test(PBApp.pageJson());
+    } catch (e) { out.edErr = String(e).slice(0, 200); }
     GH.putFile = o0; GH.cfg = c0; Priv.set = p0; return out;
   });
   t("اللوحة: الأزرار والتسميات تظهر بقيمها الافتراضية (لا حقول فارغة)", P.btn.every(Boolean) && P.lab.every(Boolean) && /تأكيد الطلب/.test(P.btn[0]) && /واتساب/.test(P.btn[1]) && /السلة/.test(P.btn[2]), P);
@@ -78,6 +114,7 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
   t("اللوحة: زر الاسترجاع يعيد الافتراضي والعناصر، وإعداد محفوظ يُحمَّل ثانيةً", P.reset[0] === true && P.reset[1] === true && P.reload[0] === "عنوان" && P.reload[1] === "طبّق" && P.reload[2] === false && P.reload[3] === true, P);
   t("اللوحة: ثلاثة أقسام (المحتوى / المظهر / إعدادات متقدمة) والمحتوى هو المفتوح، والتبديل يعمل", JSON.stringify(P.seg.btns) === JSON.stringify(["المحتوى", "المظهر", "إعدادات متقدمة"]) && JSON.stringify(P.seg.v0) === "[true,false,false]" && JSON.stringify(P.seg.v1) === "[false,true,false]" && JSON.stringify(P.seg.v2) === "[false,false,true]" && JSON.stringify(P.seg.v3) === "[true,false,false]", P.seg);
   t("اللوحة: الحماية من الطلبات الكاذبة أول ما في «إعدادات متقدمة» مع رقم واتساب وفتحه التلقائي والطلب بمراحل؛ والنصوص والأزرار والرسالة والحقول الإضافية في «المحتوى»؛ والألوان في «المظهر»", P.seg.adv.every(x => x === "adv") && /الحماية/.test(P.seg.first) && P.seg.content.every(x => x === "content") && P.seg.style === "style", P.seg);
+  t("المطوّر الحقيقي: المفتش يعرض إعداد المتجر العام افتراضياً (عنوان، ولاية، اسم، زر، تحية واتساب)، والموقع المخفي عاماً يظهر غير مفعّل مع تنبيه، وتفعيله يحفظ fy وتعديل النص يحفظ نص الصفحة", P.ed && P.ed.ttl === "عنوان المتجر" && P.ed.wl === "ولاية المتجر" && P.ed.nm === "اسم المتجر" && P.ed.btn === "زر المتجر" && P.ed.wag === "تحية المتجر" && P.ed.gpOn === false && P.ed.cmOn === true && P.edJson && /gp/.test(P.edJson[0]) && P.edJson2 === true, P);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

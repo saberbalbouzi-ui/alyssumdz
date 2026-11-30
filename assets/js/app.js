@@ -499,6 +499,9 @@ function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === fals
 /* نصوص نموذج الطلب القابلة للتعديل (عنوان/تسميات/أزرار/عروض/ملخص): من عنصر «نموذج الطلب» في مطوّر الصفحات (W="#pb-embed-wrap ") ومن «نموذج الطلب» العام في اللوحة (W="")؛ إعداد الصفحة يتقدّم على العام */
 function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; return r; }
 function __ocHideCss(x, W){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}, hs = []; (Array.isArray(x) ? x : []).forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); return hs.length ? hs.join(",")+"{display:none!important}" : ""; }
+/* إخفاء العام داخل التضمين (صفحات الهبوط): ما أخفاه «نموذج الطلب» العام يختفي إلا إن أظهرته الصفحة نفسها (oc.y) */
+function __ocWidthCss(w, W){ return w === "100" ? W+".frow{grid-template-columns:1fr!important}" : w === "50" ? "@media(min-width:561px){"+W+".frow{grid-template-columns:1fr 1fr!important}}" : ""; }
+function __ocHideEmbed(y, pw){ if(window.__ocHEmb || !__checkoutCache) return; window.__ocHEmb = 1; const x = (((__checkoutCache.oc || {}).x) || []).filter(k=>(y || []).indexOf(k) < 0), hc = __ocHideCss(x, "#pb-embed-wrap ") + (pw ? "" : __ocWidthCss((__checkoutCache.oc || {}).w, "#pb-embed-wrap ")); if(hc){ const st = document.createElement("style"); st.textContent = hc; document.head.appendChild(st); } }
 function applyOcTexts(oc, W, noBtn){
   const nz = t=>String(t).replace(/[^\p{L}\p{N}]/gu,""), same = (e,t)=>nz(e.textContent) === nz(t);
   try{
@@ -598,7 +601,7 @@ function applyCheckout(cfg){
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;
-      const hc = __ocHideCss(cfg.oc.x, ""); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
+      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form "); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
       if(cfg.oc.t || (cfg.oc.L && Object.keys(cfg.oc.L).length)){ const tx = ()=>{ applyOcTexts(__ocMerge({}), "", true); }; setInterval(tx, 700); setTimeout(tx, 200); }
     }
     // تسميات الحقول (الاسم/الهاتف/البلدية) — تُطبَّق هنا أيضاً لأنها ثابتة في HTML قبل استبدال initProduct لحقل البلدية
@@ -2400,9 +2403,9 @@ const PhoneDZ = {
     if(Array.isArray(oc.x)) c += __ocHideCss(oc.x, W);
     if(oc.w === "100") c += W+".frow{grid-template-columns:1fr!important}"; else if(oc.w === "50") c += "@media(min-width:561px){"+W+".frow{grid-template-columns:1fr 1fr!important}}";
     if(c){ const s2 = document.createElement("style"); s2.textContent = c; document.head.appendChild(s2); }
-    const txt = ()=>{ applyOcTexts(__ocMerge(oc), W); };
+    const txt = ()=>{ applyOcTexts(__ocMerge(oc), W); __ocHideEmbed(oc.y, oc.w === "100" || oc.w === "50"); };
     setInterval(txt, 700); setTimeout(txt, 200);
-  } else { const tx0 = ()=>{ const m = __ocMerge({}); if(m.t || m.L) applyOcTexts(m, "#pb-embed-wrap ", true); }; setInterval(tx0, 700); }
+  } else { const tx0 = ()=>{ const m = __ocMerge({}); if(m.t || m.L) applyOcTexts(m, "#pb-embed-wrap ", true); __ocHideEmbed(); }; setInterval(tx0, 700); }
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || typeof e.data.pbOffer!=="number") return; const b = document.querySelectorAll("#offers .offer")[e.data.pbOffer]; if(b) b.click(); });
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || typeof e.data.pbCoupon!=="string") return; const i = document.getElementById("prod-coupon-input"), b = i && i.closest(".coupon-box") && i.closest(".coupon-box").querySelector("button"); if(i && b){ i.value = e.data.pbCoupon.slice(0,40); b.click(); } });
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || !e.data.pbSubmit) return; const b = document.querySelector("#order-form .btn-order, .order-wide .btn-order") || document.querySelector(".btn-order"); if(b) b.click(); });
