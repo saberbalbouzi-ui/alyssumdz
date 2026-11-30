@@ -623,7 +623,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
           <b>طلب فشل (مرتجع)</b> = خسارة: رسم الإرجاع + التغليف + الإعلان، (+ التوصيل إن لم تتوفر أرقام فعلية). والبضاعة تعود للمخزون.<br>
           <b>ربح متوقع</b> = الطلبات المؤكدة أو المشحونة التي لم تُسلَّم بعد، بنفس القاعدة.<br>
           <b>مصدر الأرقام (بالأولوية):</b> كشف الدفع الذي استوردته ← التعريفة الرسمية لشركة التوصيل ← تقديراتك في الأعلى.<br>
-          <b>الربح الحقيقي</b> = سعر بيعك الحالي − (سعر الشراء + التغليف + الإعلان + ما تتحمله من التوصيل + احتياطي الإرجاع + التأمين)، أي ما تربحه فعلاً في القطعة الواحدة بسعرك الحالي. عند وضع المؤشر عليه ترى التفصيل ومعه سعر البيع الأدنى الذي يحقق فائدتك المطلوبة.<br>
+          <b>الربح الحقيقي</b> = سعر بيعك الحالي − (سعر الشراء + التغليف + الإعلان + ما تتحمله من التوصيل + احتياطي رسوم الإرجاع (صفر إن كانت تكلفة الإرجاع صفراً) + التأمين)، أي ما تربحه فعلاً في القطعة الواحدة بسعرك الحالي. عند وضع المؤشر عليه ترى التفصيل ومعه سعر البيع الأدنى الذي يحقق فائدتك المطلوبة.<br>
           <b>ربح القطعة</b> = الربح الصافي ÷ القطع المُسلَّمة، بعد احتساب خسائر المرتجعات، وبالأرقام النهائية من شركة التوصيل (نقطة خضراء ●) متى توفرت، وإلا بتقديراتك (نقطة برتقالية).<br>
           <b>أعمدة الجدول:</b> سعر الشراء (أدخله لكل منتج) · سعر البيع الحالي (يمكن تعديله مباشرة) · الربح / وحدة (الربح الحقيقي للقطعة بسعر بيعك الحالي) · هامش الربح (الربح ÷ سعر البيع). أما كميات المخزون وحركاته وتنبيهاته فلها صفحة «المخزون».
         </div>
@@ -6431,7 +6431,7 @@ const Admin = {
         const share = (sum === lines.length && !lines.reduce((a,x)=>a + x.total, 0)) ? 1 / lines.length : l.total / sum, r = row(l.p);
         const cost = Number(this.fin.costs[l.p.slug]) || 0;
         const bc = (cp=>{ const id = cp ? cp.id : "-"; return (K.byCamp || (K.byCamp = {}))[id] || (K.byCamp[id] = { units:0, exp:0, ret:0, profit:0, ad:0, rev:0 }); })(this.adPick(l.p.slug, t, o));
-        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; bc.ret += l.qty; bc.profit -= Math.round((ret + pack) * share) + adF; bc.ad += adF; const loss = Math.round((ret + pack) * share) + adF; r.loss += loss; r.adL += adF; r.retC += loss - adF; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (loss - adF); K.parts.retLoss += loss - adF; }
+        if(o.status === "echec"){ const adF = Math.round(adFixed(l.p.slug, t, o)); K.adTotal += adF; bc.ret += l.qty; bc.profit -= Math.round((ret + pack) * share) + adF; bc.ad += adF; K.retFeeTotal = (K.retFeeTotal || 0) + Math.round(ret * share); const loss = Math.round((ret + pack) * share) + adF; r.loss += loss; r.adL += adF; r.retC += loss - adF; r.retUnits += l.qty; r.profit -= loss; K.real -= loss; od -= loss; odPre -= (loss - adF); K.parts.retLoss += loss - adF; }
         else{
           const rev = l.total - Math.round(disc * share) + Math.round(fee * share), cogs = this.lineCogs(l.p.slug, l.qty), del = Math.round(car * share), pk = Math.round(pack * share), ad = Math.round(adFor(l.p.slug, t, o)), pr = rev - cogs - del - pk - ad; K.adTotal += ad;
           if(o.status === "livree"){ bc.units += l.qty; bc.profit += pr; bc.ad += ad; bc.rev += rev; r.units += l.qty; r.revenue += rev; r.cogs += cogs; r.delivery += del; r.pack += pk; r.ad += ad; r.feeIn += Math.round(fee * share); (useReal || useAct) ? r.realN++ : r.estN++; r.profit += pr; K.real += pr; K.revenue += rev; od += pr; odPre += pr + ad; K.parts.rev += rev; K.parts.cogs += cogs; K.parts.del += del; K.parts.pack += pk; }
@@ -7028,7 +7028,7 @@ const Admin = {
     const pack = Number(S.packaging) || 0, ad = (this._adNow && this._adNow[p.slug]) || 0;
     const est = S.delMode === "val" ? (Number(S.delVal) || 0) : Math.round(600 * (Number(S.delVal) || 0) / 100);
     const burden = Math.max(r.units > 0 ? Math.max(0, (r.delivery - r.feeIn) / r.units) : (p.freeShip ? est : 0), p.freeShip ? 0 : this.shipSubsidyOf(p));          // ما تتحمله من التوصيل فوق ما يدفعه الزبون (يشمل «المبلغ المنقوص» المضبوط حتى قبل وصول طلبات به)
-    const risk = K.delivered ? (K.lossTotal || 0) / K.delivered : 0;                                              // احتياطي الإرجاع لكل طلب مُسلَّم
+    const risk = K.delivered ? (K.retFeeTotal || 0) / K.delivered : 0;      /* احتياطي الإرجاع لكل طلب مُسلَّم = رسوم الإرجاع فقط (تكلفة الإرجاع المضبوطة/الفعلية)؛ كان يشمل تغليف وإعلان الطلبات الراجعة فيظهر مبلغ ولو كانت تكلفة الإرجاع 0 (ذلك يبقى خسارة في الربح المحقق لا في ربح القطعة) */
     const W = this.profWant(p.slug), profit = W.mode === "val" ? W.val : buy * W.val / 100;
     const insPct = S.insMode === "pct" ? (Number(S.insVal) || 0) : 0, insVal = S.insMode === "val" ? (Number(S.insVal) || 0) : 0;
     const base = buy + pack + ad + burden + risk + profit + insVal, price = Math.ceil(base / Math.max(0.2, 1 - insPct / 100) / 50) * 50;

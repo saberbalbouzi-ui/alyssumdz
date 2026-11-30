@@ -1153,3 +1153,11 @@ html:not(.white) #tab-finance .fx-flt .fx-per option{color:#0f172a}
 html:not(.white) #tab-ads .ads-an.warn,html:not(.white) #tab-ads .ads-w li.warn{color:#fcd34d}html:not(.white) #tab-ads .ads-an.err,html:not(.white) #tab-ads .ads-w li.err{color:#fca5a5}html:not(.white) #tab-ads .ads-an.info,html:not(.white) #tab-ads .ads-w li.info{color:#93c5fd}
 #tab-ads .ads-w{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.3rem}
 #tab-ads .ads-w li{padding:.4rem .6rem;border-radius:10px;font-size:.8rem;font-weight:700;line-height:1.55;border:1px solid transparent}
+/* الأرباح ← إعدادات التكاليف على الهاتف: شريط أفقي ساحب بدل خمسة أعمدة مضغوطة */
+@media(max-width:899px){
+#tab-finance .fx-fields{display:flex!important;overflow-x:auto;gap:.7rem;padding:.2rem .1rem .6rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#7ec8ad transparent}
+#tab-finance .fx-fields::-webkit-scrollbar{height:6px}
+#tab-finance .fx-fields::-webkit-scrollbar-thumb{background:#7ec8ad;border-radius:99px}
+#tab-finance .fx-fields .fx-f{flex:0 0 132px;min-width:132px;scroll-snap-align:start}
+#tab-finance .fx-fields .fx-l{min-height:52px;white-space:normal;justify-content:flex-start}
+}

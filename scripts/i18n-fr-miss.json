@@ -1461,5 +1461,6 @@
  "لا يمكن تجميعها؛ افصل فتراتها": "impossible de les regrouper ; séparez leurs périodes",
  "حملات يُحسب على كل طلبات المنتج دون تمييز (تعذّر تتبع الطلبات بحملاتها)": "campagnes comptées sur toutes les commandes du produit sans distinction (suivi par campagne impossible)",
  "مجمَّعة": "Regroupée",
- "مجموع": "Somme"
+ "مجموع": "Somme",
+ "احتياطي رسوم الإرجاع (صفر إن كانت تكلفة الإرجاع صفراً)": "réserve des frais de retour (zéro si le coût de retour est zéro)"
 }
