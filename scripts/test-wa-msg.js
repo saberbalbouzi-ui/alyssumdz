@@ -47,7 +47,7 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     Admin.checkout = { waNumber: "213541138189", waGreet: "أهلاً {الموقع}!", waIntro: "طلب جديد:", waPay: "كاش", waShowOld: false };
     Admin.tab("checkout"); await new Promise(r => setTimeout(r, 500)); Admin.renderCheckoutSettings();
     const f = id => document.getElementById(id);
-    out.vals = [f("co-wa-greet").value, f("co-wa-intro").value, f("co-wa-pay").value, f("co-wa-showold").checked];
+    out.bg = Array.from(document.querySelectorAll("#tab-checkout label")).filter(l => l.querySelector("input[type=checkbox]")).map(l => getComputedStyle(l).backgroundColor); out.vals = [f("co-wa-greet").value, f("co-wa-intro").value, f("co-wa-pay").value, f("co-wa-showold").checked];
     out.prev = f("co-wa-prev").textContent;
     f("co-wa-showold").checked = true; f("co-wa-greet").value = ""; f("co-wa-greet").dispatchEvent(new Event("input", { bubbles: true }));
     out.prev2 = f("co-wa-prev").textContent;
@@ -57,6 +57,7 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     return out;
   });
   t("اللوحة: الحقول تُحمَّل من إعداد النموذج وتظهر في المعاينة (تحية مخصّصة بالاسم، مقدّمة، سطر أخير، بلا سعر أصلي)", P.vals[0] === "أهلاً {الموقع}!" && P.vals[1] === "طلب جديد:" && P.vals[2] === "كاش" && P.vals[3] === false && /^أهلاً .+!\nطلب جديد:/.test(P.prev) && /كاش\s*$/.test(P.prev) && !/السعر الأصلي/.test(P.prev), P);
+  t("إعدادات نموذج الطلب: صفوف خانات الاختيار نصوص عادية بلا خلفية ليمونية (لا تُعامَل كأزرار)", P.bg.length >= 8 && P.bg.every(c => c === "rgba(0, 0, 0, 0)" || c === "transparent"), P.bg);
   t("اللوحة: تفريغ التحية يعيد الافتراضي في المعاينة وتفعيل السعر الأصلي يُظهره", /^السلام عليكم .+،\n/.test(P.prev2) && /السعر الأصلي/.test(P.prev2), P.prev2);
   t("اللوحة: «حفظ ونشر» يكتب الحقول الأربعة في الإعداد ويُبقي الرقم", P.saved && P.saved.g === "" && P.saved.i === "طلب جديد:" && P.saved.p === "كاش" && P.saved.o === true && P.saved.n === "213541138189", P);
   t("بلا أخطاء JS", errs.length === 0, errs);
