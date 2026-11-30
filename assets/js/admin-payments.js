@@ -139,7 +139,7 @@ const AdminPayments = (() => {
     list.forEach(it=>{ if(co?it.co!==co:(it.co&&it.co!=="yalidine"))return; const x=settle(it); if(!x)return; T.n++; if(x.src==="file")T.nFile++; if(x.pend&&x.kind!=="exp"){ const G=T.grp[x.pend]||(T.grp[x.pend]={ n:0, net:0 }); G.n++; G.net+=x.net; }
       if(x.kind==="exp"){ T.netExp+=x.net; T.gotExp+=x.got; T.nExp++; return; }
       T.net+=x.net; T.del+=x.del; T.cod+=x.cod; T.ins+=x.ins; T.ret+=x.ret;
-      if(x.kind==="ret"){ T.nRet++; T.retLoss+=x.ret; } else { T.nDone++; T.netDone+=x.net; T.got+=x.got; T.cogs+=cogs(it); T.pack+=pk; } });
+      if(x.kind==="ret"){ T.nRet++; T.retLoss+=x.ret; } else { T.nDone++; T.netDone+=x.net; T.got+=x.got; T.cogs+=cogs(it); T.pack+=(A().coExp&&it.o?A().coExp(it.o).pack:pk); } });
     T.profit=T.net-T.cogs-T.pack; return T;
   }
   const dz=n=>Math.round(Number(n)||0).toLocaleString("fr-DZ");

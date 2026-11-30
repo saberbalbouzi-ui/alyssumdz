@@ -654,7 +654,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div id="fin-v-set" class="hidden">
     <div class="card fs-card">
       <b style="color:var(--green)">⚙️ إعدادات التكاليف والربحية</b>
-      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل.</div>
+      <div class="hint">أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل. هذه القيم هي <b>الافتراضية لكل الشركات</b>؛ ولكل شركة مصاريفها الخاصة (تغليف، توصيل تقديري، تأمين، COD، إرجاع) من «شركات التوصيل ← ⚙️ إعداد»، وتُحسب بها طلبات تلك الشركة وحدها.</div>
       <div class="fs-list">
         <div class="fs-row"><div class="fs-t"><b>📦 تكلفة التغليف ومصاريف أخرى</b><div class="hint">تُحسب على كل طلب (علبة، شريط لاصق، طباعة...). بالدينار.</div></div><div class="fs-c"><input id="fin-s-pack" type="number" min="0" placeholder="0" onchange="Admin.finSync(this)"><small>دج / طلب</small></div></div>
         <div class="fs-row"><div class="fs-t"><b>🛒 سعر الشراء</b><div class="hint">يُدخَل لكل منتج في عمود «سعر الشراء» بالجدول أسفله (ثمن ما دفعته لشراء القطعة).</div></div><div class="fs-c"><b id="fin-miss"></b></div></div>
@@ -1701,7 +1701,11 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div id="delivery-modal-fields"></div>
     <div class="hint" style="margin-top:-.4rem">التفعيل والتعطيل من مفتاح الشركة في جدول «شركات التوصيل» — يمكن تفعيل أكثر من شركة، وإحداها «⭐ الافتراضية».</div>
     <div id="dlv-price-box" style="margin:.6rem 0"></div>
-    <div id="dlv-fin-box" class="field" style="margin:.6rem 0"><label class="fl-t" for="dlv-cod">عمولة التحصيل COD (٪ من سعر المنتج) — فارغ = الافتراضي</label><input id="dlv-cod" type="number" step="0.01" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-ret" style="margin-top:.6rem">رسم الإرجاع (دج لكل طرد مرتجع) — فارغ = الافتراضي</label><input id="dlv-ret" type="number" step="10" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-late" style="margin-top:.6rem">غرامة تأخر سحب المرتجع (دج لكل يوم بعد 10 أيام) — فارغ أو 0 = بلا غرامة</label><input id="dlv-late" type="number" step="5" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-dprio" style="margin-top:.6rem">علامات المكاتب المفضّلة للزبون (الأرخص أولاً، افصل بفاصلة) — فارغ = كل المكاتب</label><input id="dlv-dprio" type="text" maxlength="120" placeholder="مثال: Hub, Zimou" dir="ltr"><div class="hint" style="margin-top:.3rem">للشركات التي تجمع مكاتب شركات عدة (مثل WeCan): إن وُجد في بلدية الزبون مكتب اسمه يحوي أول كلمة هنا يُعرض هو (أو هي) فقط، وإلا الكلمة التالية، وإلا تُعرض كل المكاتب. «Hub» = مكاتب ZR.</div><div class="hint" style="margin-top:.3rem">تُحسب بها «تسوية الشركة» في قسم المدفوعات. بعض الشركات لا تأخذ عمولة تحصيل أو رسم إرجاع فاترك الحقل صفراً.</div></div>
+    <div id="dlv-fin-box" class="field" style="margin:.6rem 0"><label class="fl-t" for="dlv-cod">عمولة التحصيل COD (٪ من سعر المنتج) — فارغ = الافتراضي</label><input id="dlv-cod" type="number" step="0.01" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-ret" style="margin-top:.6rem">رسم الإرجاع (دج لكل طرد مرتجع) — فارغ = الافتراضي</label><input id="dlv-ret" type="number" step="10" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-late" style="margin-top:.6rem">غرامة تأخر سحب المرتجع (دج لكل يوم بعد 10 أيام) — فارغ أو 0 = بلا غرامة</label><input id="dlv-late" type="number" step="5" min="0" placeholder="0" dir="ltr"><label class="fl-t" for="dlv-dprio" style="margin-top:.6rem">علامات المكاتب المفضّلة للزبون (الأرخص أولاً، افصل بفاصلة) — فارغ = كل المكاتب</label><input id="dlv-dprio" type="text" maxlength="120" placeholder="مثال: Hub, Zimou" dir="ltr"><div class="hint" style="margin-top:.3rem">للشركات التي تجمع مكاتب شركات عدة (مثل WeCan): إن وُجد في بلدية الزبون مكتب اسمه يحوي أول كلمة هنا يُعرض هو (أو هي) فقط، وإلا الكلمة التالية، وإلا تُعرض كل المكاتب. «Hub» = مكاتب ZR.</div><div class="hint" style="margin-top:.3rem">تُحسب بها «تسوية الشركة» في قسم المدفوعات. بعض الشركات لا تأخذ عمولة تحصيل أو رسم إرجاع فاترك الحقل صفراً.</div>
+      <label class="fl-t" for="dlv-xpack" style="margin-top:.8rem">تكلفة التغليف لطلبات هذه الشركة (دج / طلب) — فارغ = الإعداد العام</label><input id="dlv-xpack" type="number" step="1" min="0" placeholder="" dir="ltr">
+      <label class="fl-t" for="dlv-xdel" style="margin-top:.6rem">تكلفة التوصيل التقديرية لها (تُستعمل حين لا أرقام فعلية) — فارغ = الإعداد العام</label><div style="display:flex;gap:.4rem"><select id="dlv-xdelmode" style="max-width:48%"><option value="pct">نسبة % من رسوم الجدول</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="dlv-xdel" type="number" step="any" min="0" placeholder="" dir="ltr"></div>
+      <label class="fl-t" for="dlv-xins" style="margin-top:.6rem">التأمين لطلبات هذه الشركة — فارغ = الإعداد العام</label><div style="display:flex;gap:.4rem"><select id="dlv-xinsmode" style="max-width:48%"><option value="pct">نسبة % من قيمة الطلب</option><option value="val">قيمة ثابتة لكل طلب (دج)</option></select><input id="dlv-xins" type="number" step="any" min="0" placeholder="" dir="ltr"></div>
+      <div class="hint" style="margin-top:.3rem">لكل شركة مصاريفها الخاصة: تُحسب طلبات هذه الشركة بها وحدها في الأرباح والمدفوعات والرئيسية، فلا تتأثر بها طلبات شركة أخرى.</div></div>
     <div id="dlv-adj-box" class="field" style="margin:.6rem 0" hidden><label class="fl-t" for="dlv-adj">المبلغ المنقوص من سعر التوصيل (دج) — اختياري</label><input id="dlv-adj" type="number" step="10" placeholder="0" dir="ltr" oninput="Admin.dlvAdjHint()"><div class="hint" id="dlv-adj-hint" style="margin-top:.3rem"></div><label class="fl-t" for="dlv-adjmode" style="margin-top:.6rem">أين يُطبَّق المبلغ المنقوص؟</label><select id="dlv-adjmode"><option value="">على سعر الولاية وسعر كل بلدية</option><option value="wilaya">على سعر الولاية فقط — وكل البلديات بسعر الولاية الأصلي</option></select></div>
     <details id="dlv-manual" style="margin:.6rem 0" hidden>
       <summary style="cursor:pointer;font-weight:700;color:var(--green)">🏷️ تعريفة هذه الشركة (تُدخل يدوياً لأنها لا تدعم الجلب التلقائي)</summary>
@@ -5920,6 +5924,7 @@ const Admin = {
     this.ydActual = (await Priv.get("ydactual", {})) || {};
     this.stmts = (await Priv.get("stmts", [])) || [];
     try{ await this.cleanStmtData(); }catch(e){ console.warn("stmt-clean", e); }
+    try{ await this.coExpMigrate(); }catch(e){ console.warn("coexp-migrate", e); }
     const old = set || {}, S0 = Object.assign(this.finDefaults(), old);
     if(old.delVal == null && old.carrierPct != null) S0.delVal = old.carrierPct;      // ترحيل الإعدادات القديمة
     if(old.retVal == null && old.returnPct != null) S0.retVal = old.returnPct;
@@ -6370,13 +6375,31 @@ const Admin = {
     } finally { this._feesBusy = false; }
     if(got) this.renderFinance(true);
   },
+  /* مصاريف خاصة بكل شركة توصيل (شركات التوصيل ← ⚙️ إعداد): تغليف، تكلفة توصيل تقديرية، تأمين؛ فارغ = الإعداد العام في «إعدادات التكاليف». تُطبَّق على طلبات الشركة نفسها فقط فلا تختلط مصاريف ياليدين بويكان */
+  /* مرة واحدة: الشركات غير الافتراضية (ياليدين حين كانت الافتراضية سابقاً…) تُثبَّت لها المصاريف العامة الحالية كمصاريف خاصة، فتبقى أرقام فترتها كما هي ولا يغيّرها تعديل مصاريف الشركة الافتراضية الجديدة (ويكان) */
+  async coExpMigrate(){
+    const set = this.fin && this.fin.set, cfg = this.deliveryCfg; if(!set || !cfg || !Object.keys(cfg).length) return false;
+    if(await Priv.get("coexpmig", false)) return false;
+    const def = Object.keys(cfg).find(k=>cfg[k] && cfg[k].isDefault); if(!def) return false; let ch = false;
+    Object.keys(cfg).forEach(k=>{ const c = cfg[k]; if(!c || k === def) return;
+      if(c.xPack === undefined){ c.xPack = Number(set.packaging) || 0; ch = true; }
+      if(c.xDel === undefined){ c.xDel = Number(set.delVal) || 0; c.xDelMode = set.delMode === "val" ? "val" : "pct"; if(c.xDelMode !== "val") delete c.xDelMode; ch = true; }
+      if(c.xIns === undefined){ c.xIns = Number(set.insVal) || 0; if(set.insMode === "val") c.xInsMode = "val"; ch = true; } });
+    if(ch){ try{ this.saveDeliveryCfgToStorage(); }catch(e){} } await Priv.set("coexpmig", true); return ch;
+  },
+  coExp(o){
+    const S = this.fin.set, c = ((this.deliveryCfg || {})[this.costCo(o)]) || {}, has = v=>v !== undefined && v !== null && v !== "" && isFinite(Number(v)) && Number(v) >= 0;
+    return { pack: has(c.xPack) ? Number(c.xPack) : (Number(S.packaging) || 0),
+      delMode: has(c.xDel) ? (c.xDelMode === "val" ? "val" : "pct") : S.delMode, delVal: has(c.xDel) ? Number(c.xDel) : (Number(S.delVal) || 0),
+      insMode: has(c.xIns) ? (c.xInsMode === "val" ? "val" : "pct") : S.insMode, insVal: has(c.xIns) ? Number(c.xIns) : (Number(S.insVal) || 0) };
+  },
   carrierCost(o){
     const w = Admin.wCo(o.wilaya);
-    const S = this.fin.set; if(S.delMode === "val") return Number(S.delVal) || 0;
+    const E = this.coExp(o); if(E.delMode === "val") return Number(E.delVal) || 0;
     const base = w ? (o.dtype === "stop" ? w.stop : w.home) : (Number(o.fee) || 0);
-    return Math.round(base * ((Number(S.delVal) || 0) / 100));
+    return Math.round(base * ((Number(E.delVal) || 0) / 100));
   },
-  insCost(price){ const S = this.fin.set; return S.insMode === "val" ? (Number(S.insVal) || 0) : Math.round(price * (Number(S.insVal) || 0) / 100); },
+  insCost(price, o){ const S = o ? this.coExp(o) : this.fin.set; return S.insMode === "val" ? (Number(S.insVal) || 0) : Math.round(price * (Number(S.insVal) || 0) / 100); },
   retCo(o){ try{ const k = o ? this.orderCoKey(o) : ""; return k && k !== "none" ? k : ""; }catch(e){ return ""; } },
   /* رقم «رسم الإرجاع» المضبوط لشركة الطلب في «شركات التوصيل ← إعداد» (مثلاً DHD = 50) ← قيمة الإعدادات ← 0 (لا ثابت مفترض)؛ وغرامة التأخر لياليدين */
   retCost(est, o){ const S = this.fin.set, k = this.retCo(o); if(k){ const c = ((this.deliveryCfg || {})[k] || {}).retFee, r = Number(c); if(c !== undefined && c !== null && c !== "" && isFinite(r) && r >= 0) return r; } return S.retMode === "val" && Number(S.retVal) > 0 ? Number(S.retVal) : 0; },
@@ -6419,10 +6442,10 @@ const Admin = {
       if(!["livree","echec","confirmee","expediee"].includes(o.status)) return;
       if(coF && this.costCo(o) !== coF) return;
       const lines = this.orderLines(o); if(!lines.length) return;
-      const sum = lines.reduce((a,l)=>a + l.total, 0) || lines.length, fee = Number(o.fee) || 0, disc = Number(o.discount) || 0, est = this.carrierCost(o), act = this.actualFees(o), real = this.realFees(o), price = Math.max(0, (Number(o.total) || 0) - fee), pack = S.packaging,
+      const sum = lines.reduce((a,l)=>a + l.total, 0) || lines.length, fee = Number(o.fee) || 0, disc = Number(o.discount) || 0, est = this.carrierCost(o), act = this.actualFees(o), real = this.realFees(o), price = Math.max(0, (Number(o.total) || 0) - fee), pack = this.coExp(o).pack,
         fin = ((this.shipRaw[o.id] || {}).fin) || null, useFin = S.useReal !== false && !!fin && fin.fee != null && fin.fee >= 0,      // أرقام الطرد الفعلية من قائمة الشركة (توصيل، نسبة COD، رسم الإرجاع) تسبق التعريفة
         useReal = useFin || (S.useReal !== false && !!(real && real.delivery != null)), useAct = S.useReal !== false && !!act && (/livr/i.test(act.st) ? o.status === "livree" : /retour/i.test(act.st) ? o.status === "echec" : false),
-        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price) : est + this.insCost(price) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
+        car = useAct ? act.del + act.cod + act.ins : (useFin ? Number(fin.fee) + Math.round((fin.price > 0 ? Number(fin.price) : price) * (fin.tp > 0 ? Number(fin.tp) : 0.75) / 100) + this.insCost(price, o) : useReal ? real.delivery + Math.round(price * real.cod / 100) + this.insCost(price, o) : est + this.insCost(price, o) + Math.round(price * this.coCodPct(o) / 100)),      // وضع التقدير يشمل عمولة COD أيضاً كما في التسوية
         ret = useAct ? act.ret : (fin && fin.tr > 0 ? Number(fin.tr) : this.retCost(est, o) + this.retLate(o));      /* 250 ثابتة (أو رسم الشركة المضبوط) + غرامة تأخر السحب لياليدين فقط (10 دج/يوم بعد 10 أيام) */
       K.actN = (K.actN || 0) + (useAct ? 1 : 0); K.realN = (K.realN || 0) + (!useAct && useReal ? 1 : 0); K.estN = (K.estN || 0) + (!useAct && !useReal ? 1 : 0);
       let od = 0, odPre = 0;      // أثر الطلب على الربح المحقق (od) وقبل الإعلان (odPre)
@@ -9424,7 +9447,7 @@ const Admin = {
     }).join("");
     $f("dlv-price-search").value = "";
     this.renderDeliveryPriceBox(key);
-    { const fc = $f("dlv-cod"), fr = $f("dlv-ret"); if(fc) fc.value = cfg.codPct != null && cfg.codPct !== "" ? String(cfg.codPct) : ""; if(fr) fr.value = cfg.retFee != null && cfg.retFee !== "" ? String(cfg.retFee) : ""; const fl = $f("dlv-late"); if(fl) fl.value = cfg.lateFee != null && cfg.lateFee !== "" ? String(cfg.lateFee) : ""; const fd = $f("dlv-dprio"); if(fd) fd.value = cfg.deskPrio ? String(cfg.deskPrio) : ""; }
+    { const fc = $f("dlv-cod"), fr = $f("dlv-ret"); if(fc) fc.value = cfg.codPct != null && cfg.codPct !== "" ? String(cfg.codPct) : ""; if(fr) fr.value = cfg.retFee != null && cfg.retFee !== "" ? String(cfg.retFee) : ""; const fl = $f("dlv-late"); if(fl) fl.value = cfg.lateFee != null && cfg.lateFee !== "" ? String(cfg.lateFee) : ""; const fd = $f("dlv-dprio"); if(fd) fd.value = cfg.deskPrio ? String(cfg.deskPrio) : ""; const hv = v=>v != null && v !== "" ? String(v) : ""; if($f("dlv-xpack")) $f("dlv-xpack").value = hv(cfg.xPack); if($f("dlv-xdel")) $f("dlv-xdel").value = hv(cfg.xDel); if($f("dlv-xdelmode")) $f("dlv-xdelmode").value = cfg.xDelMode === "val" ? "val" : "pct"; if($f("dlv-xins")) $f("dlv-xins").value = hv(cfg.xIns); if($f("dlv-xinsmode")) $f("dlv-xinsmode").value = cfg.xInsMode === "val" ? "val" : "pct"; }
     { const ab = $f("dlv-adj-box"), ai = $f("dlv-adj"); if(ab && ai){ ab.hidden = !co.feesRequest; ai.value = Number(cfg.adj) ? String(Number(cfg.adj)) : ""; { const am = $f("dlv-adjmode"); if(am) am.value = cfg.adjMode === "wilaya" ? "wilaya" : ""; } this.dlvAdjHint(); } }
     const delBtn = $f("dlv-delete-btn");
     if(delBtn) delBtn.classList.toggle("hidden", !this.customDeliveryCompanies[key]);
@@ -9438,6 +9461,8 @@ const Admin = {
     const cfg = Object.assign({}, this.deliveryCfg[key]);
     (co.fields||[]).forEach(f=>{ cfg[f.key] = ($f("dlv-f-" + f.key)||{}).value ? $f("dlv-f-" + f.key).value.trim() : ""; if(f.key === "apiId" || f.key === "apiToken") cfg[f.key] = cfg[f.key].replace(/[\u200b-\u200f\u202a-\u202e\ufeff"'“”‘’\s]/g,""); });          // مفاتيح الـAPI: نزع المسافات والأحرف الخفية وعلامات الاقتباس الملتصقة عند النسخ
     { const fc = $f("dlv-cod"), fr = $f("dlv-ret"), fl = $f("dlv-late"); [[fc, "codPct"], [fr, "retFee"], [fl, "lateFee"]].forEach(([el, k])=>{ if(!el) return; const v = String(el.value).trim().replace(",", "."), n = Number(v); if(v !== "" && isFinite(n) && n >= 0) cfg[k] = n; else delete cfg[k]; }); }
+    [["dlv-xpack", "xPack"], ["dlv-xdel", "xDel"], ["dlv-xins", "xIns"]].forEach(([id, k])=>{ const el = $f(id); if(!el) return; const v = String(el.value).trim().replace(",", "."), n = Number(v); if(v !== "" && isFinite(n) && n >= 0) cfg[k] = n; else delete cfg[k]; });
+    { const m1 = $f("dlv-xdelmode"), m2 = $f("dlv-xinsmode"); if(m1 && cfg.xDel != null && m1.value === "val") cfg.xDelMode = "val"; else delete cfg.xDelMode; if(m2 && cfg.xIns != null && m2.value === "val") cfg.xInsMode = "val"; else delete cfg.xInsMode; }
     { const fd = $f("dlv-dprio"); if(fd){ const v = String(fd.value || "").replace(/[<>"']/g, "").replace(/\s*,\s*/g, ", ").trim().slice(0, 120); if(v) cfg.deskPrio = v; else delete cfg.deskPrio; } }
     { const ai = $f("dlv-adj"), ab = $f("dlv-adj-box"); if(ai && ab && !ab.hidden){ const n = Number(String(ai.value).replace(",", ".")); cfg.adj = isFinite(n) ? Math.round(n) : 0; if(!cfg.adj) delete cfg.adj; const am = $f("dlv-adjmode"); if(am && am.value === "wilaya" && cfg.adj) cfg.adjMode = "wilaya"; else delete cfg.adjMode; } }
     if(this._dlvManual) cfg.prices = this.collectDeliveryPriceGrid();      // يدوي فقط للشركات التي لا تُجلب أسعارها تلقائياً (لئلا تُمحى التعريفة المجلوبة)
