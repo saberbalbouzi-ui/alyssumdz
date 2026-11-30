@@ -1488,5 +1488,11 @@
  "الإعداد العام": "le réglage général",
  "تكلفة التوصيل التقديرية لها (تُستعمل حين لا أرقام فعلية)": "Coût de livraison estimé pour elle (utilisé en l'absence de chiffres réels)",
  "التأمين لطلبات هذه الشركة": "Assurance des commandes de cette société",
- "لكل شركة مصاريفها الخاصة: تُحسب طلبات هذه الشركة بها وحدها في الأرباح والمدفوعات والرئيسية، فلا تتأثر بها طلبات شركة أخرى": "Chaque société a ses propres frais : les commandes de cette société sont calculées avec eux seuls dans Bénéfices, Paiements et Accueil, sans affecter les commandes d'une autre société"
+ "لكل شركة مصاريفها الخاصة: تُحسب طلبات هذه الشركة بها وحدها في الأرباح والمدفوعات والرئيسية، فلا تتأثر بها طلبات شركة أخرى": "Chaque société a ses propres frais : les commandes de cette société sont calculées avec eux seuls dans Bénéfices, Paiements et Accueil, sans affecter les commandes d'une autre société",
+ "تكلفة تغليف المرتجعات": "Coût d'emballage des retours",
+ "تُخصم عن كل طلب يفشل توصيله ويرجع (علبة جديدة أو إعادة تغليف)، منفصلة عن رسم الإرجاع. اكتب 0 إن لم تتكبّد شيئاً": "Déduit pour chaque commande dont la livraison échoue et qui revient (nouvelle boîte ou réemballage), séparé des frais de retour. Saisissez 0 si vous n'avez aucun coût",
+ "تغليف المرتجعات": "Emballage des retours",
+ "الفعلية)": "réelles)",
+ "تقدير)": "estimation)",
+ "تكلفة تغليف كل مرتجع من إعدادات التكاليف": "coût d'emballage de chaque retour depuis les paramètres des coûts"
 }

@@ -21,7 +21,7 @@ const AdminProfit = (() => {
     const preAds = (K.real || 0) + (K.adTotal || 0);                      // الربح قبل الإعلان (K.real يحمل الإعلان المُقدَّر فنعيده)
     const hasApi = o.adsApi != null && o.adsApi > 0, ads = hasApi ? Math.round(o.adsApi) : Math.round(K.adTotal || 0);
     const fixed = Math.round((+o.fixedMonthly || 0) * days / 30), net = preAds - ads - fixed;
-    const steps = [["المحصَّل من الطرود المسلَّمة", P.rev || 0, 1], ["كلفة البضاعة", -(P.cogs || 0)], ["التوصيل وعمولة الدفع", -(P.del || 0)], ["التغليف", -(P.pack || 0)], ["خسارة المرتجعات", -(P.retLoss || 0)], ["مبالغ مستردة بعد التسليم", -(K.refunds || 0)], ["الإعلانات" + (hasApi ? " (الفعلية)" : " (تقدير)"), -ads], ["مصاريف ثابتة", -fixed]];
+    const steps = [["المحصَّل من الطرود المسلَّمة", P.rev || 0, 1], ["كلفة البضاعة", -(P.cogs || 0)], ["التوصيل وعمولة الدفع", -(P.del || 0)], ["التغليف", -(P.pack || 0)], ["خسارة المرتجعات", -(P.retLoss || 0)], ["تغليف المرتجعات", -(P.retPack || 0)], ["مبالغ مستردة بعد التسليم", -(K.refunds || 0)], ["الإعلانات" + (hasApi ? " (الفعلية)" : " (تقدير)"), -ads], ["مصاريف ثابتة", -fixed]];
     const n = (K.delivered || 0) + (K.failed || 0);
     return { net, preAds, ads, hasApi, fixed, steps, rev: P.rev || 0, delivered: K.delivered || 0, failed: K.failed || 0, open: K.open || 0, rate: pct(K.delivered || 0, n),
       roas: ads > 0 ? Math.round((P.rev || 0) / ads * 100) / 100 : 0, cpa: ads > 0 && K.delivered ? Math.round(ads / K.delivered) : 0, perOrder: K.delivered ? Math.round(net / K.delivered) : 0, margin: pct(net, P.rev || 0), exp: Math.round(K.exp || 0) };
@@ -29,14 +29,14 @@ const AdminProfit = (() => {
   /* ── من كشف شركة التوصيل إلى الربح الحقيقي لكل المنتجات معاً (يجمع صفوف المنتجات من computeFinance؛ نقي وقابل للاختبار) ── */
   function flow(per, K, o) {
     o = o || {}; K = K || {}; const rows = Object.keys(per || {}).map(k => ({ slug: k, r: per[k] })).filter(x => x.r && (x.r.units || x.r.retUnits || x.r.ad || x.r.adL));
-    const T = { units: 0, retUnits: 0, revenue: 0, delivery: 0, cogs: 0, pack: 0, retC: 0, adOrders: 0 };
+    const T = { units: 0, retUnits: 0, revenue: 0, delivery: 0, cogs: 0, pack: 0, retC: 0, retPk: 0, adOrders: 0 };
     const idleBy = K.adIdleBy || {}, list = rows.map(x => {
-      const r = x.r, idle = Math.round(idleBy[x.slug] || 0), ad = Math.round((r.ad || 0) + (r.adL || 0)) + idle, net = (r.revenue || 0) - (r.delivery || 0), pre = net - (r.cogs || 0) - (r.pack || 0) - (r.retC || 0);
-      T.units += r.units || 0; T.retUnits += r.retUnits || 0; T.revenue += r.revenue || 0; T.delivery += r.delivery || 0; T.cogs += r.cogs || 0; T.pack += r.pack || 0; T.retC += r.retC || 0; T.adOrders += Math.round((r.ad || 0) + (r.adL || 0));
+      const r = x.r, idle = Math.round(idleBy[x.slug] || 0), ad = Math.round((r.ad || 0) + (r.adL || 0)) + idle, net = (r.revenue || 0) - (r.delivery || 0), pre = net - (r.cogs || 0) - (r.pack || 0) - (r.retC || 0) - (r.retPk || 0);
+      T.units += r.units || 0; T.retUnits += r.retUnits || 0; T.revenue += r.revenue || 0; T.delivery += r.delivery || 0; T.cogs += r.cogs || 0; T.pack += r.pack || 0; T.retC += r.retC || 0; T.retPk += r.retPk || 0; T.adOrders += Math.round((r.ad || 0) + (r.adL || 0));
       return { slug: x.slug, title: (r.p && r.p.title) || x.slug, units: r.units || 0, net, cost: Math.round((r.cogs || 0) + (r.pack || 0)), pre, ad, real: pre - ad };
     }).sort((a, b) => b.real - a.real);
     const idle = Math.round(K.adIdle || 0), refunds = Math.round(K.refunds || 0), adEst = T.adOrders + idle, hasApi = o.adsApi != null && o.adsApi > 0, ads = hasApi ? Math.round(o.adsApi) : adEst;
-    const fixed = Math.round(o.fixed || 0), net = T.revenue - T.delivery, pre = net - T.cogs - T.pack - T.retC - refunds;
+    const fixed = Math.round(o.fixed || 0), net = T.revenue - T.delivery, pre = net - T.cogs - T.pack - T.retC - T.retPk - refunds;
     return { ...T, net, refunds, pre, idle, adEst, ads, hasApi, fixed, real: pre - ads - fixed, list, nFile: K.actN || 0, nReal: K.realN || 0, nEst: K.estN || 0 };
   }
   function flowHtml(f) {
@@ -49,6 +49,7 @@ const AdminProfit = (() => {
       ${ln("= صافي الكشف", f.net, "ما تدفعه لك الشركة", 1)}
       ${ln("− تكلفة المنتجات والتغليف", -(f.cogs + f.pack), "سعر الشراء × القطع المسلَّمة + التغليف")}
       ${ln("− خسارة المرتجعات", -f.retC, f.retUnits + " قطعة مرتجعة: رسم الإرجاع الفعلي")}
+      ${f.retPk ? ln("− تغليف المرتجعات", -f.retPk, "تكلفة تغليف كل مرتجع من إعدادات التكاليف") : ""}
       ${f.refunds ? ln("− مبالغ مستردة بعد التسليم", -f.refunds, "") : ""}
       ${ln("= الربح الصافي بلا إعلان", f.pre, f.units ? "≈ " + nf(f.pre / f.units) + " دج للقطعة المسلَّمة" : "", 1)}
       ${ln("− الحملات الإعلانية" + (f.hasApi ? " (الفعلية)" : ""), -f.ads, f.hasApi ? "من حساباتك الإعلانية المربوطة" : "إنفاق الطلبات" + (f.idle ? " (منها " + nf(f.idle) + " دج أيام بلا طلبات)" : ""))}
