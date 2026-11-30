@@ -92,9 +92,9 @@ const AdminPayments = (() => {
      Taxe retour للإرجاع فقط (ولا يُحتسب frais livraison معه)
      net client = prix à ramasser − frais livraison − Taxe COD − Taxe assurance − Taxe retour
      الأرقام الفعلية من الكشف المستورد (ydactual) تسبق التقدير من تعريفة الشركة */
-  const DEF_COD = 0.75, DEF_RET = 250; /* ثابتان بقرار صاحب المتجر: عمولة COD 0.75% من سعر المنتج، ورسم الإرجاع 250 دج */
+  const DEF_COD = 0.75, DEF_RET = 250; /* قيمتان قديمتان للترحيل فقط (ياليدين): لم تعودا تُستعملان في الحساب؛ كل الأرقام من إعدادات الشركة */
   /* معاملة كل شركة: عمولة COD ٪ ورسم الإرجاع من «شركات التوصيل ← إعداد» (codPct/retFee)؛ بلا إعداد: ياليدين بالثابتين أعلاه وغيرها صفر (لا عمولة ولا رسم إرجاع) */
-  function rates(co) { const k=co||"yalidine", cfg=((A().deliveryCfg||{})[k])||{}, n=v=>(v===undefined||v===null||v===""||!isFinite(Number(v))||Number(v)<0)?null:Number(v); const c=n(cfg.codPct), r=n(cfg.retFee); return { cod:c!=null?c:(k==="yalidine"?DEF_COD:0), ret:r!=null?r:(k==="yalidine"?DEF_RET:0) }; }
+  function rates(co) { const k=co||"yalidine", cfg=((A().deliveryCfg||{})[k])||{}, n=v=>(v===undefined||v===null||v===""||!isFinite(Number(v))||Number(v)<0)?null:Number(v); const c=n(cfg.codPct), r=n(cfg.retFee); const g=Number(((A().fin||{}).set||{}).retVal); return { cod:c!=null?c:0, ret:r!=null?r:(isFinite(g)&&g>0?g:0) }; }
   const normS = v => String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
   /* الحالة الفعلية للطلب: حالة الطرد عند الشركة تسبق حالة الطلب في اللوحة (تحديث متأخر) — مرجع واحد للمدفوعات والرئيسية وإحصاءات الشركات */
   function effStatus(o) {
@@ -121,8 +121,8 @@ const AdminPayments = (() => {
       src="file"; price=Number(act.price)||0; del=Number(act.del)||0; ret=Number(act.ret)||0; ins=Number(act.ins)||0; cod=Number(act.cod)||0; net=Number(act.net)||0;
       got=Math.round((net+del+cod+ins+ret)*1000)/1000;
     } else {
-      const rf=A_.realFees?A_.realFees(o):null, fin=((A_.shipRaw||{})[o.id]||{}).fin||null, RT=rates(it.co), tp=fin&&fin.tp>0?fin.tp:RT.cod; price=fin&&fin.price>0?Number(fin.price):Math.max(0,total-fee);      // أرقام الطرد الفعلية من قائمة الشركة تسبق التعريفة
-      if (st==="echec") { ret=((A_.retFeeSet&&A_.retFeeSet(o)!=null)?A_.retFeeSet(o):(fin&&fin.tr>0?fin.tr:RT.ret))+(A_.retLate?A_.retLate(o):0); got=0; }      // رسم الإرجاع 250 ثابت + غرامة تأخر سحب المرتجع (10 دج لكل يوم بعد 10 أيام عند الشركة)
+      const rf=A_.realFees?A_.realFees(o):null, fin=((A_.shipRaw||{})[o.id]||{}).fin||null, RT=rates(it.co), tp=RT.cod; price=fin&&fin.price>0?Number(fin.price):Math.max(0,total-fee);      // أرقام الطرد الفعلية من قائمة الشركة تسبق التعريفة
+      if (st==="echec") { ret=RT.ret+(A_.retLate?A_.retLate(o):0); got=0; }      // رسم الإرجاع 250 ثابت + غرامة تأخر سحب المرتجع (10 دج لكل يوم بعد 10 أيام عند الشركة)
       else {
         del=fin&&fin.fee!=null&&fin.fee>=0?Number(fin.fee):(rf&&rf.delivery!=null?Number(rf.delivery):(A_.carrierCost?A_.carrierCost(o):fee));
         cod=price*tp/100; ins=0; got=fin&&fin.price>0?price+(fin.free?0:del):total;      // الشركة: المحصَّل = سعر المنتج + رسم التوصيل (إلا الشحن المجاني)

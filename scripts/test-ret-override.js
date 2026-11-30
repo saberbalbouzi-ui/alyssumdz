@@ -1,4 +1,4 @@
-/* رسم الإرجاع الذي ضبطه صاحب المتجر لشركة (0 لويكان) يسبق رقم «taxe_retour» المستخرَج من طرد الشركة (ويكان ترجع 3 وليست بالدينار)؛ وياليدين بلا ضبط تأخذ رقم الطرد 250. الأرباح («خسارة المرتجعات») والمدفوعات. NODE_PATH=/opt/node-tools/node_modules */
+/* رسم الإرجاع يتبع الإعدادات في كل الحالات: ويكان 0 (رغم أن الطرد يحمل taxe_retour = 3) وياليدين 250 من إعدادها، وشركة بلا ضبط تأخذ الإعداد العام (0) لا رقم الطرد. الأرباح («خسارة المرتجعات») والمدفوعات. NODE_PATH=/opt/node-tools/node_modules */
 const { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 1500 } }); let bad = 0; const t = (n, ok, x) => { console.log((ok ? "✓ " : "✗ ") + n + (ok ? "" : " " + JSON.stringify(x))); if (!ok) bad++; };
@@ -15,17 +15,17 @@ const { chromium } = require("playwright");
     Admin.orders = [mk("W1", "wecan"), mk("Y1", "yalidine")]; Admin.shipRaw = { W1: { raw: "failed", fin: { fee: 0, price: 2000, tp: 0, tr: 3 } }, Y1: { raw: "Retourné au vendeur", fin: { fee: 0, price: 2000, tp: 0.75, tr: 250 } } };
     const ret = co => Math.round(Admin.computeFinance(0, { co }).K.parts.retLoss);
     const out = { set: {}, unset: {} };
-    Admin.deliveryCfg = { yalidine: { enabled: true }, wecan: { enabled: true, isDefault: true, retFee: 0 } };
+    Admin.deliveryCfg = { yalidine: { enabled: true, retFee: 250 }, wecan: { enabled: true, isDefault: true, retFee: 0 } };
     out.set = { w: ret("wecan"), y: ret("yalidine"), all: ret("all"), fee: Admin.retFeeSet(Admin.orders[0]), feeY: Admin.retFeeSet(Admin.orders[1]) };
     AdminYd.S.rows = [{ tracking: "TY1" }]; await AdminPayments.load(); const st = x => { const it = AdminPayments.items().find(i => String(i.id) === x); return it ? AdminPayments.settle(it) : null; };
     const sw = st("W1"), sy = st("Y1"); out.pay = { w: sw ? Math.round(sw.ret) : "-", y: sy ? Math.round(sy.ret) : "-" };
-    Admin.deliveryCfg = { yalidine: { enabled: true }, wecan: { enabled: true, isDefault: true } };
+    Admin.deliveryCfg = { yalidine: { enabled: true, retFee: 250 }, wecan: { enabled: true, isDefault: true } };
     out.unset = { w: ret("wecan"), fee: Admin.retFeeSet(Admin.orders[0]) };
     return out;
   });
-  t("ويكان بإرجاع مضبوط 0: «خسارة المرتجعات» 0 رغم أن الطرد يحمل taxe_retour = 3؛ وياليدين (بلا ضبط) 250؛ والكل 250", R.set.w === 0 && R.set.y === 250 && R.set.all === 250 && R.set.fee === 0 && R.set.feeY === null, R.set);
+  t("ويكان بإرجاع مضبوط 0: «خسارة المرتجعات» 0 رغم أن الطرد يحمل taxe_retour = 3؛ وياليدين (مضبوطة 250) 250؛ والكل 250", R.set.w === 0 && R.set.y === 250 && R.set.all === 250 && R.set.fee === 0 && R.set.feeY === 250, R.set);
   t("المدفوعات: رسم إرجاع ويكان 0 وياليدين 250", R.pay.w === 0 && R.pay.y === 250, R.pay);
-  t("ويكان بلا ضبط لرسم الإرجاع: يُؤخذ رقم الطرد (3) كما كان", R.unset.w === 3 && R.unset.fee === null, R.unset);
+  t("ويكان بلا ضبط لرسم الإرجاع: يتبع الإعداد العام (0) لا رقم الطرد (3)", R.unset.w === 0 && R.unset.fee === null, R.unset);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

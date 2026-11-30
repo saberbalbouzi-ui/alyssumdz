@@ -11,7 +11,7 @@ const { chromium, devices } = require("playwright");
     document.getElementById("app").classList.remove("hidden"); window.toast = () => { }; document.dispatchEvent(new Event("pointerdown")); await new Promise(r => setTimeout(r, 3500));
     try { Priv.set = async () => { }; } catch (e) { }
     const ks = Object.keys(Admin.allDeliveryCompanies()), yk = "yalidine", wk = ks.find(k => k === "wecan") || ks.find(k => k !== yk);
-    Admin.deliveryCfg = Object.assign({}, Admin.deliveryCfg, { [yk]: { enabled: true, isDefault: false }, [wk]: { enabled: true, isDefault: true, codPct: 0, retFee: 0 } });
+    Admin.deliveryCfg = Object.assign({}, Admin.deliveryCfg, { [yk]: { enabled: true, isDefault: false, codPct: 0.75, retFee: 250 }, [wk]: { enabled: true, isDefault: true, codPct: 0, retFee: 0 } });
     Admin.products = [{ slug: "cp1", title: "منتج شركات", price: 2000, stock: 50, active: true, cat: "x", offers: [{ qty: 1, price: 2000 }], images: [] }]; Admin.fin.costs = { cp1: 500 }; Admin.fin.ads = {};
     const w = Admin.wCo("Alger"); Admin.ydFees = { [Admin.fromWilayaId() + "-" + w.id]: { pc: { x: { h: 600, d: 400 } }, retour: 250, cod: 1, ins: 0.5 } };
     const mk = (i, st, co) => ({ id: "C" + i, date: new Date().toISOString(), name: "ز" + i, phone: "0550000" + i, wilaya: "Alger", commune: "x", dtype: "home", items: "منتج شركات ×1 = 2000 DA", subtotal: 2000, fee: 400, total: 2400, status: st, note: "🚚" + co + ":T" + i });

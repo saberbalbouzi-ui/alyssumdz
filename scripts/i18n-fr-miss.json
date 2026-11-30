@@ -1526,5 +1526,13 @@
  "الإعلان من حساباتك الفعلية": "La publicité vient de vos comptes réels",
  "الإعلان تقدير": "La publicité est une estimation",
  "اربط حساباتك من «الحملات الإعلانية» للدقة": "reliez vos comptes depuis « Campagnes publicitaires » pour plus de précision",
- "المرتجعات: يخسر المرتجع رسم الإرجاع والتغليف فقط (البضاعة تعود للمخزون). الأرقام الفعلية من كشف الشركة تسبق التقدير": "Retours : un retour ne perd que les frais de retour et l'emballage (la marchandise retourne au stock). Les chiffres réels du relevé de la société priment sur l'estimation"
+ "المرتجعات: يخسر المرتجع رسم الإرجاع والتغليف فقط (البضاعة تعود للمخزون). الأرقام الفعلية من كشف الشركة تسبق التقدير": "Retours : un retour ne perd que les frais de retour et l'emballage (la marchandise retourne au stock). Les chiffres réels du relevé de la société priment sur l'estimation",
+ "تُخصم عند فشل التوصيل. يتبع الحساب الإعدادات دائماً: رسم الإرجاع المضبوط لكل شركة في «شركات التوصيل": "Déduit en cas d'échec de livraison. Le calcul suit toujours les réglages : les frais de retour définis pour chaque société dans « Sociétés de livraison",
+ "وإن لم يُضبط فهذا الرقم العام (0 = بلا رسم). لا يُؤخذ رقم من طرد الشركة": "à défaut, ce chiffre général (0 = aucun frais). Aucun chiffre n'est repris du colis de la société",
+ "عمولة التحصيل COD (٪ من سعر المنتج) — فارغ = 0 (بلا عمولة)": "Commission d'encaissement COD (% du prix du produit) — vide = 0 (aucune commission)",
+ "رسم الإرجاع (دج لكل طرد مرتجع) — فارغ = الإعداد العام في «إعدادات التكاليف»": "Frais de retour (DA par colis retourné) — vide = le réglage général dans « Paramètres des coûts »",
+ "إعداد»، وإن لم يُضبط فهذا الرقم العام": "Configuration », à défaut ce chiffre général",
+ "بلا رسم). لا يُؤخذ رقم من طرد الشركة": "aucun frais). Aucun chiffre n'est repris du colis de la société",
+ "بلا عمولة)": "aucune commission)",
+ "الإعداد العام في «إعدادات التكاليف»": "le réglage général dans « Paramètres des coûts »"
 }

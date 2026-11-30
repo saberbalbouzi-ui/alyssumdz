@@ -10,7 +10,7 @@ const { chromium } = require("playwright");
     window.toast = () => { }; document.getElementById("app").classList.remove("hidden"); document.dispatchEvent(new Event("pointerdown")); await new Promise(r => setTimeout(r, 3000)); try { Priv.set = async () => { }; } catch (e) { }
     const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
     Admin.ydFees = null; Admin.ydActual = {};
-    Admin.deliveryCfg = { yalidine: { enabled: true }, wecan: { enabled: true, isDefault: true, codPct: 0, retFee: 0 } };
+    Admin.deliveryCfg = { yalidine: { enabled: true, codPct: 0.75, retFee: 250 }, wecan: { enabled: true, isDefault: true, codPct: 0, retFee: 0 } };
     Admin.products = [{ slug: "pe", title: "منتج", price: 2000, stock: 50, active: true, cat: "x", offers: [{ qty: 1, price: 2000 }], images: [] }]; Admin.fin.costs = { pe: 600 }; Admin.fin.ads = {}; Admin.fin.adh = []; Admin.fin.oc = {};
     Admin.fin.set = Object.assign({}, Admin.fin.set, { packaging: 50, delMode: "val", delVal: 200, retMode: "val", retVal: 0, insMode: "pct", insVal: 0, useReal: true, ad: { method: "fixed", a: 0 } });
     const mk = (id, co) => ({ id, date: new Date(Date.now() - 864e5).toISOString(), name: "ز" + id, phone: "0550000" + id.slice(-3), wilaya: "Alger", commune: "x", dtype: "home", items: "منتج ×1 = 2000 DA", subtotal: 2000, fee: 400, total: 2400, status: "livree", note: "🚚" + co + ":T" + id });

@@ -20,7 +20,7 @@ function build(withFile) {
   const orders = R.map((r, i) => ({ id: "o" + i, status: r[1], total: r[4], fee: r[9], _del: r[3], _trk: r[0], date: "2026-09-10" }));
   const act = {};
   if (withFile) R.forEach(r => { act[r[0]] = { st: r[1] === "echec" ? "Retourné au vendeur" : "Livré", price: r[2], del: r[1] === "echec" ? 0 : r[3], ret: r[7], ins: 0, cod: Math.abs(r[5]), net: r[6] }; });
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act,
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act,
     trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees(o) { return this.ydActual[o._trk] || null; },
     realFees: o => ({ delivery: o._del, retour: 250, cod: 0.75, ins: 0 }), orderLines: () => [], carrierCost: o => o._del, retCost: () => 250, deliveredOf: () => "" };
   const sb = { window: {}, Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
@@ -50,7 +50,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
     ["TF63LE","livree",5450,850,40.875,0,5409.125],["MU48VB","livree",12500,800,93.75,0,12406.25],["YH82YC","livree",6100,800,45.75,0,6054.25] ];
   const orders = K.map((r, i) => ({ id: "k" + i, status: r[1], total: r[2] + r[3], fee: r[3], _trk: r[0], date: "2026-10-20" }));
   const act = {}; K.forEach(r => { act[r[0]] = { st: r[1] === "echec" ? "Retourné au vendeur" : "Livré", price: r[2], del: r[3], ret: r[5], ins: 0, cod: r[4], net: r[6] }; });
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act,
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act,
     trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees(o) { return this.ydActual[o._trk] || null; },
     realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
@@ -67,7 +67,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
 {
   const orders = [{ id: "p1", status: "livree", total: 4000, fee: 700, _trk: "T1", date: "2026-10-20" }, { id: "p2", status: "livree", total: 3000, fee: 500, _trk: "T2", date: "2026-10-20" }, { id: "p3", status: "livree", total: 2000, fee: 500, _trk: "T3", date: "2026-10-20" }];
   const act = { T1: { pend: "nr", st: "Livré", price: 3300, del: 700, ret: 0, ins: 0, cod: 24.75, net: 2575.25 }, T2: { pend: "next", st: "Livré", price: 2500, del: 500, ret: 0, ins: 0, cod: 18.75, net: 1981.25 }, T3: { st: "Livré", price: 1500, del: 500, ret: 0, ins: 0, cod: 11.25, net: 988.75 } };
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees(o) { return this.ydActual[o._trk] || null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: act, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees(o) { return this.ydActual[o._trk] || null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
@@ -78,7 +78,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
 // جدول «المنصة مقابل الشركة»: مجموع الكشفين، الفروق، واقتراح الطردين اللذين يفسّران فرق العدد والمبلغ
 {
   const orders = [{ id: "c1", status: "livree", total: 4000, fee: 700, _trk: "U1", date: "2026-10-20" }, { id: "c2", status: "livree", total: 3000, fee: 500, _trk: "U2", date: "2026-10-20" }, { id: "c3", status: "expediee", total: 5000, fee: 700, _trk: "U3", date: "2026-10-20", name: "أحمد", wilaya: "وهران" }, { id: "c4", status: "expediee", total: 3700, fee: 750, _trk: "U4", date: "2026-10-20", name: "سعاد", wilaya: "سطيف" }, { id: "c5", status: "expediee", total: 1111, fee: 500, _trk: "U5", date: "2026-10-20" }];
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees() { return null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees() { return null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
@@ -93,12 +93,12 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
   const orders = [{ id: "a1", status: "livree", total: 3800, fee: 700, _trk: "V1", date: "2026-10-20" }, { id: "a2", status: "livree", total: 5300, fee: 900, _trk: "V2", date: "2026-10-20" }, { id: "a3", status: "echec", total: 3000, fee: 600, _trk: "V3", date: "2026-10-20" }, { id: "a4", status: "livree", total: 2000, fee: 500, _trk: "V4", date: "2026-10-20" }];
   const raw = { a1: { raw: "Livré", pay: "not-ready", fin: { fee: 650, tp: 0.75, tr: 250 } }, a2: { raw: "Livré", pay: "ready", fin: { fee: 1000, tp: 0.75, tr: 250 } }, a3: { raw: "Retourné au vendeur", pay: "ready", fin: { fee: 600, tp: 0.75, tr: 260 } }, a4: { raw: "Livré", pay: "paid", fin: { fee: 500, tp: 0.75, tr: 250 } } };
   const ps = r => { const t = String(r || "").toLowerCase().replace(/[_-]+/g, " "); if (!t) return ""; if (/not\s*ready/.test(t)) return "notready"; if (/ready/.test(t)) return "ready"; if (/paid/.test(t)) return "paid"; return ""; };
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, shipRaw: raw, payState: ps, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees() { return null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, shipRaw: raw, payState: ps, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees() { return null; }, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
   const it = id => sb.AP.items().find(x => x.id === id), x1 = sb.AP.settle(it("a1")), x3 = sb.AP.settle(it("a3"));
-  ok("أرقام الطرد الفعلية: توصيل a1 = 650 (لا 700) ورسم إرجاع a3 = 260", x1.del === 650 && x3.ret === 260, [x1.del, x3.ret]);
+  ok("أرقام الطرد الفعلية للتوصيل (a1 = 650 لا 700)، ورسم الإرجاع من إعداد الشركة (250) لا من رقم الطرد (260)", x1.del === 650 && x3.ret === 250, [x1.del, x3.ret]);
   const h = sb.AP.cmpCard();
   ok("تلقائي: عمودا Pas prêt وPrêt à payer بلا الطرد المدفوع a4", /Pas pr/.test(h) && /Pr.t . payer/.test(h) && /تلقائياً من حالة الدفع/.test(h), h.replace(/<[^>]+>/g, " ").slice(0, 300));
 }
@@ -125,7 +125,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
   const orders = [{ id: "m1", status: "livree", total: 4800, fee: 700, _trk: "W1", date: "2026-10-20" }];
   const row = { tracking: "W1", status: "Livré", pay: "ready", price: 4100, fee: 700, taxe: 0.75, taxeRet: 0, free: false, name: "x", wilaya: "Mascara" };
   const ps = r => { const t = String(r || "").toLowerCase().replace(/[_-]+/g, " "); if (/not\s*ready/.test(t)) return "notready"; if (/ready/.test(t)) return "ready"; if (/paye/.test(t)) return "paid"; return ""; };
-  const Admin = { orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, shipRaw: { m1: { raw: "Livré", pay: "ready", fin: { fee: 700, price: 4100, tp: 0.75, tr: 0, free: 0 } } }, payState: ps, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: { packaging: 0 } }, ST_AR: {}, ydActual: {}, shipRaw: { m1: { raw: "Livré", pay: "ready", fin: { fee: 700, price: 4100, tp: 0.75, tr: 0, free: 0 } } }, payState: ps, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, AdminYd: { S: { raw: [row], rows: [row] } }, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
@@ -137,7 +137,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
 // رقم الطلب في جدول المدفوعات = تتبع الشركة الأصلي (للعرض والبحث)
 {
   const orders = [{ id: "M261103-QYN1A", status: "livree", total: 4000, fee: 700, _trk: "yal-HM35XS", date: "2026-11-03" }];
-  const Admin = { orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {}, shipRaw: {}, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {}, shipRaw: {}, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
@@ -149,7 +149,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
 {
   const orders = [{ id: "r1", status: "echec", total: 3000, fee: 500, _trk: "X1", date: "2026-10-20" }, { id: "r2", status: "echec", total: 3000, fee: 500, _trk: "X2", date: "2026-10-20" }, { id: "r3", status: "echec", total: 3000, fee: 500, _trk: "X3", date: "2026-10-20" }];
   const sr = { r1: { raw: "Retour vers centre", pay: "not-ready", fin: { fee: 500, price: 2500, tp: 0.75, tr: 250 } }, r2: { raw: "Retourné au vendeur", pay: "ready", fin: { fee: 500, price: 2500, tp: 0.75, tr: 250 } }, r3: { raw: "Tentative échouée", pay: "not-ready", fin: { fee: 500, price: 2500, tp: 0.75, tr: 250 } } };
-  const Admin = { orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {}, shipRaw: sr, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {}, shipRaw: sr, trackingOf: o => ({ company: "yalidine", tracking: o._trk }), actualFees: () => null, realFees: () => null, orderLines: () => [], carrierCost: o => o.fee, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(fs.readFileSync("assets/js/admin-payments.js", "utf8") + ";this.AP=AdminPayments;", sb);
@@ -166,7 +166,7 @@ ok("طرد مجاني يخسر رسم التوصيل (−750) ويُوسَم fre
     { id: "NEW1", status: "nouvelle", total: 3000, fee: 700 },                          // لم يُرسل
     { id: "CAN1", status: "annulee", total: 3000, fee: 700, _trk: "yal-C" },            // ملغى
   ];
-  const Admin = { orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {},
+  const Admin = { deliveryCfg: { yalidine: { codPct: 0.75, retFee: 250 } }, orders, fin: { costs: {}, set: {} }, ST_AR: {}, ydActual: {},
     trackingOf: o => o._trk ? { company: "yalidine", tracking: o._trk } : null, actualFees() { return null; },
     realFees: o => ({ delivery: 700, retour: 250, cod: 0.75, ins: 0 }), orderLines: () => [], carrierCost: () => 700, retCost: () => 250, deliveredOf: () => "" };
   const sb = { Admin, AdminYd: { S: { rows: [{ tracking: "yal-A" }, { tracking: "yal-B" }, { tracking: "yal-C" }] } }, document: { addEventListener() {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} }, console, btoa, atob, escape, unescape, URL, Blob: function () {} };

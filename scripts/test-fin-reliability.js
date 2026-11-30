@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
   const R = await p.evaluate(async () => {
     window.toast = () => { }; document.getElementById("app").classList.remove("hidden"); document.dispatchEvent(new Event("pointerdown")); await new Promise(r => setTimeout(r, 3000)); try { Priv.set = async () => { }; } catch (e) { }
     const wait = ms => new Promise(r => setTimeout(r, ms)), nz = s => String(s == null ? "" : s).replace(/[\s  ]+/g, " ").trim(), $ = id => document.getElementById(id);
-    Admin.deliveryCfg = {}; Admin.ydFees = null; Admin.ydActual = {};
+    Admin.deliveryCfg = { yalidine: { enabled: true, codPct: 0.75, retFee: 250 } }; Admin.ydFees = null; Admin.ydActual = {};
     Admin.products = [{ slug: "pa", title: "منتج بسعر شراء", price: 2000, stock: 50, active: true, cat: "x", offers: [{ qty: 1, price: 2000 }], images: [] }, { slug: "pb", title: "منتج بلا سعر شراء", price: 3000, stock: 50, active: true, cat: "x", offers: [{ qty: 1, price: 3000 }], images: [] }, { slug: "pc", title: "منتج بلا سعر ولا مبيعات", price: 1000, stock: 50, active: true, cat: "x", offers: [{ qty: 1, price: 1000 }], images: [] }];
     Admin.fin.costs = { pa: 600 }; Admin.fin.ads = {}; Admin.fin.adh = []; Admin.fin.oc = {};
     Admin.fin.set = Object.assign({}, Admin.fin.set, { packaging: 50, delMode: "val", delVal: 200, retMode: "val", retVal: 250, insMode: "val", insVal: 0, useReal: true, ad: { method: "fixed", a: 0 } });
