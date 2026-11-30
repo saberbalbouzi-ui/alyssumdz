@@ -44,6 +44,12 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
   await pp.goto("http://localhost:" + PORT + "/admin.html", { waitUntil: "commit" }); await pp.waitForTimeout(9000);
   const P = await pp.evaluate(async () => {
     const out = {}; window.toast = () => { };
+    const g = id => document.getElementById(id);
+    Admin.checkout = { waNumber: "213541138189" }; Admin.tab("checkout"); await new Promise(r => setTimeout(r, 500)); Admin.renderCheckoutSettings();
+    out.def = [g("co-wa-greet").value, g("co-wa-intro").value, g("co-wa-pay").value, g("co-wa-showold").checked];
+    let sv0 = null; const o0 = GH.putFile, c0 = GH.cfg, p0 = Priv.set; GH.cfg = () => ({ token: "x" }); Priv.set = async () => true; GH.putFile = async (path, c) => { if (/checkout\.json/.test(path)) sv0 = JSON.parse(decodeURIComponent(escape(atob(c)))); return { content: { sha: "x" } }; };
+    await Admin.publishCheckout(); GH.putFile = o0; GH.cfg = c0; Priv.set = p0; out.defSaved = sv0 && [sv0.waGreet, sv0.waIntro, sv0.waPay];
+    g("co-wa-greet").value = "أهلاً"; g("co-wa-intro").value = "x"; g("co-wa-pay").value = "y"; Admin.waMsgReset(); out.reset = [g("co-wa-greet").value, g("co-wa-intro").value, g("co-wa-pay").value];
     Admin.checkout = { waNumber: "213541138189", waGreet: "أهلاً {الموقع}!", waIntro: "طلب جديد:", waPay: "كاش", waShowOld: false };
     Admin.tab("checkout"); await new Promise(r => setTimeout(r, 500)); Admin.renderCheckoutSettings();
     const f = id => document.getElementById(id);
@@ -56,6 +62,7 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     GH.putFile = orig; GH.cfg = oc; Priv.set = ops; out.saved = saved && { g: saved.waGreet, i: saved.waIntro, p: saved.waPay, o: saved.waShowOld, n: saved.waNumber };
     return out;
   });
+  t("اللوحة: النص الافتراضي يظهر في الحقول قابلاً للتعديل (بلا إعداد محفوظ)، وحفظه كما هو يُخزَّن فارغاً (يتبع الافتراضي)، وزر الاسترجاع يعيده", JSON.stringify(P.def) === JSON.stringify(["السلام عليكم {الموقع}،", "أريد طلب:", "💵 الدفع عند الاستلام", true]) && JSON.stringify(P.defSaved) === JSON.stringify(["", "", ""]) && JSON.stringify(P.reset) === JSON.stringify(["السلام عليكم {الموقع}،", "أريد طلب:", "💵 الدفع عند الاستلام"]), P);
   t("اللوحة: الحقول تُحمَّل من إعداد النموذج وتظهر في المعاينة (تحية مخصّصة بالاسم، مقدّمة، سطر أخير، بلا سعر أصلي)", P.vals[0] === "أهلاً {الموقع}!" && P.vals[1] === "طلب جديد:" && P.vals[2] === "كاش" && P.vals[3] === false && /^أهلاً .+!\nطلب جديد:/.test(P.prev) && /كاش\s*$/.test(P.prev) && !/السعر الأصلي/.test(P.prev), P);
   t("إعدادات نموذج الطلب: صفوف خانات الاختيار نصوص عادية بلا خلفية ليمونية (لا تُعامَل كأزرار)", P.bg.length >= 8 && P.bg.every(c => c === "rgba(0, 0, 0, 0)" || c === "transparent"), P.bg);
   t("اللوحة: تفريغ التحية يعيد الافتراضي في المعاينة وتفعيل السعر الأصلي يُظهره", /^السلام عليكم .+،\n/.test(P.prev2) && /السعر الأصلي/.test(P.prev2), P.prev2);

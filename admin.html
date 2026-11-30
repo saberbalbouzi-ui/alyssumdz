@@ -1129,7 +1129,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 
     <div class="card" id="co-wamsg-card">
       <div class="section-title">رسالة الطلب على واتساب</div>
-      <div class="hint">النص الذي يصلك على واتساب مع كل طلب. اترك أي حقل فارغاً ليبقى النص الافتراضي. اكتب {الموقع} لإدراج اسم متجرك.</div>
+      <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
       <label class="hint" style="margin:.4rem 0 .2rem">التحية</label>
       <input id="co-wa-greet" placeholder="السلام عليكم {الموقع}،" oninput="Admin.waMsgPreview()">
       <label class="hint" style="margin:.4rem 0 .2rem">سطر المقدّمة</label>
@@ -1140,6 +1140,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div class="hint">مثال على الرسالة</div>
       <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;line-height:1.7"></pre>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
 
     <div class="card">
@@ -8021,6 +8022,10 @@ const Admin = {
     }
   },
 
+  /* النصوص الافتراضية تظهر في الحقول قابلةً للتعديل؛ ما طابق الافتراضي يُحفظ فارغاً فيتبع الافتراضي دائماً */
+  WA_MSG_DEF: { greet: "السلام عليكم {الموقع}،", intro: "أريد طلب:", pay: "💵 الدفع عند الاستلام" },
+  waMsgVal(id, k){ const v = ($f(id).value || "").trim(); return v === this.WA_MSG_DEF[k] ? "" : v; },
+  waMsgReset(){ $f("co-wa-greet").value = this.WA_MSG_DEF.greet; $f("co-wa-intro").value = this.WA_MSG_DEF.intro; $f("co-wa-pay").value = this.WA_MSG_DEF.pay; this.waMsgPreview(); },
   /* معاينة رسالة واتساب حسب الحقول الحالية (الصيغة نفسها التي تبنيها صفحة المنتج) */
   waMsgPreview(){
     const el = $f("co-wa-prev"); if(!el) return;
@@ -8033,7 +8038,7 @@ const Admin = {
     $f("co-wa-number").value = c.waNumber || "";
     $f("co-show-wa").checked = c.showWhatsappBtn !== false;
     $f("co-wa-auto").checked = c.waAuto !== false;
-    $f("co-wa-greet").value = c.waGreet || ""; $f("co-wa-intro").value = c.waIntro || ""; $f("co-wa-pay").value = c.waPay || ""; $f("co-wa-showold").checked = c.waShowOld !== false; this.waMsgPreview();
+    $f("co-wa-greet").value = c.waGreet || this.WA_MSG_DEF.greet; $f("co-wa-intro").value = c.waIntro || this.WA_MSG_DEF.intro; $f("co-wa-pay").value = c.waPay || this.WA_MSG_DEF.pay; $f("co-wa-showold").checked = c.waShowOld !== false; this.waMsgPreview();
     $f("co-show-cart").checked = c.showAddToCart !== false;
     $f("co-show-offers").checked = c.showOffers !== false;
     $f("co-steps").checked = c.steps === true;
@@ -8146,7 +8151,7 @@ const Admin = {
       waNumber,
       showWhatsappBtn: $f("co-show-wa").checked,
       waAuto: $f("co-wa-auto").checked,
-      waGreet: $f("co-wa-greet").value.trim(), waIntro: $f("co-wa-intro").value.trim(), waPay: $f("co-wa-pay").value.trim(), waShowOld: $f("co-wa-showold").checked,
+      waGreet: this.waMsgVal("co-wa-greet", "greet"), waIntro: this.waMsgVal("co-wa-intro", "intro"), waPay: this.waMsgVal("co-wa-pay", "pay"), waShowOld: $f("co-wa-showold").checked,
       showAddToCart: $f("co-show-cart").checked,
       showOffers: $f("co-show-offers").checked,
       steps: $f("co-steps").checked,

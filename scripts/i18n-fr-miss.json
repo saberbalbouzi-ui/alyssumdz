@@ -1550,5 +1550,8 @@
  "الكمية: 3 (2 مدفوعة": "Quantité : 3 (2 payées",
  "السعر الأصلي": "Prix d'origine",
  "السعر الأصلي للقطعة: 3 100": "Prix d'origine par pièce : 3 100",
- "السعر الأصلي للقطعة": "Prix d'origine par pièce"
+ "السعر الأصلي للقطعة": "Prix d'origine par pièce",
+ "النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب": "Le texte que vous recevez sur WhatsApp à chaque commande ; voici le texte actuel, modifiez-le comme vous voulez. Écrivez",
+ "↩️ استرجاع النص الافتراضي": "↩️ Rétablir le texte par défaut",
+ "استرجاع النص الافتراضي": "Rétablir le texte par défaut"
 }

@@ -163,7 +163,7 @@
   "id": "checkout",
   "t": "Formulaire de commande (paramètres)",
   "k": "formulaire de commande checkout couleurs champs boutons offres numéro WhatsApp message de commande texte salutation prix d'origine نموذج الطلب checkout الوان حقول ازرار العروض رقم واتساب رسالة الطلب نص الرسالة تحية السعر الاصلي",
-  "a": "Section **Formulaire de commande** : couleurs du formulaire, champs obligatoires, textes des boutons, offres, et le numéro WhatsApp auquel les commandes sont envoyées. Dans la carte **Message de commande sur WhatsApp**, vous modifiez le texte reçu à chaque commande : la salutation, la ligne d'introduction, la dernière ligne (écrivez {الموقع} pour insérer le nom de votre boutique) et l'affichage du prix d'origine, avec un aperçu immédiat. Laissez un champ vide pour garder le texte par défaut. Cela ne change que le texte, pas la commande enregistrée dans le tableau de bord.",
+  "a": "Section **Formulaire de commande** : couleurs du formulaire, champs obligatoires, textes des boutons, offres, et le numéro WhatsApp auquel les commandes sont envoyées. Dans la carte **Message de commande sur WhatsApp**, vous modifiez le texte reçu à chaque commande : la salutation, la ligne d'introduction, la dernière ligne (écrivez {الموقع} pour insérer le nom de votre boutique) et l'affichage du prix d'origine, avec un aperçu immédiat. Le texte par défaut est affiché dans les champs : modifiez-le comme vous voulez, et le bouton « Rétablir le texte par défaut » le remet. Cela ne change que le texte, pas la commande enregistrée dans le tableau de bord.",
   "go": "checkout"
  },
  {
