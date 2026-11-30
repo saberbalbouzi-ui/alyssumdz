@@ -67,12 +67,17 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     Admin.ocReset(); out.reset = [document.querySelector('#co-oc-texts input[data-oc="gp"]').value === document.querySelector('#co-oc-texts input[data-oc="gp"]').getAttribute("data-def"), document.querySelector('#co-oc-toggles input[data-ocx="cm"]').checked];
     Admin.checkout = { waNumber: "213541138189", oc: { t: "عنوان", L: { ap: "طبّق" }, x: ["dt"] } }; Admin.renderCheckoutSettings();
     out.reload = [document.querySelector('#co-oc-texts input[data-oc="t"]').value, document.querySelector('#co-oc-texts input[data-oc="ap"]').value, document.querySelector('#co-oc-toggles input[data-ocx="dt"]').checked, document.querySelector('#co-oc-toggles input[data-ocx="cm"]').checked];
+    const pane = id => { const e = g(id); const q = e && e.closest('[id^="co-pane-"]'); return q ? q.id.replace("co-pane-", "") : ""; }, vis = () => ["content", "style", "adv"].map(k => !g("co-pane-" + k).classList.contains("hidden"));
+    out.seg = { btns: Array.from(document.querySelectorAll("#co-seg [data-co]")).map(b => b.textContent.trim()), v0: vis(), adv: ["co-antibot", "co-dup", "co-phonedz", "co-wa-number", "co-wa-auto", "co-steps"].map(pane), content: ["co-show-wa", "co-show-cart", "co-show-offers", "co-order-btn-text", "co-label-name", "co-oc-texts", "co-wa-greet", "co-extra-list"].map(pane), style: pane("co-colors-groups") };
+    Admin.coTab("style"); out.seg.v1 = vis(); Admin.coTab("adv"); out.seg.v2 = vis(); out.seg.first = (g("co-pane-adv").querySelector(".section-title") || {}).textContent; Admin.coTab("content"); out.seg.v3 = vis();
     GH.putFile = o0; GH.cfg = c0; Priv.set = p0; return out;
   });
   t("اللوحة: الأزرار والتسميات تظهر بقيمها الافتراضية (لا حقول فارغة)", P.btn.every(Boolean) && P.lab.every(Boolean) && /تأكيد الطلب/.test(P.btn[0]) && /واتساب/.test(P.btn[1]) && /السلة/.test(P.btn[2]), P);
   t("اللوحة: كل النصوص الإضافية مملوءة بالافتراضي والعناصر الثمانية مفعّلة", P.n >= 20 && P.empty === 0 && /املأ معلوماتك/.test(P.title) && P.tg.length === 8 && P.tg.every(Boolean), P);
   t("اللوحة: حفظ الافتراضي كما هو لا يكتب oc، وتعديل نص وإخفاء عنصر يُحفظان فقط (L.gp وx:cm)", P.saved0 === false && P.oc && P.oc.L && P.oc.L.gp === "موقعي" && Object.keys(P.oc.L).length === 1 && JSON.stringify(P.oc.x) === '["cm"]' && !P.oc.t, P);
   t("اللوحة: زر الاسترجاع يعيد الافتراضي والعناصر، وإعداد محفوظ يُحمَّل ثانيةً", P.reset[0] === true && P.reset[1] === true && P.reload[0] === "عنوان" && P.reload[1] === "طبّق" && P.reload[2] === false && P.reload[3] === true, P);
+  t("اللوحة: ثلاثة أقسام (المحتوى / المظهر / إعدادات متقدمة) والمحتوى هو المفتوح، والتبديل يعمل", JSON.stringify(P.seg.btns) === JSON.stringify(["المحتوى", "المظهر", "إعدادات متقدمة"]) && JSON.stringify(P.seg.v0) === "[true,false,false]" && JSON.stringify(P.seg.v1) === "[false,true,false]" && JSON.stringify(P.seg.v2) === "[false,false,true]" && JSON.stringify(P.seg.v3) === "[true,false,false]", P.seg);
+  t("اللوحة: الحماية من الطلبات الكاذبة أول ما في «إعدادات متقدمة» مع رقم واتساب وفتحه التلقائي والطلب بمراحل؛ والنصوص والأزرار والرسالة والحقول الإضافية في «المحتوى»؛ والألوان في «المظهر»", P.seg.adv.every(x => x === "adv") && /الحماية/.test(P.seg.first) && P.seg.content.every(x => x === "content") && P.seg.style === "style", P.seg);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
