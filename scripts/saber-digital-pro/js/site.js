@@ -53,7 +53,7 @@
   /* scroll-spy + current section (used by the language switcher to preserve position) */
   var current = "";
   var spyLinks = $$("[data-spy]");
-  var secEls = ["services", "proof", "work", "approach", "industries", "faq", "contact"].map(function (i) { return doc.getElementById(i); }).filter(Boolean);
+  var secEls = ["services", "work", "approach", "why", "faq", "contact"].map(function (i) { return doc.getElementById(i); }).filter(Boolean);
   function spy() {
     var y = window.scrollY + window.innerHeight * 0.32, cur = "";
     secEls.forEach(function (s) { if (s.getBoundingClientRect().top + window.scrollY <= y) cur = s.id; });
