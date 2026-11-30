@@ -6287,7 +6287,8 @@ const Admin = {
       try{ await this.saveStmt({ sid, co: "yalidine", pend: impSt, file: file.name, n, net, hdr: rows[hi], trk: H.tracking, rows: kept }); }catch(e){ console.error(e); }
       this.renderFinance(true);
       try{ if(typeof AdminPayments !== "undefined" && AdminPayments.S.loaded) AdminPayments.render(); }catch(e){}
-      this.showNotice("📥 استُوردت أرقام ياليدين الفعلية",
+      if(!unknown.length) toast("📥 " + AdminI18n.t("استُوردت أرقام ياليدين") + ": " + n + " " + AdminI18n.t("طرد") + " — " + AdminI18n.t("الصافي") + " " + Math.round(net).toLocaleString("fr-DZ") + " " + AdminI18n.t("دج"));
+      else this.showNotice("📥 استُوردت أرقام ياليدين الفعلية",
         "<b>" + n + "</b> طرد في الكشف، منها <b>" + matched + "</b> مرتبط بطلباتك عبر رقم التتبع. صافي ما يخصّك في الكشف: <b>" + Math.round(net).toLocaleString("fr-DZ") + " دج</b>." +
         (unknown.length ? "<br><small>" + unknown.length + " طرد لا يطابق طلباً في اللوحة (أُدخل يدوياً عند ياليدين على الأغلب) فلا يدخل في حساب المنتجات: <span dir='ltr'>" + unknown.slice(0, 6).join("، ") + (unknown.length > 6 ? "…" : "") + "</span></small>" : "") +
         "<br><small>أرقام التوصيل والإرجاع وعمولة COD لهذه الطرود صارت تحلّ محل التقدير في حساب الأرباح.</small>");
@@ -6306,6 +6307,7 @@ const Admin = {
     try{
       const rows = /\.csv$/i.test(file.name) ? this.csvRows(await file.text()) : await this.xlsxRows(await file.arrayBuffer());
       let plan = AdminStmt.analyze(rows), mapAll = (await Priv.get("stmtmap", {})) || {}, sg = AdminStmt.sig(plan.hdr, co);
+      const known = !!(mapAll[sg] && mapAll[sg].idx);      /* صيغة أعمدة هذا الكشف سبق اعتمادها: لا نافذة تفصيل عند النجاح الكامل */
       if(mapAll[sg] && mapAll[sg].idx){ plan.idx = mapAll[sg].idx; plan.conf = "ok"; }
       if(plan.conf !== "ok"){
         const r = await AdminStmt.ask(rows, plan, nm); if(!r) return;
@@ -6334,7 +6336,8 @@ const Admin = {
       try{ if(typeof AdminPayments !== "undefined" && AdminPayments.S.loaded) AdminPayments.render(); }catch(e){}
       const nmH = String(nm).replace(/[<>&]/g, ""), lab = {trk: "التتبع", net: "الصافي", price: "المحصَّل", del: "التوصيل", ret: "الإرجاع", ins: "التأمين", cod: "عمولة COD"};
       const seen = Object.keys(lab).filter(k=>idx[k] != null).map(k=>lab[k] + " ← «" + String(rows[hi][idx[k]]).replace(/[<>&]/g, "") + "»").join("، ");
-      this.showNotice("📥 استُوردت أرقام " + nmH + " الفعلية",
+      if(known && idx.net != null && !unknown.length) toast("📥 " + AdminI18n.t("استُوردت أرقام") + " " + nmH + ": " + n + " " + AdminI18n.t("طرد") + " — " + AdminI18n.t("الصافي") + " " + Math.round(net).toLocaleString("fr-DZ") + " " + AdminI18n.t("دج"));
+      else this.showNotice("📥 استُوردت أرقام " + nmH + " الفعلية",
         "<b>" + n + "</b> طرد في الكشف، منها <b>" + matched + "</b> مرتبط بطلباتك عبر رقم التتبع. صافي ما يخصّك في الكشف: <b>" + Math.round(net).toLocaleString("fr-DZ") + " دج</b>." +
         "<br><small>الأعمدة التي اعتُمدت: " + seen + ".</small>" +
         (idx.net == null ? "<br><small>⚠️ لا عمود للصافي في الكشف فحُسب = المحصَّل − (التوصيل + العمولة + التأمين + الإرجاع).</small>" : "") +
