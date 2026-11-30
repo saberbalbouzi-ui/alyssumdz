@@ -1462,5 +1462,11 @@
  "حملات يُحسب على كل طلبات المنتج دون تمييز (تعذّر تتبع الطلبات بحملاتها)": "campagnes comptées sur toutes les commandes du produit sans distinction (suivi par campagne impossible)",
  "مجمَّعة": "Regroupée",
  "مجموع": "Somme",
- "احتياطي رسوم الإرجاع (صفر إن كانت تكلفة الإرجاع صفراً)": "réserve des frais de retour (zéro si le coût de retour est zéro)"
+ "احتياطي رسوم الإرجاع (صفر إن كانت تكلفة الإرجاع صفراً)": "réserve des frais de retour (zéro si le coût de retour est zéro)",
+ "إعدادات التكاليف": "Paramètres des coûts",
+ "من إعدادات التكاليف": "depuis les paramètres des coûts",
+ "كل ما يُخصم من القطعة الواحدة حتى تُحسب فائدتك. أدخل سعر الشراء هنا مباشرة؛ بقية البنود تأتي من إعدادات التكاليف والحملة وأرقام طلباتك": "Tout ce qui est déduit d'une pièce avant de calculer votre marge. Saisissez le prix d'achat directement ici ; les autres postes viennent des paramètres des coûts, de la campagne et des chiffres de vos commandes",
+ "قطعة مرتجعة: رسم الإرجاع الفعلي": "pièce(s) retournée(s) : frais de retour réels",
+ "أدخل كل بند مرة واحدة، والنظام يحسب ربح كل طلب وكل منتج تلقائياً. تُحفظ التعديلات فور تغيير أي حقل": "Saisissez chaque poste une seule fois : le système calcule automatiquement le bénéfice de chaque commande et de chaque produit. Les modifications sont enregistrées dès qu'un champ change",
+ "تُحسب على كل طلب": "Comptés sur chaque commande"
 }
