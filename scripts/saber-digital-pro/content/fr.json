@@ -109,7 +109,7 @@
         "short": "Stratégie de sujets et articles documentés qui gagnent visibilité et confiance.",
         "problem": "Votre blog publie mais n'attire pas les acheteurs visés, car les articles ne sont liés ni à une vraie intention de recherche ni à une demande de contact.",
         "items": [
-          "Recherche d'intentions de recherche par groupe thématique",
+          "Analyse de l'intention de recherche par groupe thématique",
           "Stratégie éditoriale et piliers de contenu",
           "Articles longs rédigés selon un brief validé, dans votre voix",
           "SEO on-page : structure, maillage interne, méta et suggestions de schéma"
@@ -127,10 +127,10 @@
         "items": [
           "Audit de contenu avec plan conserver / mettre à jour / fusionner / supprimer",
           "Réécritures qui comblent les écarts d'intention et corrigent les informations périmées",
-          "Titres, maillage interne et réponses prêtes pour les extraits enrichis améliorés",
+          "Titres et maillage interne améliorés, réponses prêtes pour les extraits enrichis",
           "Appels à l'action actualisés selon vos services"
         ],
-        "bestFor": "Les sites dont la bibliothèque d'articles ne performe plus.",
+        "bestFor": "Les sites dont les articles ne produisent plus de résultats.",
         "provide": "Un accès en lecture à vos statistiques et contenus, et la liste à jour de vos services et informations."
       },
       {
@@ -146,7 +146,7 @@
           "FAQ et sections de confiance rédigées à partir de vos informations réelles",
           "Suggestions de métadonnées et de données structurées pour chaque page"
         ],
-        "bestFor": "Les sociétés de services et cliniques qui ont besoin de pages auxquelles leur client idéal répond.",
+        "bestFor": "Les sociétés de services et cliniques qui ont besoin de pages qui parlent à leur client idéal.",
         "provide": "Les détails des services, des références que vous pouvez documenter et la validation de chaque affirmation."
       },
       {
@@ -175,7 +175,7 @@
         "items": [
           "Guides d'achat et comparatifs pour les recherches de décision",
           "Bibliothèques de FAQ structurées pour la recherche et les assistants",
-          "Un calendrier éditorial glissant lié à vos priorités",
+          "Un calendrier éditorial évolutif lié à vos priorités",
           "Des briefs que votre équipe ou la nôtre peut suivre"
         ],
         "bestFor": "Les achats réfléchis où la confiance et la clarté font la vente.",
@@ -190,7 +190,7 @@
         "problem": "Le site paraît daté ou générique, se charge lentement, ou fait tourner les visiteurs en rond au lieu de les mener à une demande.",
         "items": [
           "Architecture de l'information et conception de pages orientée conversion",
-          "Développement responsive, performance et accessibilité inclus",
+          "Développement adaptatif à tous les écrans, performance et accessibilité inclus",
           "Versions française, anglaise et arabe avec de vraies mises en page RTL",
           "Structure prête pour le SEO, métadonnées et mesure d'audience"
         ],
