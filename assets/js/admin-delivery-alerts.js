@@ -117,8 +117,17 @@ const AdminDlvAlerts = (() => {
   function draw() {
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
     const L = active(), c = cfg(); const nb = $("nb-dlv"); if (nb) { nb.textContent = L.length > 99 ? "99+" : L.length; nb.classList.toggle("hidden", !(L.length > 0 && c.on)); }
+    try { ordersBar(L, c.on); } catch (e) { }
     if (!c.on) { host.innerHTML = `<div class="dla-box empty"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${open ? settingsHtml() : ""}</div>`; return; }
     host.innerHTML = `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${open ? settingsHtml() : ""}</div>`;
+  }
+  /* شريط موجز أعلى صفحة «الطلبات» (التنبيهات الكاملة في «الطلبات المسجلة»): لا تُفوَّت طرود وصلت المكتب أو لم يردّ الزبون على موزّعها */
+  function ordersBar(L, on) {
+    const t = $("tab-orders"); if (!t) return; let h = $("dlv-alerts-o");
+    const nd = L.filter(x => x.s.st === "desk").length, nn = L.length - nd;
+    if (!on || !L.length) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement("div"); h.id = "dlv-alerts-o"; t.insertBefore(h, t.firstChild); css(); h.addEventListener("click", () => { const b = document.querySelector('.nav-btn[onclick*="\'shipped\'"]'); try { A().tab("shipped", b); } catch (e) { } }); }
+    h.innerHTML = `<div class="dla-box" style="cursor:pointer"><div class="dla-h"><b>🔔 تنبيهات التسليم</b><span class="dla-n">${L.length}</span>${nd ? `<span class="dla-chip" style="color:rgb(var(--g-mint-rgb))">📍 <span>وصل إلى المكتب</span> ${nd}</span>` : ""}${nn ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">📵 <span>لم يردّ على الموزّع</span> ${nn}</span>` : ""}<span class="dla-sp"></span><button type="button" class="small">فتح</button></div></div>`;
   }
   function ensureHost() {
     let h = $("dlv-alerts"); if (h) return h; const b = $("ship-banner"); if (!b || !b.parentNode) return null;
