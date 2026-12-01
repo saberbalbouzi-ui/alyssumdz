@@ -29,6 +29,14 @@ const AdminPreSend = (() => {
   function sentTodayIds() { try { const f = new Date(); f.setHours(0, 0, 0, 0); const from = f.getTime(), reg = (typeof AdminYd !== "undefined" && AdminYd.sentLog && AdminYd.sentLog()) || {}; return new Set(Object.keys(reg).filter(k => reg[k] && reg[k].at >= from).map(k => String(reg[k].id))); } catch (e) { return new Set(); } }
   function sentToday() { const ids = sentTodayIds(); return sentAll().filter(o => ids.has(String(o.id))); }
   function listFor(sc) { return sc === "all" ? allOrders() : sc === "sent" ? (S.day === "all" ? sentAll() : sentToday()) : pending(); }
+  /* إعادة الرسم تستبدل كل المحتوى فيعود الجدول والنافذة والصفحة إلى أعلاها (قفزة عند كل تحديد): نحفظ المواضع ونستعيدها بعد الرسم */
+  function keepScroll(bg) {
+    const m = bg.querySelector(".modal"), w = m && m.querySelector('div[style*="overflow:auto"]'), y = window.scrollY, st = [bg.scrollTop, m ? m.scrollTop : 0, w ? w.scrollTop : 0, w ? w.scrollLeft : 0];
+    return () => {
+      const n = bg.querySelector(".modal"), v = n && n.querySelector('div[style*="overflow:auto"]'), put = () => { bg.scrollTop = st[0]; if (n) n.scrollTop = st[1]; if (v) { v.scrollTop = st[2]; v.scrollLeft = st[3]; } if (window.scrollY !== y) window.scrollTo(window.scrollX, y); };
+      put(); requestAnimationFrame(put);
+    };
+  }
   function draw() {
     const bg = document.getElementById("presend-bg"); if (!bg) return; const a = A(), sc = S.scope || "prep", PREP = sc === "prep", RO = !PREP, man = o => !!(a.isManualOrder && a.isManualOrder(o)), BASE = listFor(sc), q = String(S.q || "").trim().toLowerCase(),
       nPrep = pending().length, nSentAll = sentAll().length, nSentToday = sentToday().length, nSent = S.day === "all" ? nSentAll : nSentToday, nAll = allOrders().length,
@@ -37,6 +45,7 @@ const AdminPreSend = (() => {
     if (!S.sel) S.sel = new Set(ids); else S.sel = new Set([...S.sel].filter(x => ids.has(x)));
     const by = {}; L.forEach(o => { const n = info(o).coName; by[n] = (by[n] || 0) + 1; }), sum = Object.keys(by).map(k => esc(k) + ": <b>" + by[k] + "</b>").join(" · ");
     const auto = a.autoOpt ? a.autoOpt("send") : false, tab = (k, t, n) => '<button type="button" class="small ' + (sc === k ? "gold" : "gray") + '" data-scope="' + k + '">' + t + " (" + n + ")</button>";
+    const SC = keepScroll(bg);
     bg.querySelector(".modal").innerHTML = '<button type="button" class="ord-x" id="ps-x" title="إغلاق" aria-label="إغلاق">✕</button><h3 style="margin:0 0 .5rem;padding-inline-end:2.4rem">أرشيف الطلبات</h3>' +
       '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .6rem">' + tab("all", "الطلبات", nAll) + tab("prep", "قبل الإرسال", nPrep) + tab("sent", "المرسلة", nSentToday) + '</div>' +
       (sc === "sent" ? '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .6rem"><button type="button" class="small ' + (S.day !== "all" ? "gold" : "gray") + '" data-day="today">اليوم (' + nSentToday + ')</button><button type="button" class="small ' + (S.day === "all" ? "gold" : "gray") + '" data-day="all">كل الأيام (' + nSentAll + ')</button></div>' : "") +
@@ -47,6 +56,7 @@ const AdminPreSend = (() => {
       (L.length ? '<div style="overflow:auto;max-height:52vh"><table class="rt m-scroll" style="width:100%;border-collapse:collapse"><thead><tr>' + (PREP ? '<th><input type="checkbox" id="ps-all"' + (S.sel.size === L.length ? " checked" : "") + ' aria-label="تحديد الكل"></th>' : "") + '<th>الطلب</th><th>المصدر</th><th>الزبون</th><th>الوجهة</th><th>' + (PREP ? "ما سيصل الشركة" : sc === "sent" ? "المنتجات كما أُرسلت" : "المنتجات") + '</th><th>المبلغ</th><th>الشركة</th>' + (RO ? "<th>الحالة</th><th>التتبع</th>" : "") + '</tr></thead><tbody>' +
         SHOWN.map((o, k) => { const x = info(o), tr = a.trackingOf(o) || {}; return '<tr data-k="' + k + '">' + (PREP ? '<td><input type="checkbox" data-id="' + esc(o.id) + '"' + (S.sel.has(String(o.id)) ? " checked" : "") + ' aria-label="تحديد"></td>' : "") + '<td data-l="الطلب" dir="ltr">' + esc(String(o.id).slice(-6)) + '<br><small>' + esc(String(o.created_at || o.date || "").slice(0, 10)) + '</small></td><td data-l="المصدر"><span class="o-src ' + (man(o) ? "man" : "web") + '">' + (man(o) ? "يدوي" : "الموقع") + '</span></td><td data-l="الزبون">' + esc(o.name) + '<br><small dir="ltr">' + esc(o.phone) + '</small></td><td data-l="الوجهة">' + esc(x.dest) + '</td><td data-l="المنتجات">' + x.lines.map(esc).join("<br>") + '</td><td data-l="المبلغ">' + (Number(o.total) || 0).toLocaleString("fr-DZ") + ' دج</td><td data-l="الشركة"><b>' + esc(tr.company ? ((a.allDeliveryCompanies()[tr.company] || {}).name || tr.company) : x.coName) + '</b>' + (PREP && x.warn.length ? '<br>' + x.warn.map(w => '<small style="color:#b45309;font-weight:800;display:block">' + esc(w) + '</small>').join("") : "") + '</td>' + (RO ? '<td data-l="الحالة">' + esc(ST[o.status] || o.status || "") + '</td><td data-l="التتبع" dir="ltr">' + esc(tr.tracking || "—") + (tr.tracking && window.AdminCopyBtn ? window.AdminCopyBtn(tr.tracking) : "") + '</td>' : "") + '</tr>'; }).join("") + '</tbody></table></div>' : '<div class="hint" style="padding:1rem 0;text-align:center">' + (PREP ? "لا طلبات بانتظار التجهيز. كل المؤكَّد أُرسل؛ تجدها في «المرسلة»." : "لا طلبات هنا.") + '</div>') +
       (PREP ? '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem"><button type="button" class="small gold" id="ps-send"' + (S.sel.size ? "" : " disabled") + '>إرسال المحدَّد (' + S.sel.size + ')</button></div>' : "");
+    SC();
     bg.querySelector("#ps-x").onclick = () => bg.remove();
     bg.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => { S.scope = b.getAttribute("data-scope"); S.sel = null; draw(); });
     bg.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { S.day = b.getAttribute("data-day"); S.sel = null; draw(); });
