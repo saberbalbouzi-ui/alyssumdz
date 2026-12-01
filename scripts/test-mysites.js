@@ -31,6 +31,10 @@ const { chromium, devices } = require("playwright");
       o.dnsRows = document.querySelectorAll(".mys-dns .mys-tr:not(.h)").length; o.noFakeIp = !/76\.76\.21\.21/.test(document.getElementById("stores-app").innerText); o.cpBtn = !!document.querySelector(".mys-cp");
       o.stTexts = [...document.querySelectorAll(".mys-sc .mys-sv")].map(x => x.textContent.trim()); o.notConnected = !/متصل/.test(document.querySelector(".mys-cur .mys-pill").textContent) || /بانتظار|غير/.test(document.querySelector(".mys-cur .mys-pill").textContent);
       const bad = document.getElementById("stp-dv-own"); bad.value = "not a domain"; AdminStores.domCheck(bad); o.domErr = !document.getElementById("stp-dv-err").hidden; bad.value = "boutique-test.com"; AdminStores.domCheck(bad);
+      // الدومين الحالي = المضيف الفعلي ⟵ مربوط/DNS/SSL
+      { const d2 = AdminStores.data().domain, keep = JSON.stringify(d2); d2.mode = "own"; d2.value = location.hostname; d2.dns = undefined; d2.status = ""; AdminStores.render(); show(); AdminStores.tab("dom"); await W(300);
+        o.liveDom = { pill: document.querySelector(".mys-cur .mys-pill").textContent.trim(), cur: document.querySelector(".mys-cur").classList.contains("ok"), sv: [...document.querySelectorAll(".mys-sc .mys-sv")].map(x => x.textContent.trim()) };
+        Object.assign(d2, JSON.parse(keep)); AdminStores.render(); show(); AdminStores.tab("dom"); await W(200); }
       // SEO
       AdminStores.tab("seo"); await W(300); const st = document.getElementById("stp-seo-title"), sd = document.getElementById("stp-seo-desc");
       st.value = "عنوان تجريبي للمتجر"; st.dispatchEvent(new Event("input", { bubbles: true })); sd.value = "وصف تجريبي"; sd.dispatchEvent(new Event("input", { bubbles: true }));
@@ -43,8 +47,8 @@ const { chromium, devices } = require("playwright");
       const tj = puts.filter(x => x.path === "assets/data/theme.json").pop(), rb = puts.filter(x => x.path === "robots.txt").pop(), sj = puts.filter(x => /store\.json$/.test(x.path)).pop();
       o.th = tj && JSON.parse(tj.txt); o.robots = rb && rb.txt; o.store = sj && JSON.parse(sj.txt);
       // المتقدمة
-      AdminStores.tab("adv"); await W(300); o.adv = ["الأداء والسرعة", "الأمان والحماية", "إعدادات عامة للموقع", "إعدادات التشغيل"].every(x => document.querySelector('.mys-pane[data-p="adv"]').textContent.includes(x));
-      o.advNoIndex = !document.querySelector('.mys-pane[data-p="adv"] #stp-index'); o.maint = !!document.getElementById("stp-maintenance") && !!document.getElementById("stp-country") && !!document.getElementById("stp-tz");
+      AdminStores.tab("adv"); await W(300); o.adv = ["الأداء والسرعة", "الأمان والحماية", "إعدادات التشغيل"].every(x => document.querySelector('.mys-pane[data-p="adv"]').textContent.includes(x));
+      o.advNoIndex = !document.querySelector('.mys-pane[data-p="adv"] #stp-index'); o.maint = !!document.getElementById("stp-maintenance") && !!document.querySelector('.mys-pane[data-p="id"] #stp-country') && !!document.querySelector('.mys-pane[data-p="id"] #stp-tz') && !!document.querySelector('.mys-pane[data-p="id"] #stp-kind'); o.noGo = !document.querySelector(".mys-go"); o.idHas = ["الدولة واللغة والعملة والتوقيت", "نوع المتجر", "الاتصال بالمتجر"].every(x => document.querySelector('.mys-pane[data-p="id"]').textContent.includes(x));
       o.noX2 = document.documentElement.scrollWidth <= innerWidth + 1;
       return o;
     }, th);
@@ -55,11 +59,12 @@ const { chromium, devices } = require("playwright");
     t(T + "الدومين: محتوى واحد، ثلاث حالات، ثلاثة خيارات", R.domOnly === "dom" && R.statuses === 3 && R.radios === 3, R);
     t(T + "سجلات DNS الفعلية (لا IP تجريبي) مع نسخ، ولا «متصل» بمجرد إدخال الدومين", R.dnsRows >= 1 && R.noFakeIp && R.cpBtn && R.notConnected && R.stTexts.length === 3, R);
     t(T + "التحقق من صيغة الدومين", R.domErr, R);
+    t(T + "الدومين الذي تُخدَّم منه الصفحة يظهر «متصل» ومربوطاً وDNS مفعّلاً (دليل فعلي)", R.liveDom && /متصل/.test(R.liveDom.pill) && R.liveDom.cur && R.liveDom.sv[0] === "مربوط" && R.liveDom.sv[1] === "مفعّل", R);
     t(T + "معاينة SEO تتحدّث مع الحقول والعدّاد وتبديل الجهاز والإخفاء", R.prevT === "عنوان تجريبي للمتجر" && R.prevD === "وصف تجريبي" && /19 \/ 60/.test(R.cnt) && R.devD && R.prevHide, R);
     t(T + "الفهرسة مفتاح واحد في SEO فقط وغير مكرَّر في المتقدمة", R.idxOn && R.noDupIdx && R.advNoIndex, R);
     t(T + "الحفظ ينشر theme.json (العنوان/الوصف/noindex/الشعار) ويبقي الخطوط", R.th && R.th.seoTitle === "عنوان تجريبي للمتجر" && R.th.seoDesc === "وصف تجريبي" && R.th.noindex === true && R.th.logo && R.th.fontFamily === "Cairo", R);
     t(T + "إيقاف الفهرسة يكتب robots.txt (Disallow: /) ويحفظ الاسم", R.robots && /Disallow: \/\s*$/m.test(R.robots) && !/Allow: \//.test(R.robots) && R.store && R.store.name === "ALYSSUM Test", R);
-    t(T + "المتقدمة: أربع مجموعات + الدولة/التوقيت/الصيانة محفوظة، بلا تمرير أفقي", R.adv && R.maint && R.noX2, R);
+    t(T + "الهوية تضمّ الدولة/اللغة/العملة/التوقيت ونوع المتجر بلا صفوف مكرَّرة للتبويبات، والمتقدمة ثلاث مجموعات + الصيانة، بلا تمرير أفقي", R.adv && R.maint && R.noGo && R.idHas && R.noX2, R);
     t(T + "بلا أخطاء JS", errs.length === 0, errs); await c.close();
   }
   await b.close(); process.exit(bad ? 1 : 0);
