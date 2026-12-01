@@ -120,6 +120,7 @@ const AdminStores = (() => {
     collect(); S.dirty = false; const d = S.d; d.updatedAt = new Date().toISOString();
     try { localStorage.setItem(LOCAL, JSON.stringify(d)); } catch (e) { }
     if (!canRemote()) { S.localOnly = true; toast("💾 حُفظت محلياً — اربط النشر ليظهر على موقعك"); syncTitle(); return renderAll(); }
+    await logoPublish();
     try {
       if (typeof GH === "undefined") throw new Error("غير متاح");
       if (!S.sha) { try { S.sha = (await GH.getFile(PATH)).sha; } catch (e) { S.sha = undefined; } }
@@ -418,10 +419,63 @@ const AdminStores = (() => {
     '.stp-rq{display:flex;gap:.8rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.6rem .8rem;border:1px solid rgba(128,140,150,.35);border-radius:12px;margin:.4rem 0}.stp-dn{margin-inline-end:.3rem}' +
     '.stp-nwa{margin-top:.5rem}.stp-nwd{display:inline-block;padding:.45rem .8rem;border-radius:10px;border:1px dashed rgba(128,140,150,.5);font-size:1.05rem}.stp-nwr{margin-top:.4rem;min-height:1.6rem}.stp-nwb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.stp-nwo{margin-top:.7rem;padding:.7rem;border:1px solid rgba(128,140,150,.35);border-radius:12px}.stp-chip{cursor:pointer;margin-inline-end:.4rem}.stp-modbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.stp-mod{width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:1.2rem;background:rgba(9,24,18,.985);color:#e8f5ee;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6)}html.white .stp-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}.stp-mh{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}.stp-mh h3{margin:0}.stp-nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.6rem}.stp-tl{display:flex;flex-wrap:wrap;gap:.4rem}.stp-tc{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border:1px solid rgba(128,140,150,.4);border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem}.stp-tc input{width:auto;margin:0}.stp-rt{width:100%;border-collapse:collapse}.stp-rt td{padding:.4rem .5rem;border-bottom:1px solid rgba(128,140,150,.25)}</style>';
   const acctIcon = id => { try { return window.SocialIcons ? '<span style="display:inline-flex;vertical-align:middle;margin-inline-end:.35rem">' + SocialIcons.icon(id, { size: 15, style: "brand", shape: "round" }) + '</span>' : ""; } catch (e) { return ""; } };
+  /* ── شعار الموقع (هوية الموقع): يُحفظ في theme.json (theme.logo = {url,width,height}) فيظهر في رأس المتجر وفي شريط اللوحة؛ الصورة تُحوَّل تلقائياً إلى WebP وتُصغَّر إن زادت عن 1000px ── */
+  const LG = { nat: null };
+  const lgCur = () => { const A = typeof Admin !== "undefined" ? Admin : null; return (A && A.theme && A.theme.logo) || {}; };
+  const lgPx = v => { const n = parseInt(String(v == null ? "" : v).replace(/[^\d]/g, ""), 10); return n > 0 ? n : 0; };
+  function logoHtml() {
+    const l = lgCur();
+    return '<div class="stp-lg" id="stp-lg"><label class="f" style="margin-top:.8rem">شعار الموقع</label>' +
+      '<div class="hint">الأفضل: عرض 600px وارتفاع 150–200px، بخلفية شفافة. يُحوَّل تلقائياً إلى WebP ويُصغَّر إن زاد عن 1000px. يظهر في رأس المتجر وفي شريط لوحة التحكم، وإن لم تضفه يظهر اسم المتجر.</div>' +
+      '<div class="stp-lg-prev" id="stp-lg-prev" style="margin:.5rem 0;padding:.6rem;border:1px dashed rgba(128,140,150,.5);border-radius:12px;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:70px"></div>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0"><label class="small" style="cursor:pointer;display:inline-block">رفع الشعار<input type="file" accept="image/*" hidden onchange="AdminStores.logoFile(this)"></label><button class="small gray" type="button" onclick="AdminStores.logoClear()">إزالة الشعار</button></div>' +
+      '<div class="row"><div><label class="f">ارتفاع الشعار (px)</label><input id="stp-lg-h" type="number" min="20" max="140" dir="ltr" value="' + (lgPx(l.height) || 46) + '" oninput="AdminStores.logoSize()"></div><div><label class="f">عرض الشعار (px)</label><input id="stp-lg-w" type="number" min="40" max="400" dir="ltr" value="' + (lgPx(l.width) || 150) + '" oninput="AdminStores.logoSize()"></div></div>' +
+      '<div style="margin-top:.4rem"><button class="small gray" type="button" onclick="AdminStores.logoFit()">ضبط العرض حسب نسبة الصورة</button></div><div class="hint" id="stp-lg-info"></div></div>';
+  }
+  function logoPaint() {
+    const pv = $("stp-lg-prev"); if (!pv) return; const l = lgCur(), w = lgPx($("stp-lg-w") && $("stp-lg-w").value) || lgPx(l.width) || 150, h = lgPx($("stp-lg-h") && $("stp-lg-h").value) || lgPx(l.height) || 46;
+    pv.innerHTML = l.url ? '<img alt="" src="' + esc(l.url) + '" style="width:' + w + 'px;height:' + h + 'px;object-fit:contain;display:block;max-width:100%">' : '<b style="font-size:1.1rem">' + esc(S.d.name || "") + '</b><span style="margin-inline-start:.6rem;opacity:.65;font-size:.8rem">لا شعار: يظهر اسم المتجر</span>';
+    const inf = $("stp-lg-info"); if (!inf) return; const n = LG.nat;
+    if (!l.url || !n) { inf.innerHTML = ""; return; } const r = n[0] / n[1];
+    inf.innerHTML = '<span>الصورة</span> <b dir="ltr">' + n[0] + '×' + n[1] + '</b> · <span>النسبة</span> <b dir="ltr">' + r.toFixed(1) + ':1</b> ' + (r > 5 ? '<span class="stp-b mid">عريض جداً: قلّل العرض أو زد الارتفاع</span>' : r < 1.2 ? '<span class="stp-b mid">مربّع تقريباً: قد يبدو صغيراً في الرأس</span>' : '<span class="stp-b ok">النسبة مناسبة</span>');
+  }
+  function logoMark() { S.dirty = true; S.lgDirty = true; const dd = $("stp-dirty"); if (dd) dd.hidden = false; }
+  function logoSize() {
+    const A = Admin; A.theme = A.theme || {}; const w = lgPx($("stp-lg-w").value), h = lgPx($("stp-lg-h").value);
+    A.theme.logo = Object.assign({}, A.theme.logo, { width: (Math.max(40, Math.min(400, w || 150))) + "px", height: (Math.max(20, Math.min(140, h || 46))) + "px" });
+    logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
+  }
+  function logoFit() { const n = LG.nat; if (!n) return toast("⚠️ ارفع الشعار أولاً"); const h = lgPx($("stp-lg-h").value) || 46; $("stp-lg-w").value = Math.max(40, Math.min(400, Math.round(h * n[0] / n[1]))); logoSize(); }
+  async function logoFile(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return; const A = Admin;
+    try {
+      const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
+      toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…");
+      const nat = await new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); }; im.onerror = () => { res(null); URL.revokeObjectURL(u); }; im.src = u; });
+      const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true });
+      LG.nat = nat; const h = lgPx(($("stp-lg-h") || {}).value) || 46, w = nat ? Math.max(40, Math.min(400, Math.round(h * nat[0] / nat[1]))) : (lgPx(($("stp-lg-w") || {}).value) || 150);
+      A.theme = A.theme || {}; A.theme.logo = Object.assign({}, A.theme.logo, { url: path, width: w + "px", height: h + "px" });
+      if ($("stp-lg-w")) $("stp-lg-w").value = w; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
+      toast("✅ رُفع الشعار وحُوِّل إلى WebP — اضغط «حفظ إعدادات الموقع» لنشره");
+    } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
+    inp.value = "";
+  }
+  function logoClear() { const A = Admin; A.theme = A.theme || {}; delete A.theme.logo; LG.nat = null; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { } toast("تمت إزالة الشعار — اضغط «حفظ إعدادات الموقع» لتفعيل ذلك"); }
+  /* نشر الشعار في theme.json دون المساس ببقية المظهر (الخطوط والألوان) */
+  async function logoPublish() {
+    if (!S.lgDirty) return; const A = Admin, T = "assets/data/theme.json";
+    try {
+      let cur = A.theme || {}, sha = A.themeSha;
+      if (!sha) { try { const f = await GH.getFile(T); sha = f.sha; cur = Object.assign(JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))), { logo: (A.theme || {}).logo }); if (!cur.logo) delete cur.logo; } catch (e) { } }
+      const put = async sh => GH.putFile(T, enc(cur), sh, "شعار الموقع");
+      let r; try { r = await put(sha); } catch (e) { const f = await GH.getFile(T).catch(() => null); r = await put(f && f.sha); }
+      A.themeSha = r && r.content ? r.content.sha : A.themeSha; A.theme = cur; S.lgDirty = false; toast("✅ نُشر شعار الموقع");
+    } catch (e) { toast("⚠️ تعذّر نشر الشعار: " + (e.message || "")); }
+  }
   function settingsHtml() {
     const d = S.d, dm = d.domain, reqs = dm.requests || [];
     const dmo = (v, t, body) => '<label class="stp-r"><input type="radio" name="stp-dm" value="' + v + '"' + (dm.mode === v ? " checked" : "") + ' onchange="AdminStores.dm()"><b>' + t + '</b></label><div class="stp-dv" id="stp-dvb-' + v + '"' + (dm.mode === v ? "" : " hidden") + '>' + body + '</div>';
-    return '<div class="card"><h3>هوية الموقع</h3><div class="row"><div><label class="f">اسم المتجر</label><input id="stp-name" value="' + esc(d.name) + '"></div><div><label class="f">وصف مختصر (شعار المتجر)</label><input id="stp-tagline" value="' + esc(d.tagline) + '" placeholder="جملة قصيرة تعرّف متجرك"></div></div></div>' +
+    return '<div class="card"><h3>هوية الموقع</h3><div class="row"><div><label class="f">اسم المتجر</label><input id="stp-name" value="' + esc(d.name) + '"></div><div><label class="f">وصف مختصر (شعار المتجر)</label><input id="stp-tagline" value="' + esc(d.tagline) + '" placeholder="جملة قصيرة تعرّف متجرك"></div></div>' + logoHtml() + '</div>' +
       '<div class="card"><h3>عنوان الموقع (الدومين)</h3><div class="hint">الحالي: <b dir="ltr">' + esc(SITE().domain || location.hostname) + '</b>' + (dm.status === "requested" ? ' — <span class="stp-st">لديك طلب قيد المعالجة</span>' : '') + '</div>' +
       dmo("own", "لدي دومين خاص بي", '<input id="stp-dv-own" dir="ltr" placeholder="example.com" value="' + esc(dm.mode === "own" ? dm.value : "") + '"><button class="small gold" type="button" onclick="AdminStores.request(\'domain\')">طلب ربط الدومين بموقعي</button>' + (dm.mode === "own" ? dnsHtml("cur", dm) : "")) +
       dmo("request", "أريد دومين جديداً", '<button class="small gold" type="button" onclick="AdminStores.domainDlg()">🔍 البحث عن اسم وطلب دومين جديد</button>' + (reqs.length ? '<div style="margin-top:.6rem">' + reqs.map(reqHtml).join("") + '</div>' : '')) +
@@ -439,7 +493,7 @@ const AdminStores = (() => {
   const CAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const kindBadge = k => k === "digital" ? ' <span class="stp-badge" style="background:rgba(96,165,250,.25)">💾 رقمي</span>' : (k === "physical" ? ' <span class="stp-badge" style="background:rgba(var(--g-mint-rgb,226,254,23),.2)">🛍️ مادي</span>' : '');
   function renderAll() {
-    mountSwitch();
+    mountSwitch(); setTimeout(logoPaint, 0);
     const box = $("stores-app"); if (!box) return; const d = S.d, list = stores(), open = S.open || "";
     const row = (id, nm, url, cur, dl, body) => '<div class="stp-site' + (open === id ? " on" : "") + '"><div class="stp-sh"><div class="stp-sn"><button type="button" class="stp-car" onclick="AdminStores.tog(\'' + id + '\')" title="إعدادات الموقع" aria-expanded="' + (open === id) + '">' + CAR + '</button><div><b>' + esc(nm) + '</b>' + (cur ? ' <span class="stp-badge">الحالي</span>' : '') + '<br><small dir="ltr">' + esc(url) + '</small></div></div><div>' + delBtn(id, dl) + '</div></div>' + (open === id ? '<div class="stp-sb">' + body + '</div>' : '') + '</div>';
     const rqRO = rq => '<div class="stp-rq"><div>' + rq.items.map(i => '<b dir="ltr" class="stp-dn">' + esc(i.d) + '</b> <span class="stp-b ' + (ST[i.s] || ["", "mid"])[1] + '">' + (ST[i.s] || ["؟"])[0] + '</span>').join("<br>") + '</div><small>' + esc(String(rq.at).slice(0, 10)) + '</small></div>';
@@ -467,5 +521,5 @@ const AdminStores = (() => {
 
   function boot() { mountSwitch(); load(); supWatch(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  return { notify, save, delSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
+  return { logoFile, logoClear, logoSize, logoFit, notify, save, delSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
 })();

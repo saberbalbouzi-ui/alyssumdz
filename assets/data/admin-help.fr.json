@@ -2369,5 +2369,12 @@
   "t": "Barre supérieure et menu sur mobile",
   "k": "mobile téléphone barre supérieure menu notifications recherche déconnexion langue thème demandez-moi solde voir le site vider le cache actualiser performance où est le bouton هاتف جوال الشريط العلوي القائمة تنبيهات بحث خروج اللغة المظهر اسألني الرصيد زيارة الموقع مسح الكاش تحديث الأداء",
   "a": "Sur mobile, la barre supérieure ne garde que les **notifications**, la **recherche** et **☰**. Tout le reste se trouve en bas du menu (☰), classé en trois sections : **Raccourcis** (Demandez-moi, solde s'il est affiché, activer/désactiver les outils IA), **Préférences** (langue, thème sombre/clair), **Site et mise à jour** (voir le site, actualiser la page, vider le cache, informations de performance), et **« Déconnexion »** est le dernier élément du menu. Sur ordinateur, la barre reste complète comme avant."
+ },
+ {
+  "id": "site-logo",
+  "t": "Logo du site : envoi et dimensions",
+  "k": "logo site identité du site image du logo téléverser webp dimensions largeur hauteur en-tête boutique barre panneau nom de la boutique",
+  "a": "Dans **Réglages du site → Identité du site**, la carte **Logo du site** : cliquez sur **Téléverser le logo** et choisissez une image ; elle est convertie automatiquement en WebP et réduite si elle dépasse 1000px. Idéal : largeur 600px et hauteur 150–200px, fond transparent. Réglez la **hauteur** et la **largeur** du logo (la largeur suit le ratio de l'image, et le bouton **Ajuster la largeur selon le ratio de l'image** recalcule), l'aperçu indique le ratio et s'il est adapté. Cliquez sur **Enregistrer les réglages du site** pour le publier. Il s'affiche dans l'en-tête de la boutique et dans la barre du panneau ; sans logo, le nom de la boutique s'affiche.",
+  "go": "store"
  }
 ]

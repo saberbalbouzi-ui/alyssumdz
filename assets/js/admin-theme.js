@@ -187,7 +187,7 @@
     var h = document.querySelector("#app .top>h1"); if(!h) return; if(h.getAttribute("data-t0") == null) h.setAttribute("data-t0", (h.textContent || "").trim());
     var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", sig = u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
     h.classList.add("brand"); h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
-    if(u){ var im = document.createElement("img"); im.src = u; im.alt = n; im.onerror = function(){ BR.url = ""; try{ if(window.Admin && Admin.theme && Admin.theme.logo) Admin.theme.logo.url = ""; }catch(e){} h.textContent = n; BR.sig = ""; }; h.appendChild(im); } else h.textContent = n;
+    if(u){ var im = document.createElement("img"); im.src = u; im.alt = n; im.onerror = function(){ h.textContent = n; }; h.appendChild(im); } else h.textContent = n;
     if(!h._bh){ h._bh = 1; h.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); }
   }
   window.AdminPaintBrand = paintBrand;
