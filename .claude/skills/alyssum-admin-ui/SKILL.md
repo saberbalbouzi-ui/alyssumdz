@@ -61,3 +61,6 @@ description: اتفاقيات واجهة لوحة تحكم أليسوم: الم�
 
 ## إعدادات «نموذج الطلب» داخل صفحة الإضافة
 صفحة إضافة `checkout` (`APPS.checkout.custom:true` في admin-nav.js) تحمل الإعدادات نفسها: `renderApp` ينقل `#tab-checkout` إلى `#co-host` بعد «كيف يعمل» (و`coPark` يعيده إلى مكانه قبل أي إعادة رسم للصفحة)، و`Admin.tab('checkout')` يُحوَّل (بـsetTimeout بعد سلسلة المغلِّفات وإلا أخفت إحداها الصفحة) إلى `AdminNav.app('checkout')`. أي تحكّم جديد يُضاف في `PB.WIDGETS.orderorig.ctl` يظهر هنا تلقائياً (`ofdSpec`)؛ ما يخصّ صفحة بعينها يُضاف إلى `Admin.OF_SKIP`.
+
+## صفحات خارج القائمة (رجوع)
+أي تبويب يُفتح من جرس/شارة/زر لا من القائمة الجانبية (`alerts`، `pending`…) يُسجَّل في `TITLES` بـ`assets/js/admin-pagehead.js`: يعلوه اسمه وزر «رجوع» يعيد التبويب السابق وموضع التمرير (يُختبر بـ`scripts/test-pagehead.js`). لا تبنِ رأساً أو زر خروج خاصاً لها.

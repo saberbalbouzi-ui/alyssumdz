@@ -152,6 +152,7 @@
     "assets/js/admin-appstore.js",
     "assets/js/admin-addons.js",
     "assets/js/admin-delivery-alerts.js",
+    "assets/js/admin-pagehead.js",
     "assets/js/admin-stmt.js",
     "assets/js/admin-dupalert.js",
     "assets/js/admin-modal-stable.js",
