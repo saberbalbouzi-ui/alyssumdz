@@ -1166,3 +1166,8 @@ html:not(.white) #tab-finance .fx-fail{color:#fca5a5}
 #tab-checkout .co-ach{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0 .6rem;padding:.95rem 1.1rem;border-radius:16px!important;font-weight:900;font-size:1rem;text-align:start;cursor:pointer;color:inherit;background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.28)}
 #tab-checkout .co-ach i{font-style:normal;opacity:.7}
 #tab-checkout .co-acb{margin-bottom:.8rem}
+
+/* عدّاد محاولات الاتصال في الطلبات: أيقونة + رقم معاً بلا التفاف، واضح القراءة */
+.o-att{display:inline-flex;align-items:center;gap:.2rem;white-space:nowrap;vertical-align:middle;margin:.35rem .25rem .15rem;padding:.12rem .5rem;border-radius:999px;font-size:.82rem;font-weight:900;color:#8a4b00;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45)}
+.o-att b{font-weight:900;font-size:.9rem}
+html.glass .o-att,html:not(.white) .o-att{color:#ffc46b;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5)}

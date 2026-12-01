@@ -279,19 +279,13 @@ const Cart = {
     if(Guard.active()){ const gr = await Guard.submit(__order); if(!gr.ok){ if(__pre) __pre.close(); toast(gr.msg); return } } else API.submitOrder(__order);
     Gifts.markUsed(AppliedCoupon.record); markCouponPhoneUsed(AppliedCoupon.record, phone);
     try{ if(window.PFOrder) PFOrder.send(__order, __pfr, items.map(it=>({ slug: it.slug, vid: it.vid || "", qty: it.qty, price: it.price, title: it.slug }))); }catch(e){}
-    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + " " + waTxt("waIntro", "أريد تأكيد طلبي:") + "\n";
-    items.forEach(it=>{
-      const p = PRODUCTS.find(p=>p.slug===it.slug)||it;
-      msg += `\n• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${fmt(Math.round(it.price*it.qty))}`;
+    const msg = waFill(waTpl("c"), {
+      "الموقع": SITE_NAME,
+      "المنتجات": items.map(it=>{ const p = PRODUCTS.find(p=>p.slug===it.slug)||it; return `• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${fmt(Math.round(it.price*it.qty))}`; }).join("\n"),
+      "المجموع": fmt(sub),
+      "الخصم": (discount>0 ? (disc.autoDiscount > 0 ? `\n🎉 ${disc.message}: -${fmt(discount)}` : `\n🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`) : (couponFreeShip() ? `\n🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : ""),
+      "نوع_التوصيل": dtype==="stop"?"مكتب":"للمنزل", "الولاية": wl.name, "البلدية": commune?" / "+commune:"", "رسم_التوصيل": fmt(fee), "الإجمالي": fmt(total), "الاسم": name, "الهاتف": phone
     });
-    msg += `\n\nالمجموع: ${fmt(sub)}`;
-    if(discount>0) msg += disc.autoDiscount > 0 ? `\n🎉 ${disc.message}: -${fmt(discount)}` : `\n🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`;
-    else if(couponFreeShip()) msg += `\n🎟️ كود التوصيل المجاني (${AppliedCoupon.code})`;
-    if(couponGiftTitle()) msg += `\n🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}`;
-    msg += `\nالتوصيل (${dtype==="stop"?"مكتب":"للمنزل"} - ${wl.name}${commune?" / "+commune:""}): ${fmt(fee)}`;
-    msg += `\n*الإجمالي: ${fmt(total)}*`;
-    msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
-    { const __wp = waTxt("waPay", ""); if(__wp) msg += `\n\n` + __wp; }
     try{ const f0 = items[0] && (PRODUCTS.find(x=>x.slug===items[0].slug) || items[0]); trackEvent("Lead", { slug: items[0] && items[0].slug, title: f0 && f0.title, qty: items.reduce((a,i)=>a+i.qty,0), value: total }); if(f0) firePixelPurchase(f0, total, items.reduce((a,i)=>a+i.qty,0)); }catch(e){}
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: wl.name, commune, dtype }, slugs: items.map(i=>i.slug), cats: items.map(i=>{ const q = PRODUCTS.find(x=>x.slug===i.slug); return q ? q.cat : ""; }), total, grp: __cgrp, page: PageSrc || "" }, lines: items.map(it=>{ const q = PRODUCTS.find(x=>x.slug===it.slug)||it; return q.title + (it.qty>1?" ×"+it.qty:""); }), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
@@ -497,7 +491,7 @@ let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
 /* نصوص نموذج الطلب القابلة للتعديل (عنوان/تسميات/أزرار/عروض/ملخص): من عنصر «نموذج الطلب» في مطوّر الصفحات (W="#pb-embed-wrap ") ومن «نموذج الطلب» العام في اللوحة (W="")؛ إعداد الصفحة يتقدّم على العام */
-function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; return r; }
+function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; const x = [...new Set([].concat(g.x || [], o.x || []))].filter(k=>(o.y || []).indexOf(k) < 0); if(x.length) r.x = x; else delete r.x; return r; }
 function __ocHideCss(x, W){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}, hs = []; (Array.isArray(x) ? x : []).forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); return hs.length ? hs.join(",")+"{display:none!important}" : ""; }
 /* إخفاء العام داخل التضمين (صفحات الهبوط): ما أخفاه «نموذج الطلب» العام يختفي إلا إن أظهرته الصفحة نفسها (oc.y) */
 /* تنسيق «نموذج الطلب» العام (الألوان والتدوير وحجم النص): قواعد لما ضُبط فقط على صفحة المنتج (FF = حاوية النموذج) */
@@ -548,10 +542,22 @@ function applyOcTexts(oc, W, noBtn){
       }
   }catch(e){}
 }
-/* نصوص رسالة الطلب على واتساب القابلة للتعديل من «نموذج الطلب» (فارغ = الصيغة الافتراضية؛ {الموقع} = اسم المتجر) */
-function waTxt(k, d){ const v = __checkoutCache ? String(__checkoutCache[k] || "").trim() : ""; return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
 /* نصوص رسالة الشكر القابلة للتعديل من «نموذج الطلب» (ty في checkout.json؛ فارغ = الافتراضي) */
 function tyTxt(k, d){ const v = (__checkoutCache && __checkoutCache.ty) ? String(__checkoutCache.ty[k] || "").trim() : ""; return v || d; }
+/* رسالة الطلب على واتساب = قالب نصّي كامل قابل للتعديل من «نموذج الطلب» (waTpl رسالة صفحة المنتج، waTplL سطر المنتج فيها، waTplC رسالة السلة)؛ العناصر بين أقواس {…} تُستبدل ببيانات الطلب، وما فارغ = الافتراضي (يُشتقّ من waGreet/waIntro/waPay القديمة إن وُجدت) */
+const WA_TPL = {
+  o: "السلام عليكم {الموقع}،\nأريد طلب:\n\n{المنتجات}\n\nالتوصيل ({نوع_التوصيل} — {الولاية}{البلدية}{المكتب}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}{الحقول_الإضافية}\n\n💵 الدفع عند الاستلام",
+  l: "• {المنتج}\n  الكمية: {الكمية} = {السعر}{العرض}{السعر_الأصلي}{الخصم}",
+  c: "السلام عليكم {الموقع}، أريد تأكيد طلبي:\n\n{المنتجات}\n\nالمجموع: {المجموع}{الخصم}\nالتوصيل ({نوع_التوصيل} - {الولاية}{البلدية}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}"
+};
+function waTpl(k){
+  const c = __checkoutCache || {}, v = String(c[{ o:"waTpl", l:"waTplL", c:"waTplC" }[k]] || "").replace(/\r/g, "").trim(); if(v) return v;
+  let t = WA_TPL[k]; const g = String(c.waGreet || "").trim(), i = String(c.waIntro || "").trim(), y = String(c.waPay || "").trim();
+  if(k === "o"){ if(g) t = t.replace("السلام عليكم {الموقع}،", g); if(i) t = t.replace("أريد طلب:", i); if(y) t = t.replace("💵 الدفع عند الاستلام", y); }
+  else if(k === "c"){ if(g) t = t.replace("السلام عليكم {الموقع}،", g); if(i) t = t.replace("أريد تأكيد طلبي:", i); if(y) t += "\n\n" + y; }
+  return t;
+}
+function waFill(t, v){ return String(t).replace(/\{([^{}\n]+)\}/g, (m, k)=>Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m); }
 function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false); }
 /* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
 function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
@@ -597,7 +603,7 @@ function applyCheckout(cfg){
       if(m) a.setAttribute("href", "https://wa.me/" + WA_NUMBER + (m[1]||""));
     });
     // إظهار/إخفاء زر «الطلب مباشرة عبر واتساب» (الاختصار المباشر + زر CTA الثانوي)
-    if(cfg.showWhatsappBtn === false){
+    if(cfg.showWhatsappBtn === false && !/[?&]embed=1/.test(location.search)){      // في التضمين يتحكّم x/y (يمكن للصفحة إظهاره)
       document.querySelectorAll(".btn-wa, .lp-btn-green").forEach(a=>{ a.style.display = "none"; });
     }
     // إظهار/إخفاء زر «أضف إلى السلة»
@@ -618,7 +624,8 @@ function applyCheckout(cfg){
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;
-      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form ") + __ocStyleCss(cfg.oc, "#order-form,.order-wide"); if(cfg.oc.ol === "l" || cfg.oc.ol === "c") document.documentElement.classList.add("ol-" + cfg.oc.ol); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
+      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form ") + __ocStyleCss(cfg.oc, "#order-form,.order-wide"); if(cfg.oc.ol === "l" || cfg.oc.ol === "c") document.documentElement.classList.add("ol-" + cfg.oc.ol);
+      if(Array.isArray(cfg.oc.x) && cfg.oc.x.indexOf("bt") > -1){ const hb = ()=>{ const bn = document.querySelector("#order-form .btn-order, .order-wide .btn-order"); if(!bn) return; const sp = bn.querySelector("#btn-total"); if(sp) sp.style.display = "none"; for(let n = bn.firstChild; n; n = n.nextSibling){ if(n.nodeType === 3 && /—/.test(n.textContent)) n.textContent = n.textContent.replace(/\s*—\s*$/, ""); } }; setInterval(hb, 700); setTimeout(hb, 200); } if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
       if(cfg.oc.t || (cfg.oc.L && Object.keys(cfg.oc.L).length)){ const tx = ()=>{ applyOcTexts(__ocMerge({}), "", true); }; setInterval(tx, 700); setTimeout(tx, 200); }
     }
     // تسميات الحقول (الاسم/الهاتف/البلدية) — تُطبَّق هنا أيضاً لأنها ثابتة في HTML قبل استبدال initProduct لحقل البلدية
@@ -1316,7 +1323,7 @@ function initProduct(slug){
   if(type!=="simple") setTimeout(refreshHeroPrice, 0);   // بعد سكربت الصفحة الذي يكتب سعر المنتج الأساسي
   // إخفاء بطاقات العروض إن عُطِّلت من لوحة التحكم ⟵ نموذج الطلب — يبقى العرض «الأكثر طلباً» (bestIdx)
   // محتسَباً داخلياً في state.offer لأغراض التسعير رغم إخفاء واجهة الاختيار
-  if(__checkoutCache && __checkoutCache.showOffers === false) offersBox.style.display = "none";
+  if(__checkoutCache && __checkoutCache.showOffers === false && !/[?&]embed=1/.test(location.search)) offersBox.style.display = "none";
 
   // نفاد الكمية — تعطيل الطلب وإظهار تنبيه (يُضبط من لوحة التحكم، حقل المخزون في تبويب المنتجات)
   if(outOfStock){
@@ -1552,20 +1559,23 @@ function initProduct(slug){
     // حدث «شراء» لكل بكسل تتبع مفعّل على هذا المنتج (فيسبوك/تيك توك/جوجل) — لوحة التحكم ⟵ البكسلات
     try{ trackEvent("Lead", { slug: p.slug, title: p.title, qty: state.offer.qty, value: total }); }catch(e){}
     firePixelPurchase(p, total, state.offer.qty, undefined, fee);
-    let msg = waTxt("waGreet", `السلام عليكم ${SITE_NAME}،`) + "\n" + waTxt("waIntro", "أريد طلب:") + "\n" + (type==="grouped"
-      ? state.group.kids.map((c,i)=> state.group.qty[i] ? `\n• ${c.title}\n  الكمية: ${state.group.qty[i]} × ${fmt(c.price)} = ${fmt(state.group.qty[i]*c.price)}` : "").join("")
-      : `\n• ${p.title}${state.variation?" — "+variationLabel(p,state.variation):""}\n  الكمية: ${waQtyText(state.offer)} = ${fmt(state.offer.price)}`);
-    if(bumpSel) msg += `\n\n• ${bumpSel.title} (إضافة سريعة)\n  الكمية: 1 × ${fmt(bumpSel.price)} = ${fmt(bumpSel.price)}`;
-    if(state.offer.free) msg += `\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً`;
-    if(p.old && waShowOldOn()) msg += `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${fmt(p.old)} ✂️)`;
-    if(discount>0) msg += `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`;
-    else if(couponFreeShip()) msg += `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})`;
-    if(couponGiftTitle()) msg += `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}`;
-    msg += `\n\nالتوصيل (${state.dtype==="stop"?"مكتب Stop Desk":"إلى المنزل"} — ${state.wilaya.name}${commune?"، "+commune:""}${desk?" — المكتب: "+desk:""}): ${fmt(fee)}`;
-    msg += `\n*الإجمالي: ${fmt(total)}*`;
-    msg += `\n\nالاسم: ${name}\nالهاتف: ${phone}`;
-    Object.entries(extraValues).forEach(([label,val])=>{ msg += `\n${label}: ${val}`; });
-    msg += `\n\n` + waTxt("waPay", "💵 الدفع عند الاستلام");
+    const __lt = waTpl("l"), __oldOn = !!p.old && waShowOldOn();
+    const __line = (title, qty, price, tail)=>waFill(__lt, Object.assign({ "المنتج": title, "الكمية": qty, "السعر": price, "العرض": "", "السعر_الأصلي": "", "الخصم": "" }, tail || {}));
+    const __tail = {
+      "العرض": state.offer.free ? `\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً` : "",
+      "السعر_الأصلي": __oldOn ? `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${fmt(p.old)} ✂️)` : "",
+      "الخصم": (discount>0 ? `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}` : (couponFreeShip() ? `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : "")
+    };
+    const __blocks = type==="grouped"
+      ? [state.group.kids.map((c,i)=> state.group.qty[i] ? __line(c.title, `${state.group.qty[i]} × ${fmt(c.price)}`, fmt(state.group.qty[i]*c.price), __tail) : "").filter(Boolean).join("\n")]
+      : [__line(p.title + (state.variation ? " — " + variationLabel(p, state.variation) : ""), waQtyText(state.offer), fmt(state.offer.price), __tail)];
+    if(bumpSel) __blocks.push(__line(bumpSel.title + " (إضافة سريعة)", "1 × " + fmt(bumpSel.price), fmt(bumpSel.price)));
+    const msg = waFill(waTpl("o"), {
+      "الموقع": SITE_NAME, "المنتجات": __blocks.join("\n\n"),
+      "نوع_التوصيل": state.dtype==="stop"?"مكتب Stop Desk":"إلى المنزل", "الولاية": state.wilaya.name, "البلدية": commune?"، "+commune:"", "المكتب": desk?" — المكتب: "+desk:"",
+      "رسم_التوصيل": fmt(fee), "الإجمالي": fmt(total), "الاسم": name, "الهاتف": phone,
+      "الحقول_الإضافية": Object.entries(extraValues).map(([label,val])=>`\n${label}: ${val}`).join("")
+    });
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
     Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: state.wilaya.name, commune, dtype: state.dtype, desk }, slugs: __order.items.map(x=>x.slug), cats:[p.cat], total, grp: __grp, page: PageSrc || ("p/" + slug) }, lines: (type==="grouped" ? state.group.kids.filter((c,i)=>state.group.qty[i]).map(c=>c.title) : [p.title + (state.offer.qty>1?" ×"+state.offer.qty:"")]).concat(bumpSel ? [bumpSel.title] : []), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
   });

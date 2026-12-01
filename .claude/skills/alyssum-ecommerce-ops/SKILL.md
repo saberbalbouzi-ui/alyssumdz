@@ -85,3 +85,15 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## بنية إعدادات إضافة نموذج الطلب
 مرآة عنصر `orderorig`: تبويبات محتوى/تنسيق/متقدم (`Admin.coTab`)، ومجموعتا «المحتوى»/«خيارات العرض» قابلتا للطيّ (`Admin.coAcc`)، وتنسيق عام `oc.bg/tc/bd/ac/bt/fb/tb/cb/wb/r/z/ol` (`CO_STYLE`، `__ocStyleCss` في app.js). إعداد جديد في العنصر ⟵ أضفه في العام بالمفتاح نفسه.
+
+## تأكيد الطلب اليدوي تلقائياً
+`Admin.manConfOn/setManConf` (مطفأ افتراضياً، محلي + `Priv manconf`) وخانة `mo-autoc` في admin-manualorder.js تستدعي `confirmOrder`؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.
+
+## رسالة جماعية حسب المنتج (العملاء)
+`AdminCustomers.productGroups/recipients/fillMsg` + عرض `view="bulk"` في admin-customers.js: الزبائن المسلَّمون (livree) تحت كل منتج، قالبان `PRE`، طابور واتساب بنقرة لكل زبون ويُحفظ المُرسَل في `alyssum_bulk_sent`. اختبار: `scripts/test-customers-bulk.js`.
+
+## رسالة واتساب = قالب كامل (v1.89.1571)
+`WA_TPL`/`waTpl`/`waFill` في app.js يطابقان `Admin.WA_TPL_DEF` حرفياً (يتحقق test-wa-msg.js)؛ متغيّر جديد ⟵ أضفه في `vars` بالبناء (صفحة المنتج والسلة) وفي `WA_VARS` و`waMsgPreview` في admin.html.
+
+## إعدادات إضافة النموذج تُولَّد من تعريف عنصر المحرر (v1.89.1572)
+`Admin.ofdSpec()` تقرأ `PB.WIDGETS.orderorig.ctl` (مع `OF_SKIP` لما يخصّ صفحة بعينها) وتُولّد الحقول؛ القيم المخالِفة للافتراضي في `ofd` (مفاتيح العنصر)، و`oc` مشتقّ بـ`PB.ofParam`. **تحكّم جديد في العنصر يظهر في الإضافة تلقائياً**؛ لا تكتب حقولاً يدوية. اختبار: `test-checkout-oc.js`.
