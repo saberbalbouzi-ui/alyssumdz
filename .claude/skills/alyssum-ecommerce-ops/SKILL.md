@@ -85,3 +85,6 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## بنية إعدادات إضافة نموذج الطلب
 مرآة عنصر `orderorig`: تبويبات محتوى/تنسيق/متقدم (`Admin.coTab`)، ومجموعتا «المحتوى»/«خيارات العرض» قابلتا للطيّ (`Admin.coAcc`)، وتنسيق عام `oc.bg/tc/bd/ac/bt/fb/tb/cb/wb/r/z/ol` (`CO_STYLE`، `__ocStyleCss` في app.js). إعداد جديد في العنصر ⟵ أضفه في العام بالمفتاح نفسه.
+
+## تأكيد الطلب اليدوي تلقائياً
+`Admin.manConfOn/setManConf` (مطفأ افتراضياً، محلي + `Priv manconf`) وخانة `mo-autoc` في admin-manualorder.js تستدعي `confirmOrder`؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.

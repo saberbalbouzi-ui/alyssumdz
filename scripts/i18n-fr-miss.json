@@ -1705,5 +1705,15 @@
  "متابعة التسوق": "Continuer vos achats",
  "إرسال الطلب على واتساب": "Envoyer la commande sur WhatsApp",
  "نص زر واتساب": "Texte du bouton WhatsApp",
- "نص زر الإغلاق": "Texte du bouton Fermer"
+ "نص زر الإغلاق": "Texte du bouton Fermer",
+ "تأكيد الطلب اليدوي تلقائياً عند إضافته (يمرّ إلى «قيد التجهيز» بلا انتظار تأكيد)": "Confirmer automatiquement la commande manuelle à son ajout (elle passe à « En préparation » sans attendre de confirmation)",
+ "سيُؤكَّد كل طلب يدوي جديد تلقائياً": "Chaque nouvelle commande manuelle sera confirmée automatiquement",
+ "أُوقف التأكيد التلقائي للطلبات اليدوية": "La confirmation automatique des commandes manuelles est désactivée",
+ "الزبون لا يدفع رسم التوصيل ويتحمّله المتجر": "Le client ne paie pas les frais de livraison, la boutique les prend en charge",
+ "تأكيد الطلب تلقائياً بعد الحفظ": "Confirmer automatiquement la commande après l'enregistrement",
+ "يمرّ مباشرة إلى «قيد التجهيز»؛ وإرساله لشركة التوصيل يتبع خيار الإرسال التلقائي للمؤكَّد": "Elle passe directement à « En préparation » ; son envoi à la société de livraison suit l'option d'envoi automatique des commandes confirmées",
+ "أُضيف الطلب": "Commande ajoutée",
+ "وأُكِّد تلقائياً": "et confirmée automatiquement",
+ "في انتظار التأكيد (راجع تنبيه المخزون)": "en attente de confirmation (voir l'alerte de stock)",
+ "في انتظار التأكيد (تعذّر التأكيد التلقائي)": "en attente de confirmation (confirmation automatique impossible)"
 }
