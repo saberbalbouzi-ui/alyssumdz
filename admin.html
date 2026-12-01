@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1566">
+<meta name="admin-version" content="1.89.1569">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -275,7 +275,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=f532abb7">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=09eee431">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=87b06fa1">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=8566e1a6">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -1088,26 +1088,13 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     </div>
 
     <div class="fx-tabs co-seg" id="co-seg">
-      <button type="button" class="small" data-co="content" onclick="Admin.coTab('content')">المحتوى</button>
-      <button type="button" class="small gray" data-co="style" onclick="Admin.coTab('style')">المظهر</button>
-      <button type="button" class="small gray" data-co="adv" onclick="Admin.coTab('adv')">إعدادات متقدمة</button>
+      <button type="button" class="small" data-co="content" onclick="Admin.coTab('content')">محتوى</button>
+      <button type="button" class="small gray" data-co="style" onclick="Admin.coTab('style')">تنسيق</button>
+      <button type="button" class="small gray" data-co="adv" onclick="Admin.coTab('adv')">متقدم</button>
     </div>
 
     <div id="co-pane-content">
-    <div class="card">
-      <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
-        <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
-      </label>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
-        <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
-      </label>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-        <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
-      </label>
-      <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
-    </div>
-
+    <div class="co-acc" data-acc="ct"><button type="button" class="co-ach on" data-coac="ct" onclick="Admin.coAcc('ct')"><span>المحتوى</span><i>▴</i></button><div class="co-acb">
     <div class="card">
       <div class="section-title">أزرار الطلب والنصوص</div>
       <input id="co-order-btn-text" placeholder="نص زر «تأكيد الطلب» (مثال: ✅ تأكيد الطلب)">
@@ -1125,17 +1112,21 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     </div>
 
     <div class="card" id="co-oc-card">
-      <div class="section-title">نصوص النموذج وعناصره</div>
+      <div class="section-title">نصوص النموذج</div>
       <div class="hint">كل نص يظهر بقيمته الحالية فعدّله كما تشاء. هذه نفس إعدادات عنصر «نموذج الطلب» في مطوّر الصفحات لكن لكل المتجر، وما ضُبط داخل صفحة بعينها في المطوّر يتقدّم عليها.</div>
       <div id="co-oc-texts"></div>
-      <label class="hint" style="margin:.7rem 0 .2rem">عرض الخانات</label>
-      <select id="co-oc-w"><option value="">الأصلي</option><option value="50">50% (خانتان في كل صف)</option><option value="100">100% (خانة في كل صف)</option></select>
-      <div class="section-title" style="margin-top:1rem">إظهار العناصر</div>
-      <div id="co-oc-toggles"></div>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
       <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
 
+    <div class="card">
+      <div class="section-title">حقول إضافية مخصصة</div>
+      <div class="hint">تُضاف إلى نموذج الطلب في كل صفحات المنتجات، وتُرفَق قيمتها تلقائياً برسالة واتساب عند تأكيد الطلب.</div>
+      <div id="co-extra-list"></div>
+      <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
+    </div>
+    </div></div>
+    <div class="co-acc" data-acc="msg"><button type="button" class="co-ach" data-coac="msg" onclick="Admin.coAcc('msg')"><span>الرسائل</span><i>▾</i></button><div class="co-acb hidden">
     <div class="card" id="co-wamsg-card">
       <div class="section-title">رسالة الطلب على واتساب</div>
       <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
@@ -1152,15 +1143,60 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
 
-    <div class="card">
-      <div class="section-title">حقول إضافية مخصصة</div>
-      <div class="hint">تُضاف إلى نموذج الطلب في كل صفحات المنتجات، وتُرفَق قيمتها تلقائياً برسالة واتساب عند تأكيد الطلب.</div>
-      <div id="co-extra-list"></div>
-      <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
+    <div class="card" id="co-ty-card">
+      <div class="section-title">رسالة الشكر</div>
+      <div class="hint">النافذة التي تظهر للزبون بعد تأكيد الطلب. كل نص بقيمته الحالية فعدّله كما تشاء، واكتب {الاسم} لإدراج اسم الزبون.</div>
+      <div id="co-ty-texts"></div>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.tyReset()">↩️ استرجاع نص الشكر الافتراضي</button>
     </div>
+    </div></div>
+    <div class="co-acc" data-acc="co"><button type="button" class="co-ach" data-coac="co" onclick="Admin.coAcc('co')"><span>خيارات العرض</span><i>▾</i></button><div class="co-acb hidden">
+    <div class="card">
+      <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+        <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
+      </label>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+        <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
+      </label>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+        <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
+      </label>
+      <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">عناصر النموذج</div>
+      <div id="co-oc-toggles"></div>
+      <label class="hint" style="margin:.7rem 0 .2rem">عرض الخانات</label>
+      <select id="co-oc-w"><option value="">الأصلي</option><option value="50">50% (خانتان في كل صف)</option><option value="100">100% (خانة في كل صف)</option></select>
+    </div>
+
+    <div class="card">
+      <div class="section-title">سلوك الطلب</div>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
+        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
+      </label>
+    </div>
+    </div></div>
     </div>
 
     <div id="co-pane-style" class="hidden">
+    <div class="card">
+      <div class="section-title">ألوان وشكل النموذج</div>
+      <div class="hint">نفس إعدادات «تنسيق» عنصر «نموذج الطلب» في المطوّر لكن لكل المتجر؛ ما يطابق الافتراضي لا يُحفظ فيبقى النموذج على تصميم متجرك.</div>
+      <div id="co-st-colors"></div>
+      <div class="grid2">
+        <div><label class="hint" style="margin:.5rem 0 .2rem">تدوير الزوايا (px)</label><input id="co-st-r" type="number" min="0" max="60" placeholder="الأصلي"></div>
+        <div><label class="hint" style="margin:.5rem 0 .2rem">حجم النصوص (٪ — 100 = الأصلي)</label><input id="co-st-z" type="number" min="70" max="150" placeholder="100"></div>
+      </div>
+      <label class="hint" style="margin:.5rem 0 .2rem">شكل العروض</label>
+      <select id="co-st-ol"><option value="">تلقائي (قائمة على المكتب وبطاقات على الهاتف)</option><option value="l">قائمة دائماً</option><option value="c">بطاقات دائماً</option></select>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.ocStyleReset()">↩️ استرجاع الألوان الافتراضية</button>
+    </div>
+
     <div class="card">
       <div class="section-title">ألوان النموذج</div>
       <div class="hint">ألوان كل زر (الخلفية والنص) مجمّعة معاً، زر تحت الآخر</div>
@@ -1190,13 +1226,6 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <label class="hint" style="margin:0 0 .2rem">رقم واتساب (بدون + وبدون مسافات، مثال: 213XXXXXXXXX)</label>
       <input id="co-wa-number" dir="ltr" placeholder="213XXXXXXXXX">
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.7rem 0 0"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
-    </div>
-
-    <div class="card">
-      <div class="section-title">سلوك الطلب</div>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
-        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
-      </label>
     </div>
     </div>
   </div>
@@ -1813,7 +1842,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/chrome-admin.js?v=0d447477"></script>
 <script src="assets/js/admin-assistant.js?v=ea55801b"></script>
 <style id="as-css">#nav-res{display:none;margin:-.5rem .1rem .8rem;max-height:56vh;overflow:auto;padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(9,24,18,.985);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#fff}#nav-res.on{display:block}#nav-res .as-it{grid-template-columns:auto 1fr}#as-box{position:fixed;inset:0;z-index:100000;display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 0;background:rgba(2,8,5,.76);backdrop-filter:blur(6px)}#as-box.on{display:flex}.as-win{width:min(680px,100%);max-height:72vh;display:flex;flex-direction:column;background:rgba(9,24,18,.985);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;color:#fff}#as-in{width:100%;box-sizing:border-box;padding:16px 18px;font:inherit;font-size:16px;color:#fff;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.14);outline:0}#as-in::placeholder{color:rgba(255,255,255,.55)}#as-list{overflow:auto;padding:6px}.as-it{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:9px 12px;border-radius:12px;cursor:pointer}.as-it.on{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.as-k{grid-row:1/3;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#d9f99d}.as-t{font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.as-s{font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.as-no{padding:22px;text-align:center;color:rgba(255,255,255,.7)}.as-ft{display:flex;gap:16px;justify-content:center;padding:8px;font-size:12px;color:rgba(255,255,255,.6);border-top:1px solid rgba(255,255,255,.1)}@media(max-width:560px){.as-ft{display:none}}</style>
-<script src="assets/js/admin-nav.js?v=22289106"></script>
+<script src="assets/js/admin-nav.js?v=2ef1255b"></script>
 <script src="assets/js/admin-coname.js?v=5474389c"></script>
 <script src="assets/js/admin-tplsite.js?v=780c95b3"></script>
 <script src="assets/js/admin-theme.js?v=3741993e"></script>
@@ -8054,6 +8083,40 @@ const Admin = {
   },
 
   /* أقسام «نموذج الطلب»: المحتوى / المظهر / إعدادات متقدمة (يُتذكَّر القسم المفتوح) */
+  CO_TY: [
+    ["t", "عنوان الرسالة", "شكراً لك {الاسم}، تم استلام طلبك"],
+    ["b", "نص الرسالة", "طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة."],
+    ["tot", "عنوان الإجمالي", "الإجمالي (الدفع عند الاستلام)"],
+    ["s1", "الخطوة الأولى", "سنؤكّد معك الطلب هاتفياً أو عبر واتساب."],
+    ["s2", "الخطوة الثانية", "نجهّز طلبك ونشحنه إلى ولايتك."],
+    ["s3", "الخطوة الثالثة", "تعاين وتدفع عند الاستلام فقط."],
+    ["bk", "نص زر المتابعة", "متابعة التسوق"],
+    ["bw", "نص زر واتساب", "إرسال الطلب على واتساب"],
+    ["bx", "نص زر الإغلاق", "إغلاق"],
+  ],
+  tyRender(c){
+    const ty = (c && c.ty) || {}, box = $f("co-ty-texts"); if(!box) return;
+    const esc2 = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = this.CO_TY.map(([k, l, d]) => '<label class="hint" style="margin:.5rem 0 .2rem">' + l + '</label><input data-ty="' + k + '" data-def="' + esc2(d) + '" value="' + esc2(ty[k] || d) + '">').join("");
+  },
+  tyCollect(){
+    const o = {}; document.querySelectorAll("#co-ty-texts input[data-ty]").forEach(i => { const v = i.value.trim(); if(v && v !== i.getAttribute("data-def")) o[i.getAttribute("data-ty")] = v.slice(0, 200); });
+    return Object.keys(o).length ? o : undefined;
+  },
+  tyReset(){ this.tyRender({ ty: {} }); },
+  coAcc(k){ const h = document.querySelector('[data-coac="' + k + '"]'), b = h && h.nextElementSibling; if(!b) return; const o = b.classList.toggle("hidden") === false; h.classList.toggle("on", o); h.lastElementChild.textContent = o ? "▴" : "▾"; },
+  CO_STYLE: [["bg", "خلفية النموذج", "#ffffff"], ["tc", "لون النص", "#1f2937"], ["bd", "لون الحدود", "#e5e7eb"], ["ac", "لون التمييز (الأزرار والخيار المختار)", "#16a34a"], ["bt", "لون نص الأزرار", "#ffffff"], ["fb", "خلفية الحقول (الاسم، الهاتف، الولاية…)", "#f9fafb"], ["tb", "لون إطار صندوق الإجمالي", "#e5e7eb"], ["cb", "خلفية البطاقات (العروض، التوصيل، الإجمالي، الملاحظة)", "#f9fafb"], ["wb", "لون زر واتساب", "#25d366"]],
+  ocStyleRender(c){
+    const oc = (c && c.oc) || {}, box = $f("co-st-colors"); if(!box) return;
+    box.innerHTML = this.CO_STYLE.map(([k, l, d]) => '<div style="display:flex;align-items:center;gap:.6rem;margin:.5rem 0"><input type="color" data-st="' + k + '" data-def="' + d + '" value="' + (/^#[0-9a-f]{6}$/i.test(oc[k] || "") ? oc[k] : d) + '" style="width:48px;height:40px;padding:2px;flex:0 0 auto"><label class="hint" style="margin:0">' + l + '</label></div>').join("");
+    $f("co-st-r").value = oc.r != null && oc.r !== "" ? oc.r : ""; $f("co-st-z").value = oc.z != null && oc.z !== "" ? oc.z : ""; $f("co-st-ol").value = oc.ol === "l" || oc.ol === "c" ? oc.ol : "";
+  },
+  ocStyleCollect(){
+    const o = {}; document.querySelectorAll("#co-st-colors input[data-st]").forEach(i => { if(i.value.toLowerCase() !== i.getAttribute("data-def").toLowerCase()) o[i.getAttribute("data-st")] = i.value; });
+    const r = $f("co-st-r").value.trim(), z = $f("co-st-z").value.trim(); if(r !== "" && !isNaN(Number(r))) o.r = Math.max(0, Math.min(60, Number(r))); if(z !== "" && !isNaN(Number(z)) && Number(z) !== 100) o.z = Math.max(70, Math.min(150, Number(z)));
+    const ol = $f("co-st-ol").value; if(ol === "l" || ol === "c") o.ol = ol; return o;
+  },
+  ocStyleReset(){ this.ocStyleRender({ oc: {} }); },
   coTab(k){
     if(["content", "style", "adv"].indexOf(k) < 0) k = "content";
     ["content", "style", "adv"].forEach(x => { const e = $f("co-pane-" + x); if(e) e.classList.toggle("hidden", x !== k); const b = document.querySelector('#co-seg [data-co="' + x + '"]'); if(b) b.classList.toggle("gray", x !== k); });
@@ -8097,7 +8160,7 @@ const Admin = {
     const L = {}; let t = "";
     document.querySelectorAll("#co-oc-texts input[data-oc]").forEach(i => { const v = i.value.trim(); if(!v || v === i.getAttribute("data-def")) return; if(i.getAttribute("data-oc") === "t") t = v; else L[i.getAttribute("data-oc")] = v.slice(0, 120); });
     const x = Array.from(document.querySelectorAll("#co-oc-toggles input[data-ocx]")).filter(i => !i.checked).map(i => i.getAttribute("data-ocx"));
-    const oc = {}; { const w = ($f("co-oc-w") || {}).value; if(w === "50" || w === "100") oc.w = w; } if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
+    const oc = this.ocStyleCollect ? this.ocStyleCollect() : {}; { const w = ($f("co-oc-w") || {}).value; if(w === "50" || w === "100") oc.w = w; } if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
     return Object.keys(oc).length ? oc : undefined;
   },
   ocReset(){ this.ocRender({ oc: {} }); },
@@ -8125,7 +8188,7 @@ const Admin = {
     $f("co-order-btn-text").value = c.orderBtnText || this.CHECKOUT_DEFAULTS.orderBtnText;
     $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
     $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
-    this.ocRender(c);
+    this.ocRender(c); this.ocStyleRender(c); this.tyRender(c);
     { let k = "content"; try{ k = localStorage.getItem("alyssum_co_seg") || "content"; }catch(e){} this.coTab(k); }
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
@@ -8249,6 +8312,7 @@ const Admin = {
       extraFields,
       colors,
       oc: this.ocCollect(),
+      ty: this.tyCollect(),
     };
     toast("⏳ جارِ النشر...");
     try{
@@ -11721,7 +11785,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-digital.js?v=abc14d43"></script>
 <script src="assets/js/admin-marketplace.js?v=188b6957"></script>
 <script src="assets/js/admin-appstore.js?v=9d4f46a1"></script>
-<script src="assets/js/admin-addons.js?v=834a8e5f"></script>
+<script src="assets/js/admin-addons.js?v=c0eeabc8"></script>
 <script src="assets/js/admin-stmt.js?v=38ab644d"></script>
 <script src="assets/js/admin-dupalert.js?v=a0f9adbe"></script>
 <script src="assets/js/admin-modal-stable.js?v=f46fc5ad"></script>
@@ -11755,7 +11819,7 @@ if(Admin.phpMode()){
 <script src="assets/js/ai-capture.js?v=091af25f"></script>
 <script src="assets/js/admin-bgeditor.js?v=89850127"></script>
 <!--PB:start-->
-<script src="assets/js/admin-pb.js?v=cea2b463"></script>
+<script src="assets/js/admin-pb.js?v=eaf16fdb"></script>
 <!--PB:end-->
 <script>
 /* أيقونات SVG للقائمة الجانبية بدل الإيموجي */
