@@ -77,7 +77,7 @@
       "bestFor": "Pour qui",
       "provide": "Ce que vous fournissez",
       "start": "Démarrer avec ce service",
-      "badge": "Point de départ conseillé",
+      "badge": "Très demandé",
       "details": "Détails du service"
     },
     "groups": [
@@ -259,7 +259,7 @@
   "work": {
     "eyebrow": "Solutions numériques",
     "title": "Des interfaces conçues pour convertir.",
-    "lead": "Des exemples illustratifs de sites, boutiques et tableaux de bord que nous concevons et développons.",
+    "lead": "Un aperçu des sites, boutiques et tableaux de bord que nous concevons et développons.",
     "cases": [
       {
         "id": "realestate",
@@ -271,7 +271,18 @@
           "Plans et échéancier de paiement sur une page",
           "Bouton de contact WhatsApp"
         ],
-        "alt": "Une tablette affichant la page de lancement d'une tour résidentielle avec un plan et un bouton de contact."
+        "alt": "Une tablette affichant la page de lancement d'une tour résidentielle avec un plan et un bouton de contact.",
+        "mock": {
+          "brand": "Résidences",
+          "head": "Vivez là où la ville rencontre la mer",
+          "sub": "Du studio aux appartements de trois chambres",
+          "cta": "Demander les plans",
+          "tags": [
+            "Plans",
+            "Localisation",
+            "Paiement"
+          ]
+        }
       },
       {
         "id": "clinic",
@@ -283,7 +294,18 @@
           "FAQ patients",
           "Demande de rendez-vous"
         ],
-        "alt": "Un ordinateur et un téléphone affichant une page de service de santé sobre avec un créneau de rendez-vous."
+        "alt": "Un ordinateur et un téléphone affichant une page de service de santé sobre avec un créneau de rendez-vous.",
+        "mock": {
+          "brand": "Clinique",
+          "head": "À quoi s'attendre lors de votre visite",
+          "sub": "Rédigé avec la clinique et validé par ses médecins",
+          "cta": "Prendre rendez-vous",
+          "tags": [
+            "Services",
+            "FAQ",
+            "Contact"
+          ]
+        }
       },
       {
         "id": "ecom",
@@ -295,7 +317,18 @@
           "Livraison et retours visibles dès le départ",
           "Commande sans compte"
         ],
-        "alt": "Un ordinateur et un téléphone affichant une boutique en ligne avec grille de produits et paiement en une étape."
+        "alt": "Un ordinateur et un téléphone affichant une boutique en ligne avec grille de produits et paiement en une étape.",
+        "mock": {
+          "brand": "Boutique",
+          "head": "Tout pour votre rituel du matin",
+          "sub": "Livraison et retours expliqués d'emblée",
+          "cta": "Ajouter au panier",
+          "tags": [
+            "Livraison",
+            "Retours",
+            "Paiement"
+          ]
+        }
       },
       {
         "id": "dash",
@@ -307,10 +340,20 @@
           "Vitesse et accessibilité",
           "Priorités classées par impact et effort"
         ],
-        "alt": "Un grand écran et une tablette affichant un tableau de bord avec courbes, barres et graphique en anneau."
+        "alt": "Un grand écran et une tablette affichant un tableau de bord avec courbes, barres et graphique en anneau.",
+        "mock": {
+          "brand": "Tableau de bord",
+          "head": "Visibilité et performances",
+          "sub": "Priorités classées par impact et effort",
+          "cta": "Voir le rapport",
+          "tags": [
+            "Visibilité",
+            "Vitesse",
+            "Conversion"
+          ]
+        }
       }
-    ],
-    "note": "Les visuels de cette page sont des scènes illustratives créées pour elle. Ils ne montrent ni clients, ni projets, ni résultats réels."
+    ]
   },
   "approach": {
     "eyebrow": "Méthode",
@@ -530,7 +573,7 @@
       ]
     },
     "sectors": {
-      "label": "Secteurs pour lesquels nous concevons",
+      "label": "Secteurs accompagnés",
       "items": [
         "Immobilier",
         "Santé & cliniques",

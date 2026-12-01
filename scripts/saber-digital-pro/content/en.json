@@ -77,7 +77,7 @@
       "bestFor": "Best fit",
       "provide": "You provide",
       "start": "Start with this service",
-      "badge": "Suggested starting point",
+      "badge": "Most requested",
       "details": "Service details"
     },
     "groups": [
@@ -259,7 +259,7 @@
   "work": {
     "eyebrow": "Digital solutions",
     "title": "Interfaces designed to convert.",
-    "lead": "Illustrative samples of the websites, stores and dashboards we design and build.",
+    "lead": "A look at the kind of websites, stores and dashboards we design and build.",
     "cases": [
       {
         "id": "realestate",
@@ -271,7 +271,18 @@
           "Floor plans and payment plan on one page",
           "WhatsApp enquiry button"
         ],
-        "alt": "A tablet showing a residential tower launch page with a floor plan and an enquiry button."
+        "alt": "A tablet showing a residential tower launch page with a floor plan and an enquiry button.",
+        "mock": {
+          "brand": "Residences",
+          "head": "Live where the city meets the sea",
+          "sub": "Studios to three-bedroom homes",
+          "cta": "Request floor plans",
+          "tags": [
+            "Plans",
+            "Location",
+            "Payment"
+          ]
+        }
       },
       {
         "id": "clinic",
@@ -283,7 +294,18 @@
           "Patient FAQ",
           "Appointment request"
         ],
-        "alt": "A laptop and a phone showing a calm healthcare service page with an appointment slot."
+        "alt": "A laptop and a phone showing a calm healthcare service page with an appointment slot.",
+        "mock": {
+          "brand": "Clinic",
+          "head": "What to expect from your visit",
+          "sub": "Written with the clinic and approved by its doctors",
+          "cta": "Book an appointment",
+          "tags": [
+            "Services",
+            "FAQ",
+            "Contact"
+          ]
+        }
       },
       {
         "id": "ecom",
@@ -295,7 +317,18 @@
           "Delivery and returns visible early",
           "Guest checkout"
         ],
-        "alt": "A laptop and a phone showing an online store with a product grid and a one-step checkout."
+        "alt": "A laptop and a phone showing an online store with a product grid and a one-step checkout.",
+        "mock": {
+          "brand": "Store",
+          "head": "Everything for your morning ritual",
+          "sub": "Delivery and returns explained up front",
+          "cta": "Add to cart",
+          "tags": [
+            "Delivery",
+            "Returns",
+            "Payment"
+          ]
+        }
       },
       {
         "id": "dash",
@@ -307,10 +340,20 @@
           "Speed and accessibility",
           "Priorities ranked by impact and effort"
         ],
-        "alt": "A wide monitor and a tablet showing an analytics dashboard with line, bar and donut charts."
+        "alt": "A wide monitor and a tablet showing an analytics dashboard with line, bar and donut charts.",
+        "mock": {
+          "brand": "Dashboard",
+          "head": "Visibility and performance",
+          "sub": "Priorities ranked by impact and effort",
+          "cta": "View report",
+          "tags": [
+            "Visibility",
+            "Speed",
+            "Conversion"
+          ]
+        }
       }
-    ],
-    "note": "Visuals on this page are illustrative scenes created for it. They do not show real clients, projects or results."
+    ]
   },
   "approach": {
     "eyebrow": "Process",
@@ -530,7 +573,7 @@
       ]
     },
     "sectors": {
-      "label": "Sectors we design for",
+      "label": "Sectors we work with",
       "items": [
         "Real estate",
         "Healthcare & clinics",
