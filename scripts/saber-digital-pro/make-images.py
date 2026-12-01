@@ -10,11 +10,11 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "lp" / "saber-digital-pro" / "assets" / "img"
 # name: (ملف الأصل، صندوق القص (x0,y0,x1,y1) أو None، العروض المولَّدة)
-CARD, WIDE = (480, 800), (640, 1200)
+CARD, WIDE = (480, 800, 1200), (640, 1200)
 SRC = {
     "hero":       ("hero.jpg", (0, 180, 1200, 1080), (640, 960, 1200)),
     "svc-blog":      ("s1.jpg", (0, 150, 1200, 1050), CARD),
-    "svc-refresh":   ("s2.jpg", (0, 100, 1200, 1000), CARD),
+    "svc-refresh":   ("s2.jpg", (0, 120, 1200, 1020), CARD),
     "svc-landing":   ("s3.jpg", (0, 150, 1200, 1050), CARD),
     "svc-product":   ("s4.jpg", (0, 120, 1200, 1020), CARD),
     "svc-guides":    ("s5.jpg", (0, 150, 1200, 1050), CARD),
@@ -22,7 +22,7 @@ SRC = {
     "svc-ecommerce": ("s7.jpg", (0, 150, 1200, 1050), CARD),
     "svc-audit":     ("s8.jpg", (0, 150, 1200, 1050), CARD),
     "svc-ai":        ("s9.jpg", (0, 150, 1200, 1050), CARD),
-    "case-realestate": ("c1.jpg", (0, 150, 1200, 1050), WIDE),
+    "case-realestate": ("c1.jpg", (0, 170, 1200, 1070), WIDE),
     "case-clinic":     ("c2.jpg", (0, 150, 1200, 1050), WIDE),
     "case-ecom":       ("c3.jpg", (0, 150, 1200, 1050), WIDE),
     "case-dash":       ("c4.jpg", (0, 150, 1200, 1050), WIDE),
