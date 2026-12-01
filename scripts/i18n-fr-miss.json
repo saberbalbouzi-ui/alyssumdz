@@ -1803,5 +1803,12 @@
  "تنسيق النموذج": "Style du formulaire",
  "زر «أضف إلى السلة»": "Bouton « Ajouter au panier »",
  "التنبيهات": "Alertes",
- "كل ما يحتاج إجراءً منك: طرود وصلت إلى المكتب وينتظرها الزبون، وزبائن لم يردّوا على الموزّع": "Tout ce qui demande votre action : colis arrivés au bureau en attente du client, et clients qui n'ont pas répondu au livreur"
+ "كل ما يحتاج إجراءً منك: طرود وصلت إلى المكتب وينتظرها الزبون، وزبائن لم يردّوا على الموزّع": "Tout ce qui demande votre action : colis arrivés au bureau en attente du client, et clients qui n'ont pas répondu au livreur",
+ "الرصيد": "Solde",
+ "⛔ أدوات الذكاء معطّلة من الإعدادات — لم يُستهلك أي رصيد. فعّلها من نافذة الرصيد (اضغط عدّاد الرصيد في الشريط العلوي)": "⛔ Les outils IA sont désactivés dans les réglages — aucun crédit consommé. Activez-les dans la fenêtre du solde (cliquez le compteur de solde en haut).",
+ "أدوات الذكاء معطّلة": "Outils IA désactivés",
+ "أدوات الذكاء معطّلة من الإعدادات": "Les outils IA sont désactivés dans les réglages",
+ "لم يُستهلك أي رصيد. فعّلها من نافذة الرصيد (اضغط عدّاد الرصيد في الشريط العلوي)": "Aucun crédit consommé. Activez-les dans la fenêtre du solde (cliquez le compteur de solde en haut)",
+ "عند التعطيل لا يُرسَل أي طلب لتوليد صورة أو فيديو أو نص أو مجسّم فلا يُخصم رصيد حتى لو ضغطت زراً بالخطأ أثناء التجريب. الأدوات المحلية المجانية تبقى تعمل": "Une fois désactivés, aucune demande de génération d'image, de vidéo, de texte ou de modèle 3D n'est envoyée : aucun crédit n'est débité, même en cas de clic par erreur pendant les essais. Les outils locaux gratuits continuent de fonctionner",
+ "تفعيل أدوات الذكاء": "Activer les outils IA"
 }
