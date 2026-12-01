@@ -2356,5 +2356,12 @@
   "k": "filtre filtrer période date du au personnalisée ce mois mois dernier hier aujourd'hui société de livraison bénéfices مرشح فلتر الفترة التاريخ شركة التوصيل الأرباح",
   "a": "Dans la page **Bénéfices**, une **barre de filtres** toujours visible apparaît au-dessus des chiffres (elle était dans la barre d'onglets défilante, donc cachée sur mobile) : la **période** (aujourd'hui, hier, 7/30/90 derniers jours, ce mois, mois dernier, toute la période, ou **période personnalisée** avec « du » et « au », corrigée automatiquement si vous les inversez) et la **société de livraison** (toutes ou une seule). La carte du bénéfice net, le bénéfice attendu, les indicateurs, le détail de l'origine du bénéfice et le tableau suivent ces filtres, et une ligne en dessous indique la période, les dates et la société retenues. La barre est masquée dans l'onglet « Bénéfice réel » qui a sa propre période.",
   "go": "finance"
+ },
+ {
+  "id": "customers-bulk",
+  "t": "Message groupé aux clients par produit",
+  "k": "message groupé clients produit réduction offre whatsapp recommande marketing رسالة جماعية العملاء الزبائن المنتج تخفيض عرض واتساب إعادة الطلب تسويق",
+  "a": "Dans **Clients**, appuyez sur **Message groupé par produit** : il regroupe les clients qui ont **reçu** leur commande (livrées uniquement, hors liste noire) sous chaque produit, avec leur nombre. Sélectionnez un ou plusieurs produits (un client qui a reçu deux produits ne reçoit qu'un message), décochez ceux que vous ne voulez pas, puis écrivez le **texte du message** sous la liste ou choisissez le modèle « Proposer à nouveau le même produit » ou « Réduction spéciale » et modifiez-le ; il accepte {name}, {product}, {link} (lien de la page produit) et {store}. Appuyez sur **Envoyer un message groupé** : une liste d'envoi s'ouvre, chaque clic ouvre WhatsApp avec le message d'un seul client prêt, vous appuyez sur « Envoyer » dans WhatsApp, et l'envoi est marqué pour ne pas se répéter. WhatsApp n'autorise pas l'envoi groupé automatique depuis le navigateur.",
+  "go": "customers"
  }
 ]

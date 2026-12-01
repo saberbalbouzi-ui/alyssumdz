@@ -88,3 +88,6 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## تأكيد الطلب اليدوي تلقائياً
 `Admin.manConfOn/setManConf` (مطفأ افتراضياً، محلي + `Priv manconf`) وخانة `mo-autoc` في admin-manualorder.js تستدعي `confirmOrder`؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.
+
+## رسالة جماعية حسب المنتج (العملاء)
+`AdminCustomers.productGroups/recipients/fillMsg` + عرض `view="bulk"` في admin-customers.js: الزبائن المسلَّمون (livree) تحت كل منتج، قالبان `PRE`، طابور واتساب بنقرة لكل زبون ويُحفظ المُرسَل في `alyssum_bulk_sent`. اختبار: `scripts/test-customers-bulk.js`.

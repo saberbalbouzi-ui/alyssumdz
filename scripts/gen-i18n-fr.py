@@ -280,6 +280,7 @@ def _alias(k):
 for _k, _v in list(exact.items()):
     if 'تطبيق' in _k and _alias(_k) not in exact: exact[_alias(_k)] = _v
 _RX = re.compile(r'(?<!technologie )(?<!technologie IA )\bAlyssum\b(?! (?:API|3D|Box|Mockup|Studio|Pack))')
+PATTERNS += [[r'^(\d+) زبون محدَّد من (\d+)$', r'\1 client(s) sélectionné(s) sur \2'], [r'^أُرسل (\d+) من (\d+)$', r'Envoyé : \1 sur \2'], [r'^إرسال رسالة جماعية \((\d+)\)$', r'Envoyer un message groupé (\1)']]
 exact = {k: _RX.sub('أليسوم', v) for k, v in exact.items()}      # اسم المتجر/القالب بالعربية: يحوّله المحرّك إلى اسم المتجر ويستبدله مولّد الحزمة باسم العميل
 out = {'exact': exact, 'patterns': PATTERNS}
 dst = os.path.join(ROOT, 'assets', 'data', 'i18n-fr.json')
