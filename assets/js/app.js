@@ -491,7 +491,7 @@ let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
 /* نصوص نموذج الطلب القابلة للتعديل (عنوان/تسميات/أزرار/عروض/ملخص): من عنصر «نموذج الطلب» في مطوّر الصفحات (W="#pb-embed-wrap ") ومن «نموذج الطلب» العام في اللوحة (W="")؛ إعداد الصفحة يتقدّم على العام */
-function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; return r; }
+function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; const x = [...new Set([].concat(g.x || [], o.x || []))].filter(k=>(o.y || []).indexOf(k) < 0); if(x.length) r.x = x; else delete r.x; return r; }
 function __ocHideCss(x, W){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}, hs = []; (Array.isArray(x) ? x : []).forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); return hs.length ? hs.join(",")+"{display:none!important}" : ""; }
 /* إخفاء العام داخل التضمين (صفحات الهبوط): ما أخفاه «نموذج الطلب» العام يختفي إلا إن أظهرته الصفحة نفسها (oc.y) */
 /* تنسيق «نموذج الطلب» العام (الألوان والتدوير وحجم النص): قواعد لما ضُبط فقط على صفحة المنتج (FF = حاوية النموذج) */
@@ -603,7 +603,7 @@ function applyCheckout(cfg){
       if(m) a.setAttribute("href", "https://wa.me/" + WA_NUMBER + (m[1]||""));
     });
     // إظهار/إخفاء زر «الطلب مباشرة عبر واتساب» (الاختصار المباشر + زر CTA الثانوي)
-    if(cfg.showWhatsappBtn === false){
+    if(cfg.showWhatsappBtn === false && !/[?&]embed=1/.test(location.search)){      // في التضمين يتحكّم x/y (يمكن للصفحة إظهاره)
       document.querySelectorAll(".btn-wa, .lp-btn-green").forEach(a=>{ a.style.display = "none"; });
     }
     // إظهار/إخفاء زر «أضف إلى السلة»
@@ -624,7 +624,8 @@ function applyCheckout(cfg){
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;
-      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form ") + __ocStyleCss(cfg.oc, "#order-form,.order-wide"); if(cfg.oc.ol === "l" || cfg.oc.ol === "c") document.documentElement.classList.add("ol-" + cfg.oc.ol); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
+      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form ") + __ocStyleCss(cfg.oc, "#order-form,.order-wide"); if(cfg.oc.ol === "l" || cfg.oc.ol === "c") document.documentElement.classList.add("ol-" + cfg.oc.ol);
+      if(Array.isArray(cfg.oc.x) && cfg.oc.x.indexOf("bt") > -1){ const hb = ()=>{ const bn = document.querySelector("#order-form .btn-order, .order-wide .btn-order"); if(!bn) return; const sp = bn.querySelector("#btn-total"); if(sp) sp.style.display = "none"; for(let n = bn.firstChild; n; n = n.nextSibling){ if(n.nodeType === 3 && /—/.test(n.textContent)) n.textContent = n.textContent.replace(/\s*—\s*$/, ""); } }; setInterval(hb, 700); setTimeout(hb, 200); } if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
       if(cfg.oc.t || (cfg.oc.L && Object.keys(cfg.oc.L).length)){ const tx = ()=>{ applyOcTexts(__ocMerge({}), "", true); }; setInterval(tx, 700); setTimeout(tx, 200); }
     }
     // تسميات الحقول (الاسم/الهاتف/البلدية) — تُطبَّق هنا أيضاً لأنها ثابتة في HTML قبل استبدال initProduct لحقل البلدية
@@ -1322,7 +1323,7 @@ function initProduct(slug){
   if(type!=="simple") setTimeout(refreshHeroPrice, 0);   // بعد سكربت الصفحة الذي يكتب سعر المنتج الأساسي
   // إخفاء بطاقات العروض إن عُطِّلت من لوحة التحكم ⟵ نموذج الطلب — يبقى العرض «الأكثر طلباً» (bestIdx)
   // محتسَباً داخلياً في state.offer لأغراض التسعير رغم إخفاء واجهة الاختيار
-  if(__checkoutCache && __checkoutCache.showOffers === false) offersBox.style.display = "none";
+  if(__checkoutCache && __checkoutCache.showOffers === false && !/[?&]embed=1/.test(location.search)) offersBox.style.display = "none";
 
   // نفاد الكمية — تعطيل الطلب وإظهار تنبيه (يُضبط من لوحة التحكم، حقل المخزون في تبويب المنتجات)
   if(outOfStock){
