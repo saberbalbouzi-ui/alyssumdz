@@ -1161,3 +1161,8 @@ html:not(.white) #tab-finance .fx-fail{color:#fca5a5}
 /* «نموذج الطلب»: أقسام المحتوى / المظهر / إعدادات متقدمة */
 #tab-checkout .co-seg{display:flex;gap:.55rem;align-items:center;overflow-x:auto;padding:.1rem 0 .3rem;margin:.2rem 0 .8rem}
 #tab-checkout .co-seg button{flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 1.1rem;border-radius:16px!important;font-weight:900;white-space:nowrap;margin:0!important}
+
+/* «نموذج الطلب»: مجموعات قابلة للطيّ مثل مفتش عنصر النموذج في المطوّر (المحتوى / خيارات العرض) */
+#tab-checkout .co-ach{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0 .6rem;padding:.95rem 1.1rem;border-radius:16px!important;font-weight:900;font-size:1rem;text-align:start;cursor:pointer;color:inherit;background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.28)}
+#tab-checkout .co-ach i{font-style:normal;opacity:.7}
+#tab-checkout .co-acb{margin-bottom:.8rem}

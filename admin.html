@@ -1088,26 +1088,13 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     </div>
 
     <div class="fx-tabs co-seg" id="co-seg">
-      <button type="button" class="small" data-co="content" onclick="Admin.coTab('content')">المحتوى</button>
-      <button type="button" class="small gray" data-co="style" onclick="Admin.coTab('style')">المظهر</button>
-      <button type="button" class="small gray" data-co="adv" onclick="Admin.coTab('adv')">إعدادات متقدمة</button>
+      <button type="button" class="small" data-co="content" onclick="Admin.coTab('content')">محتوى</button>
+      <button type="button" class="small gray" data-co="style" onclick="Admin.coTab('style')">تنسيق</button>
+      <button type="button" class="small gray" data-co="adv" onclick="Admin.coTab('adv')">متقدم</button>
     </div>
 
     <div id="co-pane-content">
-    <div class="card">
-      <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
-        <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
-      </label>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
-        <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
-      </label>
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-        <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
-      </label>
-      <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
-    </div>
-
+    <div class="co-acc" data-acc="ct"><button type="button" class="co-ach on" data-coac="ct" onclick="Admin.coAcc('ct')"><span>المحتوى</span><i>▴</i></button><div class="co-acb">
     <div class="card">
       <div class="section-title">أزرار الطلب والنصوص</div>
       <input id="co-order-btn-text" placeholder="نص زر «تأكيد الطلب» (مثال: ✅ تأكيد الطلب)">
@@ -1125,13 +1112,9 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     </div>
 
     <div class="card" id="co-oc-card">
-      <div class="section-title">نصوص النموذج وعناصره</div>
+      <div class="section-title">نصوص النموذج</div>
       <div class="hint">كل نص يظهر بقيمته الحالية فعدّله كما تشاء. هذه نفس إعدادات عنصر «نموذج الطلب» في مطوّر الصفحات لكن لكل المتجر، وما ضُبط داخل صفحة بعينها في المطوّر يتقدّم عليها.</div>
       <div id="co-oc-texts"></div>
-      <label class="hint" style="margin:.7rem 0 .2rem">عرض الخانات</label>
-      <select id="co-oc-w"><option value="">الأصلي</option><option value="50">50% (خانتان في كل صف)</option><option value="100">100% (خانة في كل صف)</option></select>
-      <div class="section-title" style="margin-top:1rem">إظهار العناصر</div>
-      <div id="co-oc-toggles"></div>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
       <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
@@ -1158,9 +1141,53 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div id="co-extra-list"></div>
       <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
     </div>
+    </div></div>
+    <div class="co-acc" data-acc="co"><button type="button" class="co-ach" data-coac="co" onclick="Admin.coAcc('co')"><span>خيارات العرض</span><i>▾</i></button><div class="co-acb hidden">
+    <div class="card">
+      <div class="section-title">إظهار / إخفاء الأزرار والعناصر</div>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+        <input type="checkbox" id="co-show-wa" style="width:auto">إظهار زر «الطلب مباشرة عبر واتساب»
+      </label>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.7rem">
+        <input type="checkbox" id="co-show-cart" style="width:auto">إظهار زر «أضف إلى السلة»
+      </label>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+        <input type="checkbox" id="co-show-offers" style="width:auto">إظهار بطاقات العروض (قطعة / قطعتان / 3 قطع...) في صفحة المنتج
+      </label>
+      <div class="hint">عند إلغاء إظهار زر واتساب يبقى الرقم مستعملاً في رسالة تأكيد الطلب عبر زر «تأكيد الطلب» العادي. وعند إخفاء العروض يبقى العرض «الأكثر طلباً» محتسباً تلقائياً في السعر النهائي دون عرض بطاقات الاختيار.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">عناصر النموذج</div>
+      <div id="co-oc-toggles"></div>
+      <label class="hint" style="margin:.7rem 0 .2rem">عرض الخانات</label>
+      <select id="co-oc-w"><option value="">الأصلي</option><option value="50">50% (خانتان في كل صف)</option><option value="100">100% (خانة في كل صف)</option></select>
+    </div>
+
+    <div class="card">
+      <div class="section-title">سلوك الطلب</div>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
+        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
+      </label>
+    </div>
+    </div></div>
     </div>
 
     <div id="co-pane-style" class="hidden">
+    <div class="card">
+      <div class="section-title">ألوان وشكل النموذج</div>
+      <div class="hint">نفس إعدادات «تنسيق» عنصر «نموذج الطلب» في المطوّر لكن لكل المتجر؛ ما يطابق الافتراضي لا يُحفظ فيبقى النموذج على تصميم متجرك.</div>
+      <div id="co-st-colors"></div>
+      <div class="grid2">
+        <div><label class="hint" style="margin:.5rem 0 .2rem">تدوير الزوايا (px)</label><input id="co-st-r" type="number" min="0" max="60" placeholder="الأصلي"></div>
+        <div><label class="hint" style="margin:.5rem 0 .2rem">حجم النصوص (٪ — 100 = الأصلي)</label><input id="co-st-z" type="number" min="70" max="150" placeholder="100"></div>
+      </div>
+      <label class="hint" style="margin:.5rem 0 .2rem">شكل العروض</label>
+      <select id="co-st-ol"><option value="">تلقائي (قائمة على المكتب وبطاقات على الهاتف)</option><option value="l">قائمة دائماً</option><option value="c">بطاقات دائماً</option></select>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.ocStyleReset()">↩️ استرجاع الألوان الافتراضية</button>
+    </div>
+
     <div class="card">
       <div class="section-title">ألوان النموذج</div>
       <div class="hint">ألوان كل زر (الخلفية والنص) مجمّعة معاً، زر تحت الآخر</div>
@@ -1190,13 +1217,6 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <label class="hint" style="margin:0 0 .2rem">رقم واتساب (بدون + وبدون مسافات، مثال: 213XXXXXXXXX)</label>
       <input id="co-wa-number" dir="ltr" placeholder="213XXXXXXXXX">
       <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.7rem 0 0"><input type="checkbox" id="co-wa-auto" style="width:auto">فتح واتساب تلقائياً للزبون بعد تسجيل الطلب</label>
-    </div>
-
-    <div class="card">
-      <div class="section-title">سلوك الطلب</div>
-      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
-        <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
-      </label>
     </div>
     </div>
   </div>
@@ -8054,6 +8074,19 @@ const Admin = {
   },
 
   /* أقسام «نموذج الطلب»: المحتوى / المظهر / إعدادات متقدمة (يُتذكَّر القسم المفتوح) */
+  coAcc(k){ const h = document.querySelector('[data-coac="' + k + '"]'), b = h && h.nextElementSibling; if(!b) return; const o = b.classList.toggle("hidden") === false; h.classList.toggle("on", o); h.lastElementChild.textContent = o ? "▴" : "▾"; },
+  CO_STYLE: [["bg", "خلفية النموذج", "#ffffff"], ["tc", "لون النص", "#1f2937"], ["bd", "لون الحدود", "#e5e7eb"], ["ac", "لون التمييز (الأزرار والخيار المختار)", "#16a34a"], ["bt", "لون نص الأزرار", "#ffffff"], ["fb", "خلفية الحقول (الاسم، الهاتف، الولاية…)", "#f9fafb"], ["tb", "لون إطار صندوق الإجمالي", "#e5e7eb"], ["cb", "خلفية البطاقات (العروض، التوصيل، الإجمالي، الملاحظة)", "#f9fafb"], ["wb", "لون زر واتساب", "#25d366"]],
+  ocStyleRender(c){
+    const oc = (c && c.oc) || {}, box = $f("co-st-colors"); if(!box) return;
+    box.innerHTML = this.CO_STYLE.map(([k, l, d]) => '<div style="display:flex;align-items:center;gap:.6rem;margin:.5rem 0"><input type="color" data-st="' + k + '" data-def="' + d + '" value="' + (/^#[0-9a-f]{6}$/i.test(oc[k] || "") ? oc[k] : d) + '" style="width:48px;height:40px;padding:2px;flex:0 0 auto"><label class="hint" style="margin:0">' + l + '</label></div>').join("");
+    $f("co-st-r").value = oc.r != null && oc.r !== "" ? oc.r : ""; $f("co-st-z").value = oc.z != null && oc.z !== "" ? oc.z : ""; $f("co-st-ol").value = oc.ol === "l" || oc.ol === "c" ? oc.ol : "";
+  },
+  ocStyleCollect(){
+    const o = {}; document.querySelectorAll("#co-st-colors input[data-st]").forEach(i => { if(i.value.toLowerCase() !== i.getAttribute("data-def").toLowerCase()) o[i.getAttribute("data-st")] = i.value; });
+    const r = $f("co-st-r").value.trim(), z = $f("co-st-z").value.trim(); if(r !== "" && !isNaN(Number(r))) o.r = Math.max(0, Math.min(60, Number(r))); if(z !== "" && !isNaN(Number(z)) && Number(z) !== 100) o.z = Math.max(70, Math.min(150, Number(z)));
+    const ol = $f("co-st-ol").value; if(ol === "l" || ol === "c") o.ol = ol; return o;
+  },
+  ocStyleReset(){ this.ocStyleRender({ oc: {} }); },
   coTab(k){
     if(["content", "style", "adv"].indexOf(k) < 0) k = "content";
     ["content", "style", "adv"].forEach(x => { const e = $f("co-pane-" + x); if(e) e.classList.toggle("hidden", x !== k); const b = document.querySelector('#co-seg [data-co="' + x + '"]'); if(b) b.classList.toggle("gray", x !== k); });
@@ -8097,7 +8130,7 @@ const Admin = {
     const L = {}; let t = "";
     document.querySelectorAll("#co-oc-texts input[data-oc]").forEach(i => { const v = i.value.trim(); if(!v || v === i.getAttribute("data-def")) return; if(i.getAttribute("data-oc") === "t") t = v; else L[i.getAttribute("data-oc")] = v.slice(0, 120); });
     const x = Array.from(document.querySelectorAll("#co-oc-toggles input[data-ocx]")).filter(i => !i.checked).map(i => i.getAttribute("data-ocx"));
-    const oc = {}; { const w = ($f("co-oc-w") || {}).value; if(w === "50" || w === "100") oc.w = w; } if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
+    const oc = this.ocStyleCollect ? this.ocStyleCollect() : {}; { const w = ($f("co-oc-w") || {}).value; if(w === "50" || w === "100") oc.w = w; } if(t) oc.t = t; if(Object.keys(L).length) oc.L = L; if(x.length) oc.x = x;
     return Object.keys(oc).length ? oc : undefined;
   },
   ocReset(){ this.ocRender({ oc: {} }); },
@@ -8125,7 +8158,7 @@ const Admin = {
     $f("co-order-btn-text").value = c.orderBtnText || this.CHECKOUT_DEFAULTS.orderBtnText;
     $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
     $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
-    this.ocRender(c);
+    this.ocRender(c); this.ocStyleRender(c);
     { let k = "content"; try{ k = localStorage.getItem("alyssum_co_seg") || "content"; }catch(e){} this.coTab(k); }
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
