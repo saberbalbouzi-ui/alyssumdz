@@ -194,13 +194,25 @@
   /* الهاتف: زر ليموني للوحة التحكم (الرئيسية) أقصى اليمين قبل اسم المتجر، وأيقونة ☰ بسطرين غير متساويين (تصميم صاحب المتجر) */
   function mountHome(){
     var top = document.querySelector("#app .top"); if(!top) return;
-    if(!document.getElementById("top-home")){
-      var b = document.createElement("button"); b.type = "button"; b.id = "top-home"; b.setAttribute("aria-label", "لوحة التحكم"); b.title = "لوحة التحكم";
-      b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>';
-      b.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); top.insertBefore(b, top.firstChild);
+    var gearSvg = function(){ var g = document.querySelector('#nav-groups .ng[data-g="gen"] svg'); return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (g ? g.innerHTML : '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>') + '</svg>'; };
+    var b = document.getElementById("top-home");
+    if(!b){
+      b = document.createElement("button"); b.type = "button"; b.id = "top-home"; top.insertBefore(b, top.firstChild);
+      /* المربع الليموني = «إعدادات المنصة»: يفتح الدرج على مجموعة «الإعدادات العامة» (الرئيسية وإعدادات الموقع وتجهيز المتجر…)؛ الرئيسية أيضاً بالضغط على اسم المتجر */
+      b.addEventListener("click", function(){ try{ if(window.AdminNav && AdminNav.group) AdminNav.group("gen"); }catch(e){} navOpen(true); setTimeout(function(){ var nv = document.querySelector(".side-nav"); if(nv){ nv.classList.remove("acc-closed"); nv.scrollTop = 0; } }, 60); });
     }
-    var m = document.getElementById("top-menu"); if(m && m.getAttribute("data-ic") !== "2"){ m.setAttribute("data-ic", "2"); m.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h8"/></svg>'; }
+    if(b.getAttribute("data-ic") !== "gear"){ b.setAttribute("data-ic", "gear"); b.setAttribute("aria-label", "إعدادات المنصة"); b.title = "إعدادات المنصة"; b.innerHTML = gearSvg(); }
+    /* ☰ على اليسار = «الإعدادات الإضافية» (اللغة والمظهر والتحديث ومسح الكاش والخروج…): يفتح الدرج عند ذيله؛ أيقونة بسطرين غير متساويين (تصميم صاحب المتجر) */
+    var m = document.getElementById("top-menu");
+    if(m && m.getAttribute("data-ic") !== "2"){
+      m.setAttribute("data-ic", "2"); m.setAttribute("aria-label", "الإعدادات الإضافية"); m.title = "الإعدادات الإضافية"; m.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h8"/></svg>';
+      m.addEventListener("click", function(e){
+        e.stopImmediatePropagation(); var open = document.body.classList.contains("nav-open"); if(open){ navOpen(false); return; }
+        navOpen(true); setTimeout(function(){ var ft = document.getElementById("nav-ft"); if(ft) ft.scrollIntoView({ block: "start" }); }, 320);
+      }, true);
+    }
   }
+
   function brandInit(){
     mountHome(); setTimeout(mountHome, 1500); setTimeout(mountHome, 4000); paintBrand();
     if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.logo && j.logo.url){ BR.url = String(j.logo.url); paintBrand(); } }).catch(function(){}); }catch(e){} }, 2500); }
