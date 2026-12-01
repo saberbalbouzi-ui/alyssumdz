@@ -257,7 +257,7 @@ const AdminCustomers = (() => {
     if(initialized)return; const a=A(); if(!a||!Array.isArray(a.orders))return setTimeout(init,250);
     initialized=true; try{threshold=Math.max(0,Number(localStorage.getItem(THRESHOLD))||20000);}catch(_){}
     const oldTab=a.tab; a.tab=function(t,btn){if(t!=="customers")$("tab-customers")?.classList.add("hidden");const r=oldTab.apply(this,arguments);if(t==="customers"){$("tab-customers")?.classList.remove("hidden");render();}return r;};
-    const oldAll=a.renderAll; if(oldAll)a.renderAll=function(){const r=oldAll.apply(this,arguments);render();return r;};
+    const oldAll=a.renderAll; if(oldAll)a.renderAll=function(){const r=oldAll.apply(this,arguments);const t=$("tab-customers");if(t&&!t.classList.contains("hidden"))render();return r;};
     load().then(render); window.addEventListener("storage",e=>{if(e.key===LS){try{notes=JSON.parse(e.newValue)||{notes:{}};render();}catch(_){}}});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

@@ -3333,7 +3333,7 @@ const Admin = {
     this.blInval(); this.renderTrashBadge();
     if(!this._shipPrefInit){ this._shipPrefInit = 1; try{ if(localStorage.getItem("alyssum_show_shipped") === "1"){ const c = $f("order-show-shipped"); if(c) c.checked = true; this.orderFilters.showShipped = true; } }catch(e){} }
     setTimeout(()=>this.refreshPreview(), 0);   // إن كانت نافذة المعاينة مفتوحة وتغيّر طلبها (نتيجة اتصال/تأكيد/تعديل) تتحدّث فوراً
-    { const ar = $f("auto-reg"); if(ar) ar.checked = !!this.autoRegCfg().on; const as = $f("auto-send"), ad = $f("auto-del"); if(as) as.checked = this.autoOpt("send"); if(ad) ad.checked = this.autoOpt("del"); const am = $f("auto-man"); if(am){ am.checked = this.manConfOn(); this.manConfSync(); } }
+    { const ar = $f("auto-reg"); if(ar) ar.checked = !!this.autoRegCfg().on; const as = $f("auto-send"), ad = $f("auto-del"); if(as) as.checked = this.autoOpt("send"); if(ad) ad.checked = this.autoOpt("del"); const am = $f("auto-man"); if(am){ am.checked = this.manConfOn(); if(!this._mcs){ this._mcs = 1; this.manConfSync(); } } }
     this.renderDeliveryBanners();
     const el = $f("orders-table");
     const wilayaSel = $f("order-filter-wilaya");
@@ -3380,7 +3380,7 @@ const Admin = {
         '<td data-l="الزبون" class="cut nm" title="' + nE(o.name) + ' — ' + nE(o.wilaya) + '"><b>' + nE(o.name) + '</b> <small class="o-wil">· ' + nE(o.wilaya) + '</small> ' + this.srcBadge(o) + this.coBadge(o) + this.custBadge(o.phone) + (typeof AdminDup !== "undefined" ? AdminDup.badge(o) : "") + '</td>' +
         '<td data-l="المنتج" class="cut c-items" title="' + nE(items) + '">' + nE(items) + '</td>' +
         '<td data-l="المبلغ" class="nw"><b>' + (Number(o.total)||0).toLocaleString("fr-DZ") + ' دج</b></td>' +
-        '<td class="nw o-act" data-l="الحالة">' + (this.isFresh(o) ? '<span class="pill st-fresh">🆕 جديد</span>' : '<span class="pill st-' + o.status + '">' + (this.ST_AR[o.status]||o.status) + '</span>') + (sc ? StockCheck.badge(o, sc) : "") + (at ? ' <small style="color:#B26A00;font-weight:800" title="محاولات الاتصال">📞' + at + '</small>' : "") + (cm === "later" ? ' <small style="color:#B26A00;font-weight:800">⏰</small>' : cm === "wrong" ? ' <small style="color:#c0392b;font-weight:800">📵</small>' : "") + this.coStatusHtml(o) + ' ' + this.statusCellHtml(o, i) + '</td>' +
+        '<td class="nw o-act" data-l="الحالة">' + (this.isFresh(o) ? '<span class="pill st-fresh">🆕 جديد</span>' : '<span class="pill st-' + o.status + '">' + (this.ST_AR[o.status]||o.status) + '</span>') + (sc ? StockCheck.badge(o, sc) : "") + (at ? ' <small class="o-att" title="محاولات الاتصال">📞<b>' + at + '</b></small>' : "") + (cm === "later" ? ' <small style="color:#B26A00;font-weight:800">⏰</small>' : cm === "wrong" ? ' <small style="color:#c0392b;font-weight:800">📵</small>' : "") + this.coStatusHtml(o) + ' ' + this.statusCellHtml(o, i) + '</td>' +
         '<td class="nw o-btns">' + this.sendBtnHtml(o, i) + this.rowIcons(o, i) + '</td>' +
       '</tr>'; }).join("");
 
