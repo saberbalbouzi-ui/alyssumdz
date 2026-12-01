@@ -2017,6 +2017,13 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     ok("الهاتف: خانات العرض ظاهرة بعرض كافٍ وبعناوين", mo.ov && mo.ins.length >= 2 && mo.ins.every(a => a[0] >= 80 && a[1] >= 24) && mo.lbl.length >= 2, mo); }
   await p.waitForFunction(() => !AdminVoice.busy(), null, { timeout: 20000 });
   ok("التنقل نجح على الجوال", (await tab(p)) === "التقارير", await tab(p));
+  { const mm = await p.evaluate(async () => { const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && c.display !== "none" && c.visibility !== "hidden"; };
+      AdminTheme.navOpen(true); await new Promise(r => setTimeout(r, 400));
+      const bar = [...document.querySelectorAll("#app .top > *")].filter(vis).map(e => e.id || e.tagName), nv = document.querySelector(".side-nav"), ft = document.getElementById("nav-ft");
+      const r = { bar, moved: ["ah-btn", "ais-top", "top-lang", "top-more", "upd-btn"].every(i => { const e = document.getElementById(i); return !e || !vis(e); }), ftLast: !!nv && nv.lastElementChild === ft, ftVis: !!ft && vis(ft), rows: ft ? [...ft.querySelectorAll(".ft-row,.ft-seg button")].map(b => b.textContent.trim()) : [], lastOut: !!ft && ft.lastElementChild.classList.contains("out") && /خروج|Déconnexion/.test(ft.lastElementChild.textContent) };
+      AdminTheme.navOpen(false); return r; });
+    ok("الهاتف: الشريط العلوي ☰ وبحث وتنبيهات فقط، وبقية الأزرار انتقلت إلى ذيل القائمة", ["top-menu", "top-search", "bell-btn"].every(i => mm.bar.includes(i)) && mm.bar.every(i => ["top-menu", "top-search", "bell-btn", "H1", "sec-title", "pending-badge"].includes(i)) && mm.moved, mm);
+    ok("الهاتف: ذيل القائمة آخر عنصر فيها ويضمّ اسألني واللغة والمظهر وزيارة الموقع ومسح الكاش، و«خروج» آخره", mm.ftLast && mm.ftVis && mm.lastOut && ["اسألني", "اللغة", "داكن", "فاتح", "زيارة الموقع", "مسح الكاش"].every(t => mm.rows.some(r => r.indexOf(t) === 0)), mm); }
   ok("لا أخطاء جافاسكربت (جوال)", errs.length === 0, errs.slice(0, 3));
 
   await browser.close(); kill();

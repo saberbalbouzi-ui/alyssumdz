@@ -56,7 +56,41 @@
   function navOpen(on){
     /* عند الفتح: إن كانت «الرئيسية» هي الصفحة الحالية تبقى كل المجموعات مطويّة، وإلا تُفتح مجموعة القسم الحالي */
     if(on){ var nv = document.querySelector(".side-nav"), hm = document.querySelector(".nav-home"); if(nv) nv.classList.toggle("acc-closed", !!(hm && hm.classList.contains("on"))); }
-    document.body.classList.toggle("nav-open", !!on); var m = document.getElementById("top-menu"); if(m) m.setAttribute("aria-expanded", on ? "true" : "false"); }
+    document.body.classList.toggle("nav-open", !!on); var m = document.getElementById("top-menu"); if(m) m.setAttribute("aria-expanded", on ? "true" : "false");
+    if(on && T.ftBuild) T.ftBuild(); }
+  /* ذيل القائمة على الهاتف: ما كان في الشريط العلوي (اسألني، الرصيد، الخدمة الذكية، اللغة، المظهر، زيارة الموقع، التحديث، مسح الكاش، الخروج) مرتّباً في أقسام، و«خروج» آخر عنصر.
+     أزرار وكيلة تنقر الأزرار الأصلية المخفية في الشريط (فلا يتغيّر منطقها)، وتُعاد بنيتها عند كل فتح كي تعكس الحالة الحالية (اللغة، المظهر، التحديث، الخدمة الذكية) */
+  function mountFt(){
+    var nv = document.querySelector(".side-nav"); if(!nv || document.getElementById("nav-ft")) return;
+    var ft = mk("div", "nav-ft", "", ""); nv.appendChild(ft);
+    var top = document.querySelector("#app .top"), q = function(sel){ return top ? top.querySelector(sel) : null; };
+    var shown = function(o){ return o && !o.classList.contains("hidden") && !o.hidden; };
+    var tx = function(o, d){ return ((o && o.textContent) || d || "").replace(/\s+/g, " ").trim(); };
+    function sec(t){ var h = document.createElement("p"); h.className = "ft-h"; h.textContent = t; ft.appendChild(h); }
+    function row(label, fn, cls, keep, val){ var b = mk("button", "", "ft-row " + (cls || ""), ""); var l = document.createElement("span"); l.textContent = label; b.appendChild(l);
+      if(val){ var v = document.createElement("span"); v.className = "v"; v.textContent = val; b.appendChild(v); }
+      b.addEventListener("click", function(){ if(!keep) navOpen(false); setTimeout(function(){ try{ fn(); }catch(e){} if(keep) setTimeout(T.ftBuild, 250); }, 0); }); ft.appendChild(b); return b; }
+    T.ftBuild = function(){
+      ft.innerHTML = "";
+      var ah = q("#ah-btn"), cr = q("#cr-top"), ai = q("#ais-top"), lg = q("#top-lang"), v = q('button[onclick*="SitePreview"]'), up = q("#upd-btn"), au = q("#au-btn"), cc = q("#au-cc"), lo = q(".logout");
+      if(ah || shown(cr) || ai){ sec("اختصارات");
+        if(ah) row(tx(ah, "اسألني"), function(){ ah.click(); });
+        if(shown(cr)) row(tx(cr), function(){ cr.click(); });
+        if(ai){ var on = ai.getAttribute("aria-pressed") === "true"; row("أدوات الذكاء", function(){ ai.click(); }, "", true, on ? "مفعّلة" : "معطّلة"); } }
+      sec("التفضيلات");
+      if(lg) row("اللغة", function(){ lg.click(); }, "", false, tx(lg) === "FR" ? "Français" : "العربية");
+      var sw = document.querySelectorAll("#theme-sw button"); if(sw.length){ var sg = document.createElement("div"); sg.className = "ft-seg";
+        sw.forEach(function(o){ var b = mk("button", "", o.classList.contains("on") ? "on" : "", ""); b.textContent = tx(o); b.addEventListener("click", function(){ o.click(); setTimeout(T.ftBuild, 200); }); sg.appendChild(b); }); ft.appendChild(sg); }
+      sec("الموقع والتحديث");
+      if(v) row(tx(v, "زيارة الموقع"), function(){ v.click(); });
+      if(shown(up)) row(tx(up, "تحديث متاح"), function(){ up.click(); }, "gold");
+      if(au) row(tx(au, "تحديث"), function(){ au.click(); }, "gold");
+      if(cc) row(tx(cc, "مسح الكاش"), function(){ cc.click(); });
+      var lt = T.loadTimes ? T.loadTimes() : ""; if(lt){ var d = document.createElement("details"); d.className = "ft-info"; var sm = document.createElement("summary"); sm.textContent = "معلومات الأداء"; var pr = document.createElement("pre"); pr.textContent = lt; d.appendChild(sm); d.appendChild(pr); ft.appendChild(d); }
+      if(lo) row(tx(lo, "خروج"), function(){ lo.click(); }, "out");      /* آخر عنصر في القائمة */
+    };
+    T.ftBuild(); setTimeout(T.ftBuild, 1500);
+  }
   /* أكورديون المجموعات في الدرج: نستنسخ أزرار #nav-groups داخل .side-nav (يخفيها CSS على الحاسوب)؛ الضغط على رأس المجموعة المفتوحة يطويها */
   function mountAcc(){
     try{ var h1 = document.querySelector("#app .top>h1"); if(h1) h1.setAttribute("data-brand", acctName()); }catch(e){}      /* اسم المتجر في الشريط العلوي للهاتف (بدل نص ثابت) */
@@ -105,7 +139,7 @@
     document.addEventListener("keydown", function(e){ if(String(e.key || "") === "Escape") acctOpen(false); });
     var h = top.querySelector("h1"); top.insertBefore(menu, top.firstChild); top.appendChild(sr); top.appendChild(more); top.appendChild(acct);
     var bg = mk("div", "nav-bg", "", ""); bg.addEventListener("click", function(){ navOpen(false); acctOpen(false); }); document.body.appendChild(bg);
-    mountAcc();
+    mountAcc(); mountFt();
     var nv0 = document.querySelector(".side-nav");
     if(nv0 && !document.getElementById("nav-hd")){ var hd = mk("div", "nav-hd", "", '<i></i><span></span>'); var x = mk("button", "nav-x", "small gray", SV('<path d="M6 6l12 12M18 6L6 18"/>'), "إغلاق القائمة"); x.addEventListener("click", function(){ navOpen(false); }); hd.appendChild(x); nv0.insertBefore(hd, nv0.firstChild);
       var ph = function(){ var n = acctName() || "حسابي"; hd.firstChild.textContent = (n.trim().charAt(0) || "أ").toUpperCase(); hd.children[1].textContent = n; }; ph(); setTimeout(ph, 1500); setTimeout(ph, 5000); }
