@@ -91,3 +91,6 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 
 ## رسالة جماعية حسب المنتج (العملاء)
 `AdminCustomers.productGroups/recipients/fillMsg` + عرض `view="bulk"` في admin-customers.js: الزبائن المسلَّمون (livree) تحت كل منتج، قالبان `PRE`، طابور واتساب بنقرة لكل زبون ويُحفظ المُرسَل في `alyssum_bulk_sent`. اختبار: `scripts/test-customers-bulk.js`.
+
+## رسالة واتساب = قالب كامل (v1.89.1571)
+`WA_TPL`/`waTpl`/`waFill` في app.js يطابقان `Admin.WA_TPL_DEF` حرفياً (يتحقق test-wa-msg.js)؛ متغيّر جديد ⟵ أضفه في `vars` بالبناء (صفحة المنتج والسلة) وفي `WA_VARS` و`waMsgPreview` في admin.html.

@@ -1130,15 +1130,18 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div class="co-acc" data-acc="msg"><button type="button" class="co-ach" data-coac="msg" onclick="Admin.coAcc('msg')"><span>الرسائل</span><i>▾</i></button><div class="co-acb hidden">
     <div class="card" id="co-wamsg-card">
       <div class="section-title">رسالة الطلب على واتساب</div>
-      <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
-      <label class="hint" style="margin:.4rem 0 .2rem">التحية</label>
-      <input id="co-wa-greet" placeholder="السلام عليكم {الموقع}،" oninput="Admin.waMsgPreview()">
-      <label class="hint" style="margin:.4rem 0 .2rem">سطر المقدّمة</label>
-      <input id="co-wa-intro" placeholder="أريد طلب:" oninput="Admin.waMsgPreview()">
-      <label class="hint" style="margin:.4rem 0 .2rem">السطر الأخير</label>
-      <input id="co-wa-pay" placeholder="💵 الدفع عند الاستلام" oninput="Admin.waMsgPreview()">
-      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» بجانب المنتج</label>
-      <div class="hint">مثال على الرسالة</div>
+      <div class="hint">هذه الرسالة كاملةً كما تصلك على واتساب بعد كل طلب، عدّل أي جزء منها كما تشاء. العناصر بين أقواس مثل {الاسم} تُستبدل ببيانات الطلب، فاتركها بأقواسها أو احذفها كلياً. اضغط اسم عنصر لإدراجه عند المؤشر.</div>
+      <label class="hint" style="margin:.5rem 0 .2rem">رسالة الطلب (صفحة المنتج)</label>
+      <textarea id="co-wa-tpl" rows="13" dir="rtl" style="width:100%;box-sizing:border-box;line-height:1.7" oninput="Admin.waMsgPreview()"></textarea>
+      <div class="wa-vars" data-for="co-wa-tpl"></div>
+      <label class="hint" style="margin:.7rem 0 .2rem">سطر المنتج داخل الرسالة (يتكرر لكل منتج)</label>
+      <textarea id="co-wa-line" rows="3" dir="rtl" style="width:100%;box-sizing:border-box;line-height:1.7" oninput="Admin.waMsgPreview()"></textarea>
+      <div class="wa-vars" data-for="co-wa-line"></div>
+      <label class="chk-row" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:.6rem 0"><input type="checkbox" id="co-wa-showold" style="width:auto" onchange="Admin.waMsgPreview()">إظهار «السعر الأصلي» (يتحكّم في {السعر_الأصلي})</label>
+      <label class="hint" style="margin:.7rem 0 .2rem">رسالة السلة (طلب من صفحة السلة)</label>
+      <textarea id="co-wa-tplc" rows="11" dir="rtl" style="width:100%;box-sizing:border-box;line-height:1.7" oninput="Admin.waMsgPreview()"></textarea>
+      <div class="wa-vars" data-for="co-wa-tplc"></div>
+      <div class="hint" style="margin-top:.7rem">مثال على رسالة الطلب</div>
       <pre id="co-wa-prev" style="white-space:pre-wrap;margin:.3rem 0 .8rem;padding:.7rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;line-height:1.7"></pre>
       <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
       <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
@@ -8170,14 +8173,38 @@ const Admin = {
   },
   ocReset(){ this.ocRender({ oc: {} }); },
   /* النصوص الافتراضية تظهر في الحقول قابلةً للتعديل؛ ما طابق الافتراضي يُحفظ فارغاً فيتبع الافتراضي دائماً */
-  WA_MSG_DEF: { greet: "السلام عليكم {الموقع}،", intro: "أريد طلب:", pay: "💵 الدفع عند الاستلام" },
-  waMsgVal(id, k){ const v = ($f(id).value || "").trim(); return v === this.WA_MSG_DEF[k] ? "" : v; },
-  waMsgReset(){ $f("co-wa-greet").value = this.WA_MSG_DEF.greet; $f("co-wa-intro").value = this.WA_MSG_DEF.intro; $f("co-wa-pay").value = this.WA_MSG_DEF.pay; this.waMsgPreview(); },
-  /* معاينة رسالة واتساب حسب الحقول الحالية (الصيغة نفسها التي تبنيها صفحة المنتج) */
+  /* رسالة الطلب على واتساب = قالب كامل (يطابق WA_TPL في app.js حرفياً): الاستبدال يتمّ في صفحة المنتج، وما طابق الافتراضي يُحفظ فارغاً فيتبع الافتراضي */
+  WA_TPL_DEF: {
+    o: "السلام عليكم {الموقع}،\nأريد طلب:\n\n{المنتجات}\n\nالتوصيل ({نوع_التوصيل} — {الولاية}{البلدية}{المكتب}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}{الحقول_الإضافية}\n\n💵 الدفع عند الاستلام",
+    l: "• {المنتج}\n  الكمية: {الكمية} = {السعر}{العرض}{السعر_الأصلي}{الخصم}",
+    c: "السلام عليكم {الموقع}، أريد تأكيد طلبي:\n\n{المنتجات}\n\nالمجموع: {المجموع}{الخصم}\nالتوصيل ({نوع_التوصيل} - {الولاية}{البلدية}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}"
+  },
+  WA_VARS: {
+    "co-wa-tpl": ["الموقع", "المنتجات", "نوع_التوصيل", "الولاية", "البلدية", "المكتب", "رسم_التوصيل", "الإجمالي", "الاسم", "الهاتف", "الحقول_الإضافية"],
+    "co-wa-line": ["المنتج", "الكمية", "السعر", "العرض", "السعر_الأصلي", "الخصم"],
+    "co-wa-tplc": ["الموقع", "المنتجات", "المجموع", "الخصم", "نوع_التوصيل", "الولاية", "البلدية", "رسم_التوصيل", "الإجمالي", "الاسم", "الهاتف"]
+  },
+  /* القالب المعروض: المحفوظ، وإلا الافتراضي (مشتقّاً من حقول التحية/المقدّمة/السطر الأخير القديمة إن كانت محفوظة) */
+  waTplOf(c, k){
+    const key = { o: "waTpl", l: "waTplL", c: "waTplC" }[k], v = String((c && c[key]) || "").replace(/\r/g, "").trim(); if(v) return v;
+    let t = this.WA_TPL_DEF[k]; const g = String((c && c.waGreet) || "").trim(), i = String((c && c.waIntro) || "").trim(), y = String((c && c.waPay) || "").trim();
+    if(k === "o"){ if(g) t = t.replace("السلام عليكم {الموقع}،", g); if(i) t = t.replace("أريد طلب:", i); if(y) t = t.replace("💵 الدفع عند الاستلام", y); }
+    else if(k === "c"){ if(g) t = t.replace("السلام عليكم {الموقع}،", g); if(i) t = t.replace("أريد تأكيد طلبي:", i); if(y) t += "\n\n" + y; }
+    return t;
+  },
+  waTplVal(id, k){ const v = ($f(id).value || "").replace(/\r/g, "").trim(); return !v || v === this.WA_TPL_DEF[k] ? undefined : v; },
+  waFillT(t, v){ return String(t).replace(/\{([^{}\n]+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m); },
+  waVarsRender(){
+    document.querySelectorAll("#co-wamsg-card .wa-vars").forEach(box => { const id = box.getAttribute("data-for"); box.innerHTML = (this.WA_VARS[id] || []).map(n => '<button type="button" class="small gray" style="margin:.15rem" onclick="Admin.waIns(\'' + id + '\',\'{' + n + '}\')">{' + n + '}</button>').join(""); });
+  },
+  waIns(id, txt){ const e = $f(id); if(!e) return; const a = e.selectionStart == null ? e.value.length : e.selectionStart, b = e.selectionEnd == null ? a : e.selectionEnd; e.value = e.value.slice(0, a) + txt + e.value.slice(b); e.focus(); try{ e.setSelectionRange(a + txt.length, a + txt.length); }catch(_){} this.waMsgPreview(); },
+  waMsgReset(){ $f("co-wa-tpl").value = this.WA_TPL_DEF.o; $f("co-wa-line").value = this.WA_TPL_DEF.l; $f("co-wa-tplc").value = this.WA_TPL_DEF.c; $f("co-wa-showold").checked = true; this.waMsgPreview(); },
+  /* معاينة رسالة الطلب بقيم تجريبية (الاستبدال نفسه الذي يجريه المتجر) */
   waMsgPreview(){
     const el = $f("co-wa-prev"); if(!el) return;
-    const site = (typeof SITE_CFG !== "undefined" && (SITE_CFG.name || SITE_CFG.domain)) || "ALYSSUM", v = id => ($f(id).value || "").trim().replace(/\{(?:الموقع|site)\}/g, site);
-    el.textContent = (v("co-wa-greet") || "السلام عليكم " + site + "،") + "\n" + (v("co-wa-intro") || "أريد طلب:") + "\n\n• اسم المنتج\n  الكمية: 3 (2 مدفوعة × 1 600 + 1 مجانية) = 3 200" + ($f("co-wa-showold").checked ? "\n  (السعر الأصلي للقطعة: 3 100 ✂️)" : "") + "\n\nالتوصيل: 700\n*الإجمالي: 3 900*\n\nالاسم: …\nالهاتف: …\n\n" + (v("co-wa-pay") || "💵 الدفع عند الاستلام");
+    const site = (typeof SITE_CFG !== "undefined" && (SITE_CFG.name || SITE_CFG.domain)) || "ALYSSUM", old = $f("co-wa-showold").checked;
+    const line = this.waFillT($f("co-wa-line").value, { "المنتج": "اسم المنتج", "الكمية": "3 (2 مدفوعة × 1 600 دج + 1 مجانية)", "السعر": "3 200 دج", "العرض": "\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً", "السعر_الأصلي": old ? "\n  (السعر الأصلي للقطعة: 3 100 دج ✂️)" : "", "الخصم": "" });
+    el.textContent = this.waFillT($f("co-wa-tpl").value, { "الموقع": site, "المنتجات": line, "نوع_التوصيل": "إلى المنزل", "الولاية": "Alger", "البلدية": "، Alger Centre", "المكتب": "", "رسم_التوصيل": "700 دج", "الإجمالي": "3 900 دج", "الاسم": "الاسم الكامل", "الهاتف": "0555123456", "الحقول_الإضافية": "" });
   },
   renderCheckoutSettings(){
     if(!$f("co-wa-number")) return;
@@ -8185,7 +8212,7 @@ const Admin = {
     $f("co-wa-number").value = c.waNumber || "";
     $f("co-show-wa").checked = c.showWhatsappBtn !== false;
     $f("co-wa-auto").checked = c.waAuto !== false;
-    $f("co-wa-greet").value = c.waGreet || this.WA_MSG_DEF.greet; $f("co-wa-intro").value = c.waIntro || this.WA_MSG_DEF.intro; $f("co-wa-pay").value = c.waPay || this.WA_MSG_DEF.pay; $f("co-wa-showold").checked = c.waShowOld !== false; this.waMsgPreview();
+    $f("co-wa-tpl").value = this.waTplOf(c, "o"); $f("co-wa-line").value = this.waTplOf(c, "l"); $f("co-wa-tplc").value = this.waTplOf(c, "c"); $f("co-wa-showold").checked = c.waShowOld !== false; this.waVarsRender(); this.waMsgPreview();
     $f("co-show-cart").checked = c.showAddToCart !== false;
     $f("co-show-offers").checked = c.showOffers !== false;
     $f("co-steps").checked = c.steps === true;
@@ -8300,7 +8327,7 @@ const Admin = {
       waNumber,
       showWhatsappBtn: $f("co-show-wa").checked,
       waAuto: $f("co-wa-auto").checked,
-      waGreet: this.waMsgVal("co-wa-greet", "greet"), waIntro: this.waMsgVal("co-wa-intro", "intro"), waPay: this.waMsgVal("co-wa-pay", "pay"), waShowOld: $f("co-wa-showold").checked,
+      waTpl: this.waTplVal("co-wa-tpl", "o"), waTplL: this.waTplVal("co-wa-line", "l"), waTplC: this.waTplVal("co-wa-tplc", "c"), waShowOld: $f("co-wa-showold").checked,
       showAddToCart: $f("co-show-cart").checked,
       showOffers: $f("co-show-offers").checked,
       steps: $f("co-steps").checked,

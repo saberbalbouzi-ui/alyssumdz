@@ -1748,5 +1748,15 @@
  "حدّد زبوناً واحداً على الأقل": "Sélectionnez au moins un client",
  "إرسال الرسالة الجماعية": "Envoi du message groupé",
  "إرسال للزبون التالي": "Envoyer au client suivant",
- "أُرسل": "Envoyé"
+ "أُرسل": "Envoyé",
+ "هذه الرسالة كاملةً كما تصلك على واتساب بعد كل طلب، عدّل أي جزء منها كما تشاء. العناصر بين أقواس مثل": "Voici le message complet tel que vous le recevez sur WhatsApp après chaque commande ; modifiez-en n'importe quelle partie. Les éléments entre accolades comme",
+ "تُستبدل ببيانات الطلب، فاتركها بأقواسها أو احذفها كلياً. اضغط اسم عنصر لإدراجه عند المؤشر": "sont remplacés par les données de la commande : laissez-les avec leurs accolades ou supprimez-les entièrement. Appuyez sur le nom d'un élément pour l'insérer au curseur",
+ "رسالة الطلب (صفحة المنتج)": "Message de commande (page produit)",
+ "سطر المنتج داخل الرسالة (يتكرر لكل منتج)": "Ligne produit dans le message (répétée pour chaque produit)",
+ "إظهار «السعر الأصلي» (يتحكّم في": "Afficher le « prix d'origine » (contrôle",
+ "رسالة السلة (طلب من صفحة السلة)": "Message du panier (commande depuis la page panier)",
+ "مثال على رسالة الطلب": "Exemple de message de commande",
+ "، أريد تأكيد طلبي": ", je veux confirmer ma commande",
+ "أريد تأكيد طلبي": "Je veux confirmer ma commande",
+ "العرض: اشترِ 2 واحصل على الثالثة مجاناً": "Offre : achetez 2 et obtenez le troisième gratuit"
 }
