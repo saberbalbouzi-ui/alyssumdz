@@ -32,7 +32,7 @@
   };
   const TAB_PERM = {
     home: "analytics", orders: "orders", callcenter: "callcenter",
-    shipped: "ship", delivery: "ship", fees: "ship",
+    shipped: "ship", alerts: "ship", delivery: "ship", fees: "ship",
     finance: "finance", payments: "finance", costs: "finance", ads: "finance",
     customers: "customers", repeat: "marketing", coupons: "marketing", upsell: "marketing", loyalty: "marketing", social: "marketing", pixels: "marketing",
     reports: "analytics", pack: "pack",

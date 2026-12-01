@@ -117,19 +117,18 @@ const AdminDlvAlerts = (() => {
   function draw() {
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
     const L = active(), c = cfg(); const nb = $("nb-dlv"); if (nb) { nb.textContent = L.length > 99 ? "99+" : L.length; nb.classList.toggle("hidden", !(L.length > 0 && c.on)); }
-    try { ordersBar(L, c.on); } catch (e) { }
-    if (!c.on) { host.innerHTML = `<div class="dla-box empty"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${open ? settingsHtml() : ""}</div>`; return; }
-    host.innerHTML = `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${open ? settingsHtml() : ""}</div>`;
+    try { bell(L, c.on); } catch (e) { }
+    const hs = () => [host, pageHost()].filter(Boolean), put = h => hs().forEach(x => { x.innerHTML = h; });
+    if (!c.on) { put(`<div class="dla-box empty"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${open ? settingsHtml() : ""}</div>`); return; }
+    put(`<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${open ? settingsHtml() : ""}</div>`);
   }
-  /* شريط موجز أعلى صفحة «الطلبات» (التنبيهات الكاملة في «الطلبات المسجلة»): لا تُفوَّت طرود وصلت المكتب أو لم يردّ الزبون على موزّعها */
-  function ordersBar(L, on) {
-    const nd = L.filter(x => x.s.st === "desk").length, nn = L.length - nd;
-    [["tab-orders", "dlv-alerts-o"], ["tab-home", "dlv-alerts-h"]].forEach(([tid, hid]) => {
-      const t = $(tid); if (!t) return; let h = $(hid);
-      if (!on || !L.length) { if (h) h.remove(); return; }
-      if (!h) { h = document.createElement("div"); h.id = hid; t.insertBefore(h, t.firstChild); css(); h.addEventListener("click", () => { const b = document.querySelector('.nav-btn[onclick*="\'shipped\'"]'); try { A().tab("shipped", b); } catch (e) { } }); }
-      h.innerHTML = `<div class="dla-box" style="cursor:pointer;margin:.4rem 0 .8rem"><div class="dla-h"><b>🔔 تنبيهات التسليم</b><span class="dla-n">${L.length}</span>${nd ? `<span class="dla-chip" style="color:rgb(var(--g-mint-rgb))">📍 <span>وصل إلى المكتب</span> ${nd}</span>` : ""}${nn ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">📵 <span>لم يردّ على الموزّع</span> ${nn}</span>` : ""}<span class="dla-sp"></span><button type="button" class="small">فتح</button></div></div>`;
-    });
+  /* جرس التنبيهات في الشريط العلوي: عدد بالأحمر ويفتح صفحة «التنبيهات» (البطاقة نفسها بكل التنبيهات والإجراءات) */
+  function bell(L, on) {
+    const n = $("bell-n"); if (!n) return; const k = on ? L.length : 0; n.textContent = k > 99 ? "99+" : k; n.classList.toggle("hidden", !k);
+    const b = $("bell-btn"); if (b) b.classList.toggle("has", !!k);
+  }
+  function pageHost() {
+    const h = $("dlv-alerts-p"); if (h && !h._dla) { h._dla = 1; h.addEventListener("click", onClick); h.addEventListener("change", onChange); } return h;
   }
   function ensureHost() {
     let h = $("dlv-alerts"); if (h) return h; const b = $("ship-banner"); if (!b || !b.parentNode) return null;

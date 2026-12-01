@@ -16,7 +16,7 @@ const AdminEdition = (() => {
   const KEEP_DESIGN = ["builder", "studio", "store", "admtheme", "team", "imgtools", "imggen", "appcfg", "addons", "agent", "pbgen"];
   const BASIC_HIDE = ["studio", "imggen"];      // مولّد الصور جزء من «ستوديو ديزاين»
   /* أقسام التوصيل والمادي المحجوبة في نسخة الديجيتال (مطابقة لـAdminKind.PHYS) */
-  const PHYS = ["shipped", "callcenter", "pack", "dispatch", "delivery", "fees", "returns", "inventory", "sources", "blacklist", "market"];
+  const PHYS = ["shipped", "alerts", "callcenter", "pack", "dispatch", "delivery", "fees", "returns", "inventory", "sources", "blacklist", "market"];
   const D = () => (typeof AdminStores !== "undefined" && AdminStores.data && AdminStores.data()) || {};
   const owner = () => { try { const m = AdminRoles.state && AdminRoles.state.me; return !m || m.owner !== false; } catch (e) { return true; } };
   const edition = () => { const e = D().edition; return EDS.some(x => x[0] === e) ? e : "pro"; };

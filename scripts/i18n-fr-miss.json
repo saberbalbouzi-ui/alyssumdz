@@ -1801,5 +1801,7 @@
  "إظهار وإخفاء عناصر النموذج": "Afficher et masquer les éléments du formulaire",
  "اختر ما يظهر في النموذج: كل خانة أو زر أو ملاحظة يمكن إخفاؤها": "Choisissez ce qui s'affiche dans le formulaire : chaque champ, bouton ou note peut être masqué",
  "تنسيق النموذج": "Style du formulaire",
- "زر «أضف إلى السلة»": "Bouton « Ajouter au panier »"
+ "زر «أضف إلى السلة»": "Bouton « Ajouter au panier »",
+ "التنبيهات": "Alertes",
+ "كل ما يحتاج إجراءً منك: طرود وصلت إلى المكتب وينتظرها الزبون، وزبائن لم يردّوا على الموزّع": "Tout ce qui demande votre action : colis arrivés au bureau en attente du client, et clients qui n'ont pas répondu au livreur"
 }
