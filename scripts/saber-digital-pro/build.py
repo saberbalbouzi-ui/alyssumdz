@@ -107,43 +107,18 @@ def sh(n, hid, eyebrow, title, lead=""):
     return (f'<div class="sh"><p class="eyebrow rv"><span class="sn">{n:02d}</span>{esc(eyebrow)}</p><div class="st">'
             f'<h2 class="h2 rv" id="{hid}" style="--d:.06s">{em(title)}</h2>' + (f'<p class="lead rv" style="--d:.12s">{esc(lead)}</p>' if lead else "") + '</div></div>')
 
-# ───────── رسوم توضيحية متجهية (مكتوبة هنا، بلا صور خارجية: حادة على كل الشاشات وبحجم بضع مئات البايتات) ─────────
-def svg(inner, vb="0 0 320 200", cls="ill"):
-    return f'<svg class="{cls}" viewBox="{vb}" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">{inner}</svg>'
+# ───────── الصور: WebP/AVIF متعددة العروض من make-images.py (images.json = الأسماء والعروض والأبعاد) ─────────
+IMG = json.load(open(HERE / "images.json", encoding="utf-8")) if (HERE / "images.json").exists() else {}
 
-ILL = {
- "blog": '<rect class="f s" x="46" y="26" width="132" height="150" rx="10"/><rect class="w" x="62" y="44" width="72" height="9" rx="4"/><rect class="d" x="62" y="66" width="100" height="6" rx="3"/><rect class="d" x="62" y="80" width="88" height="6" rx="3"/><rect class="d" x="62" y="94" width="100" height="6" rx="3"/><rect class="l" x="62" y="116" width="40" height="14" rx="7"/><rect class="d" x="108" y="116" width="40" height="14" rx="7"/><rect class="d" x="62" y="142" width="64" height="6" rx="3"/><circle class="f" cx="234" cy="86" r="38"/><circle class="ls" cx="234" cy="86" r="34"/><path class="ls" d="M259 112l28 28"/><rect class="d" x="214" y="92" width="9" height="16" rx="2"/><rect class="d" x="228" y="82" width="9" height="26" rx="2"/><rect class="l" x="242" y="70" width="9" height="38" rx="2"/>',
- "refresh": '<rect class="f s" x="46" y="26" width="128" height="150" rx="10"/><rect class="w" x="62" y="44" width="64" height="9" rx="4"/><rect class="d" x="62" y="66" width="96" height="6" rx="3"/><rect class="d" x="62" y="80" width="80" height="6" rx="3"/><rect class="d" x="62" y="94" width="96" height="6" rx="3"/><rect class="d" x="62" y="108" width="60" height="6" rx="3"/><circle class="f" cx="236" cy="100" r="46"/><path class="ls" d="M270 80a36 36 0 1 0 4 26"/><path class="ls" d="M272 64v18h-18"/><path class="ls" d="M219 102l12 12 22-26"/>',
- "landing": '<rect class="f s" x="30" y="26" width="260" height="148" rx="12"/><circle class="d" cx="46" cy="42" r="3.5"/><circle class="d" cx="58" cy="42" r="3.5"/><circle class="d" cx="70" cy="42" r="3.5"/><rect class="f" x="46" y="56" width="228" height="58" rx="8"/><rect class="w" x="62" y="70" width="112" height="10" rx="5"/><rect class="d" x="62" y="88" width="150" height="6" rx="3"/><rect class="l" x="62" y="100" width="64" height="18" rx="9"/><path class="l" d="M142 108l10 24 5-9 9-4z"/><rect class="d" x="46" y="130" width="70" height="32" rx="6"/><rect class="d" x="126" y="130" width="70" height="32" rx="6"/><rect class="d" x="206" y="130" width="68" height="32" rx="6"/>',
- "product": '<rect class="f s" x="40" y="26" width="112" height="72" rx="10"/><rect class="d" x="52" y="36" width="88" height="36" rx="6"/><rect class="w" x="52" y="80" width="50" height="6" rx="3"/><rect class="l" x="112" y="78" width="28" height="10" rx="5"/><rect class="f s" x="168" y="26" width="112" height="72" rx="10"/><rect class="d" x="180" y="36" width="88" height="36" rx="6"/><rect class="w" x="180" y="80" width="50" height="6" rx="3"/><rect class="l" x="240" y="78" width="28" height="10" rx="5"/><rect class="f s" x="40" y="108" width="112" height="72" rx="10"/><rect class="d" x="52" y="118" width="88" height="36" rx="6"/><rect class="w" x="52" y="162" width="50" height="6" rx="3"/><rect class="l" x="112" y="160" width="28" height="10" rx="5"/><rect class="f s" x="168" y="108" width="112" height="72" rx="10"/><rect class="d" x="180" y="118" width="88" height="36" rx="6"/><rect class="w" x="180" y="162" width="50" height="6" rx="3"/><rect class="l" x="240" y="160" width="28" height="10" rx="5"/>',
- "guides": '<rect class="f s" x="34" y="30" width="124" height="140" rx="10"/><rect class="l" x="48" y="44" width="56" height="10" rx="5"/><path class="ls" d="M50 76l6 6 11-13"/><rect class="d" x="76" y="74" width="66" height="6" rx="3"/><path class="ls" d="M50 102l6 6 11-13"/><rect class="d" x="76" y="100" width="56" height="6" rx="3"/><path class="ls" d="M50 128l6 6 11-13"/><rect class="d" x="76" y="126" width="62" height="6" rx="3"/><rect class="f s" x="166" y="30" width="120" height="140" rx="10"/><rect class="w" x="180" y="44" width="56" height="10" rx="5"/><rect class="d" x="180" y="74" width="92" height="6" rx="3"/><rect class="d" x="180" y="92" width="76" height="6" rx="3"/><rect class="d" x="180" y="110" width="92" height="6" rx="3"/><rect class="d" x="180" y="128" width="64" height="6" rx="3"/>',
- "website": '<rect class="f s" x="30" y="34" width="196" height="122" rx="10"/><path class="f s" d="M18 160h220l-14 14H32z"/><rect class="d" x="44" y="46" width="168" height="8" rx="4"/><rect class="f" x="44" y="62" width="168" height="46" rx="6"/><rect class="w" x="56" y="74" width="80" height="9" rx="4"/><rect class="l" x="56" y="90" width="44" height="12" rx="6"/><rect class="d" x="44" y="116" width="52" height="26" rx="5"/><rect class="d" x="102" y="116" width="52" height="26" rx="5"/><rect class="d" x="160" y="116" width="52" height="26" rx="5"/><rect class="f s" x="236" y="62" width="58" height="112" rx="12"/><rect class="d" x="246" y="76" width="38" height="6" rx="3"/><rect class="f" x="246" y="90" width="38" height="30" rx="5"/><rect class="l" x="246" y="130" width="38" height="12" rx="6"/><rect class="d" x="246" y="150" width="38" height="6" rx="3"/>',
- "ecommerce": '<path class="f s" d="M40 34h142l-46 54v46l-50 24V88z"/><path class="l" d="M64 52h94l-12 14H76z"/><path class="d" d="M82 78h58l-8 10H90z"/><path class="ls" d="M206 64h22l12 52h46l10-38H234"/><circle class="l" cx="252" cy="136" r="7"/><circle class="l" cx="288" cy="136" r="7"/><path class="ls" d="M226 150h74"/>',
- "audit": '<path class="s" d="M52 144a74 74 0 0 1 148 0"/><path class="ls" d="M52 144A74 74 0 0 1 187 102"/><path class="ls" d="M126 144l40-38"/><circle class="l" cx="126" cy="144" r="7"/><rect class="d" x="54" y="160" width="144" height="6" rx="3"/><rect class="f s" x="214" y="34" width="76" height="132" rx="10"/><path class="ls" d="M226 62l6 6 11-13"/><rect class="d" x="248" y="60" width="32" height="6" rx="3"/><path class="ls" d="M226 94l6 6 11-13"/><rect class="d" x="248" y="92" width="32" height="6" rx="3"/><circle class="s" cx="232" cy="130" r="7"/><rect class="l" x="248" y="127" width="32" height="6" rx="3"/>',
- "ai": '<rect class="f s" x="34" y="32" width="150" height="48" rx="16"/><rect class="w" x="50" y="48" width="86" height="7" rx="3"/><rect class="d" x="50" y="62" width="64" height="6" rx="3"/><rect class="l" x="120" y="96" width="158" height="48" rx="16"/><rect x="136" y="112" width="92" height="7" rx="3" fill="#0a0c07"/><rect x="136" y="126" width="68" height="6" rx="3" fill="#0a0c07" opacity=".55"/><rect class="f s" x="34" y="156" width="110" height="28" rx="12"/><circle class="l" cx="52" cy="170" r="4"/><circle class="d" cx="66" cy="170" r="4"/><circle class="d" cx="80" cy="170" r="4"/><circle class="f s" cx="252" cy="52" r="22"/><circle class="l" cx="244" cy="50" r="3"/><circle class="l" cx="260" cy="50" r="3"/><path class="ls" d="M243 62q9 6 18 0"/>',
-}
+def pic(name, alt, sizes, A, eager=False, cls=""):
+    """<picture> بمصدرَي AVIF وWebP وsrcset وأبعاد صريحة (لا CLS). الصورة العلوية (LCP) eager + fetchpriority، والباقي lazy."""
+    m = IMG[name]; ws = m["widths"]
+    ss = lambda ext: ", ".join(f"{A}img/{name}-{w}.{ext} {w}w" for w in ws)
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<picture><source type="image/avif" srcset="{ss("avif")}" sizes="{sizes}"><source type="image/webp" srcset="{ss("webp")}" sizes="{sizes}">'
+            f'<img{(" class=" + chr(34) + cls + chr(34)) if cls else ""} src="{A}img/{name}-{ws[-1]}.webp" width="{m["w"]}" height="{m["h"]}" alt="{esc(alt)}" {load}></picture>')
 
-HERO_SVG = '''<svg class="hv-svg" viewBox="0 0 600 470" focusable="false" aria-hidden="true"><defs><radialGradient id="hg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#c9ff2f" stop-opacity=".22"/><stop offset="1" stop-color="#c9ff2f" stop-opacity="0"/></radialGradient><linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ff2f" stop-opacity=".30"/><stop offset="1" stop-color="#c9ff2f" stop-opacity=".04"/></linearGradient></defs>
-<ellipse cx="300" cy="240" rx="290" ry="220" fill="url(#hg)"/>
-<g class="lap"><rect class="f s" x="44" y="42" width="410" height="270" rx="20"/><circle class="d" cx="68" cy="66" r="5"/><circle class="d" cx="86" cy="66" r="5"/><circle class="d" cx="104" cy="66" r="5"/><rect class="d" x="130" y="59" width="150" height="14" rx="7"/><rect class="d" x="320" y="62" width="30" height="8" rx="4"/><rect class="d" x="360" y="62" width="30" height="8" rx="4"/><rect class="d" x="400" y="62" width="30" height="8" rx="4"/>
-<rect x="66" y="92" width="366" height="126" rx="14" fill="url(#hb)" stroke="rgba(201,255,47,.25)"/><rect class="w" x="90" y="116" width="190" height="16" rx="8"/><rect class="w" x="90" y="142" width="140" height="16" rx="8"/><rect class="d" x="90" y="170" width="170" height="8" rx="4"/><rect class="l" x="90" y="188" width="92" height="22" rx="11"/>
-<rect class="d" x="318" y="116" width="96" height="84" rx="10"/><path class="ls" d="M330 184l22-28 18 18 16-34 20 26"/>
-<rect class="f s" x="66" y="232" width="112" height="62" rx="10"/><rect class="f s" x="190" y="232" width="112" height="62" rx="10"/><rect class="f s" x="314" y="232" width="118" height="62" rx="10"/><rect class="d" x="78" y="244" width="60" height="7" rx="3"/><rect class="d" x="202" y="244" width="60" height="7" rx="3"/><rect class="d" x="326" y="244" width="60" height="7" rx="3"/><rect class="l" x="78" y="268" width="34" height="10" rx="5"/><rect class="l" x="202" y="268" width="34" height="10" rx="5"/><rect class="l" x="326" y="268" width="34" height="10" rx="5"/></g>
-<path class="f s" d="M24 322h450l-26 28H50z"/>
-<g class="dash"><rect class="f s dc" x="22" y="316" width="232" height="132" rx="18"/><rect class="w" x="42" y="336" width="86" height="10" rx="5"/><rect class="d" x="42" y="354" width="56" height="7" rx="3"/><rect class="d" x="44" y="404" width="22" height="30" rx="4"/><rect class="d" x="76" y="392" width="22" height="42" rx="4"/><rect class="d" x="108" y="380" width="22" height="54" rx="4"/><rect class="d" x="140" y="388" width="22" height="46" rx="4"/><rect class="l" x="172" y="366" width="22" height="68" rx="4"/><path class="ls" d="M44 392l32-14 32-14 32 10 32-24 30-18"/><circle class="l" cx="206" cy="332" r="6"/></g>
-<g class="ph"><rect class="f s pc" x="388" y="150" width="170" height="300" rx="30"/><rect class="d" x="440" y="162" width="66" height="8" rx="4"/><rect class="f" x="406" y="184" width="134" height="86" rx="12"/><path class="ls" d="M418 252l28-30 22 20 22-34 36 30"/><rect class="w" x="406" y="284" width="104" height="10" rx="5"/><rect class="d" x="406" y="302" width="80" height="7" rx="3"/><rect class="f s" x="406" y="322" width="62" height="58" rx="9"/><rect class="f s" x="478" y="322" width="62" height="58" rx="9"/><rect class="d" x="414" y="330" width="46" height="26" rx="5"/><rect class="d" x="486" y="330" width="46" height="26" rx="5"/><rect class="l" x="414" y="364" width="28" height="9" rx="4"/><rect class="l" x="486" y="364" width="28" height="9" rx="4"/><rect class="l" x="406" y="396" width="134" height="30" rx="15"/></g>
-<g class="orb"><circle class="f s" cx="520" cy="86" r="34"/><circle class="ls" cx="516" cy="82" r="13"/><path class="ls" d="M526 92l12 12"/></g>
-<g class="orb"><rect class="f s" x="40" y="12" width="94" height="40" rx="20"/><circle class="l" cx="62" cy="32" r="6"/><rect class="d" x="76" y="28" width="44" height="8" rx="4"/></g></svg>'''
-
-# صور مصغّرة لعيّنات الحلول (لقطات واجهات): مشاهد صغيرة بلا نصوص
-SCENE = {
- "realestate": '<rect class="d" x="0" y="0" width="300" height="120" opacity=".0"/><path class="f" d="M0 96h300v24H0z"/><path class="ls" d="M0 100q25-8 50 0t50 0 50 0 50 0 50 0 50 0" opacity=".5"/><rect class="f s" x="40" y="40" width="46" height="60" rx="3"/><rect class="f s" x="92" y="22" width="54" height="78" rx="3"/><rect class="f s" x="152" y="48" width="40" height="52" rx="3"/><rect class="f s" x="198" y="34" width="60" height="66" rx="3"/><g class="l"><rect x="52" y="52" width="8" height="8" rx="1.5"/><rect x="66" y="52" width="8" height="8" rx="1.5"/><rect x="104" y="36" width="8" height="8" rx="1.5"/><rect x="122" y="52" width="8" height="8" rx="1.5"/><rect x="210" y="48" width="8" height="8" rx="1.5"/><rect x="228" y="64" width="8" height="8" rx="1.5"/></g><g class="d"><rect x="52" y="70" width="8" height="8" rx="1.5"/><rect x="104" y="56" width="8" height="8" rx="1.5"/><rect x="122" y="72" width="8" height="8" rx="1.5"/><rect x="164" y="62" width="8" height="8" rx="1.5"/><rect x="210" y="68" width="8" height="8" rx="1.5"/></g>',
- "clinic": '<circle class="f" cx="236" cy="52" r="54"/><circle class="f" cx="70" cy="86" r="34"/><rect class="l" x="224" y="28" width="24" height="48" rx="6"/><rect class="l" x="212" y="40" width="48" height="24" rx="6"/><path class="ls" d="M20 92h48l10-24 16 44 14-30h40" opacity=".9"/><rect class="d" x="150" y="96" width="100" height="6" rx="3"/>',
- "ecom": '<rect class="f s" x="22" y="26" width="76" height="70" rx="8"/><rect class="d" x="30" y="34" width="60" height="38" rx="5"/><rect class="l" x="30" y="80" width="26" height="8" rx="4"/><rect class="f s" x="112" y="26" width="76" height="70" rx="8"/><rect class="d" x="120" y="34" width="60" height="38" rx="5"/><rect class="l" x="120" y="80" width="26" height="8" rx="4"/><rect class="f s" x="202" y="26" width="76" height="70" rx="8"/><rect class="d" x="210" y="34" width="60" height="38" rx="5"/><rect class="l" x="210" y="80" width="26" height="8" rx="4"/>',
- "dash": '<rect class="d" x="26" y="64" width="22" height="36" rx="4"/><rect class="d" x="58" y="50" width="22" height="50" rx="4"/><rect class="d" x="90" y="38" width="22" height="62" rx="4"/><rect class="d" x="122" y="48" width="22" height="52" rx="4"/><rect class="l" x="154" y="24" width="22" height="76" rx="4"/><path class="ls" d="M26 62l32-14 32-14 32 10 32-24" opacity=".9"/><circle class="s" cx="238" cy="62" r="30"/><path class="ls" d="M238 32a30 30 0 0 1 28 40"/>',
-}
-
-def hero(c):
+def hero(c, A):
     h = c["hero"]; v = h["visual"]
     tags = "".join(f"<li>{esc(t)}</li>" for t in h["tags"])
     chips = "".join(f"<li>{esc(t)}</li>" for t in v["chips"])
@@ -151,10 +126,10 @@ def hero(c):
 <div class="hl"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h1 class="h1 rv" id="h-hero" style="--d:.06s">{em(h["title"])}</h1><p class="lead rv" style="--d:.12s">{esc(h["lead"])}</p>
 <div class="cta-row rv" style="--d:.18s"><a class="btn primary" href="#contact">{esc(h["ctaPrimary"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#work">{esc(h["ctaSecondary"])}</a></div>
 <ul class="tags rv" style="--d:.24s">{tags}</ul></div>
-<div class="hr rv" style="--d:.16s"><div class="hv2" role="img" aria-label="{esc(v["label"])}">{HERO_SVG}</div><ul class="vchips" aria-hidden="true">{chips}</ul></div>
+<div class="hr rv" style="--d:.16s"><figure class="hv2">{pic("hero", v["label"], "(min-width:981px) 46vw, 92vw", A, True, "hv-img")}<ul class="vchips" aria-hidden="true">{chips}</ul></figure></div>
 </div></div></section>'''
 
-def services(c):
+def services(c, A):
     s = c["services"]; lst = s["list"]; L = s["labels"]
     groups = ""
     for gi, g in enumerate(s["groups"], 1):
@@ -162,38 +137,35 @@ def services(c):
         for k, x in enumerate([y for y in lst if y["group"] == g["id"]], 1):
             checks = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["items"])
             badge = f'<span class="bdg">{esc(L["badge"])}</span>' if x["priority"] else ""
-            cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{svg(ILL[x["id"]])}{badge}</div>
+            cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{pic("svc-" + x["id"], x["alt"], ("(min-width:1100px) 620px, (min-width:700px) 48vw, 92vw" if len([y for y in lst if y["group"] == g["id"]]) == 2 else "(min-width:1100px) 360px, (min-width:700px) 45vw, 92vw"), A)}{badge}</div>
 <div class="cb"><h4 id="h-{x["id"]}">{esc(x["name"])}</h4><p class="sd">{esc(x["short"])}</p>
 <details class="dt"><summary><span>{esc(L["details"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="dd"><p class="lb">{esc(L["problem"])}</p><p>{esc(x["problem"])}</p><p class="lb">{esc(L["deliverables"])}</p><ul class="checks">{checks}</ul><p class="lb">{esc(L["bestFor"])}</p><p>{esc(x["bestFor"])}</p><p class="lb">{esc(L["provide"])}</p><p>{esc(x["provide"])}</p></div></details>
 <a class="btn primary sm" href="#contact" data-service="{esc(x["name"])}" aria-label="{esc(L["start"])}: {esc(x["name"])}">{esc(L["start"])}{ic("arrow","arr")}</a></div></article></li>'''
-        groups += f'<div class="grp" id="grp-{g["id"]}"><div class="gh rv"><span class="n" aria-hidden="true">{esc(g["n"])}</span><h3>{esc(g["t"])}</h3><p>{esc(g["d"])}</p></div><ul class="cards">{cards}</ul></div>'
+        groups += f'<div class="grp" id="grp-{g["id"]}"><div class="gh rv"><span class="n" aria-hidden="true">{esc(g["n"])}</span><h3>{esc(g["t"])}</h3><p>{esc(g["d"])}</p></div><ul class="cards c{len([y for y in lst if y["group"] == g["id"]])}">{cards}</ul></div>'
     return f'''<section class="sec" id="services" aria-labelledby="h-services"><div class="wrap">{sh(1, "h-services", s["eyebrow"], s["title"], s["lead"])}{groups}</div></section>'''
 
-def work(c):
+def work(c, A):
     w = c["work"]
     items = ""
     for k, x in enumerate(w["cases"]):
-        m = x["mock"]
         pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["points"])
-        tg = "".join(f"<span>{esc(t)}</span>" for t in m["tags"])
-        items += f'''<li class="rv"><article class="show" aria-labelledby="h-show-{x["id"]}"><div class="mk-w"><span class="demo-chip">{esc(c["ui"]["demoLabel"])}</span>
-<div class="mk mk-{x["id"]}" role="group" aria-label="{esc(x["title"])}"><div class="mk-bar" aria-hidden="true"><i></i><i></i><i></i><b>{esc(m["brand"])}</b></div><div class="mk-art" aria-hidden="true">{svg(SCENE[x["id"]], "0 0 300 120", "scn")}</div>
-<div class="mk-body"><div class="mk-h">{esc(m["head"])}</div><div class="mk-s">{esc(m["sub"])}</div><span class="mk-b">{esc(m["cta"])}</span><div class="mk-t">{tg}</div></div></div></div>
+        items += f'''<li class="rv"><article class="show" aria-labelledby="h-show-{x["id"]}"><figure class="shot"><span class="demo-chip">{esc(c["ui"]["demoLabel"])}</span>{pic("case-" + x["id"], x["alt"], "(min-width:901px) 52vw, 92vw", A)}<figcaption class="cap"><b>{esc(x["mock"]["brand"])}</b><span class="ch">{esc(x["mock"]["head"])}</span><span class="cs">{esc(x["mock"]["sub"])}</span><span class="cb2">{esc(x["mock"]["cta"])}</span></figcaption></figure>
 <div class="sx"><span class="tg">{esc(x["tag"])}</span><h3 id="h-show-{x["id"]}">{esc(x["title"])}</h3><p>{esc(x["context"])}</p><ul class="pts">{pts}</ul></div></article></li>'''
     return f'''<section class="sec band" id="work" aria-labelledby="h-work"><div class="wrap">{sh(2, "h-work", w["eyebrow"], w["title"], w["lead"])}<ul class="shows">{items}</ul></div></section>'''
 
-def approach(c):
+def approach(c, A):
     a = c["approach"]; Lb = a["labels"]
     steps = "".join(f'<li class="step rv" style="--d:{.07*k}s"><span class="dot" aria-hidden="true">{esc(x["n"])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p><div class="appr"><b>{esc(Lb["approve"])}</b><span>{esc(x["approve"])}</span></div></li>' for k, x in enumerate(a["steps"]))
-    return f'''<section class="sec" id="approach" aria-labelledby="h-approach"><div class="wrap">{sh(3, "h-approach", a["eyebrow"], a["title"], a["lead"])}<ol class="steps">{steps}</ol></div></section>'''
+    fig = f'<figure class="proc-fig rv">{pic("process", a["visual"]["alt"], "(min-width:1200px) 1160px, 94vw", A)}' + "".join(f'<span class="pn" aria-hidden="true" style="--p:{[15.5, 38, 63, 87.5][k]}%">{esc(x["n"])}</span>' for k, x in enumerate(a["steps"])) + "</figure>"
+    return f'''<section class="sec" id="approach" aria-labelledby="h-approach"><div class="wrap">{sh(3, "h-approach", a["eyebrow"], a["title"], a["lead"])}{fig}<ol class="steps">{steps}</ol></div></section>'''
 
 WHY_ICONS = ["compass", "layers", "globe", "shield", "funnel", "team"]
-def why(c):
+def why(c, A):
     w = c["why"]; sp = w["specimen"]; se = w["sectors"]
     items = "".join(f'<li class="rv" style="--d:{.05*k}s"><span class="ic">{ic(WHY_ICONS[k])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(w["items"]))
     spec = "".join(f'<li><span class="lg" aria-hidden="true">{esc(x["lang"].upper())}</span><span lang="{x["lang"]}" dir="{x["dir"]}">{esc(x["text"])}</span></li>' for x in sp["items"])
     sec = "".join(f"<li>{esc(t)}</li>" for t in se["items"])
-    return f'''<section class="sec band" id="why" aria-labelledby="h-why"><div class="wrap">{sh(4, "h-why", w["eyebrow"], w["title"], w["lead"])}<ul class="why-grid">{items}</ul>
+    return f'''<section class="sec band" id="why" aria-labelledby="h-why"><div class="wrap">{sh(4, "h-why", w["eyebrow"], w["title"], w["lead"])}<div class="why-wrap"><figure class="why-fig rv">{pic("why", w["visual"]["alt"], "(min-width:981px) 40vw, 92vw", A)}</figure><ul class="why-grid">{items}</ul></div>
 <div class="why-foot"><div class="spc rv"><p class="lb" id="sp-l">{esc(sp["label"])}</p><ul aria-labelledby="sp-l">{spec}</ul></div><div class="sec-l rv" style="--d:.08s"><p class="lb" id="se-l">{esc(se["label"])}</p><ul aria-labelledby="se-l">{sec}</ul></div></div></div></section>'''
 
 def faq(c):
@@ -251,8 +223,8 @@ def build():
     (OUT / "assets" / "js" / "site.js").write_text(js, encoding="utf-8")
     ver = hashlib.md5((css + js).encode()).hexdigest()[:8]
     for lang in LANGS:
-        c = json.load(open(HERE / "content" / f"{lang}.json", encoding="utf-8"))
-        page = head(c, lang, ver) + header(c, lang) + hero(c) + services(c) + work(c) + approach(c) + why(c) + faq(c) + contact(c) + footer(c, lang)
+        c = json.load(open(HERE / "content" / f"{lang}.json", encoding="utf-8")); A = rel(lang)[0]
+        page = head(c, lang, ver) + header(c, lang) + hero(c, A) + services(c, A) + work(c, A) + approach(c, A) + why(c, A) + faq(c) + contact(c) + footer(c, lang)
         page = page.replace("JSVER", ver)
         if lang == "ar":   # مقابل إنجليزي بين قوسين داخل نص عربي: كتلة LTR مستقلة كي لا تنقسم الأقواس/تنعكس عند التفاف السطر (RTL)
             head_, body_ = page.split("<body>", 1)
