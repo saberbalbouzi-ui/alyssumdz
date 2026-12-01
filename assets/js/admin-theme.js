@@ -180,6 +180,32 @@
       m.insertBefore(b, m.firstChild);
     });
   }
-  function boot(){ T.mountSwitch(); mountMore(); mountModalX(); setTimeout(mountModalX, 1500); }
+  /* قاعدة المنصة (لكل الزبائن): في منتصف الشريط العلوي يظهر شعار المتجر إن وُجد (theme.logo.url) وإلا اسم المتجر (panelName أو اسم الموقع) */
+  var BR = { url: "", sig: "", tried: false };
+  function brandLogo(){ try{ var t = window.Admin && Admin.theme, u = t && t.logo && t.logo.url; if(u) return String(u); }catch(e){} return BR.url; }
+  function paintBrand(){
+    var h = document.querySelector("#app .top>h1"); if(!h) return; if(h.getAttribute("data-t0") == null) h.setAttribute("data-t0", (h.textContent || "").trim());
+    var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", sig = u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
+    h.classList.add("brand"); h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
+    if(u){ var im = document.createElement("img"); im.src = u; im.alt = n; im.onerror = function(){ BR.url = ""; try{ if(window.Admin && Admin.theme && Admin.theme.logo) Admin.theme.logo.url = ""; }catch(e){} h.textContent = n; BR.sig = ""; }; h.appendChild(im); } else h.textContent = n;
+    if(!h._bh){ h._bh = 1; h.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); }
+  }
+  window.AdminPaintBrand = paintBrand;
+  /* الهاتف: زر ليموني للوحة التحكم (الرئيسية) أقصى اليمين قبل اسم المتجر، وأيقونة ☰ بسطرين غير متساويين (تصميم صاحب المتجر) */
+  function mountHome(){
+    var top = document.querySelector("#app .top"); if(!top) return;
+    if(!document.getElementById("top-home")){
+      var b = document.createElement("button"); b.type = "button"; b.id = "top-home"; b.setAttribute("aria-label", "لوحة التحكم"); b.title = "لوحة التحكم";
+      b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>';
+      b.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); top.insertBefore(b, top.firstChild);
+    }
+    var m = document.getElementById("top-menu"); if(m && m.getAttribute("data-ic") !== "2"){ m.setAttribute("data-ic", "2"); m.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h8"/></svg>'; }
+  }
+  function brandInit(){
+    mountHome(); setTimeout(mountHome, 1500); setTimeout(mountHome, 4000); paintBrand();
+    if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.logo && j.logo.url){ BR.url = String(j.logo.url); paintBrand(); } }).catch(function(){}); }catch(e){} }, 2500); }
+    var k = 0, t = setInterval(function(){ try{ var A = window.Admin; if(A && A.renderTheme && !A.__brHook){ A.__brHook = 1; var o = A.renderTheme; A.renderTheme = function(){ var r = o.apply(this, arguments); try{ BR.sig = ""; paintBrand(); }catch(e){} return r; }; } paintBrand(); }catch(e){} if(++k > 20) clearInterval(t); }, 1500);
+  }
+  function boot(){ T.mountSwitch(); mountMore(); mountModalX(); setTimeout(mountModalX, 1500); brandInit(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

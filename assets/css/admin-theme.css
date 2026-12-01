@@ -566,3 +566,21 @@ html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,2
 #co-host>#tab-checkout>.card:first-child>div:first-child{display:none}
 #co-host>#tab-checkout>.card:first-child{justify-content:flex-end}
 
+/* شعار المتجر (أو اسمه) في الشريط العلوي — قاعدة المنصة لكل الزبائن (يمين الشريط بجانب زر لوحة التحكم الليموني، كتصميم صاحب المتجر) */
+#app .top>h1.brand{display:flex!important;align-items:center;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .top>h1.brand::before{content:none!important}
+#app .top>h1.brand img{display:block;max-height:34px;max-width:100%;width:auto;object-fit:contain}
+html.glass body #app .top>h1.brand:not(#_){color:#fff!important;background:none!important;text-shadow:none!important;box-shadow:none!important}
+html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px}
+#app .top>#top-home{display:none}
+@media (max-width:760px){
+  /* شريط الهاتف كتصميم صاحب المتجر: كبسولة بيضاء؛ يميناً: زر لوحة التحكم الليموني ثم اسم/شعار المتجر؛ يساراً دوائر: بحث، تنبيهات، قائمة */
+  #app .top{border-radius:34px!important;padding:8px 10px!important;gap:8px!important;min-height:58px}
+  #app .top>#top-home{display:inline-flex!important;order:1;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:14px;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;box-shadow:none;cursor:pointer}
+  #app .top>h1.brand{order:2;flex:1 1 0!important;justify-content:flex-start;font-size:1.05rem!important;margin-inline-start:2px!important}
+  #app .top>#top-search{order:3}#app .top>#bell-btn{order:4}#app .top>#top-menu{order:5}
+  html body #app .top>#top-search:not(#_):not(#__),html body #app .top>#bell-btn:not(#_):not(#__),html body #app .top>#top-menu:not(#_):not(#__){border-radius:50%!important;width:40px;height:40px;flex:0 0 40px;background:#eef1f6!important;color:#0f172a!important;border:0!important;box-shadow:none!important}
+  html.glass body #app .top>#top-search:not(#_):not(#__),html.glass body #app .top>#bell-btn:not(#_):not(#__),html.glass body #app .top>#top-menu:not(#_):not(#__){background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body #app .top>#top-search:not(#_):not(#__) svg,html body #app .top>#bell-btn:not(#_):not(#__) svg,html body #app .top>#top-menu:not(#_):not(#__) svg{stroke:currentColor!important;color:inherit!important}
+  #app .top>#bell-btn #bell-n{top:-3px;inset-inline-end:-3px}
+}

@@ -1,5 +1,5 @@
-/* رأس الصفحات المفتوحة خارج القائمة الجانبية (قاعدة دائمة): كل صفحة تُفتح من جرس أو شارة أو زر (لا من القائمة) يعلوها اسمها وزر «رجوع» يعيدك إلى الصفحة التي كنت فيها وإلى موضع التمرير نفسه.
-   صفحة جديدة بهذا النمط: أضف معرّف تبويبها واسمها إلى TITLES هنا (مشتركة لكل العملاء: لا شيء خاص بمتجر). */
+/* Page head for tabs opened outside the side menu (platform rule): title + "back" button returning to the previous tab and scroll position.
+   New page of this kind: add its tab id and title to TITLES below (shared by all customers: nothing store-specific). */
 const AdminPageHead = (() => {
   const TITLES = { alerts: "التنبيهات", pending: "تعديلات بانتظار التأكيد" };
   const from = {};      /* تبويب → { t, btn, y } حيث كنا قبل فتحه */
