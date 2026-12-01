@@ -562,3 +562,7 @@ html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,2
   #app .side-nav #nav-ft .ft-row.out{margin-top:.8rem;margin-bottom:0;color:var(--g-err,#ef4444)!important;background:rgba(239,68,68,.12)!important;border-color:rgba(239,68,68,.45)!important;justify-content:center}
 }
 
+/* إعدادات «نموذج الطلب» داخل صفحة الإضافة: عنوان البطاقة مكرّر مع عنوان الإضافة فيُخفى ويبقى «حفظ ونشر» */
+#co-host>#tab-checkout>.card:first-child>div:first-child{display:none}
+#co-host>#tab-checkout>.card:first-child{justify-content:flex-end}
+
