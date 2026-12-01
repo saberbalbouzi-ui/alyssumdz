@@ -137,7 +137,7 @@ def services(c, A):
         for k, x in enumerate([y for y in lst if y["group"] == g["id"]], 1):
             checks = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["items"])
             badge = f'<span class="bdg">{esc(L["badge"])}</span>' if x["priority"] else ""
-            cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{pic("svc-" + x["id"], x["alt"], "(min-width:1100px) 360px, (min-width:700px) 45vw, 92vw", A)}{badge}</div>
+            cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{pic("svc-" + x["id"], x["alt"], ("(min-width:1100px) 620px, (min-width:700px) 48vw, 92vw" if len([y for y in lst if y["group"] == g["id"]]) == 2 else "(min-width:1100px) 360px, (min-width:700px) 45vw, 92vw"), A)}{badge}</div>
 <div class="cb"><h4 id="h-{x["id"]}">{esc(x["name"])}</h4><p class="sd">{esc(x["short"])}</p>
 <details class="dt"><summary><span>{esc(L["details"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="dd"><p class="lb">{esc(L["problem"])}</p><p>{esc(x["problem"])}</p><p class="lb">{esc(L["deliverables"])}</p><ul class="checks">{checks}</ul><p class="lb">{esc(L["bestFor"])}</p><p>{esc(x["bestFor"])}</p><p class="lb">{esc(L["provide"])}</p><p>{esc(x["provide"])}</p></div></details>
 <a class="btn primary sm" href="#contact" data-service="{esc(x["name"])}" aria-label="{esc(L["start"])}: {esc(x["name"])}">{esc(L["start"])}{ic("arrow","arr")}</a></div></article></li>'''
