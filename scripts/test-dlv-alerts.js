@@ -16,6 +16,7 @@ const { chromium } = require("playwright");
     A.setShipRaw("D1", "En attente du client"); A.setShipRaw("N1", "Tentative échouée"); A.setShipRaw("L1", "En livraison"); A.setShipRaw("F1", "En attente du client");
     await AdminDlvAlerts.load(); await W(1500); AdminDlvAlerts.tick(); await W(300);
     o.active = AdminDlvAlerts.active().map(x => x.o.id).sort(); o.toast = msgs.some(m => /وصل إلى المكتب/.test(m) && /لم يجب/.test(m));
+    { const bar = document.getElementById("dlv-alerts-o"); o.bar = !!bar && bar.parentNode.id === "tab-orders" && bar.querySelector(".dla-n").textContent === "2" && /1/.test(bar.innerText); bar && bar.querySelector(".dla-box").click(); await W(400); o.barHome = !!document.querySelector("#tab-home > #dlv-alerts-h .dla-n"); o.barGo = !document.getElementById("tab-shipped").classList.contains("hidden"); }
     A.tab("shipped"); await W(800); AdminDlvAlerts.tick(); await W(300);
     const box = document.getElementById("dlv-alerts"); o.box = !!box && !!box.querySelector(".dla-n") && box.querySelectorAll(".dla-row").length === 2; o.badge = (document.getElementById("nb-dlv") || {}).textContent;
     const row = id => box.querySelector('.dla-row[data-id="' + id + '"]'); const wa = row("D1").querySelector('a[data-dla="wa"]'); const href = decodeURIComponent(wa.getAttribute("href")); o.wa = /wa\.me\/213550123456/.test(href) && /كريم/.test(href) && /Bab Ezzouar/.test(href) && /yal-D1/.test(href); o.call = row("D1").querySelector('a[data-dla="call"]').getAttribute("href");
@@ -34,6 +35,7 @@ const { chromium } = require("playwright");
   t("تصنيف الحالات: يصل المكتب / لم يردّ ← تنبيه، وغيرها بلا تنبيه", R.stages.desk1 === "desk" && R.stages.desk2 === "desk" && R.stages.desk3 === "desk" && R.stages.noans1 === "noans" && R.stages.noans2 === "noans" && R.stages.noans3 === "noans" && !R.stages.none1 && !R.stages.none2 && !R.stages.none3 && !R.stages.none4 && !R.stages.none5 && !R.stages.none6, R.stages);
   t("التنبيهات للطرد في المكتب ولمن لم يردّ فقط (لا المسلَّم ولا الجاري توصيله ولا المنتهي)", JSON.stringify(R.active) === '["D1","N1"]', R.active);
   t("إشعار فوري عند ظهور تنبيه جديد", R.toast, R);
+  t("شريط موجز في «الطلبات» و«الرئيسية» بعدد التنبيهات ويفتح تبويب الطلبات المسجلة", R.bar && R.barHome && R.barGo, R);
   t("بطاقة «تنبيهات التسليم» في الطلبات المسجلة بصفّين وشارة على القائمة", R.box && R.badge === "2", R);
   t("واتساب برسالة جاهزة فيها الاسم والبلدية والتتبع، واتصال tel:", R.wa && /^tel:\+213550123456$/.test(R.call), R);
   t("«تمّت المعالجة» تُخفي التنبيه و«لاحقاً» تؤجّله", JSON.stringify(R.afterDone) === '["N1"]' && R.afterSnooze === 0, R);
