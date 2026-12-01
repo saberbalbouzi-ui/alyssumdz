@@ -1,4 +1,4 @@
-name: sdp-xbrowser (temporary, side branch only)
+name: sdp-xbrowser (temporary side branch only)
 on:
   push:
     branches: ['claude/sdp-xbrowser-test']
@@ -12,13 +12,22 @@ jobs:
         with: { node-version: '22' }
       - run: npm init -y >/dev/null && npm i --no-save playwright axe-core
       - run: npx playwright install --with-deps firefox webkit
-      - run: python3 -m http.server 8765 >/dev/null 2>&1 &
+      - name: Serve
+        run: |
+          nohup python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
       - name: Firefox
         continue-on-error: true
-        run: NODE_PATH=$PWD/node_modules SDP_BROWSER=firefox SDP_AXE=$PWD/node_modules/axe-core/axe.min.js node scripts/saber-digital-pro/test.js 2>&1 | tee /tmp/ff.log; echo "FIREFOX_SUMMARY: $(grep -c '^PASS' /tmp/ff.log) pass, $(grep -c '^FAIL' /tmp/ff.log) fail"
+        run: |
+          NODE_PATH=$PWD/node_modules SDP_BROWSER=firefox SDP_AXE=$PWD/node_modules/axe-core/axe.min.js node scripts/saber-digital-pro/test.js 2>&1 | tee /tmp/ff.log
+          echo "FIREFOX_SUMMARY $(grep -c '^PASS' /tmp/ff.log) pass $(grep -c '^FAIL' /tmp/ff.log) fail"
       - name: WebKit
         continue-on-error: true
-        run: NODE_PATH=$PWD/node_modules SDP_BROWSER=webkit SDP_AXE=$PWD/node_modules/axe-core/axe.min.js node scripts/saber-digital-pro/test.js 2>&1 | tee /tmp/wk.log; echo "WEBKIT_SUMMARY: $(grep -c '^PASS' /tmp/wk.log) pass, $(grep -c '^FAIL' /tmp/wk.log) fail"
+        run: |
+          NODE_PATH=$PWD/node_modules SDP_BROWSER=webkit SDP_AXE=$PWD/node_modules/axe-core/axe.min.js node scripts/saber-digital-pro/test.js 2>&1 | tee /tmp/wk.log
+          echo "WEBKIT_SUMMARY $(grep -c '^PASS' /tmp/wk.log) pass $(grep -c '^FAIL' /tmp/wk.log) fail"
       - name: Failures
         if: always()
-        run: grep '^FAIL' /tmp/ff.log | cut -c1-300 | sed 's/^/FF /'; grep '^FAIL' /tmp/wk.log | cut -c1-300 | sed 's/^/WK /'; true
+        run: |
+          grep '^FAIL' /tmp/ff.log | cut -c1-300 | sed 's/^/FF /' || true
+          grep '^FAIL' /tmp/wk.log | cut -c1-300 | sed 's/^/WK /' || true
