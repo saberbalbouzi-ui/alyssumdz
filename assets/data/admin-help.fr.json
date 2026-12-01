@@ -2363,5 +2363,11 @@
   "k": "message groupé clients produit réduction offre whatsapp recommande marketing رسالة جماعية العملاء الزبائن المنتج تخفيض عرض واتساب إعادة الطلب تسويق",
   "a": "Dans **Clients**, appuyez sur **Message groupé par produit** : il regroupe les clients qui ont **reçu** leur commande (livrées uniquement, hors liste noire) sous chaque produit, avec leur nombre. Sélectionnez un ou plusieurs produits (un client qui a reçu deux produits ne reçoit qu'un message), décochez ceux que vous ne voulez pas, puis écrivez le **texte du message** sous la liste ou choisissez le modèle « Proposer à nouveau le même produit » ou « Réduction spéciale » et modifiez-le ; il accepte {name}, {product}, {link} (lien de la page produit) et {store}. Appuyez sur **Envoyer un message groupé** : une liste d'envoi s'ouvre, chaque clic ouvre WhatsApp avec le message d'un seul client prêt, vous appuyez sur « Envoyer » dans WhatsApp, et l'envoi est marqué pour ne pas se répéter. WhatsApp n'autorise pas l'envoi groupé automatique depuis le navigateur.",
   "go": "customers"
+ },
+ {
+  "id": "admin-mobile-menu",
+  "t": "Barre supérieure et menu sur mobile",
+  "k": "mobile téléphone barre supérieure menu notifications recherche déconnexion langue thème demandez-moi solde voir le site vider le cache actualiser performance où est le bouton هاتف جوال الشريط العلوي القائمة تنبيهات بحث خروج اللغة المظهر اسألني الرصيد زيارة الموقع مسح الكاش تحديث الأداء",
+  "a": "Sur mobile, la barre supérieure ne garde que les **notifications**, la **recherche** et **☰**. Tout le reste se trouve en bas du menu (☰), classé en trois sections : **Raccourcis** (Demandez-moi, solde s'il est affiché, activer/désactiver les outils IA), **Préférences** (langue, thème sombre/clair), **Site et mise à jour** (voir le site, actualiser la page, vider le cache, informations de performance), et **« Déconnexion »** est le dernier élément du menu. Sur ordinateur, la barre reste complète comme avant."
  }
 ]

@@ -160,16 +160,15 @@ html:is(.glass,.white) body #app .side-nav>.nav-gh.on:not(#_){background:linear-
   #app .top>*{min-width:0;margin:0!important;box-sizing:border-box}
   #app .top>h1{order:2;flex:1 1 0!important;font-size:0!important;line-height:1;white-space:nowrap;overflow:hidden;text-align:start;min-width:0!important}      /* !important لتتغلّب على «#app .top>*{flex:0 0 auto!important}» في admin.html */
   #app .top>h1{display:block!important}      /* قاعدة «.top h1{display:none}» في admin.html كانت تُخفيه فيضيع الفاصل المرن ويلتصق الجميع باليمين والصورة بجانب الأزرار؛ بظهوره تذهب الصورة لأقصى اليسار */
-  #app .top>h1::before{content:attr(data-brand);font-size:1.05rem;font-weight:900}
-  #app .top>#top-menu,#app .top>#top-search,#app .top>#top-more{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;line-height:1}
+  #app .top>h1::before{content:""}      /* الشريط: ☰ ثم تنبيهات وبحث فقط — اسم المتجر في رأس القائمة */
+  #app .top>#top-menu,#app .top>#top-search,#app .top>#bell-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;line-height:1}
   #app .top>#top-menu{order:1}
   #app .top>#top-search{order:3}
-  #app .top>#cr-top{order:4;flex:0 0 auto;min-height:40px;padding-inline:.5rem;font-size:.82rem}
-  #app .top>#ah-btn{order:5;flex:0 0 40px;width:40px;min-height:40px;padding:0;justify-content:center}
-  #app .top>#ah-btn span.t{display:none!important}
-  #app .top>#top-more{order:6;border-radius:50%;font-weight:900;font-size:1rem}
-  #app .top>#upd-btn{order:7;flex:1 1 100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-  #app .top>#upd-btn.hidden{display:none!important}
+  #app .top>#bell-btn{order:4;position:relative;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;font-size:0;gap:0}
+  #app .top>#bell-btn svg{margin:0;vertical-align:0!important}
+  #app .top>#bell-btn #bell-n{font-size:.68rem}
+  /* بقية أزرار الشريط (رصيد، اسألني، الخدمة الذكية، اللغة، الحساب، تحديث) تنتقل إلى ذيل القائمة #nav-ft */
+  #app .top>#cr-top,#app .top>#ah-btn,#app .top>#ais-top,#app .top>#top-lang,#app .top>#top-more,#app .top>#top-acct,#app .top>#upd-btn,#app .top>#top-lang:not(#_){display:none!important}
   #app .top>#pending-badge{order:8}
   #app .top>#pending-badge:empty{display:none}
   #app .top>#sec-title{order:9;flex:1 1 100%;text-align:start;font-size:.82rem;opacity:.8}
@@ -525,7 +524,7 @@ html.white #bulk-products-app .bp-btn:not(.primary):hover{background:linear-grad
 .cb-o2{background:#ea580c;border-color:#c2410c}
 .cb-r{background:#dc2626;border-color:#b91c1c}
 /* شريط الجوال العلوي: اسم المنصة يُقصّ بنقاط بدل قصّ حرفه الأخير تحت زر البحث، وأزرار أضيق قليلاً لتبقى مساحة للاسم */
-@media (max-width:520px){#app .top{gap:3px}#app .top>h1{text-overflow:ellipsis}#app .top>h1::before{font-size:.95rem}#app .top>#top-menu,#app .top>#top-search,#app .top>#top-more{flex-basis:38px;width:38px;height:38px;min-height:38px}#app .top>#ah-btn{flex-basis:38px;width:38px}}
+@media (max-width:520px){#app .top{gap:3px}#app .top>#top-menu,#app .top>#top-search,#app .top>#bell-btn{flex-basis:38px;width:38px;height:38px;min-height:38px}}
 /* زرّ اللغة (FR / ع) في الشريط العلوي */
 #app .top>#top-lang{font-weight:900;min-width:42px;padding-inline:.6rem}
 @media (max-width:760px){#app .top>#top-lang{display:inline-flex!important;align-items:center;justify-content:center;order:3;flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:13px;font-size:.78rem}}
@@ -543,3 +542,27 @@ html.white body.s3d-on #bs :is(input,select,textarea){background:var(--panel2);c
 html body #tab-studio .sd-act button:not(#_){background:#0b0f14!important;color:#fff!important;border:1px solid #0b0f14;border-radius:14px;box-shadow:none!important;font-weight:700;padding:.65rem 1.5rem}
 html body #tab-studio .sd-act button:not(#_):hover{background:#1c2430!important;transform:translateY(-1px)}
 html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,255,255,.35)}
+
+/* ── ذيل القائمة على الهاتف (v1.89.1579): اختصارات + تفضيلات + الموقع + معلومات الأداء، و«خروج» آخر عنصر ── */
+#nav-ft{display:none}
+@media (max-width:760px){
+  #app .side-nav #nav-ft{display:block;align-self:stretch!important;width:100%;order:9999;margin-top:auto;padding:.9rem 0 1.2rem;border-top:1px solid rgba(128,128,128,.3)}
+  #nav-ft .ft-h{margin:.8rem .3rem .45rem;font-size:.78rem;font-weight:800;opacity:.62;letter-spacing:.02em}
+  #nav-ft .ft-h:first-child{margin-top:0}
+  #app .side-nav #nav-ft .ft-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;min-height:48px;margin:0 0 .4rem;padding:.5rem .95rem;border-radius:14px;text-align:start;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #nav-ft .ft-row .v{font-size:.82rem;font-weight:800;opacity:.78;white-space:nowrap}
+  #app .side-nav #nav-ft .ft-row.gold{background:rgba(var(--g-mint-rgb,226,254,23),.16)!important;border-color:rgba(var(--g-mint-rgb,226,254,23),.5)!important}
+  #app .side-nav #nav-ft .ft-seg{display:flex;gap:.4rem;margin:0 0 .4rem}
+  #app .side-nav #nav-ft .ft-seg button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #app .side-nav #nav-ft .ft-seg button.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
+  #nav-ft details.ft-info{margin:.2rem 0 .6rem;border:1px solid rgba(128,128,128,.24);border-radius:14px;background:rgba(128,128,128,.08)}
+  #nav-ft details.ft-info summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:.4rem .95rem;font-size:.88rem;font-weight:700;opacity:.85}
+  #nav-ft details.ft-info summary::-webkit-details-marker{display:none}
+  #nav-ft details.ft-info pre{margin:0;padding:.2rem .95rem .8rem;white-space:pre-line;font:inherit;font-size:.8rem;line-height:1.7;opacity:.8}
+  #app .side-nav #nav-ft .ft-row.out{margin-top:.8rem;margin-bottom:0;color:var(--g-err,#ef4444)!important;background:rgba(239,68,68,.12)!important;border-color:rgba(239,68,68,.45)!important;justify-content:center}
+}
+
+/* إعدادات «نموذج الطلب» داخل صفحة الإضافة: عنوان البطاقة مكرّر مع عنوان الإضافة فيُخفى ويبقى «حفظ ونشر» */
+#co-host>#tab-checkout>.card:first-child>div:first-child{display:none}
+#co-host>#tab-checkout>.card:first-child{justify-content:flex-end}
+
