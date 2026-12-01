@@ -544,22 +544,30 @@ html body #tab-studio .sd-act button:not(#_):hover{background:#1c2430!important;
 html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,255,255,.35)}
 
 /* ── ذيل القائمة على الهاتف (v1.89.1579): اختصارات + تفضيلات + الموقع + معلومات الأداء، و«خروج» آخر عنصر ── */
-#nav-ft{display:none}
+#nav-ex{display:none}
 @media (max-width:760px){
-  #app .side-nav #nav-ft{display:block;align-self:stretch!important;width:100%;order:9999;margin-top:auto;padding:.9rem 0 1.2rem;border-top:1px solid rgba(128,128,128,.3)}
+  #nav-ex{display:block;position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);overflow-y:auto;z-index:1001;padding:.7rem;transform:translateX(-110%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;box-shadow:10px 0 40px rgba(0,0,0,.45)}
+  body.nx-open #nav-ex{transform:none;visibility:visible;transition:transform .22s ease}
+  html.glass #nav-ex{background:#0b1210;color:#fff;border-inline-end:1px solid rgba(255,255,255,.14)}
+  html.white #nav-ex{background:#fff;color:#0f172a}
+  #nav-ex .nx-hd{display:flex;align-items:center;gap:.7rem;padding:.2rem .1rem .7rem;margin-bottom:.3rem;font-weight:800;border-bottom:1px solid rgba(128,128,128,.25)}
+  #nav-ex .nx-hd b{flex:1;min-width:0}
+  body.nx-open #nav-bg{display:block!important;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55)}
+  body.nx-open{overflow:hidden!important}
+  #nav-ex #nav-ft{display:block;width:100%;padding:.4rem 0 1.2rem}
   #nav-ft .ft-h{margin:.8rem .3rem .45rem;font-size:.78rem;font-weight:800;opacity:.62;letter-spacing:.02em}
   #nav-ft .ft-h:first-child{margin-top:0}
-  #app .side-nav #nav-ft .ft-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;min-height:48px;margin:0 0 .4rem;padding:.5rem .95rem;border-radius:14px;text-align:start;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #nav-ex #nav-ft .ft-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;min-height:48px;margin:0 0 .4rem;padding:.5rem .95rem;border-radius:14px;text-align:start;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
   #nav-ft .ft-row .v{font-size:.82rem;font-weight:800;opacity:.78;white-space:nowrap}
-  #app .side-nav #nav-ft .ft-row.gold{background:rgba(var(--g-mint-rgb,226,254,23),.16)!important;border-color:rgba(var(--g-mint-rgb,226,254,23),.5)!important}
-  #app .side-nav #nav-ft .ft-seg{display:flex;gap:.4rem;margin:0 0 .4rem}
-  #app .side-nav #nav-ft .ft-seg button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
-  #app .side-nav #nav-ft .ft-seg button.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
+  #nav-ex #nav-ft .ft-row.gold{background:rgba(var(--g-mint-rgb,226,254,23),.16)!important;border-color:rgba(var(--g-mint-rgb,226,254,23),.5)!important}
+  #nav-ex #nav-ft .ft-seg{display:flex;gap:.4rem;margin:0 0 .4rem}
+  #nav-ex #nav-ft .ft-seg button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #nav-ex #nav-ft .ft-seg button.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
   #nav-ft details.ft-info{margin:.2rem 0 .6rem;border:1px solid rgba(128,128,128,.24);border-radius:14px;background:rgba(128,128,128,.08)}
   #nav-ft details.ft-info summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:.4rem .95rem;font-size:.88rem;font-weight:700;opacity:.85}
   #nav-ft details.ft-info summary::-webkit-details-marker{display:none}
   #nav-ft details.ft-info pre{margin:0;padding:.2rem .95rem .8rem;white-space:pre-line;font:inherit;font-size:.8rem;line-height:1.7;opacity:.8}
-  #app .side-nav #nav-ft .ft-row.out{margin-top:.8rem;margin-bottom:0;color:var(--g-err,#ef4444)!important;background:rgba(239,68,68,.12)!important;border-color:rgba(239,68,68,.45)!important;justify-content:center}
+  #nav-ex #nav-ft .ft-row.out{margin-top:.8rem;margin-bottom:0;color:var(--g-err,#ef4444)!important;background:rgba(239,68,68,.12)!important;border-color:rgba(239,68,68,.45)!important;justify-content:center}
 }
 
 /* إعدادات «نموذج الطلب» داخل صفحة الإضافة: عنوان البطاقة مكرّر مع عنوان الإضافة فيُخفى ويبقى «حفظ ونشر» */

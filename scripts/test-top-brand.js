@@ -9,6 +9,17 @@ async function run(name,ctxOpts,withLogo){
   await p.addInitScript(()=>{try{localStorage.setItem("alyssum_admin_on","1");localStorage.setItem("au_dismiss","99");localStorage.setItem("alyssum_sb_session",JSON.stringify({access_token:"x.y.z",refresh_token:"r",expires_at:Date.now()+36e5,email:"t@t",user:{email:"t@t"}}))}catch(e){}});
   await p.goto("http://localhost:8765/admin.html",{waitUntil:"commit"});await p.waitForTimeout(9500);
   const R=await p.evaluate(async()=>{document.getElementById("app").classList.remove("hidden");window.AdminPaintBrand&&AdminPaintBrand();await new Promise(r=>setTimeout(r,900));const hb=document.getElementById("top-home"),bl=document.getElementById("bell-btn"),sr=document.getElementById("top-search"),mn=document.getElementById("top-menu"),X=e=>e?Math.round(e.getBoundingClientRect().left+e.getBoundingClientRect().width/2):null;const h=document.querySelector("#app .top>h1"),top=document.querySelector("#app .top").getBoundingClientRect(),r=h.getBoundingClientRect();return{xs:{home:X(hb),h1:X(h),search:X(sr),bell:X(bl),menu:X(mn)},home:hb?getComputedStyle(hb).display:"none",img:!!h.querySelector("img"),txt:h.textContent.trim(),cx:Math.round(r.left+r.width/2),mid:Math.round(top.left+top.width/2),w:Math.round(r.width),vis:getComputedStyle(h).display!=="none"&&r.width>10}});
+  if(name==="mobile-name"){
+    const G=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),o={},B=document.body,rc=id=>{const e=document.querySelector(id);if(!e)return null;const r=e.getBoundingClientRect();return{l:Math.round(r.left),r:Math.round(r.right),vis:getComputedStyle(e).visibility}};
+      document.getElementById("top-home").click();await W(600);o.rightOpen=B.classList.contains("nav-open")&&!B.classList.contains("nx-open");o.right=rc(".side-nav");o.hasFtInRight=!!document.querySelector(".side-nav #nav-ft");
+      document.getElementById("top-menu").click();await W(700);o.leftOpen=B.classList.contains("nx-open")&&!B.classList.contains("nav-open");o.left=rc("#nav-ex");o.ft=!!document.querySelector("#nav-ex #nav-ft .ft-row");o.rowsTxt=[...document.querySelectorAll("#nav-ex .ft-h")].map(e=>e.textContent);
+      document.getElementById("nav-bg").click();await W(500);o.closed=!B.classList.contains("nx-open")&&!B.classList.contains("nav-open");
+      document.getElementById("top-menu").click();await W(500);document.querySelector("#nav-ex .nx-x").click();await W(400);o.closedX=!B.classList.contains("nx-open");
+      return o});
+    t("المربع الليموني يفتح بقية الإعدادات (الأقسام) من اليمين بلا ذيل الإعدادات الإضافية",G.rightOpen&&G.right&&G.right.r>=380&&!G.hasFtInRight,G);
+    t("☰ يفتح الإعدادات الإضافية من اليسار (اختصارات/تفضيلات/الموقع) ويغلق الأيمن",G.leftOpen&&G.left&&G.left.l<=1&&G.ft&&G.rowsTxt.length>=2,G);
+    t("الإغلاق بالخلفية وبزر ✕",G.closed&&G.closedX,G);
+  }
   await p.screenshot({path:"/tmp/brand-"+name+".png",clip:{x:0,y:0,width:ctxOpts.viewport?ctxOpts.viewport.width:390,height:90}});
   if(name.startsWith("mobile")){const x=R.xs;t(name+": الترتيب يميناً: لوحة التحكم ثم الاسم ثم بحث وتنبيهات وقائمة يساراً",R.home!=="none"&&x.home>x.h1&&x.h1>x.search&&x.search>x.bell&&x.bell>x.menu,R)}else t(name+": ظاهر",R.vis,R);t(name+(withLogo?": الشعار ظاهر":": اسم المتجر بدل الشعار"),withLogo?R.img:(!R.img&&R.txt.length>0),R);t(name+": بلا أخطاء JS",!errs.length,errs);await c.close();}
 await run("mobile-logo",{...devices["iPhone 13"],deviceScaleFactor:1},true);

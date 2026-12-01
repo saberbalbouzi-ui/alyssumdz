@@ -56,20 +56,28 @@
   function navOpen(on){
     /* عند الفتح: إن كانت «الرئيسية» هي الصفحة الحالية تبقى كل المجموعات مطويّة، وإلا تُفتح مجموعة القسم الحالي */
     if(on){ var nv = document.querySelector(".side-nav"), hm = document.querySelector(".nav-home"); if(nv) nv.classList.toggle("acc-closed", !!(hm && hm.classList.contains("on"))); }
-    document.body.classList.toggle("nav-open", !!on); var m = document.getElementById("top-menu"); if(m) m.setAttribute("aria-expanded", on ? "true" : "false");
-    if(on && T.ftBuild) T.ftBuild(); }
+    if(on) document.body.classList.remove("nx-open");
+    document.body.classList.toggle("nav-open", !!on); var m = document.getElementById("top-menu"); if(m) m.setAttribute("aria-expanded", document.body.classList.contains("nx-open") ? "true" : "false"); }
+  /* درج «الإعدادات الإضافية» من اليسار (☰): الاختصارات والتفضيلات والموقع والتحديث والخروج؛ والمربع الليموني يفتح بقية الإعدادات (الأقسام) من اليمين */
+  function exOpen(on){
+    if(on){ document.body.classList.remove("nav-open"); if(T.ftBuild) T.ftBuild(); }
+    document.body.classList.toggle("nx-open", !!on); var m = document.getElementById("top-menu"); if(m) m.setAttribute("aria-expanded", on ? "true" : "false"); }
+  function closeAll(){ navOpen(false); exOpen(false); }
   /* ذيل القائمة على الهاتف: ما كان في الشريط العلوي (اسألني، الرصيد، الخدمة الذكية، اللغة، المظهر، زيارة الموقع، التحديث، مسح الكاش، الخروج) مرتّباً في أقسام، و«خروج» آخر عنصر.
      أزرار وكيلة تنقر الأزرار الأصلية المخفية في الشريط (فلا يتغيّر منطقها)، وتُعاد بنيتها عند كل فتح كي تعكس الحالة الحالية (اللغة، المظهر، التحديث، الخدمة الذكية) */
   function mountFt(){
-    var nv = document.querySelector(".side-nav"); if(!nv || document.getElementById("nav-ft")) return;
-    var ft = mk("div", "nav-ft", "", ""); nv.appendChild(ft);
+    if(!document.querySelector(".side-nav") || document.getElementById("nav-ft")) return;
+    var ex = mk("aside", "nav-ex", "", ""); ex.setAttribute("aria-label", "الإعدادات الإضافية");
+    var xh = document.createElement("div"); xh.className = "nx-hd"; var xb = document.createElement("b"); xb.textContent = "الإعدادات الإضافية"; xh.appendChild(xb);
+    var xx = mk("button", "", "small gray nx-x", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', "إغلاق القائمة"); xx.addEventListener("click", function(){ exOpen(false); }); xh.appendChild(xx); ex.appendChild(xh);
+    var ft = mk("div", "nav-ft", "", ""); ex.appendChild(ft); document.body.appendChild(ex);
     var top = document.querySelector("#app .top"), q = function(sel){ return top ? top.querySelector(sel) : null; };
     var shown = function(o){ return o && !o.classList.contains("hidden") && !o.hidden; };
     var tx = function(o, d){ return ((o && o.textContent) || d || "").replace(/\s+/g, " ").trim(); };
     function sec(t){ var h = document.createElement("p"); h.className = "ft-h"; h.textContent = t; ft.appendChild(h); }
     function row(label, fn, cls, keep, val){ var b = mk("button", "", "ft-row " + (cls || ""), ""); var l = document.createElement("span"); l.textContent = label; b.appendChild(l);
       if(val){ var v = document.createElement("span"); v.className = "v"; v.textContent = val; b.appendChild(v); }
-      b.addEventListener("click", function(){ if(!keep) navOpen(false); setTimeout(function(){ try{ fn(); }catch(e){} if(keep) setTimeout(T.ftBuild, 250); }, 0); }); ft.appendChild(b); return b; }
+      b.addEventListener("click", function(){ if(!keep) closeAll(); setTimeout(function(){ try{ fn(); }catch(e){} if(keep) setTimeout(T.ftBuild, 250); }, 0); }); ft.appendChild(b); return b; }
     T.ftBuild = function(){
       ft.innerHTML = "";
       var ah = q("#ah-btn"), cr = q("#cr-top"), ai = q("#ais-top"), lg = q("#top-lang"), v = q('button[onclick*="SitePreview"]'), up = q("#upd-btn"), au = q("#au-btn"), cc = q("#au-cc"), lo = q(".logout");
@@ -113,7 +121,7 @@
     var top = document.querySelector("#app .top"); if(!top || document.getElementById("top-more")) return;
     var SV = function(d){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; };
     var menu = mk("button", "top-menu", "small gray", SV('<path d="M4 7h16M4 12h16M4 17h16"/>'), "القائمة"); menu.setAttribute("aria-expanded", "false");
-    menu.addEventListener("click", function(){ navOpen(!document.body.classList.contains("nav-open")); });
+    menu.addEventListener("click", function(){ exOpen(!document.body.classList.contains("nx-open")); });
     var sr = mk("button", "top-search", "small gray", SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'), "بحث");
     sr.addEventListener("click", function(){ navOpen(true); setTimeout(function(){ var q = document.getElementById("nav-q"); if(q) q.focus(); }, 260); });
     var more = mk("button", "top-more", "small gray", "", "حسابي والإعدادات"); more.setAttribute("aria-expanded", "false");
@@ -138,14 +146,14 @@
     more.addEventListener("click", function(){ acctOpen(!document.body.classList.contains("acct-open")); });
     document.addEventListener("keydown", function(e){ if(String(e.key || "") === "Escape") acctOpen(false); });
     var h = top.querySelector("h1"); top.insertBefore(menu, top.firstChild); top.appendChild(sr); top.appendChild(more); top.appendChild(acct);
-    var bg = mk("div", "nav-bg", "", ""); bg.addEventListener("click", function(){ navOpen(false); acctOpen(false); }); document.body.appendChild(bg);
+    var bg = mk("div", "nav-bg", "", ""); bg.addEventListener("click", function(){ closeAll(); acctOpen(false); }); document.body.appendChild(bg);
     mountAcc(); mountFt();
     var nv0 = document.querySelector(".side-nav");
     if(nv0 && !document.getElementById("nav-hd")){ var hd = mk("div", "nav-hd", "", '<i></i><span></span>'); var x = mk("button", "nav-x", "small gray", SV('<path d="M6 6l12 12M18 6L6 18"/>'), "إغلاق القائمة"); x.addEventListener("click", function(){ navOpen(false); }); hd.appendChild(x); nv0.insertBefore(hd, nv0.firstChild);
       var ph = function(){ var n = acctName() || "حسابي"; hd.firstChild.textContent = (n.trim().charAt(0) || "أ").toUpperCase(); hd.children[1].textContent = n; }; ph(); setTimeout(ph, 1500); setTimeout(ph, 5000); }
     var nv = document.querySelector(".side-nav"); if(nv) nv.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".nav-btn"); if(e.isTrusted && b && !e.target.closest(".nav-car")) setTimeout(function(){ navOpen(false); }, 0); });
-    document.addEventListener("keydown", function(e){ if(String(e.key || "") === "Escape" && document.body.classList.contains("nav-open")) navOpen(false); });
-    window.addEventListener("resize", function(){ if(window.innerWidth > 760) navOpen(false); });
+    document.addEventListener("keydown", function(e){ if(String(e.key || "") === "Escape" && (document.body.classList.contains("nav-open") || document.body.classList.contains("nx-open"))) closeAll(); });
+    window.addEventListener("resize", function(){ if(window.innerWidth > 760) closeAll(); });
   }
   /* زمن فتح اللوحة الفعلي على جهاز المستخدم (يظهر أسفل قائمة الحساب): وصول الصفحة، اكتمال الأدوات، ثم جاهزية اللوحة (أول قسم معروض) */
   var LT = { html: 0, load: 0, ready: 0 };
@@ -195,11 +203,11 @@
   function mountHome(){
     var top = document.querySelector("#app .top"); if(!top) return;
     if(!document.getElementById("top-home")){
-      var b = document.createElement("button"); b.type = "button"; b.id = "top-home"; b.setAttribute("aria-label", "لوحة التحكم"); b.title = "لوحة التحكم";
+      var b = document.createElement("button"); b.type = "button"; b.id = "top-home"; b.setAttribute("aria-label", "القائمة"); b.title = "القائمة";
       b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>';
-      b.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); top.insertBefore(b, top.firstChild);
+      b.addEventListener("click", function(){ navOpen(true); }); top.insertBefore(b, top.firstChild);
     }
-    var m = document.getElementById("top-menu"); if(m && m.getAttribute("data-ic") !== "2"){ m.setAttribute("data-ic", "2"); m.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h8"/></svg>'; }
+    var m = document.getElementById("top-menu"); if(m && m.getAttribute("data-ic") !== "2"){ m.setAttribute("data-ic", "2"); m.setAttribute("aria-label", "الإعدادات الإضافية"); m.title = "الإعدادات الإضافية"; m.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h8"/></svg>'; }
   }
   function brandInit(){
     mountHome(); setTimeout(mountHome, 1500); setTimeout(mountHome, 4000); paintBrand();
