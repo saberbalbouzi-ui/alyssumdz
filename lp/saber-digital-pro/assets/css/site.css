@@ -52,6 +52,7 @@ section{position:relative}
 .btn.primary:hover{background:#d6ff59;border-color:#d6ff59;box-shadow:0 16px 54px -12px rgba(201,255,47,.7)}
 .btn.ghost{background:var(--glass);backdrop-filter:blur(10px)}
 .btn.sm{min-height:44px;padding:.6rem 1.15rem;font-size:.9rem}
+@media(max-width:420px){form.f .btn.primary{padding-inline:1rem;gap:.5rem}}
 .arr{flex:none;width:18px;height:18px}
 [dir=rtl] .arr{transform:scaleX(-1)}
 .link{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;color:var(--lime)}
