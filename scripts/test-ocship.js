@@ -9,8 +9,6 @@ const page = fsc => ({ v: 1, title: "t", slug: "oc", bg: "#fff", ff: "Cairo", he
   const br = await chromium.launch(), p0 = await br.newPage(); await p0.goto("about:blank");
   const iframeOc = async set => { const html = await p0.evaluate(([c, pg]) => { const PB = new Function(c + ";return PB;")(); return PB.fullHtml(pg, { base: "../../", site: { name: "x", domain: "x.com", wa: "1" }, products: [{ slug: "pack4", title: "ب", price: 4200, offers: [] }], meta: { tabs: [], cats: {} } }); }, [code, page(set)]); const m = html.match(/order-embed\.html\?[^"]*oc=([^"&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; };
   let o = await iframeOc({ fsc: "zones" }); ok("المطوّر: fsc=zones → oc.sc=zones", o && o.sc === "zones", o);
-  o = await iframeOc({ fsc: "zones", wag: "تحية", wai: "مقدمة", wap: "سطر", fwo: false }); ok("المطوّر: رسالة واتساب للصفحة (تحية/مقدّمة/سطر أخير + إخفاء السعر الأصلي) → oc.wg/wi/wp وx:wo", o && o.wg === "تحية" && o.wi === "مقدمة" && o.wp === "سطر" && Array.isArray(o.x) && o.x.indexOf("wo") > -1, o);
-  o = await iframeOc({ fsc: "zones" }); ok("المطوّر: بلا ضبط لا تُكتب مفاتيح رسالة واتساب (يتبع إعداد المتجر)", o && o.wg === undefined && o.wi === undefined && o.wp === undefined && !(Array.isArray(o.x) && o.x.indexOf("wo") > -1), o);
   o = await iframeOc({ fsc: "yalidine" }); ok("المطوّر: شركة محدّدة → oc.sc=مفتاحها", o && o.sc === "yalidine", o);
   o = await iframeOc({ fsc: "free", fsh: 900, fss: 450 }); ok("المطوّر: سعر حر → sc=free وsh/ss", o && o.sc === "free" && o.sh === 900 && o.ss === 450, o);
   o = await iframeOc({}); ok("المطوّر: بلا اختيار لا يكتب sc (يتبع المنتج)", !o || o.sc === undefined, o);

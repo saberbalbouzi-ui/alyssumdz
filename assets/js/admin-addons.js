@@ -17,7 +17,7 @@ const AdminAddons = (() => {
   /* ── الكتالوج: إضافات المنصّة + أدوات ستوديو ديزاين ── */
   function core() {
     const N = NAV(); if (!N || !N.apps) return [];
-    return Object.entries(N.apps()).map(([id, A]) => ({ id, n: A.n, d: first(A.d), v: ver(), cat: "core", free: true, open: OPEN[id] || (() => N.app(id)), cfg: () => N.app(id) }));
+    return Object.entries(N.apps()).map(([id, A]) => ({ id, n: A.n, d: first(A.d), v: ver(), cat: "core", verb: (N.verb && N.verb(id)) || "", free: true, open: OPEN[id] || (() => N.app(id)), cfg: () => N.app(id) }));
   }
   function studio() {
     return (S.tools || []).map(t => ({ id: "sd:" + t.id, n: t.name, d: t.tag || first(t.what), v: String(t.v || "1.0"), cat: "studio", g: t.g, free: t.needs === "free", pro: t.needs !== "free", open: () => { go("studio"); try { AdminStudio.open(t.id); } catch (e) { } } }));
@@ -52,7 +52,7 @@ const AdminAddons = (() => {
     const on = act(a.id), N = NAV(), badge = a.pro ? chip("PRO", "--g-amber-rgb") : "";
     return `<div class="ao-card ${on ? "" : "off"}" data-aid="${esc(a.id)}"><div class="ao-h"><b>${esc(a.n)}</b><label class="sw" title="${on ? "تعطيل" : "تفعيل"} الإضافة"><input type="checkbox" data-ao="tg" data-id="${esc(a.id)}" ${on ? "checked" : ""}><i></i></label></div>
 <div class="ao-meta">${on ? chip("مفعّلة", "--g-mint-rgb") : chip("معطّلة", "--g-amber-rgb")}${badge}<span class="ao-v">v${esc(a.v)}</span></div><p class="ao-d" title="${esc(a.d)}">${esc(a.d)}</p>
-<div class="ao-act"><button type="button" class="small" data-ao="open" data-id="${esc(a.id)}" ${on ? "" : "disabled"}>فتح</button>${a.cfg ? `<button type="button" class="small gray" data-ao="cfg" data-id="${esc(a.id)}">الإعدادات</button>` : ""}<button type="button" class="small red" data-ao="rm" data-id="${esc(a.id)}">إلغاء التثبيت</button></div></div>`;
+<div class="ao-act"><button type="button" class="small" data-ao="open" data-id="${esc(a.id)}" ${on ? "" : "disabled"}>${esc(a.verb || "فتح")}</button>${a.cfg ? `<button type="button" class="small gray" data-ao="cfg" data-id="${esc(a.id)}">الإعدادات</button>` : ""}<button type="button" class="small red" data-ao="rm" data-id="${esc(a.id)}">إلغاء التثبيت</button></div></div>`;
   }
   function drawInstalled() {
     const host = $("ai-body"); if (!host) return;

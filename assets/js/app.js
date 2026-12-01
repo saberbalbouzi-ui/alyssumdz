@@ -500,8 +500,25 @@ function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === fals
 function __ocMerge(o){ const g = (__checkoutCache && __checkoutCache.oc) || {}; o = o || {}; const r = Object.assign({}, g, o); const L = Object.assign({}, g.L || {}, o.L || {}); if(Object.keys(L).length) r.L = L; else delete r.L; return r; }
 function __ocHideCss(x, W){ const M = {of:["#offers"], cm:[".field:has(#commune)"], gp:[".gp"], dt:[".dtype"], cp:[".coupon-box","#prod-coupon-msg"], wa:[".btn-wa"], nt:[".cod-note"], ou:["#offers .offer .u"], ob:["#offers .offer .best"], oq:["#offers .offer .q"]}, hs = []; (Array.isArray(x) ? x : []).forEach(k=>{ (M[k]||[]).forEach(q=>hs.push(W+q)); }); return hs.length ? hs.join(",")+"{display:none!important}" : ""; }
 /* إخفاء العام داخل التضمين (صفحات الهبوط): ما أخفاه «نموذج الطلب» العام يختفي إلا إن أظهرته الصفحة نفسها (oc.y) */
+/* تنسيق «نموذج الطلب» العام (الألوان والتدوير وحجم النص): قواعد لما ضُبط فقط على صفحة المنتج (FF = حاوية النموذج) */
+function __ocStyleCss(oc, FF){
+  const ok = v=>/^(#[0-9a-f]{3,8}|rgba?\([0-9 .,%]+\)|[a-z]{3,20})$/i.test(String(v || "").trim()) ? String(v).trim() : "", g = k=>ok(oc[k]), r = Number(oc.r), z = Number(oc.z); let c = "";
+  const P = FF.split(",").map(x=>x.trim()), sel = q=>P.map(x=>x + " " + q).join(","), has = !!(g("bg") || g("tc") || g("bd") || g("ac") || g("bt") || g("fb") || g("tb") || g("cb") || g("wb"));
+  if(g("bg")) c += FF + "{background:" + g("bg") + "!important;background-image:none!important}" + sel(".dtype label") + "{background:" + g("bg") + "!important}";
+  if(g("tc")) c += FF + "{color:" + g("tc") + "!important}" + sel("label") + "," + sel("h3") + "," + sel(".field") + "," + sel(".total-box small") + "," + sel(".total-box b") + "," + sel(".total-box #fee") + "," + sel(".dtype span") + "," + sel(".cod-note") + "{color:" + g("tc") + "!important}" + sel(".field input") + "," + sel(".field select") + "," + sel(".coupon-box input") + "{color:" + g("tc") + "!important}";
+  if(g("bd")) c += FF + "{border-color:" + g("bd") + "!important}" + sel(".field input") + "," + sel(".field select") + "," + sel(".coupon-box input") + "," + sel(".offer") + "," + sel(".dtype") + "," + sel(".dtype label") + "," + sel(".cod-note") + "{border-color:" + g("bd") + "!important}";
+  if(g("fb")) c += sel(".field input") + "," + sel(".field select") + "," + sel(".field textarea") + "," + sel(".coupon-box input") + "{background:" + g("fb") + "!important}";
+  if(g("cb")) c += sel(".offer") + "," + sel(".dtype") + "," + sel(".total-box") + "," + sel(".cod-note") + "{background:" + g("cb") + "!important;background-image:none!important}";
+  if(g("tb")) c += sel(".total-box") + "{border-color:" + g("tb") + "!important}";
+  if(g("ac")) c += sel(".btn-order") + "{background:" + g("ac") + "!important;background-image:none!important}" + sel(".offer.active") + "," + sel(".offer.on") + "," + sel(".offer.sel") + "{border-color:" + g("ac") + "!important}" + sel(".dtype label:has(input:checked)") + "{border-color:" + g("ac") + "!important}";
+  if(g("bt")) c += sel(".btn-order") + "{color:" + g("bt") + "!important}";
+  if(g("wb")) c += sel(".btn-wa") + "{border-color:" + g("wb") + "!important;color:" + g("wb") + "!important;background:transparent!important}";
+  if(isFinite(r) && oc.r !== "" && oc.r != null){ const rr = Math.max(0, Math.min(60, r)); c += FF + "{border-radius:" + rr + "px!important}" + sel(".btn-order") + "," + sel(".btn-wa") + "{border-radius:" + Math.max(0, rr - 2) + "px!important}"; }
+  if(isFinite(z) && oc.z !== "" && oc.z != null && z !== 100) c += FF + "{zoom:" + (Math.max(70, Math.min(150, z)) / 100) + "}";
+  void has; return c;
+}
 function __ocWidthCss(w, W){ return w === "100" ? W+".frow{grid-template-columns:1fr!important}" : w === "50" ? "@media(min-width:561px){"+W+".frow{grid-template-columns:1fr 1fr!important}}" : ""; }
-function __ocHideEmbed(y, pw){ if(window.__ocHEmb || !__checkoutCache) return; window.__ocHEmb = 1; const x = (((__checkoutCache.oc || {}).x) || []).filter(k=>(y || []).indexOf(k) < 0), hc = __ocHideCss(x, "#pb-embed-wrap ") + (pw ? "" : __ocWidthCss((__checkoutCache.oc || {}).w, "#pb-embed-wrap ")); if(hc){ const st = document.createElement("style"); st.textContent = hc; document.head.appendChild(st); } }
+function __ocHideEmbed(y, pw, po){ if(window.__ocHEmb || !__checkoutCache) return; window.__ocHEmb = 1; { const g = __checkoutCache.oc || {}, ok = v=>/^(#[0-9a-f]{3,8}|rgba?\([0-9 .,%]+\)|[a-z]{3,20})$/i.test(String(v || "").trim()) ? String(v).trim() : "", p = po || {}; let vv = ""; ["bg","tc","bd","ac","bt","fb","tb","cb","wb"].forEach(k=>{ if(!ok(p[k]) && ok(g[k])) vv += "--o-" + k + ":" + ok(g[k]) + ";"; }); if(!(p.r !== undefined && p.r !== "") && g.r != null && g.r !== "" && isFinite(Number(g.r))) vv += "--o-r:" + Math.max(0, Math.min(60, Number(g.r))) + "px;"; if(vv){ const st0 = document.createElement("style"); st0.textContent = "#pb-embed-wrap{" + vv + "}"; document.head.appendChild(st0); } if(!(p.ol) && (g.ol === "l" || g.ol === "c")) document.documentElement.classList.add("ol-" + g.ol); } const x = (((__checkoutCache.oc || {}).x) || []).filter(k=>(y || []).indexOf(k) < 0), hc = __ocHideCss(x, "#pb-embed-wrap ") + (pw ? "" : __ocWidthCss((__checkoutCache.oc || {}).w, "#pb-embed-wrap ")); if(hc){ const st = document.createElement("style"); st.textContent = hc; document.head.appendChild(st); } }
 function applyOcTexts(oc, W, noBtn){
   const nz = t=>String(t).replace(/[^\p{L}\p{N}]/gu,""), same = (e,t)=>nz(e.textContent) === nz(t);
   try{
@@ -531,11 +548,11 @@ function applyOcTexts(oc, W, noBtn){
       }
   }catch(e){}
 }
-/* رسالة واتساب: إعداد الصفحة (متغيّر oc في رابط التضمين) يتقدّم على إعداد المتجر */
-const __OCP = (()=>{ try{ const m = location.search.match(/[?&]oc=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; }catch(e){ return null; } })();
 /* نصوص رسالة الطلب على واتساب القابلة للتعديل من «نموذج الطلب» (فارغ = الصيغة الافتراضية؛ {الموقع} = اسم المتجر) */
-function waTxt(k, d){ const pk = {waGreet:"wg", waIntro:"wi", waPay:"wp"}[k], pv = __OCP && pk ? String(__OCP[pk] || "").trim() : "", v = pv || (__checkoutCache ? String(__checkoutCache[k] || "").trim() : ""); return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
-function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false) && !(__OCP && Array.isArray(__OCP.x) && __OCP.x.indexOf("wo") > -1); }
+function waTxt(k, d){ const v = __checkoutCache ? String(__checkoutCache[k] || "").trim() : ""; return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
+/* نصوص رسالة الشكر القابلة للتعديل من «نموذج الطلب» (ty في checkout.json؛ فارغ = الافتراضي) */
+function tyTxt(k, d){ const v = (__checkoutCache && __checkoutCache.ty) ? String(__checkoutCache.ty[k] || "").trim() : ""; return v || d; }
+function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false); }
 /* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
 function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
 async function loadCheckout(){
@@ -601,7 +618,7 @@ function applyCheckout(cfg){
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;
-      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form "); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
+      const hc = __ocHideCss(cfg.oc.x, "") + __ocWidthCss(cfg.oc.w, "#order-form ") + __ocStyleCss(cfg.oc, "#order-form,.order-wide"); if(cfg.oc.ol === "l" || cfg.oc.ol === "c") document.documentElement.classList.add("ol-" + cfg.oc.ol); if(hc){ const hs = document.createElement("style"); hs.textContent = hc; document.head.appendChild(hs); }
       if(cfg.oc.t || (cfg.oc.L && Object.keys(cfg.oc.L).length)){ const tx = ()=>{ applyOcTexts(__ocMerge({}), "", true); }; setInterval(tx, 700); setTimeout(tx, 200); }
     }
     // تسميات الحقول (الاسم/الهاتف/البلدية) — تُطبَّق هنا أيضاً لأنها ثابتة في HTML قبل استبدال initProduct لحقل البلدية
@@ -2268,10 +2285,10 @@ const Thanks = {
       this.css(); const old = document.getElementById("thx"); if(old) old.remove();
       const e = this.esc, el = document.createElement("div"); el.id = "thx"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","شكراً لطلبك");
       const L = (o.lines || []).slice(0, 6).map(x=>"<li>• " + e(x) + "</li>").join(""), tot = (typeof fmt === "function" && o.total != null) ? fmt(o.total) : "";
-      el.innerHTML = '<div class="thx-box"><div class="thx-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>شكراً لك' + (o.name ? " " + e(String(o.name).split(" ")[0]) : "") + '، تم استلام طلبك</h2><p>طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة.</p>' +
-        (L ? '<ul class="thx-sum" style="margin-inline:0;padding-inline:14px">' + L + (tot ? '<div class="thx-tot"><span>الإجمالي (الدفع عند الاستلام)</span><b>' + e(tot) + '</b></div>' : "") + "</ul>" : "") +
-        '<div class="thx-st"><span><i>1</i>سنؤكّد معك الطلب هاتفياً أو عبر واتساب.</span><span><i>2</i>نجهّز طلبك ونشحنه إلى ولايتك.</span><span><i>3</i>تعاين وتدفع عند الاستلام فقط.</span></div>' +
-        '<div class="thx-act"><a class="pri" href="' + (typeof REL !== "undefined" ? REL : "") + 'index.html">متابعة التسوق</a>' + (o.wa ? '<a href="' + e(o.wa) + '" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>' : "") + '<button type="button" id="thx-x">إغلاق</button></div></div>';
+      el.innerHTML = '<div class="thx-box"><div class="thx-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>' + e(tyTxt("t", "شكراً لك {الاسم}، تم استلام طلبك")).replace("{الاسم}", o.name ? e(String(o.name).split(" ")[0]) : "").replace(/\s+،/g, "،").replace(/\s{2,}/g, " ") + '</h2><p>' + e(tyTxt("b", "طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة.")) + '</p>' +
+        (L ? '<ul class="thx-sum" style="margin-inline:0;padding-inline:14px">' + L + (tot ? '<div class="thx-tot"><span>' + e(tyTxt("tot", "الإجمالي (الدفع عند الاستلام)")) + '</span><b>' + e(tot) + '</b></div>' : "") + "</ul>" : "") +
+        '<div class="thx-st"><span><i>1</i>' + e(tyTxt("s1", "سنؤكّد معك الطلب هاتفياً أو عبر واتساب.")) + '</span><span><i>2</i>' + e(tyTxt("s2", "نجهّز طلبك ونشحنه إلى ولايتك.")) + '</span><span><i>3</i>' + e(tyTxt("s3", "تعاين وتدفع عند الاستلام فقط.")) + '</span></div>' +
+        '<div class="thx-act"><a class="pri" href="' + (typeof REL !== "undefined" ? REL : "") + 'index.html">' + e(tyTxt("bk", "متابعة التسوق")) + '</a>' + (o.wa ? '<a href="' + e(o.wa) + '" target="_blank" rel="noopener">' + e(tyTxt("bw", "إرسال الطلب على واتساب")) + '</a>' : "") + '<button type="button" id="thx-x">' + e(tyTxt("bx", "إغلاق")) + '</button></div></div>';
       document.body.appendChild(el);
       try{ if(document.documentElement.classList.contains("pb-embed") && window.frameElement){ const r = window.frameElement.getBoundingClientRect(), pv = window.parent.innerHeight, top = Math.max(0, -r.top), vis = Math.max(320, Math.min(r.height - top, pv - Math.max(r.top, 0))); el.style.cssText += ";position:absolute;inset:auto;left:0;right:0;top:" + top + "px;height:" + vis + "px;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain"; } }catch(_){}      /* داخل إطار صفحة الهبوط: يتوسّط الجزء الظاهر من الشاشة لا الإطار الطويل كله */
       try{ if(o.up && window.Upsell) Upsell.mountPost(el, o.up); }catch(_){}      // Upsell بعد الشراء (assets/js/upsell.js)
@@ -2403,7 +2420,7 @@ const PhoneDZ = {
     if(Array.isArray(oc.x)) c += __ocHideCss(oc.x, W);
     if(oc.w === "100") c += W+".frow{grid-template-columns:1fr!important}"; else if(oc.w === "50") c += "@media(min-width:561px){"+W+".frow{grid-template-columns:1fr 1fr!important}}";
     if(c){ const s2 = document.createElement("style"); s2.textContent = c; document.head.appendChild(s2); }
-    const txt = ()=>{ applyOcTexts(__ocMerge(oc), W); __ocHideEmbed(oc.y, oc.w === "100" || oc.w === "50"); };
+    const txt = ()=>{ applyOcTexts(__ocMerge(oc), W); __ocHideEmbed(oc.y, oc.w === "100" || oc.w === "50", oc); };
     setInterval(txt, 700); setTimeout(txt, 200);
   } else { const tx0 = ()=>{ const m = __ocMerge({}); if(m.t || m.L) applyOcTexts(m, "#pb-embed-wrap ", true); __ocHideEmbed(); }; setInterval(tx0, 700); }
   window.addEventListener("message", e=>{ if(e.origin!==location.origin || !e.data || typeof e.data.pbOffer!=="number") return; const b = document.querySelectorAll("#offers .offer")[e.data.pbOffer]; if(b) b.click(); });
