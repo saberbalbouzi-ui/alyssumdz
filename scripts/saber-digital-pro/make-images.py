@@ -5,12 +5,12 @@
 التشغيل: python3 scripts/saber-digital-pro/make-images.py <مجلد-الأصول>
 المجلد الأصلي خارج المستودع (لا تُنشر الأصول الخام). أسماء الملفات المتوقعة فيه مذكورة في SRC أدناه."""
 import json, pathlib, sys
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "lp" / "saber-digital-pro" / "assets" / "img"
 # name: (ملف الأصل، صندوق القص (x0,y0,x1,y1) أو None، العروض المولَّدة)
-CARD, WIDE = (480, 800, 1200), (640, 1200)
+CARD, WIDE = (480, 800, 1200), (640, 1200, 1800)   # 1800 = مضاعفة Lanczos + توضيح خفيف للشاشات عالية الكثافة (الأصل المولَّد 1200px)
 SRC = {
     "hero":       ("hero.jpg", (0, 180, 1200, 1080), (640, 960, 1200)),
     "svc-blog":      ("s1.jpg", (0, 150, 1200, 1050), CARD),
@@ -26,8 +26,8 @@ SRC = {
     "case-clinic":     ("c2.jpg", (0, 150, 1200, 1050), WIDE),
     "case-ecom":       ("c3.jpg", (0, 150, 1200, 1050), WIDE),
     "case-dash":       ("c4.jpg", (0, 150, 1200, 1050), WIDE),
-    "process":    ("proc.jpg", (0, 320, 1000, 720), (640, 1000)),
-    "why":        ("why.jpg", None, (480, 800, 1200)),
+    "process":    ("proc.png", (0, 384, 1200, 864), (640, 1000, 1200, 1800)),
+    "why":        ("why.jpg", None, (480, 800, 1200, 1800)),
 }
 
 def main(raw):
@@ -39,6 +39,7 @@ def main(raw):
         W, H = im.size; man[name] = {"w": max(widths), "h": round(max(widths) * H / W), "widths": list(widths)}
         for w in widths:
             r = im.resize((w, round(w * H / W)), Image.LANCZOS)
+            if w > W: r = r.filter(ImageFilter.UnsharpMask(radius=1.4, percent=45, threshold=2))   # لا تفاصيل جديدة: يحسّن حدّة الحواف فقط
             r.save(OUT / f"{name}-{w}.webp", "WEBP", quality=76, method=6)
             r.save(OUT / f"{name}-{w}.avif", "AVIF", quality=48, speed=6)
     (HERE / "images.json").write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8")
