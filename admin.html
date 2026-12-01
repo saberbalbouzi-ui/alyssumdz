@@ -1119,6 +1119,14 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <button class="small gray" onclick="Admin.ocReset()">↩️ استرجاع النصوص الافتراضية</button>
     </div>
 
+    <div class="card">
+      <div class="section-title">حقول إضافية مخصصة</div>
+      <div class="hint">تُضاف إلى نموذج الطلب في كل صفحات المنتجات، وتُرفَق قيمتها تلقائياً برسالة واتساب عند تأكيد الطلب.</div>
+      <div id="co-extra-list"></div>
+      <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
+    </div>
+    </div></div>
+    <div class="co-acc" data-acc="msg"><button type="button" class="co-ach" data-coac="msg" onclick="Admin.coAcc('msg')"><span>الرسائل</span><i>▾</i></button><div class="co-acb hidden">
     <div class="card" id="co-wamsg-card">
       <div class="section-title">رسالة الطلب على واتساب</div>
       <div class="hint">النص الذي يصلك على واتساب مع كل طلب، وهذا هو النص الحالي فعدّله كما تشاء. اكتب {الموقع} لإدراج اسم متجرك.</div>
@@ -1135,11 +1143,12 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <button class="small gray" onclick="Admin.waMsgReset()">↩️ استرجاع النص الافتراضي</button>
     </div>
 
-    <div class="card">
-      <div class="section-title">حقول إضافية مخصصة</div>
-      <div class="hint">تُضاف إلى نموذج الطلب في كل صفحات المنتجات، وتُرفَق قيمتها تلقائياً برسالة واتساب عند تأكيد الطلب.</div>
-      <div id="co-extra-list"></div>
-      <button class="small" type="button" onclick="Admin.addCheckoutExtraField()">+ حقل جديد</button>
+    <div class="card" id="co-ty-card">
+      <div class="section-title">رسالة الشكر</div>
+      <div class="hint">النافذة التي تظهر للزبون بعد تأكيد الطلب. كل نص بقيمته الحالية فعدّله كما تشاء، واكتب {الاسم} لإدراج اسم الزبون.</div>
+      <div id="co-ty-texts"></div>
+      <button class="small gold" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+      <button class="small gray" onclick="Admin.tyReset()">↩️ استرجاع نص الشكر الافتراضي</button>
     </div>
     </div></div>
     <div class="co-acc" data-acc="co"><button type="button" class="co-ach" data-coac="co" onclick="Admin.coAcc('co')"><span>خيارات العرض</span><i>▾</i></button><div class="co-acb hidden">
@@ -8074,6 +8083,27 @@ const Admin = {
   },
 
   /* أقسام «نموذج الطلب»: المحتوى / المظهر / إعدادات متقدمة (يُتذكَّر القسم المفتوح) */
+  CO_TY: [
+    ["t", "عنوان الرسالة", "شكراً لك {الاسم}، تم استلام طلبك"],
+    ["b", "نص الرسالة", "طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة."],
+    ["tot", "عنوان الإجمالي", "الإجمالي (الدفع عند الاستلام)"],
+    ["s1", "الخطوة الأولى", "سنؤكّد معك الطلب هاتفياً أو عبر واتساب."],
+    ["s2", "الخطوة الثانية", "نجهّز طلبك ونشحنه إلى ولايتك."],
+    ["s3", "الخطوة الثالثة", "تعاين وتدفع عند الاستلام فقط."],
+    ["bk", "نص زر المتابعة", "متابعة التسوق"],
+    ["bw", "نص زر واتساب", "إرسال الطلب على واتساب"],
+    ["bx", "نص زر الإغلاق", "إغلاق"],
+  ],
+  tyRender(c){
+    const ty = (c && c.ty) || {}, box = $f("co-ty-texts"); if(!box) return;
+    const esc2 = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = this.CO_TY.map(([k, l, d]) => '<label class="hint" style="margin:.5rem 0 .2rem">' + l + '</label><input data-ty="' + k + '" data-def="' + esc2(d) + '" value="' + esc2(ty[k] || d) + '">').join("");
+  },
+  tyCollect(){
+    const o = {}; document.querySelectorAll("#co-ty-texts input[data-ty]").forEach(i => { const v = i.value.trim(); if(v && v !== i.getAttribute("data-def")) o[i.getAttribute("data-ty")] = v.slice(0, 200); });
+    return Object.keys(o).length ? o : undefined;
+  },
+  tyReset(){ this.tyRender({ ty: {} }); },
   coAcc(k){ const h = document.querySelector('[data-coac="' + k + '"]'), b = h && h.nextElementSibling; if(!b) return; const o = b.classList.toggle("hidden") === false; h.classList.toggle("on", o); h.lastElementChild.textContent = o ? "▴" : "▾"; },
   CO_STYLE: [["bg", "خلفية النموذج", "#ffffff"], ["tc", "لون النص", "#1f2937"], ["bd", "لون الحدود", "#e5e7eb"], ["ac", "لون التمييز (الأزرار والخيار المختار)", "#16a34a"], ["bt", "لون نص الأزرار", "#ffffff"], ["fb", "خلفية الحقول (الاسم، الهاتف، الولاية…)", "#f9fafb"], ["tb", "لون إطار صندوق الإجمالي", "#e5e7eb"], ["cb", "خلفية البطاقات (العروض، التوصيل، الإجمالي، الملاحظة)", "#f9fafb"], ["wb", "لون زر واتساب", "#25d366"]],
   ocStyleRender(c){
@@ -8158,7 +8188,7 @@ const Admin = {
     $f("co-order-btn-text").value = c.orderBtnText || this.CHECKOUT_DEFAULTS.orderBtnText;
     $f("co-wa-btn-text").value = c.whatsappBtnText || this.CHECKOUT_DEFAULTS.whatsappBtnText;
     $f("co-cart-btn-text").value = c.cartBtnText || this.CHECKOUT_DEFAULTS.cartBtnText;
-    this.ocRender(c); this.ocStyleRender(c);
+    this.ocRender(c); this.ocStyleRender(c); this.tyRender(c);
     { let k = "content"; try{ k = localStorage.getItem("alyssum_co_seg") || "content"; }catch(e){} this.coTab(k); }
 
     const labels = Object.assign({}, this.CHECKOUT_DEFAULTS.fieldLabels, c.fieldLabels || {});
@@ -8282,6 +8312,7 @@ const Admin = {
       extraFields,
       colors,
       oc: this.ocCollect(),
+      ty: this.tyCollect(),
     };
     toast("⏳ جارِ النشر...");
     try{
@@ -11788,7 +11819,7 @@ if(Admin.phpMode()){
 <script src="assets/js/ai-capture.js?v=091af25f"></script>
 <script src="assets/js/admin-bgeditor.js?v=89850127"></script>
 <!--PB:start-->
-<script src="assets/js/admin-pb.js?v=e15fc5bb"></script>
+<script src="assets/js/admin-pb.js?v=eaf16fdb"></script>
 <!--PB:end-->
 <script>
 /* أيقونات SVG للقائمة الجانبية بدل الإيموجي */

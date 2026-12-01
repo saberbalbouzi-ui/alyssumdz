@@ -548,11 +548,11 @@ function applyOcTexts(oc, W, noBtn){
       }
   }catch(e){}
 }
-/* رسالة واتساب: إعداد الصفحة (متغيّر oc في رابط التضمين) يتقدّم على إعداد المتجر */
-const __OCP = (()=>{ try{ const m = location.search.match(/[?&]oc=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; }catch(e){ return null; } })();
 /* نصوص رسالة الطلب على واتساب القابلة للتعديل من «نموذج الطلب» (فارغ = الصيغة الافتراضية؛ {الموقع} = اسم المتجر) */
-function waTxt(k, d){ const pk = {waGreet:"wg", waIntro:"wi", waPay:"wp"}[k], pv = __OCP && pk ? String(__OCP[pk] || "").trim() : "", v = pv || (__checkoutCache ? String(__checkoutCache[k] || "").trim() : ""); return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
-function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false) && !(__OCP && Array.isArray(__OCP.x) && __OCP.x.indexOf("wo") > -1); }
+function waTxt(k, d){ const v = __checkoutCache ? String(__checkoutCache[k] || "").trim() : ""; return v ? v.replace(/\{(?:الموقع|site)\}/g, SITE_NAME) : d; }
+/* نصوص رسالة الشكر القابلة للتعديل من «نموذج الطلب» (ty في checkout.json؛ فارغ = الافتراضي) */
+function tyTxt(k, d){ const v = (__checkoutCache && __checkoutCache.ty) ? String(__checkoutCache.ty[k] || "").trim() : ""; return v || d; }
+function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false); }
 /* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
 function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
 async function loadCheckout(){
@@ -2285,10 +2285,10 @@ const Thanks = {
       this.css(); const old = document.getElementById("thx"); if(old) old.remove();
       const e = this.esc, el = document.createElement("div"); el.id = "thx"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","شكراً لطلبك");
       const L = (o.lines || []).slice(0, 6).map(x=>"<li>• " + e(x) + "</li>").join(""), tot = (typeof fmt === "function" && o.total != null) ? fmt(o.total) : "";
-      el.innerHTML = '<div class="thx-box"><div class="thx-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>شكراً لك' + (o.name ? " " + e(String(o.name).split(" ")[0]) : "") + '، تم استلام طلبك</h2><p>طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة.</p>' +
-        (L ? '<ul class="thx-sum" style="margin-inline:0;padding-inline:14px">' + L + (tot ? '<div class="thx-tot"><span>الإجمالي (الدفع عند الاستلام)</span><b>' + e(tot) + '</b></div>' : "") + "</ul>" : "") +
-        '<div class="thx-st"><span><i>1</i>سنؤكّد معك الطلب هاتفياً أو عبر واتساب.</span><span><i>2</i>نجهّز طلبك ونشحنه إلى ولايتك.</span><span><i>3</i>تعاين وتدفع عند الاستلام فقط.</span></div>' +
-        '<div class="thx-act"><a class="pri" href="' + (typeof REL !== "undefined" ? REL : "") + 'index.html">متابعة التسوق</a>' + (o.wa ? '<a href="' + e(o.wa) + '" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>' : "") + '<button type="button" id="thx-x">إغلاق</button></div></div>';
+      el.innerHTML = '<div class="thx-box"><div class="thx-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>' + e(tyTxt("t", "شكراً لك {الاسم}، تم استلام طلبك")).replace("{الاسم}", o.name ? e(String(o.name).split(" ")[0]) : "").replace(/\s+،/g, "،").replace(/\s{2,}/g, " ") + '</h2><p>' + e(tyTxt("b", "طلبك مسجَّل لدينا، وسنتصل بك لتأكيده خلال ساعات قليلة.")) + '</p>' +
+        (L ? '<ul class="thx-sum" style="margin-inline:0;padding-inline:14px">' + L + (tot ? '<div class="thx-tot"><span>' + e(tyTxt("tot", "الإجمالي (الدفع عند الاستلام)")) + '</span><b>' + e(tot) + '</b></div>' : "") + "</ul>" : "") +
+        '<div class="thx-st"><span><i>1</i>' + e(tyTxt("s1", "سنؤكّد معك الطلب هاتفياً أو عبر واتساب.")) + '</span><span><i>2</i>' + e(tyTxt("s2", "نجهّز طلبك ونشحنه إلى ولايتك.")) + '</span><span><i>3</i>' + e(tyTxt("s3", "تعاين وتدفع عند الاستلام فقط.")) + '</span></div>' +
+        '<div class="thx-act"><a class="pri" href="' + (typeof REL !== "undefined" ? REL : "") + 'index.html">' + e(tyTxt("bk", "متابعة التسوق")) + '</a>' + (o.wa ? '<a href="' + e(o.wa) + '" target="_blank" rel="noopener">' + e(tyTxt("bw", "إرسال الطلب على واتساب")) + '</a>' : "") + '<button type="button" id="thx-x">' + e(tyTxt("bx", "إغلاق")) + '</button></div></div>';
       document.body.appendChild(el);
       try{ if(document.documentElement.classList.contains("pb-embed") && window.frameElement){ const r = window.frameElement.getBoundingClientRect(), pv = window.parent.innerHeight, top = Math.max(0, -r.top), vis = Math.max(320, Math.min(r.height - top, pv - Math.max(r.top, 0))); el.style.cssText += ";position:absolute;inset:auto;left:0;right:0;top:" + top + "px;height:" + vis + "px;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain"; } }catch(_){}      /* داخل إطار صفحة الهبوط: يتوسّط الجزء الظاهر من الشاشة لا الإطار الطويل كله */
       try{ if(o.up && window.Upsell) Upsell.mountPost(el, o.up); }catch(_){}      // Upsell بعد الشراء (assets/js/upsell.js)
