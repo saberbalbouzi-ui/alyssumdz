@@ -90,7 +90,7 @@ const AdminDlvAlerts = (() => {
 .dla-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;cursor:pointer}.dla-h b{font-size:1rem}.dla-n{display:inline-block;min-width:22px;padding:0 .45rem;border-radius:99px;background:rgb(var(--g-amber-rgb));color:#1f2123;font-weight:900;text-align:center}.dla-h .dla-sp{flex:1}
 .dla-list{display:grid;gap:.55rem;margin-top:.6rem}.dla-row{display:grid;gap:.3rem;padding:.6rem .7rem;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.dla-row.noans{border-color:rgba(var(--g-rose-rgb),.6)}.dla-row.desk{border-color:rgba(var(--g-mint-rgb),.55)}.dla-row.late{box-shadow:inset 0 0 0 2px rgba(var(--g-rose-rgb),.7)}
 .dla-t{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-weight:800}.dla-chip{display:inline-block;padding:.05rem .55rem;border-radius:99px;font-size:.74rem;font-weight:800;border:1px solid currentColor}.dla-m{font-size:.8rem;opacity:.85}.dla-act{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
-.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;border-top:1px solid rgba(255,255,255,.14);padding-top:.5rem}.dla-set label{display:flex;gap:.4rem;align-items:center;margin:.3rem 0;font-weight:700}.dla-set textarea{width:100%;min-height:70px;border-radius:10px;padding:.5rem;font:inherit}.dla-set input[type=number]{width:70px}`;
+.dla-sh{font-size:1.25rem;font-weight:900;margin:.9rem 0 .2rem}.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;border-top:1px solid rgba(255,255,255,.14);padding-top:.5rem}.dla-set label{display:flex;gap:.4rem;align-items:center;margin:.3rem 0;font-weight:700}.dla-set textarea{width:100%;min-height:70px;border-radius:10px;padding:.5rem;font:inherit}.dla-set input[type=number]{width:70px}`;
     document.head.appendChild(st);
   }
   function rowHtml(x) {
@@ -118,9 +118,13 @@ const AdminDlvAlerts = (() => {
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
     const L = active(), c = cfg(); const nb = $("nb-dlv"); if (nb) { nb.textContent = L.length > 99 ? "99+" : L.length; nb.classList.toggle("hidden", !(L.length > 0 && c.on)); }
     try { bell(L, c.on); } catch (e) { }
-    const hs = () => [host, pageHost()].filter(Boolean), put = h => hs().forEach(x => { x.innerHTML = h; });
-    if (!c.on) { put(`<div class="dla-box empty"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${open ? settingsHtml() : ""}</div>`); return; }
-    put(`<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h" data-dla="toggle"><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${open ? settingsHtml() : ""}</div>`);
+    const pg = pageHost(), tit = '<div class="dla-sh">⚙ الإعدادات</div>';
+    /* في صفحة «التنبيهات» الإعدادات مفتوحة دائماً بعنوان كبير؛ في «الطلبات المسجلة» تبقى قابلة للطيّ */
+    const put = (f) => { const a1 = f(false), a2 = f(true); host.innerHTML = a1; if (pg) pg.innerHTML = a2; };
+    const OPEN = (pgm) => pgm ? tit + settingsHtml() : (open ? settingsHtml() : "");
+    const T = pgm => pgm ? "" : ' data-dla="toggle"';
+    if (!c.on) { put(pgm => `<div class="dla-box empty"><div class="dla-h" ${T(pgm)}><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${OPEN(pgm)}</div>`); return; }
+    put(pgm => `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h" ${T(pgm)}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span>${pgm ? "" : `<span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span>`}</div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${OPEN(pgm)}</div>`);
   }
   /* جرس التنبيهات في الشريط العلوي: عدد بالأحمر ويفتح صفحة «التنبيهات» (البطاقة نفسها بكل التنبيهات والإجراءات) */
   function bell(L, on) {
