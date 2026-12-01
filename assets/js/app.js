@@ -477,10 +477,12 @@ async function initTheme(){
       applySeoTags({
         title: theme.seoTitle || "",
         description: theme.seoDesc || "",
-        image: (theme.logo && theme.logo.url) ? theme.logo.url : "",
+        image: theme.ogImage ? theme.ogImage : ((theme.logo && theme.logo.url) ? theme.logo.url : ""),
         type: "website",
       });
     }
+    /* «مواقعي ← SEO ← فهرسة في محركات البحث» (إيقافها): كل صفحات الموقع تحمل noindex */
+    if(theme && theme.noindex === true){ let r = document.querySelector('meta[name="robots"]'); if(!r){ r = document.createElement("meta"); r.name = "robots"; document.head.appendChild(r); } r.content = "noindex,nofollow"; }
   }catch(e){ /* تجاهل */ }
 }
 
