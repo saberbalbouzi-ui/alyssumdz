@@ -26,6 +26,11 @@ jobs:
         run: |
           NODE_PATH=$PWD/node_modules SDP_BROWSER=webkit SDP_AXE=$PWD/node_modules/axe-core/axe.min.js node scripts/saber-digital-pro/test.js 2>&1 | tee /tmp/wk.log
           echo "WEBKIT_SUMMARY $(grep -c '^PASS' /tmp/wk.log) pass $(grep -c '^FAIL' /tmp/wk.log) fail"
+      - name: Diagnostics
+        continue-on-error: true
+        run: |
+          NODE_PATH=$PWD/node_modules SDP_BROWSER=firefox node scripts/saber-digital-pro/diag-xb.js 2>&1 | sed 's/^/DIAG /'
+          NODE_PATH=$PWD/node_modules SDP_BROWSER=webkit node scripts/saber-digital-pro/diag-xb.js 2>&1 | sed 's/^/DIAG /'
       - name: Failures
         if: always()
         run: |
