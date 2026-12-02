@@ -20,6 +20,7 @@ const { chromium } = require("playwright");
     const png = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([png], "logo.png", { type: "image/png" });
     await AdminStores.logoFile({ files: [file], value: "x" }); await W(500);
     const lp = puts.find(q => /assets\/img\/logo\/logo-\d+\.webp$/.test(q.path)); o.webp = !!lp; o.logo = JSON.parse(JSON.stringify(Admin.theme.logo || {}));
+    { const n0 = puts.length; await AdminStores.favFile({ files: [file], value: "x" }); await W(500); o.fav = puts.slice(n0).map(q => q.path); }
     o.blobLogo = /^blob:/.test((document.querySelector("#stp-lg-prev img") || {}).src || "");
     await AdminStores.ogFile({ files: [file], value: "x" }); await W(500); o.blobOg = /^blob:/.test((document.querySelector("#stp-og-prev-i img") || {}).src || ""); o.ogSaved = /^assets\/img\/og\/og-\d+\.webp$/.test((Admin.theme || {}).ogImage || "");
     o.preview = !!document.querySelector("#stp-lg-prev img"); o.info = document.getElementById("stp-lg-info").textContent;
@@ -38,7 +39,7 @@ const { chromium } = require("playwright");
     return o;
   });
   t("بطاقة الشعار في هوية الموقع: رفع + ارتفاع + عرض", R.card, R); t("بلا شعار: يظهر اسم المتجر في المعاينة", R.noLogoPreview, R);
-  t("الرفع يحوّل إلى WebP تلقائياً في assets/img/logo", R.webp, R); t("صورة مرفوعة للتوّ تظهر فوراً (نسخة محلية) قبل اكتمال النشر: الشعار وصورة المشاركة", R.blobLogo && R.blobOg && R.ogSaved, R); t("المعاينة والنسبة تظهران بعد الرفع", R.preview && /4\.0:1/.test(R.info), R);
+  t("الرفع يحوّل إلى WebP تلقائياً في assets/img/logo", R.webp, R); t("الأيقونة: تُكتب في favicon وapple-touch-icon وicon-192 وicon-512", ["assets/img/favicon.png", "assets/img/apple-touch-icon.png", "assets/img/icon-192.png", "assets/img/icon-512.png"].every(x => (R.fav || []).includes(x)), R); t("صورة مرفوعة للتوّ تظهر فوراً (نسخة محلية) قبل اكتمال النشر: الشعار وصورة المشاركة", R.blobLogo && R.blobOg && R.ogSaved, R); t("المعاينة والنسبة تظهران بعد الرفع", R.preview && /4\.0:1/.test(R.info), R);
   t("العرض يُضبط تلقائياً بنسبة الصورة (46×4=184)", R.logo.height === "46px" && R.logo.width === "184px" && R.autoW === "184", R);
   t("تغيير الارتفاع ثم «ضبط العرض» (60→240)", R.h60 === "60px" && R.fitW === "240px", R); t("حقول تبويب المظهر القديمة تتزامن", R.oldInputs[0] === "60px" && R.oldInputs[1] === "240px", R);
   t("«تعديلات غير محفوظة» بعد التغيير", R.dirty, R);

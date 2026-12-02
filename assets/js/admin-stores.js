@@ -610,9 +610,12 @@ const AdminStores = (() => {
     try {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { Admin.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الأيقونة…");
-      const bm = await createImageBitmap(f), n = 256, cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; const k = Math.min(n / bm.width, n / bm.height); x.drawImage(bm, (n - bm.width * k) / 2, (n - bm.height * k) / 2, bm.width * k, bm.height * k);
-      const blob = await new Promise(r => cv.toBlob(r, "image/png")), b64 = await Admin.blobToBase64(blob), P = "assets/img/favicon.png"; let sha; try { sha = (await GH.getFile(P)).sha; } catch (e) { }
-      await GH.putFile(P, b64, sha, "أيقونة الموقع"); MY.favT = Date.now(); LOCALIMG[P] = URL.createObjectURL(blob); const im = $("stp-fav-i"); if (im) im.src = LOCALIMG[P]; document.querySelectorAll(".mys-av img").forEach(i => { i.src = LOCALIMG[P]; }); toast("✅ تم تغيير أيقونة الموقع");
+      const bm = await createImageBitmap(f);
+      /* أيقونة تبويب المتصفح + أيقونة الشاشة الرئيسية للآيفون + أيقونتا التطبيق (192/512) من الصورة نفسها، مربّعة بتوسيط */
+      const mk = async n => { const cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; const k = Math.min(n / bm.width, n / bm.height); x.drawImage(bm, (n - bm.width * k) / 2, (n - bm.height * k) / 2, bm.width * k, bm.height * k); return new Promise(r => cv.toBlob(r, "image/png")); };
+      const out = [["assets/img/favicon.png", 256], ["assets/img/apple-touch-icon.png", 180], ["assets/img/icon-192.png", 192], ["assets/img/icon-512.png", 512]]; let first = null;
+      for (const [P, n] of out) { const blob = await mk(n), b64 = await Admin.blobToBase64(blob); let sha; try { sha = (await GH.getFile(P)).sha; } catch (e) { } await GH.putFile(P, b64, sha, "أيقونة الموقع"); if (!first) first = blob; }
+      const P0 = out[0][0]; MY.favT = Date.now(); LOCALIMG[P0] = URL.createObjectURL(first); const im = $("stp-fav-i"); if (im) im.src = LOCALIMG[P0]; document.querySelectorAll(".mys-av img").forEach(i => { i.src = LOCALIMG[P0]; }); toast("✅ تم تغيير أيقونة الموقع");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
