@@ -154,6 +154,7 @@
     "assets/js/admin-delivery-alerts.js",
     "assets/js/admin-pagehead.js",
     "assets/js/admin-scrollguard.js",
+    "assets/js/admin-shipdaily.js",
     "assets/js/admin-stmt.js",
     "assets/js/admin-dupalert.js",
     "assets/js/admin-modal-stable.js",

@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
   for (const th of ["white", "glass"]) {
     const R = await p.evaluate(async th => {
       document.documentElement.classList.remove("white", "glass"); document.documentElement.classList.add(th); const h = document.createElement("div"); h.id = "cop-card"; document.body.appendChild(h);
-      AdminCoP.draw(h, { key: "wecan_test", title: "x", rows: ["Livré", "Sorti en livraison", "Retourné au vendeur", "Tentative échouée", "Pré-expédié"].map((s, i) => ({ tracking: "T" + i, status: s })), order: [] });
+      AdminCoP.draw(h, { chips: true, key: "wecan_test", title: "x", rows: ["Livré", "Sorti en livraison", "Retourné au vendeur", "Tentative échouée", "Pré-expédié"].map((s, i) => ({ tracking: "T" + i, status: s })), order: [] });
       const out = [...h.querySelectorAll(".cop-chip")].filter(c => c.dataset.copSt).map(c => { const cs = getComputedStyle(c), m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor), a = m ? (m[1].split(",").length > 3 ? parseFloat(m[1].split(",")[3]) : 1) : 0; return { s: c.dataset.copSt, a }; });
       h.remove(); return out; }, th);
     t(th + ": كل الشرائح بخلفية شفافة (ألفا ≤ .3)", R.length >= 4 && R.every(x => x.a <= 0.3), R);

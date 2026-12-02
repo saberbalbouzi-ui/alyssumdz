@@ -2021,5 +2021,13 @@
  "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة": "Aucune alerte : aucun colis n'attend le client dans un bureau et aucune tentative de livraison échouée",
  "↺ استرجاع النص الافتراضي": "↺ Rétablir le texte par défaut",
  "النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وزر «استرجاع النص الافتراضي» يعيده.": "Le texte affiché est celui par défaut, modifiez-le à votre guise ; le bouton « Rétablir le texte par défaut » le restaure.",
- "✅ الطلب اليدوي يُؤكَّد تلقائياً بعد إدخاله (يمرّ إلى «قيد التجهيز»)؛ ويمكنك إلغاء ذلك لطلب واحد من خانة «تأكيد الطلب تلقائياً» في نافذة الطلب.": "✅ La commande manuelle est confirmée automatiquement après sa saisie (elle passe à « En préparation ») ; vous pouvez le désactiver pour une seule commande via la case « Confirmer automatiquement » de la fenêtre de commande."
+ "✅ الطلب اليدوي يُؤكَّد تلقائياً بعد إدخاله (يمرّ إلى «قيد التجهيز»)؛ ويمكنك إلغاء ذلك لطلب واحد من خانة «تأكيد الطلب تلقائياً» في نافذة الطلب.": "✅ La commande manuelle est confirmée automatiquement après sa saisie (elle passe à « En préparation ») ; vous pouvez le désactiver pour une seule commande via la case « Confirmer automatiquement » de la fenêtre de commande.",
+ "إحصائيات الإرسال اليومية": "Statistiques d'expédition par jour",
+ "لكل يوم: الطلبات المرسَلة إلى شركات التوصيل، والسعر الإجمالي، وسعر التوصيل، والربح (بعد التوصيل وتكلفة المنتجات).": "Pour chaque jour : commandes expédiées aux sociétés de livraison, prix total, frais de livraison et bénéfice (après livraison et coût des produits).",
+ "التاريخ": "Date",
+ "الطلبات المرسَلة": "Commandes expédiées",
+ "سعر التوصيل": "Frais de livraison",
+ "الربح": "Bénéfice",
+ "لا طلبات مرسَلة بعد.": "Aucune commande expédiée pour l'instant.",
+ "⚠ بعض المنتجات بلا سعر شراء (في «المخزون والأرباح») فحُسب ربحها بلا تكلفة.": "⚠ Certains produits n'ont pas de prix d'achat (dans « Stock et bénéfices ») : leur bénéfice est calculé sans coût."
 }

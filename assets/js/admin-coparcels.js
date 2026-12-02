@@ -52,7 +52,7 @@
     host.innerHTML =
       '<div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b>' + e(opts.title || "") + '</b><span class="hint" style="margin:0">' + (opts.at ? "آخر تحديث " + new Date(opts.at).toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" }) + " · " : "") + rows.length + ' طرد</span><span style="flex:1"></span>' + (opts.busy ? '<span class="hint" style="margin:0">… جارٍ التحميل</span>' : "") + '</div>' +
       (opts.note ? '<div class="hint" style="margin:.3rem 0">' + opts.note + '</div>' : "") +
-      (rows.length ? '<div class="cop-chips">' + (keys.length > 1 ? '<span class="cop-chip' + (!s.st ? " on" : "") + '" data-cop-st="">الكل <b>' + rows.length + '</b></span>' : "") + chips + '</div>' +
+      (rows.length ? (opts.chips ? '<div class="cop-chips">' + (keys.length > 1 ? '<span class="cop-chip' + (!s.st ? " on" : "") + '" data-cop-st="">الكل <b>' + rows.length + '</b></span>' : "") + chips + '</div>' : "") +      /* شرائح «حسب الحالة» محذوفة من صفحة الطلبات المسجلة (مكرَّرة مع فلتر الحالة أعلاها)؛ تُعرض فقط إن طُلبت (chips:true) */
         '<div class="cop-f"><input type="search" data-cop-f="q" placeholder="🔍 بحث" value="' + e(s.q) + '" ' + inp + '>' +
         '<select data-cop-f="wil" ' + inp + '><option value="">كل الولايات</option>' + wils.map(w => '<option' + (s.wil === w ? " selected" : "") + '>' + e(w) + '</option>').join("") + '</select>' +
         '<select data-cop-f="link" ' + inp + '><option value="">كل الطرود</option><option value="yes"' + (s.link === "yes" ? " selected" : "") + '>مرتبط بطلب</option><option value="no"' + (s.link === "no" ? " selected" : "") + '>بلا طلب</option></select>' +
