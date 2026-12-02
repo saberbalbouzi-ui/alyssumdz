@@ -90,7 +90,7 @@ const AdminDlvAlerts = (() => {
 .dla-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;cursor:pointer}.dla-h b{font-size:1rem}.dla-n{display:inline-block;min-width:22px;padding:0 .45rem;border-radius:99px;background:rgb(var(--g-amber-rgb));color:#1f2123;font-weight:900;text-align:center}.dla-h .dla-sp{flex:1}
 .dla-list{display:grid;gap:.55rem;margin-top:.6rem}.dla-row{display:grid;gap:.3rem;padding:.6rem .7rem;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.dla-row.noans{border-color:rgba(var(--g-rose-rgb),.6)}.dla-row.desk{border-color:rgba(var(--g-mint-rgb),.55)}.dla-row.late{box-shadow:inset 0 0 0 2px rgba(var(--g-rose-rgb),.7)}
 .dla-t{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-weight:800}.dla-chip{display:inline-block;padding:.05rem .55rem;border-radius:99px;font-size:.74rem;font-weight:800;border:1px solid currentColor}.dla-m{font-size:.8rem;opacity:.85}.dla-act{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
-.dla-tabs{display:flex;gap:.4rem;margin:.2rem 0 .8rem;padding:.25rem;border-radius:16px;background:rgba(128,140,150,.12)}.dla-tab{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;box-shadow:none}.dla-tab.on{background:linear-gradient(135deg,#effe17,#e2fe17);color:#1f2123}.dla-tab .dla-n{background:rgb(var(--g-rose-rgb));color:#fff}.dla-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .7rem}.dla-bar .dla-sp{flex:1}.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;display:grid;gap:.8rem}.dla-sg{border:1px solid rgba(128,140,150,.3);border-radius:18px;padding:.3rem .9rem;background:rgba(128,140,150,.06)}.dla-sr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:56px;padding:.5rem 0}.dla-sr+.dla-sr{border-top:1px solid rgba(128,140,150,.25)}.dla-st{flex:1;min-width:0;font-weight:800;line-height:1.5}.dla-num{display:inline-flex;align-items:center;gap:.4rem;flex:none;font-weight:800}.dla-num input{width:76px!important;min-height:44px;text-align:center;border-radius:12px}.dla-sw{flex:none}.dla-sm{display:grid;gap:.5rem;padding:.7rem 0}.dla-sm+.dla-sm{border-top:1px solid rgba(128,140,150,.25)}.dla-sm b{font-size:.95rem}.dla-vars{display:flex;flex-wrap:wrap;gap:.35rem}.dla-vars code{padding:.1rem .5rem;border-radius:8px;background:rgba(128,140,150,.18);font-size:.8rem}.dla-set textarea{width:100%;min-height:96px;border-radius:14px;padding:.6rem .7rem;font:inherit;line-height:1.6}`;
+.dla-tabs{display:flex;gap:.4rem;margin:.2rem 0 .8rem;padding:.25rem;border-radius:16px;background:rgba(128,140,150,.12)}.dla-tab{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;box-shadow:none}.dla-tab.on{background:linear-gradient(135deg,#effe17,#e2fe17);color:#1f2123}.dla-tab .dla-n{background:rgb(var(--g-rose-rgb));color:#fff}.dla-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .7rem}.dla-bar .dla-sp{flex:1}.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;display:grid;gap:.8rem}.dla-sg{border:1px solid rgba(128,140,150,.3);border-radius:18px;padding:.3rem .9rem;background:rgba(128,140,150,.06)}.dla-sr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:56px;padding:.5rem 0}.dla-sr+.dla-sr{border-top:1px solid rgba(128,140,150,.25)}.dla-st{flex:1;min-width:0;font-weight:800;line-height:1.5}.dla-num{display:inline-flex;align-items:center;gap:.4rem;flex:none;font-weight:800}.dla-num input{width:76px!important;min-height:44px;text-align:center;border-radius:12px}.dla-sw{flex:none}.dla-sm{display:grid;gap:.5rem;padding:.7rem 0}.dla-sm+.dla-sm{border-top:1px solid rgba(128,140,150,.25)}.dla-sm b{font-size:.95rem}.dla-vars{display:flex;flex-wrap:wrap;gap:.35rem}.dla-vars code{padding:.1rem .5rem;border-radius:8px;background:rgba(128,140,150,.18);font-size:.8rem}.dla-set textarea{width:100%;min-height:96px;border-radius:14px;padding:.6rem .7rem;font:inherit;line-height:1.6;overflow:hidden;resize:none}`;
     document.head.appendChild(st);
   }
   function rowHtml(x) {
@@ -122,12 +122,23 @@ const AdminDlvAlerts = (() => {
     try { bell(L, c.on); } catch (e) { }
     const pg = pageHost();
     if (pg) pg.innerHTML = pageHtml(L, c);
+    growSoon();
     /* في «الطلبات المسجلة» تبقى البطاقة قابلة للطيّ؛ صفحة الجرس لها تبويبان (التنبيهات ثم الإعدادات في الآخر) */
     const OPEN = open ? settingsHtml() : "", T = ' data-dla="toggle"';
     if (!c.on) { host.innerHTML = `<div class="dla-box empty"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${OPEN}</div>`; return; }
     host.innerHTML = `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${OPEN}</div>`;
   }
   /* صفحة الجرس: تبويب «التنبيهات» (القائمة الفعلية) يفتح أولاً، وتبويب «الإعدادات» آخراً */
+  /* مربع الرسالة يكبر بحسب نصّه فتظهر الرسالة كاملة دون سحب (والنص الافتراضي المعروض كمثال يُقاس أيضاً) */
+  function grow(root) {
+    try {
+      (root || document).querySelectorAll(".dla-set textarea").forEach(t => {
+        if (!t.offsetParent) return; const empty = !t.value; if (empty) t.value = t.placeholder || "";
+        t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; if (empty) t.value = "";
+      });
+    } catch (e) { }
+  }
+  function growSoon() { grow(); setTimeout(grow, 250); }
   function pageHtml(L, c) {
     const tb = (k, t, n) => `<button type="button" role="tab" aria-selected="${ptab === k}" class="dla-tab${ptab === k ? " on" : ""}" data-dla="pt" data-t="${k}">${t}${n ? `<span class="dla-n">${n}</span>` : ""}</button>`;
     const tabs = `<div class="dla-tabs" role="tablist">${tb("list", "التنبيهات", c.on ? L.length : 0)}${tb("set", "الإعدادات", 0)}</div>`;
@@ -141,17 +152,19 @@ const AdminDlvAlerts = (() => {
     const b = $("bell-btn"); if (b) b.classList.toggle("has", !!k);
   }
   function pageHost() {
-    const h = $("dlv-alerts-p"); if (h && !h._dla) { h._dla = 1; h.addEventListener("click", onClick); h.addEventListener("change", onChange); } return h;
+    const h = $("dlv-alerts-p"); if (h && !h._dla) { h._dla = 1; h.addEventListener("click", onClick); h.addEventListener("change", onChange); h.addEventListener("input", onInput); } return h;
   }
   function ensureHost() {
     let h = $("dlv-alerts"); if (h) return h; const b = $("ship-banner"); if (!b || !b.parentNode) return null;
-    h = document.createElement("div"); h.id = "dlv-alerts"; b.parentNode.insertBefore(h, b.nextSibling); h.addEventListener("click", onClick); h.addEventListener("change", onChange); return h;
+    h = document.createElement("div"); h.id = "dlv-alerts"; b.parentNode.insertBefore(h, b.nextSibling); h.addEventListener("click", onClick); h.addEventListener("change", onChange); h.addEventListener("input", onInput); return h;
   }
+  function onInput(e) { const t = e.target; if (t && t.tagName === "TEXTAREA" && t.dataset && t.dataset.dlas) grow(t.parentNode); }
+  window.addEventListener("resize", () => grow());
   function onChange(e) {
     const t = e.target, k = t && t.dataset && t.dataset.dlas; if (!k) return; D.cfg = D.cfg || {};
     if (t.type === "checkbox") { D.cfg[k] = t.checked; if (k === "notif" && t.checked && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (x) { } } }
     else if (t.type === "number") D.cfg[k] = Math.max(1, Math.min(30, +t.value || 2)); else D.cfg[k] = t.value.trim();
-    save(); if (k === "on" || k === "deskDays") draw();
+    save(); if (k === "on" || k === "deskDays") draw(); else grow();
   }
   function onClick(e) {
     const b = e.target.closest("[data-dla]"); if (!b) return; const k = b.dataset.dla, id = b.dataset.id, s = id && D.seen[id];

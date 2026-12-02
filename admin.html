@@ -2753,7 +2753,7 @@ const Admin = {
   key: localStorage.getItem("alyssum_admin_key") || "",
   products: [], fees: [], feesOriginal: [], orders: [], categories: {},
   pixels: [], pixelsSha: undefined, editingPixelId: null,
-  theme: {}, themeSha: undefined,
+  theme: {}, themeBase: {}, themeSha: undefined,
   deliveryCfg: {}, editingDeliveryKey: null, customDeliveryCompanies: {}, deliveryPriceSource: "manual",
   coupons: [], couponsSha: undefined, editingCouponId: null,
   blacklist: [],
@@ -3342,8 +3342,16 @@ const Admin = {
     if(box && h) box.style.minHeight = h + "px";
     try{ return this._renderOrders(); }
     finally{
-      const put = ()=>{ if(Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y); };
+      if(!window._stWrap){ window._stWrap = 1; const mark = ()=>{ if(!window._stOwn) window._stProg = performance.now(); }, sT = window.scrollTo.bind(window), sB = window.scrollBy.bind(window), sI = Element.prototype.scrollIntoView;
+        window.scrollTo = function(){ mark(); return sT.apply(null, arguments); }; window.scrollBy = function(){ mark(); return sB.apply(null, arguments); }; Element.prototype.scrollIntoView = function(){ mark(); return sI.apply(this, arguments); }; }
+      const t0 = performance.now(), prog = ()=>(window._stProg || 0) > t0;      // تمرير مقصود من الكود بعد الرسم (صفحة جديدة، انتقال) فلا نعارضه
+      const put = ()=>{ if(!prog() && Math.abs(window.scrollY - y) > 1){ window._stOwn = 1; try{ window.scrollTo(window.scrollX, y); }finally{ window._stOwn = 0; } } };
       put(); requestAnimationFrame(()=>{ if(box) box.style.minHeight = ""; put(); });
+      /* إلغاء/تغيير حالة طلب يتبعه رسم متأخر (إحصاءات، سلة، معاينة) يحرّك الصفحة: نثبّت الموضع نصف ثانية ما لم يتحكّم المستخدم بالتمرير */
+      if(Math.abs(y) > 1){
+        let on = true, n = 0; const stop = ()=>{ on = false; ["wheel","touchstart","pointerdown","keydown"].forEach(t=>window.removeEventListener(t, stop, true)); };
+        ["wheel","touchstart","pointerdown","keydown"].forEach(t=>window.addEventListener(t, stop, { capture:true, passive:true }));
+        const f = ()=>{ if(!on) return; if(prog()){ stop(); return; } put(); if(++n < 36) requestAnimationFrame(f); else stop(); }; requestAnimationFrame(f); }
     }
   },
   _renderOrders(){
@@ -7832,16 +7840,46 @@ const Admin = {
     "Noto Kufi Arabic": { url:"https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700;900&display=swap", css:"'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif" },
   },
 
+  /* تحميل مظهر الموقع (theme.json): لا يُعتبر الفشل «فارغاً» بصمت (كان يُظهر الصور الافتراضية القديمة)، ونحتفظ بنسخة أساس themeBase لنعرف ما غيّره صاحب المتجر فعلاً */
   async loadTheme(){
     const cfg = GH.cfg();
-    if(!cfg || !cfg.token){ this.theme = {}; this.themeSha = undefined; return }
-    try{
-      const f = await GH.getFile("assets/data/theme.json");
-      this.themeSha = f.sha;
-      this.theme = JSON.parse(decodeURIComponent(escape(atob((f.content||"").replace(/\n/g,"")))));
-    }catch(e){
-      this.theme = {}; this.themeSha = undefined;
+    if(!cfg || !cfg.token){ this.theme = {}; this.themeBase = {}; this.themeSha = undefined; return }
+    let err; for(let n = 0; n < 3; n++){
+      try{
+        const f = await GH.getFile("assets/data/theme.json");
+        this.themeSha = f.sha;
+        this.theme = JSON.parse(decodeURIComponent(escape(atob((f.content||"").replace(/\n/g,"")))));
+        this.themeBase = JSON.parse(JSON.stringify(this.theme)); this.themeFail = false; return;
+      }catch(e){ err = e; if(/404/.test(String(e && e.message))) break; await new Promise(r=>setTimeout(r, 900 * (n + 1))); }
     }
+    this.theme = {}; this.themeBase = {}; this.themeSha = undefined; this.themeFail = !(err && /404/.test(String(err.message)));
+  },
+  _thDec(f){ return JSON.parse(decodeURIComponent(escape(atob((f.content||"").replace(/\n/g,""))))); },
+  /* حفظ theme.json دون استرجاع قديم: نجلب أحدث نسخة من الموقع ونطبّق عليها ما غيّره المستخدم فقط (الفرق بين ما في النموذج ونسخة الأساس) ثم نكتب بـsha جديد ونعيد المحاولة عند التعارض.
+     لا نكتب أبداً نسخة الذاكرة كاملة: كانت تعيد الشعار/صورة المشاركة القديمة إن بقيت لوحة مفتوحة بنسخة قديمة أو فشل التحميل. */
+  async themeUpdate(next, msg){
+    const T = "assets/data/theme.json", base = this.themeBase || {}, J = v=>JSON.stringify(v === undefined ? null : v), patch = {};
+    new Set(Object.keys(next || {}).concat(Object.keys(base))).forEach(k=>{ if(J((next || {})[k]) !== J(base[k])) patch[k] = (next || {})[k]; });
+    let last;
+    for(let n = 0; n < 4; n++){
+      let cur = {}, sha;
+      try{ const f = await GH.getFile(T); sha = f.sha; cur = this._thDec(f); }catch(e){ if(!/404/.test(String(e && e.message))) throw e; }
+      Object.keys(patch).forEach(k=>{ if(patch[k] === undefined) delete cur[k]; else cur[k] = patch[k]; });
+      try{
+        const res = await GH.putFile(T, btoa(unescape(encodeURIComponent(JSON.stringify(cur, null, 2)))), sha, msg);
+        this.themeSha = res && res.content ? res.content.sha : undefined; this.theme = cur; this.themeBase = JSON.parse(JSON.stringify(cur)); this.themeFail = false; return cur;
+      }catch(e){ last = e; if(!/409|422/.test(String(e && e.message))) throw e; await new Promise(r=>setTimeout(r, 400)); }
+    }
+    throw last;
+  },
+  /* تحديث نسخة الذاكرة من الموقع (عند فتح «مواقعي» أو العودة للتبويب): نأخذ الأحدث ونُبقي ما عدّله المستخدم ولم يُحفظ بعد */
+  async themeRefresh(){
+    const cfg = GH.cfg(); if(!cfg || !cfg.token) return false;
+    try{
+      const f = await GH.getFile("assets/data/theme.json"), r = this._thDec(f), base = this.themeBase || {}, mem = this.theme || {}, J = v=>JSON.stringify(v === undefined ? null : v), out = JSON.parse(JSON.stringify(r)); let ch = false;
+      new Set(Object.keys(mem).concat(Object.keys(base))).forEach(k=>{ if(J(mem[k]) !== J(base[k])){ if(mem[k] === undefined) delete out[k]; else out[k] = mem[k]; } });
+      ch = J(out) !== J(mem); this.theme = out; this.themeBase = JSON.parse(JSON.stringify(r)); this.themeSha = f.sha; this.themeFail = false; return ch;
+    }catch(e){ return false; }
   },
 
   renderTheme(){
@@ -8012,10 +8050,7 @@ const Admin = {
     theme.seoDesc = $f("th-seo-desc").value.trim();
     toast("⏳ جارِ النشر...");
     try{
-      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(theme, null, 2))));
-      const res = await GH.putFile("assets/data/theme.json", b64, this.themeSha, "تحديث مظهر الموقع (الخطوط/الألوان/الشعار) عبر لوحة التحكم");
-      this.themeSha = res && res.content ? res.content.sha : undefined;
-      this.theme = theme;
+      await this.themeUpdate(theme, "تحديث مظهر الموقع (الخطوط/الألوان/الشعار) عبر لوحة التحكم");
       toast("✅ تم النشر — يظهر المظهر الجديد على الموقع خلال دقيقة تقريباً");
     }catch(err){
       console.error(err);
@@ -8030,9 +8065,10 @@ const Admin = {
     toast("⏳ جارِ الاسترجاع...");
     try{
       const b64 = btoa(unescape(encodeURIComponent("{}")));
-      const res = await GH.putFile("assets/data/theme.json", b64, this.themeSha, "استرجاع مظهر الموقع الافتراضي عبر لوحة التحكم");
+      let sha; try{ sha = (await GH.getFile("assets/data/theme.json")).sha; }catch(e){ if(!/404/.test(String(e && e.message))) throw e; }
+      const res = await GH.putFile("assets/data/theme.json", b64, sha, "استرجاع مظهر الموقع الافتراضي عبر لوحة التحكم");
       this.themeSha = res && res.content ? res.content.sha : undefined;
-      this.theme = {};
+      this.theme = {}; this.themeBase = {};
       this.renderTheme();
       toast("✅ تم الاسترجاع للمظهر الافتراضي");
     }catch(err){

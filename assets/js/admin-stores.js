@@ -349,8 +349,18 @@ const AdminStores = (() => {
     if (cur) { collect(); S.d.deletion = obj; save(); } else { s.del = obj; saveStores(a); renderAll(); }
     notify("طلب حذف الموقع: " + nm + "\nيُحذف نهائياً بتاريخ: " + obj.at.slice(0, 10), "site_delete", { target_name: nm, target_origin: cur ? location.origin : orig(s.url), at: obj.at }, "طلب حذف الموقع: " + nm); toast("🗑️ جُدول حذف الموقع بعد " + DEL_DAYS + " يوماً — يمكنك الإلغاء قبلها");
   }
+  /* حذف نهائي فوري لموقع في قائمتك كان في مرحلة الحذف المجدول: يُشطب من القائمة الآن ويصل الدعم طلب حذف بياناته دون انتظار المدة؛ لا رجعة فيه ويُطلب كتابة اسمه للتأكيد */
+  function purgeSite(id) {
+    const a = stores(), s = a.find(x => x.id === id); if (!s || id === "cur") return; const nm = s.name || "";
+    const T = x => (typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t(x) : x);
+    const t = prompt(T("حذف نهائي للموقع") + " «" + nm + "»\n\n" + T("سيُشطب من قائمتك الآن ويُطلب من المنصة حذف جميع بياناته (المنتجات، الطلبات، الصفحات، الإعدادات…) ولا يمكن التراجع.") + "\n\n" + T("للتأكيد اكتب اسم الموقع كما هو:") + " " + nm);
+    if (t === null) return; if (String(t).trim().toLowerCase() !== nm.trim().toLowerCase()) { toast(T("⚠️ الاسم غير مطابق — لم يُحذف شيء")); return; }
+    saveStores(a.filter(x => x.id !== id)); if (S.open === id) S.open = "";
+    notify("طلب حذف نهائي فوري للموقع: " + nm + "\nبلا انتظار مدة الحذف المجدول.", "site_delete", { target_name: nm, target_origin: orig(s.url), now: true, permanent: true }, "حذف نهائي فوري للموقع: " + nm);
+    renderAll(); toast(T("🗑️ حُذف الموقع نهائياً من قائمتك وطُلب حذف بياناته") + ": " + nm);
+  }
   const delBtn = (id, dl) => dl && dl.at
-    ? '<button class="small warn stp-deling" type="button" onclick="AdminStores.delSite(\'' + id + '\')" title="اضغط لإلغاء الحذف">جارٍ الحذف <span class="stp-cnt">' + (daysLeft(dl.at) > 0 ? daysLeft(dl.at) + ' يوم' : 'اليوم') + '</span> · إلغاء</button>'
+    ? '<div class="stp-delb"><button class="small warn stp-deling" type="button" onclick="AdminStores.delSite(\'' + id + '\')" title="اضغط لإلغاء الحذف">جارٍ الحذف <span class="stp-cnt">' + (daysLeft(dl.at) > 0 ? daysLeft(dl.at) + ' يوم' : 'اليوم') + '</span> · إلغاء</button>' + (id !== "cur" ? '<button class="small gray stp-purge" type="button" onclick="AdminStores.purgeSite(\'' + id + '\')" title="حذف الموقع وبياناته الآن دون انتظار المدة">حذف نهائي</button>' : '') + '</div>'
     : '<button class="small warn" type="button" onclick="AdminStores.delSite(\'' + id + '\')">حذف</button>';
 
   /* ── البحث عن توفّر الدومين (استعلام حقيقي لدى سجلّ كل امتداد) ── */
@@ -421,7 +431,7 @@ const AdminStores = (() => {
     '.stp-deling .stp-cnt{display:inline-block;margin:0 .25rem;padding:0 .45rem;border-radius:999px;background:rgba(255,255,255,.22);font-size:.72rem}.stp-badge{font-size:.7rem;font-weight:800;padding:.1rem .55rem;border-radius:999px;background:rgba(226,254,23,.18);color:var(--g-mint,#16a34a)}.stp-st{font-size:.78rem;font-weight:800}' +
     '.stp-b{display:inline-block;font-size:.75rem;font-weight:800;padding:.1rem .6rem;border-radius:999px;border:1px solid rgba(128,140,150,.4)}.stp-b.ok{background:rgba(170,220,10,.18);border-color:rgba(170,220,10,.6);color:#22c55e}.stp-b.no{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.6);color:#ef4444}.stp-b.mid{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.6);color:#f59e0b}' +
     '.stp-rq{display:flex;gap:.8rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.6rem .8rem;border:1px solid rgba(128,140,150,.35);border-radius:12px;margin:.4rem 0}.stp-dn{margin-inline-end:.3rem}' +
-    '.stp-nwa{margin-top:.5rem}.stp-nwd{display:inline-block;padding:.45rem .8rem;border-radius:10px;border:1px dashed rgba(128,140,150,.5);font-size:1.05rem}.stp-nwr{margin-top:.4rem;min-height:1.6rem}.stp-nwb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.stp-nwo{margin-top:.7rem;padding:.7rem;border:1px solid rgba(128,140,150,.35);border-radius:12px}.stp-chip{cursor:pointer;margin-inline-end:.4rem}.stp-modbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.stp-mod{width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:1.2rem;background:rgba(9,24,18,.985);color:#e8f5ee;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6)}html.white .stp-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}.stp-mh{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}.stp-mh h3{margin:0}.stp-nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.6rem}.stp-tl{display:flex;flex-wrap:wrap;gap:.4rem}.stp-tc{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border:1px solid rgba(128,140,150,.4);border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem}.stp-tc input{width:auto;margin:0}.stp-rt{width:100%;border-collapse:collapse}.stp-rt td{padding:.4rem .5rem;border-bottom:1px solid rgba(128,140,150,.25)}</style>';
+    '.stp-delb{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.stp-purge{border:1px solid rgba(220,38,38,.6)!important;color:#dc2626!important;background:transparent!important}.stp-nwa{margin-top:.5rem}.stp-nwd{display:inline-block;padding:.45rem .8rem;border-radius:10px;border:1px dashed rgba(128,140,150,.5);font-size:1.05rem}.stp-nwr{margin-top:.4rem;min-height:1.6rem}.stp-nwb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.stp-nwo{margin-top:.7rem;padding:.7rem;border:1px solid rgba(128,140,150,.35);border-radius:12px}.stp-chip{cursor:pointer;margin-inline-end:.4rem}.stp-modbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.stp-mod{width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:1.2rem;background:rgba(9,24,18,.985);color:#e8f5ee;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6)}html.white .stp-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}.stp-mh{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}.stp-mh h3{margin:0}.stp-nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.6rem}.stp-tl{display:flex;flex-wrap:wrap;gap:.4rem}.stp-tc{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border:1px solid rgba(128,140,150,.4);border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem}.stp-tc input{width:auto;margin:0}.stp-rt{width:100%;border-collapse:collapse}.stp-rt td{padding:.4rem .5rem;border-bottom:1px solid rgba(128,140,150,.25)}</style>';
   const acctIcon = id => { try { return window.SocialIcons ? '<span style="display:inline-flex;vertical-align:middle;margin-inline-end:.35rem">' + SocialIcons.icon(id, { size: 15, style: "brand", shape: "round" }) + '</span>' : ""; } catch (e) { return ""; } };
   /* ── شعار الموقع (هوية الموقع): يُحفظ في theme.json (theme.logo = {url,width,height}) فيظهر في رأس المتجر وفي شريط اللوحة؛ الصورة تُحوَّل تلقائياً إلى WebP وتُصغَّر إن زادت عن 1000px ── */
   const LG = { nat: null };
@@ -474,14 +484,9 @@ const AdminStores = (() => {
   function logoClear() { const A = Admin; A.theme = A.theme || {}; delete A.theme.logo; LG.nat = null; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { } toast("تمت إزالة الشعار — اضغط «حفظ إعدادات الموقع» لتفعيل ذلك"); }
   /* نشر الشعار في theme.json دون المساس ببقية المظهر (الخطوط والألوان) */
   async function logoPublish() {
-    if (!S.lgDirty) return; const A = Admin, T = "assets/data/theme.json";
-    try {
-      let cur = A.theme || {}, sha = A.themeSha;
-      if (!sha) { try { const f = await GH.getFile(T); sha = f.sha; cur = JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))); ["logo", "seoTitle", "seoDesc", "ogImage", "noindex"].forEach(k => { const v = (A.theme || {})[k]; if (v === undefined || v === "") delete cur[k]; else cur[k] = v; }); } catch (e) { } }
-      const put = async sh => GH.putFile(T, enc(cur), sh, "شعار الموقع");
-      let r; try { r = await put(sha); } catch (e) { const f = await GH.getFile(T).catch(() => null); r = await put(f && f.sha); }
-      A.themeSha = r && r.content ? r.content.sha : A.themeSha; A.theme = cur; S.lgDirty = false; toast("✅ نُشر شعار الموقع");
-    } catch (e) { toast("⚠️ تعذّر نشر الشعار: " + (e.message || "")); }
+    if (!S.lgDirty) return; const A = Admin;
+    try { await A.themeUpdate(A.theme || {}, "شعار الموقع"); S.lgDirty = false; toast("✅ نُشر شعار الموقع"); }
+    catch (e) { toast("⚠️ تعذّر نشر الشعار: " + (e.message || "")); }
   }
   /* ═══════════ مواقعي (v1.89.1588): رأس موحّد + بطاقة الموقع الحالي + أربعة تبويبات (الهوية، الدومين، SEO، المتقدمة)؛ محتوى واحد للتبويب النشط ═══════════ */
   const MY = { tab: (() => { try { return localStorage.getItem("alyssum_mys_tab") || "id"; } catch (e) { return "id"; } })(), list: false, add: false, ogDef: undefined, dev: "m", prev: true };
@@ -736,6 +741,7 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
       '<div id="mys-tabs">' + tabsHtml() + '</div>' +
       [["id", paneId], ["dom", paneDom], ["seo", paneSeo], ["adv", paneAdv]].map(x => '<section class="mys-pane" data-p="' + x[0] + '"' + (MY.tab === x[0] ? '' : ' hidden') + '>' + x[1]() + '</section>').join('') + '</div>';
     setTimeout(() => { logoPaint(); seoPaint(); siteDot(); ogDefault(); }, 0);
+    try { const A = Admin; if (A && A.themeRefresh && !S.dirty && Date.now() - (S.thRef || 0) > 45000) { S.thRef = Date.now(); A.themeRefresh().then(ch => { if (ch) themeSync(); }); } } catch (e) { }
     if (!box.__stpDirty) { box.__stpDirty = 1; const mk = e => { S.dirty = true; const x = $("stp-dirty"); if (x) x.hidden = false; }; box.addEventListener("input", mk); box.addEventListener("change", mk); }      /* شريط الحفظ الثابت يُظهر «تعديلات غير محفوظة» */
     { const x = $("stp-dirty"); if (x) x.hidden = !S.dirty; }
     if (S.nw && S.nw.n) nwCheck(S.nw.n);
@@ -750,5 +756,5 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
 
   function boot() { mountSwitch(); load(); supWatch(); hookTheme(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  return { tab, list: listTog, newSite, tgCount, domCheck, seoPaint, seoPrev, seoDev, favFile, ogFile, ogClear, logoFile, logoClear, logoSize, logoFit, notify, save, delSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
+  return { tab, list: listTog, newSite, tgCount, domCheck, seoPaint, seoPrev, seoDev, favFile, ogFile, ogClear, logoFile, logoClear, logoSize, logoFit, notify, save, delSite, purgeSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
 })();
