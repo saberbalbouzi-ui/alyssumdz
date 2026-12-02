@@ -632,6 +632,13 @@ const AdminStores = (() => {
       if (body !== cur) await GH.putFile(P, btoa(unescape(encodeURIComponent(body))), f && f.sha, "فهرسة الموقع في محركات البحث"); S.robots = false;
     } catch (e) { toast("⚠️ تعذّر تحديث ملف الفهرسة: " + (e.message || "")); }
   }
+  /* المظهر (theme.json) يُحمَّل بعد رسم الصفحة: عند وصوله تُحدَّث صور الهوية (الشعار وصورة المشاركة) وحقول SEO ومفتاح الفهرسة — وإلا بقيت صورة المشاركة الافتراضية للموقع ظاهرة بدل صورتك المحفوظة */
+  function themeSync() {
+    const A = typeof Admin !== "undefined" ? Admin : null; if (!A || !A.theme || !$("stp-name")) return; logoPaint(); ogPaint();
+    const ti = $("stp-seo-title"), de = $("stp-seo-desc"), ix = $("stp-index"); if (ti && de && !S.dirty) { ti.value = A.theme.seoTitle || ""; de.value = A.theme.seoDesc || ""; if (ix) ix.checked = A.theme.noindex !== true; seoPaint(); }
+    const w = $("stp-lg-w"), h = $("stp-lg-h"), l = lgCur(); if (w && h && !S.dirty) { w.value = lgPx(l.width) || 150; h.value = lgPx(l.height) || 46; }
+  }
+  function hookTheme() { let k = 0; const t = setInterval(() => { try { const A = typeof Admin !== "undefined" ? Admin : null; if (A && A.renderTheme && !A.__stHook) { A.__stHook = 1; const o = A.renderTheme; A.renderTheme = function () { const r = o.apply(this, arguments); try { themeSync(); } catch (e) { } return r; }; clearInterval(t); themeSync(); } } catch (e) { } if (++k > 120) clearInterval(t); }, 500); }
   async function siteDot() {
     const e = $("mys-dot"); if (!e) return; if (S.d.maintenance) { e.title = "وضع الصيانة"; return; } const ok = await live(location.origin + "/"); const x = $("mys-dot"); if (x) { x.dataset.s = ok ? "ok" : "bad"; x.title = ok ? "الموقع يعمل" : "تعذّر الوصول إلى الموقع"; }
   }
@@ -714,7 +721,7 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
   function country() { const c = ($("stp-country") || {}).value, g = CSUG[c]; if (!g) return; const cc = $("stp-currencyCode"), t = $("stp-tz"), sy = $("stp-currency"); if (cc) cc.value = g[0]; if (sy) sy.value = g[2]; if (t && [...t.options].some(o => o.value === g[1])) { t.value = g[1]; tick(); } }
   function cur() { const c = ($("stp-currencyCode") || {}).value, sy = $("stp-currency"); if (c && sy) sy.value = curSym(c); }
 
-  function boot() { mountSwitch(); load(); supWatch(); }
+  function boot() { mountSwitch(); load(); supWatch(); hookTheme(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   return { tab, list: listTog, newSite, tgCount, domCheck, seoPaint, seoPrev, seoDev, favFile, ogFile, ogClear, logoFile, logoClear, logoSize, logoFit, notify, save, delSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
 })();

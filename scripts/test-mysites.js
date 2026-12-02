@@ -21,6 +21,9 @@ const { chromium, devices } = require("playwright");
       o.listHidden = document.getElementById("mys-list").hidden; AdminStores.list(); o.listOpen = !document.getElementById("mys-list").hidden; AdminStores.list(); o.listClosed = document.getElementById("mys-list").hidden;
       AdminStores.newSite(); o.addOpen = !document.getElementById("mys-add").hidden; AdminStores.newSite();
       o.noX = document.documentElement.scrollWidth <= innerWidth + 1;
+      // المظهر يصل متأخراً (بعد رسم الصفحة): صورة المشاركة المحفوظة تحلّ محل الافتراضية وتُملأ حقول SEO
+      { const keepT = Admin.theme; Admin.theme = { ogImage: "assets/img/alyssum-logo.webp", seoTitle: "عنوان متأخر", seoDesc: "وصف متأخر", logo: { url: "assets/img/alyssum-logo.webp", width: "120px", height: "50px" } }; try { Admin.renderTheme(); } catch (e) { o.rtErr = String(e).slice(0, 100); } await W(300);
+        o.lateSync = { og: ((document.querySelector("#stp-og-prev-i img") || {}).getAttribute && document.querySelector("#stp-og-prev-i img").getAttribute("src")) || "", seo: (document.getElementById("stp-seo-title") || {}).value, w: (document.getElementById("stp-lg-w") || {}).value }; Admin.theme = keepT; }
       // الهوية
       const nm = document.getElementById("stp-name"); nm.value = "ALYSSUM Test"; nm.dispatchEvent(new Event("input", { bubbles: true })); o.dirty = !document.getElementById("stp-dirty").hidden;
       const tg = document.getElementById("stp-tagline"); tg.value = "عسل طبيعي"; tg.dispatchEvent(new Event("input", { bubbles: true })); o.tgN = document.getElementById("stp-tg-n").textContent;
@@ -59,6 +62,7 @@ const { chromium, devices } = require("playwright");
     t(T + "الدومين: محتوى واحد، ثلاث حالات، ثلاثة خيارات", R.domOnly === "dom" && R.statuses === 3 && R.radios === 3, R);
     t(T + "سجلات DNS الفعلية (لا IP تجريبي) مع نسخ، ولا «متصل» بمجرد إدخال الدومين", R.dnsRows >= 1 && R.noFakeIp && R.cpBtn && R.notConnected && R.stTexts.length === 3, R);
     t(T + "التحقق من صيغة الدومين", R.domErr, R);
+    t(T + "وصول المظهر متأخراً يحدّث صورة المشاركة وحقول SEO والقياسات (لا تبقى الصورة الافتراضية)", R.lateSync && /alyssum-logo\.webp$/.test(R.lateSync.og) && R.lateSync.seo === "عنوان متأخر" && R.lateSync.w === "120", R);
     t(T + "الدومين الذي تُخدَّم منه الصفحة يظهر «متصل» ومربوطاً وDNS مفعّلاً (دليل فعلي)", R.liveDom && /متصل/.test(R.liveDom.pill) && R.liveDom.cur && R.liveDom.sv[0] === "مربوط" && R.liveDom.sv[1] === "مفعّل", R);
     t(T + "معاينة SEO تتحدّث مع الحقول والعدّاد وتبديل الجهاز والإخفاء", R.prevT === "عنوان تجريبي للمتجر" && R.prevD === "وصف تجريبي" && /19 \/ 60/.test(R.cnt) && R.devD && R.prevHide, R);
     t(T + "الفهرسة مفتاح واحد في SEO فقط وغير مكرَّر في المتقدمة", R.idxOn && R.noDupIdx && R.advNoIndex, R);
