@@ -2017,5 +2017,6 @@
  " — ⚠ المخزون لا يكفي: ": " — ⚠ Stock insuffisant : ",
  "⚠ المخزون لا يكفي:": "⚠ Stock insuffisant :",
  "المطلوب": "Demandé",
- "المتاح": "Disponible"
+ "المتاح": "Disponible",
+ "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة": "Aucune alerte : aucun colis n'attend le client dans un bureau et aucune tentative de livraison échouée"
 }

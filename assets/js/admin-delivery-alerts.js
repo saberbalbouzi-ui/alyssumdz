@@ -1,4 +1,4 @@
-/* «تنبيهات التسليم»: تنبّه قبل فشل التوصيل عندما (1) يصل الطرد إلى المكتب/نقطة الاستلام وينتظر الزبون (En attente du client)، أو (2) يحاول الموزّع الاتصال بالزبون فلا يجيب، أو (3) «Tentative échouée»: محاولة تسليم فاشلة (لنراسله أو نتصل به قبل أن يفشل التسليم نهائياً).
+/* «تنبيهات التسليم»: تنبّه قبل فشل التوصيل عندما (1) يصل الطرد إلى المكتب/نقطة الاستلام وينتظر الزبون (En attente du client)، أو (2) «Tentative échouée» أو تعذّر الاتصال بالزبون: محاولة تسليم فاشلة (لنراسله أو نتصل به قبل أن يفشل التسليم نهائياً).
    المصدر: حالة الطرد عند شركة التوصيل كما تحفظها اللوحة (Admin.shipRaw) وتتحدّث بالمزامنة التلقائية وبزرّ «تحديث الحالة»؛ يُصنَّف نصّها (فرنسي/عربي/إنجليزي) في stageOf().
    الحالة في Priv("dlv_alerts") = { seen:{id:{st,raw,since,notified}}, done:{id:{st,since,at}}, snooze:{id:ms}, cx:{id:{how,at}}, cfg:{on,sound,notif,deskDays,msgDesk,msgNoans} }.
    تظهر البطاقة أعلى «الطلبات المسجلة» ومعها شارة على القائمة وتنبيه صوتي/إشعار متصفح عند ظهور تنبيه جديد. لا شيء خاص بمتجر. */
@@ -10,20 +10,18 @@ const AdminDlvAlerts = (() => {
   /* رسائل الزبون منظَّمة بأسطر (لا كتلة واحدة): السطر الذي يحوي متغيّراً فارغاً (مكتب/عنوان/مبلغ) يُحذف تلقائياً */
   const DEF_AR = {
     desk: "السلام عليكم {name}،\n\nطلبك وصل إلى المكتب وينتظر استلامك.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• المكتب: {office}\n• العنوان: {address}\n• شركة التوصيل: {company}\n• رقم التتبع: {tracking}\n\nالمرجو التوجّه لاستلامه في أقرب وقت ومعك بطاقة الهوية.\nشكراً لثقتك.",
-    noans: "السلام عليكم {name}،\n\nحاول موزّع {company} الاتصال بك لتسليم طلبك ولم يتمكّن من الوصول إليك.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• رقم التتبع: {tracking}\n\nالمرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد التسليم.\nشكراً.",
     att: "السلام عليكم {name}،\n\nحاول موزّع {company} تسليم طلبك ولم تتم العملية.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد جديد للتسليم.\nشكراً لثقتك."
   }, DEF_FR = {
     desk: "Bonjour {name},\n\nVotre commande est arrivée au bureau et attend votre retrait.\n\n• Produit : {product}\n• Montant total : {total}\n• Bureau : {office}\n• Adresse : {address}\n• Transporteur : {company}\n• N° de suivi : {tracking}\n\nMerci de passer la retirer au plus vite avec votre pièce d'identité.\nMerci de votre confiance.",
-    noans: "Bonjour {name},\n\nLe livreur {company} a essayé de vous joindre pour livrer votre commande, sans succès.\n\n• Produit : {product}\n• Montant total : {total}\n• N° de suivi : {tracking}\n\nMerci de répondre à ce message ou de nous appeler pour convenir d'un rendez-vous de livraison.\nMerci.",
     att: "Bonjour {name},\n\nLe livreur {company} a tenté de livrer votre commande sans succès.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de répondre à ce message ou de nous appeler pour fixer une nouvelle date de livraison.\nMerci de votre confiance."
   };
   const D = { seen: {}, done: {}, snooze: {}, cx: {}, cfg: {}, info: {} }; let loaded = false, tm = 0, busyScan = false, open = false, ptab = "list";
   const siteFr = () => { try { return typeof STORE_ADMIN !== "undefined" && STORE_ADMIN && STORE_ADMIN.lang === "fr"; } catch (e) { return false; } };
-  const cfg = () => Object.assign({ on: true, sound: true, notif: false, deskDays: 2, msgDesk: "", msgNoans: "", msgAtt: "" }, D.cfg || {});
-  const msgTpl = st => { const c = cfg(), def = siteFr() ? DEF_FR : DEF_AR; return (st === "desk" ? c.msgDesk : st === "att" ? c.msgAtt : c.msgNoans) || def[st]; };
+  const cfg = () => Object.assign({ on: true, sound: true, notif: false, deskDays: 2, msgDesk: "", msgAtt: "" }, D.cfg || {});
+  const msgTpl = st => { const c = cfg(), def = siteFr() ? DEF_FR : DEF_AR; return (st === "desk" ? c.msgDesk : c.msgAtt) || def[st === "desk" ? "desk" : "att"]; };
   async function load() {
     if (loaded) return; loaded = true;
-    try { const v = (typeof Priv !== "undefined" && Priv.get) ? await Priv.get(KEY, null) : null; const l = v || (Priv && Priv.loc ? Priv.loc(KEY, null) : null); if (l && typeof l === "object") { ["seen", "done", "snooze", "cx", "cfg", "info"].forEach(k => { D[k] = l[k] && typeof l[k] === "object" ? l[k] : {}; }); } } catch (e) { }
+    try { const v = (typeof Priv !== "undefined" && Priv.get) ? await Priv.get(KEY, null) : null; const l = v || (Priv && Priv.loc ? Priv.loc(KEY, null) : null); if (l && typeof l === "object") { ["seen", "done", "snooze", "cx", "cfg", "info"].forEach(k => { D[k] = l[k] && typeof l[k] === "object" ? l[k] : {}; }); ["seen", "done", "cx"].forEach(k => Object.keys(D[k]).forEach(id => { if (D[k][id] && D[k][id].st === "noans") D[k][id].st = "att"; }));      /* ترحيل: «لم يردّ على الموزّع» صارت «محاولة تسليم فاشلة» */ } } catch (e) { }
   }
   let saveT = 0;
   function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { if (typeof Priv !== "undefined" && Priv.set) Priv.set(KEY, D); } catch (e) { } }, 600); }
@@ -38,7 +36,7 @@ const AdminDlvAlerts = (() => {
     const s = fold(raw); if (!s) return "";
     if (ATT.test(s) && !/retour|returned|refus|annul/.test(s)) return "att";
     if (FAIL.test(s) && !NOANS.test(s)) return "";
-    if (NOANS.test(s) && !/retour|returned/.test(s)) return "noans";
+    if (NOANS.test(s) && !/retour|returned/.test(s)) return "att";      /* «لم يردّ على الموزّع» دُمجت في «محاولة تسليم فاشلة» */
     if (DESK.test(s)) return "desk";
     return "";
   }
@@ -74,17 +72,16 @@ const AdminDlvAlerts = (() => {
       if (dn && dn.st === s.st && dn.since === s.since) return; if ((D.snooze[String(o.id)] || 0) > now) return;
       const t = a.trackingOf ? a.trackingOf(o) : null; if (!t) return; out.push({ o, s, t });
     });
-    const PR = { att: 0, noans: 1, desk: 2 }; out.sort((x, y) => (x.s.st === y.s.st ? x.s.since - y.s.since : (PR[x.s.st] - PR[y.s.st])));
+    const PR = { att: 0, desk: 1 }; out.sort((x, y) => (x.s.st === y.s.st ? x.s.since - y.s.since : (PR[x.s.st] - PR[y.s.st])));
     return out;
   }
   function notify(fresh) {
     const c = cfg(); if (!c.on || !fresh.length) return; const L = fresh.filter(o => D.seen[String(o.id)] && !D.seen[String(o.id)].notified);
     if (!L.length) return; L.forEach(o => { D.seen[String(o.id)].notified = 1; });
-    const cnt = k => L.filter(o => D.seen[String(o.id)].st === k).length, nd = cnt("desk"), nn = cnt("noans"), na = cnt("att");
+    const cnt = k => L.filter(o => D.seen[String(o.id)].st === k).length, nd = cnt("desk"), na = cnt("att");
     const f = isFr(), parts = [];
     if (nd) parts.push("📍 " + nd + (f ? " commande(s) arrivée(s) au bureau, le client doit la retirer" : " طلب وصل إلى المكتب وينتظر الزبون"));
     if (na) parts.push("⚠ " + na + (f ? " tentative(s) de livraison échouée(s)" : " محاولة تسليم فاشلة"));
-    if (nn) parts.push("📵 " + nn + (f ? " client(s) injoignable(s) par le livreur" : " طلب لم يجب زبونه الموزّع"));
     const msg = parts.join(" · ");
     try { if (typeof toast === "function") toast(msg); } catch (e) { }
     if (c.sound) { try { A().beep(); } catch (e) { } }
@@ -153,7 +150,7 @@ const AdminDlvAlerts = (() => {
   }
   /* القائمة مجمَّعة بعناوين: Tentative échouée، لم يردّ على الموزّع، En attente du client (وصل المكتب) */
   function listHtml(L) {
-    if (!L.length) return ""; const G = [["att", "⚠ محاولة تسليم فاشلة (Tentative échouée)"], ["noans", "📵 لم يردّ على الموزّع"], ["desk", "📍 تنتظر الزبون في المكتب (En attente du client)"]];
+    if (!L.length) return ""; const G = [["att", "⚠ محاولة تسليم فاشلة (Tentative échouée)"], ["desk", "📍 تنتظر الزبون في المكتب (En attente du client)"]];
     return '<div class="dla-list">' + G.map(([k, t]) => { const a = L.filter(x => x.s.st === k); return a.length ? `<div class="dla-gh"><span>${t}</span><span class="dla-n">${a.length}</span></div>` + a.map(rowHtml).join("") : ""; }).join("") + "</div>";
   }
   function rowHtml(x) {
@@ -161,7 +158,7 @@ const AdminDlvAlerts = (() => {
     const intl = a.chatIntl ? a.chatIntl(o.phone) : "", cxx = D.cx[String(o.id)], cx = cxx && cxx.st === s.st && cxx.since === s.since ? cxx : null;
     const label = (() => { try { return a.coStatusLabel(t.company, s.raw); } catch (e) { return s.raw; } })();
     const where = [o.wilaya, o.commune].filter(Boolean).join(" · ");
-    return `<div class="dla-row ${s.st} ${late ? "late" : ""}" data-id="${esc(o.id)}"><div class="dla-t"><span class="dla-chip" style="color:rgb(var(${desk ? "--g-mint-rgb" : s.st === "att" ? "--g-amber-rgb" : "--g-rose-rgb"}))">${desk ? "📍 وصل إلى المكتب" : s.st === "att" ? "⚠ محاولة تسليم فاشلة" : "📵 لم يردّ على الموزّع"}</span><span>${esc(o.name || "—")}</span><span dir="ltr">${esc(o.phone || "")}</span>${late ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">⚠ تجاوز ${Math.floor(dn)} يوم</span>` : ""}</div>
+    return `<div class="dla-row ${s.st} ${late ? "late" : ""}" data-id="${esc(o.id)}"><div class="dla-t"><span class="dla-chip" style="color:rgb(var(${desk ? "--g-mint-rgb" : "--g-amber-rgb"}))">${desk ? "📍 وصل إلى المكتب" : "⚠ محاولة تسليم فاشلة"}</span><span>${esc(o.name || "—")}</span><span dir="ltr">${esc(o.phone || "")}</span>${late ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">⚠ تجاوز ${Math.floor(dn)} يوم</span>` : ""}</div>
 <div class="dla-m">${esc(where)}${where ? " · " : ""}${esc(infoOf(o.id) && infoOf(o.id).carrier ? infoOf(o.id).carrier + " (" + coName(t) + ")" : coName(t))} · <span>الحالة:</span> <b>${esc(label)}</b> · <span>رُصدت</span> ${sk(rel(s.since))} · <span dir="ltr">${esc(t.tracking || "")}</span></div>${cx ? `<div class="dla-cx">✓ <span>${cx.how === "call" ? "جرى الاتصال" : "أُرسلت رسالة"}</span> ${sk(rel(cx.at))}</div>` : ""}
 ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).address) ? `<div class="dla-m"><span>المكتب (من الشركة):</span> <b>${esc([infoOf(o.id).desk, infoOf(o.id).address].filter(Boolean).join(" — "))}</b></div>` : `<div class="dla-m dla-warn">⚠ <span>لم تصل بيانات المكتب من الشركة — لن يُذكر المكتب وعنوانه في الرسالة</span> <button type="button" class="small gray" data-dla="raw" data-id="${esc(o.id)}">نسخ ردّ الشركة</button></div>`) : ""}
 <div class="dla-act">${ph.length >= 9 ? `<a class="small" data-dla="call" data-id="${esc(o.id)}" href="tel:+${esc(intl)}">📞 اتصال</a>` : ""}${intl ? `<a class="small" data-dla="wa" data-id="${esc(o.id)}" href="${esc(waUrl(o, s, t, intl))}" target="_blank" rel="noopener">💬 واتساب</a>` : ""}<button type="button" class="small gray" data-dla="snooze" data-id="${esc(o.id)}">⏰ لاحقاً (3 س)</button><button type="button" class="small gray" data-dla="done" data-id="${esc(o.id)}">✓ تمّت المعالجة</button></div></div>`;
@@ -181,7 +178,6 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
     return `<div class="dla-set"><div class="dla-sg">${row("on", c.on, "تفعيل تنبيهات التسليم")}${row("sound", c.sound, "صوت عند ظهور تنبيه جديد")}${row("notif", c.notif, "إشعار المتصفح عندما تكون اللوحة في الخلفية")}
 <div class="dla-sr"><span class="dla-st">اعتبر التأخّر في المكتب متجاوزاً بعد</span><span class="dla-num"><input type="number" min="1" max="30" data-dlas="deskDays" value="${esc(c.deskDays)}"><span>يوم</span></span></div></div>
 <div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk" placeholder="${esc(D.desk)}">${esc(c.msgDesk)}</textarea></div>
-<div class="dla-sm"><b>رسالة «لم يردّ على الموزّع»</b>${vars}<textarea data-dlas="msgNoans" placeholder="${esc(D.noans)}">${esc(c.msgNoans)}</textarea></div>
 <div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt" placeholder="${esc(D.att)}">${esc(c.msgAtt)}</textarea></div>
 <div class="dla-m">اترك الرسالة فارغة لاستعمال النص الافتراضي. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
   }
@@ -194,7 +190,7 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
     /* في «الطلبات المسجلة» تبقى البطاقة قابلة للطيّ؛ صفحة الجرس لها تبويبان (التنبيهات ثم الإعدادات في الآخر) */
     const OPEN = open ? settingsHtml() : "", T = ' data-dla="toggle"';
     if (!c.on) { setH(host, `<div class="dla-box empty"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${OPEN}</div>`); return; }
-    setH(host, `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${listHtml(L)}${OPEN}</div>`);
+    setH(host, `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${listHtml(L)}${OPEN}</div>`);
   }
   /* صفحة الجرس: تبويب «التنبيهات» (القائمة الفعلية) يفتح أولاً، وتبويب «الإعدادات» آخراً */
   /* مربع الرسالة يكبر بحسب نصّه فتظهر الرسالة كاملة دون سحب (والنص الافتراضي المعروض كمثال يُقاس أيضاً) */
@@ -213,7 +209,7 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
     const tb = (k, t, n) => `<button type="button" role="tab" aria-selected="${ptab === k}" class="dla-tab${ptab === k ? " on" : ""}" data-dla="pt" data-t="${k}">${t}${n ? `<span class="dla-n">${n}</span>` : ""}</button>`;
     const tabs = `<div class="dla-tabs" role="tablist">${tb("list", "التنبيهات", c.on ? L.length : 0)}${tb("set", "الإعدادات", 0)}</div>`;
     if (ptab === "set") return tabs + settingsHtml();
-    const bar = `<div class="dla-bar"><span class="dla-m">${c.on ? (L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع") : "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات»."}</span><span class="dla-sp"></span>${(A() && A()._lastShipSync) ? `<span class="dla-m"><span>آخر مزامنة للحالات</span> ${sk(rel(A()._lastShipSync))}</span>` : ""}<button type="button" class="small gray" data-dla="refresh">🔄 تحديث الحالة</button></div>`;
+    const bar = `<div class="dla-bar"><span class="dla-m">${c.on ? (L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة") : "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات»."}</span><span class="dla-sp"></span>${(A() && A()._lastShipSync) ? `<span class="dla-m"><span>آخر مزامنة للحالات</span> ${sk(rel(A()._lastShipSync))}</span>` : ""}<button type="button" class="small gray" data-dla="refresh">🔄 تحديث الحالة</button></div>`;
     return tabs + bar + (c.on ? listHtml(L) : "");
   }
   /* جرس التنبيهات في الشريط العلوي: عدد بالأحمر ويفتح صفحة «التنبيهات» (البطاقة نفسها بكل التنبيهات والإجراءات) */
