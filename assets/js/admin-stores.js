@@ -124,7 +124,7 @@ const AdminStores = (() => {
     collect(); seoCollect(); S.dirty = false; const d = S.d; d.updatedAt = new Date().toISOString();
     try { localStorage.setItem(LOCAL, JSON.stringify(d)); } catch (e) { }
     if (!canRemote()) { S.localOnly = true; toast("💾 حُفظت محلياً — اربط النشر ليظهر على موقعك"); syncTitle(); return renderAll(); }
-    await logoPublish(); await robotsPublish();
+    await logoPublish(); await robotsPublish(); await homeMetaPublish();
     try {
       if (typeof GH === "undefined") throw new Error("غير متاح");
       if (!S.sha) { try { S.sha = (await GH.getFile(PATH)).sha; } catch (e) { S.sha = undefined; } }
@@ -598,7 +598,7 @@ const AdminStores = (() => {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الصورة وتحويلها إلى WebP…");
       const path = await A.uploadImageFile(f, "assets/img/og", "og-", { max: 1400, q: .88, noVariants: true });
-      LOCALIMG[path] = URL.createObjectURL(f); A.theme = A.theme || {}; A.theme.ogImage = path; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
+      LOCALIMG[path] = URL.createObjectURL(f); A.theme = A.theme || {}; A.theme.ogImage = path; S.metaDirty = true; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
@@ -619,7 +619,7 @@ const AdminStores = (() => {
   /* SEO: العنوان والوصف في theme.json (الصفحة الرئيسية) ← يُجمَعان عند الحفظ */
   function seoCollect() {
     const ti = $("stp-seo-title"), de = $("stp-seo-desc"), ix = $("stp-index"), A = typeof Admin !== "undefined" ? Admin : null; if (!A || (!ti && !ix)) return; A.theme = A.theme || {};
-    if (ti && ti.value.trim() !== String(A.theme.seoTitle || "")) { A.theme.seoTitle = ti.value.trim(); S.lgDirty = true; } if (de && de.value.trim() !== String(A.theme.seoDesc || "")) { A.theme.seoDesc = de.value.trim(); S.lgDirty = true; }
+    if (ti && ti.value.trim() !== String(A.theme.seoTitle || "")) { A.theme.seoTitle = ti.value.trim(); S.lgDirty = true; S.metaDirty = true; } if (de && de.value.trim() !== String(A.theme.seoDesc || "")) { A.theme.seoDesc = de.value.trim(); S.lgDirty = true; S.metaDirty = true; }
     if (ix) { const nx = !ix.checked; if (nx !== (A.theme.noindex === true)) { if (nx) A.theme.noindex = true; else delete A.theme.noindex; S.lgDirty = true; S.robots = true; } }
   }
   /* robots.txt حسب مفتاح الفهرسة (السلوك الفعلي عند الحفظ) */
@@ -639,6 +639,21 @@ const AdminStores = (() => {
     const w = $("stp-lg-w"), h = $("stp-lg-h"), l = lgCur(); if (w && h && !S.dirty) { w.value = lgPx(l.width) || 150; h.value = lgPx(l.height) || 46; }
   }
   function hookTheme() { let k = 0; const t = setInterval(() => { try { const A = typeof Admin !== "undefined" ? Admin : null; if (A && A.renderTheme && !A.__stHook) { A.__stHook = 1; const o = A.renderTheme; A.renderTheme = function () { const r = o.apply(this, arguments); try { themeSync(); } catch (e) { } return r; }; clearInterval(t); themeSync(); } } catch (e) { } if (++k > 120) clearInterval(t); }, 500); }
+  /* معاينات المشاركة (واتساب، فيسبوك، تيليجرام) وعنوان/وصف البحث تقرؤها الزواحف من HTML الثابت لا من جافاسكربت: نكتب القيم في وسوم الصفحة الرئيسية نفسها (عنوان، وصف، og:image) حين يتغيّر شيء منها */
+  async function homeMetaPublish() {
+    if (!S.metaDirty) return; const A = Admin, T = (A && A.theme) || {}, P = "index.html", host = siteHost();
+    try {
+      const f = await GH.getFile(P); let h = decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, "")))), n = 0; const ea = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      const setM = (re, v) => { if (!v) return; h = h.replace(re, (m, a, b) => { n++; return a + ea(v) + b; }); };
+      const img = T.ogImage ? (/^https?:/.test(T.ogImage) ? T.ogImage : "https://" + host + "/" + String(T.ogImage).replace(/^\//, "")) : "";
+      setM(/(<meta property="og:image" content=")[^"]*(")/i, img); setM(/(<meta name="twitter:image" content=")[^"]*(")/i, img);
+      setM(/(<meta property="og:title" content=")[^"]*(")/i, T.seoTitle); setM(/(<meta name="twitter:title" content=")[^"]*(")/i, T.seoTitle);
+      setM(/(<meta name="description" content=")[^"]*(")/i, T.seoDesc); setM(/(<meta property="og:description" content=")[^"]*(")/i, T.seoDesc); setM(/(<meta name="twitter:description" content=")[^"]*(")/i, T.seoDesc);
+      if (T.seoTitle) h = h.replace(/(<title>)[^<]*(<\/title>)/i, (m, a, b) => { n++; return a + ea(T.seoTitle).replace(/&quot;/g, '"') + b; });
+      if (n) await GH.putFile(P, btoa(unescape(encodeURIComponent(h))), f.sha, "معاينة المشاركة وعنوان الموقع ووصفه");
+      S.metaDirty = false;
+    } catch (e) { toast("⚠️ تعذّر تحديث وسوم الصفحة الرئيسية: " + (e.message || "")); }
+  }
   async function siteDot() {
     const e = $("mys-dot"); if (!e) return; if (S.d.maintenance) { e.title = "وضع الصيانة"; return; } const ok = await live(location.origin + "/"); const x = $("mys-dot"); if (x) { x.dataset.s = ok ? "ok" : "bad"; x.title = ok ? "الموقع يعمل" : "تعذّر الوصول إلى الموقع"; }
   }
