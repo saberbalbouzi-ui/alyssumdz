@@ -639,3 +639,5 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
   #nav-ft .xm-outr .xm-lb{color:#dc2626;font-weight:900}html.glass #nav-ft .xm-outr .xm-lb{color:#fca5a5}
 }
 @media (max-width:760px){html.glass #nav-ft .xm-opt .xm-ck{color:#bef264}}
+
+@media (max-width:760px){#nav-ex .xm-hd .xm-back{margin-inline-start:auto;flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;padding:0;cursor:pointer;background:rgba(100,116,139,.14)!important;color:inherit!important;border:1px solid rgba(100,116,139,.22)!important;box-shadow:none!important}html.glass #nav-ex .xm-hd .xm-back{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}}

@@ -15,8 +15,12 @@ const { chromium, devices } = require("playwright");
     const pills = [...ft.querySelectorAll(".xm-pills .xm-pill")].filter(x => !x.hidden); o.pills = pills.map(x => x.textContent.trim()); o.pillRow = pills.length >= 3 && pills.every((x, i) => i === 0 || (rc(x).top > rc(pills[i - 1]).bottom - 2 && Math.abs(rc(x).left - rc(pills[0]).left) < 4)); const lbT = ft.querySelector(".xm-theme .xm-lb"); o.sameRowAsLabel = !!lbT && rc(pills[0]).top >= rc(lbT).bottom - 2; const cardR = rc(ft.querySelector(".xm-theme")); o.pillsInside = pills.every(x => rc(x).left >= cardR.left + 2 && rc(x).right <= cardR.right - 2);
     o.out = ft.lastElementChild.classList.contains("xm-out") && /تسجيل الخروج/.test(ft.lastElementChild.textContent);
     o.inside = rc(ex).left >= -1 && rc(ex).right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+    // سهم الخروج أعلى القائمة يغلقها
+    const bk = ex.querySelector(".xm-hd .xm-back"); o.back = !!bk && rc(bk).top < 80; bk && bk.click(); await W(500); o.backClosed = !document.body.classList.contains("nx-open"); document.getElementById("top-menu").click(); await W(700);
+    // اسألني: تظهر نافذة المساعد فوراً (قبل انتهاء تحميل المقالات)
+    document.documentElement.classList.remove("app-off-ask"); const ask = [...document.querySelectorAll("#nav-ft .xm-row")].find(x => /اسألني/.test(x.textContent)); ask && ask.click(); await W(500); const pn = document.getElementById("ah-panel"); o.ask = !!pn && getComputedStyle(pn).display !== "none" && pn.getBoundingClientRect().height > 100; if (pn) pn.classList.remove("on"); document.getElementById("top-menu").click(); await W(700);
     // تبديل اللغة من الخيار الفرنسي ثم العودة
-    opts[1].click(); await W(1200); o.fr = document.documentElement.lang === "fr"; const opts2 = [...document.querySelectorAll("#nav-ft .xm-two .xm-opt")]; o.frOn = !!opts2[1] && opts2[1].classList.contains("on");
+    const opts1 = [...document.querySelectorAll("#nav-ft .xm-two .xm-opt")]; opts1[1].click(); await W(1200); o.fr = document.documentElement.lang === "fr"; const opts2 = [...document.querySelectorAll("#nav-ft .xm-two .xm-opt")]; o.frOn = !!opts2[1] && opts2[1].classList.contains("on");
     opts2[0].click(); await W(1000); o.ar = document.documentElement.lang === "ar";
     // المظهر: داكن ثم فاتح
     const pl = () => [...document.querySelectorAll("#nav-ft .xm-pills .xm-pill")]; const dark = pl().find(x => /داكن|Sombre/.test(x.textContent)); dark.click(); await W(500); o.dark = document.documentElement.classList.contains("glass") || !document.documentElement.classList.contains("white");
@@ -28,6 +32,7 @@ const { chromium, devices } = require("playwright");
   t("خيارات المظهر متتالية تحت بعض تحت عنوان «المظهر»: فاتح ثم داكن ثم هولوغرافي", R.pillRow && R.sameRowAsLabel && R.pillsInside && R.pills.some(x => /هولوغرافي/.test(x)) && R.pills.some(x => /فاتح/.test(x)) && R.pills.some(x => /داكن/.test(x)), R.pills);
   t("«تسجيل الخروج» آخر عنصر", R.out, R);
   t("التبديل يعمل: الفرنسية ثم العربية، داكن ثم فاتح", R.fr && R.frOn && R.ar && R.dark && R.light, R);
+  t("سهم الخروج أعلى القائمة يغلقها، و«اسألني» تفتح نافذة المساعد فوراً", R.back && R.backClosed && R.ask, R);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
