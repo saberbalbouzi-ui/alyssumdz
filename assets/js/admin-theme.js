@@ -111,7 +111,7 @@
       var sw = document.querySelectorAll("#theme-sw button");
       if(sw.length){ var c3 = card("xm-theme"); var r3 = el("div", "xm-row xm-rowt", ""); r3.appendChild(el("span", "xm-ic lime", SVG(P.sun))); r3.appendChild(el("span", "xm-lb", "")).textContent = "المظهر";
         var op = el("span", "xm-pills", ""); var order = ["white", "dark"], byM = {}; sw.forEach(function(o){ byM[o.dataset.m] = o; });
-        order.forEach(function(m){ var o = byM[m]; if(!o) return; var b = el("button", "xm-pill" + (o.classList.contains("on") ? " on" : ""), SVG(P[m === "dark" ? "moon" : "sun"], 16)); b.type = "button"; var t = el("span", ""); t.textContent = tx(o); b.appendChild(t); b.addEventListener("click", function(){ o.click(); setTimeout(T.ftBuild, 200); }); op.appendChild(b); });
+        order.forEach(function(m){ var o = byM[m]; if(!o) return; var b = el("button", "xm-pill" + (o.classList.contains("on") ? " on" : ""), SVG(P[m === "dark" ? "moon" : "sun"], 16)); b.type = "button"; var t = el("span", ""); t.textContent = tx(o); b.appendChild(t); if(o.classList.contains("on")) b.appendChild(el("span", "xm-ck", SVG(P.ok, 18))); b.addEventListener("click", function(){ o.click(); setTimeout(T.ftBuild, 200); }); op.appendChild(b); });
         var hb = el("button", "xm-pill xm-holo", SVG(P.holo, 16)); hb.type = "button"; var ht = el("span", ""); ht.textContent = "هولوغرافي"; hb.appendChild(ht); hb.title = "المظهر الهولوغرافي (Beta)";
         hb.addEventListener("click", function(){ closeAll(); setTimeout(function(){ location.href = "admin-preview/spatial-os/index.html?real=1"; }, 60); }); op.appendChild(hb);
         r3.appendChild(op); c3.appendChild(r3);
