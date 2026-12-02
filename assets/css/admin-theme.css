@@ -369,11 +369,13 @@ html.white .hs-bar::-webkit-scrollbar-track{background:#dfe5ee}html.white .hs-ba
 
 /* v1.89.712: ألوان الحالات كما في «Mes colis» لدى ياليدين — أخضر بحدّ = في المسار/مؤكَّد، أزرق ممتلئ = في الطريق، أخضر ممتلئ = مُسلَّم، أحمر ممتلئ = فشل/ملغاة، أصفر بحدّ = بانتظار/محاولة */
 html:is(.glass,.white) .pill:is(.st-fresh,.st-nouvelle,.st-pending,.st-confirmee,.st-expediee,.st-livree,.st-annulee,.st-echec){border-radius:5px;border:1.5px solid;padding:.18rem .6rem;font-weight:700;backdrop-filter:none;box-shadow:none}
-html:is(.glass,.white) .pill:is(.st-fresh,.st-confirmee){background:transparent;color:#28a745;border-color:#28a745}
-html:is(.glass,.white) .pill:is(.st-nouvelle,.st-pending){background:transparent;color:#ffc107;border-color:#ffc107}
-html:is(.glass,.white) .pill.st-expediee{background:#007bff;color:#fff;border-color:#007bff}
-html:is(.glass,.white) .pill.st-livree{background:#28a745;color:#fff;border-color:#28a745}
-html:is(.glass,.white) .pill:is(.st-annulee,.st-echec){background:#dc3545;color:#fff;border-color:#dc3545}
+/* حالات الطلبات شفافة (طلب صاحب المتجر): خلفية بلون الحالة بشفافية خفيفة وحدّ ونص بلون الحالة */
+html:is(.glass,.white) .pill:is(.st-fresh,.st-confirmee){background:rgba(40,167,69,.12);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-nouvelle,.st-pending){background:rgba(255,193,7,.14);color:#a16207;border-color:#ffc107}
+html:is(.glass,.white) .pill.st-expediee{background:rgba(0,123,255,.13);color:#0b66c3;border-color:#007bff}
+html:is(.glass,.white) .pill.st-livree{background:rgba(40,167,69,.15);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-annulee,.st-echec){background:rgba(220,53,69,.13);color:#c1121f;border-color:#dc3545}
+html.glass .pill:is(.st-fresh,.st-confirmee,.st-livree){color:#4ade80}html.glass .pill:is(.st-nouvelle,.st-pending){color:#fcd34d}html.glass .pill.st-expediee{color:#60a5fa}html.glass .pill:is(.st-annulee,.st-echec){color:#fca5a5}
 
 /* v1.89.716: قائمة الصفحات على الهاتف بنفس هيئة بطاقة المنتج: صورة صغيرة + الاسم والرابط، وأزرار الإجراءات في صفّ مضغوط واحد/اثنين */
 @media(max-width:760px){

@@ -14,8 +14,10 @@ const { chromium, devices } = require("playwright");
       document.querySelectorAll("[id^=tab-]").forEach(e => e.classList.add("hidden")); A.tab("shipped"); await W(2000); document.getElementById("tab-shipped").classList.remove("hidden"); AdminShippedSoft.draw(); await W(800);
       const al = c => { const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(c).backgroundColor); return m ? (m[1].split(",").length > 3 ? parseFloat(m[1].split(",")[3]) : 1) : 0; };
       const cls = /sy-(liv|exp|ret|ret2|try|part)/, chips = [...document.querySelectorAll("#sh-soft .sh-stc button")].filter(x => cls.test(x.className)), st = [...document.querySelectorAll("#sh-soft .sh-t .st")].filter(x => cls.test(x.className));
-      return { chips: chips.map(x => [x.className, al(x)]), st: st.map(x => [x.className, al(x)]) }; }, th);
+      const pl = ["st-nouvelle", "st-confirmee", "st-expediee", "st-livree", "st-annulee", "st-echec"].map(k => { const e = document.createElement("span"); e.className = "pill " + k; e.textContent = k; document.body.appendChild(e); const r = [k, al(e)]; e.remove(); return r; });
+      return { pills: pl, chips: chips.map(x => [x.className, al(x)]), st: st.map(x => [x.className, al(x)]) }; }, th);
     t(th + ": شرائح الحالة بخلفية شفافة (ألفا ≤ .3)", R.chips.length >= 3 && R.chips.every(x => x[1] <= 0.3), R.chips);
+    t(th + ": حالات الطلبات (pill) شفافة في كل الصفحات", R.pills.every(x => x[1] <= 0.3), R.pills);
     t(th + ": شارات الحالة في الجدول شفافة", R.st.length >= 3 && R.st.every(x => x[1] <= 0.3), R.st);
   }
   t("بلا أخطاء JS", errs.length === 0, errs);
