@@ -194,13 +194,24 @@
   function adm(){ try{ return typeof Admin !== "undefined" ? Admin : null; }catch(e){ return null; } }      /* Admin ليست على window */
   function themeKnown(){ try{ var A = adm(); return !!(A && A.theme && typeof A.theme === "object" && Object.keys(A.theme).length); }catch(e){ return false; } }
   function brandLogo(){ try{ if(themeKnown()){ var t = adm().theme, u = t.logo && t.logo.url; return u ? String(u) : ""; } }catch(e){} return BR.url; }
+  /* هوامش الشعار الفارغة (شفافة أو بيضاء) تصغّر محتواه في الشريط: تُقصّ هنا مرة واحدة بالعرض (الملف نفسه لا يتغيّر) */
+  function trimTop(im){
+    try{
+      if(im._tr || !im.naturalWidth) return; im._tr = 1; var W = im.naturalWidth, H = im.naturalHeight; if(W * H > 9e6) return;
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for(var y = 0; y < H; y++) for(var xx = 0; xx < W; xx++){ var i = (y * W + xx) * 4; if(d[i + 3] > 24 && (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238)){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(y < y0) y0 = y; if(y > y1) y1 = y; } }
+      if(x1 < 0) return; var pad = Math.round(Math.max(x1 - x0, y1 - y0) * .03); x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+      var w = x1 - x0 + 1, h = y1 - y0 + 1; if(w * h > W * H * .85) return;
+      var o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); im.src = o.toDataURL("image/png");
+    }catch(e){}
+  }
   function paintBrand(){
     var h = document.querySelector("#app .top>h1"); if(!h) return; if(h.getAttribute("data-t0") == null) h.setAttribute("data-t0", (h.textContent || "").trim());
     var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", wait = !u && !BR.done && !themeKnown(), sig = (wait ? "w" : "") + u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
     try{ if(themeKnown()){ if(u) localStorage.setItem(BK, u); else localStorage.removeItem(BK); } else if(u && !BR.url) localStorage.setItem(BK, u); }catch(e){}
     h.classList.add("brand"); h.classList.toggle("brand-wait", wait); if(wait){ h.textContent = ""; return; }
     h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
-    if(u){ var im = document.createElement("img"); im.src = u; im.alt = n; im.onerror = function(){ h.textContent = n; }; h.appendChild(im); } else h.textContent = n;
+    if(u){ var im = document.createElement("img"); im.alt = n; im.onerror = function(){ h.textContent = n; }; im.onload = function(){ trimTop(im); }; im.src = u; h.appendChild(im); } else h.textContent = n;
     if(!h._bh){ h._bh = 1; h.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); }
   }
   window.AdminPaintBrand = paintBrand;

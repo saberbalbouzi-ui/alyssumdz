@@ -448,11 +448,20 @@ const AdminStores = (() => {
     logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
   }
   function logoFit() { const n = LG.nat; if (!n) return toast("⚠️ ارفع الشعار أولاً"); const h = lgPx($("stp-lg-h").value) || 46; $("stp-lg-w").value = Math.max(40, Math.min(400, Math.round(h * n[0] / n[1]))); logoSize(); }
+  /* قصّ الهوامش الفارغة (شفافة/بيضاء) قبل رفع الشعار: صورة مربّعة بهوامش كبيرة كانت تُظهر الشعار صغيراً في الرأس */
+  async function trimFile(f) {
+    try {
+      const bm = await createImageBitmap(f), W = bm.width, H = bm.height; if (W * H > 16e6) return f; const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, 0, 0); const d = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 24 && (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < 0) return f; const pad = Math.round(Math.max(x1 - x0, y1 - y0) * .03); x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad); const w = x1 - x0 + 1, h = y1 - y0 + 1; if (w * h > W * H * .85) return f;
+      const o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); const blob = await new Promise(r => o.toBlob(r, "image/png")); return blob ? new File([blob], String(f.name || "logo").replace(/\.\w+$/, "") + ".png", { type: "image/png" }) : f;
+    } catch (e) { return f; }
+  }
   async function logoFile(inp) {
-    const f = inp.files && inp.files[0]; if (!f) return; const A = Admin;
+    const f0 = inp.files && inp.files[0]; if (!f0) return; const A = Admin; let f = f0;
     try {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
-      toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…");
+      toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…"); f = await trimFile(f0);
       const nat = await new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); }; im.onerror = () => { res(null); URL.revokeObjectURL(u); }; im.src = u; });
       const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true }); LOCALIMG[path] = URL.createObjectURL(f);
       LG.nat = nat; const h = lgPx(($("stp-lg-h") || {}).value) || 46, w = nat ? Math.max(40, Math.min(400, Math.round(h * nat[0] / nat[1]))) : (lgPx(($("stp-lg-w") || {}).value) || 150);
