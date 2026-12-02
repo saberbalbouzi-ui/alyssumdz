@@ -3310,7 +3310,7 @@ ${ck("clamp", "إعادة العناصر الخارجة عن حدود قسمها
     if (!n) return auto ? false : toast("✅ الصور خفيفة أصلاً — لا حاجة للتخفيف");
     E.page = JSON.parse(json); afterEdit(); toast("🪶 خُفّفت " + n + " صورة تلقائياً (وفّرت ‎" + Math.round(saved / 1024) + " ك.ب)"); return true;
   }
-  /* ── صور متجاوبة (v1.89.1588): عند النشر تُجهَّز لكل صورة مرفوعة نسخ WebP بعروض 480/720/960/1280 بجانبها (name-w480.webp…) وتُسجَّل في page.imv،
+  /* ── صور متجاوبة (v1.89.1591): عند النشر تُجهَّز لكل صورة مرفوعة نسخ WebP بعروض 480/720/960/1280 بجانبها (name-w480.webp…) وتُسجَّل في page.imv،
         فيرسمها المُصيِّر بـsrcset (انظر PB.imgR). فشل صورة لا يُفشل النشر: تبقى بلا سجلّ فتُرسم كما كانت. إيقافها: خانة الصفحة «تحسين الصور عند النشر» أو alyssum_pb_imgopt = "0". ── */
   const imgOptOn = P => { let g = true; try { g = localStorage.getItem("alyssum_pb_imgopt") !== "0"; } catch (e) { } return g && !(P && P.noImgOpt); };
   const IMV_FAIL = new Set();

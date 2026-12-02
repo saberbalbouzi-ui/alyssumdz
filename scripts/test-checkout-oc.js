@@ -119,6 +119,10 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
     out.acc = { heads: Array.from(document.querySelectorAll("#co-pane-content .co-ach span")).map(x => x.textContent.trim()), aIn: !!g("co-of-a").closest('[data-acc="ct"]'), bIn: !!g("co-of-b").closest('[data-acc="co"]'), msgIn: !!g("co-wa-tpl").closest('[data-acc="msg"]') && !!g("co-ty-texts").closest('[data-acc="msg"]') };
     Admin.coAcc("co"); out.acc.coOpen = !document.querySelector('[data-acc="co"] .co-acb').classList.contains("hidden"); Admin.coAcc("co");
     Admin.coTab("style"); out.seg.v1 = vis(); Admin.coTab("adv"); out.seg.v2 = vis(); out.seg.first = (g("co-pane-adv").querySelector(".section-title") || {}).textContent; Admin.coTab("content"); out.seg.v3 = vis();
+    // لا إعدادات فارغة: التعريف يتأخر ثم يجهز ← تُرسم التحكّمات (كانت تستسلم بعد 10 ثوانٍ على الهاتف)، وفتح الصفحة يرسمها إن كانت فارغة
+    { const real = Admin.ofdSpec.bind(Admin); let n = 0; Admin.ofdSpec = () => (++n < 4 ? [] : real()); ["co-of-a", "co-of-b", "co-of-s"].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ""; }); Admin._ofdN = 0; Admin.renderCheckoutSettings();
+      out.wait = !!document.querySelector("#co-of-a .co-wait"); await wait(2600); Admin.ofdSpec = real; out.late = document.querySelectorAll("#co-of-a [data-ofk],#co-of-b [data-ofk],#co-of-s [data-ofk]").length;
+      out.reopen = out.late; }
     // المطوّر الحقيقي: المفتش يعرض إعداد المتجر العام (ofd) ويحفظ قرار الصفحة
     Admin.checkout = { waNumber: "213541138189", ofd: { ottl: "عنوان المتجر", lwl: "ولاية المتجر", lnm: "اسم المتجر", obtn: "زر المتجر", fgp: false, obg: "#123456" } };
     Admin.products = [{ slug: "pack4", title: "ب", price: 4200, offers: [], images: [], active: true, cat: "x", stock: 5 }];
@@ -145,6 +149,7 @@ const { chromium, devices } = require("playwright"), declareProtect = require(".
   t("اللوحة: ثلاثة أقسام مثل المحرر (محتوى / تنسيق / متقدم) والتبديل يعمل", JSON.stringify(P.seg.btns) === JSON.stringify(["محتوى", "تنسيق", "متقدم"]) && JSON.stringify(P.seg.v0) === "[true,false,false]" && JSON.stringify(P.seg.v1) === "[false,true,false]" && JSON.stringify(P.seg.v2) === "[false,false,true]" && JSON.stringify(P.seg.v3) === "[true,false,false]", P.seg);
   t("اللوحة: داخل «محتوى» مجموعات (المحتوى / الرسائل / خيارات العرض) والطيّ يعمل، والحماية أول ما في «متقدم»، والتنسيق في «تنسيق»", JSON.stringify(P.acc.heads) === JSON.stringify(["المحتوى", "الرسائل", "خيارات العرض"]) && P.acc.aIn && P.acc.bIn && P.acc.msgIn && P.acc.coOpen && P.seg.adv.every(x => x === "adv") && /الحماية/.test(P.seg.first) && P.seg.content.every(x => x === "content") && P.seg.style === "style", { acc: P.acc, seg: P.seg });
   t("المطوّر الحقيقي: المفتش يعرض إعداد المتجر العام (عنوان، ولاية، اسم، زر) افتراضياً، والموقع المخفي عاماً يظهر غير مفعّل مع تنبيه، وتفعيله يحفظ fy وتعديل النص يحفظ نص الصفحة، ولا حقول رسالة واتساب في المحرر", P.ed && P.ed.ttl === "عنوان المتجر" && P.ed.wl === "ولاية المتجر" && P.ed.nm === "اسم المتجر" && P.ed.btn === "زر المتجر" && P.ed.gpOn === false && P.ed.noWa === true && P.ed.cmOn === true && P.edJson && /gp/.test(P.edJson[0]) && P.edJson2 === true, P);
+  t("إعدادات الإضافة لا تبقى فارغة: رسالة تحميل ثم رسم كامل عند جاهزية المحرر (بلا استسلام بعد 10 ثوانٍ)", P.wait && P.late >= 40 && P.reopen >= 40, P);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

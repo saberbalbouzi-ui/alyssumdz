@@ -17,5 +17,10 @@
     "line": "#eae3d6"
   },
   "seoTitle": "",
-  "seoDesc": ""
+  "seoDesc": "",
+  "logo": {
+    "url": "assets/img/alyssum-logo.webp",
+    "width": "97px",
+    "height": "56px"
+  }
 }

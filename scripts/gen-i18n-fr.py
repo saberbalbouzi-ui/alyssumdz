@@ -122,6 +122,7 @@ PAIRS.update({
 })
 
 PATTERNS = [
+ [r'^مواقعي \((\d+)\)$', r'Mes sites (\1)'],
  [r'^([\d\s.,]+)\s*دج$', r'\1 DA'],
  [r'^الطلبات الجديدة \((\d+)\)$', r'Nouvelles commandes (\1)'],
  [r'^قبل الإرسال \((\d+)\)$', r"Avant l'envoi (\1)"],

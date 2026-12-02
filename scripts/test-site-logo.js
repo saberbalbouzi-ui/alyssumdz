@@ -13,8 +13,8 @@ const { chromium } = require("playwright");
     GH.getFile = async () => { throw new Error("404"); };
     Admin.theme = { fontFamily: "Cairo", colors: { bg: "#fff" } }; Admin.themeSha = "s0";
     Admin.tab("store"); await W(2500); try { AdminStores.tog("cur"); } catch (e) { } await W(800);
-    o.card = !!document.getElementById("stp-lg") && !!document.getElementById("stp-lg-h") && !!document.getElementById("stp-lg-w") && !!document.querySelector("#stp-lg input[type=file]");
-    o.noLogoPreview = /لا شعار/.test(document.getElementById("stp-lg-prev").textContent);
+    o.card = !!document.getElementById("stp-lg-h") && !!document.getElementById("stp-lg-w") && !!document.querySelector("#stp-lg-prev input[type=file]");
+    o.noLogoPreview = (!!document.querySelector("#stp-lg-prev .mys-ph") && !document.querySelector("#stp-lg-prev img"));
     // صورة PNG شفافة 600×150
     const cv = document.createElement("canvas"); cv.width = 600; cv.height = 150; const x = cv.getContext("2d"); x.fillStyle = "#e11"; x.fillRect(0, 0, 300, 150);
     const png = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([png], "logo.png", { type: "image/png" });
@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
     await AdminStores.save(); await W(800);
     const tj = puts.filter(q => q.path === "assets/data/theme.json").pop(); o.pub = tj && tj.json; o.dirtyAfter = !!(window.AdminStores && 0);
     // إزالة
-    AdminStores.logoClear(); await W(200); o.cleared = !Admin.theme.logo && /لا شعار/.test(document.getElementById("stp-lg-prev").textContent);
+    AdminStores.logoClear(); await W(200); o.cleared = !Admin.theme.logo && (!!document.querySelector("#stp-lg-prev .mys-ph") && !document.querySelector("#stp-lg-prev img"));
     return o;
   });
   t("بطاقة الشعار في هوية الموقع: رفع + ارتفاع + عرض", R.card, R); t("بلا شعار: يظهر اسم المتجر في المعاينة", R.noLogoPreview, R);

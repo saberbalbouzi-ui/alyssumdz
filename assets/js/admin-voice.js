@@ -150,7 +150,7 @@ const AdminVoice = (() => {
     chromef: ["الفوتر", "footer", "pied de page"],
     checkout: ["نموذج الطلب", "formulaire de commande", "فورم الطلب"],
     pixels: ["البكسلات", "البكسل", "pixels", "pixel"],
-    store: ["اعدادات الموقع", "اعدادات المتجر", "parametres du site", "site settings"],
+    store: ["مواقعي", "اعدادات الموقع", "اعدادات المتجر", "mes sites", "parametres du site", "site settings"],
     pending: ["بانتظار التاكيد", "تعديلات معلقه"],
   };
   const TAB_RX = [];
