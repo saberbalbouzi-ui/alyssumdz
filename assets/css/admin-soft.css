@@ -406,11 +406,13 @@ html:not(.white) #sh-soft .sh-tgb button:not(#ship-sync-btn):not(#_){background:
 html:not(.white) #sh-soft .sh-stc button.on{outline-color:rgb(255,255,255)}
 #sh-soft .sh-stc .sy-all{background:#fff;color:#0f172a;border-color:rgba(16,24,40,.18)}#sh-soft .sh-stc .sy-all b{background:rgba(16,24,40,.08)}
 html:not(.white) #sh-soft .sh-stc .sy-all{background:rgba(255,255,255,.1);color:inherit;border-color:rgba(255,255,255,.25)}
-#sh-soft .sy-liv:not(#_){background:#28a745!important;color:#fff!important;border-color:#28a745!important}#sh-soft .sh-stc .sy-liv b{background:rgba(255,255,255,.25)}
-#sh-soft .sy-exp:not(#_){background:#007bff!important;color:#fff!important;border-color:#007bff!important}#sh-soft .sh-stc .sy-exp b{background:rgba(255,255,255,.25)}
-#sh-soft .sy-try:not(#_){background:transparent!important;color:#b88700!important;border-color:#ffc107!important}#sh-soft .sh-stc .sy-try b{background:rgba(255,193,7,.25)}
-#sh-soft .sy-ret2:not(#_){background:#ffc107!important;color:#212529!important;border-color:#ffc107!important}#sh-soft .sh-stc .sy-ret2 b{background:rgba(0,0,0,.15)}
-#sh-soft .sy-ret:not(#_){background:#dc3545!important;color:#fff!important;border-color:#dc3545!important}#sh-soft .sh-stc .sy-ret b{background:rgba(255,255,255,.25)}
+/* حالات الطلبات والشرائح شفافة (طلب صاحب المتجر): خلفية بلون الحالة بشفافية خفيفة وحدّ ونص بلون الحالة بدل التعبئة الصلبة */
+#sh-soft .sy-liv:not(#_){background:rgba(40,167,69,.15)!important;color:#1a7f37!important;border-color:#28a745!important}#sh-soft .sh-stc .sy-liv b{background:rgba(40,167,69,.2)}
+#sh-soft .sy-exp:not(#_){background:rgba(0,123,255,.13)!important;color:#0b66c3!important;border-color:#007bff!important}#sh-soft .sh-stc .sy-exp b{background:rgba(0,123,255,.2)}
+#sh-soft .sy-try:not(#_){background:rgba(255,193,7,.14)!important;color:#a16207!important;border-color:#ffc107!important}#sh-soft .sh-stc .sy-try b{background:rgba(255,193,7,.25)}
+#sh-soft .sy-ret2:not(#_){background:rgba(255,193,7,.16)!important;color:#a16207!important;border-color:#ffc107!important}#sh-soft .sh-stc .sy-ret2 b{background:rgba(255,193,7,.25)}
+#sh-soft .sy-ret:not(#_){background:rgba(220,53,69,.13)!important;color:#c1121f!important;border-color:#dc3545!important}#sh-soft .sh-stc .sy-ret b{background:rgba(220,53,69,.2)}
+html:not(.white) #sh-soft .sy-liv:not(#_){color:#4ade80!important}html:not(.white) #sh-soft .sy-exp:not(#_){color:#60a5fa!important}html:not(.white) #sh-soft .sy-try:not(#_),html:not(.white) #sh-soft .sy-ret2:not(#_){color:#fcd34d!important}html:not(.white) #sh-soft .sy-ret:not(#_){color:#fca5a5!important}
 #sh-soft .sh-t .st.sy-liv,#sh-soft .sh-t .st.sy-exp,#sh-soft .sh-t .st.sy-try,#sh-soft .sh-t .st.sy-ret2,#sh-soft .sh-t .st.sy-ret,#sh-soft .sh-t .st.sy-go{border:1.5px solid;box-shadow:none}
 #sh-soft .sh-t .st svg:not(#_){color:inherit!important;stroke:currentColor!important}
 #sh-soft .sh-t td .st{max-width:118px;white-space:normal;line-height:1.25;font-size:.72rem;padding:.25rem .55rem;text-align:center;justify-content:center}
@@ -422,7 +424,7 @@ html:not(.white) #sh-soft .sh-stc .sy-all{background:rgba(255,255,255,.1);color:
 html:not(.white) #sh-soft .sh-stc .sy-tg{background:rgba(255,255,255,.1);color:inherit;border-color:rgba(255,255,255,.25)}
 #sh-soft .sh-stc .sy-tg i{display:grid;place-items:center;transition:transform .2s}#sh-soft .sh-stc .sy-tg i svg{width:14px;height:14px}
 #sh-soft .sh-stc.open .sy-tg i{transform:rotate(180deg)}
-#sh-soft .sy-part:not(#_){background:#fd7e14!important;color:#fff!important;border-color:#fd7e14!important}#sh-soft .sh-stc .sy-part b{background:rgba(255,255,255,.25)}
+#sh-soft .sy-part:not(#_){background:rgba(253,126,20,.14)!important;color:#c2410c!important;border-color:#fd7e14!important}#sh-soft .sh-stc .sy-part b{background:rgba(253,126,20,.22)}html:not(.white) #sh-soft .sy-part:not(#_){color:#fdba74!important}
 #sh-soft .sy-fail:not(#_){background:transparent!important;color:#b02a37!important;border-color:#dc3545!important}#sh-soft .sh-stc .sy-fail b{background:rgba(220,53,69,.18)}
 #sh-soft .sy-prep:not(#_){background:#ede9fe!important;color:#5b21b6!important;border-color:#8b5cf6!important}#sh-soft .sh-stc .sy-prep b{background:rgba(139,92,246,.2)}
 #sh-soft .sy-go:not(#_){background:transparent!important;color:#0f766e!important;border-color:#0d9488!important}#sh-soft .sh-stc .sy-go b{background:rgba(13,148,136,.18)}
