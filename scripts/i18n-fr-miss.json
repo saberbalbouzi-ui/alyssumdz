@@ -1934,5 +1934,6 @@
  "رقمي» لمفاتيح وحسابات واشتراكات وملفات تُسلَّم بعد الدفع بلا توصيل؛ «مادي» لمنتجات تُشحن. يغيّر هذا ما يظهر في لوحة التحكم هذه فقط، ولإنشاء موقع آخر من النوع الثاني استعمل «إضافة موقع جديد» أدناه": "numérique » pour des clés, comptes, abonnements et fichiers livrés après paiement sans livraison ; « physique » pour des produits expédiés. Cela ne change que ce qui s'affiche dans ce panneau ; pour créer un autre site de l'autre type, utilisez « Ajouter un nouveau site » ci-dessous",
  "اكتب اسم الموقع (حروف لاتينية) فيظهر عنوانه على دومين المنصة تلقائياً، ثم اختر: إنشاء الموقع بهذا العنوان، أو إضافة دومين تملكه، أو طلب دومين جديد": "Saisissez le nom du site (lettres latines) : son adresse apparaît automatiquement sur le domaine de la plateforme, puis choisissez : créer le site à cette adresse, ajouter un domaine que vous possédez, ou demander un nouveau domaine",
  "الموقع المحدّد للحذف يبقى كما هو حتى انتهاء المدة، ويمكنك إلغاء الحذف بالضغط على زر «جارٍ الحذف»": "Le site programmé pour suppression reste tel quel jusqu'à la fin du délai ; vous pouvez annuler la suppression avec le bouton « Suppression en cours »",
- "منتجات مادية (توصيل)": "Produits physiques (livraison)"
+ "منتجات مادية (توصيل)": "Produits physiques (livraison)",
+ "جارٍ تحميل إعدادات النموذج": "Chargement des réglages du formulaire"
 }
