@@ -189,7 +189,7 @@
     });
   }
   /* قاعدة المنصة (لكل الزبائن): في منتصف الشريط العلوي يظهر شعار المتجر إن وُجد (theme.logo.url) وإلا اسم المتجر (panelName أو اسم الموقع) */
-  /* لا وميض «اسم ثم شعار»: آخر شعار معروف يُحفظ على الجهاز (alyssum_brand_logo) فيظهر فور الفتح؛ وإن لم يُعرف بعدُ يبقى مكان الشعار محجوزاً مخفياً حتى يصل المظهر (أو 3.5 ثانية) ثم يظهر الشعار أو الاسم */
+  /* لا وميض «اسم ثم شعار» ولا شعار قديم: المكان محجوز مخفياً حتى يصل المظهر الفعلي (أو 3.5 ثانية) ثم يظهر الشعار أو الاسم؛ والمحفوظ على الجهاز (alyssum_brand_logo) احتياط عند البطء فقط، لأنه قد يكون شعاراً قديماً غيّرتَه من جهاز آخر */
   var BK = "alyssum_brand_logo", BR = { url: (function(){ try{ return localStorage.getItem(BK) || ""; }catch(e){ return ""; } })(), sig: "", tried: false, done: false };
   function adm(){ try{ return typeof Admin !== "undefined" ? Admin : null; }catch(e){ return null; } }      /* Admin ليست على window */
   function themeKnown(){ try{ var A = adm(); return !!(A && A.theme && typeof A.theme === "object" && Object.keys(A.theme).length); }catch(e){ return false; } }
@@ -207,7 +207,7 @@
   }
   function paintBrand(){
     var h = document.querySelector("#app .top>h1"); if(!h) return; if(h.getAttribute("data-t0") == null) h.setAttribute("data-t0", (h.textContent || "").trim());
-    var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", wait = !u && !BR.done && !themeKnown(), sig = (wait ? "w" : "") + u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
+    var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", wait = !BR.done && !themeKnown(), sig = (wait ? "w" : "") + u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
     try{ if(themeKnown()){ if(u) localStorage.setItem(BK, u); else localStorage.removeItem(BK); } else if(u && !BR.url) localStorage.setItem(BK, u); }catch(e){}
     h.classList.add("brand"); h.classList.toggle("brand-wait", wait); if(wait){ h.textContent = ""; return; }
     h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
@@ -228,7 +228,7 @@
   }
   function brandInit(){
     mountHome(); setTimeout(mountHome, 1500); setTimeout(mountHome, 4000); paintBrand();
-    if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ BR.done = true; if(j && j.logo && j.logo.url){ BR.url = String(j.logo.url); } BR.sig = ""; paintBrand(); }).catch(function(){ BR.done = true; BR.sig = ""; paintBrand(); }); }catch(e){ BR.done = true; } }, 2500); setTimeout(function(){ BR.done = true; BR.sig = ""; paintBrand(); }, 3500); }
+    if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.logo && j.logo.url && !BR.url){ BR.url = String(j.logo.url); } }).catch(function(){}); }catch(e){} }, 2500); setTimeout(function(){ BR.done = true; BR.sig = ""; paintBrand(); }, 3500); }
     var k = 0, t = setInterval(function(){ try{ var A = adm(); if(A && A.renderTheme && !A.__brHook){ A.__brHook = 1; var o = A.renderTheme; A.renderTheme = function(){ var r = o.apply(this, arguments); try{ BR.sig = ""; paintBrand(); }catch(e){} return r; }; } paintBrand(); }catch(e){} if(++k > 20) clearInterval(t); }, 1500);
   }
   function boot(){ T.mountSwitch(); mountMore(); mountModalX(); setTimeout(mountModalX, 1500); brandInit(); }

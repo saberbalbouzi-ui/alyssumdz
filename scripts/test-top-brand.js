@@ -15,11 +15,11 @@ async function run(name,ctxOpts,withLogo){
     t(name+": هوامش الشعار الفارغة تُقصّ في الشريط (1000×1000 بمحتوى 400×200 ← نحو 424×224) ويُعرض بارتفاع ≥ 50px",TR.w<=460&&TR.h<=260&&TR.rh>=50,TR);
     const B=await p.evaluate(()=>{const h=document.querySelector("#app .top>h1"),st=AdminPaintBrand._st,o={},A=Admin,keep=A.theme,K="alyssum_brand_logo";const go=()=>{st.sig="";AdminPaintBrand()};
       st.done=false;st.url="";A.theme={};try{localStorage.removeItem(K)}catch(e){}go();o.wait=h.classList.contains("brand-wait")&&h.textContent.trim()==="";
-      st.url="assets/img/alyssum-logo.webp";go();o.cached=!!h.querySelector("img")&&!h.classList.contains("brand-wait")&&h.textContent.trim()==="";
+      st.url="assets/img/alyssum-logo.webp";go();o.cachedHidden=h.classList.contains("brand-wait")&&!h.querySelector("img");st.done=true;go();o.cached=!!h.querySelector("img")&&!h.classList.contains("brand-wait")&&h.textContent.trim()==="";st.done=false;
       A.theme={logo:{url:"assets/img/x.webp"}};go();o.known=!!h.querySelector("img")&&localStorage.getItem(K)==="assets/img/x.webp";
       A.theme={seoTitle:"x"};go();o.noLogo=!h.querySelector("img")&&h.textContent.trim().length>0&&localStorage.getItem(K)===null;
       st.done=true;A.theme=keep;go();return o});
-    t(name+": لا وميض اسم ثم شعار — الشعار المحفوظ يظهر فوراً، ومع عدم المعرفة يُحجز المكان مخفياً، والاسم فقط حين لا شعار",B.wait&&B.cached&&B.known&&B.noLogo,B);
+    t(name+": لا وميض اسم ولا شعار قديم — المكان محجوز مخفياً حتى يصل المظهر الفعلي (المحفوظ احتياط بعد المهلة فقط)، والاسم فقط حين لا شعار",B.wait&&B.cachedHidden&&B.cached&&B.known&&B.noLogo,B);
     const G=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),o={},B=document.body,rc=id=>{const e=document.querySelector(id);if(!e)return null;const r=e.getBoundingClientRect();return{l:Math.round(r.left),r:Math.round(r.right),vis:getComputedStyle(e).visibility}};
       document.getElementById("top-home").click();await W(600);o.rightOpen=B.classList.contains("nav-open")&&!B.classList.contains("nx-open");o.right=rc(".side-nav");o.hasFtInRight=!!document.querySelector(".side-nav #nav-ft");
       document.getElementById("top-menu").click();await W(700);o.leftOpen=B.classList.contains("nx-open")&&!B.classList.contains("nav-open");o.left=rc("#nav-ex");o.ft=!!document.querySelector("#nav-ex #nav-ft .ft-row");o.rowsTxt=[...document.querySelectorAll("#nav-ex .ft-h")].map(e=>e.textContent);
