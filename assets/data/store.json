@@ -24,12 +24,12 @@
   "kindAsk": false,
   "deletion": null,
   "domain": {
-    "mode": "request",
+    "mode": "platform",
     "value": "",
     "status": "requested",
     "at": "2026-10-10T00:10:57.026Z",
     "requests": []
   },
-  "updatedAt": "2026-11-27T18:55:25.006Z",
+  "updatedAt": "2026-12-02T09:36:56.907Z",
   "edition": "pro"
 }

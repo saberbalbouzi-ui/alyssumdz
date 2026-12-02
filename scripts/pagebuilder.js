@@ -420,6 +420,20 @@ const PB = (() => {
     else { if (g != null) c.d.push(`${sel} .pb-t{gap:${g}px}`); if (w != null) c.d.push(`${bf}{width:${w}px}`); if (st) c.d.push(`${bf}{height:0;background:none;border-top:${H}px ${st} ${col || "var(--orange,currentColor)"}}`); else { if (h != null) c.d.push(`${bf}{height:${h}px}`); if (col) c.d.push(`${bf}{background:${col}}`); } }
   };
   const lmodeOf = s => s.lmode || (s.live ? "random" : "none");
+  /* ── صور متجاوبة (v1.89.1588) ──
+     الصفحة التي جُهّزت صورها عند النشر (page.imv: {مسار: {v,ow,oh,w:[مقاسات]}}) تُرسم بـsrcset + sizes + width/height، والصورة الأولى eager بأولوية عالية؛
+     وصفحة بلا سجلّ (أو ctx.edit أو page.noImgOpt) تُرسم بالضبط كما كانت: لا تغيّر في الصفحات المنشورة سابقاً ولا في معاينة المحرر. */
+  const IMV_RE = /\.(webp|jpe?g|png)$/i, imgVar = (rel, w) => String(rel).replace(IMV_RE, "") + "-w" + w + ".webp";      // بلا نقطة قبل w: بوابة PHP ترفض أسماء الملفات التي فيها نقطتان
+  function imgR(raw, ctx, kind) {
+    const o = { a: "", ld: 'loading="lazy"' };
+    if (!ctx || ctx.edit || !ctx.imv || !raw) return o;
+    const first = ctx.imgN ? ctx.imgN.n++ === 0 : false, e = ctx.imv[raw]; if (!e || !e.ow || !e.oh) return o;
+    const b = /^(https?:|data:|\/)/.test(raw) ? "" : (ctx.base || ""), ws = (e.w || []).filter(n => n > 0);
+    if (ws.length) o.a += ` srcset="${ws.map(w => esc(b + imgVar(raw, w)) + " " + w + "w").concat(esc(b + raw) + " " + e.ow + "w").join(", ")}" sizes="${first ? "100vw" : "auto, (max-width:760px) 100vw, " + (ctx.pw || 1200) + "px"}"`;
+    if (kind !== "bg") o.a += ` width="${e.ow}" height="${e.oh}"`;
+    if (first) o.ld = 'fetchpriority="high"';
+    return o;
+  }
   const WIDGETS = {
     heading: {
       label: "عنوان", ic: "🔠", def: { text: "عنوان رائع هنا", tag: "h2", fs: { d: 38, m: 28 }, fw: "800", ta: { d: "center" } },
@@ -442,7 +456,7 @@ const PB = (() => {
       html: (s, id, ctx) => { const src = s.src ? (/^(https?:|data:|\/)/.test(s.src) ? s.src : ctx.base + s.src) : ""; const cp = s.crop && s.crop.w ? s.crop : null, n1 = v => { const k = cp && cp.h ? 100 : 10; return Math.round((Number(v) || 0) * k) / k; };      // قصّ بنمط Canva: الصورة بحجمها وموضعها داخل الإطار (نسب مئوية من الإطار)
       const clp = s.clip ? String(s.clip).replace(/[^MLCZmlcz0-9.,\s-]/g, "") : "", cid = "pzc-" + String(id || "").replace(/[^a-zA-Z0-9_-]/g, "");      // مسار قص بإحداثيات نسبية 0..1 داخل مستطيل العنصر: قطع البازل وقناع الشكل
       const defs = clp ? `<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs><clipPath id="${cid}" clipPathUnits="objectBoundingBox"><path d="${clp}"${s.clipEO ? ' clip-rule="evenodd"' : ""}/></clipPath></defs></svg>` : "", cst = clp ? ` style="clip-path:url(#${cid})"` : "";
-      const im = src ? (cp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" style="position:absolute;left:${n1(cp.x)}%;top:${n1(cp.y)}%;width:${n1(cp.w)}%;height:${cp.h ? n1(cp.h) + "%" : "auto"}!important;max-width:none"></div>` : clp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:${esc(s.fit || "cover")}"></div>` : `<img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async">`) : `<div class="pb-ph" data-upload="1">${ctx.edit ? '<span class="pb-phb pb-plus" data-phb="1" title="انقر لرفع صورة — أو اسحب صورة من حاسوبك وأفلتها هنا">＋</span>' : "🖼️"}</div>`; const sd = imgSharpDefs(s); return (s.link && !ctx.edit ? `<a href="${esc(s.link)}">${im}</a>` : im) + sd; },
+      const R = imgR(s.src, ctx, cp || clp ? "bg" : ""), im = src ? (cp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async" style="position:absolute;left:${n1(cp.x)}%;top:${n1(cp.y)}%;width:${n1(cp.w)}%;height:${cp.h ? n1(cp.h) + "%" : "auto"}!important;max-width:none"></div>` : clp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async" style="width:100%;height:100%;object-fit:${esc(s.fit || "cover")}"></div>` : `<img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async">`) : `<div class="pb-ph" data-upload="1">${ctx.edit ? '<span class="pb-phb pb-plus" data-phb="1" title="انقر لرفع صورة — أو اسحب صورة من حاسوبك وأفلتها هنا">＋</span>' : "🖼️"}</div>`; const sd = imgSharpDefs(s); return (s.link && !ctx.edit ? `<a href="${esc(s.link)}">${im}</a>` : im) + sd; },
       css: (c, sel, s) => { emit(c, sel + " .pb-im," + sel + " .pb-cropbox", s, [["rad", px("border-radius")]]); if (s.hauto && !s.clip && !(s.crop && s.crop.w)) c.d.push(`${sel}{height:auto!important}${sel}.pb-sz .pb-im,${sel} .pb-im{height:auto!important;object-fit:fill}`); c.d.push(`${sel} .pb-im{width:100%;object-fit:${s.fit || "cover"};display:block}${sel} .pb-cropbox{position:relative;width:100%;height:100%;overflow:hidden}`); imgFx(c, sel, s); imgAnim(c, sel, s); },
     },
     button: {
@@ -793,9 +807,9 @@ const PB = (() => {
         { k: "imgs", l: "الصور (سطر لكل صورة) — أو ارفعها مباشرة", t: "gallery", tab: "c", showIf: ["grid", "!"] }, { k: "cols", l: "عدد الأعمدة", t: "num", r: 1, min: 1, max: 12, tab: "c", showIf: ["grid", "!"] }, { k: "rows", l: "عدد الصفوف (اتركه فارغاً لعرض كل الصور)", t: "num", r: 1, min: 1, max: 12, tab: "c", showIf: ["grid", "!"] }, { k: "gap", l: "التباعد (px)", t: "num", r: 1, min: 0, max: 60, tab: "s" }, { k: "ratio", l: "نسبة الصورة (تُهمَل عند تغيير ارتفاع المعرض بالسحب)", showIf: ["grid", "!"], t: "select", o: [["1/1", "1:1"], ["4/3", "4:3"], ["3/4", "3:4"], ["16/9", "16:9"], ["auto", "أصلية"]], tab: "s" }, { k: "rad", l: "تدوير الزوايا (px)", t: "num", r: 1, min: 0, max: 60, tab: "s" }],
       html: (s, id, ctx) => {
         if (s.grid) { const C = galDims(s), cl = galCells(s), u = x => /^(https?:|data:|\/)/.test(x) ? x : (ctx.base || "") + x, ed = !!(ctx && ctx.edit); let h = "";
-          for (let i = 0; i < C[0] * C[1]; i++) { const v = cl[i]; h += `<div class="pb-gc"${ed ? ` data-cell="${i}"` : ""}>${v ? `<img src="${esc(u(v))}" alt="" loading="lazy" decoding="async">` : ed ? '<span class="pb-gp">＋</span>' : ""}</div>`; }
+          for (let i = 0; i < C[0] * C[1]; i++) { const v = cl[i]; h += `<div class="pb-gc"${ed ? ` data-cell="${i}"` : ""}>${v ? (() => { const R = imgR(v, ctx, "bg"); return `<img src="${esc(u(v))}" alt=""${R.a} ${R.ld} decoding="async">`; })() : ed ? '<span class="pb-gp">＋</span>' : ""}</div>`; }
           return `<div class="pb-gal gg">${h}</div>`; }
-        let L = String(s.imgs || "").split("\n").map(x => x.trim()).filter(Boolean); const cd = num(eff(s, "cols", "d")) || 3, rd = num(eff(s, "rows", "d")); if (rd) L = L.slice(0, cd * rd); return L.length ? `<div class="pb-gal">${L.map(u => `<img src="${esc(/^(https?:|data:|\/)/.test(u) ? u : ctx.base + u)}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : `<div class="pb-ph" data-upload="1">🏞️ انقر مرتين لرفع صور المعرض</div>`; },
+        let L = String(s.imgs || "").split("\n").map(x => x.trim()).filter(Boolean); const cd = num(eff(s, "cols", "d")) || 3, rd = num(eff(s, "rows", "d")); if (rd) L = L.slice(0, cd * rd); return L.length ? `<div class="pb-gal">${L.map(u => { const R = imgR(u, ctx, "bg"); return `<img src="${esc(/^(https?:|data:|\/)/.test(u) ? u : ctx.base + u)}" alt=""${R.a} ${R.ld} decoding="async">`; }).join("")}</div>` : `<div class="pb-ph" data-upload="1">🏞️ انقر مرتين لرفع صور المعرض</div>`; },
       css: (c, sel, s) => {
         if (s.grid) { const C = galDims(s); c.d.push(`${sel} .pb-gal.gg{display:grid;grid-template-columns:repeat(${C[0]},minmax(0,1fr));grid-template-rows:repeat(${C[1]},minmax(0,1fr));height:100%;min-height:80px}${sel} .pb-gc{position:relative;overflow:hidden;min-width:0;min-height:0}${sel} .pb-gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:${s.gfit === "contain" ? "contain" : "cover"};display:block}${sel} .pb-gp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:1.5px dashed #c9bfa4;background:#f3efe4;color:#a39a80;font-size:1.3rem;font-weight:800;border-radius:inherit}`);
           emit(c, sel + " .pb-gal.gg", s, [["gap", px("gap")]]); emit(c, sel + " .pb-gc", s, [["rad", px("border-radius")]]); return; }
@@ -1159,6 +1173,7 @@ const PB = (() => {
     if (!ctx.wa && ctx.site && ctx.site.wa) ctx = Object.assign({}, ctx, { wa: ctx.site.wa });      // رقم واتساب المتجر للأزرار والنماذج
     if ((page.product && !ctx.pageProduct) || page.slug) ctx = Object.assign({}, ctx, { pageProduct: ctx.pageProduct || page.product, pageSlug: ctx.pageSlug || page.slug });
     ctx = Object.assign({}, ctx, { demoOn: !!page.demo && (!!ctx.edit || ctx.demo === true) });      // بيانات القالب التجريبية: في التحرير والمعاينة فقط
+    ctx = Object.assign({}, ctx, { imv: (page.noImgOpt || ctx.noImgOpt || ctx.edit) ? null : (ctx.imv || page.imv || null), imgN: ctx.imgN || { n: 0 }, pw: ctx.pw || num(page.width) || 1200 });      // صور متجاوبة: سجلّ المقاسات من الصفحة (انظر imgR)
     const css = newCss(); css.base = ctx.base;
     const edit = !!ctx.edit; let curAuto = null;
     const attrs = (n, kind, s) => `${edit ? ` data-pb="${n.id}" data-kind="${kind}"` : ""}${s.cid ? ` id="${esc(s.cid)}"` : ""}${edit ? (s.anim ? ` data-anim="${esc(s.anim)}" data-ad="${num(s.animDur) ?? .6}" data-ade="${num(s.animDelay) ?? 0}"${animX(s)}` : "") : animAttr(s)}`;
@@ -1479,5 +1494,5 @@ ${page.css || ""}${page.tplCss || ""}</style></head>
 </body></html>`;
   }
 
-  return { ofParam, ocGet, ocHidden, OC_TOG, FX_JS, fxCompile, galDims, galCells, TPRE, tprePreview, LMARKS, TFX, tfxStyle, FONT_FAMS, F_FONT, fontsHref, cairoFace, usedFonts, DFLT, DEVS, BP, DEVNAME, DEVIC, uid, esc, clone, isObj, num, own, eff, setR, WIDGETS, ORDER, BANIMS, ICON_GROUPS, shapeThumb, svgShape, isVid, barRich, setChrome, ICONS, iconHtml, isIconTok, BMARKS, TPLS, CATS, SC_LIST, OF_KEYS, OF_THEMES, HIDE_OPTS, expandSC, SEC_CTL, COL_CTL, common, mkW, mkC, mkS, newPage, migrate, autoMobileLayout, autoFlowFree, gradCss, GRAD_PRESETS, SHAPES, SHAPE_GROUPS, svgShape, mkFree, mkGrid, mkCanvas, FREE_SIZE, renderSections, fullHtml, BASE_CSS, RUNTIME_JS, productsHtml, cleanHtml };
+  return { imgVar, imgR, ofParam, ocGet, ocHidden, OC_TOG, FX_JS, fxCompile, galDims, galCells, TPRE, tprePreview, LMARKS, TFX, tfxStyle, FONT_FAMS, F_FONT, fontsHref, cairoFace, usedFonts, DFLT, DEVS, BP, DEVNAME, DEVIC, uid, esc, clone, isObj, num, own, eff, setR, WIDGETS, ORDER, BANIMS, ICON_GROUPS, shapeThumb, svgShape, isVid, barRich, setChrome, ICONS, iconHtml, isIconTok, BMARKS, TPLS, CATS, SC_LIST, OF_KEYS, OF_THEMES, HIDE_OPTS, expandSC, SEC_CTL, COL_CTL, common, mkW, mkC, mkS, newPage, migrate, autoMobileLayout, autoFlowFree, gradCss, GRAD_PRESETS, SHAPES, SHAPE_GROUPS, svgShape, mkFree, mkGrid, mkCanvas, FREE_SIZE, renderSections, fullHtml, BASE_CSS, RUNTIME_JS, productsHtml, cleanHtml };
 })();
