@@ -12,9 +12,9 @@ const { chromium } = require("playwright");
     A.orders = []; const saved = [], upd = []; API.addOrder = async o => { saved.push(o); return { ok: true, id: "MAC" + saved.length }; }; API.updateOrder = async (k, id, st) => { upd.push([id, st]); return true; };
     const src = { id: "S1", name: "زبون تجريبي", phone: "0550123456", wilaya: "Ouargla", commune: "Ouargla", dtype: "home", items: "منتج ×1 = 3000 DA", subtotal: 3000, fee: 800, total: 3800, extra: {} };
     const run = async (mode, tick) => { document.getElementById("mo-bg") && document.getElementById("mo-bg").remove(); ManualOrder.open({ mode, order: src }); await wait(700); const bg = document.getElementById("mo-bg"), c = bg.querySelector("#mo-autoc"); const info = { has: !!c, checked: !!(c && c.checked) }; if (tick !== undefined && c) { c.checked = tick; } bg.querySelector("#mo-save").click(); await wait(1200); return info; };
-    // (1) افتراضي مطفأ
-    localStorage.removeItem("alyssum_auto_manconf"); out.def = { on: A.manConfOn() };
-    out.off = await run("copy"); out.off.status = (A.orders[0] || {}).status; out.off.upd = upd.length;
+    // (1) افتراضي مُفعَّل (بلا قيمة محفوظة)
+    localStorage.removeItem("alyssum_auto_manconf"); out.def = { on: A.manConfOn() }; out.dflt = await run("copy"); out.dflt.status = (A.orders[0] || {}).status; A.orders = []; upd.length = 0;
+    A.setManConf(false); out.off = await run("copy"); out.off.status = (A.orders[0] || {}).status; out.off.upd = upd.length;
     // (2) الإعداد مفعّل
     A.setManConf(true); out.setOn = { on: A.manConfOn(), card: (() => { const e = document.getElementById("auto-man"); return !!e; })() };
     A.orders = []; upd.length = 0; out.on = await run("copy"); out.on.status = (A.orders[0] || {}).status; out.on.upd = upd.slice();
@@ -24,8 +24,8 @@ const { chromium } = require("playwright");
     document.getElementById("mo-bg") && document.getElementById("mo-bg").remove(); A.canFullEdit = () => true; ManualOrder.open({ mode: "edit", order: Object.assign({ status: "nouvelle", note: "" }, src) }); await wait(600); out.edit = !!document.querySelector("#mo-bg #mo-autoc"); document.getElementById("mo-bg") && document.getElementById("mo-bg").remove();
     out.saved = saved.length;
     return out; });
-  ok("الإعداد مطفأ افتراضياً", R.def.on === false, R.def);
-  ok("بلا الإعداد: الخانة موجودة وغير مُعلَّمة، والطلب يبقى «جديد» بلا تحديث حالة (كما كان)", R.off.has && !R.off.checked && R.off.status === "nouvelle" && R.off.upd === 0, R.off);
+  ok("الإعداد مُفعَّل افتراضياً: الطلب اليدوي الجديد يصير «مؤكَّداً» تلقائياً", R.def.on === true && R.dflt.checked && R.dflt.status === "confirmee", [R.def, R.dflt]);
+  ok("بعد إطفائه صراحةً: الخانة موجودة وغير مُعلَّمة، والطلب يبقى «جديد» بلا تحديث حالة (كما كان)", R.off.has && !R.off.checked && R.off.status === "nouvelle" && R.off.upd === 0, R.off);
   ok("الإعداد يُفعَّل ويظهر في بطاقة الأتمتة ويُحفظ", R.setOn.on === true && R.setOn.card, R.setOn);
   ok("مع الإعداد: الخانة مُعلَّمة افتراضياً ويُؤكَّد الطلب فور حفظه (confirmee + طلب تحديث الحالة)", R.on.has && R.on.checked && R.on.status === "confirmee" && R.on.upd.some(x => x[1] === "confirmee"), R.on);
   ok("تعليم الخانة لطلب واحد (والإعداد مطفأ) يؤكّده وحده", R.one.has && R.one.status === "confirmee" && R.one.upd.some(x => x[1] === "confirmee"), R.one);

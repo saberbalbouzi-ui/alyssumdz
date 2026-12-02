@@ -3157,7 +3157,7 @@ const Admin = {
   /* إعدادات الأتمتة (مفعّلة افتراضياً): send = إرسال المؤكَّد للشركة، del = حذف الملغى */
   autoOpt(k){ try{ return localStorage.getItem("alyssum_auto_" + k) !== "0"; }catch(e){ return true; } },
   /* تأكيد الطلب اليدوي تلقائياً: اختياري (مطفأ افتراضياً)، يُحفظ هنا وفي بياناتك الخاصة ليتبعك بين الأجهزة */
-  manConfOn(){ try{ return localStorage.getItem("alyssum_auto_manconf") === "1"; }catch(e){ return false; } },
+  manConfOn(){ try{ return localStorage.getItem("alyssum_auto_manconf") !== "0"; }catch(e){ return true; } },      /* مُفعَّل افتراضياً (طلب صاحب المتجر): الطلب اليدوي يُؤكَّد تلقائياً ما لم تُطفئه صراحةً */
   setManConf(on){ try{ localStorage.setItem("alyssum_auto_manconf", on ? "1" : "0"); }catch(e){} try{ Priv.set("manconf", !!on); }catch(e){} toast(on ? "✅ سيُؤكَّد كل طلب يدوي جديد تلقائياً" : "⏸️ أُوقف التأكيد التلقائي للطلبات اليدوية"); },
   async manConfSync(){ try{ const v = await Priv.get("manconf", null); if(v === null || v === undefined) return; localStorage.setItem("alyssum_auto_manconf", v ? "1" : "0"); const e = $f("auto-man"); if(e) e.checked = !!v; }catch(e){} },
   setAutoOpt(k, on){ try{ localStorage.setItem("alyssum_auto_" + k, on ? "1" : "0"); }catch(e){} toast(on ? "✅ فُعِّلت الأتمتة" : "⏸️ أُوقفت الأتمتة"); },
