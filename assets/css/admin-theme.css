@@ -604,7 +604,7 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
 
 /* ── قائمة «الإعدادات والإجراءات» (☰ يسار الشريط) بالتصميم المعتمد: بطاقات بأيقونات ملوّنة، اللغتان متتاليتان، خيارات المظهر متتالية (فاتح · داكن · هولوغرافي) ── */
 @media (max-width:760px){
-  #nav-ex{width:min(94vw,440px)!important;padding:.9rem .8rem 1.2rem!important}
+  #nav-ex{width:min(98vw,460px)!important;padding:.9rem .7rem 1.2rem!important}
   html.white #nav-ex{background:#f3f5f9!important;color:#0f172a}
   #nav-ex .xm-hd{display:flex;align-items:center;gap:.9rem;padding:.1rem .15rem 1rem;margin:0;border:0}
   #nav-ex .xm-hic{flex:none;width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:rgba(226,254,23,.4);color:#1f2123}
@@ -629,8 +629,8 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
   html.glass #nav-ft .xm-opt{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.2)!important}
   #nav-ft .xm-opt.on{background:rgba(226,254,23,.34)!important;border-color:#a3c40a!important}html.glass #nav-ft .xm-opt.on{background:rgba(226,254,23,.2)!important;border-color:#e2fe17!important}
   #nav-ft .xm-opt .xm-fl{display:grid;place-items:center;flex:none}#nav-ft .xm-opt .xm-ck{margin-inline-start:auto;color:#15803d;display:grid;place-items:center}
-  #nav-ft .xm-rowt{flex-wrap:wrap}
-  #nav-ft .xm-pills{display:flex;flex:1 1 100%;gap:.45rem;padding:0 0 .75rem}#nav-ft .xm-pills .xm-pill{flex:1 1 0;justify-content:center;padding-inline:.5rem}
+  #nav-ft .xm-rowt{flex-wrap:nowrap}#nav-ft .xm-rowt .xm-lb{flex:1 1 auto;min-width:3.2rem}#nav-ft .xm-rowt{gap:.5rem}#nav-ft .xm-rowt .xm-ic{width:42px;height:42px}#nav-ft .xm-rowt .xm-lb{font-size:1rem}
+  #nav-ft .xm-pills{display:flex;flex:0 0 auto;gap:.3rem;padding:0}#nav-ft .xm-pills .xm-pill{flex:0 0 auto;min-height:40px;padding:.2rem .42rem;gap:.2rem;font-size:.78rem}#nav-ft .xm-pills .xm-pill svg{width:14px;height:14px}
   #nav-ft .xm-pill{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem .85rem;border-radius:99px;border:1px solid rgba(128,128,128,.22)!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:none!important;transform:none!important}
   #nav-ft .xm-pill.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
   #nav-ft .xm-pill.xm-holo{background:rgba(139,92,246,.14)!important;color:#6d28d9!important;border-color:rgba(139,92,246,.4)!important}html.glass #nav-ft .xm-pill.xm-holo{color:#c4b5fd!important}

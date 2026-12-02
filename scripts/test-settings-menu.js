@@ -12,7 +12,7 @@ const { chromium, devices } = require("playwright");
     o.title = /الإعدادات والإجراءات/.test(ex.innerText) && /تحكم سريع/.test(ex.innerText); o.w = Math.round(rc(ex).width);
     const labels = [...ft.querySelectorAll(".xm-lb")].map(x => x.textContent.trim()); o.labels = labels;
     const opts = [...ft.querySelectorAll(".xm-two .xm-opt")]; o.langs = opts.map(x => x.textContent.trim()); o.langRow = opts.length === 2 && Math.abs(rc(opts[0]).top - rc(opts[1]).top) < 4;
-    const pills = [...ft.querySelectorAll(".xm-pills .xm-pill")].filter(x => !x.hidden); o.pills = pills.map(x => x.textContent.trim()); o.pillRow = pills.length >= 3 && pills.every(x => Math.abs(rc(x).top - rc(pills[0]).top) < 4);
+    const pills = [...ft.querySelectorAll(".xm-pills .xm-pill")].filter(x => !x.hidden); o.pills = pills.map(x => x.textContent.trim()); o.pillRow = pills.length >= 3 && pills.every(x => Math.abs(rc(x).top - rc(pills[0]).top) < 4); const lbT = ft.querySelector(".xm-theme .xm-lb"); o.sameRowAsLabel = !!lbT && Math.abs(rc(lbT).top + rc(lbT).height / 2 - (rc(pills[0]).top + rc(pills[0]).height / 2)) < 8; const cardR = rc(ft.querySelector(".xm-theme")); o.pillsInside = pills.every(x => rc(x).left >= cardR.left + 2 && rc(x).right <= cardR.right - 2);
     o.out = ft.lastElementChild.classList.contains("xm-out") && /تسجيل الخروج/.test(ft.lastElementChild.textContent);
     o.inside = rc(ex).left >= -1 && rc(ex).right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
     // تبديل اللغة من الخيار الفرنسي ثم العودة
@@ -25,7 +25,7 @@ const { chromium, devices } = require("playwright");
   t("الرأس «الإعدادات والإجراءات / تحكم سريع في حسابك وموقعك» والدرج أعرض (≥ 340px) داخل الشاشة", R.title && R.w >= 340 && R.inside, R);
   t("البطاقات: اسألني، الرصيد، لغة الواجهة، المظهر، زيارة الموقع، تحديث الموقع، مسح الكاش، تسجيل الخروج", ["لغة الواجهة", "المظهر", "زيارة الموقع", "مسح الكاش", "تسجيل الخروج"].every(x => R.labels.some(l => l.indexOf(x) === 0)), R.labels);
   t("اللغتان متتاليتان في صفّ واحد (العربية · Français)", R.langRow && /العربية/.test(R.langs[0]) && /Français/.test(R.langs[1]), R.langs);
-  t("خيارات المظهر متتالية في صفّ واحد: فاتح · داكن · هولوغرافي", R.pillRow && R.pills.some(x => /هولوغرافي/.test(x)) && R.pills.some(x => /فاتح/.test(x)) && R.pills.some(x => /داكن/.test(x)), R.pills);
+  t("خيارات المظهر متتالية في صفّ واحد مع عنوان «المظهر»: فاتح · داكن · هولوغرافي", R.pillRow && R.sameRowAsLabel && R.pillsInside && R.pills.some(x => /هولوغرافي/.test(x)) && R.pills.some(x => /فاتح/.test(x)) && R.pills.some(x => /داكن/.test(x)), R.pills);
   t("«تسجيل الخروج» آخر عنصر", R.out, R);
   t("التبديل يعمل: الفرنسية ثم العربية، داكن ثم فاتح", R.fr && R.frOn && R.ar && R.dark && R.light, R);
   t("بلا أخطاء JS", errs.length === 0, errs);
