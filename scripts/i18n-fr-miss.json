@@ -1962,5 +1962,11 @@
  "مصدر تحرير المطوّر": "Source d'édition de l'éditeur",
  "تحسين الصور عند النشر": "Optimiser les images à la publication",
  "ستظهر بعد النشر": "S'affichera après la publication",
- "تعذّر تحديث وسوم الصفحة الرئيسية": "Impossible de mettre à jour les balises de la page d'accueil"
+ "تعذّر تحديث وسوم الصفحة الرئيسية": "Impossible de mettre à jour les balises de la page d'accueil",
+ "نص العرض المجاني في الرسالة": "Texte de l'offre gratuite dans le message",
+ "يظهر بعد «العرض:» للعروض التي فيها قطعة مجانية": "S'affiche après « Offre : » pour les offres avec une pièce gratuite",
+ "عدد المدفوع و": "nombre de pièces payantes et",
+ "عدد المجاني، مثال: «2 علب": "nombre de pièces gratuites, ex. : « 2 boîtes",
+ "قارورة عسل مجاناً»": "flacon de miel offert »",
+ "اشترِ {n} واحصل على {f} مجاناً": "Achetez {n} et recevez {f} offert(s)"
 }
