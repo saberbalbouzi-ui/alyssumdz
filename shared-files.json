@@ -483,6 +483,7 @@
       "p-focus-honey"
     ],
     "files": [
+      "assets/data/page-aliases.json",
       "assets/data/static-pages.json",
       "assets/img/alyssum-logo.webp",
       "assets/img/tpl/alyssum-banner-bg.webp",
