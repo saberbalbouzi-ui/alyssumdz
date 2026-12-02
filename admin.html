@@ -7849,7 +7849,9 @@ const Admin = {
   /* تحميل مظهر الموقع (theme.json): لا يُعتبر الفشل «فارغاً» بصمت (كان يُظهر الصور الافتراضية القديمة)، ونحتفظ بنسخة أساس themeBase لنعرف ما غيّره صاحب المتجر فعلاً */
   async loadTheme(){
     const cfg = GH.cfg();
-    if(!cfg || !cfg.token){ this.theme = {}; this.themeBase = {}; this.themeSha = undefined; return }
+    /* قراءة احتياطية من ملف الموقع العام نفسه (لا تحتاج ربط النشر): كانت اللوحة على جهاز بلا ربط (أو فشل الجلب) تعرض الصورة الافتراضية القديمة والشعار فارغاً وكأن إعداداتك لم تُحفظ */
+    const pub = async ()=>{ try{ const r = await fetch("assets/data/theme.json?t=" + Date.now(), { cache: "no-store" }); if(!r.ok) return false; const j = await r.json(); if(!j || typeof j !== "object") return false; this.theme = j; this.themeBase = JSON.parse(JSON.stringify(j)); this.themeSha = undefined; this.themeFail = false; return true; }catch(e){ return false; } };
+    if(!cfg || !cfg.token){ if(await pub()) return; this.theme = {}; this.themeBase = {}; this.themeSha = undefined; return }
     let err; for(let n = 0; n < 3; n++){
       try{
         const f = await GH.getFile("assets/data/theme.json");
@@ -7858,6 +7860,7 @@ const Admin = {
         this.themeBase = JSON.parse(JSON.stringify(this.theme)); this.themeFail = false; return;
       }catch(e){ err = e; if(/404/.test(String(e && e.message))) break; await new Promise(r=>setTimeout(r, 900 * (n + 1))); }
     }
+    if(await pub()) return;
     this.theme = {}; this.themeBase = {}; this.themeSha = undefined; this.themeFail = !(err && /404/.test(String(err.message)));
   },
   _thDec(f){ return JSON.parse(decodeURIComponent(escape(atob((f.content||"").replace(/\n/g,""))))); },

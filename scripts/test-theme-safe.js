@@ -24,6 +24,8 @@ const { chromium } = require("playwright");
     delete A.theme.ogImage; await A.themeUpdate(A.theme, "t4"); o.t4 = JSON.stringify(remote);
     // 5) themeRefresh: يجلب الأحدث ويُبقي تعديلاً غير محفوظ
     remote.ogImage = "assets/img/og/FROM_OTHER.webp"; ver++; A.theme.seoDesc = "وصف غير محفوظ"; await A.themeRefresh(); o.t5 = JSON.stringify(A.theme);
+    // 6) بلا ربط نشر: تُقرأ هوية الموقع من ملفه العام لا «فارغة» (كانت تُظهر الصورة الافتراضية القديمة)
+    GH.cfg = () => null; A.theme = {}; A.themeBase = {}; await A.loadTheme(); o.t6 = JSON.stringify({ og: A.theme.ogImage || "", logo: !!(A.theme.logo && A.theme.logo.url), fail: !!A.themeFail });
     return o; });
   const j = k => JSON.parse(R[k]);
   t("فشل التحميل ثم حفظ SEO: الشعار وصورة المشاركة محفوظان", j("t1").seoTitle === "عنوان جديد" && j("t1").logo.url.endsWith("B.webp") && j("t1").ogImage.endsWith("NEW.webp"), R.t1);
@@ -31,6 +33,7 @@ const { chromium } = require("playwright");
   t("تعارض 409: تُعاد المحاولة على الأحدث ولا يُفقد تغيير الموقع", j("t3").fontFamily === "Z" && j("t3").logo.width === "99px", R.t3);
   t("حذف صورة المشاركة صراحةً يُحذف فعلاً", j("t4").ogImage === undefined && !!j("t4").logo, R.t4);
   t("التحديث من الموقع يأخذ الأحدث ويُبقي التعديل غير المحفوظ", j("t5").ogImage.endsWith("FROM_OTHER.webp") && j("t5").seoDesc === "وصف غير محفوظ", R.t5);
+  t("بلا ربط نشر: المظهر يُقرأ من الملف العام (الشعار وصورة المشاركة المحفوظان)", /og\//.test(j("t6").og) && j("t6").logo && !j("t6").fail, R.t6);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
