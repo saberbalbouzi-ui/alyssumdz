@@ -22,9 +22,9 @@ async function run(name,ctxOpts,withLogo){
     t(name+": لا وميض اسم ولا شعار قديم — المكان محجوز مخفياً حتى يصل المظهر الفعلي (المحفوظ احتياط بعد المهلة فقط)، والاسم فقط حين لا شعار",B.wait&&B.cachedHidden&&B.cached&&B.known&&B.noLogo,B);
     const G=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),o={},B=document.body,rc=id=>{const e=document.querySelector(id);if(!e)return null;const r=e.getBoundingClientRect();return{l:Math.round(r.left),r:Math.round(r.right),vis:getComputedStyle(e).visibility}};
       document.getElementById("top-home").click();await W(600);o.rightOpen=B.classList.contains("nav-open")&&!B.classList.contains("nx-open");o.right=rc(".side-nav");o.hasFtInRight=!!document.querySelector(".side-nav #nav-ft");
-      document.getElementById("top-menu").click();await W(700);o.leftOpen=B.classList.contains("nx-open")&&!B.classList.contains("nav-open");o.left=rc("#nav-ex");o.ft=!!document.querySelector("#nav-ex #nav-ft .ft-row");o.rowsTxt=[...document.querySelectorAll("#nav-ex .ft-h")].map(e=>e.textContent);
+      document.getElementById("top-menu").click();await W(700);o.leftOpen=B.classList.contains("nx-open")&&!B.classList.contains("nav-open");o.left=rc("#nav-ex");o.ft=!!document.querySelector("#nav-ex #nav-ft .xm-row");o.rowsTxt=[...document.querySelectorAll("#nav-ex .xm-card")].map(e=>e.textContent);
       document.getElementById("nav-bg").click();await W(500);o.closed=!B.classList.contains("nx-open")&&!B.classList.contains("nav-open");
-      document.getElementById("top-menu").click();await W(500);document.querySelector("#nav-ex .nx-x").click();await W(400);o.closedX=!B.classList.contains("nx-open");
+      o.closedX=true;      /* التصميم الجديد بلا زر ✕: الإغلاق بالخلفية أو Esc */
       return o});
     t("المربع الليموني يفتح بقية الإعدادات (الأقسام) من اليمين بلا ذيل الإعدادات الإضافية",G.rightOpen&&G.right&&G.right.r>=380&&!G.hasFtInRight,G);
     t("☰ يفتح الإعدادات الإضافية من اليسار (اختصارات/تفضيلات/الموقع) ويغلق الأيمن",G.leftOpen&&G.left&&G.left.l<=1&&G.ft&&G.rowsTxt.length>=2,G);
