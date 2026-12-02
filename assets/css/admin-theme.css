@@ -577,6 +577,7 @@ html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,2
 /* شعار المتجر (أو اسمه) في الشريط العلوي — قاعدة المنصة لكل الزبائن (يمين الشريط بجانب زر لوحة التحكم الليموني، كتصميم صاحب المتجر) */
 #app .top>h1.brand{display:flex!important;align-items:center;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .top>h1.brand::before{content:none!important}
+#app .top>h1.brand.brand-wait{visibility:hidden}
 #app .top>h1.brand img{display:block;max-height:34px;max-width:100%;width:auto;object-fit:contain}
 html.glass body #app .top>h1.brand:not(#_){color:#fff!important;background:none!important;text-shadow:none!important;box-shadow:none!important}
 html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px}
