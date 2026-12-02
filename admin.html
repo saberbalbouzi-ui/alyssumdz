@@ -5861,6 +5861,8 @@ const Admin = {
       await API.updateOrderFields(this.key, o.id, { extra: ex });
     }catch(e){}
   },
+  /* الناقل/المكتب الفعليان كما سجّلتهما الشركة (يُجلبان لطلبات تنبيهات التسليم): قد يخالفان اختيار الزبون في المنصة */
+  coRealHtml(o, esc){ try{ const x = typeof AdminDlvAlerts !== "undefined" && AdminDlvAlerts.D && AdminDlvAlerts.D.info && AdminDlvAlerts.D.info[String(o.id)]; if(!x || !(x.carrier || x.desk)) return ""; const E = esc || (v=>String(v)); return ' <small class="hint">' + (x.carrier ? "الناقل عند الشركة: <b>" + E(x.carrier) + "</b>" : "") + (x.desk ? (x.carrier ? " · " : "") + "المكتب: <b>" + E(x.desk) + "</b>" : "") + '</small>'; }catch(e){ return ""; } },
   deskAddrRow(o, esc, row){
     if(!o || o.dtype !== "stop" || !o.desk) return "";
     const a = this.deskAddrOf(o); if(!a) return row("عنوان المكتب", '<small class="hint">غير متوفر لهذا المكتب — حمّل المكاتب من «شركات التوصيل»</small>');
@@ -11473,7 +11475,7 @@ const Admin = {
       row("الهاتف", '<span dir="ltr">' + esc(o.phone) + '</span> ' + (bl ? '<button type="button" class="pill st-annulee bl-tg" style="cursor:pointer;border:0;font-family:inherit" title="اضغط لإلغاء الحظر" onclick="Admin.toggleBlacklist(\'' + bl.phone + '\');Admin.openOrderPreview(' + i + ')">🚫 محظور ✕</button>' : '<button type="button" class="small gray" style="padding:.15rem .5rem" onclick="Admin.blacklistFromOrder(\'' + esc(o.phone) + '\');Admin.openOrderPreview(' + i + ')">🚫 حظر الرقم</button>')) +
       row("العنوان", esc(o.wilaya) + (o.commune ? " — " + esc(o.commune) : "") + (o.address ? "<br><small>" + esc(o.address) + "</small>" : "")) +
       row("التوصيل", o.dtype==="stop" ? "مكتب Stop Desk" + (o.desk ? " — " + esc(o.desk) : "") : "إلى المنزل") +
-      (this.coText(o) ? row("شركة التوصيل", esc(this.coText(o))) : "") +
+      (this.coText(o) ? row("شركة التوصيل", esc(this.coText(o)) + this.coRealHtml(o, esc)) : "") +
       this.deskAddrRow(o, esc, row) +
       row("المنتجات", esc(this.itemsDisplay(o)).replace(/\n/g,"<br>")) +
       S(()=>window.AdminUpsell ? AdminUpsell.previewRow(o) : "") +
@@ -11519,7 +11521,7 @@ const Admin = {
       row("الزبون", '<b>' + nE(o.name) + '</b>') + row("الهاتف", '<span dir="ltr">' + nE(o.phone) + '</span>' + this.whatsappLinkHtml(o.phone, o)) +
       row("العنوان", (o.wilaya||"") + (o.commune ? " — " + o.commune : "")) +
       row("التوصيل", o.dtype==="stop" ? "مكتب Stop Desk" + (o.desk ? " — " + o.desk : "") : "إلى المنزل") +
-      (this.coText(o) ? row("شركة التوصيل", esc(this.coText(o))) : "") +
+      (this.coText(o) ? row("شركة التوصيل", esc(this.coText(o)) + this.coRealHtml(o, esc)) : "") +
       this.deskAddrRow(o, nE, row) +
       row("المنتجات", this.itemsDisplay(o).replace(/\n/g,"<br>")) +
       row("سعر المنتجات", n(o.subtotal)) + row("سعر التوصيل", Number(o.fee) ? n(o.fee) : "مجاني") +
@@ -11866,6 +11868,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-dupalert.js?v=a0f9adbe"></script>
 <script src="assets/js/admin-modal-stable.js?v=f46fc5ad"></script>
 <script src="assets/js/admin-delivery-alerts.js?v=da1c2b7d"></script>
+<script src="assets/js/admin-scrollguard.js?v=00000000"></script>
 <script src="assets/js/admin-pagehead.js?v=a55bbeb6"></script>
 <script src="assets/js/admin-appdev.js?v=e5f08f6d"></script>
 <script src="assets/js/admin-experts.js?v=aab1e5a5"></script>

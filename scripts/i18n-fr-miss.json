@@ -2003,5 +2003,15 @@
  "محاولة تسليم فاشلة": "Tentative de livraison échouée",
  "محاولة تسليم فاشلة (Tentative échouée)": "Tentative échouée",
  "تنتظر الزبون في المكتب (En attente du client)": "En attente du client (au bureau)",
- "آخر مزامنة للحالات": "Dernière synchronisation des statuts"
+ "آخر مزامنة للحالات": "Dernière synchronisation des statuts",
+ "المكتب (من الشركة):": "Bureau (selon le transporteur) :",
+ "⚠ لم تصل بيانات المكتب من الشركة — لن يُذكر المكتب وعنوانه في الرسالة": "⚠ Les données du bureau n'ont pas été reçues du transporteur — le bureau et son adresse ne seront pas mentionnés dans le message",
+ "لم تصل بيانات المكتب من الشركة — لن يُذكر المكتب وعنوانه في الرسالة": "Les données du bureau n'ont pas été reçues du transporteur — le bureau et son adresse ne seront pas mentionnés dans le message",
+ "المكتب (من الشركة)": "Bureau (selon le transporteur)",
+ "الناقل عند الشركة:": "Transporteur chez la société :",
+ "المكتب:": "Bureau :",
+ "نسخ ردّ الشركة": "Copier la réponse du transporteur",
+ "✅ نُسخ ردّ الشركة": "✅ Réponse du transporteur copiée",
+ "ℹ️ لا ردّ محفوظ بعد": "ℹ️ Aucune réponse enregistrée pour l'instant",
+ "لا ردّ محفوظ بعد — حدّث الحالة ثم أعد المحاولة": "Aucune réponse enregistrée — actualisez les statuts puis réessayez"
 }
