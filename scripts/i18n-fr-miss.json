@@ -1994,5 +1994,14 @@
  "الأداء والأمان ووضع الصيانة والنسخة والاشتراك والنسخ الاحتياطي": "Performance, sécurité, mode maintenance, version, abonnement et sauvegarde",
  "فتح SEO الموقع": "Ouvrir le SEO du site",
  "فتح الإعدادات العامة": "Ouvrir les réglages généraux",
- "حفظ الإعدادات العامة": "Enregistrer les réglages généraux"
+ "حفظ الإعدادات العامة": "Enregistrer les réglages généraux",
+ "⚠ محاولة تسليم فاشلة": "⚠ Tentative de livraison échouée",
+ "⚠ محاولة تسليم فاشلة (Tentative échouée)": "⚠ Tentative échouée",
+ "📵 لم يردّ على الموزّع": "📵 N'a pas répondu au livreur",
+ "📍 تنتظر الزبون في المكتب (En attente du client)": "📍 En attente du client (au bureau)",
+ "رسالة «محاولة تسليم فاشلة»": "Message « Tentative de livraison échouée »",
+ "محاولة تسليم فاشلة": "Tentative de livraison échouée",
+ "محاولة تسليم فاشلة (Tentative échouée)": "Tentative échouée",
+ "تنتظر الزبون في المكتب (En attente du client)": "En attente du client (au bureau)",
+ "آخر مزامنة للحالات": "Dernière synchronisation des statuts"
 }

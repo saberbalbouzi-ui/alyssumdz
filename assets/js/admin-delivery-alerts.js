@@ -1,4 +1,4 @@
-/* «تنبيهات التسليم»: تنبّه قبل فشل التوصيل عندما (1) يصل الطرد إلى المكتب/نقطة الاستلام وينتظر الزبون (لنراسله أو نتصل به ليستلم)، أو (2) يحاول الموزّع الاتصال بالزبون فلا يجيب (لنتحرّك قبل أن يفشل التسليم).
+/* «تنبيهات التسليم»: تنبّه قبل فشل التوصيل عندما (1) يصل الطرد إلى المكتب/نقطة الاستلام وينتظر الزبون (En attente du client)، أو (2) يحاول الموزّع الاتصال بالزبون فلا يجيب، أو (3) «Tentative échouée»: محاولة تسليم فاشلة (لنراسله أو نتصل به قبل أن يفشل التسليم نهائياً).
    المصدر: حالة الطرد عند شركة التوصيل كما تحفظها اللوحة (Admin.shipRaw) وتتحدّث بالمزامنة التلقائية وبزرّ «تحديث الحالة»؛ يُصنَّف نصّها (فرنسي/عربي/إنجليزي) في stageOf().
    الحالة في Priv("dlv_alerts") = { seen:{id:{st,raw,since,notified}}, done:{id:{st,since,at}}, snooze:{id:ms}, cx:{id:{how,at}}, cfg:{on,sound,notif,deskDays,msgDesk,msgNoans} }.
    تظهر البطاقة أعلى «الطلبات المسجلة» ومعها شارة على القائمة وتنبيه صوتي/إشعار متصفح عند ظهور تنبيه جديد. لا شيء خاص بمتجر. */
@@ -9,15 +9,17 @@ const AdminDlvAlerts = (() => {
   const KEY = "dlv_alerts", FINAL = /^(livree|echec|annulee)$/;
   const DEF_AR = {
     desk: "السلام عليكم {name}، طلبك ({product}) وصل إلى مكتب {company}{where}. المرجو التوجّه لاستلامه في أقرب وقت (رقم التتبع {tracking}) ومعك بطاقة الهوية. شكراً لثقتك.",
-    noans: "السلام عليكم {name}، حاول موزّع {company} الاتصال بك لتسليم طلبك ({product}) ولم يتمكّن من الوصول إليك. المرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد التسليم (رقم التتبع {tracking}). شكراً."
+    noans: "السلام عليكم {name}، حاول موزّع {company} الاتصال بك لتسليم طلبك ({product}) ولم يتمكّن من الوصول إليك. المرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد التسليم (رقم التتبع {tracking}). شكراً.",
+    att: "السلام عليكم {name}، حاول موزّع {company} تسليم طلبك ({product}) ولم تتم العملية. المرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد جديد للتسليم (رقم التتبع {tracking}). شكراً لثقتك."
   }, DEF_FR = {
     desk: "Bonjour {name}, votre commande ({product}) est arrivée au bureau {company}{where}. Merci de passer la retirer au plus vite (suivi {tracking}) avec votre pièce d'identité. Merci de votre confiance.",
-    noans: "Bonjour {name}, le livreur {company} a essayé de vous joindre pour livrer votre commande ({product}) sans succès. Merci de répondre à ce message ou de nous appeler pour convenir d'un rendez-vous de livraison (suivi {tracking}). Merci."
+    noans: "Bonjour {name}, le livreur {company} a essayé de vous joindre pour livrer votre commande ({product}) sans succès. Merci de répondre à ce message ou de nous appeler pour convenir d'un rendez-vous de livraison (suivi {tracking}). Merci.",
+    att: "Bonjour {name}, le livreur {company} a tenté de livrer votre commande ({product}) sans succès. Merci de répondre à ce message ou de nous appeler pour fixer une nouvelle date de livraison (suivi {tracking}). Merci de votre confiance."
   };
   const D = { seen: {}, done: {}, snooze: {}, cx: {}, cfg: {} }; let loaded = false, tm = 0, busyScan = false, open = false, ptab = "list";
   const siteFr = () => { try { return typeof STORE_ADMIN !== "undefined" && STORE_ADMIN && STORE_ADMIN.lang === "fr"; } catch (e) { return false; } };
-  const cfg = () => Object.assign({ on: true, sound: true, notif: false, deskDays: 2, msgDesk: "", msgNoans: "" }, D.cfg || {});
-  const msgTpl = st => { const c = cfg(), def = siteFr() ? DEF_FR : DEF_AR; return (st === "desk" ? c.msgDesk : c.msgNoans) || def[st]; };
+  const cfg = () => Object.assign({ on: true, sound: true, notif: false, deskDays: 2, msgDesk: "", msgNoans: "", msgAtt: "" }, D.cfg || {});
+  const msgTpl = st => { const c = cfg(), def = siteFr() ? DEF_FR : DEF_AR; return (st === "desk" ? c.msgDesk : st === "att" ? c.msgAtt : c.msgNoans) || def[st]; };
   async function load() {
     if (loaded) return; loaded = true;
     try { const v = (typeof Priv !== "undefined" && Priv.get) ? await Priv.get(KEY, null) : null; const l = v || (Priv && Priv.loc ? Priv.loc(KEY, null) : null); if (l && typeof l === "object") { ["seen", "done", "snooze", "cx", "cfg"].forEach(k => { D[k] = l[k] && typeof l[k] === "object" ? l[k] : {}; }); } } catch (e) { }
@@ -30,8 +32,10 @@ const AdminDlvAlerts = (() => {
   const FAIL = /(retour|returned|echec|echoue definitiv|annul|refus|cancel|rejet|livre\b|delivered|مرتجع|ملغ|رفض)/;
   const NOANS = /(tentative|ne repond (pas|plus)|pas de reponse|n a pas repondu|injoignable|client absent|absent|unreachable|no answer|not answered|failed attempt|attempt failed|لم يرد|لا يرد|لا يجيب|بدون رد|غير متاح|تعذر الاتصال|محاولة)/;
   const DESK = /(en attente du client|attente (de )?(retrait|recuperation|client)|pret(e)? (a|pour) (etre )?(retire|retrait|recup)|disponible (au|en|dans|a) (le )?(bureau|stop ?desk|agence|point)|arrive(e)? (au|a l|en|a la) ?(bureau|agence|stop ?desk|point relais)|ready (for|to) (pick|collect)|awaiting (customer|pick)|waiting (for )?(customer|pick)|at (the )?(desk|office|pickup)|وصل.{0,12}المكتب|في المكتب|بانتظار (العميل|الزبون|الاستلام)|في انتظار (العميل|الزبون|الاستلام))/;
+  const ATT = /(tentative.{0,14}(echou|echec)|(echou|echec).{0,12}tentative|failed attempt|attempt failed|delivery attempt failed|محاولة (توصيل |تسليم )?فاشلة)/;
   function stageOf(raw) {
     const s = fold(raw); if (!s) return "";
+    if (ATT.test(s) && !/retour|returned|refus|annul/.test(s)) return "att";
     if (FAIL.test(s) && !NOANS.test(s)) return "";
     if (NOANS.test(s) && !/retour|returned/.test(s)) return "noans";
     if (DESK.test(s)) return "desk";
@@ -50,8 +54,8 @@ const AdminDlvAlerts = (() => {
     try {
       const raws = a.shipRaw || {}, now = Date.now(), alive = new Set();
       a.orders.forEach(o => {
-        if (!o || FINAL.test(String(o.status || ""))) return; const t = a.trackingOf ? a.trackingOf(o) : null; if (!t) return;
-        const r = raws[o.id], st = stageOf(r && r.raw); const id = String(o.id); alive.add(id);
+        if (!o || /^(livree|annulee)$/.test(String(o.status || ""))) return; const t = a.trackingOf ? a.trackingOf(o) : null; if (!t) return;
+        const r = raws[o.id], st = stageOf(r && r.raw); if (o.status === "echec" && st !== "att") return;      /* «Tentative échouée» محاولة لا فشل نهائي: تُنبَّه حتى لو سُجّل الطلب فاشلاً */ const id = String(o.id); alive.add(id);
         const cur = D.seen[id];
         if (!st) { if (cur) delete D.seen[id]; return; }
         if (!cur || cur.st !== st) { D.seen[id] = { st, raw: String(r.raw), since: now, notified: 0 }; fresh.push(o); }
@@ -69,14 +73,18 @@ const AdminDlvAlerts = (() => {
       if (dn && dn.st === s.st && dn.since === s.since) return; if ((D.snooze[String(o.id)] || 0) > now) return;
       const t = a.trackingOf ? a.trackingOf(o) : null; if (!t) return; out.push({ o, s, t });
     });
-    out.sort((x, y) => (x.s.st === y.s.st ? x.s.since - y.s.since : (x.s.st === "noans" ? -1 : 1)));
+    const PR = { att: 0, noans: 1, desk: 2 }; out.sort((x, y) => (x.s.st === y.s.st ? x.s.since - y.s.since : (PR[x.s.st] - PR[y.s.st])));
     return out;
   }
   function notify(fresh) {
     const c = cfg(); if (!c.on || !fresh.length) return; const L = fresh.filter(o => D.seen[String(o.id)] && !D.seen[String(o.id)].notified);
     if (!L.length) return; L.forEach(o => { D.seen[String(o.id)].notified = 1; });
-    const nd = L.filter(o => D.seen[String(o.id)].st === "desk").length, nn = L.length - nd;
-    const f = isFr(), msg = (nd ? "📍 " + nd + (f ? " commande(s) arrivée(s) au bureau, le client doit la retirer" : " طلب وصل إلى المكتب وينتظر الزبون") : "") + (nd && nn ? " · " : "") + (nn ? "📵 " + nn + (f ? " client(s) injoignable(s) par le livreur" : " طلب لم يجب زبونه الموزّع") : "");
+    const cnt = k => L.filter(o => D.seen[String(o.id)].st === k).length, nd = cnt("desk"), nn = cnt("noans"), na = cnt("att");
+    const f = isFr(), parts = [];
+    if (nd) parts.push("📍 " + nd + (f ? " commande(s) arrivée(s) au bureau, le client doit la retirer" : " طلب وصل إلى المكتب وينتظر الزبون"));
+    if (na) parts.push("⚠ " + na + (f ? " tentative(s) de livraison échouée(s)" : " محاولة تسليم فاشلة"));
+    if (nn) parts.push("📵 " + nn + (f ? " client(s) injoignable(s) par le livreur" : " طلب لم يجب زبونه الموزّع"));
+    const msg = parts.join(" · ");
     try { if (typeof toast === "function") toast(msg); } catch (e) { }
     if (c.sound) { try { A().beep(); } catch (e) { } }
     if (c.notif && document.hidden && "Notification" in window && Notification.permission === "granted") { try { new Notification(f ? "Alerte de livraison" : "تنبيه التسليم", { body: msg }); } catch (e) { } }
@@ -88,17 +96,22 @@ const AdminDlvAlerts = (() => {
     if ($("dla-css")) return; const st = document.createElement("style"); st.id = "dla-css";
     st.textContent = `#dlv-alerts{margin:.4rem 0 .8rem}.dla-box{border-radius:16px;border:1px solid rgba(var(--g-amber-rgb),.55);background:rgba(var(--g-amber-rgb),.08);padding:.7rem .9rem}.dla-box.empty{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
 .dla-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;cursor:pointer}.dla-h b{font-size:1rem}.dla-n{display:inline-block;min-width:22px;padding:0 .45rem;border-radius:99px;background:rgb(var(--g-amber-rgb));color:#1f2123;font-weight:900;text-align:center}.dla-h .dla-sp{flex:1}
-.dla-list{display:grid;gap:.55rem;margin-top:.6rem}.dla-row{display:grid;gap:.3rem;padding:.6rem .7rem;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.dla-row.noans{border-color:rgba(var(--g-rose-rgb),.6)}.dla-row.desk{border-color:rgba(var(--g-mint-rgb),.55)}.dla-row.late{box-shadow:inset 0 0 0 2px rgba(var(--g-rose-rgb),.7)}
+.dla-list{display:grid;gap:.55rem;margin-top:.6rem}.dla-row{display:grid;gap:.3rem;padding:.6rem .7rem;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.dla-row.noans{border-color:rgba(var(--g-rose-rgb),.6)}.dla-row.desk{border-color:rgba(var(--g-mint-rgb),.55)}.dla-row.att{border-color:rgba(var(--g-amber-rgb),.75)}.dla-gh{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 .1rem;font-weight:900;font-size:.95rem}.dla-gh .dla-n{font-size:.8rem}.dla-row.late{box-shadow:inset 0 0 0 2px rgba(var(--g-rose-rgb),.7)}
 .dla-t{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-weight:800}.dla-chip{display:inline-block;padding:.05rem .55rem;border-radius:99px;font-size:.74rem;font-weight:800;border:1px solid currentColor}.dla-m{font-size:.8rem;opacity:.85}.dla-act{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
 .dla-tabs{display:flex;gap:.4rem;margin:.2rem 0 .8rem;padding:.25rem;border-radius:16px;background:rgba(128,140,150,.12)}.dla-tab{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;box-shadow:none}.dla-tab.on{background:linear-gradient(135deg,#effe17,#e2fe17);color:#1f2123}.dla-tab .dla-n{background:rgb(var(--g-rose-rgb));color:#fff}.dla-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .7rem}.dla-bar .dla-sp{flex:1}.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;display:grid;gap:.8rem}.dla-sg{border:1px solid rgba(128,140,150,.3);border-radius:18px;padding:.3rem .9rem;background:rgba(128,140,150,.06)}.dla-sr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:56px;padding:.5rem 0}.dla-sr+.dla-sr{border-top:1px solid rgba(128,140,150,.25)}.dla-st{flex:1;min-width:0;font-weight:800;line-height:1.5}.dla-num{display:inline-flex;align-items:center;gap:.4rem;flex:none;font-weight:800}.dla-num input{width:76px!important;min-height:44px;text-align:center;border-radius:12px}.dla-sw{flex:none}.dla-sm{display:grid;gap:.5rem;padding:.7rem 0}.dla-sm+.dla-sm{border-top:1px solid rgba(128,140,150,.25)}.dla-sm b{font-size:.95rem}.dla-vars{display:flex;flex-wrap:wrap;gap:.35rem}.dla-vars code{padding:.1rem .5rem;border-radius:8px;background:rgba(128,140,150,.18);font-size:.8rem}.dla-set textarea{width:100%;min-height:96px;border-radius:14px;padding:.6rem .7rem;font:inherit;line-height:1.6;overflow:hidden;resize:none}`;
     document.head.appendChild(st);
+  }
+  /* القائمة مجمَّعة بعناوين: Tentative échouée، لم يردّ على الموزّع، En attente du client (وصل المكتب) */
+  function listHtml(L) {
+    if (!L.length) return ""; const G = [["att", "⚠ محاولة تسليم فاشلة (Tentative échouée)"], ["noans", "📵 لم يردّ على الموزّع"], ["desk", "📍 تنتظر الزبون في المكتب (En attente du client)"]];
+    return '<div class="dla-list">' + G.map(([k, t]) => { const a = L.filter(x => x.s.st === k); return a.length ? `<div class="dla-gh"><span>${t}</span><span class="dla-n">${a.length}</span></div>` + a.map(rowHtml).join("") : ""; }).join("") + "</div>";
   }
   function rowHtml(x) {
     const a = A(), { o, s, t } = x, desk = s.st === "desk", dn = days(s.since), late = desk && dn >= (+cfg().deskDays || 2), ph = String(o.phone || "").replace(/\D/g, "");
     const intl = a.chatIntl ? a.chatIntl(o.phone) : "", cxx = D.cx[String(o.id)], cx = cxx && cxx.st === s.st && cxx.since === s.since ? cxx : null;
     const label = (() => { try { return a.coStatusLabel(t.company, s.raw); } catch (e) { return s.raw; } })();
     const where = [o.wilaya, o.commune].filter(Boolean).join(" · ");
-    return `<div class="dla-row ${s.st} ${late ? "late" : ""}" data-id="${esc(o.id)}"><div class="dla-t"><span class="dla-chip" style="color:rgb(var(${desk ? "--g-mint-rgb" : "--g-rose-rgb"}))">${desk ? "📍 وصل إلى المكتب" : "📵 لم يردّ على الموزّع"}</span><span>${esc(o.name || "—")}</span><span dir="ltr">${esc(o.phone || "")}</span>${late ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">⚠ تجاوز ${Math.floor(dn)} يوم</span>` : ""}</div>
+    return `<div class="dla-row ${s.st} ${late ? "late" : ""}" data-id="${esc(o.id)}"><div class="dla-t"><span class="dla-chip" style="color:rgb(var(${desk ? "--g-mint-rgb" : s.st === "att" ? "--g-amber-rgb" : "--g-rose-rgb"}))">${desk ? "📍 وصل إلى المكتب" : s.st === "att" ? "⚠ محاولة تسليم فاشلة" : "📵 لم يردّ على الموزّع"}</span><span>${esc(o.name || "—")}</span><span dir="ltr">${esc(o.phone || "")}</span>${late ? `<span class="dla-chip" style="color:rgb(var(--g-rose-rgb))">⚠ تجاوز ${Math.floor(dn)} يوم</span>` : ""}</div>
 <div class="dla-m">${esc(where)}${where ? " · " : ""}${esc(coName(t))} · <span>الحالة:</span> <b>${esc(label)}</b> · <span>رُصدت</span> ${sk(rel(s.since))} · <span dir="ltr">${esc(t.tracking || "")}</span></div>${cx ? `<div class="dla-cx">✓ <span>${cx.how === "call" ? "جرى الاتصال" : "أُرسلت رسالة"}</span> ${sk(rel(cx.at))}</div>` : ""}
 <div class="dla-act">${ph.length >= 9 ? `<a class="small" data-dla="call" data-id="${esc(o.id)}" href="tel:+${esc(intl)}">📞 اتصال</a>` : ""}${intl ? `<a class="small" data-dla="wa" data-id="${esc(o.id)}" href="${esc(waUrl(o, s, t, intl))}" target="_blank" rel="noopener">💬 واتساب</a>` : ""}<button type="button" class="small gray" data-dla="snooze" data-id="${esc(o.id)}">⏰ لاحقاً (3 س)</button><button type="button" class="small gray" data-dla="done" data-id="${esc(o.id)}">✓ تمّت المعالجة</button></div></div>`;
   }
@@ -114,6 +127,7 @@ const AdminDlvAlerts = (() => {
 <div class="dla-sr"><span class="dla-st">اعتبر التأخّر في المكتب متجاوزاً بعد</span><span class="dla-num"><input type="number" min="1" max="30" data-dlas="deskDays" value="${esc(c.deskDays)}"><span>يوم</span></span></div></div>
 <div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk" placeholder="${esc(D.desk)}">${esc(c.msgDesk)}</textarea></div>
 <div class="dla-sm"><b>رسالة «لم يردّ على الموزّع»</b>${vars}<textarea data-dlas="msgNoans" placeholder="${esc(D.noans)}">${esc(c.msgNoans)}</textarea></div>
+<div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt" placeholder="${esc(D.att)}">${esc(c.msgAtt)}</textarea></div>
 <div class="dla-m">اترك الرسالة فارغة لاستعمال النص الافتراضي. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
   }
   function draw() {
@@ -126,7 +140,7 @@ const AdminDlvAlerts = (() => {
     /* في «الطلبات المسجلة» تبقى البطاقة قابلة للطيّ؛ صفحة الجرس لها تبويبان (التنبيهات ثم الإعدادات في الآخر) */
     const OPEN = open ? settingsHtml() : "", T = ' data-dla="toggle"';
     if (!c.on) { host.innerHTML = `<div class="dla-box empty"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${OPEN}</div>`; return; }
-    host.innerHTML = `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : ""}${OPEN}</div>`;
+    host.innerHTML = `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${listHtml(L)}${OPEN}</div>`;
   }
   /* صفحة الجرس: تبويب «التنبيهات» (القائمة الفعلية) يفتح أولاً، وتبويب «الإعدادات» آخراً */
   /* مربع الرسالة يكبر بحسب نصّه فتظهر الرسالة كاملة دون سحب (والنص الافتراضي المعروض كمثال يُقاس أيضاً) */
@@ -143,8 +157,8 @@ const AdminDlvAlerts = (() => {
     const tb = (k, t, n) => `<button type="button" role="tab" aria-selected="${ptab === k}" class="dla-tab${ptab === k ? " on" : ""}" data-dla="pt" data-t="${k}">${t}${n ? `<span class="dla-n">${n}</span>` : ""}</button>`;
     const tabs = `<div class="dla-tabs" role="tablist">${tb("list", "التنبيهات", c.on ? L.length : 0)}${tb("set", "الإعدادات", 0)}</div>`;
     if (ptab === "set") return tabs + settingsHtml();
-    const bar = `<div class="dla-bar"><span class="dla-m">${c.on ? (L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع") : "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات»."}</span><span class="dla-sp"></span><button type="button" class="small gray" data-dla="refresh">🔄 تحديث الحالة</button></div>`;
-    return tabs + bar + (c.on && L.length ? `<div class="dla-list">${L.map(rowHtml).join("")}</div>` : "");
+    const bar = `<div class="dla-bar"><span class="dla-m">${c.on ? (L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا زبون لم يردّ على الموزّع") : "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات»."}</span><span class="dla-sp"></span>${(A() && A()._lastShipSync) ? `<span class="dla-m"><span>آخر مزامنة للحالات</span> ${sk(rel(A()._lastShipSync))}</span>` : ""}<button type="button" class="small gray" data-dla="refresh">🔄 تحديث الحالة</button></div>`;
+    return tabs + bar + (c.on ? listHtml(L) : "");
   }
   /* جرس التنبيهات في الشريط العلوي: عدد بالأحمر ويفتح صفحة «التنبيهات» (البطاقة نفسها بكل التنبيهات والإجراءات) */
   function bell(L, on) {
@@ -185,7 +199,7 @@ const AdminDlvAlerts = (() => {
       a.setShipRaw = function () { const r = o.apply(this, arguments); sched(); return r; };
       const rs = a.renderShipped; if (rs) a.renderShipped = function () { const r = rs.apply(this, arguments); try { draw(); } catch (e) { } return r; };
       const nbtn = document.querySelector('.nav-btn[onclick*="\'shipped\'"] b'); if (nbtn && !$("nb-dlv")) { const sp = document.createElement("span"); sp.className = "nb hidden"; sp.id = "nb-dlv"; sp.title = "تنبيهات التسليم"; nbtn.appendChild(sp); }
-      const bb = $("bell-btn"); if (bb && !bb._dla) { bb._dla = 1; bb.addEventListener("click", () => { ptab = "list"; try { tick(); } catch (x) { } }); }
+      const bb = $("bell-btn"); if (bb && !bb._dla) { bb._dla = 1; bb.addEventListener("click", () => { ptab = "list"; try { tick(); } catch (x) { } try { A() && A().autoSyncShipped && A().autoSyncShipped(); } catch (x) { } }); }
       load().then(() => { setTimeout(tick, 3000); setInterval(tick, 60000); });
     };
     w(); let k = 0; const t = setInterval(() => { w(); if ((A() && A()._dlvW) || ++k > 40) clearInterval(t); }, 1000);
