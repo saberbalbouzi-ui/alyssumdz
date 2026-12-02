@@ -454,7 +454,7 @@ const AdminStores = (() => {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…");
       const nat = await new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); }; im.onerror = () => { res(null); URL.revokeObjectURL(u); }; im.src = u; });
-      const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true });
+      const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true }); LOCALIMG[path] = URL.createObjectURL(f);
       LG.nat = nat; const h = lgPx(($("stp-lg-h") || {}).value) || 46, w = nat ? Math.max(40, Math.min(400, Math.round(h * nat[0] / nat[1]))) : (lgPx(($("stp-lg-w") || {}).value) || 150);
       A.theme = A.theme || {}; A.theme.logo = Object.assign({}, A.theme.logo, { url: path, width: w + "px", height: h + "px" });
       if ($("stp-lg-w")) $("stp-lg-w").value = w; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
@@ -494,6 +494,9 @@ const AdminStores = (() => {
     wrench: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>'
   };
   const REL0 = () => (typeof REL !== "undefined" ? REL : "");
+  /* صورة رُفعت للتوّ تكون في المستودع لكنها لا تُخدَّم من الموقع قبل اكتمال النشر (دقيقة تقريباً): نعرض نسخة محلية فوراً، وإن فشل التحميل نعرض «ستظهر بعد النشر» بدل أيقونة مكسورة */
+  const LOCALIMG = {}, imgSrc = p => LOCALIMG[p] || (/^(https?:|data:|blob:)/.test(p) ? p : REL0() + p);
+  const imgTag = p => '<img alt="" src="' + esc(imgSrc(p)) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'mys-ph\',textContent:\'ستظهر بعد النشر\'}))">';
   const siteHost = () => { const dm = S.d.domain || {}; return String((dm.mode === "request" ? "" : dm.value) || SITE().domain || location.hostname).replace(/^https?:\/\//, "").replace(/\/.*$/, ""); };
   const mySites = () => 1 + stores().length;
   const tabBtn = (id, label, icon) => '<button type="button" class="mys-tab' + (MY.tab === id ? " on" : "") + '" data-mt="' + id + '" onclick="AdminStores.tab(\'' + id + '\')" aria-pressed="' + (MY.tab === id) + '">' + ic(IC[icon], 18) + '<span>' + label + '</span></button>';
@@ -524,9 +527,9 @@ const AdminStores = (() => {
     '<div class="mys-state"><span class="stp-dirty" id="stp-dirty" hidden>● تعديلات غير محفوظة</span>' + (S.localOnly ? '<span class="stp-st" style="color:#f5b04a">محفوظة في هذا المتصفح فقط — اربط النشر لتصل إلى موقعك</span><button class="small" type="button" onclick="Admin.openGhSettings()">ربط النشر الآن</button>' : "") + (S.err ? '<span class="stp-st" style="color:#f87171">' + esc(S.err) + '</span>' : "") + '</div>';
   /* ── صور الهوية (شعار، أيقونة، مشاركة) ── */
   const imgTile = (title, inner, edit, del, id) => '<div class="mys-it"><span class="mys-itl">' + title + '</span><div class="mys-img" id="' + id + '">' + inner + '<span class="mys-ib">' + (edit ? '<label class="mys-ibt" title="تغيير الصورة" aria-label="تغيير الصورة">' + ic(IC.edit, 16) + '<input type="file" accept="image/*" hidden onchange="' + edit + '"></label>' : "") + (del ? '<button type="button" class="mys-ibt del" title="حذف الصورة" aria-label="حذف الصورة" onclick="' + del + '">' + ic(IC.trash, 16) + '</button>' : "") + '</span></div></div>';
-  const ogUrl = () => { const A = typeof Admin !== "undefined" ? Admin : null, o = A && A.theme && A.theme.ogImage; return o ? (/^https?:/.test(o) ? o : REL0() + o) : (MY.ogDef ? MY.ogDef : ""); };
-  const logoInner = () => { const l = lgCur(); return l.url ? '<img alt="" src="' + esc(REL0() + l.url) + '">' : '<span class="mys-ph">' + esc(S.d.name || "") + '</span>'; };
-  const ogInner = () => { const u = ogUrl(); return u ? '<img alt="" src="' + esc(u) + '">' : '<span class="mys-ph">1200×630</span>'; };
+  const ogUrl = () => { const A = typeof Admin !== "undefined" ? Admin : null, o = A && A.theme && A.theme.ogImage; return o ? o : (MY.ogDef ? MY.ogDef : ""); };
+  const logoInner = () => { const l = lgCur(); return l.url ? imgTag(l.url) : '<span class="mys-ph">' + esc(S.d.name || "") + '</span>'; };
+  const ogInner = () => { const u = ogUrl(); return u ? imgTag(u) : '<span class="mys-ph">1200×630</span>'; };
   function paneId() {
     const d = S.d, nm = (d.tagline || "").length;
     return '<details class="mys-card mys-fold" open><summary>' + secHead("store", "هوية الموقع", "معلومات المتجر التي تظهر لزوار موقعك.", '<span class="mys-fc">' + ic(IC.chev, 22) + '</span>') + '</summary><div class="mys-body">' +
@@ -595,7 +598,7 @@ const AdminStores = (() => {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الصورة وتحويلها إلى WebP…");
       const path = await A.uploadImageFile(f, "assets/img/og", "og-", { max: 1400, q: .88, noVariants: true });
-      A.theme = A.theme || {}; A.theme.ogImage = path; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
+      LOCALIMG[path] = URL.createObjectURL(f); A.theme = A.theme || {}; A.theme.ogImage = path; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
@@ -609,7 +612,7 @@ const AdminStores = (() => {
       toast("⏳ جارِ رفع الأيقونة…");
       const bm = await createImageBitmap(f), n = 256, cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; const k = Math.min(n / bm.width, n / bm.height); x.drawImage(bm, (n - bm.width * k) / 2, (n - bm.height * k) / 2, bm.width * k, bm.height * k);
       const blob = await new Promise(r => cv.toBlob(r, "image/png")), b64 = await Admin.blobToBase64(blob), P = "assets/img/favicon.png"; let sha; try { sha = (await GH.getFile(P)).sha; } catch (e) { }
-      await GH.putFile(P, b64, sha, "أيقونة الموقع"); MY.favT = Date.now(); const im = $("stp-fav-i"); if (im) im.src = REL0() + P + "?t=" + MY.favT; document.querySelectorAll(".mys-av img").forEach(i => { i.src = REL0() + P + "?t=" + MY.favT; }); toast("✅ تم تغيير أيقونة الموقع");
+      await GH.putFile(P, b64, sha, "أيقونة الموقع"); MY.favT = Date.now(); LOCALIMG[P] = URL.createObjectURL(blob); const im = $("stp-fav-i"); if (im) im.src = LOCALIMG[P]; document.querySelectorAll(".mys-av img").forEach(i => { i.src = LOCALIMG[P]; }); toast("✅ تم تغيير أيقونة الموقع");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
