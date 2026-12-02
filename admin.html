@@ -7933,6 +7933,7 @@ const Admin = {
 
     $f("th-seo-title").value = t.seoTitle || "";
     $f("th-seo-desc").value = t.seoDesc || "";
+    this._thSeoSnap = { seoTitle: t.seoTitle || "", seoDesc: t.seoDesc || "" };      /* ما رُسم في الحقلين: لا يُعدّ تعديلاً منك إلا ما يخالفه (الوصف يُدار الآن من «SEO الموقع») */
   },
 
   onThemeFontPresetChange(){
@@ -8055,8 +8056,8 @@ const Admin = {
     if(this.theme && this.theme.logo) theme.logo = this.theme.logo;
     ["ogImage","noindex"].forEach(k=>{ if(this.theme && this.theme[k] !== undefined) theme[k] = this.theme[k]; });      /* صورة المشاركة ومفتاح الفهرسة يُديرهما «مواقعي ← SEO» */
     if(theme.logo){ theme.logo = Object.assign({}, theme.logo); const nz = v=>{ const n = parseInt(String(v||"").replace(/[^\d]/g,""),10); return n > 0 ? n + "px" : ""; }; const lw = nz($f("th-logo-width").value), lh = nz($f("th-logo-height").value); if(lw) theme.logo.width = lw; if(lh) theme.logo.height = lh; }      /* كان عرض/ارتفاع الشعار لا يُحفظان أبداً */
-    theme.seoTitle = $f("th-seo-title").value.trim();
-    theme.seoDesc = $f("th-seo-desc").value.trim();
+    /* عنوان/وصف SEO تُدارهما صفحة «SEO الموقع»: حقول صفحة المظهر قد تكون قديمة (رُسمت قبل حفظ الوصف) فحفظ الخطوط كان يمحو وصفك. نأخذ ما في الحقل فقط إن عدّلتَه أنت، وإلا قيمة الذاكرة. */
+    ["seoTitle", "seoDesc"].forEach(k=>{ const v = $f(k === "seoTitle" ? "th-seo-title" : "th-seo-desc").value.trim(), snap = (this._thSeoSnap || {})[k]; if(snap !== undefined && v === snap){ if((this.theme || {})[k] !== undefined) theme[k] = this.theme[k]; } else theme[k] = v; });
     toast("⏳ جارِ النشر...");
     try{
       await this.themeUpdate(theme, "تحديث مظهر الموقع (الخطوط/الألوان/الشعار) عبر لوحة التحكم");

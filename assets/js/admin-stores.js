@@ -729,6 +729,7 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
   const CAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const kindBadge = k => k === "digital" ? ' <span class="stp-badge" style="background:rgba(96,165,250,.25)">💾 رقمي</span>' : (k === "physical" ? ' <span class="stp-badge" style="background:rgba(var(--g-mint-rgb,226,254,23),.2)">🛍️ مادي</span>' : '');
   function renderAll() {
+    if (S.dirty) { try { seoCollect(); } catch (e) { } }      /* عنوان/وصف SEO الذي كتبتَه ولم تحفظه لا يُمحى عند إعادة الرسم (مزامنة/تحميل متأخر كانت تُفرغ الحقل) */
     mountSwitch(); setTimeout(logoPaint, 0);
     const box = $("stores-app"); if (!box) return; const d = S.d, list = stores(), open = S.open || "";
     const row = (id, nm, url, cur, dl, body) => '<div class="stp-site' + (open === id ? " on" : "") + (id === "cur" ? " cur" : "") + '"><div class="stp-sh"><div class="stp-sn"><button type="button" class="stp-car" onclick="AdminStores.tog(\'' + id + '\')" title="إعدادات الموقع" aria-expanded="' + (open === id) + '">' + CAR + '</button><div><b>' + esc(nm) + '</b>' + (cur ? ' <span class="stp-badge">الحالي</span>' : '') + '<br><small dir="ltr">' + esc(url) + '</small></div></div><div>' + delBtn(id, dl) + '</div></div>' + (open === id ? '<div class="stp-sb">' + body + '</div>' : '') + '</div>';

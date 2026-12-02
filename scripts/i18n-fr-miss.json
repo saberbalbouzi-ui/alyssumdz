@@ -2018,5 +2018,7 @@
  "⚠ المخزون لا يكفي:": "⚠ Stock insuffisant :",
  "المطلوب": "Demandé",
  "المتاح": "Disponible",
- "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة": "Aucune alerte : aucun colis n'attend le client dans un bureau et aucune tentative de livraison échouée"
+ "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة": "Aucune alerte : aucun colis n'attend le client dans un bureau et aucune tentative de livraison échouée",
+ "↺ استرجاع النص الافتراضي": "↺ Rétablir le texte par défaut",
+ "النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وزر «استرجاع النص الافتراضي» يعيده.": "Le texte affiché est celui par défaut, modifiez-le à votre guise ; le bouton « Rétablir le texte par défaut » le restaure."
 }

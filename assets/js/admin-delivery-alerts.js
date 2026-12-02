@@ -9,10 +9,10 @@ const AdminDlvAlerts = (() => {
   const KEY = "dlv_alerts", FINAL = /^(livree|echec|annulee)$/;
   /* رسائل الزبون منظَّمة بأسطر (لا كتلة واحدة): السطر الذي يحوي متغيّراً فارغاً (مكتب/عنوان/مبلغ) يُحذف تلقائياً */
   const DEF_AR = {
-    desk: "السلام عليكم {name}،\n\nطلبك وصل إلى المكتب وينتظر استلامك.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• المكتب: {office}\n• العنوان: {address}\n• شركة التوصيل: {company}\n• رقم التتبع: {tracking}\n\nالمرجو التوجّه لاستلامه في أقرب وقت ومعك بطاقة الهوية.\nشكراً لثقتك.",
+    desk: "السلام عليكم {name}،\n\nطلبك وصل إلى المكتب وينتظر استلامك.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• المكتب: {office}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو التوجّه لاستلامه في أقرب وقت ومعك بطاقة الهوية.\nشكراً لثقتك.",
     att: "السلام عليكم {name}،\n\nحاول موزّع {company} تسليم طلبك ولم تتم العملية.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد جديد للتسليم.\nشكراً لثقتك."
   }, DEF_FR = {
-    desk: "Bonjour {name},\n\nVotre commande est arrivée au bureau et attend votre retrait.\n\n• Produit : {product}\n• Montant total : {total}\n• Bureau : {office}\n• Adresse : {address}\n• Transporteur : {company}\n• N° de suivi : {tracking}\n\nMerci de passer la retirer au plus vite avec votre pièce d'identité.\nMerci de votre confiance.",
+    desk: "Bonjour {name},\n\nVotre commande est arrivée au bureau et attend votre retrait.\n\n• Produit : {product}\n• Montant total : {total}\n• Bureau : {office}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de passer la retirer au plus vite avec votre pièce d'identité.\nMerci de votre confiance.",
     att: "Bonjour {name},\n\nLe livreur {company} a tenté de livrer votre commande sans succès.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de répondre à ce message ou de nous appeler pour fixer une nouvelle date de livraison.\nMerci de votre confiance."
   };
   const D = { seen: {}, done: {}, snooze: {}, cx: {}, cfg: {}, info: {} }; let loaded = false, tm = 0, busyScan = false, open = false, ptab = "list";
@@ -177,9 +177,9 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
       vars = '<div class="dla-vars" dir="ltr"><code>{name}</code><code>{product}</code><code>{total}</code><code>{office}</code><code>{address}</code><code>{company}</code><code>{where}</code><code>{tracking}</code></div>';
     return `<div class="dla-set"><div class="dla-sg">${row("on", c.on, "تفعيل تنبيهات التسليم")}${row("sound", c.sound, "صوت عند ظهور تنبيه جديد")}${row("notif", c.notif, "إشعار المتصفح عندما تكون اللوحة في الخلفية")}
 <div class="dla-sr"><span class="dla-st">اعتبر التأخّر في المكتب متجاوزاً بعد</span><span class="dla-num"><input type="number" min="1" max="30" data-dlas="deskDays" value="${esc(c.deskDays)}"><span>يوم</span></span></div></div>
-<div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk" placeholder="${esc(D.desk)}">${esc(c.msgDesk)}</textarea></div>
-<div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt" placeholder="${esc(D.att)}">${esc(c.msgAtt)}</textarea></div>
-<div class="dla-m">اترك الرسالة فارغة لاستعمال النص الافتراضي. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
+<div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk">${esc(c.msgDesk || D.desk)}</textarea><div><button type="button" class="small gray" data-dla="msgreset" data-k="msgDesk">↺ استرجاع النص الافتراضي</button></div></div>
+<div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt">${esc(c.msgAtt || D.att)}</textarea><div><button type="button" class="small gray" data-dla="msgreset" data-k="msgAtt">↺ استرجاع النص الافتراضي</button></div></div>
+<div class="dla-m">النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
   }
   function draw() {
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
@@ -229,12 +229,13 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
   function onChange(e) {
     const t = e.target, k = t && t.dataset && t.dataset.dlas; if (!k) return; D.cfg = D.cfg || {};
     if (t.type === "checkbox") { D.cfg[k] = t.checked; if (k === "notif" && t.checked && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (x) { } } }
-    else if (t.type === "number") D.cfg[k] = Math.max(1, Math.min(30, +t.value || 2)); else D.cfg[k] = t.value.trim();
+    else if (t.type === "number") D.cfg[k] = Math.max(1, Math.min(30, +t.value || 2)); else { const v = t.value.trim(), dk = k === "msgDesk" ? "desk" : k === "msgAtt" ? "att" : "", def = dk ? (siteFr() ? DEF_FR : DEF_AR)[dk] : ""; D.cfg[k] = (dk && v === def.trim()) ? "" : v; }      /* مطابق للافتراضي ← يُحفظ فارغاً فيتبع أي تحسين لاحق للنص الافتراضي */
     save(); if (k === "on" || k === "deskDays") draw(); else grow();
   }
   function onClick(e) {
     const b = e.target.closest("[data-dla]"); if (!b) return; const k = b.dataset.dla, id = b.dataset.id, s = id && D.seen[id];
     if (k === "pt") { ptab = b.dataset.t === "set" ? "set" : "list"; draw(); return; }
+    if (k === "msgreset") { const kk = b.dataset.k; D.cfg = D.cfg || {}; D.cfg[kk] = ""; save(); const pgh = $("dlv-alerts-p"); if (pgh) pgh._dh = null; draw(); try { growSoon(); } catch (x) { } return; }
     if (k === "raw") { const r = D.info && D.info[id] && D.info[id].raw; try { navigator.clipboard.writeText(r || "لا ردّ محفوظ بعد — حدّث الحالة ثم أعد المحاولة"); if (typeof toast === "function") toast(r ? "✅ نُسخ ردّ الشركة" : "ℹ️ لا ردّ محفوظ بعد"); } catch (x) { } return; }
     if (k === "refresh") { try { A().refreshShipped(); } catch (x) { } return; }
     if (k === "toggle") { if (e.target.closest("a,button,input,label")) return; open = !open; draw(); return; }

@@ -24,6 +24,10 @@ const { chromium } = require("playwright");
     delete A.theme.ogImage; await A.themeUpdate(A.theme, "t4"); o.t4 = JSON.stringify(remote);
     // 5) themeRefresh: يجلب الأحدث ويُبقي تعديلاً غير محفوظ
     remote.ogImage = "assets/img/og/FROM_OTHER.webp"; ver++; A.theme.seoDesc = "وصف غير محفوظ"; await A.themeRefresh(); o.t5 = JSON.stringify(A.theme);
+    // 5b) حفظ صفحة «المظهر» بحقول SEO قديمة (رُسمت قبل حفظ الوصف) لا يمحو الوصف
+    GH.cfg = () => ({ token: "x", owner: "o", repo: "r", branch: "main" }); remote = { fontSize: "16px", seoDesc: "وصفي المختصر", seoTitle: "عنواني" }; ver++; A.theme = { fontSize: "16px", seoDesc: "وصفي المختصر", seoTitle: "عنواني" }; A.themeBase = JSON.parse(JSON.stringify(A.theme)); A.themeSha = "s" + ver;
+    try { A.renderTheme(); } catch (e) { } A._thSeoSnap = { seoTitle: "", seoDesc: "" }; document.getElementById("th-seo-desc").value = ""; document.getElementById("th-seo-title").value = "";
+    try { await A.publishTheme(); } catch (e) { o.pubErr = String(e); } o.t5b = JSON.stringify({ d: remote.seoDesc, t: remote.seoTitle });
     // 6) بلا ربط نشر: تُقرأ هوية الموقع من ملفه العام لا «فارغة» (كانت تُظهر الصورة الافتراضية القديمة)
     GH.cfg = () => null; A.theme = {}; A.themeBase = {}; await A.loadTheme(); o.t6 = JSON.stringify({ og: A.theme.ogImage || "", logo: !!(A.theme.logo && A.theme.logo.url), fail: !!A.themeFail });
     return o; });
@@ -33,6 +37,7 @@ const { chromium } = require("playwright");
   t("تعارض 409: تُعاد المحاولة على الأحدث ولا يُفقد تغيير الموقع", j("t3").fontFamily === "Z" && j("t3").logo.width === "99px", R.t3);
   t("حذف صورة المشاركة صراحةً يُحذف فعلاً", j("t4").ogImage === undefined && !!j("t4").logo, R.t4);
   t("التحديث من الموقع يأخذ الأحدث ويُبقي التعديل غير المحفوظ", j("t5").ogImage.endsWith("FROM_OTHER.webp") && j("t5").seoDesc === "وصف غير محفوظ", R.t5);
+  t("حفظ صفحة المظهر بحقول SEO قديمة لا يمحو الوصف والعنوان", j("t5b").d === "وصفي المختصر" && j("t5b").t === "عنواني", R.t5b);
   t("بلا ربط نشر: المظهر يُقرأ من الملف العام (الشعار وصورة المشاركة المحفوظان)", /og\//.test(j("t6").og) && j("t6").logo && !j("t6").fail, R.t6);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
