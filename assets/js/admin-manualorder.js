@@ -205,7 +205,10 @@ ${fld("ملاحظة (اختياري)", `<input id="mo-note" value="" placeholder
         if (!r || !r.ok) { b.disabled = false; b.textContent = lab; say("❌ تعذّر حفظ الطلب — تحقق من الاتصال وصلاحية الدخول"); return; }
         const o = { id: r.id || ("M" + Date.now().toString(36).toUpperCase()), date: new Date().toISOString(), name, phone, wilaya: order.wilaya, commune: order.commune, dtype: dtp, desk, items: txt, subtotal: c.sub, fee: c.fee, total: c.total, coupon: "", discount: c.disc, extra, status: "nouvelle", note: order.note };
         ad.orders.unshift(o); close(); if (typeof opt.onSaved === "function") { try { opt.onSaved(o); } catch (e) { } } ad.renderStats(); ad.renderOrders(); setTimeout(() => { try { ad.refreshAlerts(); } catch (e) { } }, 2500);
-        if (autoC) { try { ad.confirmOrder(ad.orders.indexOf(o)); const cur = ad.orders.find(x => x.id === o.id) || o; toast(cur.status === "confirmee" ? "✅ أُضيف الطلب " + String(o.id).slice(-6) + " وأُكِّد تلقائياً" : "✅ أُضيف الطلب " + String(o.id).slice(-6) + " — في انتظار التأكيد (راجع تنبيه المخزون)"); } catch (e) { toast("✅ أُضيف الطلب " + String(o.id).slice(-6) + " — في انتظار التأكيد (تعذّر التأكيد التلقائي)"); } return; }
+        if (autoC) { try { /* التأكيد التلقائي لا يتوقف عند نافذة «المخزون لا يكفي» (كان الطلب يبقى «جديداً» دون أن ينتبه صاحب المتجر): يُؤكَّد دائماً ويُنبَّه إلى النقص */
+          let sh = null; try { sh = window.StockCheck ? StockCheck.directOf(o) : null; } catch (e) { }
+          ad.confirmOrder(ad.orders.indexOf(o), true); const cur = ad.orders.find(x => x.id === o.id) || o;
+          toast(cur.status === "confirmee" ? "✅ أُضيف الطلب " + String(o.id).slice(-6) + " وأُكِّد تلقائياً" + (sh ? " — ⚠ المخزون لا يكفي: " + sh.map(x => x.title + " (المطلوب " + x.need + "، المتاح " + x.have + ")").join("، ") : "") : "✅ أُضيف الطلب " + String(o.id).slice(-6) + " — في انتظار التأكيد"); } catch (e) { toast("✅ أُضيف الطلب " + String(o.id).slice(-6) + " — في انتظار التأكيد (تعذّر التأكيد التلقائي)"); } return; }
         toast("✅ أُضيف الطلب " + String(o.id).slice(-6) + " — في انتظار التأكيد"); return;
       } catch (e) { b.disabled = false; b.textContent = lab; say("❌ " + (e && e.message || e)); }
     };
