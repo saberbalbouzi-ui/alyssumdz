@@ -10430,7 +10430,7 @@ const Admin = {
     const btns = [$f("sync-btn"), $f("ship-sync-btn")].filter(Boolean); this._syncing = true; btns.forEach(b=>b.disabled = true);
     const rows = []; let changed = 0, failed = 0, n = 0, corsHit = null; const deadCo = new Set(); const gone = [];
     /* شركات تُرجع قائمة طرودها بحالاتها الحالية (DHD/Ecotrack): نجلبها مرة واحدة فتحسم الحالة بدل سجلّ التتبع (الذي لا يحمل مراحل مثل Vers Station)، وتُربط/تُضاف الطرود الناقصة عندنا */
-    const listMap = {}; for(const k of [...new Set(cands.map(x=>x.t.company))]){ const c0 = all[k]; if(!(c0 && c0.parseOrdersList && c0.recentRequest)) continue; try{ const lr = await this.companyListRows(k); if(lr){ listMap[k] = {}; lr.forEach(x=>{ listMap[k][x.tracking] = x; }); const im = this.importCompanyRows(k, lr, { create: true }); if(im.linked || im.ext) toast("📥 من " + c0.name + ": ربط " + im.linked + " وإضافة " + im.ext + " طرد غير مرتبط"); try{ this.notifyRelink(); }catch(e){} } }catch(e){ try{ toast("⚠️ تعذّر جلب قائمة طرود " + c0.name + ": " + String(e.message || e).slice(0, 120)); }catch(e2){} } }
+    const listMap = {}; for(const k of [...new Set(cands.map(x=>x.t.company))]){ const c0 = all[k]; if(!(c0 && c0.parseOrdersList && c0.recentRequest)) continue; try{ const lr = await this.companyListRows(k, opts && opts.silent ? 20 : 70); if(lr){ listMap[k] = {}; lr.forEach(x=>{ listMap[k][x.tracking] = x; }); const im = this.importCompanyRows(k, lr, { create: true }); if(im.linked || im.ext) toast("📥 من " + c0.name + ": ربط " + im.linked + " وإضافة " + im.ext + " طرد غير مرتبط"); try{ this.notifyRelink(); }catch(e){} } }catch(e){ try{ toast("⚠️ تعذّر جلب قائمة طرود " + c0.name + ": " + String(e.message || e).slice(0, 120)); }catch(e2){} } }
     /* شركات لها قائمة حالات أحدث من سجلّ الطرد (WeCan): تُجلب مرة واحدة (حتى 3 صفحات) ويؤخذ منها الأقدم ترتيباً: مسلَّم > فشل > مُرسَل > مؤكَّد */
     const stMap = {}, stDone = {}; for(const k of [...new Set(cands.map(x=>x.t.company))]){ const c0 = all[k]; if(!(c0 && c0.statusListRequest && c0.parseStatusList)) continue; const cf0 = this.deliveryCfg[k] || {}; stMap[k] = {};
       /* القائمة تُجلب 3 صفحات (300 طلباً الأحدث)، ثم تُكمَّل حتى 20 صفحة (مرة كل نصف ساعة) إن بقي طرد من طرودنا خارجها: الطرود الأقدم كانت تبقى على «En préparation» لأن سجلّ الطرد الفردي عند الشركة متأخر عن قائمتها */
@@ -11144,7 +11144,7 @@ const Admin = {
     const A = this._impAt || (this._impAt = {}); if(A[key] && A[key].busy) return null; if(!force && A[key] && Date.now() - A[key].t < 300000) return null;
     A[key] = { t: Date.now(), busy: true };
     try{
-      const lr = await this.companyListRows(key), im = lr ? this.importCompanyRows(key, lr, { create: true }) : { linked: 0, ext: 0 };
+      const lr = await this.companyListRows(key, force ? 70 : 20), im = lr ? this.importCompanyRows(key, lr, { create: true }) : { linked: 0, ext: 0 };
       A[key] = { t: Date.now(), busy: false, n: (lr || []).length };
       if(im.linked || im.ext){ toast("📥 من " + co.name + ": ربط " + im.linked + " وإضافة " + im.ext + " طرد"); try{ this.renderShipped(); }catch(e){} }
       else if(force) toast("ℹ️ قُرئ " + (lr || []).length + " طرد من " + co.name + " — لا جديد لإضافته");
@@ -11155,7 +11155,7 @@ const Admin = {
       return null;
     }
   },
-  async companyListRows(key){
+  async companyListRows(key, budget){
     const co = this.allDeliveryCompanies()[key], cfg = this.deliveryCfg[key] || {}; if(!co || !co.recentRequest || !co.parseOrdersList) return null;
     const rows = [], seen = new Set();
     for(let pg = 1; pg <= 6; pg++){
@@ -11169,7 +11169,7 @@ const Admin = {
       const now = Date.now(), TERM = /^(livre|retourne au vendeur|annule|retour entrepot)$/, ok = x=>{ const c = C[x.tracking]; return !!c && c.g === x.g0 && now - c.at < (TERM.test(fold(c.lab)) ? 12 * 36e5 : 3e5); };
       rows.forEach(x=>{ x.g0 = String(x.status || ""); const c = C[x.tracking]; if(c && c.lab && c.g === x.g0){ x.status = c.lab; x.fine = true; } });
       const todo = rows.filter(x=>!ok(x)).sort((x, y)=>(TERM.test(fold(x.status)) ? 1 : 0) - (TERM.test(fold(y.status)) ? 1 : 0)); let n = 0;
-      for(const x of todo){ if(n >= 70) break; n++;
+      for(const x of todo){ if(n >= (budget || 70)) break; n++;
         try{ const r3 = await this.courierFetch(co.timelineRequest(cfg, x.tracking)); if(r3.ok){ const fine = co.parseTimeline(JSON.parse(r3.text)); C[x.tracking] = { lab: fine || "", g: x.g0, at: now }; if(fine){ x.status = fine; x.fine = true; } } }catch(e){}
         await new Promise(res=>setTimeout(res, 120)); }
       try{ const live = new Set(rows.map(x=>x.tracking)); Object.keys(C).forEach(k=>{ if(!live.has(k)) delete C[k]; }); localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){}

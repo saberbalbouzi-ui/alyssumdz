@@ -252,7 +252,7 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
       a.setShipRaw = function () { const r = o.apply(this, arguments); sched(); return r; };
       const rs = a.renderShipped; if (rs) a.renderShipped = function () { const r = rs.apply(this, arguments); try { draw(); } catch (e) { } return r; };
       const nbtn = document.querySelector('.nav-btn[onclick*="\'shipped\'"] b'); if (nbtn && !$("nb-dlv")) { const sp = document.createElement("span"); sp.className = "nb hidden"; sp.id = "nb-dlv"; sp.title = "تنبيهات التسليم"; nbtn.appendChild(sp); }
-      const bb = $("bell-btn"); if (bb && !bb._dla) { bb._dla = 1; bb.addEventListener("click", () => { ptab = "list"; try { tick(); } catch (x) { } try { A() && A().autoSyncShipped && A().autoSyncShipped(); } catch (x) { } }); }
+      const bb = $("bell-btn"); if (bb && !bb._dla) { bb._dla = 1; bb.addEventListener("click", () => { ptab = "list"; try { tick(); } catch (x) { } setTimeout(() => { try { A() && A().autoSyncShipped && A().autoSyncShipped(); } catch (x) { } }, 1500); });      /* بعد الضغطة لا فيها: كان يُظهر شريط «جارٍ التحديث» فوق أزرار الأعلى */ }
       load().then(() => { setTimeout(tick, 3000); setInterval(tick, 60000); });
     };
     w(); let k = 0; const t = setInterval(() => { w(); if ((A() && A()._dlvW) || ++k > 40) clearInterval(t); }, 1000);
