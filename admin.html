@@ -533,7 +533,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div class="card" id="auto-reg-card" style="padding:.7rem 1rem">
       <label style="display:flex;gap:.6rem;align-items:center;cursor:pointer;margin:0;font-weight:700"><input id="auto-reg" type="checkbox" onchange="Admin.setAutoReg(this.checked)" style="width:auto"> تسجيل الطلبات الجديدة تلقائياً لدى شركة التوصيل دون انتظار التأكيد (اختياري)</label>
       <label style="display:flex;gap:.6rem;align-items:center;cursor:pointer;margin:.45rem 0 0;font-weight:700"><input id="auto-send" type="checkbox" onchange="Admin.setAutoOpt('send',this.checked)" style="width:auto"> إرسال الطلب المؤكَّد تلقائياً إلى شركة التوصيل ونقله إلى «الطلبات المسجلة»</label>
-      <label style="display:flex;gap:.6rem;align-items:center;cursor:pointer;margin:.45rem 0 0;font-weight:700"><input id="auto-man" type="checkbox" onchange="Admin.setManConf(this.checked)" style="width:auto"> تأكيد الطلب اليدوي تلقائياً عند إضافته (يمرّ إلى «قيد التجهيز» بلا انتظار تأكيد)</label>
+      <div class="hint" style="margin:.45rem 0 0">✅ الطلب اليدوي يُؤكَّد تلقائياً بعد إدخاله (يمرّ إلى «قيد التجهيز»)؛ ويمكنك إلغاء ذلك لطلب واحد من خانة «تأكيد الطلب تلقائياً» في نافذة الطلب.</div>
       <label style="display:flex;gap:.6rem;align-items:center;cursor:pointer;margin:.45rem 0 0;font-weight:700"><input id="auto-del" type="checkbox" onchange="Admin.setAutoOpt('del',this.checked)" style="width:auto"> حذف الطلب الملغى تلقائياً (إن لم يكن مرسَلاً لشركة التوصيل)</label>
     </div>
   </div>
@@ -3161,9 +3161,9 @@ const Admin = {
   /* إعدادات الأتمتة (مفعّلة افتراضياً): send = إرسال المؤكَّد للشركة، del = حذف الملغى */
   autoOpt(k){ try{ return localStorage.getItem("alyssum_auto_" + k) !== "0"; }catch(e){ return true; } },
   /* تأكيد الطلب اليدوي تلقائياً: اختياري (مطفأ افتراضياً)، يُحفظ هنا وفي بياناتك الخاصة ليتبعك بين الأجهزة */
-  manConfOn(){ try{ return localStorage.getItem("alyssum_auto_manconf") !== "0"; }catch(e){ return true; } },      /* مُفعَّل افتراضياً (طلب صاحب المتجر): الطلب اليدوي يُؤكَّد تلقائياً ما لم تُطفئه صراحةً */
-  setManConf(on){ try{ localStorage.setItem("alyssum_auto_manconf", on ? "1" : "0"); }catch(e){} try{ Priv.set("manconf", !!on); }catch(e){} toast(on ? "✅ سيُؤكَّد كل طلب يدوي جديد تلقائياً" : "⏸️ أُوقف التأكيد التلقائي للطلبات اليدوية"); },
-  async manConfSync(){ try{ const v = await Priv.get("manconf", null); if(v === null || v === undefined) return; localStorage.setItem("alyssum_auto_manconf", v ? "1" : "0"); const e = $f("auto-man"); if(e) e.checked = !!v; }catch(e){} },
+  manConfOn(){ return true; },      /* الطلب اليدوي يُؤكَّد دائماً بعد حفظه (قرار صاحب المتجر)؛ يبقى إلغاء الخانة لطلب واحد في نافذة الطلب. لم يعد إعداداً محفوظاً: كان يضيع على أجهزة/جلسات (مسح التخزين) فيتوقف التأكيد التلقائي */
+  setManConf(on){ try{ localStorage.removeItem("alyssum_auto_manconf"); }catch(e){} },
+  async manConfSync(){},
   setAutoOpt(k, on){ try{ localStorage.setItem("alyssum_auto_" + k, on ? "1" : "0"); }catch(e){} toast(on ? "✅ فُعِّلت الأتمتة" : "⏸️ أُوقفت الأتمتة"); },
   /* بعد تغيير يدوي للحالة: المؤكَّد يُرسل للشركة فينتقل إلى «الطلبات المسجلة»، والملغى غير المرسَل يُحذف */
   async afterManualStatus(o, status, quiet){
