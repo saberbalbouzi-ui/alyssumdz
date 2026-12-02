@@ -9,6 +9,11 @@ const isImg = u => /\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(u.pathname);
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin || /\/api\//.test(u.pathname)) return;
+  /* أيقونات الموقع (تبويب المتصفح، الشاشة الرئيسية، تثبيت التطبيق): الشبكة أولاً وإلا ظلّت أيقونة قديمة تُعرض من الذاكرة حتى بعد تغييرها وإعادة تثبيت التطبيق */
+  if (/\/assets\/img\/(favicon|apple-touch-icon|icon-[\w-]+)\.png$/.test(u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(c => fetch(r, { cache: "no-cache" }).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => c.match(r).then(h => h || Response.error()))));
+    return;
+  }
   if (isImg(u)) {
     e.respondWith(caches.open(CACHE).then(c => c.match(r).then(hit => { const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit); return hit || net; })));      /* تُعرض النسخة المحفوظة فوراً وتتحدّث في الخلفية: صورة بُدّلت بالمسار نفسه تصل في الزيارة التالية */
     return;

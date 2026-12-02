@@ -585,7 +585,13 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
   /* شريط الهاتف كتصميم صاحب المتجر: كبسولة بيضاء؛ يميناً: زر لوحة التحكم الليموني ثم اسم/شعار المتجر؛ يساراً دوائر: بحث، تنبيهات، قائمة */
   #app .top{border-radius:34px!important;padding:8px 10px!important;gap:8px!important;min-height:58px}
   #app .top>#top-home{display:inline-flex!important;order:1;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:14px;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;box-shadow:none;cursor:pointer}
-  #app .top>h1.brand{order:2;flex:1 1 0!important;justify-content:flex-start;font-size:1.05rem!important;margin-inline-start:2px!important}
+  /* شعار المتجر (أو اسمه) في منتصف الشريط وبحجم أكبر (طلب صاحب المتجر) */
+  #app .top>h1.brand{order:2;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);flex:none!important;width:auto!important;max-width:46%;justify-content:center;font-size:1.15rem!important;margin:0!important;z-index:1}
+  #app .top>h1.brand img{max-height:50px;max-width:100%}
+  #app .top:has(>h1.brand img){min-height:68px}
+  /* للشعار في المنتصف توازن الكتلتان: يميناً الزر الليموني + البحث، ويساراً التنبيهات + القائمة (ثلاثة أزرار يساراً كانت تضغط الشعار) */
+  #app .top>#top-search{order:2}#app .top>#bell-btn{order:3}#app .top>#top-menu{order:4}
+  html body #app .top>#bell-btn:not(#_){margin-inline-start:auto!important}
   #app .top>#top-search{order:3}#app .top>#bell-btn{order:4}#app .top>#top-menu{order:5}
   html body #app .top>#top-search:not(#_):not(#__),html body #app .top>#bell-btn:not(#_):not(#__),html body #app .top>#top-menu:not(#_):not(#__){border-radius:50%!important;width:40px;height:40px;flex:0 0 40px;background:#eef1f6!important;color:#0f172a!important;border:0!important;box-shadow:none!important}
   html.glass body #app .top>#top-search:not(#_):not(#__),html.glass body #app .top>#bell-btn:not(#_):not(#__),html.glass body #app .top>#top-menu:not(#_):not(#__){background:rgba(255,255,255,.1)!important;color:#fff!important}
