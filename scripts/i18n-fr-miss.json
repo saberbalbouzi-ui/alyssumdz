@@ -1986,5 +1986,13 @@
  "لم يُحذف شيء": "Rien n'a été supprimé",
  "طلب حذف نهائي فوري للموقع": "Demande de suppression définitive immédiate du site",
  "ولا يمكن التراجع": "Action irréversible",
- "للتأكيد اكتب اسم الموقع كما هو": "Pour confirmer, saisissez le nom du site tel quel"
+ "للتأكيد اكتب اسم الموقع كما هو": "Pour confirmer, saisissez le nom du site tel quel",
+ "SEO الموقع": "SEO du site",
+ "إعدادات عامة": "Réglages généraux",
+ "عنوان الموقع ووصفه وصورة المشاركة والفهرسة في محركات البحث": "Titre, description, image de partage et indexation du site",
+ "الأداء، الأمان، وضع الصيانة، النسخة، الاشتراك والنسخ الاحتياطي": "Performance, sécurité, mode maintenance, version, abonnement et sauvegarde",
+ "الأداء والأمان ووضع الصيانة والنسخة والاشتراك والنسخ الاحتياطي": "Performance, sécurité, mode maintenance, version, abonnement et sauvegarde",
+ "فتح SEO الموقع": "Ouvrir le SEO du site",
+ "فتح الإعدادات العامة": "Ouvrir les réglages généraux",
+ "حفظ الإعدادات العامة": "Enregistrer les réglages généraux"
 }

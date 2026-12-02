@@ -368,6 +368,8 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       </div>
       <button class="nav-btn" data-grp="gen" onclick="Admin.tab('home',this)"><span class="nav-ic">🏠</span><span class="nav-txt"><b>لوحة التحكم</b><small>نظرة عامة على المبيعات والطلبات والتنبيهات</small></span></button>
       <button class="nav-btn" data-grp="gen" onclick="Admin.tab('store',this)"><span class="nav-ic">⚙️</span><span class="nav-txt"><b>مواقعي<span class="nb hidden" id="nb-setup"></span></b><small>الهوية، الدومين، SEO، والإعدادات المتقدمة</small></span></button>
+      <button class="nav-btn" data-grp="gen" onclick="Admin.tab('siteseo',this)"><span class="nav-ic">🔍</span><span class="nav-txt"><b>SEO الموقع</b><small>عنوان الموقع ووصفه وصورة المشاركة والفهرسة في محركات البحث</small></span></button>
+      <button class="nav-btn" data-grp="gen" onclick="Admin.tab('gset',this)"><span class="nav-ic">🛠</span><span class="nav-txt"><b>إعدادات عامة</b><small>الأداء، الأمان، وضع الصيانة، النسخة، الاشتراك والنسخ الاحتياطي</small></span></button>
       <button class="nav-btn" data-grp="gen" onclick="Admin.tab('blog',this)"><span class="nav-ic">✎</span><span class="nav-txt"><b>المدوّنة والسياسات</b><small>مقالات وصفحات الخصوصية والاسترجاع والشحن والشروط</small></span></button>
       <button class="nav-btn nav-hid" data-grp="gen" onclick="Admin.tab('setup',this)"><span class="nav-ic">🚀</span><span class="nav-txt"><b>تجهيز المتجر</b><small>قائمة فحص جاهزية قبل التسليم أو الإطلاق</small></span></button>
       <button class="nav-btn" data-grp="products" onclick="Admin.tab('products',this)"><span class="nav-ic">🌿</span><span class="nav-txt"><b>المنتجات</b><small>إضافة وتعديل المنتجات وصورها وأسعارها</small></span></button>
@@ -911,6 +913,8 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   </div>
   <div id="tab-seo" class="hidden admin-extra-tab"><div id="seo-content"></div></div>
   <div id="tab-blog" class="hidden admin-extra-tab"></div>
+  <div id="tab-siteseo" class="hidden admin-extra-tab"><div id="siteseo-app"></div></div>
+  <div id="tab-gset" class="hidden admin-extra-tab"><div id="gset-app"></div></div>
   <div id="tab-upsell" class="hidden admin-extra-tab"></div>
   <div id="tab-pack" class="hidden admin-extra-tab"></div>
 

@@ -35,6 +35,8 @@ const AdminSearch = (() => {
     ["فتح العروض الإضافية", "Order Bump وعرض بعد الشراء لرفع متوسط الطلب", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'upsell'")); if (b) b.click(); }, "order bump upsell عرض إضافي بعد الشراء"],
     ["فتح تجهيز الطلبات", "قائمة الجمع ووصل التجهيز لأمين المخزن", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'pack'")); if (b) b.click(); }, "تجهيز المخزن magasinier جُهِّز"],
     ["فتح SEO", "عناوين وأوصاف المنتجات وبيانات المشاركة", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'seo'")); if (b) b.click(); }, "seo محركات البحث وصف عنوان noindex sitemap"],
+    ["فتح SEO الموقع", "عنوان الموقع ووصفه وصورة المشاركة والفهرسة في محركات البحث", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'siteseo'")); if (b) b.click(); }, "سيو seo الموقع الرئيسية صورة المشاركة og فهرسة noindex عنوان وصف"],
+    ["فتح الإعدادات العامة", "الأداء والأمان ووضع الصيانة والنسخة والاشتراك والنسخ الاحتياطي", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'gset'")); if (b) b.click(); }, "إعدادات عامة صيانة أمان https سرعة اشتراك نسخة احتياطية"],
   ];
   function build() {
     if (box) return;
