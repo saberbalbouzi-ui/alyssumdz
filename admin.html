@@ -3027,8 +3027,11 @@ const Admin = {
      تُحسب بالكامل محلياً من this.orders/this.products المحمّلة أصلاً — لا حاجة لأي طلب إضافي. */
   /* بنود الطلب باسم المنتج الحقيقي: الصفحات تسمّي المنتج بعناوين مختلفة (صفحة هبوط، عرض…) فتتفرّق مبيعاته في الإحصاءات؛ نوحّدها بالـ slug المحفوظ مع كل بند (lines) متى وُجد وطابق عنوانه البند المقروء */
   orderItemsCanon(o){
-    const its = this.parseOrderItems(o && o.items), L = o && Array.isArray(o.lines) ? o.lines : null; if(!L) return its;
-    return its.map((it, i)=>{ const l = L[i], p = l && l.slug && (this.products || []).find(x=>x.slug === l.slug); return p && (!l.title || String(l.title).trim() === it.title) ? Object.assign({}, it, { title: p.title, slug: p.slug }) : it; });
+    const its = this.parseOrderItems(o && o.items), L = o && Array.isArray(o.lines) ? o.lines : null, P = this.products || [];
+    const nz = v=>String(v || "").replace(/\s+/g, " ").trim();
+    /* منتج واحد بعدة أسماء (أُعيدت تسميته أو سمّته صفحات الهبوط بعناوين مختلفة: «التركيز و الذاكرة ألبسوم»، «عسل التركيز»، «عسل التركيز و تنشيط الذاكرة») يتفرّق في الإحصاءات: نوحّده بالـslug المحفوظ مع البند (بلا اشتراط تطابق العنوان متى طابق عدد البنود)، وإلا بتطابق بادئة العنوان مع منتج وحيد. */
+    const byPrefix = t=>{ const T = nz(t); if(!T) return null; const c = P.filter(x=>{ const X = nz(x.title); return X === T || X.indexOf(T) === 0 || T.indexOf(X) === 0; }); return c.length === 1 ? c[0] : null; };
+    return its.map((it, i)=>{ const l = L && L[i], p = l && l.slug && P.find(x=>x.slug === l.slug); if(p && (L.length === its.length || !l.title || nz(l.title) === nz(it.title))) return Object.assign({}, it, { title: p.title, slug: p.slug }); const q = byPrefix(it.title); return q ? Object.assign({}, it, { title: q.title, slug: q.slug }) : it; });
   },
   parseOrderItems(itemsStr){
     // صيغة حقل "items" كما تُخزَّن في الشيت: "العنوان ×الكمية = السعر DA" على كل سطر
@@ -3056,7 +3059,7 @@ const Admin = {
   analyticsBestsellers(limit){
     const totals = {};
     this.orders.filter(o=>!["annulee","echec"].includes(o.status)).forEach(o=>{
-      this.parseOrderItems(o.items).forEach(it=>{
+      this.orderItemsCanon(o).forEach(it=>{
         totals[it.title] = (totals[it.title]||0) + it.qty;
       });
     });
@@ -3104,11 +3107,12 @@ const Admin = {
   /* مقارنة صفحات المنتج: الطلبات والمبيعات لكل مصدر (extra["📄 الصفحة"]) مجمّعة حسب المنتج */
   renderSrcCompare(){
     const box = $f("analytics-src"); if(!box) return;
+    if(this._pageAliases === undefined){ this._pageAliases = null; fetch("assets/data/page-aliases.json?t=" + Date.now(), { cache: "no-store" }).then(r=>r.ok ? r.json() : null).then(j=>{ if(j && typeof j === "object"){ delete j._doc; this._pageAliases = j; try{ this.renderSrcCompare(); }catch(e){} } }).catch(()=>{}); }
     const byTitle = {}; (this.products||[]).forEach(p=>{ byTitle[p.title] = p; });
     const g = {};       // slug → source → {n, rev}
     this.orders.filter(o=>!["annulee","echec"].includes(o.status)).forEach(o=>{
       let ex = o.extra; if(typeof ex === "string"){ try{ ex = JSON.parse(ex); }catch(e){ ex = {}; } }
-      const src = ex && ex["📄 الصفحة"]; if(!src) return;
+      let src = ex && ex["📄 الصفحة"]; if(!src) return; src = (this._pageAliases || {})[src] || src;      /* صفحات قديمة أُوقفت وحُوّلت إلى الصفحة الحالية (assets/data/page-aliases.json) تُحسب طلباتها تحتها فيظهر صفّ واحد */
       const seen = new Set();
       this.orderItemsCanon(o).forEach(it=>{ const p = (it.slug && (this.products||[]).find(x=>x.slug === it.slug)) || byTitle[it.title] || (this.products||[]).find(x=>it.title.indexOf(x.title) === 0); if(!p || seen.has(p.slug)) return; seen.add(p.slug); const r = ((g[p.slug] = g[p.slug] || {})[src] = g[p.slug][src] || { n:0, rev:0 }); r.n++; r.rev += Number(o.total)||0; });
     });
