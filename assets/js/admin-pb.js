@@ -421,6 +421,20 @@ const PB = (() => {
     else { if (g != null) c.d.push(`${sel} .pb-t{gap:${g}px}`); if (w != null) c.d.push(`${bf}{width:${w}px}`); if (st) c.d.push(`${bf}{height:0;background:none;border-top:${H}px ${st} ${col || "var(--orange,currentColor)"}}`); else { if (h != null) c.d.push(`${bf}{height:${h}px}`); if (col) c.d.push(`${bf}{background:${col}}`); } }
   };
   const lmodeOf = s => s.lmode || (s.live ? "random" : "none");
+  /* ── صور متجاوبة (v1.89.1588) ──
+     الصفحة التي جُهّزت صورها عند النشر (page.imv: {مسار: {v,ow,oh,w:[مقاسات]}}) تُرسم بـsrcset + sizes + width/height، والصورة الأولى eager بأولوية عالية؛
+     وصفحة بلا سجلّ (أو ctx.edit أو page.noImgOpt) تُرسم بالضبط كما كانت: لا تغيّر في الصفحات المنشورة سابقاً ولا في معاينة المحرر. */
+  const IMV_RE = /\.(webp|jpe?g|png)$/i, imgVar = (rel, w) => String(rel).replace(IMV_RE, "") + "-w" + w + ".webp";      // بلا نقطة قبل w: بوابة PHP ترفض أسماء الملفات التي فيها نقطتان
+  function imgR(raw, ctx, kind) {
+    const o = { a: "", ld: 'loading="lazy"' };
+    if (!ctx || ctx.edit || !ctx.imv || !raw) return o;
+    const first = ctx.imgN ? ctx.imgN.n++ === 0 : false, e = ctx.imv[raw]; if (!e || !e.ow || !e.oh) return o;
+    const b = /^(https?:|data:|\/)/.test(raw) ? "" : (ctx.base || ""), ws = (e.w || []).filter(n => n > 0);
+    if (ws.length) o.a += ` srcset="${ws.map(w => esc(b + imgVar(raw, w)) + " " + w + "w").concat(esc(b + raw) + " " + e.ow + "w").join(", ")}" sizes="${first ? "100vw" : "auto, (max-width:760px) 100vw, " + (ctx.pw || 1200) + "px"}"`;
+    if (kind !== "bg") o.a += ` width="${e.ow}" height="${e.oh}"`;
+    if (first) o.ld = 'fetchpriority="high"';
+    return o;
+  }
   const WIDGETS = {
     heading: {
       label: "عنوان", ic: "🔠", def: { text: "عنوان رائع هنا", tag: "h2", fs: { d: 38, m: 28 }, fw: "800", ta: { d: "center" } },
@@ -443,7 +457,7 @@ const PB = (() => {
       html: (s, id, ctx) => { const src = s.src ? (/^(https?:|data:|\/)/.test(s.src) ? s.src : ctx.base + s.src) : ""; const cp = s.crop && s.crop.w ? s.crop : null, n1 = v => { const k = cp && cp.h ? 100 : 10; return Math.round((Number(v) || 0) * k) / k; };      // قصّ بنمط Canva: الصورة بحجمها وموضعها داخل الإطار (نسب مئوية من الإطار)
       const clp = s.clip ? String(s.clip).replace(/[^MLCZmlcz0-9.,\s-]/g, "") : "", cid = "pzc-" + String(id || "").replace(/[^a-zA-Z0-9_-]/g, "");      // مسار قص بإحداثيات نسبية 0..1 داخل مستطيل العنصر: قطع البازل وقناع الشكل
       const defs = clp ? `<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs><clipPath id="${cid}" clipPathUnits="objectBoundingBox"><path d="${clp}"${s.clipEO ? ' clip-rule="evenodd"' : ""}/></clipPath></defs></svg>` : "", cst = clp ? ` style="clip-path:url(#${cid})"` : "";
-      const im = src ? (cp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" style="position:absolute;left:${n1(cp.x)}%;top:${n1(cp.y)}%;width:${n1(cp.w)}%;height:${cp.h ? n1(cp.h) + "%" : "auto"}!important;max-width:none"></div>` : clp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:${esc(s.fit || "cover")}"></div>` : `<img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}" loading="lazy" decoding="async">`) : `<div class="pb-ph" data-upload="1">${ctx.edit ? '<span class="pb-phb pb-plus" data-phb="1" title="انقر لرفع صورة — أو اسحب صورة من حاسوبك وأفلتها هنا">＋</span>' : "🖼️"}</div>`; const sd = imgSharpDefs(s); return (s.link && !ctx.edit ? `<a href="${esc(s.link)}">${im}</a>` : im) + sd; },
+      const R = imgR(s.src, ctx, cp || clp ? "bg" : ""), im = src ? (cp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async" style="position:absolute;left:${n1(cp.x)}%;top:${n1(cp.y)}%;width:${n1(cp.w)}%;height:${cp.h ? n1(cp.h) + "%" : "auto"}!important;max-width:none"></div>` : clp ? `${defs}<div class="pb-cropbox"${cst}><img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async" style="width:100%;height:100%;object-fit:${esc(s.fit || "cover")}"></div>` : `<img class="pb-im" src="${esc(src)}" alt="${esc(s.alt)}"${R.a} ${R.ld} decoding="async">`) : `<div class="pb-ph" data-upload="1">${ctx.edit ? '<span class="pb-phb pb-plus" data-phb="1" title="انقر لرفع صورة — أو اسحب صورة من حاسوبك وأفلتها هنا">＋</span>' : "🖼️"}</div>`; const sd = imgSharpDefs(s); return (s.link && !ctx.edit ? `<a href="${esc(s.link)}">${im}</a>` : im) + sd; },
       css: (c, sel, s) => { emit(c, sel + " .pb-im," + sel + " .pb-cropbox", s, [["rad", px("border-radius")]]); if (s.hauto && !s.clip && !(s.crop && s.crop.w)) c.d.push(`${sel}{height:auto!important}${sel}.pb-sz .pb-im,${sel} .pb-im{height:auto!important;object-fit:fill}`); c.d.push(`${sel} .pb-im{width:100%;object-fit:${s.fit || "cover"};display:block}${sel} .pb-cropbox{position:relative;width:100%;height:100%;overflow:hidden}`); imgFx(c, sel, s); imgAnim(c, sel, s); },
     },
     button: {
@@ -794,9 +808,9 @@ const PB = (() => {
         { k: "imgs", l: "الصور (سطر لكل صورة) — أو ارفعها مباشرة", t: "gallery", tab: "c", showIf: ["grid", "!"] }, { k: "cols", l: "عدد الأعمدة", t: "num", r: 1, min: 1, max: 12, tab: "c", showIf: ["grid", "!"] }, { k: "rows", l: "عدد الصفوف (اتركه فارغاً لعرض كل الصور)", t: "num", r: 1, min: 1, max: 12, tab: "c", showIf: ["grid", "!"] }, { k: "gap", l: "التباعد (px)", t: "num", r: 1, min: 0, max: 60, tab: "s" }, { k: "ratio", l: "نسبة الصورة (تُهمَل عند تغيير ارتفاع المعرض بالسحب)", showIf: ["grid", "!"], t: "select", o: [["1/1", "1:1"], ["4/3", "4:3"], ["3/4", "3:4"], ["16/9", "16:9"], ["auto", "أصلية"]], tab: "s" }, { k: "rad", l: "تدوير الزوايا (px)", t: "num", r: 1, min: 0, max: 60, tab: "s" }],
       html: (s, id, ctx) => {
         if (s.grid) { const C = galDims(s), cl = galCells(s), u = x => /^(https?:|data:|\/)/.test(x) ? x : (ctx.base || "") + x, ed = !!(ctx && ctx.edit); let h = "";
-          for (let i = 0; i < C[0] * C[1]; i++) { const v = cl[i]; h += `<div class="pb-gc"${ed ? ` data-cell="${i}"` : ""}>${v ? `<img src="${esc(u(v))}" alt="" loading="lazy" decoding="async">` : ed ? '<span class="pb-gp">＋</span>' : ""}</div>`; }
+          for (let i = 0; i < C[0] * C[1]; i++) { const v = cl[i]; h += `<div class="pb-gc"${ed ? ` data-cell="${i}"` : ""}>${v ? (() => { const R = imgR(v, ctx, "bg"); return `<img src="${esc(u(v))}" alt=""${R.a} ${R.ld} decoding="async">`; })() : ed ? '<span class="pb-gp">＋</span>' : ""}</div>`; }
           return `<div class="pb-gal gg">${h}</div>`; }
-        let L = String(s.imgs || "").split("\n").map(x => x.trim()).filter(Boolean); const cd = num(eff(s, "cols", "d")) || 3, rd = num(eff(s, "rows", "d")); if (rd) L = L.slice(0, cd * rd); return L.length ? `<div class="pb-gal">${L.map(u => `<img src="${esc(/^(https?:|data:|\/)/.test(u) ? u : ctx.base + u)}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : `<div class="pb-ph" data-upload="1">🏞️ انقر مرتين لرفع صور المعرض</div>`; },
+        let L = String(s.imgs || "").split("\n").map(x => x.trim()).filter(Boolean); const cd = num(eff(s, "cols", "d")) || 3, rd = num(eff(s, "rows", "d")); if (rd) L = L.slice(0, cd * rd); return L.length ? `<div class="pb-gal">${L.map(u => { const R = imgR(u, ctx, "bg"); return `<img src="${esc(/^(https?:|data:|\/)/.test(u) ? u : ctx.base + u)}" alt=""${R.a} ${R.ld} decoding="async">`; }).join("")}</div>` : `<div class="pb-ph" data-upload="1">🏞️ انقر مرتين لرفع صور المعرض</div>`; },
       css: (c, sel, s) => {
         if (s.grid) { const C = galDims(s); c.d.push(`${sel} .pb-gal.gg{display:grid;grid-template-columns:repeat(${C[0]},minmax(0,1fr));grid-template-rows:repeat(${C[1]},minmax(0,1fr));height:100%;min-height:80px}${sel} .pb-gc{position:relative;overflow:hidden;min-width:0;min-height:0}${sel} .pb-gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:${s.gfit === "contain" ? "contain" : "cover"};display:block}${sel} .pb-gp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:1.5px dashed #c9bfa4;background:#f3efe4;color:#a39a80;font-size:1.3rem;font-weight:800;border-radius:inherit}`);
           emit(c, sel + " .pb-gal.gg", s, [["gap", px("gap")]]); emit(c, sel + " .pb-gc", s, [["rad", px("border-radius")]]); return; }
@@ -1160,6 +1174,7 @@ const PB = (() => {
     if (!ctx.wa && ctx.site && ctx.site.wa) ctx = Object.assign({}, ctx, { wa: ctx.site.wa });      // رقم واتساب المتجر للأزرار والنماذج
     if ((page.product && !ctx.pageProduct) || page.slug) ctx = Object.assign({}, ctx, { pageProduct: ctx.pageProduct || page.product, pageSlug: ctx.pageSlug || page.slug });
     ctx = Object.assign({}, ctx, { demoOn: !!page.demo && (!!ctx.edit || ctx.demo === true) });      // بيانات القالب التجريبية: في التحرير والمعاينة فقط
+    ctx = Object.assign({}, ctx, { imv: (page.noImgOpt || ctx.noImgOpt || ctx.edit) ? null : (ctx.imv || page.imv || null), imgN: ctx.imgN || { n: 0 }, pw: ctx.pw || num(page.width) || 1200 });      // صور متجاوبة: سجلّ المقاسات من الصفحة (انظر imgR)
     const css = newCss(); css.base = ctx.base;
     const edit = !!ctx.edit; let curAuto = null;
     const attrs = (n, kind, s) => `${edit ? ` data-pb="${n.id}" data-kind="${kind}"` : ""}${s.cid ? ` id="${esc(s.cid)}"` : ""}${edit ? (s.anim ? ` data-anim="${esc(s.anim)}" data-ad="${num(s.animDur) ?? .6}" data-ade="${num(s.animDelay) ?? 0}"${animX(s)}` : "") : animAttr(s)}`;
@@ -1480,7 +1495,7 @@ ${page.css || ""}${page.tplCss || ""}</style></head>
 </body></html>`;
   }
 
-  return { ofParam, ocGet, ocHidden, OC_TOG, FX_JS, fxCompile, galDims, galCells, TPRE, tprePreview, LMARKS, TFX, tfxStyle, FONT_FAMS, F_FONT, fontsHref, cairoFace, usedFonts, DFLT, DEVS, BP, DEVNAME, DEVIC, uid, esc, clone, isObj, num, own, eff, setR, WIDGETS, ORDER, BANIMS, ICON_GROUPS, shapeThumb, svgShape, isVid, barRich, setChrome, ICONS, iconHtml, isIconTok, BMARKS, TPLS, CATS, SC_LIST, OF_KEYS, OF_THEMES, HIDE_OPTS, expandSC, SEC_CTL, COL_CTL, common, mkW, mkC, mkS, newPage, migrate, autoMobileLayout, autoFlowFree, gradCss, GRAD_PRESETS, SHAPES, SHAPE_GROUPS, svgShape, mkFree, mkGrid, mkCanvas, FREE_SIZE, renderSections, fullHtml, BASE_CSS, RUNTIME_JS, productsHtml, cleanHtml };
+  return { imgVar, imgR, ofParam, ocGet, ocHidden, OC_TOG, FX_JS, fxCompile, galDims, galCells, TPRE, tprePreview, LMARKS, TFX, tfxStyle, FONT_FAMS, F_FONT, fontsHref, cairoFace, usedFonts, DFLT, DEVS, BP, DEVNAME, DEVIC, uid, esc, clone, isObj, num, own, eff, setR, WIDGETS, ORDER, BANIMS, ICON_GROUPS, shapeThumb, svgShape, isVid, barRich, setChrome, ICONS, iconHtml, isIconTok, BMARKS, TPLS, CATS, SC_LIST, OF_KEYS, OF_THEMES, HIDE_OPTS, expandSC, SEC_CTL, COL_CTL, common, mkW, mkC, mkS, newPage, migrate, autoMobileLayout, autoFlowFree, gradCss, GRAD_PRESETS, SHAPES, SHAPE_GROUPS, svgShape, mkFree, mkGrid, mkCanvas, FREE_SIZE, renderSections, fullHtml, BASE_CSS, RUNTIME_JS, productsHtml, cleanHtml };
 })();
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -2128,6 +2143,7 @@ ${P.product && !P.origin ? `<div class="pbx-f"><label style="display:flex;gap:.5
 <div class="pbx-f"><label>لون خلفية الصفحة</label><input type="color" value="${esc(P.bg || "#ffffff")}" oninput="PBApp.meta('bg',this.value)"></div>
 <div class="pbx-f"><label>الخط</label><select onchange="PBApp.meta('ff',this.value)">${PB.F_FONT.slice(0, 3).concat(PB.F_FONT.slice(4)).map(o => `<option value="${esc(o[0])}"${P.ff === o[0] ? " selected" : ""}>${o[1]}</option>`).join("")}</select></div>
 ${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type="checkbox" ${P.landing ? "checked" : ""} onchange="PBApp.landingMode(this.checked)"> صفحة هبوط — بلا هيدر ولا فوتر ولا شريط علوي</label></div>`}
+${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type="checkbox" ${P.noImgOpt ? "" : "checked"} onchange="PBApp.setImgOpt(this.checked)"> تحسين الصور عند النشر (مقاسات متجاوبة تُسرّع الصفحة)</label><div class="pbx-hint" style="font-size:.78rem;opacity:.75;margin-top:.2rem">يجهّز نسخاً أصغر من كل صورة للهاتف والتابلت. أوقفه لتعود الصفحة عند نشرها القادم إلى رسم الصور كما كان.</div></div>`}
 <div class="pbx-f"><label><input type="checkbox" ${P.header ? "checked" : ""} onchange="PBApp.meta('header',this.checked);PBApp.renderCanvas()"> ترويسة بسيطة (الشعار + واتساب)</label></div>
 <div class="pbx-f"><label><input type="checkbox" ${P.footer ? "checked" : ""} onchange="PBApp.meta('footer',this.checked)"> تذييل بسيط</label></div>
 <div class="pbx-f"><label>CSS مخصص للصفحة كلها</label><textarea dir="ltr" oninput="PBApp.meta('css',this.value)">${esc(P.css)}</textarea></div>`;
@@ -2171,7 +2187,8 @@ ${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type
   function slugEdit(v) { E.slugTouched = true; E.page.slug = String(v).toLowerCase().replace(/[^a-z0-9-]/g, ""); E.dirty = true; updateTop(); }
 
   /* ───────────────── القماش ───────────────── */
-  function ctx() { const A = (typeof Admin !== "undefined") ? Admin : {}; return { base: "", edit: true, products: (typeof PBBind !== "undefined" ? PBBind.list() : (A.products || [])), wa: (typeof SITE_CFG !== "undefined" && SITE_CFG.waNumber) || "", meta: { tabs: A.collections || [], cats: A.categories || {} }, sl: E.sl }; }
+  const stBaseOf = P => (P && P.origin && P.origin.kind === "static" && typeof PBConvert !== "undefined") ? PBConvert.stBase(P.origin.slug) : "";      // صفحة ثابتة مفتوحة: مسارات صور العناصر تُحسب من مجلدها
+  function ctx() { const A = (typeof Admin !== "undefined") ? Admin : {}; return { base: stBaseOf(E.page), edit: true, products: (typeof PBBind !== "undefined" ? PBBind.list() : (A.products || [])), wa: (typeof SITE_CFG !== "undefined" && SITE_CFG.waNumber) || "", meta: { tabs: A.collections || [], cats: A.categories || {} }, sl: E.sl }; }
   function renderCanvas() {
     if (!fdoc || !root || !E.page) return;
     if (FREE_ONLY && !E.page.sections.length) E.page.sections.push(TPLS.canvas.f());      // صفحة فارغة ⟵ قماش حر واحد
@@ -2181,6 +2198,7 @@ ${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type
     if ((E.painter || E.painterR) && !fdoc.getElementById("pbx-paintcur")) paintMode(true);      // إعادة رسم الإطار أثناء الفرشاة تُبقي مؤشر النسخ
     if (!fdoc.getElementById("pbfonts")) { const l = fdoc.createElement("link"); l.id = "pbfonts"; l.rel = "stylesheet"; l.href = PB.fontsHref(PB.FONT_FAMS.map(x => x[0])); fdoc.head.appendChild(l); }      // معاينة كل الخطوط داخل القماش
     styleEl.textContent = localize(PB.BASE_CSS + EDIT_CSS + `\n.pb-page{background:${E.page.bg || "#fff"}${E.page.ff ? ";font-family:" + E.page.ff : ""}}\n` + r.css + "\n" + (E.page.css || "") + "\n" + (E.page.tplCss || ""));
+    { const og = E.page.origin; let bt = fdoc.getElementById("pbst-base"); if (og && og.kind === "static" && typeof PBConvert !== "undefined") { if (!bt) { bt = fdoc.createElement("base"); bt.id = "pbst-base"; fdoc.head.insertBefore(bt, fdoc.head.firstChild); } const hv = new URL(PBConvert.stDir(og.slug), new URL("./", location.href)).href; if (bt.href !== hv) bt.href = hv; } else if (bt) bt.remove(); }      // الصفحة الثابتة: روابط ملفاتها النسبية تُحلّ من مجلدها
     root.innerHTML = localize(r.html);
     fixCountdown();
     try { if (fdoc.defaultView.pbRestore) fdoc.defaultView.pbRestore(); } catch (e) { }      // عناصر HTML المعزولة (إطار): استرجاع آخر ارتفاع معروف فوراً كي لا ينهار طول الصفحة ويقفز التمرير عند كل إعادة رسم
@@ -4792,6 +4810,31 @@ ${ck("clamp", "إعادة العناصر الخارجة عن حدود قسمها
     if (!n) return auto ? false : toast("✅ الصور خفيفة أصلاً — لا حاجة للتخفيف");
     E.page = JSON.parse(json); afterEdit(); toast("🪶 خُفّفت " + n + " صورة تلقائياً (وفّرت ‎" + Math.round(saved / 1024) + " ك.ب)"); return true;
   }
+  /* ── صور متجاوبة (v1.89.1588): عند النشر تُجهَّز لكل صورة مرفوعة نسخ WebP بعروض 480/720/1080 بجانبها (name-w480.webp…) وتُسجَّل في page.imv،
+        فيرسمها المُصيِّر بـsrcset (انظر PB.imgR). فشل صورة لا يُفشل النشر: تبقى بلا سجلّ فتُرسم كما كانت. إيقافها: خانة الصفحة «تحسين الصور عند النشر» أو alyssum_pb_imgopt = "0". ── */
+  const imgOptOn = P => { let g = true; try { g = localStorage.getItem("alyssum_pb_imgopt") !== "0"; } catch (e) { } return g && !(P && P.noImgOpt); };
+  const IMV_FAIL = new Set();
+  async function optimizeImages(P, say) {
+    if (!P || typeof Admin === "undefined" || !imgOptOn(P)) return false;
+    const all = [...new Set(JSON.stringify(P).match(/assets\/img\/(?:pages|tpl)\/[^"\\\s]+?\.(?:webp|jpe?g|png)/gi) || [])].filter(x => !/-w\d+\.webp$/i.test(x));
+    P.imv = P.imv || {}; let changed = false; Object.keys(P.imv).forEach(k => { if (all.indexOf(k) < 0) { delete P.imv[k]; changed = true; } });
+    const todo = all.filter(x => !(P.imv[x] && P.imv[x].v === 1) && !IMV_FAIL.has(x)); if (!todo.length) return changed;
+    const put = async it => { const b64 = await Admin.blobToBase64(it.blob), msg = "نسخة متجاوبة " + it.w + "px"; try { await GH.putFile(it.path, b64, undefined, msg); } catch (e) { let sh; try { sh = (await GH.getFile(it.path)).sha; } catch (x) { } if (!sh) throw e; await GH.putFile(it.path, b64, sh, msg); } };
+    let done = 0;
+    const one = async pth => {
+      try {
+        const L = (Admin.localImg || {})[pth], r = await fetch(L || pth); if (!r.ok) throw new Error("fetch"); const blob = await r.blob(), bm = await createImageBitmap(blob), ow = bm.width, oh = bm.height, items = [];
+        for (const w of [480, 720, 960, 1280].filter(n => n < ow * .92)) { const cv = document.createElement("canvas"); cv.width = w; cv.height = Math.max(1, Math.round(oh * w / ow)); const cx = cv.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(bm, 0, 0, cv.width, cv.height); const out = await new Promise(rs => cv.toBlob(rs, "image/webp", .78)); if (!out || !out.size) throw new Error("webp"); items.push({ path: PB.imgVar(pth, w), blob: out, ext: "webp", w }); }
+        if (bm.close) bm.close();
+        if (items.length) { try { await commitBatch(items); } catch (e) { for (const it of items) await put(it); } }
+        P.imv[pth] = { v: 1, ow, oh, w: items.map(x => x.w) }; changed = true;
+      } catch (e) { IMV_FAIL.add(pth); console.warn("imgopt", pth, e && e.message); }
+      done++; if (say) say("تجهيز الصور المتجاوبة (" + done + "/" + todo.length + ")…");
+    };
+    { let k = 0; await Promise.all(Array.from({ length: Math.min(3, todo.length) }, async () => { while (k < todo.length) await one(todo[k++]); })); }
+    return changed;
+  }
+  function setImgOpt(on) { if (!E.page) return; if (on) delete E.page.noImgOpt; else E.page.noImgOpt = true; E.dirty = true; }
   /* رفع صورة (Blob) من المولّد: تظهر محلياً فوراً ويكمل الحفظ في الموقع بالخلفية */
   async function uploadBlob(blob, name, opt) {
     const A = Admin; A.localImg = A.localImg || {}; const f = new File([blob], name + ".webp", { type: "image/webp" }), p = await A.prepareImage(f, "assets/img/pages", "gen-", Object.assign({ max: 2000, q: .86, noVariants: true, uniq: true }, opt || {}));
@@ -5708,7 +5751,7 @@ ${t !== "linear" ? `<label class="pbx-gl">المركز X / Y %</label><div class
   async function writeLp(P, say) {
     say = say || (() => { }); const slug = P.slug, pH = "lp/" + slug + "/index.html", pJ = "assets/pages/" + slug + ".json", pI = "assets/pages/index.json";
     const gI = GH.getFile(pI); gI.catch(() => { });      // فهرس الصفحات يُقرأ أثناء توليد الصفحة
-    const html = PB.fullHtml(typeof PBBind !== "undefined" ? PBBind.bakePage(P) : P, Object.assign({ base: "../../" }, siteCtx()));
+    const html = PB.fullHtml(typeof PBBind !== "undefined" ? PBBind.bakePage(P) : P, Object.assign({ base: "../../", noImgOpt: !imgOptOn(P) }, siteCtx()));
     let idx = [], fI = null; try { const f = await gI; fI = f; idx = JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))); } catch (e) { }
     const th = (JSON.stringify(P).match(/(?:assets\/img\/[^"\\\s]+?\.(?:webp|jpe?g|png))/i) || [])[0] || "", row = { slug, thumb: th, title: P.title, updated: new Date().toISOString().slice(0, 16).replace("T", " "), live: true };
     const i = idx.findIndex(x => x.slug === slug); if (i >= 0) idx[i] = row; else idx.push(row);
@@ -5749,6 +5792,7 @@ ${t !== "linear" ? `<label class="pbx-gl">المركز X / Y %</label><div class
       try { cleanStrayAll(E.page); } catch (e) { }
       pb.say("فحص الصور…"); try { await slim(true); } catch (e) { }                                                         // تخفيف تلقائي للصور الثقيلة فقط (>450KB)
       if (E.upq) await E.upq;
+      pb.say("تجهيز الصور المتجاوبة…"); try { await optimizeImages(E.page, pb.say); } catch (e) { console.warn("imgopt", e); }      // صور متجاوبة (تُسجَّل في page.imv)
       P = E.page;
       if (P.demo) { P.demo = false; try { renderCanvas(); } catch (e) { } }      // النشر دائماً ببيانات المتجر الحقيقية لا بيانات القالب التجريبية
       if (mode === "direct") { pb.say("حفظ الصفحة الأصلية…"); await PBConvert.saveDirect(P, siteCtx()); await PBBind.commit(); E.dirty = false; markSaved(P); try { localStorage.removeItem(draftKey()); } catch (e) { } updateTop(); { const wn = pubWarn(P); pb.end(true, "نُشرت مباشرة بدل الصفحة الأصلية (قد يستغرق ظهورها دقيقة)" + wn); toast("✅ نُشرت مباشرة بدل الصفحة الأصلية" + wn); } return; }
@@ -5761,7 +5805,7 @@ ${t !== "linear" ? `<label class="pbx-gl">المركز X / Y %</label><div class
     } catch (err) { console.error(err); pb.end(false, err.message || "تعذّر الحفظ"); toast("❌ " + err.message); } finally { E.pubBusy = false; }
   }
 
-  return { histExport, histImport, ask: pbAsk, askText: pbPrompt, view360Session, convertAllFree: () => convertAllFree(), togglePanels, mm, organizePage, ungroupAll, render: () => renderCanvas(), afterEdit: l => { E.nextLabel = l; afterEdit(); }, toast: m => toast(m), htmlToFree: id => htmlToFree(id), fitSection: id => { const i = find(id); if (i) fitSection(i.kind === "section" ? i.node : i.sec); }, drawGuides, growCanvas, setStk, landingMode, stripHF, convertAllFree, magnetBox, pushDown, flowToFree: id => { const i = find(id); i && flowToFree(i.node); }, imgRect: id => { const L = layoutOf(id), fw = $("pbx-fw"); if (!L || !fw) return null; const r = fw.getBoundingClientRect(), sc = E.scale || 1; return { left: r.left + L.left * sc, top: r.top + L.top * sc, width: L.width * sc, height: L.height * sc }; }, capDone: v => { E.capDone = !!v; if ($("pbx-ep")) epDraw(); }, openPimg: openPageImages, toolSession, toolFresh, scanOver, toolAct, toolModeOn, toolModeOff, toolMode: () => E.toolMode, hasHybrid: () => !!(E.page && E.page.specMeta && E.page.specMeta.hybrid), mutatePage: (fn, label) => { if (!E.page) return false; E.nextLabel = label || "تعديل الصفحة"; const r = fn(E.page); E.dirty = true; commitHist(); afterHist(); return r; }, addPageImage, liveShow, liveCanvas, liveClear, liveCancel, liveOn, closeFloating, toggleGrid, xpGet, xpSet, xpGeom, xpApply, openCtx, stPreview, stRestore, epFloatNow: () => epFloat(), adResize, adResizeUi, addSticker, addVideoFile, uploadSvg, uploadVideo: prepVideo, toast, setMainRoute, setAB, insertSections, rename, toggleLive, toggleFx, playAnims, animTarget, pageJson: () => JSON.stringify(E.page), setAbPage: (page, pct) => { E.ab = page ? { page, pct: pct || 50, on: true } : null; },  renderInspectorNow: () => renderInspector(), compressVideo, FREE_ONLY, saveDraftNow, open, close, meta, setDev, undo, redo, hist, histGo, preview, publish, ltab, ltoggle, addBlank, panel, mact, ma, toggleMM, setZoom, slugEdit, renderCanvas, toggleSnap, slim, mediaAdd, uploadBlob, siteCtx, putJson, openLibrary, E, find, localize, linkProduct, dupCurrent, commitAfter: id => afterEdit(id), prepMobile, layoutOf };
+  return { optimizeImages: () => optimizeImages(E.page), setImgOpt, histExport, histImport, ask: pbAsk, askText: pbPrompt, view360Session, convertAllFree: () => convertAllFree(), togglePanels, mm, organizePage, ungroupAll, render: () => renderCanvas(), afterEdit: l => { E.nextLabel = l; afterEdit(); }, toast: m => toast(m), htmlToFree: id => htmlToFree(id), fitSection: id => { const i = find(id); if (i) fitSection(i.kind === "section" ? i.node : i.sec); }, drawGuides, growCanvas, setStk, landingMode, stripHF, convertAllFree, magnetBox, pushDown, flowToFree: id => { const i = find(id); i && flowToFree(i.node); }, imgRect: id => { const L = layoutOf(id), fw = $("pbx-fw"); if (!L || !fw) return null; const r = fw.getBoundingClientRect(), sc = E.scale || 1; return { left: r.left + L.left * sc, top: r.top + L.top * sc, width: L.width * sc, height: L.height * sc }; }, capDone: v => { E.capDone = !!v; if ($("pbx-ep")) epDraw(); }, openPimg: openPageImages, toolSession, toolFresh, scanOver, toolAct, toolModeOn, toolModeOff, toolMode: () => E.toolMode, hasHybrid: () => !!(E.page && E.page.specMeta && E.page.specMeta.hybrid), mutatePage: (fn, label) => { if (!E.page) return false; E.nextLabel = label || "تعديل الصفحة"; const r = fn(E.page); E.dirty = true; commitHist(); afterHist(); return r; }, addPageImage, liveShow, liveCanvas, liveClear, liveCancel, liveOn, closeFloating, toggleGrid, xpGet, xpSet, xpGeom, xpApply, openCtx, stPreview, stRestore, epFloatNow: () => epFloat(), adResize, adResizeUi, addSticker, addVideoFile, uploadSvg, uploadVideo: prepVideo, toast, setMainRoute, setAB, insertSections, rename, toggleLive, toggleFx, playAnims, animTarget, pageJson: () => JSON.stringify(E.page), setAbPage: (page, pct) => { E.ab = page ? { page, pct: pct || 50, on: true } : null; },  renderInspectorNow: () => renderInspector(), compressVideo, FREE_ONLY, saveDraftNow, open, close, meta, setDev, undo, redo, hist, histGo, preview, publish, ltab, ltoggle, addBlank, panel, mact, ma, toggleMM, setZoom, slugEdit, renderCanvas, toggleSnap, slim, mediaAdd, uploadBlob, siteCtx, putJson, openLibrary, E, find, localize, linkProduct, dupCurrent, commitAfter: id => afterEdit(id), prepMobile, layoutOf };
 })();
 
 /* ───────── قائمة الصفحات في تبويب لوحة الإدارة ───────── */
@@ -5774,7 +5818,9 @@ const PBAdmin = {
   },
   /* معاينة داخل نافذة بشريط علوي (المكتب/التابلت/الهاتف + تعديل + إغلاق) */
   preview(slug) { SitePreview.openUrl("lp/" + slug + "/", { title: "معاينة الصفحة", edit: () => { SitePreview.close(); this.edit(slug); } }); },
-  previewStatic(slug, sub) { SitePreview.openUrl("lp/" + slug + "/" + (sub || ""), { title: "معاينة الصفحة" }); },
+  previewStatic(slug, sub) { SitePreview.openUrl("lp/" + slug + "/" + (sub || ""), { title: "معاينة الصفحة", edit: () => { SitePreview.close(); this.editStatic(slug, sub, slug); }, editLabel: "تعديل في المطوّر" }); },
+  /* فتح صفحة ثابتة (أو إحدى لغاتها) في المطوّر بأقسامها الأصلية */
+  editStatic(slug, sub, title) { const k = String(slug) + (sub ? "/" + String(sub).replace(/\/+$/, "") : ""); return PBConvert.edit("static", k, { title: title || k }); },
   copyStatic(slug) { const dom = (typeof SITE_CFG !== "undefined" && SITE_CFG.domain) || location.host, u = "https://" + dom + "/lp/" + slug + "/"; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("✅ نُسخ: " + u), () => prompt("انسخ الرابط:", u)); },
   previewProduct(slug) { SitePreview.openUrl("p/" + slug + "/", { title: "معاينة صفحة المنتج", edit: () => PBConvert.edit("product", slug), editLabel: "✏️ تعديل في المطوّر" }); },
   previewHomeBuilder() { SitePreview.openUrl("index.html", { title: "الصفحة الرئيسية", edit: () => PBConvert.edit("home"), editLabel: "✏️ تعديل في المطوّر" }); },
@@ -5870,7 +5916,7 @@ ${this.quickImg(this.q.cover)}
     PBAdmin._cleanOf = cleanOf;
     const svg = (d, w) => `<svg width="${w || 15}" height="${w || 15}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">${d}</svg>`;
     const I = { edit: svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'), eye: svg('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'), copy: svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>'), trash: svg('<path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>'), link: svg('<path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>'), dl: svg('<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>') };
-    const stCards = (this.statics || []).map(s => `<div class="pbx-pc"><div class="pbx-pth" ${s.thumb ? `style="background-image:url('${PB.esc(s.thumb)}')"` : ""}>${s.thumb ? "" : "🖼️"}</div><div class="pbx-pin"><b>${PB.esc(s.title)} <span class="pill st-confirmee" title="صفحة جاهزة بثلاث لغات: تُفتح للمعاينة والنسخ، ولا تُعدَّل في المطوّر">صفحة ثابتة</span></b><span class="pbx-url" dir="ltr"><a href="https://${PB.esc(dom)}/lp/${PB.esc(s.slug)}/" target="_blank">${PB.esc(dom)}/lp/${PB.esc(s.slug)}</a><button class="small gray pbx-cp" onclick="PBAdmin.copyStatic('${PB.esc(s.slug)}')" title="نسخ الرابط">${I.copy} نسخ</button></span><small>${(s.langs || []).map(l => PB.esc(l.k)).join(" · ")} · ${PB.esc(s.updated || "")}</small></div><div class="pbx-pact">${(s.langs || []).map(l => `<button class="small${l.p ? " gray" : ""}" onclick="PBAdmin.previewStatic('${PB.esc(s.slug)}','${PB.esc(l.p)}')" title="معاينة الصفحة">${I.eye} ${PB.esc(l.k)}</button>`).join("")}</div></div>`).join("");
+    const stCards = (this.statics || []).map(s => `<div class="pbx-pc"><div class="pbx-pth" ${s.thumb ? `style="background-image:url('${PB.esc(s.thumb)}')"` : ""}>${s.thumb ? "" : "🖼️"}</div><div class="pbx-pin"><b>${PB.esc(s.title)} <span class="pill st-confirmee" title="صفحة جاهزة بثلاث لغات: تُفتح للمعاينة والنسخ، وتُعدَّل في المطوّر بأقسامها الأصلية مع نسخة احتياطية للاسترجاع">صفحة ثابتة</span></b><span class="pbx-url" dir="ltr"><a href="https://${PB.esc(dom)}/lp/${PB.esc(s.slug)}/" target="_blank">${PB.esc(dom)}/lp/${PB.esc(s.slug)}</a><button class="small gray pbx-cp" onclick="PBAdmin.copyStatic('${PB.esc(s.slug)}')" title="نسخ الرابط">${I.copy} نسخ</button></span><small>${(s.langs || []).map(l => PB.esc(l.k)).join(" · ")} · ${PB.esc(s.updated || "")}</small></div><div class="pbx-pact">${(s.langs || []).map(l => `<button class="small${l.p ? " gray" : ""}" onclick="PBAdmin.previewStatic('${PB.esc(s.slug)}','${PB.esc(l.p)}')" title="معاينة الصفحة">${I.eye} ${PB.esc(l.k)}</button>`).join("")}${(s.langs || []).map(l => `<button class="small" onclick="PBAdmin.editStatic('${PB.esc(s.slug)}','${PB.esc(l.p)}','${PB.esc(s.title)} ${PB.esc(l.k)}')" title="فتح هذه النسخة في المطوّر للتعديل">${I.edit} ${PB.esc(l.k)}</button>`).join("")}</div></div>`).join("");
     const lpHtml = (this.list.length || stCards) ? `<div class="pbx-pl">${stCards}${this.list.map(p => `<div class="pbx-pc"><div class="pbx-pth" ${p.thumb ? `style="background-image:url('${PB.esc(p.thumb)}')"` : ""}>${p.thumb ? "" : "🖼️"}</div><div class="pbx-pin"><b>${PB.esc(p.title)}${p.live === false ? ' <span class="pill st-nouvelle" title="مسودة: لم تُنشر بعد">مسودة</span>' : ""}${((typeof Admin !== "undefined" && Admin.products) || []).filter(x => x.officialPage === p.slug || x.route === p.slug).map(x => (x.officialPage === p.slug ? ' <span class="pill st-livree" title="الصفحة الرسمية للمنتج ' + PB.esc(x.title) + '">📄 رسمية</span>' : "") + (x.route === p.slug ? ' <span class="pill st-confirmee" title="تُفتح من الرئيسية للمنتج ' + PB.esc(x.title) + '">🧭 مسار</span>' : "")).join("")}</b><span class="pbx-url" dir="ltr"><a href="https://${PB.esc(cleanOf(p.slug, p.live))}/" target="_blank">${PB.esc(cleanOf(p.slug, p.live))}</a><button class="small gray pbx-cp" onclick="PBAdmin.editSlug('${PB.esc(p.slug)}',this)" title="تعديل الرابط" aria-label="تعديل الرابط">${I.edit}</button><button class="small gray pbx-cp" onclick="PBAdmin.copyLink('${PB.esc(p.slug)}','${PB.esc(dom)}',${p.live ? 1 : 0})" title="نسخ الرابط">${I.copy} نسخ</button></span><small>${PB.esc(p.updated || "")}</small></div><div class="pbx-pact"><button class="small gold" onclick="PBAdmin.edit('${PB.esc(p.slug)}')" title="فتح الصفحة مباشرة في المطوّر">${I.edit} تعديل</button><button class="small" onclick="PBAdmin.preview('${PB.esc(p.slug)}')" title="معاينة الصفحة (ومنها زر التعديل)">${I.eye} معاينة</button><button class="small gray" onclick="PBAdmin.quick('${PB.esc(p.slug)}')" title="اسم الصفحة وصورتها وربطها بمنتج وSEO">${I.edit} تعديل سريع</button><button class="small gray" onclick="PBAdmin.duplicate('${PB.esc(p.slug)}')" title="نسخ الصفحة">${I.copy} نسخ</button><button class="small gray" onclick="PBAdmin.exportPage('${PB.esc(p.slug)}')" title="تصدير الصفحة">${I.dl}</button><button class="small" style="background:var(--red);color:#fff" onclick="PBAdmin.unpublish('${PB.esc(p.slug)}')" title="حذف الصفحة (إلغاء النشر)">${I.trash}</button></div></div>`).join("")}</div>` : '<p class="hint">لا توجد صفحات بعد. اضغط «＋ صفحة جديدة» أو افتح المولّد.</p>';
     const A = (typeof Admin !== "undefined") ? Admin : {}, prods = A.products || [], stat = p => p.active !== false ? '<span class="pill st-livree">نشط</span>' : '<span class="pill st-annulee">موقوف</span>', ic = n => (typeof AIC === "function" ? AIC(n) : "");
     const pfx2 = (typeof CONFIG !== "undefined" && CONFIG.SITE && CONFIG.SITE.productPrefix) ? CONFIG.SITE.productPrefix + "/" : "";      // رابط المنتج: alyssumdz.com/produit/<slug>
@@ -11549,8 +11595,15 @@ const PBConvert = (() => {
   const hex = c => { const m = String(c || "").match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/); if (!m) return ""; if (m[4] !== undefined && +m[4] < .5) return ""; return "#" + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, "0")).join(""); };
   const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const SKIP = "script,style,noscript,template,link,meta,header.site,footer.site,.topbar,.drawer,.drawer-bg,#drawer,#drawer-bg,#agent,[id^=agent],.acc-btn,.cart-btn,.crumbs,.sr-only,.ch-share-btn,#ch-float,#ch-share,.sticky-order,.pbx-ov,.sticky-cta";
-  const key = (kind, slug) => kind === "home" ? "home" : "p-" + slug;
-  const path = (kind, slug) => kind === "home" ? "index.html" : "p/" + slug + "/index.html";
+  const key = (kind, slug) => kind === "home" ? "home" : kind === "static" ? "st-" + String(slug).replace(/\//g, "_") : "p-" + slug;
+  const path = (kind, slug) => kind === "home" ? "index.html" : kind === "static" ? "lp/" + slug + "/index.html" : "p/" + slug + "/index.html";
+  /* صفحة ثابتة جاهزة (lp/<slug>[/<لغة>]/): تُفتح كأقسام HTML أصلية بأنماطها (بلا تفكيك) وتُحفظ فوق ملفها مع نسخة احتياطية للاسترجاع */
+  const stBase = slug => "../".repeat(String(slug).split("/").filter(Boolean).length + 1), stDir = slug => "lp/" + String(slug).replace(/^\/|\/$/g, "") + "/";
+  const stCss = css => css.replace(/(^|[,{}\s])(?::root|html|body)(?=[\s,{.:\[>+~]|$)/g, "$1.pb-st-wrap")
+    .replace(/(\.pb-st-wrap(?:\s*,\s*\.pb-st-wrap)*)\s*\{([^{}]*)\}/g, (m, sel, body) => sel + "{" + body.replace(/min-height\s*:\s*[\d.]+[dsl]?vh\s*;?/g, "") + "}")      // min-height:100vh على body كان يتضخّم داخل إطار القماش (ارتفاعه يتبع محتواه) فيُضاعف كل قسم
+    .replace(/(\.pb-st-wrap\s*::?(?:before|after)[^{}]*)\{([^{}]*)\}/g, (m, sel, body) => sel + "{" + body.replace(/position\s*:\s*fixed/g, "position:absolute") + "}")      // طبقات الخلفية الثابتة (position:fixed) كانت تُكرَّر بعدد الأقسام بحجم الإطار الكامل فيتوقف الرسم
+    .replace(/(-?[\d.]+)[dsl]?vh\b/g, "calc($1*var(--pbst-vh,7.6px))") + "\n.pb-st-wrap{position:relative;isolation:isolate}";      // وحدات الشاشة تُثبَّت على ارتفاع افتراضي (لا حلقة نموّ للإطار)      // :root/html/body ← غلاف كل قسم (متغيّرات الألوان والخط تصل أقسام القماش)
+  const stUnwrap = code => { if (!/data-pbst/.test(code)) return code; const d = new DOMParser().parseFromString("<body>" + code + "</body>", "text/html"), w = d.body.firstElementChild; return w && w.hasAttribute("data-pbst") ? w.innerHTML : code; };
 
   const dec = f => decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))));
   const siteBase = () => location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
@@ -11804,6 +11857,23 @@ const PBConvert = (() => {
       const h = l.getAttribute("href") || ""; if (!h || /^(https?:)?\/\//.test(h)) continue;
       try { const u = new URL(h, from).href, r = await fetch(u); if (r.ok) css += absCss(await r.text(), u) + "\n"; } catch (e) { }
     }
+    if (kind === "static") {
+      const lang = doc.documentElement.getAttribute("lang") || "", dir = doc.documentElement.getAttribute("dir") || "ltr";
+      const wrap = el => '<div data-pbst="1" class="pb-st-wrap" dir="' + esc(dir) + '" lang="' + esc(lang) + '">' + el.outerHTML + "</div>";
+      const rawS = (grp, el) => { const sec = mkS([mkC([mkW("html", { code: wrap(el), src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sec.grp = grp; return sec; };
+      const out = [];
+      [...doc.body.children].forEach(el => {
+        if (el.matches("script,style,link,noscript,template")) return;
+        if (el.matches("svg")) { const sp = mkS([mkC([mkW("html", { code: el.outerHTML, src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sp.grp = "top"; sp.sprite = true; out.push(sp); return; }      // مخزن الأيقونات: يظهر في القماش ولا يُكتب ثانية عند الحفظ
+        if (el.matches("main")) { [...el.children].forEach(c => { if (!c.matches("script,style,link,noscript,template")) out.push(rawS("main", c)); }); return; }
+        const g = GROUP(el); if (g) out.push(rawS(g, el));
+      });
+      const page = newPage(title || slug, "st-" + String(slug).replace(/\//g, "-"));
+      page.sections = out.length ? out : [mkS([mkC([mkW("heading", { text: title || "صفحة" })])], {})];
+      page.header = false; page.footer = false; page.css = stCss(css); page.bg = "#ffffff";
+      const t = doc.title || ""; if (t) page.seoTitle = t; const md = doc.querySelector('meta[name="description"]'); if (md) page.desc = md.content || "";
+      page.shell = text; page.origin = { kind: "static", slug, direct: false, raw: true, native: false }; return page;
+    }
     const AG = "#agent,[id^=agent],[class*=agent],#avatar,.avatar-bubble";      // الوكيل الذكي يُستثنى من المطوّر
     const raw = (grp, el) => { const sec = mkS([mkC([mkW("html", { code: el.outerHTML, src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sec.grp = grp; return sec; };
     const secs = [], top = [], bot = [], native = true;
@@ -11837,6 +11907,7 @@ const PBConvert = (() => {
     toast("⏳ جارِ فتح الصفحة في المطوّر…");
     try {
       PBBind.reset(); PBEd.hide(); const k = key(kind, slug); let page = null;
+      if (kind === "static") { page = await build(kind, slug, (opt && opt.title) || slug, ""); try { await GH.getFile("assets/pages/_conv/" + k + ".orig.html"); page.origin.direct = true; } catch (e) { } PBApp.open(page, page.slug, true); PBApp.E.dirty = true; toast("✅ فُتحت الصفحة الثابتة في المطوّر بأقسامها الأصلية — عدّل ما تشاء ثم «حفظ ونشر» (يبقى الأصل محفوظاً للاسترجاع)"); return; }      // الملف المنشور هو المصدر دائماً (بلا نسخة JSON قديمة)
       if (!(opt && opt.fresh)) try { const f = await GH.getFile("assets/pages/_conv/" + k + ".json"); const p = JSON.parse(dec(f)); if (p && p.origin && p.origin.direct && p.shell && p.origin.native) page = p; } catch (e) { }      // نسخة محفوظة سابقاً (تُستعمل ما دامت هي المنشورة)
       if (!page) {
         const pr = kind === "product" ? (Admin.products || []).find(x => x.slug === slug) : null;
@@ -11850,7 +11921,7 @@ const PBConvert = (() => {
   }
   /* ── نافذة «حفظ ونشر» لصفحة قادمة من المنتج/الرئيسية ── */
   function ask() {
-    const P = PBApp.E.page, o = P.origin, name = o.kind === "home" ? "الصفحة الرئيسية" : "صفحة المنتج";
+    const P = PBApp.E.page, o = P.origin, name = o.kind === "home" ? "الصفحة الرئيسية" : o.kind === "static" ? "الصفحة الثابتة" : "صفحة المنتج";
     const bg = document.createElement("div"); bg.id = "pbc-ask";
     bg.style.cssText = "position:fixed;inset:0;z-index:2147483200;background:rgba(10,20,16,.6);display:grid;place-items:center;padding:16px;font-family:inherit;direction:rtl";
     const btn = "border:0;border-radius:12px;padding:.8rem 1rem;font:inherit;font-weight:800;cursor:pointer;width:100%;text-align:right;";
@@ -11885,11 +11956,13 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
     P.origin = Object.assign({}, o, { direct: true });
     const doc = new DOMParser().parseFromString(P.shell, "text/html"), out = { top: [], main: [], bot: [] };
     let last = "main", native = false;
+    const sbase = o.kind === "static" ? stBase(o.slug) : o.kind === "home" ? "" : "../../";
     (P.sections || []).forEach(sec => {
+      if (sec.sprite) return;      // مخزن أيقونات الصفحة الثابتة: يبقى في ملفها كما هو
       const g = sec.grp || last; last = g;
       const ws = (sec.cols || []).flatMap(c => c.widgets || []), isRaw = sec.grp && (sec.cols || []).length === 1 && ws.length === 1 && ws[0].type === "html" && !(sec.free || []).length;
-      if (isRaw) { out[g].push(PBBind.bake(ws[0].set.code || "", o)); return; }
-      native = true; const r = PB.renderSections({ sections: [sec], product: o.kind === "product" ? o.slug : (P.product || "") }, Object.assign({ base: o.kind === "home" ? "" : "../../", edit: false, inlineOrder: o.kind === "product" }, ctx));
+      if (isRaw) { out[g].push(o.kind === "static" ? stUnwrap(ws[0].set.code || "") : PBBind.bake(ws[0].set.code || "", o)); return; }
+      native = true; const r = PB.renderSections({ sections: [sec], product: o.kind === "product" ? o.slug : (P.product || "") }, Object.assign({ base: sbase, edit: false, inlineOrder: o.kind === "product" }, ctx));
       let hh = r.html; if (sec.grp && ws.length === 1 && /^(shdr|sbar|sfoot)$/.test(ws[0].type)) { const dd = new DOMParser().parseFromString("<body>" + hh + "</body>", "text/html"), w0 = dd.body.querySelector("[data-pbw],.pb-sf"); if (w0) { let q = w0.parentElement; while (q && q !== dd.body) { q.classList.add("pb-dc"); q = q.parentElement; } hh = dd.body.innerHTML; } }      // يبقى الهيدر/الشريط/الفوتر عنصراً مباشراً في الصفحة (لا يعيق التثبيت sticky)
       out[g].push("<style>.pb-dc{display:contents!important}" + r.css + "</style>" + hh);
     });
@@ -11907,12 +11980,12 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
     }
     if (native) {
       const st = doc.createElement("style"); st.id = "pb-native"; st.textContent = PB.BASE_CSS; doc.head.appendChild(st);
-      const sc = doc.createElement("script"); sc.textContent = "var __pbBase=" + JSON.stringify(o.kind === "home" ? "" : "../../") + ";var __pbSlug=\"\";var __pbMeta={};" + PB.RUNTIME_JS; doc.body.appendChild(sc);
+      const sc = doc.createElement("script"); sc.textContent = "var __pbBase=" + JSON.stringify(sbase) + ";var __pbSlug=\"\";var __pbMeta={};" + PB.RUNTIME_JS; doc.body.appendChild(sc);
     }
     { const old = doc.getElementById("pb-tpl-css"); if (old) old.remove(); if (P.tplCss) { const st2 = doc.createElement("style"); st2.id = "pb-tpl-css"; st2.textContent = P.tplCss; doc.head.appendChild(st2); } }      // أنماط قالب مثبَّت (مثل «أليسوم»): خلفية الصفحة والتأثيرات العامة
     const html = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
-    await GH.putFile(pth, btoa(unescape(encodeURIComponent(html))), cur && cur.sha, "نشر " + (o.kind === "home" ? "الصفحة الرئيسية" : "صفحة المنتج " + o.slug) + " من المطوّر");
-    await put("assets/pages/_conv/" + k + ".json", P, "مصدر تحرير المطوّر: " + k);
+    await GH.putFile(pth, btoa(unescape(encodeURIComponent(html))), cur && cur.sha, "نشر " + (o.kind === "home" ? "الصفحة الرئيسية" : o.kind === "static" ? "الصفحة الثابتة " + o.slug : "صفحة المنتج " + o.slug) + " من المطوّر");
+    if (o.kind !== "static") await put("assets/pages/_conv/" + k + ".json", P, "مصدر تحرير المطوّر: " + k);      // الصفحة الثابتة: الملف المنشور هو المصدر
     if (o.kind === "home" && typeof ShopPages !== "undefined") { try { await ShopPages.sync(html); } catch (e) { console.warn("ShopPages", e); } }      // صفحتا المتجر/الفئات وحسابي تتبعان هوية الرئيسية المنشورة
   }
   async function restore(kind, slug) {
@@ -11926,7 +11999,7 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
       toast("✅ استُرجعت الصفحة الأصلية (قد يستغرق ظهورها دقيقة)");
     } catch (e) { toast("❌ " + e.message); }
   }
-  return { build, edit, ask, saveDirect, restore, after: PBBind_after };
+  return { build, edit, ask, saveDirect, restore, stDir, stBase, after: PBBind_after };
 })();
 
 /* ═════════════════════════════════════════════════════════════════
@@ -11969,7 +12042,7 @@ const PBBind = (() => {
     }
   }
   /* أي صفحة مرتبطة بمنتج (أصلية مفتوحة من المنتج/الرئيسية، أو صفحة هبوط «مرتبطة بمنتج») تُربط عناصرها ببيانات ذلك المنتج */
-  const bindOf = page => { if (!page) return null; if (page.origin && (page.origin.raw || page.origin.native)) return page.origin; if (page.product) return { kind: "product", slug: page.product, raw: true, noTitle: true }; return null; };
+  const bindOf = page => { if (!page || (page.origin && page.origin.kind === "static")) return null; if (page.origin && (page.origin.raw || page.origin.native)) return page.origin; if (page.product) return { kind: "product", slug: page.product, raw: true, noTitle: true }; return null; };
   /* صفحة المنتج المفكَّكة: المعرض المحمي يملؤه سكربت الصفحة وقت التشغيل، فيُعرض هنا (للمعاينة فقط، ولا يُكتب في الملف) بصور المنتج من إعداداته */
   function fillGallery(root, page) {
     const og = page && page.origin; if (!og || !og.native || og.kind !== "product") return; const p = get(og.slug); if (!p || !(p.images || []).length) return;
@@ -11987,7 +12060,7 @@ const PBBind = (() => {
   }
   /* تثبيت القيم الحالية داخل كود قسم (عند الحفظ) كي يطابق الملف بيانات المنتج */
   function bake(code, og) {
-    if (!og || !og.raw) return code;
+    if (!og || !og.raw || og.kind === "static") return code;
     if (/^(?:(?!id="(?:pprice|pold|psave|offers|gmain|grid|bestsellers-grid)").)*$/s.test(code) && !/<h1/.test(code)) return code;
     const d = new DOMParser().parseFromString("<body>" + code + "</body>", "text/html");
     applyTo(d.body, { kind: og.kind, slug: og.slug, rel: og.kind === "home" ? "" : "../../", mark: false, noTitle: og.noTitle });
