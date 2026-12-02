@@ -19,8 +19,9 @@
   "seoTitle": "",
   "seoDesc": "",
   "logo": {
-    "url": "assets/img/alyssum-logo.webp",
-    "width": "97px",
-    "height": "56px"
-  }
+    "url": "assets/img/logo/logo-1796207934310.webp",
+    "width": "46px",
+    "height": "46px"
+  },
+  "ogImage": "assets/img/og/og-1796204208606.webp"
 }

@@ -112,7 +112,7 @@ const AdminHelp = (() => {
   document.addEventListener("alyssum:lang", () => { if (KB && KBL !== helpUrl()) { KB = null; if (open) load(); } });
   async function load(bg) { if (KB && KBL === helpUrl()) return; try { KBL = helpUrl(); const r = await fetch(KBL, { cache: "no-cache" }); KB = await r.json(); try { if (window.CtlHelp) { await CtlHelp.load(); KB = KB.concat(CtlHelp.entries()); } } catch (e) { } if (bg) await indexSliced(); else index(); } catch (e) { KB = null; } }
   function toggle() { open ? close() : show(); }
-  async function show() { build(); await load(); if (KB && (!IDX || IDX.n !== KB.length)) index(); open = true; $("ah-panel").classList.add("on"); setTimeout(() => { const i = $("ah-in"); if (i) i.focus(); }, 50); }
+  async function show() { build(); open = true; $("ah-panel").classList.add("on"); setTimeout(() => { const i = $("ah-in"); if (i) i.focus(); }, 50); await load(); if (KB && (!IDX || IDX.n !== KB.length)) index(); }      /* تظهر النافذة فوراً ثم تُحمَّل المقالات (كانت تنتظر الجلب والفهرسة عدة ثوانٍ على الهاتف فيبدو الزر «لا يعمل») */
   function close() { open = false; const p = $("ah-panel"); if (p) p.classList.remove("on"); }
   function send(ev) { ev.preventDefault(); const i = $("ah-in"), v = i.value; i.value = ""; ask(v); }
   const init = () => { const tryB = () => { if (document.querySelector("#app .top")) { build(); setTimeout(() => load(true), 15000); } else setTimeout(tryB, 400);   /* فهرسة قاعدة المساعدة (299 مقالاً) تكلّف معالج الهاتف عند فتح اللوحة: تُؤجَّل لما بعد الجاهزية، وتُحمَّل فوراً عند أول فتح للمساعد (show) */ }; tryB(); };

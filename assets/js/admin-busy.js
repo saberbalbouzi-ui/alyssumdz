@@ -1,5 +1,5 @@
 /* شريط «جارٍ التنفيذ» لكل زر طويل (مزامنة المكاتب، جلب الأسعار، الإرسال، التحديث، النشر…): يظهر فور الضغط مع عدّاد الثواني ويبقى حتى تظهر النتيجة، فلا يُظنّ أن الزر لا يعمل.
-   يلفّ دوال Admin الطويلة تلقائياً؛ ويظهر فقط حين تُستدعى من ضغطة زر (لا من المؤقّتات الخلفية). دوال ذات علامة once لا تُشغَّل مرتين معاً (الضغطة الثانية تُرجع الأولى). */
+   يلفّ دوال Admin الطويلة تلقائياً؛ ويظهر فقط حين تُستدعى من ضغطة زر (لا من المؤقّتات الخلفية ولا باستدعاء silent:true). دوال ذات علامة once لا تُشغَّل مرتين معاً (الضغطة الثانية تُرجع الأولى). */
 (function () {
   const L = {                      // اسم الدالة ← نص التقدّم (once: لا تكرار متزامن)
     syncDesksFromCompany: ["جارٍ مزامنة مكاتب Stop Desk من الشركة", 1], fetchCompanyPrices: ["جارٍ جلب الأسعار من حساب الشركة", 1], fetchCommuneFees: ["جارٍ جلب أسعار البلديات", 1],
@@ -18,6 +18,7 @@
       '.busy-pill{pointer-events:auto;display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem;border-radius:999px;background:#0a1f16;color:#effe17;border:1.5px solid #5a7d12;box-shadow:0 8px 24px rgba(0,0,0,.45);font:800 .88rem/1.4 inherit;direction:rtl;max-width:100%}' +
       'html.white .busy-pill{background:#ffffff;color:#1f2123;border-color:#9fbe18}' +
       '.busy-sp{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-inline-end-color:transparent;animation:busysp .8s linear infinite}@keyframes busysp{to{transform:rotate(360deg)}}' +
+      '@media(max-width:900px){#busy-box{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}}' +
       '.busy-pill small{font-weight:700;opacity:.85;white-space:nowrap}@media(prefers-reduced-motion:reduce){.busy-sp{animation-duration:2.4s}}';
     document.head.appendChild(s); };
   function draw() {
@@ -42,8 +43,9 @@
   function wrap(A) {
     Object.keys(L).forEach(k => { const f = A[k]; if (typeof f !== "function" || f.__busy) return; const [label, once] = L[k]; let flight = null;
       const w = function () {
-        if (once && flight) { try { if (typeof toast === "function") toast("⏳ " + label + " — قيد التنفيذ بالفعل"); } catch (e) { } return flight; }
-        const h = Busy.start(k, label); let r;
+        const a0 = arguments[0], quiet = !!(a0 && typeof a0 === "object" && a0.silent);
+        if (once && flight) { if (!quiet) { try { if (typeof toast === "function") toast("⏳ " + label + " — قيد التنفيذ بالفعل"); } catch (e) { } } return flight; }      /* استدعاء صامت (مزامنة تلقائية عند فتح صفحة/جرس) لا يُظهر الشريط ولا يحجب أزرار الأعلى */
+        const h = quiet ? null : Busy.start(k, label); let r;
         const fin = () => { if (h) h.end(); flight = null; };
         try { r = f.apply(this, arguments); } catch (e) { fin(); throw e; }
         if (r && typeof r.then === "function") { const p = r.then(v => { fin(); return v; }, e => { fin(); throw e; }); if (once) flight = p; return p; }

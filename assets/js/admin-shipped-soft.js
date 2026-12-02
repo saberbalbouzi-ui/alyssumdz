@@ -89,7 +89,7 @@
       '<div class="sh-sum" id="sh-sum"></div>' +
       '<div id="sh-selbar" class="sh-selbar" hidden></div>' +
       '<div class="card sh-tbc"><table class="sh-t" data-nomc="1"><thead><tr><th><input type="checkbox" id="sh-all"></th><th>' + T("التتبع") + "</th><th>" + T("الشركة") + "</th><th>" + T("تاريخ التسجيل") + "</th><th>" + T("العميل") + "</th><th>" + T("الولاية") + "</th><th>" + T("التوصيل") + "</th><th>" + T("الحالة") + '</th><th></th></tr></thead><tbody id="sh-body"></tbody></table><div id="sh-empty" class="sh-empty" hidden></div><button type="button" id="sh-more" class="sh-more" data-sh="more" hidden></button></div>' +
-      '<button type="button" class="sh-advb" data-sh="adv">' + I.gear + "<span>" + T("أدوات الشركة والتنبيهات") + "</span><i>" + I.chv + "</i></button>";
+      "";      /* زر «أدوات الشركة والتنبيهات» حُذف (طلب صاحب المتجر): التنبيهات في الجرس، وإحصائيات الإرسال اليومية تظهر أسفل الجدول */
     tab.insertBefore(box, tab.firstChild); tab.classList.add("sh-soft-on");
     // الأدوات الثانوية (أزرار الصفحة القديمة) داخل «فلاتر»
     const tools = $("sh-tools");      // أدوات الصفحة القديمة مجمَّعة بعناوين: تحديث ومزامنة / طباعة وتصدير / عرض (بلا تعريفة WeCan ولا مطابقة ياليدين بطلب صاحب المتجر)

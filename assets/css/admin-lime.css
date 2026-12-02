@@ -207,3 +207,6 @@ html .ah-f input#ah-in::placeholder{color:#8a8f8c!important;-webkit-text-fill-co
 /* نافذة الرصيد: تفاصيل الباقة (عدد الرصيد والبونص) داخل الزر الليموني كانت بلون فاتح غير مقروء (small يرث لوناً عاماً) */
 html:is(.glass,.white) body #cr-box .cr-btn:not(#_) small,
 html:is(.glass,.white) body #cr-box .cr-btn:not(#_) small span{color:#1f2123!important;opacity:.85}
+
+/* شريط «مواقعي ↔ تجهيز المتجر»: يُخفى زر الصفحة الحالية لأنه يكرّر عنوانها */
+html body .seg-pair button.on:not(#_){display:none!important}

@@ -369,11 +369,13 @@ html.white .hs-bar::-webkit-scrollbar-track{background:#dfe5ee}html.white .hs-ba
 
 /* v1.89.712: ألوان الحالات كما في «Mes colis» لدى ياليدين — أخضر بحدّ = في المسار/مؤكَّد، أزرق ممتلئ = في الطريق، أخضر ممتلئ = مُسلَّم، أحمر ممتلئ = فشل/ملغاة، أصفر بحدّ = بانتظار/محاولة */
 html:is(.glass,.white) .pill:is(.st-fresh,.st-nouvelle,.st-pending,.st-confirmee,.st-expediee,.st-livree,.st-annulee,.st-echec){border-radius:5px;border:1.5px solid;padding:.18rem .6rem;font-weight:700;backdrop-filter:none;box-shadow:none}
-html:is(.glass,.white) .pill:is(.st-fresh,.st-confirmee){background:transparent;color:#28a745;border-color:#28a745}
-html:is(.glass,.white) .pill:is(.st-nouvelle,.st-pending){background:transparent;color:#ffc107;border-color:#ffc107}
-html:is(.glass,.white) .pill.st-expediee{background:#007bff;color:#fff;border-color:#007bff}
-html:is(.glass,.white) .pill.st-livree{background:#28a745;color:#fff;border-color:#28a745}
-html:is(.glass,.white) .pill:is(.st-annulee,.st-echec){background:#dc3545;color:#fff;border-color:#dc3545}
+/* حالات الطلبات شفافة (طلب صاحب المتجر): خلفية بلون الحالة بشفافية خفيفة وحدّ ونص بلون الحالة */
+html:is(.glass,.white) .pill:is(.st-fresh,.st-confirmee){background:rgba(40,167,69,.12);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-nouvelle,.st-pending){background:rgba(255,193,7,.14);color:#a16207;border-color:#ffc107}
+html:is(.glass,.white) .pill.st-expediee{background:rgba(0,123,255,.13);color:#0b66c3;border-color:#007bff}
+html:is(.glass,.white) .pill.st-livree{background:rgba(40,167,69,.15);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-annulee,.st-echec){background:rgba(220,53,69,.13);color:#c1121f;border-color:#dc3545}
+html.glass .pill:is(.st-fresh,.st-confirmee,.st-livree){color:#4ade80}html.glass .pill:is(.st-nouvelle,.st-pending){color:#fcd34d}html.glass .pill.st-expediee{color:#60a5fa}html.glass .pill:is(.st-annulee,.st-echec){color:#fca5a5}
 
 /* v1.89.716: قائمة الصفحات على الهاتف بنفس هيئة بطاقة المنتج: صورة صغيرة + الاسم والرابط، وأزرار الإجراءات في صفّ مضغوط واحد/اثنين */
 @media(max-width:760px){
@@ -577,6 +579,7 @@ html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,2
 /* شعار المتجر (أو اسمه) في الشريط العلوي — قاعدة المنصة لكل الزبائن (يمين الشريط بجانب زر لوحة التحكم الليموني، كتصميم صاحب المتجر) */
 #app .top>h1.brand{display:flex!important;align-items:center;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .top>h1.brand::before{content:none!important}
+#app .top>h1.brand.brand-wait{visibility:hidden}
 #app .top>h1.brand img{display:block;max-height:34px;max-width:100%;width:auto;object-fit:contain}
 html.glass body #app .top>h1.brand:not(#_){color:#fff!important;background:none!important;text-shadow:none!important;box-shadow:none!important}
 html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px}
@@ -585,10 +588,56 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
   /* شريط الهاتف كتصميم صاحب المتجر: كبسولة بيضاء؛ يميناً: زر لوحة التحكم الليموني ثم اسم/شعار المتجر؛ يساراً دوائر: بحث، تنبيهات، قائمة */
   #app .top{border-radius:34px!important;padding:8px 10px!important;gap:8px!important;min-height:58px}
   #app .top>#top-home{display:inline-flex!important;order:1;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:14px;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;box-shadow:none;cursor:pointer}
-  #app .top>h1.brand{order:2;flex:1 1 0!important;justify-content:flex-start;font-size:1.05rem!important;margin-inline-start:2px!important}
+  /* شعار المتجر (أو اسمه) في منتصف الشريط وبحجم أكبر (طلب صاحب المتجر) */
+  #app .top>h1.brand{order:2;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);flex:none!important;width:auto!important;max-width:46%;justify-content:center;font-size:1.15rem!important;margin:0!important;z-index:1}
+  #app .top>h1.brand img{height:54px;max-height:none;width:auto;max-width:100%}
+  #app .top:has(>h1.brand img){min-height:70px}
+  /* للشعار في المنتصف توازن الكتلتان: يميناً الزر الليموني + البحث، ويساراً التنبيهات + القائمة (ثلاثة أزرار يساراً كانت تضغط الشعار) */
+  #app .top>#top-search{order:2}#app .top>#bell-btn{order:3}#app .top>#top-menu{order:4}
+  html body #app .top>#bell-btn:not(#_){margin-inline-start:auto!important}
   #app .top>#top-search{order:3}#app .top>#bell-btn{order:4}#app .top>#top-menu{order:5}
   html body #app .top>#top-search:not(#_):not(#__),html body #app .top>#bell-btn:not(#_):not(#__),html body #app .top>#top-menu:not(#_):not(#__){border-radius:50%!important;width:40px;height:40px;flex:0 0 40px;background:#eef1f6!important;color:#0f172a!important;border:0!important;box-shadow:none!important}
   html.glass body #app .top>#top-search:not(#_):not(#__),html.glass body #app .top>#bell-btn:not(#_):not(#__),html.glass body #app .top>#top-menu:not(#_):not(#__){background:rgba(255,255,255,.1)!important;color:#fff!important}
   html body #app .top>#top-search:not(#_):not(#__) svg,html body #app .top>#bell-btn:not(#_):not(#__) svg,html body #app .top>#top-menu:not(#_):not(#__) svg{stroke:currentColor!important;color:inherit!important}
   #app .top>#bell-btn #bell-n{top:-3px;inset-inline-end:-3px}
 }
+
+/* ── قائمة «الإعدادات والإجراءات» (☰ يسار الشريط) بالتصميم المعتمد: بطاقات بأيقونات ملوّنة، اللغتان متتاليتان، خيارات المظهر متتالية (فاتح · داكن · هولوغرافي) ── */
+@media (max-width:760px){
+  #nav-ex{width:min(86vw,350px)!important;padding:.8rem .65rem 1.1rem!important}
+  html.white #nav-ex{background:#f3f5f9!important;color:#0f172a}
+  #nav-ex .xm-hd{display:flex;align-items:center;gap:.7rem;padding:.1rem .1rem .8rem;margin:0;border:0}
+  #nav-ex .xm-hic{flex:none;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:rgba(226,254,23,.4);color:#1f2123}
+  html.glass #nav-ex .xm-hic{background:rgba(226,254,23,.2);color:#e2fe17}
+  #nav-ex .xm-ht{display:flex;flex-direction:column;gap:.15rem;min-width:0}#nav-ex .xm-ht b{font-size:1.12rem;font-weight:900;line-height:1.25}#nav-ex .xm-ht small{font-size:.76rem;opacity:.68}
+  #nav-ex #nav-ft{padding:0 0 .6rem}
+  #nav-ft .xm-card{border-radius:20px;border:1px solid #e3e8ef;background:#fff;padding:.2rem .85rem;margin:0 0 .8rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  html.glass #nav-ft .xm-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+  #nav-ft .xm-row{display:flex;align-items:center;gap:.8rem;width:100%;min-height:56px;padding:.45rem 0;background:transparent!important;border:0!important;border-radius:0!important;color:inherit!important;font:inherit;font-weight:800;font-size:.98rem;text-align:start;cursor:pointer;box-shadow:none!important;transform:none!important}
+  #nav-ft .xm-card>.xm-row+.xm-row,#nav-ft .xm-card>.xm-row+.xm-pre{border-top:1px solid #edf0f5!important}html.glass #nav-ft .xm-card>.xm-row+.xm-row{border-top-color:rgba(255,255,255,.1)!important}
+  #nav-ft .xm-lb{flex:1;min-width:0}
+  #nav-ft .xm-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+  #nav-ft .xm-ic.lime{background:rgba(226,254,23,.42);color:#3f6212}#nav-ft .xm-ic.vio{background:rgba(139,92,246,.16);color:#6d28d9}#nav-ft .xm-ic.yel{background:rgba(250,204,21,.34);color:#a16207}
+  #nav-ft .xm-ic.gry{background:rgba(100,116,139,.15);color:#475569}#nav-ft .xm-ic.grn{background:rgba(34,197,94,.2);color:#15803d}#nav-ft .xm-ic.red{background:rgba(239,68,68,.16);color:#dc2626}
+  html.glass #nav-ft .xm-ic.lime{color:#e2fe17}html.glass #nav-ft .xm-ic.vio{color:#c4b5fd}html.glass #nav-ft .xm-ic.yel{color:#fde047}html.glass #nav-ft .xm-ic.gry{color:#cbd5e1}html.glass #nav-ft .xm-ic.grn{color:#86efac}html.glass #nav-ft .xm-ic.red{color:#fca5a5}
+  #nav-ft .xm-ch{flex:none;display:grid;place-items:center;opacity:.8}
+  #nav-ft .xm-badge{display:inline-block;min-width:2.1rem;padding:.2rem .7rem;border-radius:99px;background:rgba(226,254,23,.5);color:#3f6212;font-weight:900;font-size:.95rem;text-align:center}#nav-ft .xm-badge.off{background:rgba(128,128,128,.2);color:inherit}
+  html.glass #nav-ft .xm-badge{color:#e2fe17;background:rgba(226,254,23,.2)}
+  #nav-ft .xm-lang{background:rgba(226,254,23,.14);border-color:rgba(163,196,10,.55)}html.glass #nav-ft .xm-lang{background:rgba(226,254,23,.08);border-color:rgba(226,254,23,.4)}
+  #nav-ft .xm-two{display:flex;flex-direction:column;gap:.55rem;padding:.2rem 0 .75rem}
+  #nav-ft .xm-opt{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:.6rem;padding:.3rem .75rem;border-radius:14px;border:1.5px solid #dfe5ee!important;background:#fff!important;color:inherit!important;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:none!important;transform:none!important}
+  html.glass #nav-ft .xm-opt{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.2)!important}
+  #nav-ft .xm-opt.on{background:rgba(226,254,23,.34)!important;border-color:#a3c40a!important}html.glass #nav-ft .xm-opt.on{background:rgba(226,254,23,.2)!important;border-color:#e2fe17!important}
+  #nav-ft .xm-opt .xm-fl{display:grid;place-items:center;flex:none}#nav-ft .xm-opt .xm-ck{margin-inline-start:auto;color:#15803d;display:grid;place-items:center}
+  #nav-ft .xm-rowt{flex-wrap:wrap}#nav-ft .xm-rowt .xm-lb{flex:1 1 auto;min-width:3.2rem}#nav-ft .xm-rowt .xm-ic{width:42px;height:42px}
+  #nav-ft .xm-pills{display:flex;flex-direction:column;flex:1 1 100%;gap:.55rem;padding:0 0 .75rem}#nav-ft .xm-pills .xm-pill{display:flex;align-items:center;justify-content:flex-start;gap:.6rem;width:100%;min-height:46px;padding:.3rem .8rem;border-radius:14px;font-size:.95rem}#nav-ft .xm-pills .xm-pill svg{width:20px;height:20px}#nav-ft .xm-pills .xm-pill .xm-ck{margin-inline-start:auto;display:grid;place-items:center}
+  #nav-ft .xm-pill{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem .85rem;border-radius:99px;border:1px solid rgba(128,128,128,.22)!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:none!important;transform:none!important}
+  #nav-ft .xm-pill.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
+  #nav-ft .xm-pill.xm-holo{background:rgba(139,92,246,.14)!important;color:#6d28d9!important;border-color:rgba(139,92,246,.4)!important}html.glass #nav-ft .xm-pill.xm-holo{color:#c4b5fd!important}
+  #nav-ft .xm-pre{margin:0;padding:.2rem 0 .8rem;white-space:pre-line;font:inherit;font-size:.82rem;line-height:1.7;opacity:.8}
+  #nav-ft .xm-out{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.07)}html.glass #nav-ft .xm-out{background:rgba(239,68,68,.12)}
+  #nav-ft .xm-outr .xm-lb{color:#dc2626;font-weight:900}html.glass #nav-ft .xm-outr .xm-lb{color:#fca5a5}
+}
+@media (max-width:760px){html.glass #nav-ft .xm-opt .xm-ck{color:#bef264}}
+
+@media (max-width:760px){#nav-ex .xm-hd .xm-back{margin-inline-start:auto;flex:none;width:40px;height:40px;border-radius:15px;display:grid;place-items:center;padding:0;cursor:pointer;background:rgba(100,116,139,.14)!important;color:inherit!important;border:1px solid rgba(100,116,139,.22)!important;box-shadow:none!important}html.glass #nav-ex .xm-hd .xm-back{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}}

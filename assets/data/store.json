@@ -1,6 +1,6 @@
 {
   "name": "ALYSSUM",
-  "tagline": "",
+  "tagline": "ALYSSUM علامة تجارية متخصصة في المنتجات الطبيعية للعناية بالجمال والصحة، تقدم مستحضرات ومنتجات مختارة بعناية تجمع بين جودة المكونات والاهتمام باحتياجاتك اليومية، لتمنحك تجربة عناية مميزة تجمع بين الطبيعة والجودة والثقة.",
   "email": "contact.alyssumbio@gmail.com",
   "phone": "",
   "wa": "213541138189",
@@ -24,12 +24,12 @@
   "kindAsk": false,
   "deletion": null,
   "domain": {
-    "mode": "request",
+    "mode": "platform",
     "value": "",
     "status": "requested",
     "at": "2026-10-10T00:10:57.026Z",
     "requests": []
   },
-  "updatedAt": "2026-11-27T18:55:25.006Z",
+  "updatedAt": "2026-12-02T12:43:30.882Z",
   "edition": "pro"
 }

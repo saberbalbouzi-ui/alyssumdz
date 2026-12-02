@@ -21,6 +21,9 @@ const { chromium, devices } = require("playwright");
       o.listHidden = document.getElementById("mys-list").hidden; AdminStores.list(); o.listOpen = !document.getElementById("mys-list").hidden; AdminStores.list(); o.listClosed = document.getElementById("mys-list").hidden;
       AdminStores.newSite(); o.addOpen = !document.getElementById("mys-add").hidden; AdminStores.newSite();
       o.noX = document.documentElement.scrollWidth <= innerWidth + 1;
+      // المظهر يصل متأخراً (بعد رسم الصفحة): صورة المشاركة المحفوظة تحلّ محل الافتراضية وتُملأ حقول SEO
+      { const keepT = Admin.theme; Admin.theme = { ogImage: "assets/img/alyssum-logo.webp", seoTitle: "عنوان متأخر", seoDesc: "وصف متأخر", logo: { url: "assets/img/alyssum-logo.webp", width: "120px", height: "50px" } }; try { Admin.renderTheme(); } catch (e) { o.rtErr = String(e).slice(0, 100); } await W(300);
+        o.lateSync = { og: ((document.querySelector("#stp-og-prev-i img") || {}).getAttribute && document.querySelector("#stp-og-prev-i img").getAttribute("src")) || "", seo: (document.getElementById("stp-seo-title") || {}).value, w: (document.getElementById("stp-lg-w") || {}).value }; Admin.theme = keepT; }
       // الهوية
       const nm = document.getElementById("stp-name"); nm.value = "ALYSSUM Test"; nm.dispatchEvent(new Event("input", { bubbles: true })); o.dirty = !document.getElementById("stp-dirty").hidden;
       const tg = document.getElementById("stp-tagline"); tg.value = "عسل طبيعي"; tg.dispatchEvent(new Event("input", { bubbles: true })); o.tgN = document.getElementById("stp-tg-n").textContent;
@@ -36,29 +39,36 @@ const { chromium, devices } = require("playwright");
         o.liveDom = { pill: document.querySelector(".mys-cur .mys-pill").textContent.trim(), cur: document.querySelector(".mys-cur").classList.contains("ok"), sv: [...document.querySelectorAll(".mys-sc .mys-sv")].map(x => x.textContent.trim()) };
         Object.assign(d2, JSON.parse(keep)); AdminStores.render(); show(); AdminStores.tab("dom"); await W(200); }
       // SEO
-      AdminStores.tab("seo"); await W(300); const st = document.getElementById("stp-seo-title"), sd = document.getElementById("stp-seo-desc");
+      await W(300); const st = document.getElementById("stp-seo-title"), sd = document.getElementById("stp-seo-desc");
       st.value = "عنوان تجريبي للمتجر"; st.dispatchEvent(new Event("input", { bubbles: true })); sd.value = "وصف تجريبي"; sd.dispatchEvent(new Event("input", { bubbles: true }));
       o.prevT = document.getElementById("mys-sr-t").textContent; o.prevD = document.getElementById("mys-sr-d").textContent; o.cnt = document.getElementById("stp-seo-tn").textContent;
       AdminStores.seoDev("d"); o.devD = document.getElementById("mys-sr").classList.contains("d"); AdminStores.seoPrev(); o.prevHide = document.getElementById("mys-sr").hidden; AdminStores.seoPrev();
       o.idxOn = document.getElementById("stp-index").checked; const ix = document.getElementById("stp-index"); ix.checked = false; ix.dispatchEvent(new Event("change", { bubbles: true }));
       o.noDupIdx = document.querySelectorAll("#stp-index").length === 1 && !document.querySelector("#stp-noindex");
-      AdminStores.tab("id"); { const n2 = document.getElementById("stp-name"); n2.value = "ALYSSUM Test"; n2.dispatchEvent(new Event("input", { bubbles: true })); } AdminStores.tab("seo");
+      AdminStores.tab("id"); { const n2 = document.getElementById("stp-name"); n2.value = "ALYSSUM Test"; n2.dispatchEvent(new Event("input", { bubbles: true })); } 
       await AdminStores.save(); await W(600);
       const tj = puts.filter(x => x.path === "assets/data/theme.json").pop(), rb = puts.filter(x => x.path === "robots.txt").pop(), sj = puts.filter(x => /store\.json$/.test(x.path)).pop();
       o.th = tj && JSON.parse(tj.txt); o.robots = rb && rb.txt; o.store = sj && JSON.parse(sj.txt);
       // المتقدمة
-      AdminStores.tab("adv"); await W(300); o.adv = ["الأداء والسرعة", "الأمان والحماية", "إعدادات التشغيل"].every(x => document.querySelector('.mys-pane[data-p="adv"]').textContent.includes(x));
-      o.advNoIndex = !document.querySelector('.mys-pane[data-p="adv"] #stp-index'); o.maint = !!document.getElementById("stp-maintenance") && !!document.querySelector('.mys-pane[data-p="id"] #stp-country') && !!document.querySelector('.mys-pane[data-p="id"] #stp-tz') && !!document.querySelector('.mys-pane[data-p="id"] #stp-kind'); o.noGo = !document.querySelector(".mys-go"); o.idHas = ["الدولة واللغة والعملة والتوقيت", "نوع المتجر", "الاتصال بالمتجر"].every(x => document.querySelector('.mys-pane[data-p="id"]').textContent.includes(x));
+      await W(300); o.adv = ["الأداء والسرعة", "الأمان والحماية", "إعدادات التشغيل"].every(x => document.querySelector('#gset-app').textContent.includes(x));
+      o.advNoIndex = !document.querySelector('#gset-app #stp-index') && !document.querySelector('.mys-pane[data-p="seo"],.mys-pane[data-p="adv"]'); o.maint = !!document.getElementById("stp-maintenance") && !!document.querySelector('.mys-pane[data-p="id"] #stp-country') && !!document.querySelector('.mys-pane[data-p="id"] #stp-tz') && !!document.querySelector('.mys-pane[data-p="id"] #stp-kind'); o.noGo = !document.querySelector(".mys-go"); o.idHas = ["الدولة واللغة والعملة والتوقيت", "نوع المتجر", "الاتصال بالمتجر"].every(x => document.querySelector('.mys-pane[data-p="id"]').textContent.includes(x));
       o.noX2 = document.documentElement.scrollWidth <= innerWidth + 1;
+      { const navs = [...document.querySelectorAll(".side-nav .nav-btn")].map(b => (/Admin\.tab\('([a-z0-9]+)'/.exec(b.getAttribute("onclick") || "") || [])[1]); const i1 = navs.indexOf("store"); o.navOrder = navs[i1 + 1] === "siteseo" && navs[i1 + 2] === "gset";
+        document.querySelectorAll("[id^=tab-]").forEach(e => e.classList.add("hidden")); Admin.tab("siteseo"); await W(300); const ts = document.getElementById("tab-siteseo"), tg = document.getElementById("tab-gset"), tr = document.getElementById("tab-store");
+        o.seoPage = vis(ts) && !!ts.querySelector("#stp-seo-title") && !!ts.querySelector("#stp-index") && !ts.querySelector("#stp-maintenance") && !vis(tg) && !vis(tr);
+        Admin.tab("gset"); await W(300); o.gsetPage = vis(tg) && !!tg.querySelector("#stp-maintenance") && !tg.querySelector("#stp-seo-title") && !vis(ts); o.gsetTitle = /إعدادات عامة/.test(tg.textContent);
+        Admin.tab("store"); await W(300); o.storeOnly = vis(tr) && !vis(ts) && !vis(tg) && !tr.querySelector("#stp-seo-title") && !tr.querySelector("#stp-maintenance") && !!tr.querySelector("#stp-name") && !!tr.querySelector("#stp-dv, .mys-pane[data-p=dom]"); }
       return o;
     }, th);
     const T = th + ": ";
-    t(T + "الرأس: عنوان «مواقعي» + بطاقة الموقع + زر الإنشاء", R.head, R); t(T + "أربعة تبويبات بمحتوى نشط واحد، والهوية أولاً بشعار الموقع", R.tabs === "id,dom,seo,adv" && R.activeOnly === 1 && R.idVisible && R.logoShown, R);
+    t(T + "الرأس: عنوان «مواقعي» + بطاقة الموقع + زر الإنشاء", R.head, R); t(T + "تبويبان (الهوية والدومين) بمحتوى نشط واحد، والهوية أولاً بشعار الموقع", R.tabs === "id,dom" && R.activeOnly === 1 && R.idVisible && R.logoShown, R);
+    t(T + "SEO الموقع وإعدادات عامة صفحتان مستقلتان بعد مواقعي في القائمة، ومواقعي تبقى بالهوية والدومين فقط", R.navOrder && R.seoPage && R.gsetPage && R.gsetTitle && R.storeOnly, R);
     t(T + "قائمة المواقع تُفتح وتُغلق، وبطاقة الإنشاء تُفتح", R.listHidden && R.listOpen && R.listClosed && R.addOpen, R); t(T + "بلا تمرير أفقي (الهوية)", R.noX, R);
     t(T + "تعديل الهوية يظهر «غير محفوظة» وعدّاد الوصف", R.dirty && /9 \/ 160/.test(R.tgN), R);
     t(T + "الدومين: محتوى واحد، ثلاث حالات، ثلاثة خيارات", R.domOnly === "dom" && R.statuses === 3 && R.radios === 3, R);
     t(T + "سجلات DNS الفعلية (لا IP تجريبي) مع نسخ، ولا «متصل» بمجرد إدخال الدومين", R.dnsRows >= 1 && R.noFakeIp && R.cpBtn && R.notConnected && R.stTexts.length === 3, R);
     t(T + "التحقق من صيغة الدومين", R.domErr, R);
+    t(T + "وصول المظهر متأخراً يحدّث صورة المشاركة وحقول SEO والقياسات (لا تبقى الصورة الافتراضية)", R.lateSync && /alyssum-logo\.webp$/.test(R.lateSync.og) && R.lateSync.seo === "عنوان متأخر" && R.lateSync.w === "120", R);
     t(T + "الدومين الذي تُخدَّم منه الصفحة يظهر «متصل» ومربوطاً وDNS مفعّلاً (دليل فعلي)", R.liveDom && /متصل/.test(R.liveDom.pill) && R.liveDom.cur && R.liveDom.sv[0] === "مربوط" && R.liveDom.sv[1] === "مفعّل", R);
     t(T + "معاينة SEO تتحدّث مع الحقول والعدّاد وتبديل الجهاز والإخفاء", R.prevT === "عنوان تجريبي للمتجر" && R.prevD === "وصف تجريبي" && /19 \/ 60/.test(R.cnt) && R.devD && R.prevHide, R);
     t(T + "الفهرسة مفتاح واحد في SEO فقط وغير مكرَّر في المتقدمة", R.idxOn && R.noDupIdx && R.advNoIndex, R);

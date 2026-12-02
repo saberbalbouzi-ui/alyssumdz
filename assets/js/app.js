@@ -281,10 +281,10 @@ const Cart = {
     try{ if(window.PFOrder) PFOrder.send(__order, __pfr, items.map(it=>({ slug: it.slug, vid: it.vid || "", qty: it.qty, price: it.price, title: it.slug }))); }catch(e){}
     const msg = waFill(waTpl("c"), {
       "الموقع": SITE_NAME,
-      "المنتجات": items.map(it=>{ const p = PRODUCTS.find(p=>p.slug===it.slug)||it; return `• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${fmt(Math.round(it.price*it.qty))}`; }).join("\n"),
-      "المجموع": fmt(sub),
-      "الخصم": (discount>0 ? (disc.autoDiscount > 0 ? `\n🎉 ${disc.message}: -${fmt(discount)}` : `\n🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}`) : (couponFreeShip() ? `\n🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : ""),
-      "نوع_التوصيل": dtype==="stop"?"مكتب":"للمنزل", "الولاية": wl.name, "البلدية": commune?" / "+commune:"", "رسم_التوصيل": fmt(fee), "الإجمالي": fmt(total), "الاسم": name, "الهاتف": phone
+      "المنتجات": items.map(it=>{ const p = PRODUCTS.find(p=>p.slug===it.slug)||it; return `• ${p.title}${it.vlabel?" — "+it.vlabel:""} ×${it.qty} = ${waM(Math.round(it.price*it.qty))}`; }).join("\n"),
+      "المجموع": waM(sub),
+      "الخصم": (discount>0 ? (disc.autoDiscount > 0 ? `\n🎉 ${disc.message}: -${waM(discount)}` : `\n🎟️ خصم الكود (${AppliedCoupon.code}): -${waM(discount)}`) : (couponFreeShip() ? `\n🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : ""),
+      "نوع_التوصيل": dtype==="stop"?"مكتب":"للمنزل", "الولاية": wl.name, "البلدية": commune?" / "+commune:"", "رسم_التوصيل": waM(fee), "الإجمالي": waM(total), "الاسم": name, "الهاتف": phone
     });
     try{ const f0 = items[0] && (PRODUCTS.find(x=>x.slug===items[0].slug) || items[0]); trackEvent("Lead", { slug: items[0] && items[0].slug, title: f0 && f0.title, qty: items.reduce((a,i)=>a+i.qty,0), value: total }); if(f0) firePixelPurchase(f0, total, items.reduce((a,i)=>a+i.qty,0)); }catch(e){}
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
@@ -549,7 +549,7 @@ function tyTxt(k, d){ const v = (__checkoutCache && __checkoutCache.ty) ? String
 /* رسالة الطلب على واتساب = قالب نصّي كامل قابل للتعديل من «نموذج الطلب» (waTpl رسالة صفحة المنتج، waTplL سطر المنتج فيها، waTplC رسالة السلة)؛ العناصر بين أقواس {…} تُستبدل ببيانات الطلب، وما فارغ = الافتراضي (يُشتقّ من waGreet/waIntro/waPay القديمة إن وُجدت) */
 const WA_TPL = {
   o: "السلام عليكم {الموقع}،\nأريد طلب:\n\n{المنتجات}\n\nالتوصيل ({نوع_التوصيل} — {الولاية}{البلدية}{المكتب}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}{الحقول_الإضافية}\n\n💵 الدفع عند الاستلام",
-  l: "• {المنتج}\n  الكمية: {الكمية} = {السعر}{العرض}{السعر_الأصلي}{الخصم}",
+  l: "• {المنتج}\n  {الكمية_أو_العرض}\n  السعر: {السعر}{السعر_الأصلي}{الخصم}",
   c: "السلام عليكم {الموقع}، أريد تأكيد طلبي:\n\n{المنتجات}\n\nالمجموع: {المجموع}{الخصم}\nالتوصيل ({نوع_التوصيل} - {الولاية}{البلدية}): {رسم_التوصيل}\n*الإجمالي: {الإجمالي}*\n\nالاسم: {الاسم}\nالهاتف: {الهاتف}"
 };
 function waTpl(k){
@@ -559,10 +559,14 @@ function waTpl(k){
   else if(k === "c"){ if(g) t = t.replace("السلام عليكم {الموقع}،", g); if(i) t = t.replace("أريد تأكيد طلبي:", i); if(y) t += "\n\n" + y; }
   return t;
 }
+/* مبالغ رسالة واتساب بلا فاصل آلاف ولا مسافة ضيّقة: المسافة بين خانات الرقم تعكس ترتيب «3 200» داخل الفقرة العربية فيظهر «200 3»؛ «3200 دج» يبقى سليماً */
+const waM = n => Math.round(Number(n) || 0) + " " + (window.__STORE_CUR || "دج");
+/* نص العرض المجاني في الرسالة: يُحرَّر من «نموذج الطلب» (waOffer) ويقبل {n} المدفوع و{f} المجاني؛ الافتراضي عام */
+function waOfferLine(o){ const c = __checkoutCache || {}, fr = o.free || 0, pd = Math.max(1, o.qty - fr), t = String(c.waOffer || "").replace(/\r/g, "").trim() || "اشترِ {n} واحصل على {f} مجاناً"; return "العرض: " + t.replace(/\{n\}/g, pd).replace(/\{f\}/g, fr); }
 function waFill(t, v){ return String(t).replace(/\{([^{}\n]+)\}/g, (m, k)=>Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m); }
 function waShowOldOn(){ return !(__checkoutCache && __checkoutCache.waShowOld === false); }
 /* سطر الكمية: مع قطعة مجانية يُكتب «3 (2 مدفوعة × 1 600 + 1 مجانية)» ليطابق الإجمالي */
-function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = fmt(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
+function waQtyText(o){ const fr = o.free || 0, pd = Math.max(1, o.qty - fr), u = waM(Math.round(o.price / pd)); return fr ? `${o.qty} (${pd} مدفوعة × ${u} + ${fr} مجانية)` : `${o.qty} × ${u}`; }
 async function loadCheckout(){
   if(__checkoutCache) return __checkoutCache;
   try{
@@ -1562,20 +1566,20 @@ function initProduct(slug){
     try{ trackEvent("Lead", { slug: p.slug, title: p.title, qty: state.offer.qty, value: total }); }catch(e){}
     firePixelPurchase(p, total, state.offer.qty, undefined, fee);
     const __lt = waTpl("l"), __oldOn = !!p.old && waShowOldOn();
-    const __line = (title, qty, price, tail)=>waFill(__lt, Object.assign({ "المنتج": title, "الكمية": qty, "السعر": price, "العرض": "", "السعر_الأصلي": "", "الخصم": "" }, tail || {}));
+    const __line = (title, qty, price, tail, qo)=>waFill(__lt, Object.assign({ "المنتج": title, "الكمية": qty, "الكمية_أو_العرض": qo || ("الكمية: " + qty), "السعر": price, "العرض": "", "السعر_الأصلي": "", "الخصم": "" }, tail || {}));
     const __tail = {
-      "العرض": state.offer.free ? `\n  🎁 العرض: اشترِ 2 واحصل على الثالثة مجاناً` : "",
-      "السعر_الأصلي": __oldOn ? `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${fmt(p.old)} ✂️)` : "",
-      "الخصم": (discount>0 ? `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${fmt(discount)}` : (couponFreeShip() ? `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : "")
+      "العرض": state.offer.free ? `\n  🎁 ` + waOfferLine(state.offer) : "",
+      "السعر_الأصلي": __oldOn ? `\n  (السعر الأصلي${type!=="grouped" && state.offer.qty>1?" للقطعة":""}: ${waM(p.old)} ✂️)` : "",
+      "الخصم": (discount>0 ? `\n  🎟️ خصم الكود (${AppliedCoupon.code}): -${waM(discount)}` : (couponFreeShip() ? `\n  🎟️ كود التوصيل المجاني (${AppliedCoupon.code})` : "")) + (couponGiftTitle() ? `\n  🎁 هدية الكود (${AppliedCoupon.code}): ${couponGiftTitle()}` : "")
     };
     const __blocks = type==="grouped"
-      ? [state.group.kids.map((c,i)=> state.group.qty[i] ? __line(c.title, `${state.group.qty[i]} × ${fmt(c.price)}`, fmt(state.group.qty[i]*c.price), __tail) : "").filter(Boolean).join("\n")]
-      : [__line(p.title + (state.variation ? " — " + variationLabel(p, state.variation) : ""), waQtyText(state.offer), fmt(state.offer.price), __tail)];
-    if(bumpSel) __blocks.push(__line(bumpSel.title + " (إضافة سريعة)", "1 × " + fmt(bumpSel.price), fmt(bumpSel.price)));
+      ? [state.group.kids.map((c,i)=> state.group.qty[i] ? __line(c.title, `${state.group.qty[i]} × ${waM(c.price)}`, waM(state.group.qty[i]*c.price), __tail) : "").filter(Boolean).join("\n")]
+      : [__line(p.title + (state.variation ? " — " + variationLabel(p, state.variation) : ""), waQtyText(state.offer), waM(state.offer.price), __tail, state.offer.free ? waOfferLine(state.offer) : null)];
+    if(bumpSel) __blocks.push(__line(bumpSel.title + " (إضافة سريعة)", "1 × " + waM(bumpSel.price), waM(bumpSel.price)));
     const msg = waFill(waTpl("o"), {
       "الموقع": SITE_NAME, "المنتجات": __blocks.join("\n\n"),
       "نوع_التوصيل": state.dtype==="stop"?"مكتب Stop Desk":"إلى المنزل", "الولاية": state.wilaya.name, "البلدية": commune?"، "+commune:"", "المكتب": desk?" — المكتب: "+desk:"",
-      "رسم_التوصيل": fmt(fee), "الإجمالي": fmt(total), "الاسم": name, "الهاتف": phone,
+      "رسم_التوصيل": waM(fee), "الإجمالي": waM(total), "الاسم": name, "الهاتف": phone,
       "الحقول_الإضافية": Object.entries(extraValues).map(([label,val])=>`\n${label}: ${val}`).join("")
     });
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);

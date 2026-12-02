@@ -68,35 +68,64 @@
   function mountFt(){
     if(!document.querySelector(".side-nav") || document.getElementById("nav-ft")) return;
     var ex = mk("aside", "nav-ex", "", ""); ex.setAttribute("aria-label", "الإعدادات الإضافية");
-    var xh = document.createElement("div"); xh.className = "nx-hd"; var xb = document.createElement("b"); xb.textContent = "الإعدادات الإضافية"; xh.appendChild(xb);
-    var xx = mk("button", "", "small gray nx-x", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', "إغلاق القائمة"); xx.addEventListener("click", function(){ exOpen(false); }); xh.appendChild(xx); ex.appendChild(xh);
+    var xh = document.createElement("div"); xh.className = "nx-hd xm-hd";
+    xh.innerHTML = '<span class="xm-hic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span><span class="xm-ht"><b>الإعدادات والإجراءات</b><small>تحكم سريع في حسابك وموقعك</small></span>';
+    var xbk = mk("button", "", "xm-back", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>', "إغلاق القائمة"); xbk.addEventListener("click", function(){ exOpen(false); }); xh.appendChild(xbk);      /* سهم الخروج في أعلى القائمة */
+    ex.appendChild(xh);
     var ft = mk("div", "nav-ft", "", ""); ex.appendChild(ft); document.body.appendChild(ex);
     var top = document.querySelector("#app .top"), q = function(sel){ return top ? top.querySelector(sel) : null; };
     var shown = function(o){ return o && !o.classList.contains("hidden") && !o.hidden; };
     var tx = function(o, d){ return ((o && o.textContent) || d || "").replace(/\s+/g, " ").trim(); };
-    function sec(t){ var h = document.createElement("p"); h.className = "ft-h"; h.textContent = t; ft.appendChild(h); }
-    function row(label, fn, cls, keep, val){ var b = mk("button", "", "ft-row " + (cls || ""), ""); var l = document.createElement("span"); l.textContent = label; b.appendChild(l);
-      if(val){ var v = document.createElement("span"); v.className = "v"; v.textContent = val; b.appendChild(v); }
-      b.addEventListener("click", function(){ if(!keep) closeAll(); setTimeout(function(){ try{ fn(); }catch(e){} if(keep) setTimeout(T.ftBuild, 250); }, 0); }); ft.appendChild(b); return b; }
+    /* ── القائمة بتصميم «الإعدادات والإجراءات» (طلب صاحب المتجر): بطاقات بأيقونات ملوّنة؛ اللغتان متتاليتان في صفّ، وخيارات المظهر (فاتح/داكن/هولوغرافي) متتالية؛ أزرار وكيلة تنقر الأزرار الأصلية المخفية فلا يتغيّر منطقها ── */
+    var SVG = function(d, n){ return '<svg viewBox="0 0 24 24" width="' + (n || 22) + '" height="' + (n || 22) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var P = { gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+      ask:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', coin:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+      globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>', holo:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12L3 7M12 12v10"/>', ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+      sync:'<path d="M21 12a9 9 0 01-15.5 6.3L3 16M3 12a9 9 0 0115.5-6.3L21 8M21 3v5h-5M3 21v-5h5"/>', trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>', bars:'<path d="M5 20v-6M10 20V8M15 20v-9M20 20V5"/>',
+      out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>', chL:'<path d="M15 6l-6 6 6 6"/>', chU:'<path d="M6 15l6-6 6 6"/>', chD:'<path d="M6 9l6 6 6-6"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
+    var DZ = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><clipPath id="xmz"><circle cx="16" cy="16" r="15"/></clipPath><g clip-path="url(#xmz)"><rect width="16" height="32" fill="#0a7d3b"/><rect x="16" width="16" height="32" fill="#fff"/><circle cx="17" cy="16" r="6.5" fill="#d21034"/><circle cx="19" cy="16" r="5.3" fill="#fff"/><path d="M20.5 12.6l.9 2.7 2.8.1-2.2 1.7.8 2.7-2.3-1.6-2.3 1.6.8-2.7-2.2-1.7 2.8-.1z" fill="#d21034"/></g><circle cx="16" cy="16" r="15" fill="none" stroke="rgba(0,0,0,.12)"/></svg>';
+    var FR = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><clipPath id="xmf"><circle cx="16" cy="16" r="15"/></clipPath><g clip-path="url(#xmf)"><rect width="11" height="32" fill="#1d3f9a"/><rect x="11" width="10" height="32" fill="#fff"/><rect x="21" width="11" height="32" fill="#e1262d"/></g><circle cx="16" cy="16" r="15" fill="none" stroke="rgba(0,0,0,.12)"/></svg>';
+    function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+    function card(extra){ var c = el("div", "xm-card" + (extra ? " " + extra : "")); ft.appendChild(c); return c; }
+    /* صفّ بأيقونة ملوّنة + عنوان + (اختياري) قيمة/عنصر + سهم؛ keep = لا يُغلق الدرج بعد الضغط */
+    function xrow(c, tone, ic, label, fn, o){ o = o || {}; var b = el("button", "xm-row" + (o.cls ? " " + o.cls : ""), ""); b.type = "button";
+      b.appendChild(el("span", "xm-ic " + tone, SVG(P[ic]))); b.appendChild(el("span", "xm-lb", "")).textContent = label;
+      if(o.mid){ var m = el("span", "xm-mid", ""); if(typeof o.mid === "string") m.innerHTML = o.mid; else m.appendChild(o.mid); b.appendChild(m); }
+      if(o.chev !== false) b.appendChild(el("span", "xm-ch", SVG(o.up ? P.chU : P.chL, 20)));
+      if(fn) b.addEventListener("click", function(){ if(!o.keep) closeAll(); setTimeout(function(){ try{ fn(); }catch(e){} if(o.keep) setTimeout(T.ftBuild, 250); }, 0); }); c.appendChild(b); return b; }
+    var langOpen = true;
     T.ftBuild = function(){
       ft.innerHTML = "";
       var ah = q("#ah-btn"), cr = q("#cr-top"), ai = q("#ais-top"), lg = q("#top-lang"), v = q('button[onclick*="SitePreview"]'), up = q("#upd-btn"), au = q("#au-btn"), cc = q("#au-cc"), lo = q(".logout");
-      if(ah || shown(cr) || ai){ sec("اختصارات");
-        if(ah) row(tx(ah, "اسألني"), function(){ ah.click(); });
-        if(shown(cr)) row(tx(cr), function(){ cr.click(); });
-        if(ai){ var on = ai.getAttribute("aria-pressed") === "true"; row("أدوات الذكاء", function(){ ai.click(); }, "", true, on ? "مفعّلة" : "معطّلة"); } }
-      sec("التفضيلات");
-      if(lg) row("اللغة", function(){ lg.click(); }, "", false, tx(lg) === "FR" ? "Français" : "العربية");
-      var sw = document.querySelectorAll("#theme-sw button"); if(sw.length){ var sg = document.createElement("div"); sg.className = "ft-seg";
-        sw.forEach(function(o){ var b = mk("button", "", o.classList.contains("on") ? "on" : "", ""); b.textContent = tx(o); b.addEventListener("click", function(){ o.click(); setTimeout(T.ftBuild, 200); }); sg.appendChild(b); }); ft.appendChild(sg); }
-      sec("الموقع والتحديث");
-      if(v) row(tx(v, "زيارة الموقع"), function(){ v.click(); });
-      if(shown(up)) row(tx(up, "تحديث متاح"), function(){ up.click(); }, "gold");
-      if(au) row(tx(au, "تحديث"), function(){ au.click(); }, "gold");
-      if(cc) row(tx(cc, "مسح الكاش"), function(){ cc.click(); });
-      var lt = T.loadTimes ? T.loadTimes() : ""; if(lt){ var d = document.createElement("details"); d.className = "ft-info"; var sm = document.createElement("summary"); sm.textContent = "معلومات الأداء"; var pr = document.createElement("pre"); pr.textContent = lt; d.appendChild(sm); d.appendChild(pr); ft.appendChild(d); }
-      if(lo) row(tx(lo, "خروج"), function(){ lo.click(); }, "out");      /* آخر عنصر في القائمة */
+      var cur = (typeof AdminI18n !== "undefined" && AdminI18n.lang === "fr") ? "fr" : "ar";
+      /* بطاقة 1: اسألني + الرصيد (+ أدوات الذكاء إن وُجدت) */
+      if(ah || shown(cr) || ai){ var c1 = card();
+        if(ah) xrow(c1, "vio", "ask", tx(ah, "اسألني"), function(){ ah.click(); });
+        if(shown(cr)){ var nb = cr.querySelector("b"); xrow(c1, "yel", "coin", "الرصيد", function(){ cr.click(); }, { mid: nb ? '<span class="xm-badge">' + esc2(tx(nb)) + '</span>' : "" }); }
+        if(ai){ var on = ai.getAttribute("aria-pressed") === "true"; xrow(c1, "vio", "holo", "أدوات الذكاء", function(){ ai.click(); }, { keep: true, mid: '<span class="xm-badge' + (on ? "" : " off") + '">' + (on ? "مفعّلة" : "معطّلة") + '</span>' }); } }
+      /* بطاقة اللغة: اللغتان متتاليتان في صفّ واحد */
+      var c2 = card("xm-lang" + (langOpen ? " open" : "")); var hd = xrow(c2, "lime", "globe", "لغة الواجهة", null, { up: langOpen, keep: true }); hd.addEventListener("click", function(){ langOpen = !langOpen; T.ftBuild(); });
+      if(langOpen){ var lr = el("div", "xm-two"); [["ar", "العربية", DZ], ["fr", "Français", FR]].forEach(function(L){ var b = el("button", "xm-opt" + (cur === L[0] ? " on" : ""), ""); b.type = "button"; b.appendChild(el("span", "xm-fl", L[2])); var t = el("span", "", ""); t.textContent = L[1]; t.dataset.i18nSkip = "1"; b.appendChild(t); if(cur === L[0]) b.appendChild(el("span", "xm-ck", SVG(P.ok, 18)));
+        b.addEventListener("click", function(){ if(cur === L[0]) return; try{ if(typeof AdminI18n !== "undefined" && AdminI18n.set) AdminI18n.set(L[0]); else if(lg) lg.click(); }catch(e){} setTimeout(T.ftBuild, 350); }); lr.appendChild(b); }); c2.appendChild(lr); }
+      /* بطاقة المظهر: الخيارات متتالية (فاتح · داكن · هولوغرافي) */
+      var sw = document.querySelectorAll("#theme-sw button");
+      if(sw.length){ var c3 = card("xm-theme"); var r3 = el("div", "xm-row xm-rowt", ""); r3.appendChild(el("span", "xm-ic lime", SVG(P.sun))); r3.appendChild(el("span", "xm-lb", "")).textContent = "المظهر";
+        var op = el("span", "xm-pills", ""); var order = ["white", "dark"], byM = {}; sw.forEach(function(o){ byM[o.dataset.m] = o; });
+        order.forEach(function(m){ var o = byM[m]; if(!o) return; var b = el("button", "xm-pill" + (o.classList.contains("on") ? " on" : ""), SVG(P[m === "dark" ? "moon" : "sun"], 16)); b.type = "button"; var t = el("span", ""); t.textContent = tx(o); b.appendChild(t); if(o.classList.contains("on")) b.appendChild(el("span", "xm-ck", SVG(P.ok, 18))); b.addEventListener("click", function(){ o.click(); setTimeout(T.ftBuild, 200); }); op.appendChild(b); });
+        var hb = el("button", "xm-pill xm-holo", SVG(P.holo, 16)); hb.type = "button"; var ht = el("span", ""); ht.textContent = "هولوغرافي"; hb.appendChild(ht); hb.title = "المظهر الهولوغرافي (Beta)";
+        hb.addEventListener("click", function(){ closeAll(); setTimeout(function(){ location.href = "admin-preview/spatial-os/index.html?real=1"; }, 60); }); op.appendChild(hb);
+        r3.appendChild(op); c3.appendChild(r3);
+        try{ fetch("admin-preview/spatial-os/index.html", { method: "HEAD", cache: "no-store" }).then(function(r){ if(!r.ok) hb.hidden = true; }).catch(function(){ hb.hidden = true; }); }catch(e){} }
+      /* بطاقة الإجراءات */
+      var c4 = card();
+      if(v) xrow(c4, "gry", "ext", tx(v, "زيارة الموقع"), function(){ v.click(); });
+      if(shown(up)) xrow(c4, "grn", "sync", tx(up, "تحديث الموقع"), function(){ up.click(); }); else if(au) xrow(c4, "grn", "sync", "تحديث الموقع", function(){ au.click(); });
+      if(cc) xrow(c4, "red", "trash", tx(cc, "مسح الكاش"), function(){ cc.click(); });
+      var lt = T.loadTimes ? T.loadTimes() : ""; if(lt){ var ir = xrow(c4, "lime", "bars", "معلومات الأداء", null, { keep: true }); var pre = el("pre", "xm-pre", ""); pre.textContent = lt; pre.hidden = true; c4.appendChild(pre); ir.addEventListener("click", function(){ pre.hidden = !pre.hidden; }); }
+      if(lo){ var c5 = card("xm-out"); xrow(c5, "red", "out", "تسجيل الخروج", function(){ lo.click(); }, { cls: "xm-outr" }); }      /* آخر عنصر */
     };
+    function esc2(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
     T.ftBuild(); setTimeout(T.ftBuild, 1500);
   }
   /* أكورديون المجموعات في الدرج: نستنسخ أزرار #nav-groups داخل .side-nav (يخفيها CSS على الحاسوب)؛ الضغط على رأس المجموعة المفتوحة يطويها */
@@ -189,16 +218,33 @@
     });
   }
   /* قاعدة المنصة (لكل الزبائن): في منتصف الشريط العلوي يظهر شعار المتجر إن وُجد (theme.logo.url) وإلا اسم المتجر (panelName أو اسم الموقع) */
-  var BR = { url: "", sig: "", tried: false };
-  function brandLogo(){ try{ var t = window.Admin && Admin.theme, u = t && t.logo && t.logo.url; if(u) return String(u); }catch(e){} return BR.url; }
+  /* لا وميض «اسم ثم شعار» ولا شعار قديم: المكان محجوز مخفياً حتى يصل المظهر الفعلي (أو 3.5 ثانية) ثم يظهر الشعار أو الاسم؛ والمحفوظ على الجهاز (alyssum_brand_logo) احتياط عند البطء فقط، لأنه قد يكون شعاراً قديماً غيّرتَه من جهاز آخر */
+  var BK = "alyssum_brand_logo", BR = { url: (function(){ try{ return localStorage.getItem(BK) || ""; }catch(e){ return ""; } })(), sig: "", tried: false, done: false };
+  function adm(){ try{ return typeof Admin !== "undefined" ? Admin : null; }catch(e){ return null; } }      /* Admin ليست على window */
+  function themeKnown(){ try{ var A = adm(); return !!(A && A.theme && typeof A.theme === "object" && Object.keys(A.theme).length); }catch(e){ return false; } }
+  function brandLogo(){ try{ if(themeKnown()){ var t = adm().theme, u = t.logo && t.logo.url; return u ? String(u) : ""; } }catch(e){} return BR.url; }
+  /* هوامش الشعار الفارغة (شفافة أو بيضاء) تصغّر محتواه في الشريط: تُقصّ هنا مرة واحدة بالعرض (الملف نفسه لا يتغيّر) */
+  function trimTop(im){
+    try{
+      if(im._tr || !im.naturalWidth) return; im._tr = 1; var W = im.naturalWidth, H = im.naturalHeight; if(W * H > 9e6) return;
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for(var y = 0; y < H; y++) for(var xx = 0; xx < W; xx++){ var i = (y * W + xx) * 4; if(d[i + 3] > 24 && (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238)){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(y < y0) y0 = y; if(y > y1) y1 = y; } }
+      if(x1 < 0) return; var pad = Math.round(Math.max(x1 - x0, y1 - y0) * .03); x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+      var w = x1 - x0 + 1, h = y1 - y0 + 1; if(w * h > W * H * .85) return;
+      var o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); im.src = o.toDataURL("image/png");
+    }catch(e){}
+  }
   function paintBrand(){
     var h = document.querySelector("#app .top>h1"); if(!h) return; if(h.getAttribute("data-t0") == null) h.setAttribute("data-t0", (h.textContent || "").trim());
-    var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", sig = u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
-    h.classList.add("brand"); h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
-    if(u){ var im = document.createElement("img"); im.src = u; im.alt = n; im.onerror = function(){ h.textContent = n; }; h.appendChild(im); } else h.textContent = n;
+    var u = brandLogo(), n = acctName() || h.getAttribute("data-t0") || "", wait = !BR.done && !themeKnown(), sig = (wait ? "w" : "") + u + "|" + n; if(BR.sig === sig && h.classList.contains("brand")) return; BR.sig = sig;
+    try{ if(themeKnown()){ if(u) localStorage.setItem(BK, u); else localStorage.removeItem(BK); } else if(u && !BR.url) localStorage.setItem(BK, u); }catch(e){}
+    h.classList.add("brand"); h.classList.toggle("brand-wait", wait); if(wait){ h.textContent = ""; return; }
+    h.setAttribute("title", n); h.style.cursor = "pointer"; h.textContent = "";
+    if(u){ var im = document.createElement("img"); im.alt = n; im.onerror = function(){ h.textContent = n; }; im.onload = function(){ trimTop(im); }; im.src = u; h.appendChild(im); } else h.textContent = n;
     if(!h._bh){ h._bh = 1; h.addEventListener("click", function(){ try{ Admin.tab("home"); }catch(e){} }); }
   }
   window.AdminPaintBrand = paintBrand;
+  paintBrand._st = BR;      /* للاختبار */
   /* الهاتف: زر ليموني للوحة التحكم (الرئيسية) أقصى اليمين قبل اسم المتجر، وأيقونة ☰ بسطرين غير متساويين (تصميم صاحب المتجر) */
   function mountHome(){
     var top = document.querySelector("#app .top"); if(!top) return;
@@ -211,8 +257,8 @@
   }
   function brandInit(){
     mountHome(); setTimeout(mountHome, 1500); setTimeout(mountHome, 4000); paintBrand();
-    if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.logo && j.logo.url){ BR.url = String(j.logo.url); paintBrand(); } }).catch(function(){}); }catch(e){} }, 2500); }
-    var k = 0, t = setInterval(function(){ try{ var A = window.Admin; if(A && A.renderTheme && !A.__brHook){ A.__brHook = 1; var o = A.renderTheme; A.renderTheme = function(){ var r = o.apply(this, arguments); try{ BR.sig = ""; paintBrand(); }catch(e){} return r; }; } paintBrand(); }catch(e){} if(++k > 20) clearInterval(t); }, 1500);
+    if(!BR.tried){ BR.tried = true; setTimeout(function(){ try{ fetch("assets/data/theme.json", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.logo && j.logo.url && !BR.url){ BR.url = String(j.logo.url); } }).catch(function(){}); }catch(e){} }, 2500); setTimeout(function(){ BR.done = true; BR.sig = ""; paintBrand(); }, 3500); }
+    var k = 0, t = setInterval(function(){ try{ var A = adm(); if(A && A.renderTheme && !A.__brHook){ A.__brHook = 1; var o = A.renderTheme; A.renderTheme = function(){ var r = o.apply(this, arguments); try{ BR.sig = ""; paintBrand(); }catch(e){} return r; }; } paintBrand(); }catch(e){} if(++k > 20) clearInterval(t); }, 1500);
   }
   function boot(){ T.mountSwitch(); mountMore(); mountModalX(); setTimeout(mountModalX, 1500); brandInit(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

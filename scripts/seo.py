@@ -19,6 +19,21 @@ try:
     seo = json.loads(SEO_PATH.read_text(encoding="utf-8")) if SEO_PATH.exists() else {}
 except (OSError, json.JSONDecodeError):
     seo = {}
+# مصدر واحد لهوية الرئيسية: «مواقعي ← SEO الموقع» تكتب في theme.json (ogImage وseoTitle وseoDesc وnoindex) ولها الأسبقية على seo.json؛
+# وإلا أعادت هذه الأداة (عند أي دفع) صورة المشاركة والعنوان والوصف الافتراضية القديمة إلى index.html فتعود الصورة القديمة.
+try:
+    _theme = json.loads((ROOT / "assets/data/theme.json").read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    _theme = {}
+if not isinstance(_theme, dict):
+    _theme = {}
+if str(_theme.get("ogImage") or "").strip():
+    seo["ogImage"] = str(_theme["ogImage"]).strip()
+if str(_theme.get("seoTitle") or "").strip():
+    seo["siteTitle"] = str(_theme["seoTitle"]).strip()
+if str(_theme.get("seoDesc") or "").strip():
+    seo["siteDesc"] = str(_theme["seoDesc"]).strip()
+_site_noindex = _theme.get("noindex") is True
 seo_products = seo.get("products") if isinstance(seo.get("products"), dict) else {}
 raw_noindex = seo.get("noindex", []) if isinstance(seo.get("noindex", []), list) else []
 noindex = {str(x).strip().lower() for x in raw_noindex if str(x).strip()}
@@ -234,7 +249,7 @@ if _soc:
     _org["sameAs"] = _soc
 ld = {"@context": "https://schema.org", "@graph": [_org,
                                                    {"@type": "WebSite", "name": site_title, "url": BASE + "/"}]}
-home_block = (f'{S}\n<link rel="canonical" href="{BASE}/">\n<meta property="og:locale" content="ar_DZ"><meta property="og:site_name" content="{esc(site_title)}"><meta property="og:url" content="{BASE}/">' + ('<!--seo:noindex:start--><meta name="robots" content="noindex"><!--seo:noindex:end-->' if excluded("", "/") else "")
+home_block = (f'{S}\n<link rel="canonical" href="{BASE}/">\n<meta property="og:locale" content="ar_DZ"><meta property="og:site_name" content="{esc(site_title)}"><meta property="og:url" content="{BASE}/">' + ('<!--seo:noindex:start--><meta name="robots" content="noindex"><!--seo:noindex:end-->' if (excluded("", "/") or _site_noindex) else "")
               + f'<meta property="og:type" content="website"><meta property="og:title" content="{esc(site_title)}">' + (f'<meta property="og:description" content="{esc(site_desc)}">' if site_desc else "")
               + '<meta name="twitter:card" content="summary_large_image">'
               + (f'<meta property="og:image" content="{esc(abs_img(seo.get("ogImage")))}">' if seo.get("ogImage") else "")

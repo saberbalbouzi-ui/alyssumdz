@@ -124,7 +124,7 @@ const AdminStores = (() => {
     collect(); seoCollect(); S.dirty = false; const d = S.d; d.updatedAt = new Date().toISOString();
     try { localStorage.setItem(LOCAL, JSON.stringify(d)); } catch (e) { }
     if (!canRemote()) { S.localOnly = true; toast("💾 حُفظت محلياً — اربط النشر ليظهر على موقعك"); syncTitle(); return renderAll(); }
-    await logoPublish(); await robotsPublish();
+    await logoPublish(); await robotsPublish(); await homeMetaPublish();
     try {
       if (typeof GH === "undefined") throw new Error("غير متاح");
       if (!S.sha) { try { S.sha = (await GH.getFile(PATH)).sha; } catch (e) { S.sha = undefined; } }
@@ -349,8 +349,18 @@ const AdminStores = (() => {
     if (cur) { collect(); S.d.deletion = obj; save(); } else { s.del = obj; saveStores(a); renderAll(); }
     notify("طلب حذف الموقع: " + nm + "\nيُحذف نهائياً بتاريخ: " + obj.at.slice(0, 10), "site_delete", { target_name: nm, target_origin: cur ? location.origin : orig(s.url), at: obj.at }, "طلب حذف الموقع: " + nm); toast("🗑️ جُدول حذف الموقع بعد " + DEL_DAYS + " يوماً — يمكنك الإلغاء قبلها");
   }
+  /* حذف نهائي فوري لموقع في قائمتك كان في مرحلة الحذف المجدول: يُشطب من القائمة الآن ويصل الدعم طلب حذف بياناته دون انتظار المدة؛ لا رجعة فيه ويُطلب كتابة اسمه للتأكيد */
+  function purgeSite(id) {
+    const a = stores(), s = a.find(x => x.id === id); if (!s || id === "cur") return; const nm = s.name || "";
+    const T = x => (typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t(x) : x);
+    const t = prompt(T("حذف نهائي للموقع") + " «" + nm + "»\n\n" + T("سيُشطب من قائمتك الآن ويُطلب من المنصة حذف جميع بياناته (المنتجات، الطلبات، الصفحات، الإعدادات…) ولا يمكن التراجع.") + "\n\n" + T("للتأكيد اكتب اسم الموقع كما هو:") + " " + nm);
+    if (t === null) return; if (String(t).trim().toLowerCase() !== nm.trim().toLowerCase()) { toast(T("⚠️ الاسم غير مطابق — لم يُحذف شيء")); return; }
+    saveStores(a.filter(x => x.id !== id)); if (S.open === id) S.open = "";
+    notify("طلب حذف نهائي فوري للموقع: " + nm + "\nبلا انتظار مدة الحذف المجدول.", "site_delete", { target_name: nm, target_origin: orig(s.url), now: true, permanent: true }, "حذف نهائي فوري للموقع: " + nm);
+    renderAll(); toast(T("🗑️ حُذف الموقع نهائياً من قائمتك وطُلب حذف بياناته") + ": " + nm);
+  }
   const delBtn = (id, dl) => dl && dl.at
-    ? '<button class="small warn stp-deling" type="button" onclick="AdminStores.delSite(\'' + id + '\')" title="اضغط لإلغاء الحذف">جارٍ الحذف <span class="stp-cnt">' + (daysLeft(dl.at) > 0 ? daysLeft(dl.at) + ' يوم' : 'اليوم') + '</span> · إلغاء</button>'
+    ? '<div class="stp-delb"><button class="small warn stp-deling" type="button" onclick="AdminStores.delSite(\'' + id + '\')" title="اضغط لإلغاء الحذف">جارٍ الحذف <span class="stp-cnt">' + (daysLeft(dl.at) > 0 ? daysLeft(dl.at) + ' يوم' : 'اليوم') + '</span> · إلغاء</button>' + (id !== "cur" ? '<button class="small gray stp-purge" type="button" onclick="AdminStores.purgeSite(\'' + id + '\')" title="حذف الموقع وبياناته الآن دون انتظار المدة">حذف نهائي</button>' : '') + '</div>'
     : '<button class="small warn" type="button" onclick="AdminStores.delSite(\'' + id + '\')">حذف</button>';
 
   /* ── البحث عن توفّر الدومين (استعلام حقيقي لدى سجلّ كل امتداد) ── */
@@ -421,7 +431,7 @@ const AdminStores = (() => {
     '.stp-deling .stp-cnt{display:inline-block;margin:0 .25rem;padding:0 .45rem;border-radius:999px;background:rgba(255,255,255,.22);font-size:.72rem}.stp-badge{font-size:.7rem;font-weight:800;padding:.1rem .55rem;border-radius:999px;background:rgba(226,254,23,.18);color:var(--g-mint,#16a34a)}.stp-st{font-size:.78rem;font-weight:800}' +
     '.stp-b{display:inline-block;font-size:.75rem;font-weight:800;padding:.1rem .6rem;border-radius:999px;border:1px solid rgba(128,140,150,.4)}.stp-b.ok{background:rgba(170,220,10,.18);border-color:rgba(170,220,10,.6);color:#22c55e}.stp-b.no{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.6);color:#ef4444}.stp-b.mid{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.6);color:#f59e0b}' +
     '.stp-rq{display:flex;gap:.8rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.6rem .8rem;border:1px solid rgba(128,140,150,.35);border-radius:12px;margin:.4rem 0}.stp-dn{margin-inline-end:.3rem}' +
-    '.stp-nwa{margin-top:.5rem}.stp-nwd{display:inline-block;padding:.45rem .8rem;border-radius:10px;border:1px dashed rgba(128,140,150,.5);font-size:1.05rem}.stp-nwr{margin-top:.4rem;min-height:1.6rem}.stp-nwb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.stp-nwo{margin-top:.7rem;padding:.7rem;border:1px solid rgba(128,140,150,.35);border-radius:12px}.stp-chip{cursor:pointer;margin-inline-end:.4rem}.stp-modbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.stp-mod{width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:1.2rem;background:rgba(9,24,18,.985);color:#e8f5ee;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6)}html.white .stp-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}.stp-mh{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}.stp-mh h3{margin:0}.stp-nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.6rem}.stp-tl{display:flex;flex-wrap:wrap;gap:.4rem}.stp-tc{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border:1px solid rgba(128,140,150,.4);border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem}.stp-tc input{width:auto;margin:0}.stp-rt{width:100%;border-collapse:collapse}.stp-rt td{padding:.4rem .5rem;border-bottom:1px solid rgba(128,140,150,.25)}</style>';
+    '.stp-delb{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.stp-purge{border:1px solid rgba(220,38,38,.6)!important;color:#dc2626!important;background:transparent!important}.stp-nwa{margin-top:.5rem}.stp-nwd{display:inline-block;padding:.45rem .8rem;border-radius:10px;border:1px dashed rgba(128,140,150,.5);font-size:1.05rem}.stp-nwr{margin-top:.4rem;min-height:1.6rem}.stp-nwb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.stp-nwo{margin-top:.7rem;padding:.7rem;border:1px solid rgba(128,140,150,.35);border-radius:12px}.stp-chip{cursor:pointer;margin-inline-end:.4rem}.stp-modbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.stp-mod{width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:1.2rem;background:rgba(9,24,18,.985);color:#e8f5ee;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6)}html.white .stp-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}.stp-mh{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}.stp-mh h3{margin:0}.stp-nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.6rem}.stp-tl{display:flex;flex-wrap:wrap;gap:.4rem}.stp-tc{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border:1px solid rgba(128,140,150,.4);border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem}.stp-tc input{width:auto;margin:0}.stp-rt{width:100%;border-collapse:collapse}.stp-rt td{padding:.4rem .5rem;border-bottom:1px solid rgba(128,140,150,.25)}</style>';
   const acctIcon = id => { try { return window.SocialIcons ? '<span style="display:inline-flex;vertical-align:middle;margin-inline-end:.35rem">' + SocialIcons.icon(id, { size: 15, style: "brand", shape: "round" }) + '</span>' : ""; } catch (e) { return ""; } };
   /* ── شعار الموقع (هوية الموقع): يُحفظ في theme.json (theme.logo = {url,width,height}) فيظهر في رأس المتجر وفي شريط اللوحة؛ الصورة تُحوَّل تلقائياً إلى WebP وتُصغَّر إن زادت عن 1000px ── */
   const LG = { nat: null };
@@ -448,13 +458,22 @@ const AdminStores = (() => {
     logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
   }
   function logoFit() { const n = LG.nat; if (!n) return toast("⚠️ ارفع الشعار أولاً"); const h = lgPx($("stp-lg-h").value) || 46; $("stp-lg-w").value = Math.max(40, Math.min(400, Math.round(h * n[0] / n[1]))); logoSize(); }
+  /* قصّ الهوامش الفارغة (شفافة/بيضاء) قبل رفع الشعار: صورة مربّعة بهوامش كبيرة كانت تُظهر الشعار صغيراً في الرأس */
+  async function trimFile(f) {
+    try {
+      const bm = await createImageBitmap(f), W = bm.width, H = bm.height; if (W * H > 16e6) return f; const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, 0, 0); const d = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 24 && (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < 0) return f; const pad = Math.round(Math.max(x1 - x0, y1 - y0) * .03); x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad); const w = x1 - x0 + 1, h = y1 - y0 + 1; if (w * h > W * H * .85) return f;
+      const o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); const blob = await new Promise(r => o.toBlob(r, "image/png")); return blob ? new File([blob], String(f.name || "logo").replace(/\.\w+$/, "") + ".png", { type: "image/png" }) : f;
+    } catch (e) { return f; }
+  }
   async function logoFile(inp) {
-    const f = inp.files && inp.files[0]; if (!f) return; const A = Admin;
+    const f0 = inp.files && inp.files[0]; if (!f0) return; const A = Admin; let f = f0;
     try {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
-      toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…");
+      toast("⏳ جارِ رفع الشعار وتحويله إلى WebP…"); f = await trimFile(f0);
       const nat = await new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); }; im.onerror = () => { res(null); URL.revokeObjectURL(u); }; im.src = u; });
-      const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true });
+      const path = await A.uploadImageFile(f, "assets/img/logo", "logo-", { max: 1000, q: .92, noVariants: true }); LOCALIMG[path] = URL.createObjectURL(f);
       LG.nat = nat; const h = lgPx(($("stp-lg-h") || {}).value) || 46, w = nat ? Math.max(40, Math.min(400, Math.round(h * nat[0] / nat[1]))) : (lgPx(($("stp-lg-w") || {}).value) || 150);
       A.theme = A.theme || {}; A.theme.logo = Object.assign({}, A.theme.logo, { url: path, width: w + "px", height: h + "px" });
       if ($("stp-lg-w")) $("stp-lg-w").value = w; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { }
@@ -465,17 +484,12 @@ const AdminStores = (() => {
   function logoClear() { const A = Admin; A.theme = A.theme || {}; delete A.theme.logo; LG.nat = null; logoMark(); logoPaint(); try { A.renderTheme(); } catch (e) { } toast("تمت إزالة الشعار — اضغط «حفظ إعدادات الموقع» لتفعيل ذلك"); }
   /* نشر الشعار في theme.json دون المساس ببقية المظهر (الخطوط والألوان) */
   async function logoPublish() {
-    if (!S.lgDirty) return; const A = Admin, T = "assets/data/theme.json";
-    try {
-      let cur = A.theme || {}, sha = A.themeSha;
-      if (!sha) { try { const f = await GH.getFile(T); sha = f.sha; cur = JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))); ["logo", "seoTitle", "seoDesc", "ogImage", "noindex"].forEach(k => { const v = (A.theme || {})[k]; if (v === undefined || v === "") delete cur[k]; else cur[k] = v; }); } catch (e) { } }
-      const put = async sh => GH.putFile(T, enc(cur), sh, "شعار الموقع");
-      let r; try { r = await put(sha); } catch (e) { const f = await GH.getFile(T).catch(() => null); r = await put(f && f.sha); }
-      A.themeSha = r && r.content ? r.content.sha : A.themeSha; A.theme = cur; S.lgDirty = false; toast("✅ نُشر شعار الموقع");
-    } catch (e) { toast("⚠️ تعذّر نشر الشعار: " + (e.message || "")); }
+    if (!S.lgDirty) return; const A = Admin;
+    try { await A.themeUpdate(A.theme || {}, "شعار الموقع"); S.lgDirty = false; toast("✅ نُشر شعار الموقع"); }
+    catch (e) { toast("⚠️ تعذّر نشر الشعار: " + (e.message || "")); }
   }
   /* ═══════════ مواقعي (v1.89.1588): رأس موحّد + بطاقة الموقع الحالي + أربعة تبويبات (الهوية، الدومين، SEO، المتقدمة)؛ محتوى واحد للتبويب النشط ═══════════ */
-  const MY = { tab: (() => { try { return localStorage.getItem("alyssum_mys_tab") || "id"; } catch (e) { return "id"; } })(), list: false, add: false, ogDef: undefined, dev: "m", prev: true };
+  const MY = { tab: (() => { try { const v = localStorage.getItem("alyssum_mys_tab"); return v === "dom" ? "dom" : "id"; } catch (e) { return "id"; } })(), list: false, add: false, ogDef: undefined, dev: "m", prev: true };
   const ic = (d, n) => '<svg viewBox="0 0 24 24" width="' + (n || 20) + '" height="' + (n || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const IC = {
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
@@ -494,6 +508,9 @@ const AdminStores = (() => {
     wrench: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>'
   };
   const REL0 = () => (typeof REL !== "undefined" ? REL : "");
+  /* صورة رُفعت للتوّ تكون في المستودع لكنها لا تُخدَّم من الموقع قبل اكتمال النشر (دقيقة تقريباً): نعرض نسخة محلية فوراً، وإن فشل التحميل نعرض «ستظهر بعد النشر» بدل أيقونة مكسورة */
+  const LOCALIMG = {}, imgSrc = p => LOCALIMG[p] || (/^(https?:|data:|blob:)/.test(p) ? p : REL0() + p);
+  const imgTag = p => '<img alt="" src="' + esc(imgSrc(p)) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'mys-ph\',textContent:\'ستظهر بعد النشر\'}))">';
   const siteHost = () => { const dm = S.d.domain || {}; return String((dm.mode === "request" ? "" : dm.value) || SITE().domain || location.hostname).replace(/^https?:\/\//, "").replace(/\/.*$/, ""); };
   const mySites = () => 1 + stores().length;
   const tabBtn = (id, label, icon) => '<button type="button" class="mys-tab' + (MY.tab === id ? " on" : "") + '" data-mt="' + id + '" onclick="AdminStores.tab(\'' + id + '\')" aria-pressed="' + (MY.tab === id) + '">' + ic(IC[icon], 18) + '<span>' + label + '</span></button>';
@@ -520,13 +537,13 @@ const AdminStores = (() => {
       '<button type="button" class="mys-car" onclick="AdminStores.list()" aria-label="مواقعي" aria-expanded="' + MY.list + '">' + ic(IC.chev, 22) + '</button></div>' +
       '<div class="mys-acts"><button type="button" class="mys-b2" onclick="AdminStores.list()" aria-expanded="' + MY.list + '">' + ic(IC.list, 20) + '<span>مواقعي (' + mySites() + ')</span></button><button type="button" class="small mys-new" onclick="AdminStores.newSite()">' + ic(IC.plus, 20) + '<span>إنشاء موقع جديد</span></button></div>';
   }
-  const tabsHtml = () => '<div class="mys-tabs" role="tablist">' + tabBtn("id", "الهوية", "store") + tabBtn("dom", "الدومين", "globe") + tabBtn("seo", "SEO", "search") + tabBtn("adv", "الإعدادات المتقدمة", "gear") + '</div>' +
+  const tabsHtml = () => '<div class="mys-tabs" role="tablist">' + tabBtn("id", "الهوية", "store") + tabBtn("dom", "الدومين", "globe") + '</div>' +
     '<div class="mys-state"><span class="stp-dirty" id="stp-dirty" hidden>● تعديلات غير محفوظة</span>' + (S.localOnly ? '<span class="stp-st" style="color:#f5b04a">محفوظة في هذا المتصفح فقط — اربط النشر لتصل إلى موقعك</span><button class="small" type="button" onclick="Admin.openGhSettings()">ربط النشر الآن</button>' : "") + (S.err ? '<span class="stp-st" style="color:#f87171">' + esc(S.err) + '</span>' : "") + '</div>';
   /* ── صور الهوية (شعار، أيقونة، مشاركة) ── */
   const imgTile = (title, inner, edit, del, id) => '<div class="mys-it"><span class="mys-itl">' + title + '</span><div class="mys-img" id="' + id + '">' + inner + '<span class="mys-ib">' + (edit ? '<label class="mys-ibt" title="تغيير الصورة" aria-label="تغيير الصورة">' + ic(IC.edit, 16) + '<input type="file" accept="image/*" hidden onchange="' + edit + '"></label>' : "") + (del ? '<button type="button" class="mys-ibt del" title="حذف الصورة" aria-label="حذف الصورة" onclick="' + del + '">' + ic(IC.trash, 16) + '</button>' : "") + '</span></div></div>';
-  const ogUrl = () => { const A = typeof Admin !== "undefined" ? Admin : null, o = A && A.theme && A.theme.ogImage; return o ? (/^https?:/.test(o) ? o : REL0() + o) : (MY.ogDef ? MY.ogDef : ""); };
-  const logoInner = () => { const l = lgCur(); return l.url ? '<img alt="" src="' + esc(REL0() + l.url) + '">' : '<span class="mys-ph">' + esc(S.d.name || "") + '</span>'; };
-  const ogInner = () => { const u = ogUrl(); return u ? '<img alt="" src="' + esc(u) + '">' : '<span class="mys-ph">1200×630</span>'; };
+  const ogUrl = () => { const A = typeof Admin !== "undefined" ? Admin : null, o = A && A.theme && A.theme.ogImage; return o ? o : (MY.ogDef ? MY.ogDef : ""); };
+  const logoInner = () => { const l = lgCur(); return l.url ? imgTag(l.url) : '<span class="mys-ph">' + esc(S.d.name || "") + '</span>'; };
+  const ogInner = () => { const u = ogUrl(); return u ? imgTag(u) : '<span class="mys-ph">1200×630</span>'; };
   function paneId() {
     const d = S.d, nm = (d.tagline || "").length;
     return '<details class="mys-card mys-fold" open><summary>' + secHead("store", "هوية الموقع", "معلومات المتجر التي تظهر لزوار موقعك.", '<span class="mys-fc">' + ic(IC.chev, 22) + '</span>') + '</summary><div class="mys-body">' +
@@ -568,14 +585,15 @@ const AdminStores = (() => {
   const rowGo = (lab, btn, fn) => '<div class="mys-rw"><span>' + lab + '</span><button type="button" class="small gray" onclick="' + fn + '">' + btn + '</button></div>';
   function paneAdv() {
     const d = S.d, https = location.protocol === "https:", hasTab = id => !!document.getElementById("tab-" + id);
-    return '<div class="mys-card">' + secHead("gear", "الإعدادات المتقدمة", "خيارات إضافية للتحكم في أداء وأمان موقعك.") +
+    return '<div class="mys-card">' + secHead("gear", "إعدادات عامة", "خيارات إضافية للتحكم في أداء وأمان موقعك.") +
       grp("speed", "الأداء والسرعة", "تحسين سرعة تحميل الموقع وتجربة المستخدم.", hasTab("speed") ? rowGo("فحص سرعة الموقع وتطبيق التحسينات", "فتح أداة السرعة", "Admin.tab('speed')") : '<div class="hint">أداة السرعة غير مفعّلة في إضافاتك.</div>') +
       grp("shield", "الأمان والحماية", "تعزيز أمان موقعك وبيانات عملائك.", '<div class="mys-rw"><span>' + ic(IC.lock, 18) + ' HTTPS (SSL)</span><span class="mys-pill ' + (https ? "ok" : "mid") + '">' + (https ? ic(IC.ok, 18) + '<span>مفعّل</span>' : '<span>غير مفعّل</span>') + '</span></div>' + rowGo("حماية النماذج من الإرسال المتكرر", "إعداد الحماية", "Admin.tab('checkout')")) +
       grp("wrench", "إعدادات التشغيل", "التحكم في حالة الموقع أمام الزوار.", '<div class="mys-rw"><span><b>وضع الصيانة</b><small>إظهار صفحة صيانة مؤقتة للزوار أثناء التحديثات.</small></span>' + swt("stp-maintenance", d.maintenance) + '</div><label class="f">رسالة الصيانة</label><input id="stp-maintMsg" value="' + esc(d.maintMsg) + '" placeholder="الموقع تحت الصيانة حالياً، نعود إليكم قريباً.">') +
       (typeof AdminEdition !== "undefined" ? AdminEdition.cardHtml(AdminEdition.edition()) : '') + subCard() + backupCard() + supCard() +
-      '<div class="mys-save"><button type="button" class="small mys-savebtn" onclick="AdminStores.save()">' + ic(IC.ok, 20) + '<span>حفظ الإعدادات المتقدمة</span></button></div></div>';
+      '<div class="mys-save"><button type="button" class="small mys-savebtn" onclick="AdminStores.save()">' + ic(IC.ok, 20) + '<span>حفظ الإعدادات العامة</span></button></div></div>';
   }
-  function tab(t) { if (!["id", "dom", "seo", "adv"].includes(t)) t = "id"; MY.tab = t; try { localStorage.setItem("alyssum_mys_tab", t); } catch (e) { } document.querySelectorAll(".mys-pane").forEach(p => { p.hidden = p.dataset.p !== t; }); document.querySelectorAll(".mys-tab").forEach(b => { const on = b.dataset.mt === t; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); if (t === "seo") seoPaint(); const el = $("mys-tabs"); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } }
+  /* SEO والإعدادات العامة صفحتان مستقلتان تحت «مواقعي» (قائمة جانبية): الاستدعاء القديم بهما يفتح صفحتيهما */
+  function tab(t) { if (t === "seo" || t === "adv") { try { Admin.tab(t === "seo" ? "siteseo" : "gset"); } catch (e) { } return; } if (!["id", "dom"].includes(t)) t = "id"; MY.tab = t; try { localStorage.setItem("alyssum_mys_tab", t); } catch (e) { } document.querySelectorAll(".mys-pane").forEach(p => { p.hidden = p.dataset.p !== t; }); document.querySelectorAll(".mys-tab").forEach(b => { const on = b.dataset.mt === t; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); const el = $("mys-tabs"); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } }
   function listTog() { MY.list = !MY.list; const e = $("mys-list"); if (e) e.hidden = !MY.list; document.querySelectorAll(".mys-car,.mys-b2[onclick*=list]").forEach(b => b.setAttribute("aria-expanded", MY.list)); const c = document.querySelector(".mys-site"); if (c) c.classList.toggle("open", MY.list); }
   function newSite() { MY.add = !MY.add; const e = $("mys-add"); if (e) { e.hidden = !MY.add; if (MY.add) e.scrollIntoView({ behavior: "smooth", block: "start" }); } }
   function tgCount() { const i = $("stp-tagline"), n = $("stp-tg-n"); if (i && n) n.textContent = i.value.length + " / 160"; }
@@ -595,7 +613,7 @@ const AdminStores = (() => {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { A.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الصورة وتحويلها إلى WebP…");
       const path = await A.uploadImageFile(f, "assets/img/og", "og-", { max: 1400, q: .88, noVariants: true });
-      A.theme = A.theme || {}; A.theme.ogImage = path; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
+      LOCALIMG[path] = URL.createObjectURL(f); A.theme = A.theme || {}; A.theme.ogImage = path; S.metaDirty = true; logoMark(); ogPaint(); toast("✅ رُفعت الصورة — اضغط «حفظ» لنشرها");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
@@ -607,16 +625,19 @@ const AdminStores = (() => {
     try {
       const cfg = typeof GH !== "undefined" && GH.cfg(); if (!cfg || !cfg.token) { toast("⚠️ اربط النشر أولاً"); try { Admin.openGhSettings(); } catch (e) { } inp.value = ""; return; }
       toast("⏳ جارِ رفع الأيقونة…");
-      const bm = await createImageBitmap(f), n = 256, cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; const k = Math.min(n / bm.width, n / bm.height); x.drawImage(bm, (n - bm.width * k) / 2, (n - bm.height * k) / 2, bm.width * k, bm.height * k);
-      const blob = await new Promise(r => cv.toBlob(r, "image/png")), b64 = await Admin.blobToBase64(blob), P = "assets/img/favicon.png"; let sha; try { sha = (await GH.getFile(P)).sha; } catch (e) { }
-      await GH.putFile(P, b64, sha, "أيقونة الموقع"); MY.favT = Date.now(); const im = $("stp-fav-i"); if (im) im.src = REL0() + P + "?t=" + MY.favT; document.querySelectorAll(".mys-av img").forEach(i => { i.src = REL0() + P + "?t=" + MY.favT; }); toast("✅ تم تغيير أيقونة الموقع");
+      const bm = await createImageBitmap(f);
+      /* أيقونة تبويب المتصفح + أيقونة الشاشة الرئيسية للآيفون + أيقونتا التطبيق (192/512) من الصورة نفسها، مربّعة بتوسيط */
+      const mk = async n => { const cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; const k = Math.min(n / bm.width, n / bm.height); x.drawImage(bm, (n - bm.width * k) / 2, (n - bm.height * k) / 2, bm.width * k, bm.height * k); return new Promise(r => cv.toBlob(r, "image/png")); };
+      const out = [["assets/img/favicon.png", 256], ["assets/img/apple-touch-icon.png", 180], ["assets/img/icon-192.png", 192], ["assets/img/icon-512.png", 512]]; let first = null;
+      for (const [P, n] of out) { const blob = await mk(n), b64 = await Admin.blobToBase64(blob); let sha; try { sha = (await GH.getFile(P)).sha; } catch (e) { } await GH.putFile(P, b64, sha, "أيقونة الموقع"); if (!first) first = blob; }
+      const P0 = out[0][0]; MY.favT = Date.now(); LOCALIMG[P0] = URL.createObjectURL(first); const im = $("stp-fav-i"); if (im) im.src = LOCALIMG[P0]; document.querySelectorAll(".mys-av img").forEach(i => { i.src = LOCALIMG[P0]; }); toast("✅ تم تغيير أيقونة الموقع");
     } catch (e) { console.error(e); toast("❌ " + (e.message || e)); }
     inp.value = "";
   }
   /* SEO: العنوان والوصف في theme.json (الصفحة الرئيسية) ← يُجمَعان عند الحفظ */
   function seoCollect() {
     const ti = $("stp-seo-title"), de = $("stp-seo-desc"), ix = $("stp-index"), A = typeof Admin !== "undefined" ? Admin : null; if (!A || (!ti && !ix)) return; A.theme = A.theme || {};
-    if (ti && ti.value.trim() !== String(A.theme.seoTitle || "")) { A.theme.seoTitle = ti.value.trim(); S.lgDirty = true; } if (de && de.value.trim() !== String(A.theme.seoDesc || "")) { A.theme.seoDesc = de.value.trim(); S.lgDirty = true; }
+    if (ti && ti.value.trim() !== String(A.theme.seoTitle || "")) { A.theme.seoTitle = ti.value.trim(); S.lgDirty = true; S.metaDirty = true; } if (de && de.value.trim() !== String(A.theme.seoDesc || "")) { A.theme.seoDesc = de.value.trim(); S.lgDirty = true; S.metaDirty = true; }
     if (ix) { const nx = !ix.checked; if (nx !== (A.theme.noindex === true)) { if (nx) A.theme.noindex = true; else delete A.theme.noindex; S.lgDirty = true; S.robots = true; } }
   }
   /* robots.txt حسب مفتاح الفهرسة (السلوك الفعلي عند الحفظ) */
@@ -628,6 +649,28 @@ const AdminStores = (() => {
       const body = off ? "User-agent: *\nDisallow: /\n" : (/^Disallow: \/\s*$/m.test(cur) && !/Allow: \//.test(cur) ? std : cur || std);
       if (body !== cur) await GH.putFile(P, btoa(unescape(encodeURIComponent(body))), f && f.sha, "فهرسة الموقع في محركات البحث"); S.robots = false;
     } catch (e) { toast("⚠️ تعذّر تحديث ملف الفهرسة: " + (e.message || "")); }
+  }
+  /* المظهر (theme.json) يُحمَّل بعد رسم الصفحة: عند وصوله تُحدَّث صور الهوية (الشعار وصورة المشاركة) وحقول SEO ومفتاح الفهرسة — وإلا بقيت صورة المشاركة الافتراضية للموقع ظاهرة بدل صورتك المحفوظة */
+  function themeSync() {
+    const A = typeof Admin !== "undefined" ? Admin : null; if (!A || !A.theme || !$("stp-name")) return; logoPaint(); ogPaint();
+    const ti = $("stp-seo-title"), de = $("stp-seo-desc"), ix = $("stp-index"); if (ti && de && !S.dirty) { ti.value = A.theme.seoTitle || ""; de.value = A.theme.seoDesc || ""; if (ix) ix.checked = A.theme.noindex !== true; seoPaint(); }
+    const w = $("stp-lg-w"), h = $("stp-lg-h"), l = lgCur(); if (w && h && !S.dirty) { w.value = lgPx(l.width) || 150; h.value = lgPx(l.height) || 46; }
+  }
+  function hookTheme() { let k = 0; const t = setInterval(() => { try { const A = typeof Admin !== "undefined" ? Admin : null; if (A && A.renderTheme && !A.__stHook) { A.__stHook = 1; const o = A.renderTheme; A.renderTheme = function () { const r = o.apply(this, arguments); try { themeSync(); } catch (e) { } return r; }; clearInterval(t); themeSync(); } } catch (e) { } if (++k > 120) clearInterval(t); }, 500); }
+  /* معاينات المشاركة (واتساب، فيسبوك، تيليجرام) وعنوان/وصف البحث تقرؤها الزواحف من HTML الثابت لا من جافاسكربت: نكتب القيم في وسوم الصفحة الرئيسية نفسها (عنوان، وصف، og:image) حين يتغيّر شيء منها */
+  async function homeMetaPublish() {
+    if (!S.metaDirty) return; const A = Admin, T = (A && A.theme) || {}, P = "index.html", host = siteHost();
+    try {
+      const f = await GH.getFile(P); let h = decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, "")))), n = 0; const ea = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      const setM = (re, v) => { if (!v) return; h = h.replace(re, (m, a, b) => { n++; return a + ea(v) + b; }); };
+      const img = T.ogImage ? (/^https?:/.test(T.ogImage) ? T.ogImage : "https://" + host + "/" + String(T.ogImage).replace(/^\//, "")) : "";
+      setM(/(<meta property="og:image" content=")[^"]*(")/i, img); setM(/(<meta name="twitter:image" content=")[^"]*(")/i, img);
+      setM(/(<meta property="og:title" content=")[^"]*(")/i, T.seoTitle); setM(/(<meta name="twitter:title" content=")[^"]*(")/i, T.seoTitle);
+      setM(/(<meta name="description" content=")[^"]*(")/i, T.seoDesc); setM(/(<meta property="og:description" content=")[^"]*(")/i, T.seoDesc); setM(/(<meta name="twitter:description" content=")[^"]*(")/i, T.seoDesc);
+      if (T.seoTitle) h = h.replace(/(<title>)[^<]*(<\/title>)/i, (m, a, b) => { n++; return a + ea(T.seoTitle).replace(/&quot;/g, '"') + b; });
+      if (n) await GH.putFile(P, btoa(unescape(encodeURIComponent(h))), f.sha, "معاينة المشاركة وعنوان الموقع ووصفه");
+      S.metaDirty = false;
+    } catch (e) { toast("⚠️ تعذّر تحديث وسوم الصفحة الرئيسية: " + (e.message || "")); }
   }
   async function siteDot() {
     const e = $("mys-dot"); if (!e) return; if (S.d.maintenance) { e.title = "وضع الصيانة"; return; } const ok = await live(location.origin + "/"); const x = $("mys-dot"); if (x) { x.dataset.s = ok ? "ok" : "bad"; x.title = ok ? "الموقع يعمل" : "تعذّر الوصول إلى الموقع"; }
@@ -686,6 +729,7 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
   const CAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const kindBadge = k => k === "digital" ? ' <span class="stp-badge" style="background:rgba(96,165,250,.25)">💾 رقمي</span>' : (k === "physical" ? ' <span class="stp-badge" style="background:rgba(var(--g-mint-rgb,226,254,23),.2)">🛍️ مادي</span>' : '');
   function renderAll() {
+    if (S.dirty) { try { seoCollect(); } catch (e) { } }      /* عنوان/وصف SEO الذي كتبتَه ولم تحفظه لا يُمحى عند إعادة الرسم (مزامنة/تحميل متأخر كانت تُفرغ الحقل) */
     mountSwitch(); setTimeout(logoPaint, 0);
     const box = $("stores-app"); if (!box) return; const d = S.d, list = stores(), open = S.open || "";
     const row = (id, nm, url, cur, dl, body) => '<div class="stp-site' + (open === id ? " on" : "") + (id === "cur" ? " cur" : "") + '"><div class="stp-sh"><div class="stp-sn"><button type="button" class="stp-car" onclick="AdminStores.tog(\'' + id + '\')" title="إعدادات الموقع" aria-expanded="' + (open === id) + '">' + CAR + '</button><div><b>' + esc(nm) + '</b>' + (cur ? ' <span class="stp-badge">الحالي</span>' : '') + '<br><small dir="ltr">' + esc(url) + '</small></div></div><div>' + delBtn(id, dl) + '</div></div>' + (open === id ? '<div class="stp-sb">' + body + '</div>' : '') + '</div>';
@@ -697,8 +741,11 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
       list.map(s => row(s.id, s.name, s.url.replace(/^https?:\/\//, "").replace(/\/admin\.html$/, ""), false, s.del, other(s))).join("") + ((d.deletion && d.deletion.at) || list.some(s => s.del) ? '<div class="hint" style="margin-top:.5rem">⏳ الموقع المحدّد للحذف يبقى كما هو حتى انتهاء المدة، ويمكنك إلغاء الحذف بالضغط على زر «جارٍ الحذف».</div>' : '') + '</div>' +
       '<div id="mys-add"' + (MY.add ? '' : ' hidden') + '>' + addCard + '</div>' +
       '<div id="mys-tabs">' + tabsHtml() + '</div>' +
-      [["id", paneId], ["dom", paneDom], ["seo", paneSeo], ["adv", paneAdv]].map(x => '<section class="mys-pane" data-p="' + x[0] + '"' + (MY.tab === x[0] ? '' : ' hidden') + '>' + x[1]() + '</section>').join('') + '</div>';
+      [["id", paneId], ["dom", paneDom]].map(x => '<section class="mys-pane" data-p="' + x[0] + '"' + (MY.tab === x[0] ? '' : ' hidden') + '>' + x[1]() + '</section>').join('') + '</div>';
+    { const sh = $("siteseo-app"), gh = $("gset-app"), mk2 = () => { S.dirty = true; const x = $("stp-dirty"); if (x) x.hidden = false; };
+      [[sh, paneSeo], [gh, paneAdv]].forEach(([h, f]) => { if (!h) return; h.innerHTML = '<div class="stp mys">' + f() + '</div>'; if (!h.__stpDirty) { h.__stpDirty = 1; h.addEventListener("input", mk2); h.addEventListener("change", mk2); } }); }
     setTimeout(() => { logoPaint(); seoPaint(); siteDot(); ogDefault(); }, 0);
+    try { const A = Admin; if (A && A.themeRefresh && !S.dirty && Date.now() - (S.thRef || 0) > 45000) { S.thRef = Date.now(); A.themeRefresh().then(ch => { if (ch) themeSync(); }); } } catch (e) { }
     if (!box.__stpDirty) { box.__stpDirty = 1; const mk = e => { S.dirty = true; const x = $("stp-dirty"); if (x) x.hidden = false; }; box.addEventListener("input", mk); box.addEventListener("change", mk); }      /* شريط الحفظ الثابت يُظهر «تعديلات غير محفوظة» */
     { const x = $("stp-dirty"); if (x) x.hidden = !S.dirty; }
     if (S.nw && S.nw.n) nwCheck(S.nw.n);
@@ -711,7 +758,7 @@ html.glass .mys-pill.ok{color:#4ade80}html.glass .mys-pill.mid{color:#fbbf24}
   function country() { const c = ($("stp-country") || {}).value, g = CSUG[c]; if (!g) return; const cc = $("stp-currencyCode"), t = $("stp-tz"), sy = $("stp-currency"); if (cc) cc.value = g[0]; if (sy) sy.value = g[2]; if (t && [...t.options].some(o => o.value === g[1])) { t.value = g[1]; tick(); } }
   function cur() { const c = ($("stp-currencyCode") || {}).value, sy = $("stp-currency"); if (c && sy) sy.value = curSym(c); }
 
-  function boot() { mountSwitch(); load(); supWatch(); }
+  function boot() { mountSwitch(); load(); supWatch(); hookTheme(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  return { tab, list: listTog, newSite, tgCount, domCheck, seoPaint, seoPrev, seoDev, favFile, ogFile, ogClear, logoFile, logoClear, logoSize, logoFit, notify, save, delSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
+  return { tab, list: listTog, newSite, tgCount, domCheck, seoPaint, seoPrev, seoDev, favFile, ogFile, ogClear, logoFile, logoClear, logoSize, logoFit, notify, save, delSite, purgeSite, supNew, supTog, supReply, supLoad, dnsCheck, dnsTell, copy: copyTxt, live, rename: renameStore, open, menu, go, request, dm, tog, country, cur, domainDlg, closeDlg: closeModal, search, sendDomain, recheck, rmReq, nwIn, nwPick, nwOwn, nwKind, newKind, patch, loaded: () => S.loaded, kind: () => S.d.kind || "", nwRequest, createSite, accounts: () => Object.assign({}, (S.d && S.d.social) || {}), render: renderAll, data: () => S.d, stores };
 })();
