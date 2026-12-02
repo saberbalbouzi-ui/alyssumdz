@@ -1968,5 +1968,7 @@
  "عدد المدفوع و": "nombre de pièces payantes et",
  "عدد المجاني، مثال: «2 علب": "nombre de pièces gratuites, ex. : « 2 boîtes",
  "قارورة عسل مجاناً»": "flacon de miel offert »",
- "اشترِ {n} واحصل على {f} مجاناً": "Achetez {n} et recevez {f} offert(s)"
+ "اشترِ {n} واحصل على {f} مجاناً": "Achetez {n} et recevez {f} offert(s)",
+ "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات».": "Les alertes sont désactivées. Activez-les dans l'onglet « Paramètres ».",
+ "التنبيهات مطفأة. فعّلها من تبويب «الإعدادات»": "Les alertes sont désactivées. Activez-les dans l'onglet « Paramètres »"
 }
