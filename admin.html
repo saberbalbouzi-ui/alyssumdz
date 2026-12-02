@@ -8802,7 +8802,7 @@ const Admin = {
         { key:"fromWilayaName", label:"ولاية الانطلاق (ولاية مستودعك عند WeCan)", type:"select", options:"wilayas", required:false },
         { key:"priceSrc", label:"مصدر أسعار الولايات: اتركه فارغاً = جدولك المحفوظ (الذي كان مدمجاً سابقاً)، أو اكتب api لاعتماد الأسعار التي يرجعها حسابك عند «جلب الأسعار» (الجدول المحفوظ يملأ الولايات غير المجلوبة فقط)", type:"text", required:false },
         { key:"optionsFix", label:"خيارات الشحن لكل ولاية بحسب الناقل (إن كانت الشركة تجمع عدة ناقلين): «رقم الولاية=الناقل:منزل/مكتب، الناقل:منزل/مكتب» وتفصل الولايات بـ ؛ — مثال: 30=ZR:900/650، WeCanServices:900/750 ؛ 8=ZR:900/650، WeCanServices:1300/1100 — يُعتمد الأرخص لكل نوع في المتجر، وتظهر كلها في الطلب اليدوي", type:"text", required:false },
-        { key:"optionsToStore", label:"اعتماد الأرخص بين الناقلين سعراً في المتجر لهذه الشركة: اكتب 1 للتفعيل (فارغ = المتجر لا يتأثر بالخيارات وتبقى أسعار المناطق أو أسعار الشركة كما هي؛ الطلب اليدوي يعرض الخيارات في الحالتين)", type:"text", required:false },
+        { key:"optionsToStore", label:"عرض أرخص ناقل فقط للزبون (سعراً ومكاتب) في المتجر لهذه الشركة: اكتب 1 للتفعيل — يرى الزبون سعراً واحداً ومكاتب الناقل الأقل رسماً في ولايته دون أي ذكر للمقارنة (فارغ = المتجر لا يتأثر بالخيارات وتبقى أسعار المناطق أو أسعار الشركة كما هي؛ الطلب اليدوي يعرض الخيارات في الحالتين)", type:"text", required:false },
         { key:"priceFix", label:"تعديل أسعار ولايات (اختياري — يُوضع فوق تعريفة WeCan المدمجة ويغيّر ما تكتبه فقط): رقم الولاية=منزل/مكتب، مثال 8=900/650 (يفصل بينها فاصلة)", type:"text", required:false },
       ],
       cl(v){ return String(v||"").replace(/[\u200b-\u200f\u202a-\u202e\ufeff"'“”‘’\s]/g, ""); },
@@ -9561,14 +9561,16 @@ const Admin = {
     this.enabledCompanyKeys().forEach(k=>{ let pr = (this.deliveryCfg[k]||{}).prices; if(all[k].tariff || (this.deliveryCfg[k] || {}).priceBase || (this.deliveryCfg[k] || {}).priceFix || (this.deliveryCfg[k] || {}).optionsFix || (this.deliveryCfg[k] || {}).options) pr = this.applyPriceFix(pr || {}, this.deliveryCfg[k] || {}, k); if(all[k].feesRequest && pr && Object.keys(pr).length) companies[k] = { name: all[k].name, prices: pr, adj: Number((this.deliveryCfg[k]||{}).adj) || 0, ...(all[k].ownTariff ? { own: 1 } : {}) }; if((this.deliveryCfg[k]||{}).adjMode === "wilaya") companies[k].adjMode = "wilaya"; try{ const wl = this.wilListOf(k); if(wl) companies[k].wl = wl; }catch(e){} });
     const st = this.pricingState();
     const dk = (()=>{ try{ return this.activeCompanyKey(); }catch(e){ return ""; } })(), dco = dk && all[dk];
-    return { def: st.key || "", dk: dk || "", dp: String((dk && this.deliveryCfg[dk] && this.deliveryCfg[dk].deskPrio) || ""), companies, sup: this.communeSup(), cp: this.communeCp(), nd: this.communeNd(), noStop: !!(dco && !dco.centersRequest) };      // شركة افتراضية بلا قائمة مكاتب: لا Stop Desk في المتجر
+    /* الأرخص فقط للزبون (دون ذكر «الأرخص»): حين يُفعَّل «اعتماد الأرخص بين الناقلين» للشركة الافتراضية يُنشر لكل ولاية اسم الناقل الأرخص مكتباً (cd) فيعرض المتجر مكاتبه وحدها وسعره الواحد */
+    const cd = {}; try{ const cf = (dk && this.deliveryCfg[dk]) || {}; if(dk && String(cf.optionsToStore || "").trim() === "1"){ const O = this.optionsOf(cf); Object.keys(O).forEach(w=>{ const L = (O[w] || []).filter(x=>Number(x.s) > 0 && x.b); if(!L.length) return; const b = L.reduce((m, x)=>Number(x.s) < Number(m.s) ? x : m, L[0]), word = String(b.b).toLowerCase().replace(/[^a-z0-9]/g, ""); if(word) cd[w] = word; }); } }catch(e){}
+    return Object.assign({ def: st.key || "", dk: dk || "", dp: String((dk && this.deliveryCfg[dk] && this.deliveryCfg[dk].deskPrio) || ""), companies, sup: this.communeSup(), cp: this.communeCp(), nd: this.communeNd(), noStop: !!(dco && !dco.centersRequest) }, Object.keys(cd).length ? { cd } : {});      // شركة افتراضية بلا قائمة مكاتب: لا Stop Desk في المتجر
   },
   /* ينشر ship-co.json (تسعير التوصيل للمتجر) بلا commits زائدة: (١) لا يُنشر إن لم يتغيّر المحتوى عمّا هو منشور (كان كل فتح للّوحة/مزامنة يكتب commit جديداً بحقل updated فقط فيلغي نشر الموقع)، (٢) إن تغيّر يُنشر مرة كل 3 أيام على الأكثر ما لم يُطلب force (تغيير صريح من المستخدم) */
   async publishShipCo(force){
     try{
       const d = this.shipCoData();
       if(typeof PBApp === "undefined" || !PBApp.putJson) return;
-      const body = { def: d.def, dk: d.dk, dp: d.dp, noStop: d.noStop, companies: d.companies, sup: d.sup, cp: d.cp, nd: d.nd }, norm = o=>{ try{ return JSON.stringify(o, (k,v)=> (v && typeof v === "object" && !Array.isArray(v)) ? Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x], r), {}) : v); }catch(e){ return ""; } };
+      const body = Object.assign({ def: d.def, dk: d.dk, dp: d.dp, noStop: d.noStop, companies: d.companies, sup: d.sup, cp: d.cp, nd: d.nd }, d.cd ? { cd: d.cd } : {}), norm = o=>{ try{ return JSON.stringify(o, (k,v)=> (v && typeof v === "object" && !Array.isArray(v)) ? Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x], r), {}) : v); }catch(e){ return ""; } };
       let cur = null; try{ const r = await fetch("assets/data/ship-co.json", { cache:"no-store" }); if(r.ok) cur = await r.json(); }catch(e){}
       if(cur){ const c2 = Object.assign({}, cur); delete c2.updated; if(norm(c2) === norm(body)) return; }      // لا تغيير ← لا commit
       const K = "alyssum_shipco_pub_at", last = +(localStorage.getItem(K) || 0), DAY3 = 3 * 864e5;
