@@ -2376,5 +2376,19 @@
   "k": "logo site identité du site image du logo téléverser webp dimensions largeur hauteur en-tête boutique barre panneau nom de la boutique",
   "a": "Dans **Mes sites → Identité du site**, la carte **Logo du site** : cliquez sur **Téléverser le logo** et choisissez une image ; elle est convertie automatiquement en WebP et réduite si elle dépasse 1000px. Idéal : largeur 600px et hauteur 150–200px, fond transparent. Réglez la **hauteur** et la **largeur** du logo (la largeur suit le ratio de l'image, et le bouton **Ajuster la largeur selon le ratio de l'image** recalcule), l'aperçu indique le ratio et s'il est adapté. Cliquez sur **Enregistrer les réglages du site** pour le publier. Il s'affiche dans l'en-tête de la boutique et dans la barre du panneau ; sans logo, le nom de la boutique s'affiche.",
   "go": "store"
+ },
+ {
+  "id": "pb-static-edit",
+  "t": "Modifier les pages statiques (comme SABER DIGITAL PRO) dans l'éditeur",
+  "k": "page statique static modifier page prête saber digital pro ouvrir dans l'éditeur html restaurer l'original sauvegarde langues français arabe anglais صفحة ثابتة static تعديل صفحة جاهزة saber digital pro فتح في المطور html استرجاع الأصل نسخة احتياطية لغات فرنسي عربي إنجليزي",
+  "a": "Les pages prêtes en trois langues (comme **SABER DIGITAL PRO**) apparaissent dans la section Pages avec l'étiquette **Page statique**. Chaque langue a un bouton **Aperçu** et un bouton **Modifier** : le second ouvre la page dans l'éditeur avec ses sections d'origine, à l'identique (mêmes couleurs, images et polices). Modifiez un texte ou une section puis cliquez sur **« Enregistrer et publier »** : la modification est écrite directement dans la page et **l'original reste sauvegardé** pour que vous le restauriez d'un clic (**Restaurer la page d'origine**). Les scripts, le sprite d'icônes et les données SEO restent intacts. **À noter :** chaque langue se modifie séparément, et si la page est un jour régénérée depuis ses fichiers sources, cela remplacera les modifications enregistrées.",
+  "go": "builder"
+ },
+ {
+  "id": "pb-img-opt",
+  "t": "Optimiser les images à la publication (tailles adaptatives)",
+  "k": "optimiser images vitesse de la page srcset adaptatives tailles téléphone tablette LCP publier plus rapide désactiver grandes images تحسين الصور سرعة الصفحة srcset متجاوبة مقاسات هاتف تابلت LCP نشر صفحة أبطأ أسرع إيقاف التحسين صور كبيرة",
+  "a": "À chaque **« Enregistrer et publier »**, l'éditeur prépare pour chaque image de votre page des **versions plus petites** (480, 720, 960 et 1280 px) et indique à chaque appareil de ne charger que **la taille qui lui convient** : le téléphone devient nettement plus rapide, les sauts de mise en page pendant le chargement disparaissent et **la première image se charge en priorité**. L'apparence de la page et les réglages de l'éditeur ne changent pas, et les pages déjà publiées ne sont pas touchées tant qu'elles ne sont pas republiées. Pour le désactiver sur une page, décochez **« Optimiser les images à la publication »** dans les réglages de la page : à sa prochaine publication elle revient à son état précédent. L'échec de préparation d'une image n'empêche pas la publication : cette image reste comme avant.",
+  "go": "builder"
  }
 ]

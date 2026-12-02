@@ -231,9 +231,9 @@ function allowedPath(string $p): bool {
     if (in_array($p, ['assets/js/data.js', 'assets/js/wilayas.js', 'index.html', 'shop.html', 'account.html', 'cart.html'], true)) return true;      // shop/account تُولَّدان من الرئيسية المحفوظة (admin-shoppages.js) بعد تثبيت قالب
     if (preg_match('#^assets/data/[a-z0-9_-]+\.json$#i', $p)) return true;
     if (preg_match('#^p/[a-z0-9][a-z0-9-]{0,80}/index(\.[a-z0-9]+)?\.html$#', $p)) return true;
-    if (preg_match('#^lp/[a-z0-9][a-z0-9-]{0,60}/index\.html$#', $p)) return true;            // صفحات الهبوط (منشئ الصفحات)
+    if (preg_match('#^lp/[a-z0-9][a-z0-9-]{0,60}(/[a-z]{2,3})?/index\.html$#', $p)) return true;            // صفحات الهبوط (منشئ الصفحات)
     if (preg_match('#^assets/pages/([a-z0-9][a-z0-9-]{0,60}|index)\.json$#', $p)) return true;
-    if (preg_match('#^assets/pages/_conv/(home|p-[a-z0-9][a-z0-9-]{0,80})(\.orig\.html|\.json)$#', $p)) return true;      // نسخة الأصل ومصدر التحرير للصفحات المحوَّلة في المطوّر (الرئيسية/المنتج): بدونها يفشل «حفظ مباشر» بعد تثبيت قالب على الرئيسية
+    if (preg_match('#^assets/pages/_conv/(home|p-[a-z0-9][a-z0-9-]{0,80}|st-[a-z0-9][a-z0-9-]{0,60}(_[a-z]{2,3})?)(\.orig\.html|\.json)$#', $p)) return true;      // نسخة الأصل ومصدر التحرير للصفحات المحوَّلة في المطوّر (الرئيسية/المنتج): بدونها يفشل «حفظ مباشر» بعد تثبيت قالب على الرئيسية
     if (preg_match('#^assets/img/[a-z0-9_-]+(/[a-z0-9_ ()-]+)*/[a-zA-Z0-9_ ()-]+\.(webp|png|jpe?g|gif)$#', $p)) return true;
     return false;
 }

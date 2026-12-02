@@ -12,8 +12,15 @@ const PBConvert = (() => {
   const hex = c => { const m = String(c || "").match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/); if (!m) return ""; if (m[4] !== undefined && +m[4] < .5) return ""; return "#" + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, "0")).join(""); };
   const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const SKIP = "script,style,noscript,template,link,meta,header.site,footer.site,.topbar,.drawer,.drawer-bg,#drawer,#drawer-bg,#agent,[id^=agent],.acc-btn,.cart-btn,.crumbs,.sr-only,.ch-share-btn,#ch-float,#ch-share,.sticky-order,.pbx-ov,.sticky-cta";
-  const key = (kind, slug) => kind === "home" ? "home" : "p-" + slug;
-  const path = (kind, slug) => kind === "home" ? "index.html" : "p/" + slug + "/index.html";
+  const key = (kind, slug) => kind === "home" ? "home" : kind === "static" ? "st-" + String(slug).replace(/\//g, "_") : "p-" + slug;
+  const path = (kind, slug) => kind === "home" ? "index.html" : kind === "static" ? "lp/" + slug + "/index.html" : "p/" + slug + "/index.html";
+  /* صفحة ثابتة جاهزة (lp/<slug>[/<لغة>]/): تُفتح كأقسام HTML أصلية بأنماطها (بلا تفكيك) وتُحفظ فوق ملفها مع نسخة احتياطية للاسترجاع */
+  const stBase = slug => "../".repeat(String(slug).split("/").filter(Boolean).length + 1), stDir = slug => "lp/" + String(slug).replace(/^\/|\/$/g, "") + "/";
+  const stCss = css => css.replace(/(^|[,{}\s])(?::root|html|body)(?=[\s,{.:\[>+~]|$)/g, "$1.pb-st-wrap")
+    .replace(/(\.pb-st-wrap(?:\s*,\s*\.pb-st-wrap)*)\s*\{([^{}]*)\}/g, (m, sel, body) => sel + "{" + body.replace(/min-height\s*:\s*[\d.]+[dsl]?vh\s*;?/g, "") + "}")      // min-height:100vh على body كان يتضخّم داخل إطار القماش (ارتفاعه يتبع محتواه) فيُضاعف كل قسم
+    .replace(/(\.pb-st-wrap\s*::?(?:before|after)[^{}]*)\{([^{}]*)\}/g, (m, sel, body) => sel + "{" + body.replace(/position\s*:\s*fixed/g, "position:absolute") + "}")      // طبقات الخلفية الثابتة (position:fixed) كانت تُكرَّر بعدد الأقسام بحجم الإطار الكامل فيتوقف الرسم
+    .replace(/(-?[\d.]+)[dsl]?vh\b/g, "calc($1*var(--pbst-vh,7.6px))") + "\n.pb-st-wrap{position:relative;isolation:isolate}";      // وحدات الشاشة تُثبَّت على ارتفاع افتراضي (لا حلقة نموّ للإطار)      // :root/html/body ← غلاف كل قسم (متغيّرات الألوان والخط تصل أقسام القماش)
+  const stUnwrap = code => { if (!/data-pbst/.test(code)) return code; const d = new DOMParser().parseFromString("<body>" + code + "</body>", "text/html"), w = d.body.firstElementChild; return w && w.hasAttribute("data-pbst") ? w.innerHTML : code; };
 
   const dec = f => decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))));
   const siteBase = () => location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
@@ -267,6 +274,23 @@ const PBConvert = (() => {
       const h = l.getAttribute("href") || ""; if (!h || /^(https?:)?\/\//.test(h)) continue;
       try { const u = new URL(h, from).href, r = await fetch(u); if (r.ok) css += absCss(await r.text(), u) + "\n"; } catch (e) { }
     }
+    if (kind === "static") {
+      const lang = doc.documentElement.getAttribute("lang") || "", dir = doc.documentElement.getAttribute("dir") || "ltr";
+      const wrap = el => '<div data-pbst="1" class="pb-st-wrap" dir="' + esc(dir) + '" lang="' + esc(lang) + '">' + el.outerHTML + "</div>";
+      const rawS = (grp, el) => { const sec = mkS([mkC([mkW("html", { code: wrap(el), src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sec.grp = grp; return sec; };
+      const out = [];
+      [...doc.body.children].forEach(el => {
+        if (el.matches("script,style,link,noscript,template")) return;
+        if (el.matches("svg")) { const sp = mkS([mkC([mkW("html", { code: el.outerHTML, src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sp.grp = "top"; sp.sprite = true; out.push(sp); return; }      // مخزن الأيقونات: يظهر في القماش ولا يُكتب ثانية عند الحفظ
+        if (el.matches("main")) { [...el.children].forEach(c => { if (!c.matches("script,style,link,noscript,template")) out.push(rawS("main", c)); }); return; }
+        const g = GROUP(el); if (g) out.push(rawS(g, el));
+      });
+      const page = newPage(title || slug, "st-" + String(slug).replace(/\//g, "-"));
+      page.sections = out.length ? out : [mkS([mkC([mkW("heading", { text: title || "صفحة" })])], {})];
+      page.header = false; page.footer = false; page.css = stCss(css); page.bg = "#ffffff";
+      const t = doc.title || ""; if (t) page.seoTitle = t; const md = doc.querySelector('meta[name="description"]'); if (md) page.desc = md.content || "";
+      page.shell = text; page.origin = { kind: "static", slug, direct: false, raw: true, native: false }; return page;
+    }
     const AG = "#agent,[id^=agent],[class*=agent],#avatar,.avatar-bubble";      // الوكيل الذكي يُستثنى من المطوّر
     const raw = (grp, el) => { const sec = mkS([mkC([mkW("html", { code: el.outerHTML, src: "orig" })])], { layout: "full", pad: { d: [0, 0, 0, 0], m: [0, 0, 0, 0] }, gap: { d: 0 } }); sec.grp = grp; return sec; };
     const secs = [], top = [], bot = [], native = true;
@@ -300,6 +324,7 @@ const PBConvert = (() => {
     toast("⏳ جارِ فتح الصفحة في المطوّر…");
     try {
       PBBind.reset(); PBEd.hide(); const k = key(kind, slug); let page = null;
+      if (kind === "static") { page = await build(kind, slug, (opt && opt.title) || slug, ""); try { await GH.getFile("assets/pages/_conv/" + k + ".orig.html"); page.origin.direct = true; } catch (e) { } PBApp.open(page, page.slug, true); PBApp.E.dirty = true; toast("✅ فُتحت الصفحة الثابتة في المطوّر بأقسامها الأصلية — عدّل ما تشاء ثم «حفظ ونشر» (يبقى الأصل محفوظاً للاسترجاع)"); return; }      // الملف المنشور هو المصدر دائماً (بلا نسخة JSON قديمة)
       if (!(opt && opt.fresh)) try { const f = await GH.getFile("assets/pages/_conv/" + k + ".json"); const p = JSON.parse(dec(f)); if (p && p.origin && p.origin.direct && p.shell && p.origin.native) page = p; } catch (e) { }      // نسخة محفوظة سابقاً (تُستعمل ما دامت هي المنشورة)
       if (!page) {
         const pr = kind === "product" ? (Admin.products || []).find(x => x.slug === slug) : null;
@@ -313,7 +338,7 @@ const PBConvert = (() => {
   }
   /* ── نافذة «حفظ ونشر» لصفحة قادمة من المنتج/الرئيسية ── */
   function ask() {
-    const P = PBApp.E.page, o = P.origin, name = o.kind === "home" ? "الصفحة الرئيسية" : "صفحة المنتج";
+    const P = PBApp.E.page, o = P.origin, name = o.kind === "home" ? "الصفحة الرئيسية" : o.kind === "static" ? "الصفحة الثابتة" : "صفحة المنتج";
     const bg = document.createElement("div"); bg.id = "pbc-ask";
     bg.style.cssText = "position:fixed;inset:0;z-index:2147483200;background:rgba(10,20,16,.6);display:grid;place-items:center;padding:16px;font-family:inherit;direction:rtl";
     const btn = "border:0;border-radius:12px;padding:.8rem 1rem;font:inherit;font-weight:800;cursor:pointer;width:100%;text-align:right;";
@@ -348,11 +373,13 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
     P.origin = Object.assign({}, o, { direct: true });
     const doc = new DOMParser().parseFromString(P.shell, "text/html"), out = { top: [], main: [], bot: [] };
     let last = "main", native = false;
+    const sbase = o.kind === "static" ? stBase(o.slug) : o.kind === "home" ? "" : "../../";
     (P.sections || []).forEach(sec => {
+      if (sec.sprite) return;      // مخزن أيقونات الصفحة الثابتة: يبقى في ملفها كما هو
       const g = sec.grp || last; last = g;
       const ws = (sec.cols || []).flatMap(c => c.widgets || []), isRaw = sec.grp && (sec.cols || []).length === 1 && ws.length === 1 && ws[0].type === "html" && !(sec.free || []).length;
-      if (isRaw) { out[g].push(PBBind.bake(ws[0].set.code || "", o)); return; }
-      native = true; const r = PB.renderSections({ sections: [sec], product: o.kind === "product" ? o.slug : (P.product || "") }, Object.assign({ base: o.kind === "home" ? "" : "../../", edit: false, inlineOrder: o.kind === "product" }, ctx));
+      if (isRaw) { out[g].push(o.kind === "static" ? stUnwrap(ws[0].set.code || "") : PBBind.bake(ws[0].set.code || "", o)); return; }
+      native = true; const r = PB.renderSections({ sections: [sec], product: o.kind === "product" ? o.slug : (P.product || "") }, Object.assign({ base: sbase, edit: false, inlineOrder: o.kind === "product" }, ctx));
       let hh = r.html; if (sec.grp && ws.length === 1 && /^(shdr|sbar|sfoot)$/.test(ws[0].type)) { const dd = new DOMParser().parseFromString("<body>" + hh + "</body>", "text/html"), w0 = dd.body.querySelector("[data-pbw],.pb-sf"); if (w0) { let q = w0.parentElement; while (q && q !== dd.body) { q.classList.add("pb-dc"); q = q.parentElement; } hh = dd.body.innerHTML; } }      // يبقى الهيدر/الشريط/الفوتر عنصراً مباشراً في الصفحة (لا يعيق التثبيت sticky)
       out[g].push("<style>.pb-dc{display:contents!important}" + r.css + "</style>" + hh);
     });
@@ -370,12 +397,12 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
     }
     if (native) {
       const st = doc.createElement("style"); st.id = "pb-native"; st.textContent = PB.BASE_CSS; doc.head.appendChild(st);
-      const sc = doc.createElement("script"); sc.textContent = "var __pbBase=" + JSON.stringify(o.kind === "home" ? "" : "../../") + ";var __pbSlug=\"\";var __pbMeta={};" + PB.RUNTIME_JS; doc.body.appendChild(sc);
+      const sc = doc.createElement("script"); sc.textContent = "var __pbBase=" + JSON.stringify(sbase) + ";var __pbSlug=\"\";var __pbMeta={};" + PB.RUNTIME_JS; doc.body.appendChild(sc);
     }
     { const old = doc.getElementById("pb-tpl-css"); if (old) old.remove(); if (P.tplCss) { const st2 = doc.createElement("style"); st2.id = "pb-tpl-css"; st2.textContent = P.tplCss; doc.head.appendChild(st2); } }      // أنماط قالب مثبَّت (مثل «أليسوم»): خلفية الصفحة والتأثيرات العامة
     const html = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
-    await GH.putFile(pth, btoa(unescape(encodeURIComponent(html))), cur && cur.sha, "نشر " + (o.kind === "home" ? "الصفحة الرئيسية" : "صفحة المنتج " + o.slug) + " من المطوّر");
-    await put("assets/pages/_conv/" + k + ".json", P, "مصدر تحرير المطوّر: " + k);
+    await GH.putFile(pth, btoa(unescape(encodeURIComponent(html))), cur && cur.sha, "نشر " + (o.kind === "home" ? "الصفحة الرئيسية" : o.kind === "static" ? "الصفحة الثابتة " + o.slug : "صفحة المنتج " + o.slug) + " من المطوّر");
+    if (o.kind !== "static") await put("assets/pages/_conv/" + k + ".json", P, "مصدر تحرير المطوّر: " + k);      // الصفحة الثابتة: الملف المنشور هو المصدر
     if (o.kind === "home" && typeof ShopPages !== "undefined") { try { await ShopPages.sync(html); } catch (e) { console.warn("ShopPages", e); } }      // صفحتا المتجر/الفئات وحسابي تتبعان هوية الرئيسية المنشورة
   }
   async function restore(kind, slug) {
@@ -389,7 +416,7 @@ ${o.direct ? `<button data-m="restore" style="${btn}background:#fbe9e7;color:#b3
       toast("✅ استُرجعت الصفحة الأصلية (قد يستغرق ظهورها دقيقة)");
     } catch (e) { toast("❌ " + e.message); }
   }
-  return { build, edit, ask, saveDirect, restore, after: PBBind_after };
+  return { build, edit, ask, saveDirect, restore, stDir, stBase, after: PBBind_after };
 })();
 
 /* ═════════════════════════════════════════════════════════════════
@@ -432,7 +459,7 @@ const PBBind = (() => {
     }
   }
   /* أي صفحة مرتبطة بمنتج (أصلية مفتوحة من المنتج/الرئيسية، أو صفحة هبوط «مرتبطة بمنتج») تُربط عناصرها ببيانات ذلك المنتج */
-  const bindOf = page => { if (!page) return null; if (page.origin && (page.origin.raw || page.origin.native)) return page.origin; if (page.product) return { kind: "product", slug: page.product, raw: true, noTitle: true }; return null; };
+  const bindOf = page => { if (!page || (page.origin && page.origin.kind === "static")) return null; if (page.origin && (page.origin.raw || page.origin.native)) return page.origin; if (page.product) return { kind: "product", slug: page.product, raw: true, noTitle: true }; return null; };
   /* صفحة المنتج المفكَّكة: المعرض المحمي يملؤه سكربت الصفحة وقت التشغيل، فيُعرض هنا (للمعاينة فقط، ولا يُكتب في الملف) بصور المنتج من إعداداته */
   function fillGallery(root, page) {
     const og = page && page.origin; if (!og || !og.native || og.kind !== "product") return; const p = get(og.slug); if (!p || !(p.images || []).length) return;
@@ -450,7 +477,7 @@ const PBBind = (() => {
   }
   /* تثبيت القيم الحالية داخل كود قسم (عند الحفظ) كي يطابق الملف بيانات المنتج */
   function bake(code, og) {
-    if (!og || !og.raw) return code;
+    if (!og || !og.raw || og.kind === "static") return code;
     if (/^(?:(?!id="(?:pprice|pold|psave|offers|gmain|grid|bestsellers-grid)").)*$/s.test(code) && !/<h1/.test(code)) return code;
     const d = new DOMParser().parseFromString("<body>" + code + "</body>", "text/html");
     applyTo(d.body, { kind: og.kind, slug: og.slug, rel: og.kind === "home" ? "" : "../../", mark: false, noTitle: og.noTitle });
