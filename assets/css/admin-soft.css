@@ -275,7 +275,7 @@ html:not(.white) #pk .pk-ab .pk-mark{background:rgba(255,255,255,.08);color:inhe
 /* ── الطلبات المسجلة (#sh-soft) حسب التصميم ── */
 #tab-shipped.sh-soft-on:not(.hidden){display:flex;flex-direction:column;gap:.8rem}
 #tab-shipped.sh-soft-on>#sh-soft{order:-10}
-#tab-shipped.sh-soft-on:not(.sh-adv-on)>*:not(#sh-soft){display:none!important}
+#tab-shipped.sh-soft-on:not(.sh-adv-on)>*:not(#sh-soft):not(#ship-daily){display:none!important}#tab-shipped.sh-soft-on>#ship-daily{order:20}      /* إحصائيات الإرسال اليومية تظهر أسفل جدول «الطلبات المسجلة» */
 #tab-shipped.sh-adv-on>*:not(#sh-soft):not(.arch-bar){order:5}
 #tab-shipped.sh-soft-on>.arch-bar{display:none!important}
 /* بطاقة الشركات القديمة (أزرار الشركات + سطر الإحصاء + البحث + الحالة) مكرَّرة تماماً ببطاقة الشركات والبحث والفلاتر في التصميم الجديد؛ تبقى عناصرها في الصفحة مخفيةً لأن المزامنة تكتب فيها، وتعود بـ sh_soft=0 */
