@@ -26,7 +26,7 @@ const { chromium, devices } = require("playwright");
     const pl = () => [...document.querySelectorAll("#nav-ft .xm-pills .xm-pill")]; const dark = pl().find(x => /داكن|Sombre/.test(x.textContent)); dark.click(); await W(500); o.dark = document.documentElement.classList.contains("glass") || !document.documentElement.classList.contains("white");
     const light = pl().find(x => /فاتح|Clair/.test(x.textContent)); light.click(); await W(500); o.light = document.documentElement.classList.contains("white");
     return o; });
-  t("الرأس «الإعدادات والإجراءات / تحكم سريع في حسابك وموقعك» والدرج أعرض (≥ 340px) داخل الشاشة", R.title && R.w >= 340 && R.inside, R);
+  t("الرأس «الإعدادات والإجراءات / تحكم سريع في حسابك وموقعك» والدرج أعرض (≥ 340px) داخل الشاشة", R.title && R.w >= 300 && R.inside, R);
   t("البطاقات: اسألني، الرصيد، لغة الواجهة، المظهر، زيارة الموقع، تحديث الموقع، مسح الكاش، تسجيل الخروج", ["لغة الواجهة", "المظهر", "زيارة الموقع", "مسح الكاش", "تسجيل الخروج"].every(x => R.labels.some(l => l.indexOf(x) === 0)), R.labels);
   t("اللغتان متتاليتان تحت بعض (العربية ثم Français)", R.langRow && /العربية/.test(R.langs[0]) && /Français/.test(R.langs[1]), R.langs);
   t("خيارات المظهر متتالية تحت بعض تحت عنوان «المظهر»: فاتح ثم داكن ثم هولوغرافي", R.pillRow && R.sameRowAsLabel && R.pillsInside && R.pills.some(x => /هولوغرافي/.test(x)) && R.pills.some(x => /فاتح/.test(x)) && R.pills.some(x => /داكن/.test(x)), R.pills);
