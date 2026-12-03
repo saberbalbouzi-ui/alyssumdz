@@ -645,13 +645,13 @@ html:not(.white) #dp .dp-scanw .dp-scan{background:rgba(255,255,255,.08);color:i
 #rt .ts-menu .ts-i{white-space:normal!important;line-height:1.3;text-align:start}
 
 /* العملاء: مكوّنات القائمة في سطر واحد (شريط الأدوات والشرائح) بمظهر فاتح */
-html.white #customers-app .cc-toolbar input:not(#_),html.white #customers-app .cc-toolbar select:not(#_){min-height:42px;height:42px;box-sizing:border-box;padding:0 .8rem;border:1px solid rgba(16,24,40,.12)!important;border-radius:14px!important;background:#fff!important;color:#0f172a!important;box-shadow:none!important}
-html.white #customers-app .cc-toolbar #cc-threshold:not(#_){width:96px}
-html.white #customers-app .cc-toolbar label:not(#_){height:42px;color:#64748b}
+html.white #customers-app :is(.cc-toolbar,.cc-sel) input:not(#_),html.white #customers-app :is(.cc-toolbar,.cc-sel) select:not(#_){min-height:42px;height:42px;box-sizing:border-box;padding:0 .8rem;border:1px solid rgba(16,24,40,.12)!important;border-radius:14px!important;background:#fff!important;color:#0f172a!important;box-shadow:none!important}
+html.white #customers-app :is(.cc-toolbar,.cc-sel) #cc-threshold:not(#_){width:96px}
+html.white #customers-app :is(.cc-toolbar,.cc-sel) label:not(#_){height:42px;color:#64748b;display:flex;align-items:center;gap:.4rem}
 html.white #customers-app .cc-btn:not(#_){min-height:42px;padding:0 .95rem;border-radius:14px!important;background:#fff!important;color:#0f172a!important;border:1px solid rgba(16,24,40,.1)!important;box-shadow:0 4px 12px rgba(16,24,40,.06)!important;font-weight:700}
 html.white #customers-app .cc-btn.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important;box-shadow:none!important}
 html.white #customers-app .cc-btn:hover:not(#_){transform:none}
-#customers-app .cc-toolbar>*:not(#_),#customers-app .cc-filters>*:not(#_){margin-top:0!important;margin-bottom:0!important;align-self:center}
+#customers-app :is(.cc-toolbar,.cc-sel)>*:not(#_),#customers-app .cc-filters>*:not(#_){margin-top:0!important;margin-bottom:0!important;align-self:center}
 
 /* المرتجعات: كل خلية في سطر واحد (لا معلومتين تحت بعض) والجدول يُسحب أفقياً */
 #rt .rts-list .rt-table:not(#_){overflow-x:auto!important;-webkit-overflow-scrolling:touch}
@@ -1284,3 +1284,11 @@ html.glass .o-att,html:not(.white) .o-att{color:#ffc46b;background:rgba(245,158,
 #ahome .ah-card table.ah-scr th,#ahome .ah-card table.ah-scr td{white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip;padding-inline:10px}
 #ahome .ah-card table.ah-scr td .bd{white-space:nowrap}
 @media(min-width:701px){#ahome .ah-sw{overflow-x:auto}}
+/* العملاء الموحَّد: بطاقات الأرقام والحالات والرسائل في المظهر الفاتح */
+html.white #customers-app .cc-kpi:not(#_){background:#f8fafc;border:1px solid #e6eaf0}
+html.white #customers-app .cc-pill:not(#_){background:#eef2f6;color:#334155}
+html.white #customers-app .cc-pill.ok:not(#_){background:#dcfce7;color:#14532d}
+html.white #customers-app .cc-pill.gold:not(#_){background:#fef3c7;color:#78350f}
+html.white #customers-app .ms textarea:not(#_),html.white #customers-app .ms input:not([type=checkbox]):not(#_),html.white #customers-app .ms select:not(#_){background:#fff;border:1px solid rgba(16,24,40,.12);color:#0f172a}
+html.white #customers-app .ms pre:not(#_){background:#f1f5f9}
+html.white #customers-app .cc-toks .cc-btn:not(#_){min-height:34px;padding:0 .7rem;font-size:.82rem}

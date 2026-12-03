@@ -28,10 +28,10 @@
  },
  {
   "id": "repeat",
-  "t": "Relance d'achat",
-  "k": "relance achat rachat messages WhatsApp anciens clients code promo marketing inciter nouvel achat اعادة الشراء رسائل واتساب زبائن سابقين كود تخفيض تسويق",
-  "a": "La section **Relance d'achat** prépare pour vous des messages WhatsApp destinés à vos anciens clients, accompagnés d'un code promo pour les inciter à acheter à nouveau. Sélectionnez les clients, puis appuyez sur **Envoyer** : WhatsApp s'ouvre avec un message prêt à l'emploi.",
-  "go": "repeat"
+  "t": "Rachat (désormais dans Clients)",
+  "k": "racheter relance message de revente anciens clients code promo whatsapp clients prêt à racheter اعادة الشراء رسالة اعادة البيع",
+  "a": "Le « Rachat » n'est plus une page à part : ouvrez **Clients** et choisissez le segment **Prêt à racheter** (clients livrés depuis un moment et qui n'ont pas recommandé), puis appuyez sur **Revente** à côté du client : WhatsApp s'ouvre avec un message prêt contenant un code promo qui lui est propre. Vous modifiez le message dans **Messages et cadeaux**.",
+  "go": "customers"
  },
  {
   "id": "setup",
@@ -133,10 +133,10 @@
  },
  {
   "id": "loyalty",
-  "t": "Clients fidèles",
-  "k": "clients fidèles fidélité récompense nombre de commandes notification conditions اوفياء ولاء مكافأة زبائن عدد الطلبات اشعار",
-  "a": "La section **Clients fidèles** affiche les clients ayant passé un certain nombre de commandes, avec une récompense et une notification dont vous définissez les conditions.",
-  "go": "loyalty"
+  "t": "Clients fidèles (désormais dans Clients)",
+  "k": "fidèles fidélité récompense cadeau clients nombre de commandes message de fidélité clients اوفياء ولاء هدية",
+  "a": "Les « Clients fidèles » ne sont plus une page à part : dans **Clients**, choisissez le segment **Fidèle** (ceux qui ont reçu le nombre de commandes que vous fixez), puis appuyez sur **Fidélité** pour envoyer le message de remerciement ou sur **Cadeau** pour envoyer leur cadeau. Vous réglez le nombre, le message et le cadeau dans **Messages et cadeaux**.",
+  "go": "customers"
  },
  {
   "id": "theme",
@@ -1169,10 +1169,10 @@
  },
  {
   "id": "repeat-message",
-  "t": "Comment modifier le message de relance d'achat ? Où choisir le client et le produit ?",
-  "k": "relance d'achat modifier le texte invitation inscription nom produit code lien choisir le client aperçu annuler la modification رسالة إعادة الشراء تعديل نص الرسالة دعوة التسجيل الاسم المنتج الكود الرابط اختيار الزبون المنتج معاينة إلغاء التعديل",
-  "a": "Dans **Relance d'achat**, modifiez le texte du message comme vous le souhaitez. Les éléments entre accolades comme {name}, {product}, {code} et {link} sont remplis automatiquement pour chaque client et ne peuvent pas être modifiés (vous pouvez les supprimer ou les réinsérer avec les boutons « Insérer un élément automatique »). Le bouton **Annuler la modification** vous ramène au dernier texte enregistré avec le bouton « Enregistrer ». Sous le message, un **Aperçu** montre le message tel que le recevra un client que vous choisissez dans la liste. Quant au **choix du client et du produit à envoyer**, il se fait dans le tableau sous la carte : chaque ligne représente un client, avec la liste de ses produits (le dernier produit acheté est choisi automatiquement, vous pouvez le changer), puis le bouton « 💬 WhatsApp » qui ouvre le message prêt à l'envoi avec le nom, le produit, le lien et le code.",
-  "go": "repeat"
+  "t": "Comment modifier le message de revente, de fidélité ou de cadeau ?",
+  "k": "message de revente message de fidélité cadeau modifier le texte nom produit code lien aperçu clients messages et cadeaux رسالة اعادة البيع الوفاء الهدية",
+  "a": "Dans **Clients**, appuyez sur **Messages et cadeaux** : trois cartes, **Message de revente** (avec le type et la valeur de la remise, les délais de relance et la validité du code), **Message du client fidèle** (avec le nombre de commandes livrées pour devenir fidèle) et **Cadeau** (son type et son message). Les éléments comme {name}, {product}, {code} et {link} sont remplis automatiquement pour chaque client ; vous les ajoutez avec les boutons sous chaque message. Sous chaque message, un **aperçu** montre le rendu pour un vrai client, et le bouton d'enregistrement l'applique aussitôt.",
+  "go": "customers"
  },
  {
   "id": "table-select-action",
@@ -2359,9 +2359,9 @@
  },
  {
   "id": "customers-bulk",
-  "t": "Message groupé aux clients par produit",
-  "k": "message groupé clients produit réduction offre whatsapp recommande marketing رسالة جماعية العملاء الزبائن المنتج تخفيض عرض واتساب إعادة الطلب تسويق",
-  "a": "Dans **Clients**, appuyez sur **Message groupé par produit** : il regroupe les clients qui ont **reçu** leur commande (livrées uniquement, hors liste noire) sous chaque produit, avec leur nombre. Sélectionnez un ou plusieurs produits (un client qui a reçu deux produits ne reçoit qu'un message), décochez ceux que vous ne voulez pas, puis écrivez le **texte du message** sous la liste ou choisissez le modèle « Proposer à nouveau le même produit » ou « Réduction spéciale » et modifiez-le ; il accepte {name}, {product}, {link} (lien de la page produit) et {store}. Appuyez sur **Envoyer un message groupé** : une liste d'envoi s'ouvre, chaque clic ouvre WhatsApp avec le message d'un seul client prêt, vous appuyez sur « Envoyer » dans WhatsApp, et l'envoi est marqué pour ne pas se répéter. WhatsApp n'autorise pas l'envoi groupé automatique depuis le navigateur.",
+  "t": "Filtrer les clients par produit et envoi groupé",
+  "k": "message groupé clients produit filtrer noms fusion revente fidélité cadeau whatsapp sélection رسالة جماعية العملاء المنتج دمج",
+  "a": "Dans **Clients**, choisissez le produit dans la liste **Tous les produits** : seuls les clients qui ont **reçu** ce produit s'affichent (commandes livrées, hors liste noire). Si un même produit apparaît sous plusieurs noms dans les commandes, les noms identiques sont regroupés automatiquement et le reste se fusionne avec le bouton **Fusionner les noms de produits**. Cochez les clients (ou **Sélectionner tous les résultats**) puis appuyez sur **Message de revente**, **Message de fidélité** ou **Envoyer le cadeau** : WhatsApp s'ouvre avec le message de chaque client, un clic par client (WhatsApp interdit l'envoi automatique groupé).",
   "go": "customers"
  },
  {

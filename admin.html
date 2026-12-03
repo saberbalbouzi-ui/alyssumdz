@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1656">
+<meta name="admin-version" content="1.89.1657">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -276,7 +276,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=2916cbbf">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=dbdefb32">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=72e03d20">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=bee7c680">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -410,10 +410,8 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('upsell',this)"><span class="nav-ic">🎯</span><span class="nav-txt"><b>العروض الإضافية</b><small>Order Bump وعرض بعد الشراء لرفع متوسط الطلب</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('pixels',this)"><span class="nav-ic">🎯</span><span class="nav-txt"><b>البكسلات</b><small>ربط بكسلات فيسبوك/تيك توك/جوجل للتتبع</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('social',this)"><span class="nav-ic">📣</span><span class="nav-txt"><b>السوشيال والإعلانات</b><small>جدولة منشورات فيسبوك وإنستغرام وإدارة الحملات الإعلانية</small></span></button>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('repeat',this)"><span class="nav-ic">🔁</span><span class="nav-txt"><b>إعادة الشراء<span class="nb hidden" id="nb-repeat"></span></b><small>رسائل واتساب لزبائنك السابقين مع كود تخفيض</small></span></button>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('loyalty',this)"><span class="nav-ic">⭐</span><span class="nav-txt"><b>الزبائن الأوفياء<span class="nb hidden" id="nb-loyalty"></span></b><small>زبائن أتمّوا عدداً من الطلبات، مع مكافأة وإشعار</small></span></button>
       <div class="nav-sec" data-grp="shop">العملاء والتقارير</div>
-      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('customers',this)"><span class="nav-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5.8M17 14c2.4.7 4 2.8 4 6"/></svg></span><span class="nav-txt"><b>العملاء</b><small>شرائح العملاء وسجلّ طلباتهم وملاحظاتهم</small></span></button>
+      <button class="nav-btn" data-grp="shop" onclick="Admin.tab('customers',this)"><span class="nav-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5.8M17 14c2.4.7 4 2.8 4 6"/></svg></span><span class="nav-txt"><b>العملاء<span class="nb hidden" id="nb-customers"></span></b><small>كل زبائنك بفلترة حسب المنتج، مع رسائل إعادة البيع والوفاء والهدايا</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('blacklist',this)"><span class="nav-ic">🚫</span><span class="nav-txt"><b>القائمة السوداء<span class="nb hidden" id="nb-blacklist"></span></b><small>أرقام هاتف لتنبيهك عند تكرار طلباتها</small></span></button>
       <button class="nav-btn" data-grp="shop" onclick="Admin.tab('reports',this)"><span class="nav-ic">▥</span><span class="nav-txt"><b>التقارير</b><small>مبيعات حسب الفترة والفئة والولاية والحملة</small></span></button>
       <div class="nav-sec" data-grp="shop">خدمات وإضافات المنصة</div>
@@ -452,37 +450,6 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <!-- أداة «توليد صفحة منتج» معطّلة مؤقتاً (الكود محفوظ في GenPage) -->
     </nav>
     <main class="admin-main">
-
-  <div id="tab-loyalty" class="hidden">
-    <div class="card">
-      <b style="color:var(--green)">⭐ الزبائن الأوفياء</b>
-      <div class="hint">يُسجَّل الزبون تلقائياً بعد إتمامه العدد المحدد من الطلبات (لا تُحسب الملغاة ولا فاشلة التوصيل). يُحسب من الطلبات مباشرة، فلا يلزم إدخال شيء.</div>
-      <div class="grid2" style="margin-top:.6rem">
-        <div>
-          <label class="hint" style="margin:0">عدد الطلبات للتحول إلى زبون وفي</label>
-          <input id="ly-threshold" type="number" min="1" value="3">
-          <label class="hint" style="margin:0">نوع المكافأة</label>
-          <select id="ly-reward" onchange="Admin.loyaltyFormToggle()">
-            <option value="none">بدون مكافأة (قائمة فقط)</option>
-            <option value="points">نقاط</option>
-            <option value="discount">تخفيض على الطلب القادم</option>
-            <option value="gift">هدية</option>
-          </select>
-          <div id="ly-points-box" class="hidden"><label class="hint" style="margin:0">نقطة واحدة لكل ... دج من المشتريات</label><input id="ly-pointsper" type="number" min="1" value="100"></div>
-          <div id="ly-discount-box" class="hidden"><label class="hint" style="margin:0">نسبة التخفيض %</label><input id="ly-percent" type="number" min="1" max="100" value="10"></div>
-          <div id="ly-gift-box" class="hidden"><label class="hint" style="margin:0">وصف الهدية</label><input id="ly-gift" placeholder="مثال: عينة مجانية من منتج جديد"></div>
-        </div>
-        <div>
-          <label style="display:flex;gap:.5rem;align-items:center;font-weight:800"><input type="checkbox" id="ly-notify" style="width:auto"> 📣 تفعيل إشعار الزبون الوفي</label>
-          <div class="hint" style="margin-top:0">عند التفعيل تظهر للزبون الجديد علامة «بحاجة إشعار» وزر إرسال عبر واتساب برسالة جاهزة.</div>
-          <textarea id="ly-msg" rows="5" placeholder="نص الرسالة"></textarea>
-          <div class="hint">المتغيرات: {name} الاسم، {orders} عدد الطلبات، {reward} المكافأة</div>
-        </div>
-      </div>
-      <button class="small gold" onclick="Admin.saveLoyalty()">💾 حفظ الإعدادات</button>
-    </div>
-    <div class="card"><div class="rtw" style="overflow:auto"><table id="loyalty-table" class="rt"></table></div></div>
-  </div>
 
   <div id="tab-home" class="hidden"><div id="ahome"></div></div>
   <div id="tab-alerts" class="hidden"><div class="card"><div class="hint">كل ما يحتاج إجراءً منك: طرود وصلت إلى المكتب وينتظرها الزبون، وزبائن لم يردّوا على الموزّع.</div></div><div id="dlv-alerts-p"></div></div>
@@ -563,45 +530,6 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div id="ship-co-stats" hidden style="display:none"></div>
     </div>
     <div class="card" id="ship-old" hidden style="display:none" aria-hidden="true"><div class="rtw" style="overflow:auto"><table id="ship-table" class="rt"></table></div></div>   <!-- جدول الطلبات القديم أُخفي نهائياً (v1.89.225): الصفحة تعرض طرود الشركة الحيّة فقط؛ بقي العنصر لأن منطق الطباعة والبحث يقرأ منه -->
-  </div>
-
-  <div id="tab-repeat" class="hidden">
-    <div class="card" oninput="Admin.rpAuto();Admin.rpPreview()" onchange="Admin.rpAuto()">
-      <b style="color:var(--green);display:block;margin-bottom:.35rem">🔁 إعادة الشراء عبر واتساب</b>
-      <div class="hint">يقترح عليك زبائن سُلّمت طلباتهم منذ مدة (تقارب نفاد المنتج)، ولم يطلبوا بعدها. اضغط «💬» فيفتح واتساب برسالة جاهزة فيها كود تخفيض خاص. لكل زبون يُنشأ <b>كود شخصي</b> (مثل BACK-7K2F9X) مرتبط برقم هاتفه ويُستعمل مرة واحدة فقط وله صلاحية، فلا يفيد تسريبه ولا مشاركته.</div>
-      <div class="grid2" style="margin-top:.6rem">
-        <label class="hint" style="margin:0">نوع الخصم<select id="rp-type"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت (دج)</option><option value="freeship">توصيل مجاني</option></select></label>
-        <label class="hint" style="margin:0">القيمة<input id="rp-value" type="number" min="0" placeholder="10"></label>
-      </div>
-      <label class="hint" style="margin:.5rem 0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="rp-invite" checked style="width:auto"> دعوة الزبون للتسجيل في الموقع تلقائياً (تُذكر فيها هدية التسجيل الحالية)</label>
-      <details style="margin:.4rem 0">
-        <summary style="cursor:pointer;font-weight:800;color:var(--green);font-size:.85rem">⚙️ إعدادات متقدمة — تُضبط تلقائياً، لا حاجة لتغييرها</summary>
-        <div class="grid2" style="margin-top:.5rem">
-          <label class="hint" style="margin:0">أول تذكير بعد (أيام من تاريخ الطلب)<input id="rp-min" type="number" min="1" placeholder="21"></label>
-          <label class="hint" style="margin:0">آخر موعد للتذكير (أيام)<input id="rp-max" type="number" min="1" placeholder="90"></label>
-          <label class="hint" style="margin:0">صلاحية الكود (أيام)<input id="rp-days" type="number" min="1" placeholder="14"></label>
-          <label class="hint" style="margin:0">كود عام احتياطي (اختياري — يُولَّد تلقائياً إن تُرك فارغاً)<input id="rp-code" dir="ltr" style="text-transform:uppercase" placeholder="تلقائي"></label>
-        </div>
-      </details>
-      <label class="hint" style="margin:.6rem 0 .3rem">نص الرسالة — العناصر بين الأقواس <b dir="ltr">{ }</b> تُملأ تلقائياً لكل زبون ولا يمكن تعديلها، وتستطيع تعديل بقية النص كما تشاء.</label>
-      <div id="rp-msg" class="rp-ed" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
-      <div class="hint" style="margin:.5rem 0 .2rem">إدراج عنصر تلقائي:</div>
-      <div id="rp-toks" style="display:flex;gap:.35rem;flex-wrap:wrap"></div>
-      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.6rem"><button class="small gray" type="button" onclick="Admin.rpCancel()">↶ إلغاء التعديل</button><button class="small gold" type="button" onclick="Admin.saveRepeat()">💾 حفظ</button><small id="rp-saved" style="color:var(--ok);font-weight:700"></small></div>
-      <div class="hint" style="margin:.8rem 0 .2rem">معاينة الرسالة لزبون <small>(الزبون والمنتج يُختاران لكل صف في الجدول أدناه، وهنا تعاين كيف تصل رسالته)</small>:</div>
-      <select id="rp-pv" onchange="Admin.rpPreview()"></select>
-      <div id="rp-prev" class="rp-prev"></div>
-    </div>
-    <div class="stat" id="rp-kpi"></div>
-    <div class="card">
-      <div class="search-bar">
-        <button class="small blue" id="rp-m-due" type="button" onclick="Admin.rpMode('due')">⏰ مرشّحون الآن</button>
-        <button class="small gray" id="rp-m-all" type="button" onclick="Admin.rpMode('all')">👥 كل من اشترى</button><button class="small gray" id="rp-m-arch" type="button" onclick="Admin.rpArch()" title="يضيف زبائن الطلبات المؤرشفة إلى القائمة (افتراضياً لا تظهر)">🗄 الأرشيف</button>
-        <input id="rp-search" placeholder="🔍 بحث بالاسم أو الهاتف..." oninput="Admin.renderRepeat()">
-      </div>
-      <div class="hint">يُختار تلقائياً آخر منتج اشتراه الزبون — يمكنك تغيير المنتج من القائمة قبل الإرسال، فيتبدّل الاسم والرابط في الرسالة.</div>
-      <div class="rtw" style="overflow:auto"><table id="rp-table" class="rt"></table></div>
-    </div>
   </div>
 
   <div id="tab-setup" class="hidden">
@@ -1856,7 +1784,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script defer src="assets/js/laura-actions.js?v=2a850b1f"></script>
 <script defer src="assets/js/laura-stats.js?v=bfca0800"></script>
 <script defer src="assets/js/laura.js?v=df6da349"></script>
-<script src="assets/js/admin-search.js?v=15ba1f81"></script>
+<script src="assets/js/admin-search.js?v=2c877e01"></script>
 <script src="assets/js/admin-hand.js?v=162845f8"></script>
 <script src="assets/js/admin-inventory.js?v=cb82c0a5"></script>
 <script src="assets/js/admin-zones.js?v=73999dfc"></script>
@@ -1866,19 +1794,19 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-busy.js?v=6b5569f7"></script>
 <script src="assets/js/admin-shoppages.js?v=d197aa36"></script>
 <script src="assets/js/admin-home.js?v=c456eeae"></script>
-<script src="assets/js/admin-tablesel.js?v=49c4ae05"></script>
+<script src="assets/js/admin-tablesel.js?v=71cfa913"></script>
 <script src="assets/js/admin-mtables.js?v=de8a93bd"></script>
 <script src="assets/js/admin-readable.js?v=bd7ba842"></script>
 <script src="assets/js/admin-coparcels.js?v=d5ff56ea"></script>
 <script src="assets/js/admin-orders-plus.js?v=21a0f587"></script>
-<script src="assets/js/admin-keys.js?v=9424e8a1"></script>
+<script src="assets/js/admin-keys.js?v=800176ce"></script>
 <script src="assets/js/admin-delhealth.js?v=fe5582e9"></script>
 <script src="assets/js/admin-sentarchive.js?v=10c2e6c2"></script>
 <script src="assets/js/admin-presend.js?v=0fc548b1"></script>
 <script src="assets/js/admin-verify.js?v=8c617088"></script>
 <script src="assets/js/admin-phonefix.js?v=37abcb28"></script>
 <script src="assets/js/admin-i18n.js?v=580bc678"></script>
-<script src="assets/js/admin-customers.js?v=4ace266b"></script>
+<script src="assets/js/admin-customers.js?v=1ea3e896"></script>
 <script src="assets/js/admin-bulk-products.js?v=52753184"></script>
 <script src="assets/js/admin-reports.js?v=bfe80ebd"></script>
 <script src="assets/js/admin-audit.js?v=a146d289"></script>
@@ -2994,7 +2922,6 @@ const Admin = {
     if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } try{ if(typeof AdminProfit !== "undefined") AdminProfit.mountAccounts(); }catch(e){ console.warn("ads-acc", e); } }
     if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._rc = null; this.ccView(this._ccV || "cost"); }
     if(t==="setup") this.renderSetup();
-    if(t==="repeat") this.renderRepeat();
     if(t==="shipped"){ this.shipFocus(); this.renderShipped(); this.autoSyncShipped(); }
     if(t==="pending") this.renderPending();
     if(t==="notify"){ this.fillNotifyForm(); this.drawNotify(); }
@@ -3003,7 +2930,6 @@ const Admin = {
     if(t==="pbgen") PBAdmin.initGen();
     if(t==="agent") AgentTrain.init();
     if(t==="analytics"){ this.renderAnalytics(); this.renderVisits(); }
-    if(t==="loyalty") this.renderLoyalty();
     if(t==="chromeh") ChromeAdmin.open("header");
     if(t==="chromef") ChromeAdmin.open("footer");
     /* ينتقل تلقائياً إلى بداية القسم المختار (كانت الصفحة تبقى في الأسفل فلا تظهر الإعدادات إلا بالسحب للأعلى) */
@@ -5965,8 +5891,9 @@ const Admin = {
 
   /* ════════ الزبائن الأوفياء ════════ */
   loyalty: null, loyaltySha: undefined,
-  loyaltyDefaults(){ return { threshold:3, reward:"none", percent:10, pointsPer:100, gift:"", notify:false,
-    message:"مرحباً {name} 🌿\nشكراً لوفائك! أتممتَ {orders} طلبات معنا{reward}.\nنسعد بخدمتك دائماً." }; },
+  loyaltyDefaults(){ return { threshold:3, reward:"none", percent:10, pointsPer:100, gift:"", notify:true,
+    message:"مرحباً {name} 🌿\nشكراً لوفائك! أتممتَ {orders} طلبات معنا{reward}.\nنسعد بخدمتك دائماً.",
+    giftMessage:"مرحباً {name}،\nهديتنا لك بمناسبة وفائك: {gift}.\nنسعد دائماً بخدمتك." }; },
   /* ════════ تجهيز المتجر: قائمة فحص جاهزية تُحسب من الحالة الفعلية ════════ */
   async setupChecks(){
     const S = (typeof SITE_CFG !== "undefined" && SITE_CFG) || {}, act = this.activeCompanyKey(), all = this.allDeliveryCompanies(), cfg = act ? (this.deliveryCfg[act] || {}) : null;
@@ -7533,53 +7460,9 @@ const Admin = {
     return "🎁 سجّل في موقعنا مجاناً " + (g ? ("واحصل على " + this.offerText(g) + " كهدية ترحيب مع ") : "وتمتّع بمزايا حصرية و") + "متابعة طلباتك بسهولة:\n" + this.siteOrigin() + "/?register=1";
   },
   _rpPick: {}, _rpMode: "due",
-  rpMode(m){ this._rpMode = m; this.renderRepeat(); },
-  rpArch(){ this._rpArch = !this._rpArch; this.renderRepeat(); },
   /* الطلبات التي تُبنى منها قائمة إعادة الشراء: الحيّة فقط، والأرشيف عند الطلب بزر «🗄 الأرشيف» (v1.89.710) */
-  rpOrders(){ return (this._rpArch && typeof AdminArchive !== "undefined") ? AdminArchive.allOrders() : this.orders; },
+  rpOrders(){ return typeof AdminArchive !== "undefined" ? AdminArchive.allOrders() : this.orders; },
   rpPick(ph, slug){ this._rpPick[ph] = slug; },
-  /* محرّر الرسالة: العناصر {name} {product}… شرائح غير قابلة للتعديل (contenteditable=false)، وبقية النص يعدّله المستخدم */
-  _rpTok: [["name","الاسم"],["product","المنتج المختار"],["link","رابط صفحة المنتج"],["code","الكود"],["offer","وصف العرض"],["days","صلاحية الكود"],["register","دعوة التسجيل"]],
-  rpChip(t){ return '<span class="rp-tok" contenteditable="false" data-t="' + t + '">{' + t + '}</span>'; },
-  rpSet(text){
-    const names = this._rpTok.map(t=>t[0]), re = new RegExp("(\\{(?:" + names.join("|") + ")\\})");
-    $f("rp-msg").innerHTML = String(text || "").split(re).map(p=>{ const m = /^\{(\w+)\}$/.exec(p); return m && names.includes(m[1]) ? this.rpChip(m[1]) : escH(p); }).join("");
-  },
-  rpGet(){
-    const ed = $f("rp-msg"); let out = "";
-    const walk = n=>n.childNodes.forEach(c=>{
-      if(c.nodeType === 3) out += c.data;
-      else if(c.nodeName === "BR") out += "\n";
-      else if(c.classList && c.classList.contains("rp-tok")) out += "{" + c.dataset.t + "}";
-      else if(/^(DIV|P)$/.test(c.nodeName)){ if(out && !out.endsWith("\n")) out += "\n"; walk(c); }
-      else walk(c);
-    });
-    walk(ed); return out.replace(/\u200b/g, "").replace(/\n+$/, "");
-  },
-  rpInsert(t){
-    const ed = $f("rp-msg"); ed.focus(); const sel = window.getSelection();
-    if(!sel.rangeCount || !ed.contains(sel.anchorNode)){ const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
-    document.execCommand("insertHTML", false, this.rpChip(t) + "&#8203;"); this.rpAuto(); this.rpPreview();
-  },
-  rpBindEditor(){
-    const ed = $f("rp-msg"); if(!ed || ed._rb) return; ed._rb = 1;
-    ed.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); document.execCommand("insertLineBreak"); } });
-    ed.addEventListener("paste", e=>{ e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
-    ed.addEventListener("drop", e=>e.preventDefault());
-    $f("rp-toks").innerHTML = this._rpTok.map(t=>'<button class="small gray" type="button" onclick="Admin.rpInsert(\'' + t[0] + '\')" title="' + t[1] + '"><span dir="ltr">{' + t[0] + '}</span> ' + t[1] + '</button>').join("");
-  },
-  /* إلغاء التعديل: يعيد كل الحقول إلى آخر ما حُفظ بزر «حفظ» (أو عند فتح الصفحة) */
-  rpCancel(){
-    const S = this._rpSnap || this.repeat || this.repeatDefaults(); clearTimeout(this._rpT);
-    $f("rp-min").value = S.minDays; $f("rp-max").value = S.maxDays; $f("rp-code").value = S.code; $f("rp-days").value = S.validDays; $f("rp-type").value = S.type; $f("rp-value").value = S.value; $f("rp-invite").checked = S.invite !== false; this.rpSet(S.message);
-    this.saveRepeat(true); this.rpPreview(); toast("↶ أُلغي التعديل");
-  },
-  rpPreview(){
-    const sel = $f("rp-pv"), box = $f("rp-prev"); if(!sel || !box) return;
-    const c = this.repeatCandidates(true).concat(this.repeatCandidates(false)).find(x=>x.ph === sel.value);
-    box.textContent = c ? this.repeatText(c, "BACK-XXXXXX", this.rpGet()) : "لا يوجد زبائن بعد لمعاينة الرسالة.";
-  },
-  rpAuto(){ clearTimeout(this._rpT); this._rpT = setTimeout(()=>this.saveRepeat(true), 1400); },
   repeatOffer(R){ return R.type === "freeship" ? "توصيل مجاني على طلبك" : R.type === "fixed" ? ("خصم " + Number(R.value).toLocaleString("fr-DZ") + " دج") : ("خصم " + Number(R.value) + "%"); },
   /* زبائن سُلّم لهم طلب قبل minDays..maxDays يوماً، ولا طلب أحدث بعده، وليسوا في القائمة السوداء، ولم يُراسَلوا خلال 45 يوماً */
   repeatCandidates(all){
@@ -7602,23 +7485,8 @@ const Admin = {
     });
     return out.sort((a,b)=>b.orders - a.orders || a.days - b.days);
   },
-  renderRepeat(){
-    const R = this.repeat || this.repeatDefaults(); if(!$f("rp-min")) return;
-    if(!this._rpFilled){ $f("rp-min").value = R.minDays; $f("rp-max").value = R.maxDays; $f("rp-code").value = R.code; $f("rp-days").value = R.validDays; $f("rp-type").value = R.type; $f("rp-value").value = R.value; $f("rp-invite").checked = R.invite !== false; this.rpSet(R.message); this._rpSnap = JSON.parse(JSON.stringify(R)); this._rpFilled = true; }
-    this.rpBindEditor();
-    const q = ($f("rp-search").value || "").trim().toLowerCase(), all = this._rpMode === "all";
-    $f("rp-m-due").className = "small " + (all ? "gray" : "blue"); $f("rp-m-all").className = "small " + (all ? "blue" : "gray"); const ab = $f("rp-m-arch"); if(ab){ const n = (typeof AdminArchive !== "undefined" ? AdminArchive.archived().length : 0); ab.className = "small " + (this._rpArch ? "blue" : "gray"); ab.textContent = "🗄 الأرشيف" + (n ? " (" + n + ")" : "") + (this._rpArch ? " ✓" : ""); ab.hidden = !n; }
-    const due = this.repeatCandidates(false);
-    const cs = (all ? this.repeatCandidates(true) : due).filter(c=>!q || (c.name + " " + c.phone).toLowerCase().includes(q)), sent = this.repeatSent(), code = String(R.code||"").toUpperCase();
-    const used = this.orders.filter(o=>String(o.coupon||"").toUpperCase() === code && !["annulee","echec"].includes(o.status));
-    $f("rp-kpi").innerHTML = '<div><b>' + due.length + '</b><span>زبائن مرشّحون الآن</span></div><div><b>' + Object.keys(sent).length + '</b><span>راسلتَهم</span></div><div><b>' + used.length + '</b><span>طلبات بالكود ' + code + '</span></div><div><b>' + used.reduce((a,o)=>a + (Number(o.total)||0), 0).toLocaleString("fr-DZ") + ' دج</b><span>مبيعات من الحملة</span></div>';
-    const prods = this.products.filter(p=>p.active !== false);
-    const opts = sel=>prods.map(p=>'<option value="' + escH(p.slug) + '"' + (p.slug === sel ? " selected" : "") + '>' + escH(p.title) + '</option>').join("");
-    $f("rp-table").innerHTML = cs.length ? '<tr class="hd"><th>الزبون</th><th>المنتج (يمكن تغييره)</th><th>منذ</th><th>طلباته</th><th></th></tr>' + cs.map(c=>'<tr><td class="t"><b>' + escH(c.name) + '</b> <small dir="ltr" style="color:#999">' + escH(c.phone) + '</small>' + (c.sentAt ? '<br><small style="color:var(--ok)">راسلتَه منذ ' + Math.floor((Date.now() - c.sentAt) / 86400000) + ' يوم</small>' : "") + '</td><td data-l="المنتج"><select onchange="Admin.rpPick(\'' + c.ph + '\',this.value)" style="min-width:150px">' + opts(this._rpPick[c.ph] || c.slug) + '</select></td><td data-l="منذ">' + c.days + ' يوم</td><td data-l="طلباته">' + c.orders + '</td><td class="act"><button class="small blue" type="button" onclick="Admin.sendRepeat(\'' + c.ph + '\')">💬 واتساب</button>' + (all ? "" : '<button class="small gray" type="button" onclick="Admin.skipRepeat(\'' + c.ph + '\')">تجاهل</button>') + '</td></tr>').join("")
-      : "<tr><td style='text-align:center;padding:1.5rem;color:#999'>" + (all ? "لا يوجد زبائن مُسلَّمة طلباتهم بعد" : "لا يوجد زبائن مرشّحون الآن — يظهرون بعد مرور " + R.minDays + " يوماً على تسليم طلبهم دون طلب جديد، أو اعرض «كل من اشترى»") + "</td></tr>";
-    const pv = $f("rp-pv"); if(pv){ const keep = pv.value, seen = {}, list = [].concat(cs, this.repeatCandidates(true)).filter(c=>!seen[c.ph] && (seen[c.ph] = 1)).slice(0, 80); pv.innerHTML = list.map(c=>'<option value="' + escH(c.ph) + '"' + (c.ph === keep ? " selected" : "") + '>' + escH((c.name || "زبون") + " — " + c.phone + " — " + c.product) + '</option>').join(""); this.rpPreview(); }
-    this.setBadge("nb-repeat", due.length);
-  },
+  /* صفحة العملاء الموحَّدة تتولّى العرض؛ تبقى الدالة لاستدعاءات قديمة وتحدّث شارة القائمة فقط */
+  renderRepeat(){ try{ if(window.AdminCustomers) AdminCustomers.badge(); }catch(e){} },
   /* كود شخصي لهذا الزبون (هاتفه فقط، مرة واحدة، صلاحية محدودة) — يتطلب خلفية Supabase أو PHP؛ وإلا يُستعمل الكود العام المشترك */
   personalPromoBackend(){ return PHPAPI.on() || (API.sb.enabled() && API.ordersBackend() !== "sheets"); },
   async createPersonalPromo(phone){
@@ -7639,8 +7507,9 @@ const Admin = {
     if(R.invite !== false && !hasReg) msg += "\n\n" + this.registerLine();
     return msg.trim();
   },
-  async sendRepeat(ph){
-    const c = this.repeatCandidates(true).find(x=>x.ph === ph) || this.repeatCandidates(false).find(x=>x.ph === ph); if(!c) return;
+  /* c: بيانات الزبون من صفحة العملاء {ph,name,phone,product,slug} (وإلا تُبحث في المرشّحين)؛ تُرجع وعداً */
+  async sendRepeat(ph, cOver){
+    const c = cOver || this.repeatCandidates(true).find(x=>x.ph === ph) || this.repeatCandidates(false).find(x=>x.ph === ph); if(!c) return;
     const d = ph.replace(/\D/g,""), intl = d.startsWith("0") ? "213" + d.slice(1) : (d.startsWith("213") ? d : "213" + d);
     const w = window.open("", "_blank");                       // يُفتح فوراً حتى لا يحجبه المتصفح أثناء إنشاء الكود
     let code = "";
@@ -7652,24 +7521,23 @@ const Admin = {
     if(w) w.location.href = url; else window.open(url, "_blank");
     const s = this.repeatSent(); s[ph] = Date.now(); localStorage.setItem("alyssum_repeat_sent", JSON.stringify(s)); this.renderRepeat();
   },
-  skipRepeat(ph){ const s = this.repeatSent(); s[ph] = Date.now(); localStorage.setItem("alyssum_repeat_sent", JSON.stringify(s)); this.renderRepeat(); },
-  async saveRepeat(silent){
-    const n = (id, d)=>{ const v = Number($f(id).value); return isFinite(v) && $f(id).value !== "" ? v : d; };
-    const R = { minDays: Math.max(1, n("rp-min", 21)), maxDays: Math.max(1, n("rp-max", 90)), code: $f("rp-code").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ""), validDays: Math.max(1, n("rp-days", 14)), type: $f("rp-type").value, value: n("rp-value", 0), invite: $f("rp-invite").checked, message: this.rpGet() };
-    if(R.type !== "freeship" && R.value <= 0){ if(!silent) toast("أدخل قيمة الخصم"); return }
+  /* R: إعدادات رسالة إعادة البيع كاملة (من صفحة العملاء ← الرسائل والهدايا) */
+  async saveRepeat(silent, R){
+    R = Object.assign(this.repeatDefaults(), R || this.repeat || {});
+    R.code = String(R.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if(R.type !== "freeship" && !(Number(R.value) > 0)){ if(!silent) toast("أدخل قيمة الخصم"); return }
     if(!R.code) R.code = R.type === "freeship" ? "BACKSHIP" : ("BACK" + R.value);        // يُولَّد تلقائياً
     try{
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(R, null, 2))));
       const res = await GH.putFile("assets/data/repeat.json", b64, this.repeatSha, "إعدادات إعادة الشراء عبر لوحة التحكم");
-      this.repeatSha = res && res.content ? res.content.sha : undefined; this.repeat = R; if(!silent) this._rpSnap = JSON.parse(JSON.stringify(R));
-      const mark = ()=>{ const el = $f("rp-saved"); if(el){ el.textContent = "✓ حُفظ تلقائياً"; setTimeout(()=>{ el.textContent = ""; }, 3000); } };
-      if(this.personalPromoBackend()){ this.renderRepeat(); mark(); if(!silent) toast("✅ حُفظت الإعدادات — لكل زبون يُنشأ كود شخصي يُستعمل مرة واحدة عند الضغط على «واتساب»"); return }
+      this.repeatSha = res && res.content ? res.content.sha : undefined; this.repeat = R;
+      if(this.personalPromoBackend()){ this.renderRepeat(); if(!silent) toast("✅ حُفظت الإعدادات — لكل زبون يُنشأ كود شخصي يُستعمل مرة واحدة عند الضغط على «واتساب»"); return }
       /* بلا خلفية: كود عام مشترك يُنشر في أكواد الخصم بصلاحية تنتهي بعد validDays من اليوم (غير شخصي) */
       const exp = new Date(Date.now() + R.validDays * 86400000).toISOString().slice(0, 10);
       const rec = { id:"repeat", code:R.code, type:R.type, value: R.type === "freeship" ? 0 : R.value, minOrder:0, expiresAt:exp, active:true };
       const i = this.coupons.findIndex(x=>x.id === "repeat"); if(i > -1) this.coupons[i] = rec; else this.coupons.push(rec);
       await this.publishCoupons();
-      this.renderRepeat(); mark(); if(!silent) toast("✅ حُفظت الإعدادات ونُشر الكود " + R.code + " (ينتهي " + exp + ")");
+      this.renderRepeat(); if(!silent) toast("✅ حُفظت الإعدادات ونُشر الكود " + R.code + " (ينتهي " + exp + ")");
     }catch(err){ console.error(err); toast("❌ " + err.message); }
   },
 
@@ -7802,66 +7670,18 @@ const Admin = {
     if(L.reward === "gift") return L.gift || "هدية";
     return "";
   },
-  loyaltyFormToggle(){
-    const r = $f("ly-reward").value;
-    $f("ly-points-box").classList.toggle("hidden", r !== "points");
-    $f("ly-discount-box").classList.toggle("hidden", r !== "discount");
-    $f("ly-gift-box").classList.toggle("hidden", r !== "gift");
-  },
-  renderLoyalty(){
-    const tbl = $f("loyalty-table"); if(!tbl) return;
-    const L = this.loyalty || (this.loyalty = this.loyaltyDefaults());
-    if(!this._lyFormFilled){
-      $f("ly-threshold").value = L.threshold; $f("ly-reward").value = L.reward; $f("ly-percent").value = L.percent; $f("ly-pointsper").value = L.pointsPer;
-      $f("ly-gift").value = L.gift || ""; $f("ly-notify").checked = !!L.notify; $f("ly-msg").value = L.message || "";
-      this.loyaltyFormToggle(); this._lyFormFilled = true;
-    }
-    const list = this.loyalCustomers(), flags = this.loyaltyFlags();
-    if(!list.length){
-      tbl.innerHTML = "<tr><td style='text-align:center;padding:2rem;color:#999'>لا يوجد زبائن أوفياء بعد (يلزم " + L.threshold + " طلبات غير ملغاة للزبون الواحد)</td></tr>";
-      this.setBadge("nb-loyalty", 0); return;
-    }
-    let need = 0;
-    tbl.innerHTML = '<tr class="hd"><th>الزبون</th><th>الطلبات</th><th>المشتريات</th><th>وفيّ منذ</th><th>المكافأة</th><th>الحالة</th><th>إجراءات</th></tr>' +
-      list.map(c=>{
-        const f = flags[c.phone] || {}, rw = this.rewardText(c);
-        if(L.notify && !f.notified) need++;
-        const st = (L.notify ? (f.notified ? '<span class="pill st-livree">📣 أُشعر</span>' : '<span class="pill st-pending">بحاجة إشعار</span>') : "") +
-                   (L.reward !== "none" ? (f.rewarded ? ' <span class="pill st-livree">🎁 مُنحت</span>' : ' <span class="pill st-nouvelle">لم تُمنح</span>') : "");
-        return '<tr>' +
-          '<td class="t"><b>' + nE(c.name||"—") + '</b><br><small dir="ltr" style="color:#999">' + nE(c.phone) + '</small>' + this.whatsappLinkHtml(c.phone) + '</td>' +
-          '<td data-l="الطلبات"><b>' + c.orders + '</b></td>' +
-          '<td data-l="المشتريات">' + c.total.toLocaleString("fr-DZ") + ' دج</td>' +
-          '<td data-l="منذ">' + (c.since ? new Date(c.since).toLocaleDateString("ar-DZ") : "—") + '</td>' +
-          '<td data-l="المكافأة">' + (rw || "—") + '</td>' +
-          '<td data-l="الحالة">' + (st || "—") + '</td>' +
-          '<td class="act">' + (L.notify ? '<button class="small blue" onclick="Admin.notifyLoyal(\'' + c.phone + '\')">💬 إشعار واتساب</button>' : "") +
-            (L.reward !== "none" ? '<button class="small gold" onclick="Admin.toggleRewarded(\'' + c.phone + '\')">' + (f.rewarded ? "↩️ إلغاء «مُنحت»" : "🎁 تم منح المكافأة") + '</button>' : "") + '</td>' +
-        '</tr>';
-      }).join("");
-    this.setBadge("nb-loyalty", need);
-  },
-  async saveLoyalty(){
-    const L = { threshold: Math.max(1, Number($f("ly-threshold").value)||3), reward: $f("ly-reward").value, percent: Math.min(100, Math.max(1, Number($f("ly-percent").value)||10)),
-      pointsPer: Math.max(1, Number($f("ly-pointsper").value)||100), gift: $f("ly-gift").value.trim(), notify: $f("ly-notify").checked, message: $f("ly-msg").value };
+  /* صفحة العملاء الموحَّدة تتولّى العرض؛ تبقى الدالة لاستدعاءات قديمة وتحدّث شارة القائمة فقط */
+  renderLoyalty(){ try{ if(window.AdminCustomers) AdminCustomers.badge(); }catch(e){} },
+  /* L: إعدادات الزبون الوفي والهدية كاملة (من صفحة العملاء ← الرسائل والهدايا) */
+  async saveLoyalty(L){
+    L = Object.assign(this.loyaltyDefaults(), L || this.loyalty || {});
+    L.threshold = Math.max(1, Number(L.threshold) || 3); L.percent = Math.min(100, Math.max(1, Number(L.percent) || 10)); L.pointsPer = Math.max(1, Number(L.pointsPer) || 100); L.notify = true;
     try{
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(L, null, 2))));
       const res = await GH.putFile("assets/data/loyalty.json", b64, this.loyaltySha, "إعدادات الزبائن الأوفياء عبر لوحة التحكم");
-      this.loyaltySha = res && res.content ? res.content.sha : undefined; this.loyalty = L; this._lyFormFilled = true;
+      this.loyaltySha = res && res.content ? res.content.sha : undefined; this.loyalty = L;
       this.renderLoyalty(); toast("✅ حُفظت إعدادات الزبائن الأوفياء");
     }catch(err){ console.error(err); toast("❌ " + err.message); }
-  },
-  notifyLoyal(phone){
-    const c = this.loyalCustomers().find(x=>x.phone===phone); if(!c) return;
-    const L = this.loyalty, rw = this.rewardText(c);
-    const msg = String(L.message || "").replace(/\{name\}/g, c.name||"").replace(/\{orders\}/g, c.orders).replace(/\{reward\}/g, rw ? " ولك " + rw : "");
-    const digits = phone.replace(/\D/g,""), intl = digits.startsWith("0") ? "213"+digits.slice(1) : digits;
-    window.open("https://wa.me/" + intl + "?text=" + encodeURIComponent(msg), "_blank");
-    const f = this.loyaltyFlags(); f[phone] = Object.assign(f[phone]||{}, { notified: new Date().toISOString() }); this.saveLoyaltyFlags(f); this.renderLoyalty();
-  },
-  toggleRewarded(phone){
-    const f = this.loyaltyFlags(); const cur = f[phone] || {};
-    cur.rewarded = cur.rewarded ? null : new Date().toISOString(); f[phone] = cur; this.saveLoyaltyFlags(f); this.renderLoyalty();
   },
 
   /* ════════ مظهر الموقع (الخطوط/الألوان/الشعار) ════════ */
@@ -11932,7 +11752,7 @@ if(Admin.phpMode()){
 ;window.__cm&&window.__cm.push(Math.round(performance.now()));
 </script>
 <!-- مكتبات أقسام تُستعمل عند الطلب (صوت/سوشيال/دفع/سرعة/رقمي/تسويق/خبراء…): بعد بدء الدخول أيضاً -->
-<script src="assets/js/admin-voice.js?v=2c1855ef"></script>
+<script src="assets/js/admin-voice.js?v=4f38f678"></script>
 <script src="assets/js/admin-social.js?v=8a73808a"></script>
 <script src="assets/js/admin-payments.js?v=2821868e"></script>
 <script src="assets/js/seo-box.js?v=aa1d6fc2"></script>

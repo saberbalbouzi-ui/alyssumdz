@@ -26,7 +26,7 @@ const AdminSearch = (() => {
     ["نسخة احتياطية", "تنزيل ملف بكل طلباتك ومنتجاتك وتكاليفك", () => A().backupNow && A().backupNow(), "نسخة احتياطية تصدير حفظ البيانات backup"],
     ["مظهر اللوحة", "التبديل بين المظهر الداكن والفاتح", () => typeof AdminTheme !== "undefined" && AdminTheme.toggle(), "الوضع الداكن المظهر ثيم"],
     ["تحديث اللوحة", "جلب آخر نسخة منشورة", () => typeof AdminUpdate !== "undefined" && AdminUpdate.apply(), "تحديث نسخة"],
-    ["فتح العملاء", "عرض شرائح العملاء وسجلّ طلباتهم", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'customers'")); if (b) b.click(); }, "عملاء زبائن"],
+    ["فتح العملاء", "كل الزبائن حسب المنتج، وإعادة البيع والوفاء والهدايا", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'customers'")); if (b) b.click(); }, "عملاء زبائن اعادة الشراء اوفياء ولاء هدية"],
     ["فتح التقارير", "عرض التقارير المتقدمة حسب الفترة", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'reports'")); if (b) b.click(); }, "تقارير مبيعات فئة ولاية حملة قمع"],
     ["فتح الحملات الإعلانية", "إنفاق الإعلانات وتكلفتها لكل منتج وحملة (إضافة وإيقاف وتعطيل)", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'ads'")); if (b) b.click(); }, "حملات حملة اعلان اعلانات إنفاق فيسبوك تيكتوك utm"],
     ["فتح إشعارات الزبائن", "رسائل واتساب للزبون عند تغيّر حالة الطلب وإرسالها", () => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'notify'")); if (b) b.click(); }, "اشعارات إشعار رسائل واتساب الزبون تتبع حالة الطلب"],

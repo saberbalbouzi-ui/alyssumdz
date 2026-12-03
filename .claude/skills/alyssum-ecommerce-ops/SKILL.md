@@ -90,7 +90,7 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 `Admin.manConfOn/setManConf` (مطفأ افتراضياً، محلي + `Priv manconf`) وخانة `mo-autoc` في admin-manualorder.js تستدعي `confirmOrder`؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.
 
 ## رسالة جماعية حسب المنتج (العملاء)
-`AdminCustomers.productGroups/recipients/fillMsg` + عرض `view="bulk"` في admin-customers.js: الزبائن المسلَّمون (livree) تحت كل منتج، قالبان `PRE`، طابور واتساب بنقرة لكل زبون ويُحفظ المُرسَل في `alyssum_bulk_sent`. اختبار: `scripts/test-customers-bulk.js`.
+**العملاء الموحَّد (v1.89.1657؛ كان إعادة الشراء + العملاء + الزبائن الأوفياء):** صفحة واحدة في `admin-customers.js`: كل الزبائن حسب الهاتف + فلتر المنتج (`canonizer`: يوحّد تسميات المنتج بالـslug المحفوظ مع البند ثم بمطابقة الاسم المطبَّع ثم بدمج يدوي `notes.aliases` في `customers.json`) + شرائح جديدة `due` (جاهز لإعادة الشراء من `Admin.repeatCandidates`) و`loyal` (مسلَّمة ≥ `loyalty.threshold`). الإرسال: `act(kind,c)` ← `resale` (`Admin.sendRepeat(ph,cand)` بكود شخصي) أو `loyal`/`gift` (واتساب بنص `loyalty.message`/`loyalty.giftMessage`)، وطابور جماعي (نقرة لكل زبون)، والحالة من `alyssum_repeat_sent` و`alyssum_loyalty_flags`. «الرسائل والهدايا» داخل الصفحة تكتب `repeat.json` عبر `Admin.saveRepeat(silent,R)` و`loyalty.json` عبر `Admin.saveLoyalty(L)`. التبويبان القديمان `repeat`/`loyalty` يحوّلان إلى العملاء (الشريحة due/loyal) ولا زر لهما. اختبار: `scripts/test-customers-unified.js`.
 
 ## رسالة واتساب = قالب كامل (v1.89.1571)
 `WA_TPL`/`waTpl`/`waFill` في app.js يطابقان `Admin.WA_TPL_DEF` حرفياً (يتحقق test-wa-msg.js)؛ متغيّر جديد ⟵ أضفه في `vars` بالبناء (صفحة المنتج والسلة) وفي `WA_VARS` و`waMsgPreview` في admin.html.
