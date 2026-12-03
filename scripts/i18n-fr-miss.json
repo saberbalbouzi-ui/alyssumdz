@@ -2081,5 +2081,10 @@
  "يُطبَّق على نموذج الطلب في المتجر وصفحات الهبوط معاً": "Appliqué au formulaire de commande de la boutique et des pages d'atterrissage à la fois",
  "عرض أرخص ناقل فقط للزبون (سعراً ومكاتب) في المتجر وصفحات الهبوط: اكتب 1 للتفعيل": "Afficher uniquement le transporteur le moins cher au client (prix et bureaux) dans la boutique et les pages d'atterrissage : saisissez 1 pour activer",
  "يرى الزبون سعراً واحداً ومكاتب الناقل الأقل رسماً في ولايته دون أي ذكر للمقارنة (فارغ": "le client voit un seul prix et les bureaux du transporteur le moins cher de sa wilaya, sans aucune mention de comparaison (vide",
- "لا يتأثر المتجر؛ الطلب اليدوي يعرض الخيارات في الحالتين)": "la boutique n'est pas affectée ; la commande manuelle affiche les options dans les deux cas)"
+ "لا يتأثر المتجر؛ الطلب اليدوي يعرض الخيارات في الحالتين)": "la boutique n'est pas affectée ; la commande manuelle affiche les options dans les deux cas)",
+ "فقط (بدون": "seulement (sans",
+ "اختر ما يراه الزبون في خانة المكتب بنموذج الطلب. إن لم يوجد في بلدية الزبون مكتب من الاختيار تُعرض كل المكاتب حتى لا يبقى بلا خيار. يُطبَّق على المتجر وصفحات الهبوط معاً": "Choisissez ce que le client voit dans le champ Bureau du formulaire de commande. S'il n'y a aucun bureau correspondant dans sa commune, tous les bureaux s'affichent pour qu'il ne reste pas sans choix. S'applique à la boutique et aux pages d'atterrissage à la fois.",
+ "مكاتب ZR Express فقط": "Bureaux ZR Express uniquement",
+ "مكاتب WeCan Service فقط (بدون ZR)": "Bureaux WeCan Service uniquement (sans ZR)",
+ "بدون ZR": "sans ZR"
 }
