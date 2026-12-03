@@ -23,7 +23,7 @@ const { chromium, devices } = require("playwright");
     return o; });
   t("الطلب قيد التحضير: isPrepared صحيح، وطلب «في الطريق» لا", R.prep1 === true && R.prep2 === false, R);
   t("الصف ظاهر والقائمة مغلقة قبل التحديد", R.n >= 2 && R.toolsBefore === false, R);
-  t("أول تحديد يفتح قائمة Action تلقائياً ويظهر شريط الإجراءات", R.toolsAfter === true && R.bar === true, R);
+  t("أول تحديد يُظهر شريط إجراءات المحدَّد وحده، ولا تُفتح أدوات الصفحة (إعدادات لا علاقة لها بالتحديد)", R.toolsAfter === false && R.bar === true, R);
   t("طلب قيد التحضير: تظهر «تعديل الطلب» و«حذف الطرد»", R.btns.some(x => /تعديل الطلب|Modifier/.test(x)) && R.btns.some(x => /حذف الطرد|Supprimer/.test(x)), R.btns);
   t("طلب في الطريق: لا «حذف الطرد» (التعديل الجزئي فقط)", !R.btns2.some(x => /حذف الطرد|Supprimer le colis/.test(x)), R.btns2);
   t("تعديل WeCan قيد التحضير: يُحذف الطرد ثم يُفتح التعديل الكامل بلا طرد", R.flow && R.flow.opened === true && R.flow.cancelCalls === 1 && R.flow.noTrk === true && R.flow.full === true, R.flow);

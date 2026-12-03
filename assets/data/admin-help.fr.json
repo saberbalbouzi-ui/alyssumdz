@@ -2393,9 +2393,9 @@
  },
  {
   "id": "shipped-actions",
-  "t": "Commandes expédiées : menu Action et modification/suppression du colis en préparation",
+  "t": "Commandes expédiées : actions de la sélection et modification/suppression du colis en préparation",
   "k": "commandes expédiées sélection Action menu modifier supprimer colis en préparation WeCan produit الطلبات المرسلة تحديد Action قائمة تعديل حذف الطرد قيد التحضير",
-  "a": "Dès que vous **sélectionnez une commande** dans « Commandes expédiées », le menu **Action** s'ouvre automatiquement et la barre d'actions apparaît : imprimer, copier les numéros de suivi, CSV et, pour une seule commande, **aperçu**, **modifier la commande** et **supprimer le colis**. La modification et la suppression sont possibles **tant que le colis est en préparation** chez la société. Si la société (comme WeCan) ne modifie pas le colis automatiquement, son colis est supprimé chez elle après votre confirmation, puis la commande s'ouvre pour que vous modifiiez entièrement ses produits et ses données et la renvoyiez. Une fois le colis sorti de la préparation, seule la modification partielle reste possible (nom, wilaya, commune).",
+  "a": "Dès que vous **sélectionnez une commande** dans « Commandes expédiées », la **barre d'actions de la sélection** apparaît automatiquement (le bouton **Action** garde les outils de la page, comme l'actualisation et l'affichage, et ne s'ouvre pas avec la sélection) : imprimer, copier les numéros de suivi, CSV et, pour une seule commande, **aperçu**, **modifier la commande** et **supprimer le colis**. La modification et la suppression sont possibles **tant que le colis est en préparation** chez la société. Si la société (comme WeCan) ne modifie pas le colis automatiquement, son colis est supprimé chez elle après votre confirmation, puis la commande s'ouvre pour que vous modifiiez entièrement ses produits et ses données et la renvoyiez. Une fois le colis sorti de la préparation, seule la modification partielle reste possible (nom, wilaya, commune).",
   "go": "shipped"
  }
 ]
