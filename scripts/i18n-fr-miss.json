@@ -2130,5 +2130,15 @@
  "حسابان متصلان": "Deux comptes connectés",
  "حسابات متصلة": "Comptes connectés",
  "مقارنة الأداء": "Comparaison des performances",
- "متصل": "Connecté"
+ "متصل": "Connecté",
+ "بلا مفاتيح": "sans clés",
+ "أدخل مفاتيح هذه الشركة أولاً لتتمكن من جلب الأسعار": "Saisissez d'abord les clés de cette société pour pouvoir récupérer les tarifs",
+ "آخر جلب": "Dernière récupération",
+ "لم تُجلب الأسعار بعد": "Les tarifs n'ont pas encore été récupérés",
+ "إعداد مفاتيح الشركة": "Configurer les clés de la société",
+ "جلب الأسعار": "Récupérer les tarifs",
+ "جلب إضافة البلديات": "Récupérer le supplément par commune",
+ "مزامنة مكاتب": "Synchroniser les bureaux",
+ "جلب الأسعار من حساب شركة التوصيل": "Récupérer les tarifs depuis le compte de la société de livraison",
+ "اختر الشركة ثم اضغط «جلب الأسعار» لتحديث تعريفتها من حسابك": "Choisissez la société puis appuyez sur « Récupérer les tarifs » pour mettre à jour sa grille depuis votre compte"
 }
