@@ -26,6 +26,10 @@ const { chromium, devices } = require("playwright");
     setO([mk("O1", 22, "camp-a"), mk("O2", 15, "camp-a"), mk("O3", 10, "camp-b"), mk("O4", 4, "camp-b")]); out.trk = sum(); out.trkAu = Admin.adAudit();
     // ج) نوافذ متباعدة: أ حتى قبل 12 يوماً (3000) وب بعدها (2000): O1 ⟵ أ، O2,O3,O4 ⟵ ب
     set({ ph: camp(3000, d(25), { name: "camp-a", to: d(13) }), "ph#2": camp(2000, d(12), { name: "camp-b" }) }); setO([mk("O1", 22), mk("O2", 10), mk("O3", 6), mk("O4", 2)]); out.sep = sum(); out.sepAu = Admin.adAudit();
+    // ج2) مصدر الطلبات: حملة «يدوي/رابط» (6000) وحملة «موقع» (2000) لمنتج واحد بنافذة واحدة ولا وسم باسم الحملة: كل طلب يُنسب لحملة مصدره
+    set({ ph: camp(6000, d(25), { name: "x-msg", src: "msg" }), "ph#2": camp(2000, d(25), { name: "x-site", src: "site" }) });
+    { const man = (id, n) => Object.assign(mk(id, n), { source: "manual" }); setO([man("M1", 20), man("M2", 12), mk("S1", 9, "fb-ad"), mk("S2", 3, "fb-ad"), mk("L1", 2)]); }
+    out.src = sum(); out.srcAu = Admin.adAudit();
     // د) الترتيب: معطَّلة + منتهية + نشطة (بهذا الترتيب في الحفظ)
     set({ ph: camp(1000, d(40), { name: "الجاري المعطّل", off: true }), "ph#2": camp(1500, d(60), { name: "المنتهية", to: d(35) }), "ph#3": camp(500, d(3), { name: "النشطة" }) }); setO([mk("O1", 2)]);
     out.order = sum().rows.map(x => x.nm); Admin._adRows = null; Admin.renderAds(true); await wait(300); out.listOrder = [...document.querySelectorAll("#fin-ads-rows details.ad-camp .ad-t b")].map(x => x.textContent.trim());
@@ -43,6 +47,9 @@ const { chromium, devices } = require("playwright");
   t("الترتيب في قائمة الحملات: النشطة ثم المنتهية ثم المعطَّلة", R.listOrder.join("|") === "النشطة|المنتهية|الجاري المعطّل", R.listOrder);
   const A = R.au; const txt = id => (A[id] || []).map(w => w.lv + ":" + w.t).join(" | ");
   t("تدقيق القيمة والفترة: «لا قيمة محدَّدة» و«النهاية قبل البداية» و«بلا تاريخ بداية»", /err:لا قيمة محدَّدة/.test(txt("ph#cur")) && /err:تاريخ النهاية قبل البداية/.test(txt("ph#2#cur")) && /warn:بلا تاريخ بداية/.test(txt("ph#3#cur")), A);
+  const SR = R.src, sm = SR.rows.find(x => x.nm === "x-msg"), ss = SR.rows.find(x => x.nm === "x-site");
+  t("مصدر الطلبات: حملتان بمصدرين مختلفين لا تُجمَّعان؛ «يدوي/رابط» ⟵ 3 طلبات (يدويان + رابط مباشر) إنفاق 6 000 وصافي 3×1800 − 6000 = −600، و«موقع» ⟵ طلبان إنفاق 2 000 وصافي 2×1800 − 2000 = 1 600", SR.rows.length === 2 && !SR.rows.some(x => x.pooled) && sm && ss && sm.units === 3 && sm.spend === 6000 && sm.net === -600 && ss.units === 2 && ss.spend === 2000 && ss.net === 1600, SR);
+  t("تدقيق مصدر الطلبات: ملاحظة معلوماتية «مصدرها المحدَّد» لا تحذير تجميع", R.srcAu.notes.length === 1 && R.srcAu.notes[0].lv === "info" && /مصدرها المحدَّد/.test(R.srcAu.notes[0].t), R.srcAu);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1651">
+<meta name="admin-version" content="1.89.1652">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -6616,6 +6616,7 @@ const Admin = {
     return out;
   },
   adTracked(sl, g){
+    { const ss = g.map(c=>(c.cfg && c.cfg.src) || ""), has = ss.filter(x=>x); if(has.length && new Set(has).size === has.length && ss.length - has.length <= 1) return true; }      /* لكل حملة مصدر طلبات مختلف (يدوي/رابط ≠ موقع) ← كل طلب ينتمي لحملة واحدة فلا تجميع */
     const names = g.map(c=>String((c.cfg && c.cfg.name) || "").trim().toLowerCase()); if(names.some(n=>!n)) return false; const hit = names.map(()=>0);
     this.orders.forEach(o=>{ const nm = o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : ""; if(!nm) return; const t = new Date(o.date).getTime(); if(!this.orderLines(o).some(l=>l.p.slug === sl)) return;
       g.forEach((c, i)=>{ const W = c.win; if(names[i] === nm && (!W || (t >= W.f && t <= W.e))) hit[i]++; }); });
@@ -6635,14 +6636,18 @@ const Admin = {
     return out;
   },
   /* حملة الطلب: عدة حملات لنفس المنتج ⟵ الأولوية للحملة التي يطابق اسمُها (utm_campaign) وسمَ الطلب «📣 الحملة» داخل نافذتها، وإلا أول حملة تغطي تاريخ الطلب، وإلا حملة بلا نافذة */
+  /* مصدر الطلب لتمييز حملات المنتج الواحد: «msg» = يدوي أو من رابط مباشر (رسائل/واتساب/منشور)، «site» = طلب من نموذج الموقع جاء من إعلان (له وسم «📣 الحملة») */
+  adOrderSrc(o){ if(!o) return ""; if(this.isManualOrder(o)) return "msg"; const og = this.orderOrigin(o); return og && og.k === "campaign" ? "site" : "msg"; },
   adPick(sl, t, o){
-    let legacy = null, first = null; const L = this._adCampsC || (this._adCampsC = this.adCampsEff());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
-    const nm = o && o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : "";
+    let legacy = null, first = null, bySrc = null; const L = this._adCampsC || (this._adCampsC = this.adCampsEff());       // كاش يُصفَّر عند بدء computeFinance وعند أي حفظ
+    const nm = o && o.extra && typeof o.extra === "object" ? String(o.extra["📣 الحملة"] || o.extra["📣 campaign"] || "").trim().toLowerCase() : "", os = o ? this.adOrderSrc(o) : "";
     for(const c of L){ if(c.slug !== sl || (c.cfg && c.cfg.off)) continue;
+      const cs = c.cfg && c.cfg.src ? c.cfg.src : ""; if(cs && os && cs !== os) continue;      /* حملة مقيَّدة بمصدر لا تأخذ طلب مصدر آخر */
       const inW = c.win ? (t >= c.win.f && t <= c.win.e) : true; if(!inW) continue;
       const cn = c.cfg && c.cfg.name ? String(c.cfg.name).trim().toLowerCase() : ""; if(nm && cn && nm === cn) return c;
+      if(cs && os && !bySrc) bySrc = c;
       if(c.win){ if(!first) first = c; } else legacy = c; }
-    return first || legacy;
+    return bySrc || first || legacy;
   },
   adCfgFor(sl){ const c = this.fin.ads && this.fin.ads[sl]; return (c && c.method && c.method !== "inherit") ? c : (this.fin.set.ad || { method:"fixed", a:0 }); },
   adCalc(c, nSucc){
@@ -6657,11 +6662,11 @@ const Admin = {
     const nf = x=>Math.round(x).toLocaleString("fr-DZ"), d = Number(cfg.n) > 0 ? Number(cfg.n) : nSucc, real = d ? (Number(cfg.a) || 0) / d : 0;
     return this.AD_MS.map(m=>({ v: "m:" + m, t: (m === 1 ? "Cost الحقيقي" : "Cost × " + m) + (cfg.daily ? " (يومياً)" : " = " + nf(real * m) + " دج") })).concat([{ v: "fixed", t: "قيمة ثابتة" + (cfg.method === "fixed" ? " = " + nf(Number(cfg.a) || 0) + " دج" : "") }]);
   },
-  adNorm(c){ c = c || {}; const meta = o=>{ ["from","to","name","note"].forEach(k=>{ if(c[k]) o[k] = String(c[k]); }); if(c.off) o.off = true; return o; }; if(c.method === "fixed") return meta({ method: "fixed", a: Number(c.a) || 0 }); if(c.method === "costx") return meta((Number(c.b) > 0 || !(Number(c.a) > 0)) ? { method: "spend", a: Number(c.b) || 0, n: 0, m: Number(c.m) || 1 } : { method: "fixed", a: (Number(c.a) || 0) * (Number(c.m) || 1) }); const sp = meta({ method: "spend", a: Number(c.a) || 0, n: Number(c.n) || 0, m: Number(c.m) || 1 }); if(c.daily) sp.daily = true; return sp; },
+  adNorm(c){ c = c || {}; const meta = o=>{ ["from","to","name","note"].forEach(k=>{ if(c[k]) o[k] = String(c[k]); }); if(c.src === "msg" || c.src === "site") o.src = c.src; if(c.off) o.off = true; return o; }; if(c.method === "fixed") return meta({ method: "fixed", a: Number(c.a) || 0 }); if(c.method === "costx") return meta((Number(c.b) > 0 || !(Number(c.a) > 0)) ? { method: "spend", a: Number(c.b) || 0, n: 0, m: Number(c.m) || 1 } : { method: "fixed", a: (Number(c.a) || 0) * (Number(c.m) || 1) }); const sp = meta({ method: "spend", a: Number(c.a) || 0, n: Number(c.n) || 0, m: Number(c.m) || 1 }); if(c.daily) sp.daily = true; return sp; },
   adReadRow(i){
     const g = id=>$f("fin-p" + i + "-" + id), num = id=>{ const x = g(id) ? Number(g(id).value) : 0; return isFinite(x) ? x : 0; }, mode = g("mode") ? g("mode").value : "m:1";
     const tx = id=>g(id) ? String(g(id).value || "").trim() : "", base = mode === "fixed" ? { method: "fixed", a: num("fx") } : { method: "spend", a: num("spend"), n: num("n"), m: Number(mode.slice(2)) || 1 };
-    ["from","to","name","note"].forEach(k=>{ const v = tx(k); if(v) base[k] = v; }); if(base.method === "spend" && g("dly") && g("dly").value === "1") base.daily = true; return base;
+    ["from","to","name","note"].forEach(k=>{ const v = tx(k); if(v) base[k] = v; }); { const sv = tx("src"); if(sv === "msg" || sv === "site") base.src = sv; } if(base.method === "spend" && g("dly") && g("dly").value === "1") base.daily = true; return base;
   },
   adSync(){ (this._adRows || []).forEach((r, i)=>{ if($f("fin-p" + i + "-mode")){ const off = r.cfg && r.cfg.off; r.cfg = this.adReadRow(i); if(off) r.cfg.off = true; } const sel = $f("fin-p" + i + "-prod"); if(sel) r.slug = sel.value; }); },
   adRowsInit(){
@@ -6706,8 +6711,8 @@ const Admin = {
     });
     const by = {}; L.forEach(c=>{ if(c.cfg && !c.cfg.off) (by[c.slug] || (by[c.slug] = [])).push(c); });
     Object.keys(by).forEach(sl=>{ this.adClusters(by[sl]).forEach(g=>{ if(g.length < 2) return; const names = g.map(nm).join(" + "), tr = this.adTracked(sl, g);
-      if(tr){ g.forEach(c=>{ if(c.cur) add(c.id, "info", "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن طلباتها موسومة باسم كل حملة فتُنسب كل حملة لطلباتها"); }); notes.push({ lv: "info", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ") وطلباتها موسومة بأسمائها ← تُحسب ربحية كل حملة على طلباتها وبحالتها عند شركة التوصيل" }); return; }
-      const P = this.adPool(sl, g), why = g.some(c=>!(c.cfg.name && String(c.cfg.name).trim())) ? "بعض الحملات بلا اسم utm_campaign" : "لا طلبات موسومة بأسماء الحملات في المنصة";
+      if(tr){ const bySrc = g.some(c=>c.cfg.src); g.forEach(c=>{ if(c.cur) add(c.id, "info", bySrc ? "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن تُنسب لكل حملة طلبات مصدرها المحدَّد" : "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن طلباتها موسومة باسم كل حملة فتُنسب كل حملة لطلباتها"); }); notes.push({ lv: "info", t: title(sl) + ": " + g.length + " حملات متداخلة (" + names + ")" + (bySrc ? " وتُنسب لكل حملة طلبات مصدرها المحدَّد ← يُحسب إنفاق كل حملة وربحها على طلباتها وبحالتها عند شركة التوصيل" : " وطلباتها موسومة بأسمائها ← تُحسب ربحية كل حملة على طلباتها وبحالتها عند شركة التوصيل") }); return; }
+      const P = this.adPool(sl, g), why = g.some(c=>!(c.cfg.name && String(c.cfg.name).trim())) ? "بعض الحملات بلا اسم utm_campaign — أو حدّد «مصدر الطلبات» لكل حملة" : "لا طلبات موسومة بأسماء الحملات — حدّد «مصدر الطلبات» لكل حملة";
       if(P){ g.forEach(c=>{ if(c.cur) add(c.id, "warn", "تتداخل مع حملة أخرى لهذا المنتج ولا يمكن تمييز طلباتها (" + why + "): يُحسب مجموع الحملات على كل طلبات المنتج"); }); notes.push({ lv: "warn", t: (g.length === 2 ? "حملتان متداخلتان" : "حملات متداخلة") + " للمنتج نفسه — تُعرض الطلبات مجتمعة لتعذّر تحديد مصدر كل طلب بدقة" }); }
       else { g.forEach(c=>{ if(c.cur) add(c.id, "err", "حملات يومية وغير يومية متداخلة لهذا المنتج: لا يمكن تجميعها"); }); notes.push({ lv: "err", t: title(sl) + ": حملات يومية وغير يومية متداخلة (" + names + ") — لا يمكن تجميعها؛ افصل فتراتها" }); } }); });
     const seen = {}; const nn = notes.filter(n=>{ const k = n.lv + "|" + n.t; if(seen[k]) return false; seen[k] = 1; return true; });
@@ -6783,7 +6788,7 @@ const Admin = {
       const sm = r.saved ? SM[(r.orig || "") + "#cur"] : null; let ms = "";
       if(sm){ const part = sm.part ? (() => { const a = Number(sm.part.a) || 0, f = sm.part.from ? new Date(sm.part.from + "T00:00:00").getTime() : 0, e = sm.part.to ? new Date(sm.part.to + "T23:59:59").getTime() : Date.now(); return sm.part.daily ? a * (f ? Math.max(1, Math.min(800, Math.ceil((Math.min(e, Date.now()) - f) / 864e5))) : 0) : a; })() : 0;
         ms = '<span class="ad-ms"><span><small>الإنفاق</small><b>' + nf(sm.part ? part : sm.spend) + ' دج</b></span><span><small>الطلبات</small><b>' + (sm.part ? "—" : sm.units) + '</b></span><span><small>صافي بعد الإعلان</small><b class="' + (sm.part ? "" : sm.net >= 0 ? "pos" : "neg") + '">' + (sm.part ? "—" : nf(sm.net) + " دج") + '</b></span></span>'; }
-      const title = (c.name && String(c.name).trim()) || (prod ? prod.title : "حملة جديدة"), sub = prod ? prod.title : "";
+      const title = (c.name && String(c.name).trim()) || (prod ? prod.title : "حملة جديدة"), sub = (prod ? prod.title : "") + (c.src === "msg" ? " · الطلبات اليدوية ومن الرابط" : c.src === "site" ? " · طلبات الموقع" : "");
       const amt = c.method === "fixed" ? (Number(c.a) ? nf(c.a) + " دج / طلب" : "") : (Number(c.a) ? nf(c.a) + " دج" + (c.daily ? " / يوم" : "") : "");
       const fld = (label, body)=>'<label class="ad-f"><span>' + label + '</span>' + body + '</label>';
       const btns = '<button class="small" type="button" onclick="Admin.saveAdRow(' + i + ')">💾 حفظ</button>' + (r.saved ? '<button class="small ' + (c.off ? "gold" : "gray") + '" type="button" onclick="Admin.toggleAdRow(' + i + ')" title="' + (c.off ? "تعيد احتساب تكلفة الحملة" : "تتوقف تكلفة الحملة عن الاحتساب كلياً وتبقى الحملة محفوظة") + '">' + (c.off ? "▶ تفعيل الحملة" : "⏸ تعطيل الحملة") + '</button>' + (ended ? '<button class="small gold" type="button" onclick="Admin.resumeAdRow(' + i + ')" title="تعيد احتساب تكلفة الإعلان على الطلبات الجديدة">▶ استئناف</button><button class="small blue" type="button" onclick="Admin.newAdCampaign(' + i + ')" title="تؤرشف هذه الحملة بأرقامها وتبدأ حملة جديدة للمنتج">🆕 حملة جديدة</button>' : '<button class="small warn" type="button" onclick="Admin.stopAdRow(' + i + ')" title="تتوقف تكلفة الإعلان عن الطلبات التي بعد اليوم">⏹ إيقاف الحملة</button>') : '') + '<button class="small warn" type="button" onclick="Admin.delAdRow(' + i + ')" title="حذف الحملة">🗑</button>';
@@ -6792,6 +6797,7 @@ const Admin = {
         '<div class="ad-body">' + this.adAuditHtml(AUD.W[(r.orig || "") + "#cur"]) + '<div class="ad-grid">' +
         fld("المنتج", '<select id="fin-p' + i + '-prod">' + opts + '</select>') +
         fld("اسم الحملة (كما في utm_campaign)", '<input id="fin-p' + i + '-name" type="text" placeholder="اسم الحملة (كما في utm_campaign)" value="' + escH(c.name || "") + '">') +
+        fld("مصدر الطلبات", '<select id="fin-p' + i + '-src"><option value=""' + (c.src ? "" : " selected") + '>كل الطلبات</option><option value="msg"' + (c.src === "msg" ? " selected" : "") + '>الطلبات اليدوية ومن الرابط</option><option value="site"' + (c.src === "site" ? " selected" : "") + '>طلبات الموقع (من الإعلان)</option></select><small class="hint">يميّز طلبات حملتين لمنتج واحد: تُحسب لكل حملة طلباتها وإنفاقها وربحها حسب حالة الطلب</small>') +
         fld("بداية الحملة", '<input id="fin-p' + i + '-from" type="date" value="' + escH(c.from || "") + '">') +
         fld("النهاية (اختياري)", '<input id="fin-p' + i + '-to" type="date" value="' + escH(c.to || "") + '">') +
         fld("تكلفة الحملة (دج)", '<input id="fin-p' + i + '-spend" type="number" min="0" step="any" placeholder="' + (c.daily ? "الإنفاق اليومي" : "إنفاق الحملة") + '" value="' + v(c.method === "fixed" ? "" : c.a) + '"><select id="fin-p' + i + '-dly"><option value="0"' + (c.daily ? "" : " selected") + '>إجمالي الحملة</option><option value="1"' + (c.daily ? " selected" : "") + '>إنفاق يومي (لكل يوم)</option></select>') +

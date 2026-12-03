@@ -2146,5 +2146,16 @@
  "الرسوم تحسبها": "Les frais sont calculés par",
  "اضغط لتحديث هذه الصفحة": "appuyez pour mettre à jour cette page",
  "لا ولايات بعد": "Aucune wilaya pour l'instant",
- "اضغط «تعديل المنطقة» لاختيارها": "appuyez sur « Modifier la zone » pour les choisir"
+ "اضغط «تعديل المنطقة» لاختيارها": "appuyez sur « Modifier la zone » pour les choisir",
+ "تتداخل فترتها مع حملة أخرى لهذا المنتج، لكن تُنسب لكل حملة طلبات مصدرها المحدَّد": "Sa période chevauche une autre campagne de ce produit, mais chaque campagne reçoit les commandes de sa source définie",
+ "وتُنسب لكل حملة طلبات مصدرها المحدَّد": "et chaque campagne reçoit les commandes de sa source définie",
+ "يُحسب إنفاق كل حملة وربحها على طلباتها وبحالتها عند شركة التوصيل": "la dépense et le bénéfice de chaque campagne sont calculés sur ses commandes et leur statut chez la société de livraison",
+ "أو حدّد «مصدر الطلبات» لكل حملة": "ou définissez la « Source des commandes » de chaque campagne",
+ "لا طلبات موسومة بأسماء الحملات": "aucune commande étiquetée avec les noms des campagnes",
+ "حدّد «مصدر الطلبات» لكل حملة": "définissez la « Source des commandes » de chaque campagne",
+ "الطلبات اليدوية ومن الرابط": "Commandes manuelles et par lien",
+ "طلبات الموقع": "Commandes du site",
+ "مصدر الطلبات": "Source des commandes",
+ "طلبات الموقع (من الإعلان)": "Commandes du site (depuis la publicité)",
+ "يميّز طلبات حملتين لمنتج واحد: تُحسب لكل حملة طلباتها وإنفاقها وربحها حسب حالة الطلب": "Distingue les commandes de deux campagnes d'un même produit : chaque campagne a ses commandes, sa dépense et son bénéfice selon le statut de la commande"
 }
