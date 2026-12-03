@@ -2086,5 +2086,10 @@
  "اختر ما يراه الزبون في خانة المكتب بنموذج الطلب. إن لم يوجد في بلدية الزبون مكتب من الاختيار تُعرض كل المكاتب حتى لا يبقى بلا خيار. يُطبَّق على المتجر وصفحات الهبوط معاً": "Choisissez ce que le client voit dans le champ Bureau du formulaire de commande. S'il n'y a aucun bureau correspondant dans sa commune, tous les bureaux s'affichent pour qu'il ne reste pas sans choix. S'applique à la boutique et aux pages d'atterrissage à la fois.",
  "مكاتب ZR Express فقط": "Bureaux ZR Express uniquement",
  "مكاتب WeCan Service فقط (بدون ZR)": "Bureaux WeCan Service uniquement (sans ZR)",
- "بدون ZR": "sans ZR"
+ "بدون ZR": "sans ZR",
+ "عند التفعيل تُجهَّز رسالة واتساب للزبون كلما تغيّرت حالة طلبه، وتجدها في": "Une fois activé, un message WhatsApp est préparé pour le client à chaque changement d'état de sa commande, que vous retrouvez dans « ",
+ "إشعارات الزبائن» بتبويب الطلبات": "Notifications clients » dans l'onglet Commandes",
+ "اضغط متغيّراً لإدراجه في الرسالة التي تكتب فيها": "Appuyez sur une variable pour l'insérer dans le message où vous écrivez",
+ "نص الرسالة لكل حالة": "Texte du message pour chaque état",
+ "المتغيّرات": "Variables"
 }
