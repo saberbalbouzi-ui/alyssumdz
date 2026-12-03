@@ -924,10 +924,10 @@
  },
  {
   "id": "notify-wa",
-  "t": "Messages WhatsApp aux clients lors du changement de statut de commande",
-  "k": "whatsapp message notification client statut de commande confirmation annulation expédition livraison modèle aperçu file d'attente envoyer suivant واتساب رسالة اشعار الزبون حالة الطلب تأكيد الغاء شحن تسليم قالب رسالة معاينة طابور ارسال التالي",
-  "a": "Dans **Livraison ← « Notification au client lors d'un changement de statut de commande »**, activez les notifications et rédigez un modèle pour chaque statut : enregistrement, confirmation, expédition, livraison, échec de livraison, annulation. Variables disponibles : {name} {id} {items} {total} {wilaya} {store} {tracking} {link}. Sous chaque modèle, un aperçu en direct avec une commande test, un compteur de caractères et une alerte pour toute variable inconnue ; « Restaurer par défaut » rétablit les textes d'origine.\n\nChaque changement de statut ajoute un message à la file d'attente (bouton « Notifications clients » en haut des commandes) : « Envoyer » pour une commande précise, ou « Envoyer le suivant » pour ouvrir les messages un par un. **Pour désactiver le message d'un statut, laissez son modèle vide.**\n\nL'envoi est toujours manuel (rien n'est envoyé automatiquement par WhatsApp), et la file d'attente n'est sauvegardée que dans ce navigateur.",
-  "go": "delivery"
+  "t": "Notifications clients : messages WhatsApp lors d'un changement de statut et fonctionnement",
+  "k": "whatsapp message notification client statut de commande confirmation annulation expédition livraison modèle aperçu file d'attente envoyer suivant واتساب رسالة اشعار الزبون حالة الطلب تأكيد الغاء شحن تسليم قالب رسالة معاينة طابور ارسال التالي notifications clients page",
+  "a": "Page **Notifications clients** (menu latéral, ou bouton « Notifications clients » en haut des commandes). **Fonctionnement :** chaque changement de statut d'une commande (enregistrement chez la société de livraison, confirmation, expédition, livraison, échec, annulation) prépare un message pour le client dans **« Notifications en attente »**. **Rien n'est envoyé automatiquement ni par le système : c'est vous qui envoyez** ; « Envoyer » ouvre WhatsApp avec le numéro du client et le message prérempli, et vous appuyez sur envoyer depuis votre compte ; « Envoyer le suivant » ouvre les messages un par un. Un seul message est préparé par statut et par commande, sans répétition après l'envoi, et la liste n'est sauvegardée que dans ce navigateur.\n\n**Réglages** dans la même page : activez les notifications et rédigez un modèle pour chaque statut, puis insérez les variables {name} {id} {items} {total} {wilaya} {store} {tracking} {link} en appuyant dessus ; « Restaurer par défaut » rétablit les textes d'origine. **Pour désactiver le message d'un statut, laissez son modèle vide.**",
+  "go": "notify"
  },
  {
   "id": "shipping-zones",

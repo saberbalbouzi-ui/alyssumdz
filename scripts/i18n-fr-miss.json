@@ -2095,5 +2095,16 @@
  "سعر موحّد لكل الولايات": "Tarif unique pour toutes les wilayas",
  "منزل (دج)": "Domicile (DA)",
  "مكتب (دج)": "Bureau (DA)",
- "القوالب مقترحة وقابلة للتعديل. التغييرات غير منشورة حتى تضغط «حفظ الكل»": "Les modèles sont suggérés et modifiables. Les changements ne sont pas publiés tant que vous n'appuyez pas sur « Tout enregistrer »"
+ "القوالب مقترحة وقابلة للتعديل. التغييرات غير منشورة حتى تضغط «حفظ الكل»": "Les modèles sont suggérés et modifiables. Les changements ne sont pas publiés tant que vous n'appuyez pas sur « Tout enregistrer »",
+ "رسائل واتساب عند تغيّر حالة الطلب وإرسالها": "Messages WhatsApp lors d'un changement de statut et leur envoi",
+ "كيف تعمل الإشعارات؟": "Comment fonctionnent les notifications ?",
+ "تغيّر حالة طلب (تسجيله لدى شركة التوصيل، تأكيده، شحنه، تسليمه، فشله أو إلغاؤه) يجهّز تلقائياً رسالة للزبون في «الإشعارات المنتظرة» أدناه": "Chaque changement de statut d'une commande (enregistrement chez la société de livraison, confirmation, expédition, livraison, échec ou annulation) prépare automatiquement un message pour le client dans « Notifications en attente » ci-dessous",
+ "لا يُرسَل شيء تلقائياً ولا من النظام: أنت من يرسل. زر «إرسال» يفتح واتساب برقم الزبون والرسالة معبّأة، فتضغط إرسال من حسابك": "Rien n'est envoyé automatiquement ni par le système : c'est vous qui envoyez. Le bouton « Envoyer » ouvre WhatsApp avec le numéro du client et le message prérempli, puis vous appuyez sur envoyer depuis votre compte",
+ "تُجهَّز رسالة واحدة لكل حالة ولكل طلب (آخر حالة فقط)، ولا تتكرر بعد إرسالها. القائمة محفوظة على هذا الجهاز فقط": "Un seul message est préparé par statut et par commande (le dernier statut uniquement), sans répétition après l'envoi. La liste n'est sauvegardée que sur cet appareil",
+ "الإشعارات المنتظرة": "Notifications en attente",
+ "رسائل الزبون عند تغيّر حالة الطلب": "Messages au client lors d'un changement de statut",
+ "فتح إشعارات الزبائن": "Ouvrir les notifications clients",
+ "رسائل واتساب للزبون عند تغيّر حالة الطلب وإرسالها": "Messages WhatsApp au client lors d'un changement de statut et leur envoi",
+ "اشعارات إشعار رسائل واتساب الزبون تتبع حالة الطلب": "notifications notification messages whatsapp client suivi statut commande",
+ "اشعارات الزبائن": "notifications clients"
 }

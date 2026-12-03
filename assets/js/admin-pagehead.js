@@ -1,7 +1,7 @@
 /* Page head for tabs opened outside the side menu (platform rule): title + "back" button returning to the previous tab and scroll position.
    New page of this kind: add its tab id and title to TITLES below (shared by all customers: nothing store-specific). */
 const AdminPageHead = (() => {
-  const TITLES = { alerts: "التنبيهات", pending: "تعديلات بانتظار التأكيد" };
+  const TITLES = { alerts: "التنبيهات", notify: "إشعارات الزبائن", pending: "تعديلات بانتظار التأكيد" };
   const from = {};      /* تبويب → { t, btn, y } حيث كنا قبل فتحه */
   const $ = id => document.getElementById(id);
   const visibleTab = () => { const e = [...document.querySelectorAll('[id^="tab-"]')].find(x => /^tab-[a-z0-9]+$/.test(x.id) && !x.classList.contains("hidden")); return e ? e.id.slice(4) : "home"; };
