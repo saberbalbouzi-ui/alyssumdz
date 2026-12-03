@@ -2073,5 +2073,13 @@
  "نسخ أرقام التتبع": "Copier les numéros de suivi",
  "حذف الطلب": "Supprimer la commande",
  "سيُحذف طرده عند الشركة وينتقل الطلب إلى سلة المهملات": "Son colis sera supprimé chez la société et la commande ira à la corbeille",
- "الطرد خرج من مرحلة التحضير فلن يُلغى عند الشركة. نقل الطلب إلى سلة المهملات فقط؟": "Le colis n'est plus en préparation : il ne sera pas annulé chez la société. Déplacer seulement la commande à la corbeille ?"
+ "الطرد خرج من مرحلة التحضير فلن يُلغى عند الشركة. نقل الطلب إلى سلة المهملات فقط؟": "Le colis n'est plus en préparation : il ne sera pas annulé chez la société. Déplacer seulement la commande à la corbeille ?",
+ "المعروضة للزبون في نموذج الطلب (المتجر وصفحات الهبوط)": "affichés au client dans le formulaire de commande (boutique et pages d'atterrissage)",
+ "اكتب علامة المكتب، وفارغ": "saisissez la marque du bureau, et vide",
+ "؛ لإظهار": "; pour afficher",
+ "فقط اكتب": "seulement, saisissez",
+ "يُطبَّق على نموذج الطلب في المتجر وصفحات الهبوط معاً": "Appliqué au formulaire de commande de la boutique et des pages d'atterrissage à la fois",
+ "عرض أرخص ناقل فقط للزبون (سعراً ومكاتب) في المتجر وصفحات الهبوط: اكتب 1 للتفعيل": "Afficher uniquement le transporteur le moins cher au client (prix et bureaux) dans la boutique et les pages d'atterrissage : saisissez 1 pour activer",
+ "يرى الزبون سعراً واحداً ومكاتب الناقل الأقل رسماً في ولايته دون أي ذكر للمقارنة (فارغ": "le client voit un seul prix et les bureaux du transporteur le moins cher de sa wilaya, sans aucune mention de comparaison (vide",
+ "لا يتأثر المتجر؛ الطلب اليدوي يعرض الخيارات في الحالتين)": "la boutique n'est pas affectée ; la commande manuelle affiche les options dans les deux cas)"
 }

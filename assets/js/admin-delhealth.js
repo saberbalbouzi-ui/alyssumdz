@@ -27,7 +27,7 @@ const AdminDelHealth = (() => {
       const dn = co.centersRequest ? desksOf(k) : -1;
       if (k === def && co.centersRequest && dn === 0) issues.push({ k: "warn", t: "مكاتب Stop Desk لم تُحمَّل بعد", act: "desks" });
       const level = issues.some(i => i.k === "bad") ? "bad" : issues.some(i => i.k === "warn") ? "warn" : "ok";
-      const nO = optCount(cfg), toStore = String(cfg.optionsToStore || "").trim() !== "0"; out.push({ key: k, toStore, name: co.name || k, def: k === def, level, issues, nP, nO, canProbe: !!PROBE[k] && hasCreds(cfg), desks: dn, last, src: cfg.priceSrc === "api" ? "حسابك" : (cfg.priceBase || cfg.priceFix || co.tariff) ? "جدولك المحفوظ" : (nP ? "حسابك" : "—"), canCheck: api && !generic, generic });
+      const nO = optCount(cfg), toStore = String(cfg.optionsToStore || "").trim() === "1"; out.push({ key: k, toStore, name: co.name || k, def: k === def, level, issues, nP, nO, canProbe: !!PROBE[k] && hasCreds(cfg), desks: dn, last, src: cfg.priceSrc === "api" ? "حسابك" : (cfg.priceBase || cfg.priceFix || co.tariff) ? "جدولك المحفوظ" : (nP ? "حسابك" : "—"), canCheck: api && !generic, generic });
     });
     return out;
   }
