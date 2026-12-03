@@ -71,5 +71,14 @@ export function createMock() {
     if (!declared.has(it.name) && !/TEST_CALL/.test(q)) return [200, parts([{ text: T[L].none }])];
     return [200, parts([{ functionCall: { name: it.name, args: it.args } }])];
   };
+  /* streamGenerateContent (SSE): يحوّل ردّ المحاكاة نفسه إلى أجزاء نصّية صغيرة (للاختبارات التي تفحص البثّ) */
+  const plain = mock.handler;
+  mock.handler = async (url, init) => {
+    const r = await plain(url, init); if (!/streamGenerateContent/.test(url) || r[0] !== 200 || !r[1]?.candidates) return r;
+    const ps = r[1].candidates[0].content.parts, enc = new TextEncoder(), objs = ps.flatMap((p) => typeof p.text === "string" ? (p.text.match(/.{1,7}/gs) ?? []).map((t) => ({ candidates: [{ content: { role: "model", parts: [{ text: t }] } }] })) : [{ candidates: [{ content: { role: "model", parts: [p] } }] }]);
+    objs.push({ candidates: [{ content: { role: "model", parts: [] }, finishReason: "STOP" }], usageMetadata: r[1].usageMetadata });
+    const bytes = enc.encode(objs.map((o) => "data: " + JSON.stringify(o) + "\r\n\r\n").join("")); let i = 0;
+    return [200, "", {}, new ReadableStream({ pull(c) { if (i >= bytes.length) return c.close(); c.enqueue(bytes.slice(i, i + 23)); i += 23; } })];
+  };
   return mock;
 }

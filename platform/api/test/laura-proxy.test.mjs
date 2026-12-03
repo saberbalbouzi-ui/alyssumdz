@@ -29,7 +29,7 @@ const realFetch = globalThis.fetch; globalThis.fetch = async (url, init = {}) =>
   url = String(url); const auth = (init.headers?.Authorization ?? "").replace("Bearer ", "");
   if (url === "https://sb.example/rest/v1/rpc/staff_me") { const me = SESS[auth]; return new Response(JSON.stringify(me ?? { role: null }), { status: me ? 200 : 401 }); }
   if (url === "https://sb.example/rest/v1/rpc/is_admin") return new Response(JSON.stringify(!!SESS[auth]?.owner), { status: 200 });
-  if (url.startsWith("https://pf.example")) { const u = new URL(url), hd = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v])); upstream.push({ path: u.pathname, hd }); const r = await E.app.handle(init.method ?? "GET", u.pathname, Object.fromEntries(u.searchParams), hd, init.body ?? "", "2.2.2.2"); return new Response(r.body, { status: r.status, headers: r.headers }); }
+  if (url.startsWith("https://pf.example")) { const u = new URL(url), hd = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v])); upstream.push({ path: u.pathname, hd }); const r = await E.app.handle(init.method ?? "GET", u.pathname, Object.fromEntries(u.searchParams), hd, init.body ?? "", "2.2.2.2"); return new Response(r.stream ?? r.body, { status: r.status, headers: r.headers }); }
   return realFetch(url, init);
 };
 await import(process.env.PROXY_DIR ? new URL("file://" + process.env.PROXY_DIR.replace(/\/$/, "") + "/index.ts?x=1").href : "../../supabase/functions/platform-proxy/index.ts?x=1");   /* PROXY_DIR: يختبر نسخة «LAURA فقط» (platform/docs/laura-only/platform-proxy) بالاختبارات نفسها */
@@ -49,4 +49,12 @@ const nUp = upstream.length; [s] = await proxy("nobody-jwt", "POST", "/v1/laura/
 [s, b] = await proxy("agent-jwt", "GET", "/v1/orders"); ok("مسار غير LAURA: ما زال للمالك فقط (الموظف 401)", s === 401);
 [s, b] = await proxy("owner-jwt", "GET", "/v1/orders"); ok("مسار غير LAURA للمالك: يعمل كما كان", s === 200 && b.status === 200 && b.data.orders.length === 1);
 [s, b] = await proxy("owner-jwt", "POST", "/v1/laura/evil", {}); ok("مسار LAURA غير مسموح: path_not_allowed", s === 400 && b.error === "path_not_allowed", [s, b]);
+/* البثّ التدريجي عبر الوسيط: تمرير text/event-stream كما هو (لا لفّ JSON)، بنفس الهوية والصلاحيات */
+{ E.clock.t += 4000; const r = await globalThis.__proxy(new Request("https://fn.example/platform-proxy", { method: "POST", headers: { Authorization: "Bearer owner-jwt", "Content-Type": "application/json" }, body: JSON.stringify({ method: "POST", path: "/v1/laura/chat", body: { message: "كم طلب لدي؟", stream: true } }) }));
+  const rd = r.body.getReader(), dec = new TextDecoder(); let txt = "", chunks = 0; for (;;) { const { done: d, value } = await rd.read(); if (d) break; txt += dec.decode(value, { stream: true }); chunks++; }
+  const ev = txt.split("\n\n").map((b) => /^event: (\w+)\ndata: (.*)$/s.exec(b.trim())).filter(Boolean).map((m) => [m[1], JSON.parse(m[2])]), deltas = ev.filter((e) => e[0] === "delta").map((e) => e[1].t).join(""), fin = ev.find((e) => e[0] === "final")?.[1];
+  ok("بثّ عبر الوسيط: text/event-stream (لا JSON ملفوف)", r.status === 200 && /text\/event-stream/.test(r.headers.get("content-type")), r.headers.get("content-type"));
+  ok("البثّ عبر الوسيط: نص تدريجي يساوي الردّ النهائي من بيانات حقيقية، بهوية المالك الموقَّعة", deltas.length > 5 && deltas === fin?.reply && /لديك 1 طلباً/.test(fin.reply) && fin.actor.role === "owner" && fin.actor.signed === true, { deltas, fin });
+  const nUp2 = upstream.length; const r2 = await globalThis.__proxy(new Request("https://fn.example/platform-proxy", { method: "POST", headers: { Authorization: "Bearer nobody-jwt", "Content-Type": "application/json" }, body: JSON.stringify({ method: "POST", path: "/v1/laura/chat", body: { message: "x", stream: true } }) }));
+  ok("بثّ بجلسة مجهولة: 401 ولا طلب للـWorker", r2.status === 401 && upstream.length === nUp2); }
 globalThis.fetch = realFetch; done();
