@@ -1408,7 +1408,7 @@ function initProduct(slug){
     const allDesks = shipDesks(w, typeof p !== "undefined" ? p : null);
     const desks0 = commune ? allDesks.filter(d=>d.commune===commune) : allDesks, pk0 = typeof pshipCo === "function" ? pshipCo(typeof p !== "undefined" ? p : null) : "", desks = ((!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def") && /[?&]embed=1/.test(location.search)) ? preferDesks(desks0) : desks0;      /* «الأرخص أولاً» لنموذج صفحة الهبوط (الإطار المضمَّن embed=1) وللشركة الافتراضية فقط؛ صفحات المنتجات العادية واللوحة تعرض كل المكاتب */
     deskSel.innerHTML = '<option value="">— اختر أقرب مكتب —</option>';
-    const deskList = (!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def") ? cheapDesks(desks, w) : desks;
+    const deskList = (!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def" || (__SHIPDK && pk0 === __SHIPDK)) ? cheapDesks(desks, w) : desks;      /* صفحة هبوط حدّدت مفتاح الشركة الافتراضية نفسها (مثل wecan) تتبع الأرخص أيضاً */
     deskList.forEach(d=>{
       const o = document.createElement("option");
       o.value = d.name;

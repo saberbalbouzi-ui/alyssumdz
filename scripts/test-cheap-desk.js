@@ -7,9 +7,9 @@ const { chromium } = require("playwright");
   { const p = await b.newPage(), errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 160))); await route(p);
     await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); } catch (e) { } });
     await p.goto("http://localhost:8765/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(6500);
-    const R = await p.evaluate(() => { const A = Admin; A.activeCompanyKey = () => "wecan"; A.enabledCompanyKeys = () => ["wecan"]; A.deliveryCfg = Object.assign({}, A.deliveryCfg, { wecan: { enabled: true, apiKey: "k", apiSecret: "s", optionsToStore: "1", optionsFix: "30=ZR:900/650, WeCanServices:900/750, EasyAndSpeed:850/600; 16=ZR:700/500" } }); const on = A.shipCoData(); A.deliveryCfg.wecan.optionsToStore = ""; const off = A.shipCoData(); return { on: on.cd, off: off.cd }; });
+    const R = await p.evaluate(() => { const A = Admin; A.activeCompanyKey = () => "wecan"; A.enabledCompanyKeys = () => ["wecan"]; A.deliveryCfg = Object.assign({}, A.deliveryCfg, { wecan: { enabled: true, apiKey: "k", apiSecret: "s", optionsToStore: "1", optionsFix: "30=ZR:900/650, WeCanServices:900/750, EasyAndSpeed:850/600; 16=ZR:700/500" } }); const on = A.shipCoData(); A.deliveryCfg.wecan.optionsToStore = "0"; const off = A.shipCoData(); return { on: on.cd, off: off.cd }; });
     t("«اعتماد الأرخص» مفعَّل: يُنشر لكل ولاية الناقل الأرخص مكتباً (30 ← easyandspeed، 16 ← zr)", R.on && R.on["30"] === "easyandspeed" && R.on["16"] === "zr", R);
-    t("غير مفعَّل: لا حقل cd (لا يتغيّر المتجر)", R.off === undefined, R);
+    t("معطَّل بكتابة 0: لا حقل cd (لا يتغيّر المتجر)", R.off === undefined, R);
     t("لوحة الإدارة بلا أخطاء JS", errs.length === 0, errs); await p.close(); }
   // 2) المتجر: ترشيح المكاتب
   { const p = await b.newPage(), errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 160))); await route(p);
