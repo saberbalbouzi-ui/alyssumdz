@@ -18,6 +18,7 @@ window.AdminKeep = {
     for (const e of rowsOf()) { const b = e.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) { anchors.push({ id: e.getAttribute("data-id"), top: b.top }); if (anchors.length >= 8) break; } }
     const scroller = () => { for (let e = host; e && e !== document.documentElement; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight + 2) return e; } return null; };
     const r = fn();
+    try { if (window.AdminMTables && window.AdminMTables.pass) window.AdminMTables.pass(host); } catch (_) { }      /* تحويل الجداول العريضة إلى m-scroll فوراً (كان يجري بعد 250ms فيتغيّر ارتفاع رأس الجدول وتقفز الصفحة بعد التحديد) */
     const reanchor = () => {
       for (const an of anchors) { const el = host.querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(an.id) : an.id) + '"]'); if (!el) continue; const d = el.getBoundingClientRect().top - an.top; if (Math.abs(d) > 1) { const sc = scroller(); if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } return; }
     };
