@@ -2070,5 +2070,8 @@
  "تعذّر الاتصال بـ": "Connexion impossible à ",
  "هذه الشركة لا تعدّل الطرد آلياً: يُحذف الطرد عندها ثم تعدّل الطلب كاملاً وتعيد إرساله": "Cette société ne modifie pas le colis automatiquement : le colis est supprimé chez elle, puis vous modifiez toute la commande et la renvoyez",
  "تعديل كامل": "Modification complète",
- "نسخ أرقام التتبع": "Copier les numéros de suivi"
+ "نسخ أرقام التتبع": "Copier les numéros de suivi",
+ "حذف الطلب": "Supprimer la commande",
+ "سيُحذف طرده عند الشركة وينتقل الطلب إلى سلة المهملات": "Son colis sera supprimé chez la société et la commande ira à la corbeille",
+ "الطرد خرج من مرحلة التحضير فلن يُلغى عند الشركة. نقل الطلب إلى سلة المهملات فقط؟": "Le colis n'est plus en préparation : il ne sera pas annulé chez la société. Déplacer seulement la commande à la corbeille ?"
 }

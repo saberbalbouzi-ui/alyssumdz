@@ -95,7 +95,7 @@
     const tools = $("sh-tools");      // أدوات الصفحة القديمة مجمَّعة بعناوين: تحديث ومزامنة / طباعة وتصدير / عرض (بلا تعريفة WeCan ولا مطابقة ياليدين بطلب صاحب المتجر)
     [["تحديث ومزامنة", ["ship-sync-btn", "ship-recent-btn", "ship-imp-btn"]], ["طباعة وتصدير", ["ship-prep-btn", "ship-bord-btn", "ship-csv-btn"]], ["عرض", ["ship-sent-btn"]]].forEach(([t, ids]) => { const g = document.createElement("div"); g.className = "sh-tg"; g.innerHTML = "<h6></h6><div class=\"sh-tgb\"></div>"; g.querySelector("h6").textContent = T(t); ids.forEach(id => { const e = $(id); if (e) g.querySelector(".sh-tgb").appendChild(e); }); tools.appendChild(g); });
     window.__shSoftOn = true; const bb = $("ship-bord-btn"); if (bb) bb.onclick = printSel;      /* الطباعة للمحدد فقط */
-    document.addEventListener("click", e => { if (!S.tools) return; if (e.target.closest("#sh-tools button")) { setTimeout(() => closeTools(), 0); return; } if (!e.target.closest("#sh-tools,[data-sh=tools]")) closeTools(); }, true);
+    document.addEventListener("click", e => { if (!S.tools) return; if (e.target.closest("#sh-tools button")) { setTimeout(() => closeTools(), 0); return; } if (!S.sel.size && !e.target.closest("#sh-tools,[data-sh=tools]")) closeTools(); }, true);      /* مع وجود تحديد تبقى القائمة مفتوحة أثناء تحديد المزيد */
     box.addEventListener("click", onClick); box.addEventListener("input", onInput); box.addEventListener("change", onInput);
   }
   function onInput(e) {
@@ -109,12 +109,12 @@
   function toast(m) { try { window.toast && window.toast(m); } catch (e) { } }
   function copy(txt) { try { navigator.clipboard.writeText(txt); toast("✅ " + T("نُسخ")); } catch (e) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (x) { } t.remove(); toast("✅ " + T("نُسخ")); } }
   /* إجراءات الطلب المرسَل: تعديل (كامل أو بحذف الطرد قيد التحضير ثم إعادة الإرسال) وحذف الطرد عند الشركة ما دام قيد التحضير */
-  function rowActs(a, r, at) { try { const o = r.o, prep = a.isPrepared && a.isPrepared(o), ed = prep || (a.canFullEdit && a.canFullEdit(o)) || (window.OrderEdit && OrderEdit.canEdit(o)); return (ed ? '<button data-' + at + '="edit">' + T("تعديل الطلب") + "</button>" : "") + (prep ? '<button data-' + at + '="del">' + T("حذف الطرد") + "</button>" : ""); } catch (e) { return ""; } }
+  function rowActs(a, r, at) { try { const o = r.o, prep = a.isPrepared && a.isPrepared(o), ed = prep || (a.canFullEdit && a.canFullEdit(o)) || (window.OrderEdit && OrderEdit.canEdit(o)), can = !window.AdminRoles || !AdminRoles.can || AdminRoles.can("orders.delete") !== false; return (ed ? '<button data-' + at + '="edit">' + T("تعديل الطلب") + "</button>" : "") + (can ? '<button data-' + at + '="del">' + T("حذف الطلب") + "</button>" : ""); } catch (e) { return ""; } }
   function menu(btn, r) {
     document.querySelectorAll(".sh-menu").forEach(m => m.remove()); const a = A(); const m = document.createElement("div"); m.className = "sh-menu";
     m.innerHTML = '<button data-m="prev">' + T("معاينة الطلب") + '</button><button data-m="insp">' + T("فحص الطرد عند الشركة") + '</button><button data-m="copy">' + T("نسخ رقم التتبع") + "</button>" + rowActs(a, r, "m");
     document.body.appendChild(m); const b = btn.getBoundingClientRect(); m.style.top = Math.min(innerHeight - 140, b.bottom + 4 + scrollY) + "px"; m.style.left = Math.max(8, b.left + scrollX) + "px";
-    m.addEventListener("click", ev => { const k = ev.target.closest("[data-m]"); if (!k) return; m.remove(); try { if (k.dataset.m === "prev") a.openOrderPreview(r.i); else if (k.dataset.m === "insp") a.coInspect(r.i); else if (k.dataset.m === "edit") a.editShipped(r.i); else if (k.dataset.m === "del") a.coDelete(r.t.company, r.t.tracking).then(() => draw()); else copy(r.t.tracking); } catch (e) { } });
+    m.addEventListener("click", ev => { const k = ev.target.closest("[data-m]"); if (!k) return; m.remove(); try { if (k.dataset.m === "prev") a.openOrderPreview(r.i); else if (k.dataset.m === "insp") a.coInspect(r.i); else if (k.dataset.m === "edit") a.editShipped(r.i); else if (k.dataset.m === "del") Promise.resolve(a.deleteShipped(r.i)).then(() => { S.sel.delete(r.t.tracking); draw(); }); else copy(r.t.tracking); } catch (e) { } });
     setTimeout(() => document.addEventListener("click", function h(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", h); } }), 0);
   }
   function onClick(e) {
@@ -131,17 +131,23 @@
     else if (k === "more") { S.lim += 25; draw(); }
     else if (k === "adv") { S.adv = !S.adv; $("tab-shipped").classList.toggle("sh-adv-on", S.adv); b.classList.toggle("open", S.adv); }
     else if (k === "csvsel") { const rows = rowsAll().filter(r => S.sel.has(r.t.tracking)); const csv = "﻿tracking,date,name,wilaya,status,total\n" + rows.map(r => [r.t.tracking, ymd(r.o.date), r.o.name, r.o.wilaya, LBL[r.c], r.o.total].map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), l = document.createElement("a"); l.href = u; l.download = "shipped.csv"; document.body.appendChild(l); l.click(); l.remove(); }
-    else if (k === "printsel") printSel(); else if (k === "prevone" || k === "edit" || k === "del") { const r = rowsAll().find(x => S.sel.has(x.t.tracking)); if (r && a) { if (k === "prevone") a.openOrderPreview(r.i); else if (k === "edit") a.editShipped(r.i); else a.coDelete(r.t.company, r.t.tracking).then(ok => { if (ok) { S.sel.clear(); draw(); } }); } }
+    else if (k === "printsel") printSel(); else if (k === "prevone" || k === "edit" || k === "del") { const r = rowsAll().find(x => S.sel.has(x.t.tracking)); if (r && a) { if (k === "prevone") a.openOrderPreview(r.i); else if (k === "edit") a.editShipped(r.i); else Promise.resolve(a.deleteShipped(r.i)).then(() => { S.sel.delete(r.t.tracking); draw(); }); } }
     else if (k === "copysel") { copy([...S.sel].join("\n")); } else if (k === "clrsel") { S.sel.clear(); draw(); }
   }
   function closeTools() { S.tools = false; const t = $("sh-tools"); if (t) t.hidden = true; const b = document.querySelector("#sh-soft [data-sh=tools]"); if (b) b.classList.remove("on"); }
   /* طباعة بوردرو الطرود المحدَّدة فقط */
   function printSel() { const a = A(); if (!a || !a.bordPrintList) return; if (!S.sel.size) { try { toast(T("حدّد الطلبات المراد طباعتها أولاً")); } catch (e) { } return; } const list = (a.shippedOrders() || []).filter(x => S.sel.has(x.t.tracking)); if (list.length) return a.bordPrintList(list); }
   function bordLabel() { const bb = $("ship-bord-btn"); if (!bb) return; const want = "🖨 " + T("طباعة المحدد") + (S.sel.size ? " (" + S.sel.size + ")" : ""); if (bb.dataset.lbl !== want) { bb.dataset.lbl = want; bb.textContent = want; } }
-  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (!S.sel.size) { s.dataset.h = ""; S.had = false; return; }
-    S.had = true;      /* شريط إجراءات المحدَّد وحده يظهر تلقائياً؛ أدوات الصفحة (تحديث/مزامنة/عرض) تبقى في زر Action ولا تُفتح مع التحديد */ const one = S.sel.size === 1 ? rowsAll().find(r => r.t.tracking === [...S.sel][0]) : null, a = A();
-    const h = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="printsel">' + T("طباعة") + '</button><button type="button" data-sh="copysel">' + T("نسخ أرقام التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button>' + (one && a ? '<button type="button" data-sh="prevone">' + T("معاينة الطلب") + "</button>" + rowActs(a, one, "sh") : "") + '<button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>";
-    if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
+  /* قائمة Action: عند وجود تحديد تعرض إجراءات المحدَّد وحدها (طباعة المحدد، نسخ التتبع، CSV، ومع طلب واحد معاينة/تعديل/حذف) وتُفتح تلقائياً؛ بلا تحديد تعرض أدوات الصفحة (تحديث/مزامنة/عرض) */
+  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (s) s.hidden = true; const tl = $("sh-tools"); if (!tl) return; const tb = document.querySelector("#sh-soft [data-sh=tools]");
+    let g = tl.querySelector(".sh-tsel");
+    if (!S.sel.size) { if (g) g.remove(); tl.classList.remove("sel"); S.had = false; return; }
+    const one = S.sel.size === 1 ? rowsAll().find(r => r.t.tracking === [...S.sel][0]) : null, a = A();
+    const h = "<h6><b>" + S.sel.size + "</b> " + T("محدّد") + '</h6><div class="sh-tgb"><button type="button" data-sh="printsel">' + T("طباعة المحدد") + '</button><button type="button" data-sh="copysel">' + T("نسخ أرقام التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button>' + (one && a ? '<button type="button" data-sh="prevone">' + T("معاينة الطلب") + "</button>" + rowActs(a, one, "sh") : "") + '<button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button></div>";
+    if (!g) { g = document.createElement("div"); g.className = "sh-tg sh-tsel"; tl.insertBefore(g, tl.firstChild); }
+    if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
+    tl.classList.add("sel");
+    if (!S.had) { S.had = true; S.tools = true; tl.hidden = false; if (tb) tb.classList.add("on"); } }
   function draw() {
     const tab = $("tab-shipped"); if (!tab || !tab.offsetParent) return; build(); const a = A(); if (!a) return;
     const all = rowsAll(), set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
