@@ -120,13 +120,14 @@
       /* بطاقة الإجراءات */
       var c4 = card();
       if(v) xrow(c4, "gry", "ext", tx(v, "زيارة الموقع"), function(){ v.click(); });
-      if(shown(up)) xrow(c4, "grn", "sync", tx(up, "تحديث الموقع"), function(){ up.click(); }); else if(au) xrow(c4, "grn", "sync", "تحديث الموقع", function(){ au.click(); });
+      if(shown(up)) xrow(c4, "grn", "sync", tx(up, "تحديث الموقع"), function(){ up.click(); }); else if(au){ var nw = au.classList.contains("au-new"); xrow(c4, "grn", "sync", "تحديث الموقع", function(){ au.click(); }, nw ? { mid: '<span class="xm-badge xm-new">' + (typeof AdminUpdate !== "undefined" && AdminUpdate.latest ? esc2(AdminUpdate.latest) + " · " : "") + 'جديد</span>' } : null); }
       if(cc) xrow(c4, "red", "trash", tx(cc, "مسح الكاش"), function(){ cc.click(); });
       var lt = T.loadTimes ? T.loadTimes() : ""; if(lt){ var ir = xrow(c4, "lime", "bars", "معلومات الأداء", null, { keep: true }); var pre = el("pre", "xm-pre", ""); pre.textContent = lt; pre.hidden = true; c4.appendChild(pre); ir.addEventListener("click", function(){ pre.hidden = !pre.hidden; }); }
       if(lo){ var c5 = card("xm-out"); xrow(c5, "red", "out", "تسجيل الخروج", function(){ lo.click(); }, { cls: "xm-outr" }); }      /* آخر عنصر */
     };
     function esc2(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
     T.ftBuild(); setTimeout(T.ftBuild, 1500);
+    document.addEventListener("au-state", function(){ try{ T.ftBuild(); }catch(e){} });
   }
   /* أكورديون المجموعات في الدرج: نستنسخ أزرار #nav-groups داخل .side-nav (يخفيها CSS على الحاسوب)؛ الضغط على رأس المجموعة المفتوحة يطويها */
   function mountAcc(){

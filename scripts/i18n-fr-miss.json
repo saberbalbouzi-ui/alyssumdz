@@ -2140,5 +2140,9 @@
  "جلب إضافة البلديات": "Récupérer le supplément par commune",
  "مزامنة مكاتب": "Synchroniser les bureaux",
  "جلب الأسعار من حساب شركة التوصيل": "Récupérer les tarifs depuis le compte de la société de livraison",
- "اختر الشركة ثم اضغط «جلب الأسعار» لتحديث تعريفتها من حسابك": "Choisissez la société puis appuyez sur « Récupérer les tarifs » pour mettre à jour sa grille depuis votre compte"
+ "اختر الشركة ثم اضغط «جلب الأسعار» لتحديث تعريفتها من حسابك": "Choisissez la société puis appuyez sur « Récupérer les tarifs » pour mettre à jour sa grille depuis votre compte",
+ "طرود بصيغة ياليدين): تُرسَل بيانات الزبون والمنتجات والمبلغ إلى": "colis au format Yalidine) : les données du client, les produits et le montant sont envoyés à",
+ "عندهم لتؤكّدها وتشحنها": "chez eux pour qu'ils les confirment et les expédient",
+ "الرسوم تحسبها": "Les frais sont calculés par",
+ "اضغط لتحديث هذه الصفحة": "appuyez pour mettre à jour cette page"
 }

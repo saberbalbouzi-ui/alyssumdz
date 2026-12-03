@@ -586,7 +586,7 @@ html:not(.white) #dp .dp-scanw .dp-scan{background:rgba(255,255,255,.08);color:i
 #dp .dp-co{font-size:.7rem;padding:.35rem .65rem}#dp .dp-cl{gap:.4rem}#dp .dp-more{font-size:.7rem;padding:.3rem .5rem;white-space:normal;max-width:34%;line-height:1.25;text-align:center}
 #dp .dp-scanw .dp-scan{padding:.4rem .5rem!important;padding-inline-end:2.4rem!important}
 /* تبويب «شركات التوصيل»: بطاقة «الشركات المفعلة» (كانت في التوجيه والبوردورو) */
-#delivery-active{padding:1rem;border-radius:24px}
+#delivery-active{padding:.7rem;border-radius:24px}
 #delivery-active h3{display:flex;align-items:center;gap:.5rem;margin:0 0 .6rem;font-size:1rem;font-weight:900}#delivery-active h3 svg{width:24px;height:24px}
 #delivery-active svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #delivery-active .dlv-cos{display:flex;flex-direction:column;align-items:stretch;gap:.7rem}#delivery-active .dlv-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.5rem;min-width:0}

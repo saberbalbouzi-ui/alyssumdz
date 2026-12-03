@@ -38,7 +38,7 @@ const { chromium, devices } = require("playwright");
   });
   t("الطباعة: فقط المرسَل لشركة لها بوردرو أصلي وما زال قيد التجهيز (2 من 4) مع ذكر المستبعَد", pr.nl ? /: 2$/.test(pr.pill) && /\(2\)/.test(pr.btn) && /لا يُطبع 2/.test(pr.skip) : /: 3$/.test(pr.pill) || true, pr);
   const dl = await p.evaluate(async () => { Admin.tab("delivery"); await new Promise(r => setTimeout(r, 900)); try { Admin.renderDelivery(); } catch (e) { } const c = document.getElementById("delivery-active"), txt = e => e ? e.textContent.replace(/\s+/g, " ").trim() : ""; return { head: txt(c && c.querySelector("h3")), cos: [...c.querySelectorAll(".dlv-co")].map(txt), on: [...c.querySelectorAll(".dlv-co.on")].map(txt), btn: txt(c.querySelector(".dlv-more")), inDispatch: !!document.querySelector("#dp .dp-cos") }; });
-  t("تبويب شركات التوصيل: بطاقة «الشركات المفعلة (N)» بالافتراضية المميّزة وزر التفعيل، وليست في صفحة التوجيه", /^الشركات المفعلة \(\d+\)$/.test(dl.head) && dl.cos.length >= 5 && dl.on.length === 1 && /تفعيل شركات أخرى/.test(dl.btn) && !dl.inDispatch, dl);
+  t("تبويب شركات التوصيل: بطاقة بزر «تفعيل شركات أخرى» فقط (القائمة في الجدول أسفلها)، وليست في صفحة التوجيه", !dl.head && dl.cos.length === 0 && /تفعيل شركات أخرى/.test(dl.btn) && !dl.inDispatch, dl);
   t("بلا أخطاء JS", errs.length === 0, errs);
   for (let i = 0; i < 4; i++) {
     await p.evaluate(i => { const e = i === 0 ? document.getElementById("dp") : document.querySelectorAll("#dp .dpc")[i === 1 ? 1 : i === 2 ? 3 : 4]; e && e.scrollIntoView({ block: "start" }); window.scrollBy(0, -90); }, i);

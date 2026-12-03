@@ -641,3 +641,7 @@ html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius
 @media (max-width:760px){html.glass #nav-ft .xm-opt .xm-ck{color:#bef264}}
 
 @media (max-width:760px){#nav-ex .xm-hd .xm-back{margin-inline-start:auto;flex:none;width:40px;height:40px;border-radius:15px;display:grid;place-items:center;padding:0;cursor:pointer;background:rgba(100,116,139,.14)!important;color:inherit!important;border:1px solid rgba(100,116,139,.22)!important;box-shadow:none!important}html.glass #nav-ex .xm-hd .xm-back{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}}
+
+/* وسم «جديد» على صف «تحديث الموقع» في قائمة الإعدادات */
+#nav-ft .xm-badge.xm-new{background:#e53935;color:#fff;direction:ltr}
+html.glass #nav-ft .xm-badge.xm-new{background:#e53935;color:#fff}
