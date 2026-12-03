@@ -27,7 +27,7 @@ const { chromium, devices } = require("playwright");
   t("بطاقة «ربط حسابات الإعلانات» داخل صفحة الحملات، ظاهرة ومفتوحة، بعنوانها", R.card.exists && R.card.visible && R.card.open && R.card.inAds && /ربط حسابات الإعلانات/.test(R.card.title), R.card);
   t("تعرض الحساب المربوط وزر «ربط يدوي»، ويفتح نموذج الربط ويُغلق", R.card.accs === 1 && R.card.accName && R.card.manual && R.form && R.formClosed, { card: R.card, form: R.form, closed: R.formClosed });
   t("«الربح الحقيقي»: لا قائمة حسابات ولا نموذج ولا رابط ولا بطاقة «الحملات» (نُقلت كلها إلى صفحة الحملات الإعلانية)", R.real && R.real.accList === 0 && !R.real.form && !R.real.link && !R.real.camp, R.real);
-  t("صفحة الحملات الإعلانية: بطاقة «أداء الحملات: الإنفاق مقابل صافي الطلبات» بأزرار 7/30/90 يوماً وجدولها وإرشاد الربط", R.cp.exists && /أداء الحملات/.test(R.cp.title) && R.cp.chips === 3 && R.cp.table && R.cp.hint, R.cp);
+  t("صفحة الحملات الإعلانية: بطاقة «مقارنة الأداء» بأزرار 7/30/90 يوماً وجدولها وإرشاد الربط", R.cp.exists && /مقارنة الأداء/.test(R.cp.title) && R.cp.chips === 3 && R.cp.table && R.cp.hint, R.cp);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
