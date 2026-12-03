@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T09:17:34.392Z",
+ "updated": "2026-12-03T11:14:57.556Z",
  "def": "wecan",
  "dk": "wecan",
  "dp": "",
@@ -13669,9 +13669,59 @@
   }
  },
  "nd": {
+  "5": [
+   "gosbat",
+   "larbaa",
+   "ouledammar"
+  ],
   "6": [
    "tamokra",
    "tizinberber"
+  ],
+  "10": [
+   "bordjokhriss",
+   "boukram",
+   "dechmia",
+   "dirrah",
+   "elhakimia",
+   "guerrouma",
+   "hadjerazerga",
+   "maala",
+   "maamora",
+   "mezdour",
+   "ridane",
+   "taguedit",
+   "zbarbar"
+  ],
+  "14": [
+   "madna",
+   "nadorah",
+   "sidibakhti"
+  ],
+  "15": [
+   "zekri"
+  ],
+  "17": [
+   "ainchouhada",
+   "amourah",
+   "faidhelbotma",
+   "guernini",
+   "guettara",
+   "mliliha",
+   "oumlaadham",
+   "sedrahal",
+   "selmana",
+   "sidibaizid",
+   "tadmit",
+   "zaafrane"
+  ],
+  "18": [
+   "boucifouledaskeur",
+   "selmabenziada"
+  ],
+  "27": [
+   "ouledmaallah",
+   "sidibelattar"
   ],
   "32": [
    "cheguig",
@@ -13689,5 +13739,65 @@
    "safelelouiden",
    "terraguelt"
   ]
+ },
+ "cd": {
+  "1": "zr",
+  "2": "zr",
+  "3": "zr",
+  "4": "zr",
+  "5": "zr",
+  "6": "zr",
+  "7": "zr",
+  "8": "zr",
+  "9": "zr",
+  "10": "zr",
+  "11": "zr",
+  "12": "zr",
+  "13": "zr",
+  "14": "zr",
+  "15": "zr",
+  "16": "zr",
+  "17": "zr",
+  "18": "zr",
+  "19": "zr",
+  "20": "zr",
+  "21": "zr",
+  "22": "zr",
+  "23": "zr",
+  "24": "zr",
+  "25": "zr",
+  "26": "zr",
+  "27": "zr",
+  "28": "zr",
+  "29": "zr",
+  "30": "zr",
+  "31": "zr",
+  "32": "zr",
+  "33": "wecanservices",
+  "34": "zr",
+  "35": "zr",
+  "36": "zr",
+  "37": "wecanservices",
+  "38": "zr",
+  "39": "zr",
+  "40": "zr",
+  "41": "zr",
+  "42": "zr",
+  "43": "zr",
+  "44": "zr",
+  "45": "zr",
+  "46": "zr",
+  "47": "zr",
+  "48": "zr",
+  "49": "wecanservices",
+  "50": "wecanservices",
+  "51": "zr",
+  "52": "wecanservices",
+  "53": "zr",
+  "54": "wecanservices",
+  "55": "zr",
+  "56": "wecanservices",
+  "57": "wecanservices",
+  "58": "zr"
  }
 }
