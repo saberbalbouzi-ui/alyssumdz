@@ -2056,5 +2056,19 @@
  "✅ فُتحت الصفحة الثابتة — انقر على أي نص لتعديله (الأزرار والروابط بنقرتين) ثم «حفظ ونشر»؛ يبقى الأصل محفوظاً للاسترجاع": "✅ La page statique est ouverte — cliquez sur n'importe quel texte pour le modifier (boutons et liens : double-clic) puis « Enregistrer et publier » ; l'original reste sauvegardé pour la restauration",
  "فُتحت الصفحة الثابتة — انقر على أي نص لتعديله (الأزرار والروابط بنقرتين) ثم «حفظ ونشر»؛ يبقى الأصل محفوظاً للاسترجاع": "La page statique est ouverte — cliquez sur n'importe quel texte pour le modifier (boutons et liens : double-clic) puis « Enregistrer et publier » ; l'original reste sauvegardé pour la restauration",
  "فُتحت الصفحة الثابتة": "La page statique est ouverte",
- "انقر على أي نص لتعديله (الأزرار والروابط بنقرتين) ثم «حفظ ونشر»؛ يبقى الأصل محفوظاً للاسترجاع": "Cliquez sur n'importe quel texte pour le modifier (boutons et liens : double-clic) puis « Enregistrer et publier » ; l'original reste sauvegardé pour la restauration"
+ "انقر على أي نص لتعديله (الأزرار والروابط بنقرتين) ثم «حفظ ونشر»؛ يبقى الأصل محفوظاً للاسترجاع": "Cliquez sur n'importe quel texte pour le modifier (boutons et liens : double-clic) puis « Enregistrer et publier » ; l'original reste sauvegardé pour la restauration",
+ "التعديل متاح للطرد ما دام قيد التحضير فقط": "La modification n'est possible que tant que le colis est en préparation",
+ "هذه الشركة لا تتيح تعديل الطرد ولا حذفه عبر واجهتها": "Cette société ne permet ni de modifier ni de supprimer le colis via son interface",
+ "عدّله من حسابك عندها": "modifiez-le depuis votre compte chez elle",
+ "هذه الشركة لا تعدّل الطرد آلياً. سيُحذف الطرد عندها (وهو قيد التحضير) ثم يُفتح الطلب لتعدّل منتجاته وبياناته وتعيد إرساله. متابعة؟": "Cette société ne modifie pas le colis automatiquement. Le colis sera supprimé chez elle (il est en préparation), puis la commande s'ouvrira pour que vous modifiiez ses produits et ses données et la renvoyiez. Continuer ?",
+ "الشركة لا تتيح حذف الطرد عبر واجهتها": "La société ne permet pas de supprimer le colis via son interface",
+ "احذفه من حسابك عندها": "supprimez-le depuis votre compte chez elle",
+ "يُقبل غالباً ما دام قيد التحضير)": "généralement accepté tant qu'il est en préparation)",
+ "لم تقبل": "« n'a pas accepté",
+ "قد يكون الطرد انطلق": "le colis est peut-être déjà parti",
+ "حُذف الطرد": "Colis supprimé",
+ "تعذّر الاتصال بـ": "Connexion impossible à ",
+ "هذه الشركة لا تعدّل الطرد آلياً: يُحذف الطرد عندها ثم تعدّل الطلب كاملاً وتعيد إرساله": "Cette société ne modifie pas le colis automatiquement : le colis est supprimé chez elle, puis vous modifiez toute la commande et la renvoyez",
+ "تعديل كامل": "Modification complète",
+ "نسخ أرقام التتبع": "Copier les numéros de suivi"
 }

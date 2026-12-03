@@ -2390,5 +2390,12 @@
   "k": "optimiser images vitesse de la page srcset adaptatives tailles téléphone tablette LCP publier plus rapide désactiver grandes images تحسين الصور سرعة الصفحة srcset متجاوبة مقاسات هاتف تابلت LCP نشر صفحة أبطأ أسرع إيقاف التحسين صور كبيرة",
   "a": "À chaque **« Enregistrer et publier »**, l'éditeur prépare pour chaque image de votre page des **versions plus petites** (480, 720, 960 et 1280 px) et indique à chaque appareil de ne charger que **la taille qui lui convient** : le téléphone devient nettement plus rapide, les sauts de mise en page pendant le chargement disparaissent et **la première image se charge en priorité**. L'apparence de la page et les réglages de l'éditeur ne changent pas, et les pages déjà publiées ne sont pas touchées tant qu'elles ne sont pas republiées. Pour le désactiver sur une page, décochez **« Optimiser les images à la publication »** dans les réglages de la page : à sa prochaine publication elle revient à son état précédent. L'échec de préparation d'une image n'empêche pas la publication : cette image reste comme avant.",
   "go": "builder"
+ },
+ {
+  "id": "shipped-actions",
+  "t": "Commandes expédiées : menu Action et modification/suppression du colis en préparation",
+  "k": "commandes expédiées sélection Action menu modifier supprimer colis en préparation WeCan produit الطلبات المرسلة تحديد Action قائمة تعديل حذف الطرد قيد التحضير",
+  "a": "Dès que vous **sélectionnez une commande** dans « Commandes expédiées », le menu **Action** s'ouvre automatiquement et la barre d'actions apparaît : imprimer, copier les numéros de suivi, CSV et, pour une seule commande, **aperçu**, **modifier la commande** et **supprimer le colis**. La modification et la suppression sont possibles **tant que le colis est en préparation** chez la société. Si la société (comme WeCan) ne modifie pas le colis automatiquement, son colis est supprimé chez elle après votre confirmation, puis la commande s'ouvre pour que vous modifiiez entièrement ses produits et ses données et la renvoyiez. Une fois le colis sorti de la préparation, seule la modification partielle reste possible (nom, wilaya, commune).",
+  "go": "shipped"
  }
 ]

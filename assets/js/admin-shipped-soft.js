@@ -108,11 +108,13 @@
   }
   function toast(m) { try { window.toast && window.toast(m); } catch (e) { } }
   function copy(txt) { try { navigator.clipboard.writeText(txt); toast("✅ " + T("نُسخ")); } catch (e) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (x) { } t.remove(); toast("✅ " + T("نُسخ")); } }
+  /* إجراءات الطلب المرسَل: تعديل (كامل أو بحذف الطرد قيد التحضير ثم إعادة الإرسال) وحذف الطرد عند الشركة ما دام قيد التحضير */
+  function rowActs(a, r, at) { try { const o = r.o, prep = a.isPrepared && a.isPrepared(o), ed = prep || (a.canFullEdit && a.canFullEdit(o)) || (window.OrderEdit && OrderEdit.canEdit(o)); return (ed ? '<button data-' + at + '="edit">' + T("تعديل الطلب") + "</button>" : "") + (prep ? '<button data-' + at + '="del">' + T("حذف الطرد") + "</button>" : ""); } catch (e) { return ""; } }
   function menu(btn, r) {
     document.querySelectorAll(".sh-menu").forEach(m => m.remove()); const a = A(); const m = document.createElement("div"); m.className = "sh-menu";
-    m.innerHTML = '<button data-m="prev">' + T("معاينة الطلب") + '</button><button data-m="insp">' + T("فحص الطرد عند الشركة") + '</button><button data-m="copy">' + T("نسخ رقم التتبع") + "</button>";
+    m.innerHTML = '<button data-m="prev">' + T("معاينة الطلب") + '</button><button data-m="insp">' + T("فحص الطرد عند الشركة") + '</button><button data-m="copy">' + T("نسخ رقم التتبع") + "</button>" + rowActs(a, r, "m");
     document.body.appendChild(m); const b = btn.getBoundingClientRect(); m.style.top = Math.min(innerHeight - 140, b.bottom + 4 + scrollY) + "px"; m.style.left = Math.max(8, b.left + scrollX) + "px";
-    m.addEventListener("click", ev => { const k = ev.target.closest("[data-m]"); if (!k) return; m.remove(); try { if (k.dataset.m === "prev") a.openOrderPreview(r.i); else if (k.dataset.m === "insp") a.coInspect(r.i); else copy(r.t.tracking); } catch (e) { } });
+    m.addEventListener("click", ev => { const k = ev.target.closest("[data-m]"); if (!k) return; m.remove(); try { if (k.dataset.m === "prev") a.openOrderPreview(r.i); else if (k.dataset.m === "insp") a.coInspect(r.i); else if (k.dataset.m === "edit") a.editShipped(r.i); else if (k.dataset.m === "del") a.coDelete(r.t.company, r.t.tracking).then(() => draw()); else copy(r.t.tracking); } catch (e) { } });
     setTimeout(() => document.addEventListener("click", function h(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", h); } }), 0);
   }
   function onClick(e) {
@@ -129,13 +131,17 @@
     else if (k === "more") { S.lim += 25; draw(); }
     else if (k === "adv") { S.adv = !S.adv; $("tab-shipped").classList.toggle("sh-adv-on", S.adv); b.classList.toggle("open", S.adv); }
     else if (k === "csvsel") { const rows = rowsAll().filter(r => S.sel.has(r.t.tracking)); const csv = "﻿tracking,date,name,wilaya,status,total\n" + rows.map(r => [r.t.tracking, ymd(r.o.date), r.o.name, r.o.wilaya, LBL[r.c], r.o.total].map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), l = document.createElement("a"); l.href = u; l.download = "shipped.csv"; document.body.appendChild(l); l.click(); l.remove(); }
+    else if (k === "printsel") printSel(); else if (k === "prevone" || k === "edit" || k === "del") { const r = rowsAll().find(x => S.sel.has(x.t.tracking)); if (r && a) { if (k === "prevone") a.openOrderPreview(r.i); else if (k === "edit") a.editShipped(r.i); else a.coDelete(r.t.company, r.t.tracking).then(ok => { if (ok) { S.sel.clear(); draw(); } }); } }
     else if (k === "copysel") { copy([...S.sel].join("\n")); } else if (k === "clrsel") { S.sel.clear(); draw(); }
   }
   function closeTools() { S.tools = false; const t = $("sh-tools"); if (t) t.hidden = true; const b = document.querySelector("#sh-soft [data-sh=tools]"); if (b) b.classList.remove("on"); }
   /* طباعة بوردرو الطرود المحدَّدة فقط */
   function printSel() { const a = A(); if (!a || !a.bordPrintList) return; if (!S.sel.size) { try { toast(T("حدّد الطلبات المراد طباعتها أولاً")); } catch (e) { } return; } const list = (a.shippedOrders() || []).filter(x => S.sel.has(x.t.tracking)); if (list.length) return a.bordPrintList(list); }
   function bordLabel() { const bb = $("ship-bord-btn"); if (!bb) return; const want = "🖨 " + T("طباعة المحدد") + (S.sel.size ? " (" + S.sel.size + ")" : ""); if (bb.dataset.lbl !== want) { bb.dataset.lbl = want; bb.textContent = want; } }
-  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (S.sel.size) s.innerHTML = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="csvsel">CSV</button><button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>"; }
+  function selbar() { try { bordLabel(); } catch (e) { } const s = $("sh-selbar"); if (!s) return; s.hidden = !S.sel.size; if (!S.sel.size) { s.dataset.h = ""; S.had = false; return; }
+    if (!S.had) { S.had = true; if (!S.tools) { S.tools = true; const tl = $("sh-tools"); if (tl) tl.hidden = false; const tb = document.querySelector("#sh-soft [data-sh=tools]"); if (tb) tb.classList.add("on"); } }      /* أول تحديد يفتح قائمة Action تلقائياً */ const one = S.sel.size === 1 ? rowsAll().find(r => r.t.tracking === [...S.sel][0]) : null, a = A();
+    const h = "<b>" + S.sel.size + "</b> " + T("محدّد") + ' <button type="button" data-sh="printsel">' + T("طباعة") + '</button><button type="button" data-sh="copysel">' + T("نسخ أرقام التتبع") + '</button><button type="button" data-sh="csvsel">CSV</button>' + (one && a ? '<button type="button" data-sh="prevone">' + T("معاينة الطلب") + "</button>" + rowActs(a, one, "sh") : "") + '<button type="button" data-sh="clrsel">' + T("إلغاء التحديد") + "</button>";
+    if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
   function draw() {
     const tab = $("tab-shipped"); if (!tab || !tab.offsetParent) return; build(); const a = A(); if (!a) return;
     const all = rowsAll(), set = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };

@@ -316,7 +316,7 @@ html.white #sh-soft .sh-tools{background:#f6f8fc}
 html:not(.white) #sh-soft .sh-sum{background:rgba(255,255,255,.06);color:inherit;box-shadow:none}
 #sh-soft .sh-sum span{display:inline-flex;align-items:center;gap:.3rem;font-weight:700}#sh-soft .sh-sum b{font-size:1rem}
 #sh-soft .sm-t i,#sh-soft .sm-o i{color:#15803d}#sh-soft .sm-r i{color:#dc2626}#sh-soft .sm-w i{color:#b45309}#sh-soft .sh-sum i{display:grid}
-#sh-soft .sh-selbar{display:flex;gap:.5rem;align-items:center;padding:.5rem .8rem;border-radius:14px;background:#f1fbd0;color:#1f2123}#sh-soft .sh-selbar[hidden]{display:none}
+#sh-soft .sh-selbar{display:flex;flex-wrap:wrap;position:sticky;top:.5rem;z-index:6;gap:.5rem;align-items:center;padding:.5rem .8rem;border-radius:14px;background:#f1fbd0;color:#1f2123}#sh-soft .sh-selbar[hidden]{display:none}
 #sh-soft .sh-selbar button{padding:.3rem .8rem;border-radius:10px;border:1px solid rgba(16,24,40,.15);background:#fff;font:inherit;font-weight:700;cursor:pointer}
 #sh-soft .sh-tbc{padding:.3rem;overflow:hidden}
 #sh-soft table.sh-t{width:100%;border-collapse:collapse;font-size:.82rem}
