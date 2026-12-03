@@ -41,8 +41,8 @@ const { chromium } = require("playwright");
   ok("الفحص التلقائي: لا يجلب إن كان الفحص حديثاً", S.autoRecent.ran === 0 && S.autoRecent.calls === 0, S.autoRecent);
   ok("الفحص التلقائي: يجلب إن مرّ أكثر من 7 أيام", S.autoOld.ran === 1 && S.autoOld.calls === true, S.autoOld);
   ok("فشل جديد (401): الصف أحمر ويظهر سبب الفشل ويُنبَّه عليه", S.r4.level === "bad" && /فشل/.test(S.r4.txt) && S.att4 === 1, S.r4);
-  const ui = await p.evaluate(() => { Admin.tab("delivery"); Admin.renderDelivery(); const box = document.getElementById("dlv-health"); return { has: !!box, txt: box ? box.innerText.slice(0, 400) : "", rows: box ? box.querySelectorAll(".dh-r").length : 0 }; });
-  ok("البطاقة تُرسم في قسم شركات التوصيل مع صف الشركة", ui.has && ui.rows === 1 && /صحة التوصيل/.test(ui.txt), ui);
+  const ui = await p.evaluate(() => { Admin.tab("delivery"); Admin.renderDelivery(); const old = !!document.getElementById("dlv-health"); const k = Object.keys(Admin.deliveryCfg).find(x => Admin.deliveryCfg[x] && Admin.deliveryCfg[x].enabled) || "yalidine"; Admin.openDeliveryConfig(k); return new Promise(r => setTimeout(() => { const box = document.getElementById("dlv-health-co"); r({ old, has: !!box, txt: box ? box.innerText.slice(0, 400) : "", rows: box ? box.querySelectorAll(".dh-r").length : 0, btn: !!(box && box.querySelector('[data-dh="check"]')) }); }, 300)); });
+  ok("صحة التوصيل داخل إعدادات الشركة (لا بطاقة عامة في القسم)", !ui.old && ui.has && ui.rows === 1 && /صحة التوصيل/.test(ui.txt), ui);
   const home = await p.evaluate(() => { try { AdminHome.render(); } catch (e) { } const h = document.getElementById("ahome"); return h ? /شركة توصيل تحتاج انتباهك/.test(h.innerText) : null; });
   ok("الرئيسية: بند «شركة توصيل تحتاج انتباهك» يظهر", home === true, home);
   const G = await p.evaluate(async () => {

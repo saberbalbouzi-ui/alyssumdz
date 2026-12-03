@@ -1,4 +1,4 @@
-/* «صحة التوصيل» (v1.89.1222): بطاقة أعلى قسم «شركات التوصيل» تُريك لكل شركة مفعّلة: عمر آخر فحص لأسعارها ومصدرها، فشل الجلب، فرق أسعار حسابك عمّا يعرضه متجرك، ومكاتب Stop Desk المحمَّلة؛
+/* «صحة التوصيل» (v1.89.1222): قسم داخل إعدادات كل شركة (نافذة «إعداد الشركة») يُريك لتلك الشركة: عمر آخر فحص لأسعارها ومصدرها، فشل الجلب، فرق أسعار حسابك عمّا يعرضه متجرك، ومكاتب Stop Desk المحمَّلة؛
    مع فحص تلقائي كل 7 أيام عند فتح اللوحة، واعتماد أسعار الحساب بنقرة، وأداة «لماذا هذا السعر؟» تشرح سلسلة المصدر (صفحة/منتج ← شركة ← تعديل يدوي/حسابك/جدولك المحفوظ ← تعديل السعر المعروض).
    لا يخصّ متجراً بعينه: يقرأ إعدادات المتجر الحالي فقط. */
 const AdminDelHealth = (() => {
@@ -122,21 +122,23 @@ const AdminDelHealth = (() => {
   const LV = { ok: ["ok", "سليم"], warn: ["w", "يحتاج انتباهاً"], bad: ["r", "مشكلة"] };
   function css() {
     if (document.getElementById("dh-css")) return; const st = document.createElement("style"); st.id = "dh-css";
-    st.textContent = "#dlv-health .dh-r{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)}#dlv-health .dh-r:first-of-type{border-top:0}#dlv-health .dh-n{min-width:140px;font-weight:800}#dlv-health .dh-m{flex:1;min-width:220px;font-size:.86rem;line-height:1.7}#dlv-health .dh-c{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.72rem;font-weight:800;margin-inline-start:.3rem;border:1px solid transparent}#dlv-health .dh-c.ok{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}#dlv-health .dh-c.w{color:var(--g-amber,#b45309);background:rgba(var(--g-amber-rgb,180,83,9),.16);border-color:rgba(var(--g-amber-rgb,180,83,9),.4)}#dlv-health .dh-c.r{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent);border-color:color-mix(in srgb,var(--red) 38%,transparent)}#dlv-health .dh-i{color:var(--red)}#dlv-health .dh-i.w{color:var(--g-amber,#b45309)}#dlv-health .dh-i.n{color:inherit;opacity:.85}#dlv-health .dh-x{border-top:1px dashed var(--line);margin-top:.5rem;padding-top:.5rem}#dlv-health .dh-x select{max-width:100%;margin:.15rem}#dlv-health .dh-o{margin:.4rem 0;padding:.5rem .7rem;border-radius:12px;background:rgba(127,127,127,.1);font-size:.86rem;line-height:1.8}";
+    st.textContent = "#dlv-health-co .dh-r{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)}#dlv-health-co .dh-r:first-of-type{border-top:0}#dlv-health-co .dh-n{min-width:140px;font-weight:800}#dlv-health-co .dh-m{flex:1;min-width:220px;font-size:.86rem;line-height:1.7}#dlv-health-co .dh-c{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.72rem;font-weight:800;margin-inline-start:.3rem;border:1px solid transparent}#dlv-health-co .dh-c.ok{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}#dlv-health-co .dh-c.w{color:var(--g-amber,#b45309);background:rgba(var(--g-amber-rgb,180,83,9),.16);border-color:rgba(var(--g-amber-rgb,180,83,9),.4)}#dlv-health-co .dh-c.r{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent);border-color:color-mix(in srgb,var(--red) 38%,transparent)}#dlv-health-co .dh-i{color:var(--red)}#dlv-health-co .dh-i.w{color:var(--g-amber,#b45309)}#dlv-health-co .dh-i.n{color:inherit;opacity:.85}#dlv-health-co .dh-x{border-top:1px dashed var(--line);margin-top:.5rem;padding-top:.5rem}#dlv-health-co .dh-x select{max-width:100%;margin:.15rem}#dlv-health-co .dh-o{margin:.4rem 0;padding:.5rem .7rem;border-radius:12px;background:rgba(127,127,127,.1);font-size:.86rem;line-height:1.8}";
     document.head.appendChild(st);
   }
   function render() {
-    const a = A(), tab = document.getElementById("tab-delivery"); if (!a || !tab) return; css();
-    let box = document.getElementById("dlv-health"); if (!box) { box = document.createElement("div"); box.id = "dlv-health"; box.className = "card"; const first = tab.querySelector(".card"); if (first && first.nextSibling) tab.insertBefore(box, first.nextSibling); else tab.appendChild(box); }
-    const R = rows();
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap"><b style="color:var(--green)">صحة التوصيل</b><span class="hint" style="margin:0">يفحص النظام أسعار شركاتك تلقائياً كل أسبوع عند فتح اللوحة وينبّهك إن اختلف حسابك عمّا يعرضه متجرك</span></div>' +
-      (R.length ? R.map(r => '<div class="dh-r" data-k="' + esc(r.key) + '"><div class="dh-n">' + esc(r.name) + (r.def ? ' <small>(الافتراضية)</small>' : "") + '<span class="dh-c ' + LV[r.level][0] + '">' + LV[r.level][1] + '</span></div><div class="dh-m">' +
+    const a = A(); if (!a) return; css();
+    const old = document.getElementById("dlv-health"); if (old) old.remove();      /* لم تعد بطاقة عامة في قسم «شركات التوصيل»: صارت داخل إعدادات كل شركة */
+    const box = document.getElementById("dlv-health-co"); if (!box) return;
+    const k = a.editingDeliveryKey, bg = document.getElementById("delivery-modal-bg"), open = !!(bg && bg.classList.contains("open"));
+    const r = open && k ? rows().find(x => x.key === k) : null;
+    const rowHtml = r => '<div class="dh-r" data-k="' + esc(r.key) + '"><div class="dh-n">' + '<span class="dh-c ' + LV[r.level][0] + '">' + LV[r.level][1] + '</span></div><div class="dh-m">' +
         "الأسعار: " + r.nP + " ولاية — المصدر: " + esc(r.src) + " — آخر فحص: " + esc(ageTxt(r.last)) + (r.desks >= 0 ? " — مكاتب Stop Desk المحمَّلة: " + r.desks : "") + (r.nO ? " — خيارات الناقلين: " + r.nO + " ولاية (" + (r.toStore ? "يُعتمد الأرخص في المتجر" : "تظهر في الطلب اليدوي فقط، والمتجر لا يتأثر") + ")" : "") +
         r.issues.map(i => '<br><span class="dh-i ' + (i.k === "warn" ? "w" : i.k === "info" ? "n" : "") + '">' + esc(i.t) + "</span>").join("") +
         '</div><div>' + (r.canCheck ? '<button class="small gray" type="button" data-dh="check" data-k="' + esc(r.key) + '">فحص الآن</button> ' : "") +
         (r.canProbe ? '<button class="small gray" type="button" data-dh="opts" data-k="' + esc(r.key) + '">اكتشاف خيارات الناقلين</button> ' : "") +
         (r.issues.some(i => i.act === "approve") ? '<button class="small gold" type="button" data-dh="approve" data-k="' + esc(r.key) + '">اعتمد أسعار حسابك</button> <button class="small gray" type="button" data-dh="ignore" data-k="' + esc(r.key) + '">تجاهل</button> ' : "") +
-        (r.issues.some(i => i.act === "desks") ? '<button class="small gray" type="button" data-dh="desks" data-k="' + esc(r.key) + '">حمّل المكاتب</button>' : "") + "</div></div>").join("") : '<p class="hint">لا شركة توصيل مفعّلة بعد.</p>');
+        (r.issues.some(i => i.act === "desks") ? '<button class="small gray" type="button" data-dh="desks" data-k="' + esc(r.key) + '">حمّل المكاتب</button>' : "") + "</div></div>";
+    box.innerHTML = r ? '<b style="color:var(--green)">صحة التوصيل</b>' + rowHtml(r) : "";
     if (!box._bound) {
       box._bound = true;
       box.addEventListener("click", async ev => {
@@ -148,7 +150,6 @@ const AdminDelHealth = (() => {
         else if (act === "desks") { try { await a.syncDesksFromCompany(k); } catch (e) { } render(); }
       });
     }
-    function $(id) { return document.getElementById(id); }
   }
 
   /* فحص تلقائي: كل 7 أيام لكل شركة بمفاتيح تجلب أسعارها، متتابعاً وفي الخلفية؛ ثم تنبيه واحد في الجلسة إن وُجدت مشكلة */
@@ -163,11 +164,12 @@ const AdminDelHealth = (() => {
   }
   function notify() {
     if (S.told) return; const bad = rows().filter(r => r.level !== "ok"); if (!bad.length) return; S.told = true;
-    if (typeof toast === "function") toast("⚠️ صحة التوصيل: " + bad.map(r => r.name).join("، ") + " تحتاج انتباهك — افتح «شركات التوصيل»");
+    if (typeof toast === "function") toast("⚠️ صحة التوصيل: " + bad.map(r => r.name).join("، ") + " تحتاج انتباهك — افتح إعدادات الشركة");
   }
   function boot() {
     const a = A(); if (!a || a.__dh) return; a.__dh = 1;
     const o = a.renderDelivery; if (typeof o === "function") a.renderDelivery = function () { const r = o.apply(this, arguments); try { render(); } catch (e) { console.warn("delhealth", e); } return r; };
+    const oc = a.openDeliveryConfig; if (typeof oc === "function") a.openDeliveryConfig = function () { const r = oc.apply(this, arguments); setTimeout(() => { try { render(); } catch (e) { } }, 0); return r; };
     S.timer = setTimeout(autoCheck, 30000);
   }
   const t0 = setInterval(() => { if (typeof Admin !== "undefined" && Admin.renderDelivery) { clearInterval(t0); boot(); } }, 400);
