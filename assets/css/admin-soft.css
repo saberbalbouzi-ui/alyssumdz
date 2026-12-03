@@ -1278,3 +1278,9 @@ html.glass .o-att,html:not(.white) .o-att{color:#ffc46b;background:rgba(245,158,
 #delivery-price-source .dpc-st{margin:.5rem 0 0}#delivery-price-source .dpc-er{color:#c62828;font-weight:700}
 #delivery-price-source .dpc-btns{display:grid;gap:.5rem;margin-top:.7rem}
 #delivery-price-source .dpc-btns button{width:100%;min-height:46px;margin:0!important;border-radius:14px!important;font-weight:800}
+
+/* آخر الطلبات غير المسلَّمة (الرئيسية): كل كتابة في سطر واحد والجدول يُسحب أفقياً بدل التفاف الحالة وقصّ الأسماء */
+#ahome .ah-card table.ah-scr{table-layout:auto;width:max-content;min-width:100%}
+#ahome .ah-card table.ah-scr th,#ahome .ah-card table.ah-scr td{white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip;padding-inline:10px}
+#ahome .ah-card table.ah-scr td .bd{white-space:nowrap}
+@media(min-width:701px){#ahome .ah-sw{overflow-x:auto}}
