@@ -2091,5 +2091,9 @@
  "إشعارات الزبائن» بتبويب الطلبات": "Notifications clients » dans l'onglet Commandes",
  "اضغط متغيّراً لإدراجه في الرسالة التي تكتب فيها": "Appuyez sur une variable pour l'insérer dans le message où vous écrivez",
  "نص الرسالة لكل حالة": "Texte du message pour chaque état",
- "المتغيّرات": "Variables"
+ "المتغيّرات": "Variables",
+ "سعر موحّد لكل الولايات": "Tarif unique pour toutes les wilayas",
+ "منزل (دج)": "Domicile (DA)",
+ "مكتب (دج)": "Bureau (DA)",
+ "القوالب مقترحة وقابلة للتعديل. التغييرات غير منشورة حتى تضغط «حفظ الكل»": "Les modèles sont suggérés et modifiables. Les changements ne sont pas publiés tant que vous n'appuyez pas sur « Tout enregistrer »"
 }

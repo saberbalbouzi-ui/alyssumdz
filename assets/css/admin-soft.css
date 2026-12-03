@@ -916,11 +916,11 @@ html.glass #tab-blacklist .blx-head p{color:inherit}
 #tab-ads .ads-hero .ads-h2.pos{background:#eaf8dc}#tab-ads .ads-hero .ads-h2.neg{background:#fde7e7}#tab-ads .ads-hero .ads-h2.neg b{color:#c62828}#tab-ads .ads-hero .ads-h2.pos b{color:#15803d}
 #tab-ads .ads-tl{padding:.8rem;margin-bottom:.7rem;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(16,24,40,.06)}
 #tab-ads .ads-tl-h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-bottom:.4rem}
-#tab-ads .ads-tl-h b{font-size:.9rem;font-weight:900}#tab-ads .ads-tl-h small{font-size:.68rem;font-weight:700;opacity:.8;direction:ltr}
-#tab-ads .ads-axis{position:relative;height:16px;margin:0 0 .3rem;border-bottom:1px dashed rgba(16,24,40,.2)}
-#tab-ads .ads-axis span{position:absolute;top:0;font-size:.62rem;font-weight:700;opacity:.75;white-space:nowrap}
+#tab-ads .ads-tl-h b{font-size:.9rem;font-weight:900}#tab-ads .ads-tl-h small{font-size:.7rem;font-weight:700;color:inherit!important;opacity:.7;direction:rtl}
+#tab-ads .ads-axis{position:relative;height:22px;margin:0 0 .35rem;margin-inline-start:calc(34% + .5rem);border-bottom:1px dashed rgba(16,24,40,.25)}
+#tab-ads .ads-axis span{position:absolute;top:0;font-size:.66rem;line-height:1.2;font-weight:700;opacity:.8;white-space:nowrap;padding-bottom:4px}#tab-ads .ads-axis span:not(.e)::after{content:"";position:absolute;inset-inline-start:0;bottom:-1px;height:5px;border-inline-start:1px solid rgba(16,24,40,.3)}
 #tab-ads .ads-tr{display:flex;align-items:center;gap:.5rem;margin:.25rem 0}
-#tab-ads .ads-tn{flex:0 0 28%;font-size:.7rem;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tab-ads .ads-tn{flex:0 0 34%;font-size:.72rem;font-weight:800;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 #tab-ads .ads-tk{position:relative;flex:1;height:14px;border-radius:99px;background:#eef1f5}
 #tab-ads .ads-tk i{position:absolute;top:0;bottom:0;border-radius:99px;background:#1d4ed8}
 #tab-ads .ads-tk i.end{background:#94a3b8}#tab-ads .ads-tk i.off{background:#cbd5e1}
@@ -1003,6 +1003,11 @@ html.white #pm .pm-dl{border-bottom-color:rgba(16,24,40,.09)}
 #tab-finance .fx-table tr.fx-bd.hidden:not(#_){display:none!important}
 #tab-finance .fx-table tr.fx-bd td:not(#_){text-align:start;background:#f5f7fb;padding:.6rem .7rem!important}
 #tab-finance .fx-pc{cursor:pointer}
+/* سهم في نهاية خانتي الربح يدلّ على أنهما تفتحان تفاصيل الحساب (يدور عند الفتح) */
+#tab-finance .fx-pc::after{content:"";display:inline-block;width:.5em;height:.5em;margin-inline-start:.5rem;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg);opacity:.55;transition:transform .15s}
+#tab-finance tr.fx-open .fx-pc::after{transform:translateY(.1em) rotate(225deg)}
+/* الجدول أعرض من الشاشة مع شريط تمرير أفقي ظاهر */
+#tab-finance .rtw .fx-table:not(#_){width:max-content!important;min-width:760px!important;max-width:none!important}#tab-finance .rtw .fx-table th:not(#_),#tab-finance .rtw .fx-table td:not(#_){padding:.5rem .6rem!important}#tab-finance .rtw:has(#fin-table){overflow-x:auto!important;scrollbar-width:thin;padding-bottom:.5rem}#tab-finance .rtw:has(#fin-table) td.fx-pn:not(#_){min-width:180px;white-space:normal!important}#tab-finance .rtw:has(#fin-table)::-webkit-scrollbar{height:8px}#tab-finance .rtw:has(#fin-table)::-webkit-scrollbar-thumb{background:rgba(127,127,127,.5);border-radius:8px}
 #tab-finance .fx-wr.sub{font-weight:900;background:#eef9c9;border-radius:8px;padding:.35rem .4rem;border-bottom:0}
 /* الأرباح ← الإعدادات العامة: صفوف قابلة للتعديل (عنوان وشرح + حقل) */
 #tab-finance .fs-card{border-radius:22px;padding:.9rem}
@@ -1175,3 +1180,5 @@ html:not(.white) #tab-finance .fx-fail{color:#fca5a5}
 html.glass .o-att,html:not(.white) .o-att{color:#ffc46b;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5)}
 
 #sh-soft .sh-tools.sel .sh-tg:not(.sh-tsel){display:none}#sh-soft .sh-tsel h6 b{color:#15803d}
+
+#tab-finance tr.fx-bd td:not(#_){padding:0!important}#tab-finance tr.fx-bd .fx-wl:not(#_){position:sticky;inset-inline-start:0;width:min(100%,calc(100vw - 70px));box-sizing:border-box}
