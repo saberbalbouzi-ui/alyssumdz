@@ -11907,7 +11907,7 @@ const PBConvert = (() => {
     toast("⏳ جارِ فتح الصفحة في المطوّر…");
     try {
       PBBind.reset(); PBEd.hide(); const k = key(kind, slug); let page = null;
-      if (kind === "static") { page = await build(kind, slug, (opt && opt.title) || slug, ""); try { await GH.getFile("assets/pages/_conv/" + k + ".orig.html"); page.origin.direct = true; } catch (e) { } PBApp.open(page, page.slug, true); PBApp.E.dirty = true; toast("✅ فُتحت الصفحة الثابتة في المطوّر بأقسامها الأصلية — عدّل ما تشاء ثم «حفظ ونشر» (يبقى الأصل محفوظاً للاسترجاع)"); return; }      // الملف المنشور هو المصدر دائماً (بلا نسخة JSON قديمة)
+      if (kind === "static") { page = await build(kind, slug, (opt && opt.title) || slug, ""); try { await GH.getFile("assets/pages/_conv/" + k + ".orig.html"); page.origin.direct = true; } catch (e) { } PBApp.open(page, page.slug, true); PBApp.E.dirty = true; toast("✅ فُتحت الصفحة الثابتة — انقر على أي نص لتعديله (الأزرار والروابط بنقرتين) ثم «حفظ ونشر»؛ يبقى الأصل محفوظاً للاسترجاع"); return; }      // الملف المنشور هو المصدر دائماً (بلا نسخة JSON قديمة)
       if (!(opt && opt.fresh)) try { const f = await GH.getFile("assets/pages/_conv/" + k + ".json"); const p = JSON.parse(dec(f)); if (p && p.origin && p.origin.direct && p.shell && p.origin.native) page = p; } catch (e) { }      // نسخة محفوظة سابقاً (تُستعمل ما دامت هي المنشورة)
       if (!page) {
         const pr = kind === "product" ? (Admin.products || []).find(x => x.slug === slug) : null;
@@ -12143,7 +12143,7 @@ const PBEd = (() => {
   const isOrig = wid => { const inf = wid && A().find(wid); return !!(inf && inf.node.type === "html"); };      // أي كتلة HTML (أصلية أو منسوخة أو مضافة) تُعدَّل عناصرها بالنقر
   const pathOf = (el, r) => { const p = []; while (el && el !== r) { const par = el.parentElement; p.unshift(kidsOf(par).indexOf(el)); el = par; } return p; };
   const resolve = (base, path) => { let el = base; for (const i of path) { el = kidsOf(el)[i]; if (!el) return null; } return el; };
-  const inlineOnly = el => [...el.children].every(c => INL.test(c.tagName) || c.tagName === "A");
+  const inlineOnly = el => [...el.children].every(c => INL.test(c.tagName) || c.tagName === "A" || c.tagName === "BDI" || /^svg$/i.test(c.tagName));
   const hex = c => { const m = String(c || "").match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/); if (!m || (m[4] !== undefined && +m[4] === 0)) return ""; return "#" + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, "0")).join(""); };
   const clean = html => { const d = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html"); d.body.querySelectorAll("script,iframe,object,embed").forEach(n => n.remove()); d.body.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); })); return d.body.innerHTML; };
   const pick = (t, r) => { let el = t; while (el && el !== r && INL.test(el.tagName) && el.parentElement && el.parentElement !== r) el = el.parentElement; return el === r ? null : el; };
@@ -12227,21 +12227,35 @@ ${isA || el.querySelector(":scope > a") ? "" : ""}${isA ? `<label class="pe-l">�
   function target(e) { const t = e.target; if (!t || !t.closest) return null; const r = rawOf(t); if (!r) return null; const wid = widOf(r); if (!wid || !isOrig(wid)) return null; if (t.closest("[data-pbbind]")) return null; return { t, r, wid }; }
   function onClick(e) {
     const x = target(e); if (!x || x.t.closest("[contenteditable=true]")) return;
-    const el = pick(x.t, x.r); if (!el) return; e.preventDefault(); select(x.wid, pathOf(el, x.r));
+    const el = pick(x.t, x.r); if (!el) return; e.preventDefault();
+    select(x.wid, pathOf(el, x.r));
+  }
+  function editText(x, el) {
+    const path = pathOf(el, x.r); select(x.wid, path);
+    el.setAttribute("contenteditable", "true"); el.focus();
+    const done = () => { el.removeEventListener("blur", done); el.removeAttribute("contenteditable"); const html = clean(el.innerHTML); sel = { wid: x.wid, path }; mutate(c => { c.innerHTML = html; }); };
+    el.addEventListener("blur", done); el.addEventListener("keydown", k => { if (String(k.key || "") === "Escape") el.blur(); });
   }
   function onDbl(e) {
     const x = target(e); if (!x) return; const el = pick(x.t, x.r); if (!el || !inlineOnly(el) || !(el.textContent || "").trim() || el.tagName === "IMG") return;
-    e.preventDefault(); e.stopPropagation(); const path = pathOf(el, x.r); select(x.wid, path);
-    el.setAttribute("contenteditable", "true"); el.focus();
-    const done = () => { el.removeEventListener("blur", done); el.removeAttribute("contenteditable"); const html = clean(el.innerHTML); sel = { wid: x.wid, path }; mutate(c => { c.innerHTML = html; }); };
-    el.addEventListener("blur", done); el.addEventListener("keydown", k => { if (k.key === "Escape") el.blur(); });
+    e.preventDefault(); e.stopPropagation(); editText(x, el);
+  }
+  /* الصفحة الثابتة: نقرة واحدة على نص تبدأ تعديله. تُعالَج عند mouseup لأن أول ضغطة على قسم غير محدَّد تعيد رسم القماش فيضيع حدث click */
+  let dn = null;
+  const stMd = e => { dn = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; };
+  function stMu(e) {
+    const d0 = dn; dn = null; if (!d0 || e.button !== 0 || Math.abs(e.clientX - d0.x) > 4 || Math.abs(e.clientY - d0.y) > 4) return;
+    const pg = A().E && A().E.page; if (!pg || !pg.origin || pg.origin.kind !== "static") return;
+    const x = target(e); if (!x || x.t.closest("[contenteditable=true],a,button")) return;
+    const el = pick(x.t, x.r); if (!el || /^(A|BUTTON|IMG|INPUT|SELECT|TEXTAREA|SVG)$/i.test(el.tagName) || !inlineOnly(el) || !(el.textContent || "").trim()) return;
+    setTimeout(() => { if (!x.t.isConnected) return; const r2 = rawOf(x.t); if (r2) editText({ t: x.t, r: r2, wid: widOf(r2) }, el); }, 0);
   }
   function onOver(e) { const x = target(e); if (hv) { hv.classList.remove("pbed-hv"); hv = null; } if (!x) return; const el = pick(x.t, x.r); if (el && !el.classList.contains("pbed-sel")) { el.classList.add("pbed-hv"); hv = el; } }
   function after(rt, page) {
     if (!page) { if (panel) hide(); return; }
     root = rt; const d = rt.ownerDocument;
     if (!d.getElementById("pbed-css")) { const st = d.createElement("style"); st.id = "pbed-css"; st.textContent = ".pbed-sel{outline:2px solid #8b3dff!important;outline-offset:2px;position:relative}.pbed-hv{outline:1.5px dashed #8b3dff!important;outline-offset:1px;cursor:pointer}[contenteditable=true]{outline:none!important;background:transparent!important;cursor:text!important}"; d.head.appendChild(st); }
-    if (!rt._ped) { rt._ped = true; rt.addEventListener("click", onClick, true); rt.addEventListener("dblclick", onDbl, true); rt.addEventListener("mouseover", onOver); }
+    if (!rt._ped) { rt._ped = true; rt.addEventListener("click", onClick, true); rt.addEventListener("mousedown", stMd, true); rt.addEventListener("mouseup", stMu, true); rt.addEventListener("dblclick", onDbl, true); rt.addEventListener("mouseover", onOver); }
     if (sel) { if (!isOrig(sel.wid)) hide(); else mark(); }
   }
   /* قائمة الزر الأيمن على عنصر داخل كتلة أصلية: حذف/تكرار/تحريك/إخفاء لهذا العنصر وحده (يُرجع null خارج الكتل فتظهر قائمة العنصر المعتادة) */
