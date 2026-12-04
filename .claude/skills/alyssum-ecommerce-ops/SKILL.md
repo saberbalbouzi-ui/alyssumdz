@@ -104,3 +104,5 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 - v1.89.1668: نافذة المنتج بتبويبات (`Admin.prodTab`: basic/price/ship/pages/seo/types)، العروض في قائمة واحدة وتحتها `f-ocost` داخل `<details>` تتبع الصفوف (`ocRefresh`)؛ أي حقل جديد يوضع في التبويب المناسب بمعرّف `f-*`، واختبارها `scripts/test-product-modal.js`.
 
 - v1.89.1671: تعطيل العروض: `offersOff` ([{…offer, at}]) بجانب `offers`؛ لا تقرأ الواجهة الأمامية إلا `offers`.
+
+- v1.89.1672: تعديل الطلب (`admin-manualorder.js`): `priceBar` يقارن سعر كل سطر بسعر منتجه/عرض كميته الحالي ويقدّم زر تحديث (لا تحديث صامت)؛ اختباره `test-manual-priceupdate.js`.

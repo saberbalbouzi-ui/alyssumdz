@@ -2360,5 +2360,7 @@
  "المنتجات المجمّعة": "Produits groupés",
  "مفعّل": "Activé",
  "العرض المعطَّل يبقى محفوظاً هنا ولا يظهر للزبائن": "Une offre désactivée reste enregistrée ici mais n'est pas visible par les clients",
- "كل صف عرضٌ يراه الزبون في صفحة الطلب: الكمية الكلية والسعر. الصف ذو الكمية 1 هو سعر القطعة الواحدة. لا حاجة لتكرار العروض في مكان آخر. لإيقاف عرض مؤقتاً ألغِ خانة «مفعّل» في صفّه: يبقى محفوظاً ولا يظهر للزبائن.": "Chaque ligne est une offre que le client voit sur la page de commande : quantité totale et prix. La ligne de quantité 1 est le prix à l'unité. Inutile de répéter les offres ailleurs. Pour suspendre une offre, décochez « Activé » sur sa ligne : elle reste enregistrée mais n'est plus visible par les clients."
+ "كل صف عرضٌ يراه الزبون في صفحة الطلب: الكمية الكلية والسعر. الصف ذو الكمية 1 هو سعر القطعة الواحدة. لا حاجة لتكرار العروض في مكان آخر. لإيقاف عرض مؤقتاً ألغِ خانة «مفعّل» في صفّه: يبقى محفوظاً ولا يظهر للزبائن.": "Chaque ligne est une offre que le client voit sur la page de commande : quantité totale et prix. La ligne de quantité 1 est le prix à l'unité. Inutile de répéter les offres ailleurs. Pour suspendre une offre, décochez « Activé » sur sa ligne : elle reste enregistrée mais n'est plus visible par les clients.",
+ "سعر المنتج الحالي يختلف عن سعره في هذا الطلب:": "Le prix actuel du produit diffère de son prix dans cette commande :",
+ "تحديث إلى السعر الحالي": "Mettre à jour au prix actuel"
 }
