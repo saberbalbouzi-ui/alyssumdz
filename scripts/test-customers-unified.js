@@ -68,11 +68,11 @@ const { chromium } = require("playwright");
     click('[data-tab="customers"]'); await wait(300); setv("cc-search", "ياسين"); await wait(300); click("[data-menu]"); await wait(300); click('[data-rm="opt"]'); await wait(500);
     setv("cc-search", "", "input"); await wait(300); click('[data-qa="bulk"]'); await wait(500); out.sum3 = $("#bk-sum").textContent.replace(/\s+/g, " ");
     // الولاء بالإنفاق
-    A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 99, minSpend: 2000, reward: "none" }); click('[data-tab="loyalty"]'); await wait(500);
+    A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 99, minSpend: 2000, reward: "none" }); click('[data-tab="loyalty"]'); await wait(500); if (!$("#cx-loy")) { click('[data-ly="det"]'); await wait(400); }
     out.loyCards = q("#customers-app .ms").length; out.hasMinSpend = !!$("#ms-lms");
     click('[data-tab="customers"]'); await wait(400); out.loyalKpi = $(".cx-k4 b").textContent;
     // رسائل الولاء: بلا شريط تمرير في مربعات النص، ونص دعوة التسجيل قابل للتعديل ويظهر في المعاينة
-    A.repeat = Object.assign(A.repeatDefaults(), { type: "percent", value: 10, invite: true }); A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3 }); click('[data-tab="loyalty"]'); await wait(600);
+    A.repeat = Object.assign(A.repeatDefaults(), { type: "percent", value: 10, invite: true }); A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3 }); click('[data-tab="loyalty"]'); await wait(600); if (!$("#cx-loy")) { click('[data-ly="det"]'); await wait(400); }
     out.taOv = q("#customers-app textarea").map(x => getComputedStyle(x).overflowY + ":" + (x.scrollHeight <= x.clientHeight + 3)).join();
     out.invDef = ($("#ms-rinvmsg") || {}).value; setv("ms-rinvmsg", "🌱 انضم إلينا مجاناً {link}"); await wait(200); out.prevInv = $("#ms-rprev").textContent;
     click("#ms-rinv"); await wait(200); out.invHidden = $("#ms-rinvbox").hidden; click("#ms-rinv"); await wait(100);

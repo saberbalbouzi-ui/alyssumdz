@@ -40,6 +40,7 @@ const AdminCustomers = (() => {
   }
   let lastCanon = null;
   const loyalSpend = () => { const a = A(); return Math.max(0, Number(a && a.loyalty && a.loyalty.minSpend) || 0); };
+  const loyalOn = () => { const a = A(); return !(a && a.loyalty && a.loyalty.on === false); };
   const loyalMin = () => { const a = A(); return Math.max(1, Number(a && a.loyalty && a.loyalty.threshold) || 3); };
   function aggregate(orders, products, blacklist, vipLimit, now) {
     const groups = new Map(), current = now == null ? Date.now() : now, C = canonizer(products, notes.aliases), lmin = loyalMin(), lsp = loyalSpend();
@@ -60,7 +61,7 @@ const AdminCustomers = (() => {
       const blocked = (blacklist || []).some(x => phone(x.phone) === key), segments = [];
       if (list.length === 1 && days <= 30) segments.push("new");
       if (delivered.length >= 2) segments.push("repeat");
-      if ((delivered.length >= lmin || (lsp > 0 && spends >= lsp)) && !blocked) segments.push("loyal");
+      if (loyalOn() && (delivered.length >= lmin || (lsp > 0 && spends >= lsp)) && !blocked) segments.push("loyal");
       if (spends >= vipLimit || delivered.length >= 4) segments.push("vip");
       if (days > 60) segments.push("inactive");
       if (failed.length >= 2 || blocked) segments.push("risk");
@@ -118,12 +119,16 @@ const AdminCustomers = (() => {
     return String(tpl || "").replace(/\{name\}/g, firstName(c.name === "—" ? "" : c.name)).replace(/\{orders\}/g, c.delivered).replace(/\{reward\}/g, rw ? " ولك " + rw : "").replace(/\{gift\}/g, rw);
   }
   function giftOn() { const L = LOY(); return !!L.reward && L.reward !== "none"; }
-  function markLoyal(key, what) { const a = A(); if (!a || !a.saveLoyaltyFlags) return; const f = a.loyaltyFlags(); f[key] = Object.assign(f[key] || {}, what === "gift" ? { rewarded: new Date().toISOString() } : { notified: new Date().toISOString() }); a.saveLoyaltyFlags(f); }
+  function markLoyal(key, what) {
+    const a = A(); if (!a || !a.saveLoyaltyFlags) return; const f = a.loyaltyFlags(), iso = new Date().toISOString(), cur = f[key] || {};
+    if (String(what).startsWith("offer:")) cur.offers = Object.assign({}, cur.offers || {}, { [what.slice(6)]: iso }); else if (what === "gift") cur.rewarded = iso; else cur.notified = iso;
+    f[key] = cur; a.saveLoyaltyFlags(f);
+  }
   /* يُنفَّذ داخل نقرة المستخدم (فتح واتساب)؛ إعادة البيع قد تنتظر إنشاء الكود الشخصي ثم تُرجع وعداً */
   function act(kind, c) {
     const a = A(); if (!a) return Promise.resolve();
     if (kind === "resale" || kind === "offer") return Promise.resolve(a.sendRepeat(c.key, candidate(c)));
-    if (kind === "bulk") { window.open("https://wa.me/" + intl(c.phone) + "?text=" + encodeURIComponent(freeText(c, curTpl)), "_blank", "noopener"); return Promise.resolve(); }
+    if (kind === "bulk") { window.open("https://wa.me/" + intl(c.phone) + "?text=" + encodeURIComponent(freeText(c, curTpl)), "_blank", "noopener"); if (bk.offerId) markLoyal(c.key, "offer:" + bk.offerId); return Promise.resolve(); }
     const L = LOY(), text = loyalText(kind === "gift" ? (L.giftMessage || a.loyaltyDefaults().giftMessage) : (L.message || a.loyaltyDefaults().message), c);
     window.open("https://wa.me/" + intl(c.phone) + "?text=" + encodeURIComponent(text), "_blank", "noopener"); markLoyal(c.key, kind); return Promise.resolve();
   }
@@ -165,14 +170,16 @@ const AdminCustomers = (() => {
     check:'<path d="M20 6 9 17l-5-5"/>', pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
     dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
-    x:'<path d="M18 6 6 18M6 6l12 12"/>'
+    x:'<path d="M18 6 6 18M6 6l12 12"/>',
+    shield:'<path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', medal:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/><path d="m12 6 1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 11.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/>', list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
   };
   const IC = (n, s) => '<svg class="cx-i" viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICP[n] + '</svg>';
   const fm = n => Number(n || 0).toLocaleString("en-US");
   const VALID = /^0[567]\d{8}$/;
   const dshort = v => { const d = v ? new Date(v) : null; if (!d || isNaN(d)) return "—"; const p2 = n => String(n).padStart(2, "0"), y = String(d.getFullYear()); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + '/<span class="yf">' + y + '</span><span class="yh">' + y.slice(2) + "</span>"; };
   let tab = "customers", fOpen = false, pSort = "spend", curTpl = "", candPref = [];
-  const bk = { aud: "all", mode: "product", seg: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false, pOpen: false, tplOpen: false, varOpen: false };
+  const bk = { offerId: "", resend: false, aud: "all", mode: "product", seg: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false, pOpen: false, tplOpen: false, varOpen: false };
   const BK_TEXT = "مرحباً {name}،\nلدينا ما يهمّك من {product}:\n{link}\nيسعدنا خدمتك دائماً.";
   const optedOut = k => !!(((notes.notes || {})[k]) || {}).optout;
   const isBlocked = c => { const a = A(); return !!c.blocked || !!(a && a.isBlacklisted && a.isBlacklisted(c.key)); };
@@ -200,7 +207,7 @@ const AdminCustomers = (() => {
   }
   const TABS = [["customers", "العملاء", "users"], ["bulk", "الرسائل الجماعية", "send"], ["loyalty", "الولاء والمكافآت", "gift"]];
   const SEGS = [["all", "الكل"], ["due", "جاهز لإعادة الشراء"], ["loyal", "وفي"], ["new", "جديد"], ["repeat", "متكرر"], ["vip", "VIP"], ["inactive", "خامل"], ["risk", "مخاطرة"]];
-  const BTNX = /(\.cx-(?:tab|kpi|k[1-5]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb|md|tbn|sb|rb)(?:\.on|\.r|\.l)?)(?![\w-])/g;
+  const BTNX = /(\.cx-(?:tab|kpi|k[1-5]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb|md|tbn|sb|rb|sw|oa|dt)(?:\.on|\.r|\.l)?)(?![\w-])/g;
   function css() {
     return CSSX().replace(BTNX, "$1:not(#_)");
   }
@@ -270,6 +277,28 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
 #customers-app .cx-bk .cx-kpi b{margin-top:.1rem}
 @media(max-width:559px){#customers-app .cx-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}#customers-app .cx-md{min-width:0;padding:0 .3rem;font-size:.74rem;justify-content:center}}
 @media(min-width:700px){#customers-app .cx-kpi b{font-size:1.4rem}#customers-app .cx-kpi span{font-size:.8rem}#customers-app .cx-tab{font-size:.9rem}#customers-app .cx-q{font-size:.86rem;min-height:104px}#customers-app .cx-pc{flex-basis:19%}#customers-app table.cx-t{font-size:.84rem}#customers-app .cx-t th{font-size:.8rem}#customers-app .cx-nm b{font-size:.92rem}#customers-app .cx-nm small{font-size:.78rem}#customers-app .cx-av{width:34px;height:34px}#customers-app .cx-th img,#customers-app .cx-th i{width:32px;height:32px}#customers-app .cx-pl{font-size:.76rem;padding:.25rem .6rem}}
+#customers-app .cx-lh{position:relative;display:flex;align-items:center;gap:.8rem;padding:1rem .95rem;margin:0 0 .8rem;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0b5d3b,#1f9d5a);box-shadow:0 8px 20px rgba(11,93,59,.25);overflow:hidden}
+html:not(.white) #customers-app .cx-lh{background:linear-gradient(135deg,#0e6b44,#1c8f58)}
+#customers-app .cx-lh h3{margin:0;font-size:1.15rem;color:#fff}#customers-app .cx-lh p{margin:.15rem 0 0;font-size:.8rem;line-height:1.5;color:rgba(255,255,255,.88)}#customers-app .cx-lh>div{position:relative;z-index:1;min-width:0}
+#customers-app .cx-lhi{position:relative;z-index:1;flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff}#customers-app .cx-lhi .cx-i{color:#fff}
+#customers-app .cx-lhg{position:absolute;left:.6rem;bottom:-.7rem;opacity:.13;color:#fff;pointer-events:none}#customers-app .cx-lhg .cx-i{color:#fff}
+#customers-app .cx-kpi small{display:block;margin-top:.15rem;font-size:.62rem;line-height:1.3;color:var(--cx-mut)}
+#customers-app .cx-rls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#customers-app .cx-rl{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-width:0;padding:.7rem;border-radius:16px;border:1px solid var(--cx-line);background:var(--cx-soft);cursor:pointer}#customers-app .cx-rl.off{opacity:.8}
+#customers-app .cx-rl b{font-size:.84rem;color:var(--cx-tx)}#customers-app .cx-rl small{font-size:.7rem;line-height:1.45;color:var(--cx-mut);overflow-wrap:anywhere}
+#customers-app .cx-rli,#customers-app .cx-oi{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--cx-p2);color:var(--cx-g)}#customers-app .cx-oi{background:var(--cx-p0);width:38px;height:38px}
+#customers-app .cx-rlf{display:flex;align-items:center;gap:.45rem;margin-top:.3rem}
+#customers-app .cx-st{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:999px;font-size:.68rem;font-weight:800;line-height:1.3;white-space:nowrap;background:var(--cx-soft);color:var(--cx-mut)}#customers-app .cx-st.on{background:var(--cx-p2);color:var(--cx-g)}
+#customers-app .cx-sw{position:relative;flex:0 0 auto;width:42px;height:24px;border-radius:999px;border:0!important;background:#cfd6df!important;padding:0;cursor:pointer;box-shadow:none!important}html:not(.white) #customers-app .cx-sw:not(.on){background:rgba(255,255,255,.24)!important}
+#customers-app .cx-sw i{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .15s}#customers-app .cx-sw.on{background:var(--cx-g2)!important}#customers-app .cx-sw.on i{inset-inline-start:21px}
+#customers-app .cx-of{display:flex;align-items:center;gap:.6rem;padding:.65rem .1rem;border-top:1px solid var(--cx-line)}#customers-app .cx-ct+.cx-of{border-top:0}
+#customers-app .cx-ob{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.1rem}#customers-app .cx-ob b{font-size:.86rem}#customers-app .cx-ob small{font-size:.7rem;line-height:1.45;color:var(--cx-mut);overflow-wrap:anywhere}
+#customers-app .cx-oa{display:inline-flex;align-items:center;gap:.25rem;min-height:34px;padding:0 .75rem;border-radius:14px;border:0;font:inherit;font-size:.78rem;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;box-shadow:none}
+#customers-app .cx-dtc{padding:.35rem}#customers-app .cx-dt{width:100%;display:flex;align-items:center;gap:.5rem;min-height:46px;padding:0 .6rem;border:0;background:transparent;color:var(--cx-tx);font:inherit;font-size:.88rem;font-weight:900;cursor:pointer;text-align:start}#customers-app .cx-dt>span:not(.cx-chv){flex:1}
+#customers-app .cx-dt[aria-expanded=true] .cx-chv{transform:rotate(180deg)}
+#customers-app .cx-lbar .cx-bp{white-space:nowrap;font-size:.8rem;padding:0 .4rem}#customers-app .cx-lbar .cx-bs{flex:0 0 auto;padding:0 .85rem}
+@media(min-width:760px){#customers-app .cx-rls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#customers-app .cc-toks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .6rem}#customers-app .cc-toks .cc-btn:not(#_){min-height:32px;padding:0 .7rem;border-radius:999px;border:1px solid var(--cx-line)!important;background:var(--cx-soft)!important;color:var(--cx-tx)!important;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;box-shadow:none!important}
 </style>`;
   }
   function render() {
@@ -311,11 +340,11 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
         ${rows.length ? `<table class="cx-t" data-nomc><thead><tr><th class="k"><input type="checkbox" data-pickall aria-label="تحديد الكل" ${rows.length && pickedRows.length === rows.length ? "checked" : ""}></th><th class="cu">العميل</th><th class="pr"><span class="lf">المنتج(ات)</span><span class="ls">المنتج</span></th><th class="od">${prodSel ? '<span class="lf">مرات الشراء</span><span class="ls">مرات</span>' : '<span class="lf">الطلبات</span><span class="ls">طلبات</span>'}</th><th class="sp">${colS}</th><th class="ld">آخر طلب</th><th class="st">الحالة</th><th class="km"></th></tr></thead><tbody>${rows.map(c => { const s = statusOf(c), ps = prodSel ? (c.pstat.get(prodSel) || { n: 0, spend: 0 }) : null; return `<tr data-customer="${esc(c.key)}"><td class="k"><input type="checkbox" data-pick="${esc(c.key)}" ${picked.has(c.key) ? "checked" : ""} aria-label="تحديد"></td><td class="cu"><div class="cx-cu"><span class="cx-av">${IC("user", 16)}</span><span class="cx-nm"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span></div></td><td class="pr">${thumbs(c)}</td><td class="od"><span class="dl">${prodSel ? "مرات الشراء" : "طلبات"}</span><b>${ps ? ps.n : c.orders}</b></td><td class="sp"><span class="dl">الإنفاق</span>${fm(ps ? ps.spend : c.spend)} <em>دج</em></td><td class="ld"><span class="dl">آخر طلب</span>${dshort(c.last)}</td><td class="st"><span class="cx-pl ${s[0]}">${IC(s[2], 12)}${s[1]}</span></td><td class="km"><button type="button" class="cx-kb" data-menu="${esc(c.key)}" aria-label="المزيد">${IC("dots", 17)}</button></td></tr>`; }).join("")}</tbody></table>` : '<div class="cx-empty">لا توجد نتائج</div>'}</div>
       <div class="cx-bot"><button type="button" class="cx-bp" data-qa="bulk-list" ${tcount ? "" : "disabled"}>${IC("send", 18)}إنشاء رسالة جماعية ${pickedRows.length ? "للمحدَّدين" : "لكل القائمة"} (${fm(tcount)} عميل)</button><button type="button" class="cx-bs" data-act="add">${IC("adduser", 18)}إضافة عميل جديد</button></div>`;
     } else if (tab === "bulk") body = viewBulk(all);
-    else { const L = LOY(), nl = all.filter(c => c.segments.includes("loyal")).length, ms = Number(L.minSpend) || 0; body = `<div class="cx-card"><div class="cx-ct">${IC("crown", 20)}الولاء والمكافآت</div><div class="cx-note"><b>${fm(nl)} عميل وفي</b> — يُصنَّف العميل وفياً تلقائياً إذا أتمّ <b>${lm}</b> طلبات مسلَّمة فأكثر${ms > 0 ? " أو بلغت مشترياته المسلَّمة <b>" + fm(ms) + " دج</b>" : ""}، ولا تُحتسب الطلبات الملغاة أو غير المسلَّمة. غيّر الشرط من البطاقة الثالثة أدناه.</div></div><div id="cx-loy"></div>`; }
+    else body = viewLoyalty(all);
     host.innerHTML = css() + head + body;
     const car = host.querySelector(".cx-car"); if (car) car.scrollLeft = keepCar;
     badge(all);
-    if (tab === "loyalty") renderMsgs($("cx-loy"), all);
+    if (tab === "loyalty") { const lh = $("cx-loy"); if (lh) renderMsgs(lh, all); }
     const fit = t => { try { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; } catch (_) { } }, fitAll = () => host.querySelectorAll("textarea").forEach(fit);
     fitAll(); requestAnimationFrame(fitAll); setTimeout(fitAll, 300);
     host.oninput = e => { if (e.target.tagName === "TEXTAREA") fit(e.target); if (e.target.id === "cc-search") { query = e.target.value; const p = e.target.selectionStart; render(); const x = $("cc-search"); x.focus(); x.setSelectionRange(p, p); } else if (tab === "bulk") bulkInput(e); };
@@ -332,6 +361,7 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
       const s = e.target.closest("[data-send]"); if (s) { e.stopPropagation(); const c = all.find(x => x.key === s.dataset.k); if (c) act(s.dataset.send, c).then(render); return; }
       if (e.target.closest("[data-pick],[data-pickall]")) { e.stopPropagation(); return; }
       if (tab === "bulk" && bulkClick(e, all)) return;
+      if (tab === "loyalty" && loyClick(e, all)) return;
       const kb = e.target.closest("[data-kpi]"); if (kb) { segment = segment === kb.dataset.kpi ? "all" : kb.dataset.kpi; picked.clear(); fOpen = false; render(); return; }
       const ca = e.target.closest("[data-car]"); if (ca) { const c = host.querySelector(".cx-car"); if (c) c.scrollBy({ left: -Number(ca.dataset.car) * Math.max(120, c.clientWidth * 0.7), behavior: "smooth" }); return; }
       const pr = e.target.closest("[data-prod]"); if (pr) { prodSel = prodSel === pr.dataset.prod ? "" : pr.dataset.prod; picked.clear(); render(); return; }
@@ -349,7 +379,12 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
   function bulkAudience(all) {
     let list = bk.aud === "picked" || bk.aud === "list" ? all.filter(c => bk.keys.has(c.key)) : bk.aud === "all" ? all.slice() : all.filter(c => c.segments.includes(bk.aud)), dups = 0;
     if (bk.prods.size) { let tot = 0; list = list.filter(c => { const n = [...bk.prods].filter(k => c.pstat && c.pstat.has(k)).length; tot += n; return n > 0; }); dups = tot - list.length; }
-    return { list, dups };
+    let dupSent = 0;
+    if (!bk.resend && (bk.kind === "gift" || bk.kind === "loyal" || (bk.kind === "bulk" && bk.offerId))) {   /* منع تكرار المكافأة: من وصلته سابقاً يُستبعد ما لم تُطلب إعادة الإرسال */
+      const fl = loyFlags(), got = c => { const f = fl[c.key] || {}; return bk.kind === "gift" ? f.rewarded : bk.kind === "loyal" ? f.notified : (f.offers || {})[bk.offerId]; };
+      const keep = list.filter(c => !got(c)); dupSent = list.length - keep.length; list = keep;
+    }
+    return { list, dups, dupSent };
   }
   const audName = id => id === "all" ? "كل العملاء" : id === "picked" || id === "list" ? "المحدَّدون من القائمة" : segmentName(id);
   function msgFor(kind, c, tpl) {
@@ -378,12 +413,13 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
   const BK_VARS = [["{name}", "الاسم"], ["{product}", "المنتج"], ["{link}", "رابط المنتج"]], BK_MODES = [["product", "حسب المنتج", "cube"], ["segment", "حسب الفئة", "tag"], ["due", "إعادة الشراء", "refresh"], ["loyal", "العملاء الأوفياء", "crown"], ["manual", "تحديد يدوي", "users"]];
   function syncAud() { bk.aud = bk.mode === "product" ? "all" : bk.mode === "segment" ? bk.seg : bk.mode === "manual" ? "list" : bk.mode; if (bk.mode !== "product") bk.prods = new Set(); }
     function bulkSummary(all) {
-    const { list, dups } = bulkAudience(all), el = eligible(list), s = el.skip, n = el.ok.length, first = el.ok[0], sk = [];
-    if (s.phone) sk.push("رقم غير صالح: " + s.phone); if (s.blocked) sk.push("قائمة سوداء: " + s.blocked); if (s.optout) sk.push("أوقفوا الرسائل التسويقية: " + s.optout);
+    const { list, dups, dupSent } = bulkAudience(all), el = eligible(list), s = el.skip, n = el.ok.length, first = el.ok[0], sk = [];
+    if (s.phone) sk.push("رقم غير صالح: " + s.phone); if (s.blocked) sk.push("قائمة سوداء: " + s.blocked); if (s.optout) sk.push("أوقفوا الرسائل التسويقية: " + s.optout); if (dupSent) sk.push("سبق أن وصلتهم: " + dupSent);
     let prev = ""; try { prev = first ? msgFor(bk.kind, first, bk.text) : ""; } catch (_) { prev = ""; }
     let hp = esc(prev).replace(/(https?:\/\/[^\s<]+)/g, '<span class="lk">$1</span>'); try { const pn = first && candidate(first).product; if (pn) hp = hp.split(esc(pn)).join("<b>" + esc(pn) + "</b>"); } catch (_) { }
     return `<div class="cx-note">المستلمون: <b>${fm(n)} عميل</b>${sk.length ? "<br>استُبعد: " + sk.join(" · ") : ""}${dups > 0 ? "<br>اشتروا أكثر من منتج محدَّد ويُحتسبون مرة واحدة (تكرار " + dups + ")" : ""}</div>
       ${first ? `<div class="cc-muted" style="font-size:.78rem;margin:.2rem 0">معاينة الرسالة كما تصل إلى ${esc(first.name === "—" ? first.phone : first.name)}</div><div class="cx-wa"><div class="cx-pre">${hp}</div><span class="cx-wai">${IC("wa", 24)}</span></div>` : '<div class="cx-empty">لا يوجد مستلمون صالحون بهذه الاختيارات.</div>'}
+      ${bk.kind === "gift" || bk.kind === "loyal" || bk.offerId ? `<label class="cx-okl"><input type="checkbox" id="bk-resend" ${bk.resend ? "checked" : ""}> إعادة الإرسال لمن وصلته الرسالة أو المكافأة سابقاً (غير موصى به)</label>` : ""}
       <label class="cx-okl"><input type="checkbox" id="bk-ok" ${bk.ok && n ? "checked" : ""} ${n ? "" : "disabled"}> راجعتُ الرسالة وعدد المستلمين وأؤكد الإرسال</label>
       <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك.</div>`;
   }
@@ -419,7 +455,7 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
   }
   function bulkRefresh() { const all = dataset(), s = $("bk-sum"); if (s) s.innerHTML = bulkSummary(all); const b = $("bk-bar"); if (b) b.innerHTML = bulkBar(all); }
   function bulkInput(e) { const id = e.target.id; if (id === "bk-text") { bk.text = e.target.value; bk.ok = false; const c = $("bk-cnt"); if (c) c.textContent = bk.text.length + " / 500"; bulkRefresh(); } }
-  function bulkChange(t) { if (t.id === "bk-seg") { bk.seg = t.value; bk.ok = false; render(); } else if (t.id === "bk-kind") { bk.kind = t.value; bk.ok = false; render(); } else if (t.id === "bk-ok") { bk.ok = t.checked; const b = $("bk-start"); if (b) b.disabled = !t.checked; } }
+  function bulkChange(t) { if (t.id === "bk-seg") { bk.seg = t.value; bk.ok = false; render(); } else if (t.id === "bk-kind") { bk.kind = t.value; if (t.value !== "bulk") bk.offerId = ""; bk.resend = false; bk.ok = false; render(); } else if (t.id === "bk-resend") { bk.resend = t.checked; bk.ok = false; render(); } else if (t.id === "bk-ok") { bk.ok = t.checked; const b = $("bk-start"); if (b) b.disabled = !t.checked; } }
   function bulkClick(e, all) {
     const md = e.target.closest("[data-bkmode]"); if (md) { bk.mode = md.dataset.bkmode; bk.ok = false; bk.pOpen = false; if (bk.mode === "manual" && !bk.keys.size) bk.keys = new Set(); render(); return true; }
     const p = e.target.closest("[data-bkprod]"); if (p) { const k = p.dataset.bkprod; if (bk.prods.has(k)) bk.prods.delete(k); else bk.prods.add(k); bk.ok = false; render(); return true; }
@@ -440,7 +476,7 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
   }
   /* ── الإجراءات السريعة ── */
   function quick(kind, target) {
-    bk.ok = false; bk.name = ""; bk.keys = new Set(); bk.prods = prodSel ? new Set([prodSel]) : new Set(); if (!bk.text) bk.text = BK_TEXT;
+    bk.ok = false; bk.name = ""; bk.offerId = ""; bk.resend = false; bk.keys = new Set(); bk.prods = prodSel ? new Set([prodSel]) : new Set(); if (!bk.text) bk.text = BK_TEXT;
     if (kind === "bulk-list") { bk.mode = "manual"; bk.kind = "bulk"; bk.keys = new Set(target.map(c => c.key)); bk.prods = new Set(); }
     else if (kind === "reward") { bk.mode = "loyal"; bk.kind = giftOn() ? "gift" : "loyal"; bk.prods = new Set(); }
     else if (kind === "reorder") { bk.mode = "due"; bk.kind = "offer"; }
@@ -485,6 +521,134 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) { render(); } });
     draw();
   }
+  /* ══ الولاء والمكافآت: ملخص ← قواعد ← عروض ← سجل ← إرسال ومراجعة (لا يُرسَل شيء تلقائياً ولا يُنشأ خصم تلقائي) ══ */
+  const ly = { det: false, logF: "all" };
+  const OFK = [["percent", "خصم بنسبة %"], ["fixed", "خصم بمبلغ ثابت (دج)"], ["code", "كود خاص"], ["gift", "هدية"], ["freeship", "توصيل مجاني"]];
+  const OFM = "مرحباً {name}،\nلك عرض خاص من متجرنا: {offer}.\n{terms}\nاطلبه الآن من هنا: {link}";
+  const OF_TOK = [["name", "الاسم"], ["offer", "العرض"], ["days", "مدة الصلاحية"], ["code", "الكود"], ["terms", "الشروط"], ["product", "المنتج"], ["link", "الرابط"]];
+  const OF_ICO = { percent: "tag", fixed: "tag", code: "braces", gift: "gift", freeship: "send" };
+  const offerDesc = o => { const v = Number(o.value) || 0, t = o.kind === "percent" ? "خصم " + v + "%" : o.kind === "fixed" ? "خصم " + fm(v) + " دج" : o.kind === "freeship" ? "توصيل مجاني" : o.kind === "code" ? "كود " + (o.code || "خاص") : (o.gift || "هدية"); return t + (Number(o.validDays) > 0 ? " (صالح " + o.validDays + " يوماً)" : ""); };
+  const offerText = o => String(o.message || OFM).replace(/\{offer\}/g, offerDesc(o)).replace(/\{days\}/g, Number(o.validDays) > 0 ? o.validDays + " يوماً" : "").replace(/\{terms\}/g, o.terms || "").replace(/\{code\}/g, o.code || "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const audLabel = id => id === "loyal" ? "العملاء الأوفياء" : id === "due" ? "جاهزون لإعادة الشراء" : id === "all" ? "كل العملاء" : String(id).startsWith("p:") ? ((g => g ? "مشترو " + g.title : "منتج")(lastCanon && lastCanon.groups.get(String(id).slice(2)))) : segmentName(id);
+  const audMatch = (c, id) => id === "all" ? true : String(id).startsWith("p:") ? !!(c.dprods && c.dprods.has(String(id).slice(2))) : c.segments.includes(id);
+  const offerSent = (id, fl) => Object.keys(fl).filter(k => fl[k] && fl[k].offers && fl[k].offers[id]).length;
+  const dday = iso => String(iso || "").slice(0, 10);
+  function rewardDesc(L) { const a = A(); return L.reward === "none" ? "رسالة شكر بلا مكافأة" : L.reward === "points" ? "نقطة لكل " + fm(L.pointsPer) + " دج من المشتريات" : a.rewardText({ total: 0, orders: 0 }); }
+  function repeatDesc(R) { return (R.type === "percent" ? "خصم " + R.value + "%" : R.type === "fixed" ? "خصم " + fm(R.value) + " دج" : "توصيل مجاني") + " (صالح " + R.validDays + " يوماً)"; }
+  function loyStats(all) {
+    const fl = loyFlags(), gift = giftOn(), loyal = all.filter(c => c.segments.includes("loyal")), got = c => { const f = fl[c.key] || {}; return !!(gift ? f.rewarded : f.notified); }, wait = loyal.filter(c => !got(c));
+    const sent = Object.keys(fl).filter(k => { const f = fl[k] || {}; return f.rewarded || f.notified || (f.offers && Object.keys(f.offers).length); }).length;
+    return { fl, gift, loyal, wait, ready: eligible(wait).ok.length, sent };
+  }
+  function viewLoyalty(all) {
+    const a = A(), L = Object.assign(a.loyaltyDefaults(), a.loyalty || {}), R = Object.assign(a.repeatDefaults(), a.repeat || {}), W = a.welcome || {}, wr = W.register || {}, reg = W.enabled !== false && wr.enabled !== false && !!W.register;
+    const st = loyStats(all), lm = loyalMin(), ms = Number(L.minSpend) || 0, due = all.filter(c => c.segments.includes("due")).length, on = L.on !== false;
+    const hero = `<div class="cx-lh"><span class="cx-lhi">${IC("medal", 32)}</span><div><h3>الولاء والمكافآت</h3><p>كافئ عملاءك الأوفياء وشجّعهم على الشراء مجدداً</p></div><span class="cx-lhg" aria-hidden="true">${IC("gift", 70)}</span></div>`;
+    const kp = `<div class="cx-kpis cx-lk4"><div class="cx-kpi cx-k1">${IC("users", 22)}<span>إجمالي العملاء</span><b>${fm(all.length)}</b></div><div class="cx-kpi cx-k2">${IC("refresh", 22)}<span>جاهزون لإعادة الشراء</span><b>${fm(due)}</b></div><div class="cx-kpi cx-k5">${IC("star", 22)}<span>عملاء أوفياء</span><b>${fm(st.loyal.length)}</b><small>مستحقون لمكافأة: ${fm(st.wait.length)}</small></div><div class="cx-kpi cx-k3">${IC("gift", 22)}<span>مكافآت مرسلة</span><b>${fm(st.sent)}</b></div></div>`;
+    const sw = (k, v, label) => `<button type="button" class="cx-sw ${v ? "on" : ""}" role="switch" aria-checked="${v}" aria-label="${esc(label)}" data-ly="sw" data-k="${k}"><i></i></button>`;
+    const rl = (k, ic, t, d, v, label, noSw) => `<div class="cx-rl ${v ? "" : "off"}" data-ly="rule" data-k="${k}"><span class="cx-rli">${IC(ic, 20)}</span><b>${t}</b><small>${d}</small><div class="cx-rlf">${noSw ? "" : sw(k, v, label)}<span class="cx-st ${v ? "on" : ""}">${v ? "مفعّلة" : "معطّلة"}</span></div></div>`;
+    const regD = reg ? (wr.type === "percent" ? "خصم " + wr.value + "%" : wr.type === "fixed" ? "خصم " + fm(wr.value) + " دج" : wr.type === "gift" ? "منتج هدية" : "توصيل مجاني") + " عند التسجيل" : "هدية للعميل الجديد";
+    const rules = `<div class="cx-card"><div class="cx-ct">${IC("shield", 20)}قواعد الولاء</div><div class="cx-rls">
+      ${rl("reg", "gift", "هدية التسجيل", regD, reg, "هدية التسجيل")}${rl("loyal", "crown", "العميل الوفي", lm + " طلبات مسلَّمة فأكثر", on, "العميل الوفي")}${rl("spend", "cart", "إجمالي المشتريات", ms > 0 ? "مشتريات مسلَّمة ≥ " + fm(ms) + " دج" : "غير مفعّلة", ms > 0, "إجمالي المشتريات")}${rl("repeat", "refresh", "مكافأة إعادة الشراء", "تذكير بعد " + R.minDays + " يوماً", !R.off, "مكافأة إعادة الشراء")}</div>
+      <div class="cx-note">تُحتسب الطلبات المسلَّمة فقط؛ الطلبات الملغاة أو المرجَعة أو غير المسلَّمة لا تُحتسب. العميل في القائمة السوداء أو الذي أوقف الرسائل التسويقية لا يستلم شيئاً.</div></div>`;
+    const fl = st.fl, offs = Array.isArray(L.offers) ? L.offers : [];
+    const row = (ic, t, d, aud, n, extra, k) => `<div class="cx-of" ${k ? `data-ly="rule" data-k="${k}"` : ""}><span class="cx-oi">${IC(ic, 20)}</span><div class="cx-ob"><b>${t}</b><small>${d}</small><small><span>الفئة</span>: ${aud} · ${fm(n)} عميل</small></div>${extra}</div>`;
+    const built = row("refresh", "عرض إعادة الشراء", esc(repeatDesc(R)), "جاهزون لإعادة الشراء", due, `<span class="cx-st ${R.off ? "" : "on"}">${R.off ? "معطّل" : "تلقائي"}</span>`, "repeat")
+      + row("crown", "مكافأة العميل الوفي", esc(rewardDesc(L)), "العملاء الأوفياء", st.loyal.length, `<span class="cx-st ${on ? "on" : ""}">${on ? "تلقائي" : "معطّل"}</span>`, "loyal");
+    const custom = offs.map(o => row(OF_ICO[o.kind] || "tag", esc(o.name), esc(offerDesc(o)), esc(audLabel(o.aud)), all.filter(c => audMatch(c, o.aud)).length, `<span class="cx-st">أُرسل: ${fm(offerSent(o.id, fl))}</span>${sw("of-" + o.id, o.on !== false, o.name).replace('data-ly="sw" data-k="of-' + o.id + '"', 'data-ly="of-sw" data-id="' + esc(o.id) + '"')}<button type="button" class="cx-kb" data-ly="of-menu" data-id="${esc(o.id)}" aria-label="خيارات العرض">${IC("dots", 18)}</button>`, "")).join("");
+    const offers = `<div class="cx-card"><div class="cx-ct">${IC("tag", 20)}العروض والمكافآت<span class="sp"></span><button type="button" class="cx-oa" data-ly="add">${IC("plus", 15)}إضافة عرض</button></div>${built}${custom || '<div class="cx-note">لم تُنشئ عروضاً مخصّصة بعد: أنشئ عرضاً لمنتج أو لفئة عملاء معيّنة ثم أرسله بعد المراجعة.</div>'}</div>`;
+    const det = `<div class="cx-card cx-dtc"><button type="button" class="cx-dt" data-ly="det" aria-expanded="${ly.det}">${IC("pen", 18)}<span>الشروط والرسائل والمكافآت بالتفصيل</span><span class="cx-chv">${IC("chd", 16)}</span></button></div>${ly.det ? '<div id="cx-loy"></div>' : ""}`;
+    const bar = `<div class="cx-bot cx-lbar"><button type="button" class="cx-bp" data-ly="send" ${st.ready ? "" : "disabled"}>${IC("send", 18)}${st.gift ? "إرسال المكافأة" : "إرسال رسالة وفاء"} (${fm(st.ready)} عميل)</button><button type="button" class="cx-bs" data-ly="log">${IC("list", 18)}سجل الولاء</button></div>`;
+    return hero + kp + rules + offers + det + bar;
+  }
+  async function loyToggle(k) {
+    const a = A(); if (!a) return;
+    try {
+      if (k === "reg") {
+        const W = a.welcome || a.welcomeDefaults(); if (!document.getElementById("wl-register-enabled")) a.renderWelcome(); const cb = document.getElementById("wl-register-enabled"); if (!cb) { toast("افتح صفحة أكواد الخصم مرة واحدة ثم أعد المحاولة"); return; }
+        cb.checked = !(W.enabled !== false && (W.register || {}).enabled !== false); const en = document.getElementById("wl-enabled"); if (en && cb.checked) en.checked = true; await a.saveWelcome(); a.renderWelcome();
+      } else if (k === "loyal") await a.saveLoyalty(Object.assign({}, a.loyalty || {}, { on: !loyalOn() }));
+      else if (k === "spend") { const L = a.loyalty || {}, cur = Number(L.minSpend) || 0; await a.saveLoyalty(Object.assign({}, L, cur > 0 ? { minSpend: 0, spendKeep: cur } : { minSpend: Number(L.spendKeep) || 50000 })); }
+      else if (k === "repeat") { const R = Object.assign(a.repeatDefaults(), a.repeat || {}); await a.saveRepeat(true, Object.assign({}, R, { off: !R.off })); }
+    } catch (er) { toast("تعذّر الحفظ: " + (er.message || "")); }
+    render();
+  }
+  function openRule(k) {
+    if (k === "reg") return; ly.det = true; render();
+    const id = k === "repeat" ? "ms-card-r" : "ms-card-l";
+    setTimeout(() => { const e = $(id); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
+  async function saveOffers(offers) { const a = A(); await a.saveLoyalty(Object.assign({}, a.loyalty || {}, { offers })); }
+  async function offerToggle(id) { const a = A(), offs = (a.loyalty && a.loyalty.offers || []).map(o => o.id === id ? Object.assign({}, o, { on: o.on === false }) : o); try { await saveOffers(offs); } catch (er) { toast("تعذّر الحفظ: " + (er.message || "")); } render(); }
+  function launchOffer(o) {
+    bk.ok = false; bk.name = ""; bk.keys = new Set(); bk.prods = new Set(); bk.resend = false; bk.offerId = o.id; bk.kind = "bulk"; bk.text = offerText(o);
+    const au = String(o.aud || "loyal");
+    if (au === "loyal" || au === "due") bk.mode = au; else if (au.startsWith("p:")) { bk.mode = "product"; bk.prods = new Set([au.slice(2)]); } else { bk.mode = "segment"; bk.seg = au; }
+    tab = "bulk"; render(); try { window.scrollTo(0, 0); } catch (_) { }
+  }
+  function offerMenu(id, all) {
+    const a = A(), o = ((a.loyalty && a.loyalty.offers) || []).find(x => x.id === id); if (!o) return;
+    const m = overlay(`<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">${esc(o.name)}</h3><button class="cc-btn" data-x>إغلاق</button></div><div class="cc-rows"><button type="button" class="cc-btn" data-om="send">مراجعة وإرسال العرض</button><button type="button" class="cc-btn" data-om="edit">تعديل العرض</button><button type="button" class="cc-btn" data-om="del">حذف العرض</button></div>`);
+    m.addEventListener("click", async e => {
+      const b = e.target.closest("[data-om]"); if (!b) return; const k = b.dataset.om; m.remove();
+      if (k === "send") launchOffer(o); else if (k === "edit") offerForm(o.id);
+      else if (k === "del") { if (!confirm(typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t("حذف هذا العرض؟") : "حذف هذا العرض؟")) return; try { await saveOffers(a.loyalty.offers.filter(x => x.id !== id)); } catch (er) { toast("تعذّر الحفظ: " + (er.message || "")); } render(); }
+    });
+  }
+  function offerForm(id) {
+    const a = A(), all = dataset(), cur = ((a.loyalty && a.loyalty.offers) || []).find(x => x.id === id) || { id: "", name: "", kind: "percent", value: 10, gift: "", code: "", aud: "loyal", validDays: 14, terms: "", message: OFM, on: true };
+    const pr = prodStats(all).slice(0, 40), segs = (notes.segments || []).map(g => ["c:" + g.id, g.name]);
+    const auds = [["loyal", "العملاء الأوفياء"], ["due", "جاهزون لإعادة الشراء"], ["all", "كل العملاء"]].concat(SEGS.filter(x => ["vip", "repeat", "new", "inactive"].includes(x[0]))).concat(segs);
+    const m = overlay(`<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">${id ? "تعديل العرض" : "إضافة عرض"}</h3><button class="cc-btn" data-x>إغلاق</button></div><div class="ms">
+      <label for="of-n">اسم العرض</label><input id="of-n" maxlength="60" value="${esc(cur.name)}" placeholder="مثال: عرض العملاء الأوفياء">
+      <label for="of-k">نوع العرض</label><select id="of-k">${OFK.map(k => `<option value="${k[0]}" ${cur.kind === k[0] ? "selected" : ""}>${k[1]}</option>`).join("")}</select>
+      <div id="of-vb"><label for="of-v">القيمة</label><input id="of-v" type="number" min="1" value="${esc(cur.value || "")}"></div>
+      <div id="of-gb"><label for="of-g">وصف الهدية</label><input id="of-g" maxlength="80" value="${esc(cur.gift || "")}"></div>
+      <div id="of-cb"><label for="of-c">الكود (أنشئه من أكواد الخصم ثم اكتبه هنا)</label><input id="of-c" dir="ltr" maxlength="24" style="text-transform:uppercase" value="${esc(cur.code || "")}"></div>
+      <label for="of-a">الفئة المستهدفة</label><select id="of-a">${auds.map(x => `<option value="${esc(x[0])}" ${cur.aud === x[0] ? "selected" : ""}>${esc(x[1])}</option>`).join("")}${pr.length ? '<optgroup label="مشترو منتج">' + pr.map(p => `<option value="p:${esc(p.key)}" ${cur.aud === "p:" + p.key ? "selected" : ""}>${esc(p.title)}</option>`).join("") + "</optgroup>" : ""}</select>
+      <div class="grid2"><div><label for="of-d">صلاحية العرض (أيام) — 0 بلا حد</label><input id="of-d" type="number" min="0" max="365" value="${esc(cur.validDays)}"></div><div><label for="of-t">شروط الاستعمال (اختياري)</label><input id="of-t" maxlength="160" value="${esc(cur.terms || "")}" placeholder="مثال: لطلب واحد"></div></div>
+      <label for="of-m">نص الرسالة</label><textarea id="of-m" rows="5" maxlength="500" style="min-height:8.5em">${esc(cur.message || OFM)}</textarea>${toks("of-m", OF_TOK)}
+      <div class="cc-muted">معاينة بعميل حقيقي من الفئة</div><div id="of-p" class="cx-prev"></div>
+      <div style="display:flex;gap:.5rem;margin-top:.7rem"><button type="button" class="small" id="of-ok">حفظ العرض</button><button type="button" class="small gray" data-x>إلغاء</button></div></div>`);
+    const q = i => m.querySelector("#" + i), rd = () => ({ id: cur.id || ("o" + Date.now().toString(36)), name: q("of-n").value.trim(), kind: q("of-k").value, value: Number(q("of-v").value) || 0, gift: q("of-g").value.trim(), code: q("of-c").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ""), aud: q("of-a").value, validDays: Math.max(0, Number(q("of-d").value) || 0), terms: q("of-t").value.trim(), message: q("of-m").value, on: cur.on !== false });
+    const fit = t => { try { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; } catch (_) { } };
+    const ui = () => { const o = rd(); q("of-vb").hidden = !(o.kind === "percent" || o.kind === "fixed"); q("of-gb").hidden = o.kind !== "gift"; q("of-cb").hidden = o.kind !== "code"; const c = all.find(x => audMatch(x, o.aud) && x.delivered > 0) || all.find(x => audMatch(x, o.aud)) || all[0]; let t = ""; try { t = c ? freeText(c, offerText(o)) : "لا يوجد عملاء بعد لمعاينة الرسالة."; } catch (_) { } q("of-p").textContent = t; fit(q("of-m")); };
+    ui(); setTimeout(ui, 200);
+    m.addEventListener("input", ui); m.addEventListener("change", ui);
+    m.addEventListener("click", e => { const i = e.target.closest("[data-ins]"); if (!i) return; e.stopPropagation(); const ta = q("of-m"), tk = i.dataset.tok, s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s0 : ta.selectionEnd; ta.value = (ta.value.slice(0, s0) + tk + ta.value.slice(en)).slice(0, 500); ta.focus(); ta.setSelectionRange(s0 + tk.length, s0 + tk.length); ui(); });
+    q("of-ok").onclick = async () => {
+      const o = rd(); if (!o.name) { toast("اكتب اسم العرض"); return; } if ((o.kind === "percent" || o.kind === "fixed") && !(o.value > 0)) { toast("أدخل قيمة العرض"); return; } if (o.kind === "percent" && o.value > 100) { toast("النسبة لا تتجاوز 100%"); return; } if (o.kind === "code" && !o.code) { toast("أدخل الكود"); return; } if (o.kind === "gift" && !o.gift) { toast("اكتب وصف الهدية"); return; }
+      const list = ((a.loyalty && a.loyalty.offers) || []).slice(), i = list.findIndex(x => x.id === o.id); if (i > -1) list[i] = o; else list.push(o);
+      try { await saveOffers(list); m.remove(); render(); } catch (er) { toast("تعذّر الحفظ: " + (er.message || "")); }
+    };
+  }
+  /* سجل الولاء: من تأهّل ومن وصلته الرسالة أو المكافأة ومتى (من أعلام الإرسال المحفوظة) */
+  function loyLog(all) {
+    const fl = loyFlags(), a = A(), offs = (a.loyalty && a.loyalty.offers) || [], nm = id => (offs.find(o => o.id === id) || {}).name || "عرض محذوف";
+    const rows = all.filter(c => c.segments.includes("loyal") || fl[c.key]).map(c => { const f = fl[c.key] || {}, os = Object.keys(f.offers || {}); return { c, f, os, q: c.segments.includes("loyal"), got: !!(f.rewarded || f.notified || os.length) }; }).sort((x, y) => (y.got - x.got) || y.c.spend - x.c.spend);
+    const F = [["all", "الكل"], ["wait", "مؤهلون لم تصلهم مكافأة"], ["got", "وصلتهم"]], cn = id => rows.filter(r => id === "all" || (id === "wait" ? r.q && !r.got : r.got)).length;
+    const m = overlay('<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">سجل الولاء</h3><button class="cc-btn" data-x>إغلاق</button></div><div id="lg-body"></div>');
+    const draw = () => {
+      const list = rows.filter(r => ly.logF === "all" || (ly.logF === "wait" ? r.q && !r.got : r.got)).slice(0, 200);
+      m.querySelector("#lg-body").innerHTML = `<div class="cx-chips">${F.map(f => `<button type="button" class="cx-chip ${ly.logF === f[0] ? "on" : ""}" data-lf="${f[0]}">${f[1]}<b>${fm(cn(f[0]))}</b></button>`).join("")}</div>`
+        + (list.length ? `<div class="cc-rows">${list.map(r => `<div class="cc-row"><div class="grow"><b>${esc(r.c.name === "—" ? r.c.phone : r.c.name)}</b> <small dir="ltr" class="cc-muted">${esc(r.c.phone)}</small><div class="cc-muted">${fm(r.c.delivered)} طلب مسلَّم · ${fm(r.c.spend)} دج</div><div>${r.q ? '<span class="cc-pill ok">مؤهل</span> ' : ""}${r.f.notified ? `<span class="cc-pill">رسالة وفاء ${dday(r.f.notified)}</span> ` : ""}${r.f.rewarded ? `<span class="cc-pill ok">مكافأة ${dday(r.f.rewarded)}</span> ` : ""}${r.os.map(i => `<span class="cc-pill">${esc(nm(i))} ${dday(r.f.offers[i])}</span> `).join("")}${r.got ? "" : '<span class="cc-pill warn">لم تصله مكافأة</span>'}</div></div></div>`).join("")}</div>` : '<div class="cx-empty">لا توجد سجلات بهذا الاختيار.</div>')
+        + (rows.length > 200 ? '<div class="cx-note">يُعرض أول 200 سجل.</div>' : "");
+    };
+    m.addEventListener("click", e => { const f = e.target.closest("[data-lf]"); if (f) { e.stopPropagation(); ly.logF = f.dataset.lf; draw(); } });
+    draw();
+  }
+  function loyClick(e, all) {
+    const g = e.target.closest("[data-ly]"); if (!g) return false; const k = g.dataset.ly;
+    if (k === "sw") { e.stopPropagation(); loyToggle(g.dataset.k); return true; }
+    if (k === "of-sw") { e.stopPropagation(); offerToggle(g.dataset.id); return true; }
+    if (k === "rule") { openRule(g.dataset.k); return true; }
+    if (k === "det") { ly.det = !ly.det; render(); return true; }
+    if (k === "send") { quick("reward", []); return true; }
+    if (k === "log") { loyLog(all); return true; }
+    if (k === "add") { offerForm(""); return true; }
+    if (k === "of-menu") { offerMenu(g.dataset.id, all); return true; }
+    return false;
+  }
   /* ── الرسائل والهدايا: رسالة إعادة البيع، رسالة الزبون الوفي، الهدية ── */
   const TOK_R = [["name","الاسم"],["product","المنتج"],["link","رابط المنتج"],["code","الكود"],["offer","وصف العرض"],["days","صلاحية الكود"],["register","دعوة التسجيل"]];
   const TOK_I = [["link","رابط التسجيل"],["gift","هدية التسجيل"]], TOK_L = [["name","الاسم"],["orders","عدد الطلبات"],["reward","المكافأة"]], TOK_G = [["name","الاسم"],["orders","عدد الطلبات"],["gift","الهدية"]];
@@ -492,28 +656,31 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
   function renderMsgs(host, all) {
     const a = A(), R = Object.assign(a.repeatDefaults(), a.repeat || {}), L = Object.assign(a.loyaltyDefaults(), a.loyalty || {});
     const box = document.createElement("div");
-    box.innerHTML = `<div class="card ms"><h4 style="margin:0 0 .2rem">رسالة إعادة البيع</h4><p class="cc-muted" style="margin:0">تُرسَل لزبون استلم طلبه ليعيد الشراء، وتتضمن كود تخفيض خاصاً به.</p>
+    box.innerHTML = `<div class="card ms" id="ms-card-r"><h4 style="margin:0 0 .2rem">رسالة إعادة البيع</h4><p class="cc-muted" style="margin:0">تُرسَل لزبون استلم طلبه ليعيد الشراء، وتتضمن كود تخفيض خاصاً به.</p>
       <label for="ms-rmsg">نص الرسالة</label><textarea id="ms-rmsg" rows="6">${esc(R.message || a.repeatMsgDefault())}</textarea>${toks("ms-rmsg", TOK_R)}
       <div class="grid2"><div><label for="ms-rtype">نوع الخصم</label><select id="ms-rtype"><option value="percent" ${R.type==="percent"?"selected":""}>نسبة %</option><option value="fixed" ${R.type==="fixed"?"selected":""}>مبلغ ثابت (دج)</option><option value="freeship" ${R.type==="freeship"?"selected":""}>توصيل مجاني</option></select></div><div><label for="ms-rval">القيمة</label><input id="ms-rval" type="number" min="0" value="${esc(R.value)}"></div>
       <div><label for="ms-rmin">أول تذكير بعد (أيام من تاريخ الطلب)</label><input id="ms-rmin" type="number" min="1" value="${esc(R.minDays)}"></div><div><label for="ms-rmax">آخر موعد للتذكير (أيام)</label><input id="ms-rmax" type="number" min="1" value="${esc(R.maxDays)}"></div><div><label for="ms-rdays">صلاحية الكود (أيام)</label><input id="ms-rdays" type="number" min="1" value="${esc(R.validDays)}"></div></div>
       <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="ms-rinv" ${R.invite !== false ? "checked" : ""} style="width:auto"> دعوة الزبون للتسجيل في الموقع تلقائياً</label>
       <div id="ms-rinvbox"><label for="ms-rinvmsg">نص دعوة التسجيل (يُضاف في آخر الرسالة)</label><textarea id="ms-rinvmsg" rows="3">${esc(R.inviteMsg || a.registerLineDefault())}</textarea>${toks("ms-rinvmsg", TOK_I)}</div>
       <div class="cc-muted">معاينة الرسالة كما تصل إلى الزبون</div><div id="ms-rprev" class="cx-prev"></div><button type="button" class="small" data-ms="saveR">حفظ رسالة إعادة البيع</button></div>
-    <div class="card ms"><h4 style="margin:0 0 .2rem">رسالة الزبون الوفي</h4><p class="cc-muted" style="margin:0">تُرسَل لمن أتمّ العدد المحدَّد من الطلبات المسلَّمة شكراً على وفائه.</p>
+    <div class="card ms" id="ms-card-l"><h4 style="margin:0 0 .2rem">رسالة الزبون الوفي</h4><p class="cc-muted" style="margin:0">تُرسَل لمن أتمّ العدد المحدَّد من الطلبات المسلَّمة شكراً على وفائه.</p>
       <label for="ms-lth">عدد الطلبات المسلَّمة ليصبح الزبون وفياً</label><input id="ms-lth" type="number" min="1" value="${esc(L.threshold)}">
       <label for="ms-lms">أو بلوغ إجمالي مشترياته المسلَّمة (دج) — 0 لتعطيل الشرط</label><input id="ms-lms" type="number" min="0" step="1000" value="${esc(L.minSpend || 0)}">
       <label for="ms-lmsg">نص الرسالة</label><textarea id="ms-lmsg" rows="5">${esc(L.message)}</textarea>${toks("ms-lmsg", TOK_L)}<div class="cc-muted">معاينة</div><pre id="ms-lprev"></pre></div>
-    <div class="card ms"><h4 style="margin:0 0 .2rem">الهدية</h4><p class="cc-muted" style="margin:0">مكافأة الزبون الوفي ورسالة إرسالها إليه.</p>
-      <label for="ms-gtype">نوع الهدية</label><select id="ms-gtype"><option value="none" ${L.reward==="none"?"selected":""}>بدون هدية</option><option value="points" ${L.reward==="points"?"selected":""}>نقاط</option><option value="discount" ${L.reward==="discount"?"selected":""}>تخفيض على الطلب القادم</option><option value="gift" ${L.reward==="gift"?"selected":""}>هدية</option></select>
+    <div class="card ms" id="ms-card-g"><h4 style="margin:0 0 .2rem">الهدية</h4><p class="cc-muted" style="margin:0">مكافأة الزبون الوفي ورسالة إرسالها إليه.</p>
+      <label for="ms-gtype">نوع الهدية</label><select id="ms-gtype"><option value="none" ${L.reward==="none"?"selected":""}>بدون هدية</option><option value="points" ${L.reward==="points"?"selected":""}>نقاط</option><option value="discount" ${L.reward==="discount"?"selected":""}>تخفيض على الطلب القادم</option><option value="fixed" ${L.reward==="fixed"?"selected":""}>تخفيض بمبلغ ثابت</option><option value="code" ${L.reward==="code"?"selected":""}>كود خصم خاص</option><option value="gift" ${L.reward==="gift"?"selected":""}>هدية</option></select>
       <div id="ms-gpts" ${L.reward==="points"?"":"hidden"}><label for="ms-gper">نقطة واحدة لكل ... دج من المشتريات</label><input id="ms-gper" type="number" min="1" value="${esc(L.pointsPer)}"></div>
       <div id="ms-gpct" ${L.reward==="discount"?"":"hidden"}><label for="ms-gpc">نسبة التخفيض %</label><input id="ms-gpc" type="number" min="1" max="100" value="${esc(L.percent)}"></div>
+      <div id="ms-gfix" ${L.reward==="fixed"?"":"hidden"}><label for="ms-gfx">مبلغ التخفيض (دج)</label><input id="ms-gfx" type="number" min="1" value="${esc(L.fixed)}"></div>
+      <div id="ms-gcode" ${L.reward==="code"?"":"hidden"}><label for="ms-gcd">الكود (أنشئه من أكواد الخصم ثم اكتبه هنا)</label><input id="ms-gcd" dir="ltr" style="text-transform:uppercase" value="${esc(L.code || "")}" placeholder="VIP20"></div>
+      <div id="ms-gcond" ${L.reward==="none"||L.reward==="points"?"hidden":""}><div class="grid2"><div><label for="ms-gvd">صلاحية المكافأة (أيام) — 0 بلا حد</label><input id="ms-gvd" type="number" min="0" max="365" value="${esc(L.validDays)}"></div><div><label for="ms-gtm">شروط الاستعمال (اختياري)</label><input id="ms-gtm" maxlength="160" value="${esc(L.terms || "")}" placeholder="مثال: لطلب واحد، لا تُجمع مع عروض أخرى"></div></div></div>
       <div id="ms-ggift" ${L.reward==="gift"?"":"hidden"}><label for="ms-gdesc">وصف الهدية</label><input id="ms-gdesc" value="${esc(L.gift || "")}" placeholder="مثال: عينة مجانية من منتج جديد"></div>
       <label for="ms-gmsg">رسالة الهدية</label><textarea id="ms-gmsg" rows="5">${esc(L.giftMessage || a.loyaltyDefaults().giftMessage)}</textarea>${toks("ms-gmsg", TOK_G)}<div class="cc-muted">معاينة</div><pre id="ms-gprev"></pre>
       <button type="button" class="small" data-ms="saveL">حفظ رسالة الوفاء والهدية</button></div>`;
     host.innerHTML = ""; host.appendChild(box);
     const v = id => { const e = $(id); return e ? e.value : ""; }, n = (id, d) => { const x = Number(v(id)); return v(id) !== "" && isFinite(x) ? x : d; };
-    const readR = () => ({ minDays: Math.max(1, n("ms-rmin", 21)), maxDays: Math.max(1, n("ms-rmax", 90)), code: String(R.code || ""), validDays: Math.max(1, n("ms-rdays", 14)), type: v("ms-rtype"), value: n("ms-rval", 0), invite: $("ms-rinv").checked, message: v("ms-rmsg"), inviteMsg: (() => { const t = v("ms-rinvmsg").trim(); return t && t !== a.registerLineDefault().trim() ? t : ""; })() });
-    const readL = () => ({ threshold: Math.max(1, n("ms-lth", 3)), minSpend: Math.max(0, n("ms-lms", 0)), reward: v("ms-gtype"), percent: Math.min(100, Math.max(1, n("ms-gpc", 10))), pointsPer: Math.max(1, n("ms-gper", 100)), gift: v("ms-gdesc").trim(), notify: true, message: v("ms-lmsg"), giftMessage: v("ms-gmsg") });
+    const readR = () => ({ off: !!R.off, minDays: Math.max(1, n("ms-rmin", 21)), maxDays: Math.max(1, n("ms-rmax", 90)), code: String(R.code || ""), validDays: Math.max(1, n("ms-rdays", 14)), type: v("ms-rtype"), value: n("ms-rval", 0), invite: $("ms-rinv").checked, message: v("ms-rmsg"), inviteMsg: (() => { const t = v("ms-rinvmsg").trim(); return t && t !== a.registerLineDefault().trim() ? t : ""; })() });
+    const readL = () => ({ threshold: Math.max(1, n("ms-lth", 3)), minSpend: Math.max(0, n("ms-lms", 0)), reward: v("ms-gtype"), percent: Math.min(100, Math.max(1, n("ms-gpc", 10))), pointsPer: Math.max(1, n("ms-gper", 100)), gift: v("ms-gdesc").trim(), fixed: Math.max(1, n("ms-gfx", 500)), code: v("ms-gcd").trim(), validDays: Math.max(0, n("ms-gvd", 0)), terms: v("ms-gtm").trim(), on: L.on !== false, spendKeep: L.spendKeep, offers: L.offers || [], notify: true, message: v("ms-lmsg"), giftMessage: v("ms-gmsg") });
     const sample = k => all.find(c => c.segments.includes(k)) || all.find(c => c.delivered > 0) || all[0];
     const prev = () => {
       const dl = readL(), keep = a.loyalty; a.loyalty = Object.assign({}, a.loyalty || {}, dl);
@@ -529,7 +696,7 @@ html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
     };
     prev();
     host.oninput = e => { if (/^ms-/.test(e.target.id || "")) prev(); };
-    host.onchange = e => { if (e.target.id === "ms-gtype") { const t = e.target.value; $("ms-gpts").hidden = t !== "points"; $("ms-gpct").hidden = t !== "discount"; $("ms-ggift").hidden = t !== "gift"; } prev(); };
+    host.onchange = e => { if (e.target.id === "ms-gtype") { const t = e.target.value; $("ms-gpts").hidden = t !== "points"; $("ms-gpct").hidden = t !== "discount"; $("ms-ggift").hidden = t !== "gift"; $("ms-gfix").hidden = t !== "fixed"; $("ms-gcode").hidden = t !== "code"; $("ms-gcond").hidden = t === "none" || t === "points"; } prev(); };
     host.onclick = async e => {
       const i = e.target.closest("[data-ins]"); if (i) { const ta = $(i.dataset.ins), tk = i.dataset.tok, s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s : ta.selectionEnd; ta.value = ta.value.slice(0, s) + tk + ta.value.slice(en); ta.focus(); ta.setSelectionRange(s + tk.length, s + tk.length); prev(); return; }
       const b = e.target.closest("[data-ms]"); if (!b) return; const k = b.dataset.ms;
