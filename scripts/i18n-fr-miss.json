@@ -2207,5 +2207,8 @@
  "وفي": "Fidèle",
  "الهدية": "Cadeau",
  "أو 4 طلبات مسلّمة": "ou 4 commandes livrées",
- "حُفظت إعدادات الزبائن الأوفياء": "Réglages des clients fidèles enregistrés"
+ "حُفظت إعدادات الزبائن الأوفياء": "Réglages des clients fidèles enregistrés",
+ "حد VIP (دج)": "Seuil VIP (DA)",
+ "الزبون VIP إذا بلغ إنفاقه هذا الحد أو أتم 4 طلبات مسلّمة": "Client VIP s'il atteint ce montant ou 4 commandes livrées",
+ "مسلّمة": "livrées"
 }

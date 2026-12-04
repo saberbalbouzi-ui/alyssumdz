@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
   await p.goto("http://localhost:" + (process.env.PORT || 8765) + "/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(8000);
   const R = await p.evaluate(async () => {
     const A = Admin, out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.toast = () => { };
-    const q = s => [...document.querySelectorAll(s)], names = () => q("#customers-app tbody tr[data-customer]").map(r => r.children[1].textContent).sort().join("،");
+    const q = s => [...document.querySelectorAll(s)], names = () => q("#customers-app tbody tr[data-customer]").map(r => r.children[1].querySelector("b").textContent).sort().join("،");
     A.products = [{ slug: "honey", title: "عسل التركيز", price: 1800, active: true, stock: 9, cat: "x", offers: [], images: [] }, { slug: "cream", title: "كريمة الوجه", price: 2400, active: true, stock: 9, cat: "x", offers: [], images: [] }];
     const d = n => new Date(Date.now() - n * 864e5).toISOString(), o = (id, name, ph, st, items, n) => ({ id, name, phone: ph, wilaya: "Alger", commune: "x", dtype: "home", items, subtotal: 1800, fee: 600, total: 2400, status: st, date: d(n), extra: {}, note: "" });
     A.orders = [o("1", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 40), o("2", "أحمد بن علي", "0550000001", "livree", "التركيز و الذاكرة ألبسوم ×1 = 1800 DA", 30), o("3", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 20),
@@ -32,7 +32,7 @@ const { chromium } = require("playwright");
     // 3) الدمج اليدوي: «التركيز و الذاكرة ألبسوم» ← عسل التركيز
     pick(""); await wait(200); document.querySelector('[data-act="merge"]').click(); await wait(300);
     const sel = document.querySelector('[data-mg]'); out.mergeRows = q("[data-mg]").length;
-    const mg = q("[data-mg]").find(s => /الذاكرة/.test(s.closest("tr").querySelector("b").textContent)); mg.value = "p:honey"; document.getElementById("mg-save").click(); await wait(500);
+    const mg = q("[data-mg]").find(s => /الذاكرة/.test(s.closest(".cc-row").querySelector("b").textContent)); mg.value = "p:honey"; document.getElementById("mg-save").click(); await wait(500);
     out.optsAfter = q("#cc-prod option").map(x => x.textContent);
     pick("p:honey"); await wait(300); out.honey2 = names(); pick(""); await wait(200);
     // 4) إرسال إعادة البيع
