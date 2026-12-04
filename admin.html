@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1673">
+<meta name="admin-version" content="1.89.1674">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -1897,7 +1897,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-kind.js?v=26d7a1c9"></script>
 <script src="assets/js/admin-wh.js?v=34766355"></script>
 <script src="assets/js/admin-roles.js?v=caa68b1f"></script>
-<script src="assets/js/admin-shipagg.js?v=d94afcc2"></script>
+<script src="assets/js/admin-shipagg.js?v=0cc06433"></script>
 <script src="assets/js/admin-order-docs.js?v=6718c0cc"></script>
 <script src="assets/js/ai-vision.js?v=1b59e844"></script>
 <script src="assets/js/avatar-script.js?v=e3aa35b4"></script>
@@ -2945,7 +2945,7 @@ const Admin = {
     try{ localStorage.setItem("alyssum_admin_on","1"); }catch(e){}
     this.loadDeliveryCfg();
     this.loadBlacklist();
-    this.startAlerts(); this.startShipAutoSync(); setTimeout(()=>{ try{ this.fetchCommuneFees({ auto:true }).then(()=>this.ensureCompanyPrices()).then(()=>this.refreshStalePrices()); }catch(e){} }, 12000);
+    this.startAlerts(); this.startShipAutoSync(); setTimeout(()=>{ try{ this.coBgRefresh(); }catch(e){} }, 12000);
     try{ Updater.init(); }catch(e){}
     fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ const h=document.querySelector(".top h1"); if(j&&j.version&&h) h.title="الإصدار "+j.version; }).catch(()=>{});
     /* v1.89.943: عرض اللوحة (الرئيسية) فور وصول الطلبات والمنتجات دون انتظار اثنتي عشرة قراءة إضافية، ثم يُعاد العرض كاملاً بعدها */
@@ -6220,7 +6220,7 @@ const Admin = {
       const list = (this.orders || []).filter(o=>o.status === "echec" && W.tagOf(o.note).has), before = list.length;
       for(const o of list){
         let ph = this.returnPhase(o);
-        if(this.holdReturn(ph) && opts.net && asked < 15){
+        if(this.holdReturn(ph) && opts.net && asked < 15 && (opts.manual || this.coBgOK((this.trackingOf(o) || {}).company))){
           const t = this.trackingOf(o), co = t && this.allDeliveryCompanies()[t.company], cfg = t && (this.deliveryCfg[t.company] || {});
           if(co && co.trackRequest && (cfg.apiId || cfg.apiToken || cfg.enabled)){
             asked++; try{ const r = await this.courierFetch(co.trackRequest(cfg, t.tracking)); if(r.ok){ const raw = co.parseStatus(JSON.parse(r.text)); if(raw){ this.setShipRaw(o.id, raw); ph = this.returnPhase(o); } } }catch(e){}
@@ -9142,11 +9142,10 @@ const Admin = {
     this.deliveryCfg[key] = cfg;
     const en = this.enabledCompanyKeys();
     if(on && (opts.makeDefault || !en.some(k=>k !== key && this.deliveryCfg[k].isDefault))) this.setDefaultCompany(key, true);
-    else if(!on && en.length && !en.some(k=>this.deliveryCfg[k].isDefault)) this.deliveryCfg[en[0]].isDefault = true;
+    else if(!on && en.length && !en.some(k=>this.deliveryCfg[k].isDefault)){ this.deliveryCfg[en[0]].isDefault = true; const nk = en[0]; setTimeout(()=>{ try{ this.coSwitchRefresh(nk); }catch(e){} }, 1500); }
     this.saveDeliveryCfgToStorage();
     this.renderDelivery(); this.renderOrders(); this.renderDeliveryBanners(); this.publishShipCo();
     toast(on ? "✅ فُعّلت " + co.name + (en.length > 1 ? "" : " وهي الافتراضية") : "⏸️ عُطّلت " + co.name);
-    if(on && co.feesRequest && !Object.keys(cfg.prices||{}).length) this.fetchCompanyPrices(key, { auto:true });
     if(on && key !== "yalidine") this.onboardCompany(key);
   },
   /* أول تفعيل لأي شركة: ضبط القوائم إن أمكن ثم فحص شامل؛ إن نجح كل شيء رسالة قصيرة، وإن تعثّر شيء تظهر بطاقة بالسبب والحل وتقرير للدعم */
@@ -9224,10 +9223,12 @@ const Admin = {
     finally{ this._calBusy = false; }
   },
   setDefaultCompany(key, silent){
+    const prevK = Object.keys(this.deliveryCfg).find(k=>this.deliveryCfg[k] && this.deliveryCfg[k].isDefault && this.deliveryCfg[k].enabled) || null;
     Object.keys(this.deliveryCfg).forEach(k=>{ const c = this.deliveryCfg[k]; if(c) c.isDefault = (k === key); });
     this.saveDeliveryCfgToStorage();
     this.publishShipCo();
     if(!silent){ this.renderDelivery(); this.renderOrders(); const co = this.allDeliveryCompanies()[key]; toast("⭐ " + (co ? co.name : key) + " هي الافتراضية الآن"); }
+    if(prevK !== key) setTimeout(()=>{ try{ this.coSwitchRefresh(key); }catch(e){} }, 1500);     /* صارت افتراضية: كل تحديثاتها فوراً في الخلفية */
   },
   /* توافق مع الاستدعاءات القديمة (إعلان «فعّل الآن»…): تفعيل الشركة وجعلها الافتراضية؛ null = تعطيل الافتراضية */
   setActiveDeliveryCompany(key){
@@ -9306,8 +9307,9 @@ const Admin = {
   /* تجديد أسعار الشركات المفعّلة دورياً (كل 3 أيام) بدل أن تبقى قديمة إلى أن يضغط صاحب المتجر «جلب الأسعار»؛ الشركات ذات التعريفة المدمجة (WeCan) لا تحتاج جلباً */
   async refreshStalePrices(){
     try{
-      const all = this.allDeliveryCompanies();
-      for(const k of this.enabledCompanyKeys()){
+      if(!this.coBgOK()) return;
+      const all = this.allDeliveryCompanies(), ak = this.activeCompanyKey();
+      for(const k of (ak ? [ak] : [])){
         const co = all[k], cfg = this.deliveryCfg[k] || {};
         if(!co || !co.feesRequest || co.tariff || cfg.priceBase || cfg.priceFix || cfg.optionsFix || cfg.options || !(cfg.apiId || cfg.apiToken || cfg.apiKey)) continue;
         if(Object.keys(cfg.prices || {}).length && cfg.pricesAt && Date.now() - cfg.pricesAt < 3 * 86400000) continue;
@@ -9358,13 +9360,14 @@ const Admin = {
     }catch(err){
       console.error(err);
       try{ this.deliveryCfg[key] = Object.assign({}, this.deliveryCfg[key] || cfg, { pricesErr: String(err.message || err).slice(0, 400), checkedAt: Date.now() }); this.saveDeliveryCfgToStorage(); if(this.editingDeliveryKey === key) this.renderDeliveryPriceBox(key); }catch(e2){}
-      if(err.cors){ if(!(opts && opts.auto)) this.explainCors(co); else toast("⚠️ تعذّر جلب أسعار " + co.name + " تلقائياً (حجب المتصفح) — جرّب «جلب الأسعار» من إعدادها"); return }
+      if(err.cors){ if(!(opts && opts.auto)) this.explainCors(co); else console.warn("auto prices blocked", co.name); return }
       if(!(opts && opts.auto)) toast("❌ " + err.message);
     }
   },
   /* أسعار شركة التوصيل هي الافتراضية لكل المنتجات: إن فُعّلت شركة تجلب أسعارها ولم تُجلب بعد تُجلب تلقائياً، وإن تعذّر جلب الولايات تُشتق من أسعار البلديات المجلوبة (منوال بلديات كل ولاية) */
   async ensureCompanyPrices(){
     try{
+      if(!this.coBgOK()) return;
       const k = this.activeCompanyKey(), all = this.allDeliveryCompanies(), co = k && all[k], cfg = (k && this.deliveryCfg[k]) || {};
       if(!co || !co.feesRequest || !(cfg.apiId || cfg.apiToken || cfg.apiKey)) return;
       if(Object.keys(cfg.prices || {}).length){
@@ -9502,6 +9505,7 @@ const Admin = {
   /* يجلب سعر كل بلدية لكل الولايات (58 طلباً متتابعاً) ثم ينشر الإضافات للمتجر */
   async fetchCommuneFees(opts){
     opts = opts || {}; const co = this.allDeliveryCompanies().yalidine, cfg = this.deliveryCfg.yalidine || {};
+    if(opts.auto && !(opts.now ? this.activeCompanyKey() === "yalidine" : this.coBgOK("yalidine"))) return;         /* التلقائي لياليدين حين تكون الافتراضية النشطة وخارج فترة التوقف */
     if(!co || !co.feesDetailRequest || !(cfg.apiId || cfg.apiToken)){ if(!opts.auto) toast("⚠️ أدخل مفاتيح ياليدين أولاً"); return }
     if(this._feesBusy){ if(!opts.auto) toast("⏳ الجلب قيد التنفيذ"); return } this._feesBusy = true;
     const from = this.fromWilayaId(), L = WILAYAS.filter(w=>!w.par); let got = 0, k = 0;
@@ -9519,7 +9523,7 @@ const Admin = {
       for(const w of L){ try{ const ck = (co.name||"") + ":v2:" + w.id, cached = this._communesCache[ck] || localStorage.getItem("alyssum_communes_" + ck); await this.companyCommunes(co, cfg, w.id); if(!cached) await new Promise(res=>setTimeout(res, 150)); }catch(e){ if(e.cors) break } }
     } finally { this._feesBusy = false; }
     await this.publishShipCo(); const n = Object.values(this.communeSup()).reduce((a, o)=>a + Object.keys(o).length, 0);
-    if(!opts.auto || got) toast(got ? "✅ جُلبت أسعار البلديات (" + n + " بلدية بإضافة) وطُبّقت في المتجر" : "ℹ️ أسعار البلديات محدّثة (" + n + " بلدية بإضافة)");
+    if(!opts.auto) toast(got ? "✅ جُلبت أسعار البلديات (" + n + " بلدية بإضافة) وطُبّقت في المتجر" : "ℹ️ أسعار البلديات محدّثة (" + n + " بلدية بإضافة)");
   },
   /** ما يراه المتجر من تسعير التوصيل (ship-co.json) — مصدر واحد للنشر ولجدول الرسوم الموثوق على المنصة */
   shipCoData(){
@@ -9957,8 +9961,8 @@ const Admin = {
     const i = this.orders.findIndex(x=>x.id === orderId); if(i > -1) this.sendOrderToDelivery(i, companyKey);
   },
   /* يستبدل مكاتب Stop Desk في جدول الرسوم بمراكز الشركة الرسمية، فلا يختار الزبائن إلا مكاتب تقبلها (ثم «💾 حفظ الكل» لنشرها) */
-  async syncDesksFromCompany(key){
-    const co = this.allDeliveryCompanies()[key], cfg = this.deliveryCfg[key] || {};
+  async syncDesksFromCompany(key, opts){
+    opts = opts || {}; const co = this.allDeliveryCompanies()[key], cfg = this.deliveryCfg[key] || {};
     if(!co || !co.centersRequest){ toast("هذه الشركة لا تدعم جلب المراكز"); return }
     try{
       try{ Object.keys(localStorage).filter(k=>/^alyssum_centers_v[12]/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} this._centersMap = {}; this._centersCache = null;
@@ -9969,12 +9973,12 @@ const Admin = {
       this.renderFees();
       /* النشر تلقائياً (كان يحتاج «💾 حفظ الكل» فيبقى المتجر بلا مكاتب الشركة وقد أُعلنت افتراضية): إن كانت في الجدول تعديلات رسوم أخرى غير محفوظة يُسأل أولاً كي لا تُنشر معها دون علم */
       const strip = a=>JSON.stringify((a || []).map(w=>Object.assign({}, w, { desks: undefined }))); let pub = true;
-      try{ if(this.feesOriginal && strip(this.feesOriginal) !== strip(this.fees)) pub = confirm("حُمِّلت مراكز " + co.name + ". في جدول الرسوم تعديلات أخرى غير محفوظة ستُنشر معها الآن على الموقع الحي. هل تنشر الآن؟ (إلغاء = لا تُنشر المراكز حتى تضغط «💾 حفظ الكل»)"); }catch(e){}
+      try{ if(this.feesOriginal && strip(this.feesOriginal) !== strip(this.fees)) pub = opts.bg ? false : confirm("حُمِّلت مراكز " + co.name + ". في جدول الرسوم تعديلات أخرى غير محفوظة ستُنشر معها الآن على الموقع الحي. هل تنشر الآن؟ (إلغاء = لا تُنشر المراكز حتى تضغط «💾 حفظ الكل»)"); }catch(e){}
       let published = false;
       if(pub){ try{ API.saveFees(this.key, this.fees); this.feesOriginal = JSON.parse(JSON.stringify(this.fees)); if(window.WILAYAS) window.WILAYAS = this.fees; published = !!(await this.publishWilayasJs()); }catch(e){ console.warn("desks publish", e); } }
-      toast("✅ حُمِّلت مكاتب " + co.name + " (" + centers.length + " مركز رسمي) — مكاتب الشركات الأخرى باقية ومفصولة عنها." + (published ? " ونُشرت على الموقع الحي." : " اضغط «💾 حفظ الكل» في «رسوم التوصيل» لنشرها."));
+      if(!opts.bg) toast("✅ حُمِّلت مكاتب " + co.name + " (" + centers.length + " مركز رسمي) — مكاتب الشركات الأخرى باقية ومفصولة عنها." + (published ? " ونُشرت على الموقع الحي." : " اضغط «💾 حفظ الكل» في «رسوم التوصيل» لنشرها."));
       try{ this.publishShipCo(true); }catch(e){}      /* ينشر شركة التوصيل الافتراضية (dk) ليعرض المتجر مكاتبها فقط */
-    }catch(err){ if(err.cors) this.explainCors(co); else this.showNotice("❌ تعذّر جلب المراكز", String(err.message).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))); }
+    }catch(err){ if(opts.bg) console.warn("desks bg", err); else if(err.cors) this.explainCors(co); else this.showNotice("❌ تعذّر جلب المراكز", String(err.message).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))); }
   },
   _wilayasCache: {},
   async companyWilayas(co, cfg){
@@ -10388,7 +10392,8 @@ const Admin = {
   STATUS_RANK: { nouvelle:0, confirmee:1, expediee:2, livree:3 },
   _syncing: false,
   async syncShipping(opts){
-    opts = opts || {};
+    opts = opts || {}; const auto = !!(opts.bg || opts.auto);      /* تلقائي: للشركة الافتراضية النشطة فقط، وخارج فترة التوقف، بلا شاشة ولا إشعار */
+    if(auto && !(opts.now || this.coBgOK())) return;
     try{ this.reviveFailedAttempt(); }catch(e){}
     if(this._syncing) return;
     if(!opts.bg && this._shipSync && this._shipSync.ts && Date.now() - this._shipSync.ts < 60000){ if(!opts.silent) toast("⏳ تمت المزامنة قبل لحظات — انتظر دقيقة قبل التحديث مجدداً (حفاظاً على حصة شركة التوصيل)"); return; }
@@ -10404,8 +10409,9 @@ const Admin = {
         if(age < (same ? 86400000 : 21600000) || (same && Date.now() - Date.parse(o.date) > 21 * 864e5)) return;
         (same ? okL : mis).push({ o, i, t, stale: true }); });
       mis.slice(0, 40).concat(okL.slice(0, Math.max(0, Math.min(15, 40 - mis.length)))).forEach(x=>cands.push(x)); }
-    if(!cands.length){ this._shipSync = { ts: Date.now(), checked: 0, changed: 0, failed: 0, err: "" }; this.renderShipSyncStatus(); if(!opts.bg) toast("ℹ️ لا توجد طلبات مرسَلة إلى شركة توصيل بانتظار التتبع (أرسل طلباً بزر 🚚 أولاً)"); return }
-    const btns = [$f("sync-btn"), $f("ship-sync-btn")].filter(Boolean); this._syncing = true; btns.forEach(b=>b.disabled = true);
+    if(auto){ const ak = this.activeCompanyKey(); for(let q = cands.length - 1; q >= 0; q--){ if(cands[q].t.company !== ak) cands.splice(q, 1); } }
+    if(!cands.length){ this._shipSync = { ts: Date.now(), checked: 0, changed: 0, failed: 0, err: "" }; this.renderShipSyncStatus(); if(!auto) toast("ℹ️ لا توجد طلبات مرسَلة إلى شركة توصيل بانتظار التتبع (أرسل طلباً بزر 🚚 أولاً)"); return }
+    const btns = auto ? [] : [$f("sync-btn"), $f("ship-sync-btn")].filter(Boolean); this._syncing = true; btns.forEach(b=>b.disabled = true);
     const rows = []; let changed = 0, failed = 0, n = 0, corsHit = null; const deadCo = new Set(); const gone = [];
     /* شركات تُرجع قائمة طرودها بحالاتها الحالية (DHD/Ecotrack): نجلبها مرة واحدة فتحسم الحالة بدل سجلّ التتبع (الذي لا يحمل مراحل مثل Vers Station)، وتُربط/تُضاف الطرود الناقصة عندنا */
     const listMap = {}; for(const k of [...new Set(cands.map(x=>x.t.company))]){ const c0 = all[k]; if(!(c0 && c0.parseOrdersList && c0.recentRequest)) continue; try{ const lr = await this.companyListRows(k, opts && opts.silent ? 20 : 70); if(lr){ listMap[k] = {}; lr.forEach(x=>{ listMap[k][x.tracking] = x; }); const im = this.importCompanyRows(k, lr, { create: true }); if(im.linked || im.ext) toast("📥 من " + c0.name + ": ربط " + im.linked + " وإضافة " + im.ext + " طرد غير مرتبط"); try{ this.notifyRelink(); }catch(e){} } }catch(e){ try{ toast("⚠️ تعذّر جلب قائمة طرود " + c0.name + ": " + String(e.message || e).slice(0, 120)); }catch(e2){} } }
@@ -10455,7 +10461,7 @@ const Admin = {
       if((this._keyState[t.company] || {}).ok === false){ deadCo.add(t.company); continue }
       await new Promise(res=>setTimeout(res, 250));   // احترام حدود طلبات الشركة
     }
-    this._syncing = false; btns.forEach(b=>{ b.disabled = false; }); if($f("sync-btn")) $f("sync-btn").textContent = "🔄 تحديث حالات الشحن"; if($f("ship-sync-btn")) $f("ship-sync-btn").textContent = "🔄 تحديث الحالة";
+    this._syncing = false; if(!auto){ btns.forEach(b=>{ b.disabled = false; }); if($f("sync-btn")) $f("sync-btn").textContent = "🔄 تحديث حالات الشحن"; if($f("ship-sync-btn")) $f("ship-sync-btn").textContent = "🔄 تحديث الحالة"; }
     this._lastShipSync = Date.now();
     const firstErr = (rows.find(r=>/❌/.test(r.result)) || {}).result || "";
     const unm = [...new Set(rows.filter(r=>r.unm).map(r=>r.unm))], bad = rows.find(r=>r.body !== undefined && !r.raw);
@@ -10471,9 +10477,9 @@ const Admin = {
     this._shipSync = { ts: Date.now(), checked: cands.length, changed, failed, gone: gone.slice(), err: firstErr.replace(/^❌\s*/, ""), unm, diag: bad ? { id: bad.o.id, tracking: bad.t.tracking, body: bad.body } : null };
     this.renderShipSyncStatus();
     /* v1.89.959: «تحديث الحالة» (silent) كان يفتح نافذة «حجب المتصفح» الكبيرة لشركة قديمة فاشلة ويخفي الطرود المحذوفة؛ صار تنبيهاً صغيراً باسم الشركة، وتظهر الطرود المحذوفة من الشركة مع زر إزالة ربطها */
-    if(corsHit && !opts.bg){ if(opts.silent) toast("⚠️ تعذّر الاتصال بـ" + (corsHit.name || "إحدى الشركات") + " — إن كانت شركة قديمة فعطّلها من «شركات التوصيل»"); else this.explainCors(corsHit); }
+    if(corsHit && !auto){ if(opts.silent) toast("⚠️ تعذّر الاتصال بـ" + (corsHit.name || "إحدى الشركات") + " — إن كانت شركة قديمة فعطّلها من «شركات التوصيل»"); else this.explainCors(corsHit); }
     this.renderOrders(); this.renderStats(); this.renderShipped();
-    if(opts.bg){ if(changed) toast("🔄 تحديث تلقائي: تغيّرت حالة " + changed + " طلب"); else if(failed && Date.now() - (this._bgWarn || 0) > 1800000){ this._bgWarn = Date.now(); toast("⚠️ تعذّرت مزامنة حالات الشحن تلقائياً (" + (this._shipSync.err || "خطأ") + ") — راجع «الطلبات المسجلة»"); } return }
+    if(auto) return;                                    /* الخلفية صامتة: لا إشعار ولا شريط */
     if(opts.silent && gone.length){ this.showNotice("🗑 " + gone.length + " طلب محذوف من حساب شركة التوصيل", "هذه الطلبات لم تعد موجودة عند الشركة (404) أو لا تظهر في قائمة طلباتها كاملة لكنها ما زالت مربوطة هنا فتظهر في «الطلبات المسجلة».<br><br><button class='small warn' type='button' onclick=\"Admin.detachGone()\">🧹 إزالة ربطها (تعود «غير مرسَلة»)</button>"); }
     if(opts.silent){ toast(failed ? "⚠️ فُحص " + cands.length + " طلب — تغيّرت " + changed + " وفشل " + failed + (deadCo.size ? " (مفاتيح الشركة مرفوضة — حدّثها من «شركات التوصيل»)" : " (راجع المفاتيح/الاتصال)") : "✅ فُحص " + cands.length + " طلب — تغيّرت حالة " + changed); return }
     $f("sync-sum").innerHTML = "فُحص <b>" + cands.length + "</b> طلب — تغيّرت حالة <b>" + changed + "</b>" + (failed ? " — فشل <b>" + failed + "</b>" : "") + "." + (deadCo.size ? "<br><b style=\"color:#fca5a5\">🔑 سبب الفشل: مفاتيح شركة التوصيل (API ID / Token) مرفوضة من الشركة — الطلبات سليمة. حدّث المفاتيح من «شركات التوصيل» ثم أعد التحديث.</b>" : "") + (this.notifyCfg && this.notifyCfg.enabled && changed ? " جُهّزت إشعارات للزبائن في «📣 إشعارات الزبائن»." : "");
@@ -10870,9 +10876,9 @@ const Admin = {
     return { rows, total, partial: more };
   },
   async reconcileShipping(opts){
-    opts = opts || {}; if(this._reconciling) return; if(!opts.bg && this._lastRec && Date.now() - this._lastRec < 120000){ toast("⏳ جرت المطابقة قبل لحظات — انتظر دقيقتين قبل إعادتها (حفاظاً على حصة شركة التوصيل)"); return; } this._lastRec = Date.now(); const all = this.allDeliveryCompanies(), key = this.listCompanyKey(), co = key && all[key], cfg = key ? (this.deliveryCfg[key] || {}) : {};
+    opts = opts || {}; if(opts.bg && !this.coBgOK("yalidine")) return; if(this._reconciling) return; if(!opts.bg && this._lastRec && Date.now() - this._lastRec < 120000){ toast("⏳ جرت المطابقة قبل لحظات — انتظر دقيقتين قبل إعادتها (حفاظاً على حصة شركة التوصيل)"); return; } this._lastRec = Date.now(); const all = this.allDeliveryCompanies(), key = this.listCompanyKey(), co = key && all[key], cfg = key ? (this.deliveryCfg[key] || {}) : {};
     if(!co || !co.listRequest){ if(!opts.bg) toast("⚠️ المطابقة متاحة لياليدين فقط — فعّلها من «شركات التوصيل»"); return; }
-    this._reconciling = true; const btn = $f("ship-rec-btn"); if(btn){ btn.disabled = true; btn.textContent = "⏳ جارِ المطابقة…"; }
+    this._reconciling = true; const btn = opts.bg ? null : $f("ship-rec-btn"); if(btn){ btn.disabled = true; btn.textContent = "⏳ جارِ المطابقة…"; }
     try{
       const parcels = (await this.ydFetchParcels(25)).rows.filter(p=>!(typeof AdminArchive !== "undefined" && AdminArchive.hiddenRow(p)));
       /* ياليدين تُرجع الاسم والهاتف في القائمة مُقنَّعَين (أول/آخر حرف ورقم فقط والباقي *) فالمطابقة نمطية:
@@ -10926,15 +10932,34 @@ const Admin = {
     const t = new Date(st.ts).toLocaleTimeString("ar-DZ", { hour:"2-digit", minute:"2-digit" });
     el.innerHTML = "آخر مزامنة مع شركة التوصيل: <b>" + t + "</b> — فُحص " + st.checked + " طلب، تغيّر " + st.changed + (st.failed ? ' — <b style="color:#ff9aa2">فشل ' + st.failed + (st.err ? " (" + String(st.err).replace(/[<>&]/g, "") + ")" : "") + "</b>" : "") + (st.unm && st.unm.length ? ' — <b style="color:#fdba74">حالات ياليدين غير مترجمة: ' + st.unm.map(x=>String(x).replace(/[<>&]/g, "")).join("، ") + "</b>" : "") + ". المزامنة التلقائية كل 5 دقائق والتبويب مفتوح." + (st.diag ? '<details style="margin-top:.4rem"><summary style="cursor:pointer;color:#fdba74">لماذا الحالة فارغة؟ رد ياليدين الخام للطلب ' + String(st.diag.id).replace(/[<>&]/g, "") + '</summary><div dir="ltr" style="word-break:break-all;font-size:.78rem;opacity:.9;padding:.4rem;background:rgba(255,255,255,.06);border-radius:8px">tracking: ' + String(st.diag.tracking).replace(/[<>&]/g, "") + '<br>' + String(st.diag.body).replace(/[<>&]/g, "") + '</div></details>' : "");
   },
+  /* ═══ التحديثات التلقائية لشركات التوصيل (أسعار، ولايات وبلديات، مكاتب، حالات الطلبات): للشركة الافتراضية النشطة فقط، وتتوقف يومياً من 22:00 إلى 08:00 بتوقيت الجزائر، وتعمل في الخلفية بلا إظهار على الشاشة. الضغط اليدوي على أزرار الجلب والتحديث غير مشمول. شركة صارت افتراضية: كل تحديثاتها تبدأ فوراً (coSwitchRefresh). ═══ */
+  coHour(){ try{ return (+new Intl.DateTimeFormat("en-GB", { hour:"2-digit", hourCycle:"h23", timeZone:"Africa/Algiers" }).format(new Date())) % 24; }catch(e){ return new Date().getHours(); } },
+  coPaused(){ const h = this.coHour(); return h >= 22 || h < 8; },
+  coBgOK(key){ const k = this.activeCompanyKey(); return !!k && (!key || key === k) && !this.coPaused(); },
+  async coBgRefresh(){
+    if(this._coBgBusy || !this.coBgOK()) return; this._coBgBusy = true;
+    try{ await this.fetchCommuneFees({ auto:true }); if(this.coBgOK()) await this.ensureCompanyPrices(); if(this.coBgOK()) await this.refreshStalePrices(); }
+    catch(e){ console.warn("coBgRefresh", e); } finally { this._coBgBusy = false; }
+  },
+  async coSwitchRefresh(key){
+    const co = this.allDeliveryCompanies()[key], cfg = this.deliveryCfg[key] || {}; if(!co || !(cfg.apiId || cfg.apiToken || cfg.apiKey) || this._coSw === key || this.activeCompanyKey() !== key) return; this._coSw = key;
+    try{
+      if(co.feesRequest && !co.tariff && !cfg.priceBase && !cfg.priceFix && !cfg.optionsFix && !cfg.options) await this.fetchCompanyPrices(key, { auto:true });
+      if(key === "yalidine") await this.fetchCommuneFees({ auto:true, now:true }); else if(co.wilayasRequest) await this.calibrateCompany(key, { quiet:true });
+      if(co.centersRequest) await this.syncDesksFromCompany(key, { bg:true });
+      await this.checkCompanyKeys(key, { quiet:true });
+      await this.syncShipping({ silent:true, bg:true, now:true });
+    }catch(e){ console.warn("coSwitchRefresh", e); } finally { this._coSw = ""; }
+  },
   /* مزامنة خلفية: أول مرة بعد تحميل اللوحة بقليل ثم كل 5 دقائق (والتبويب ظاهر) — بلا حاجة لفتح «الطلبات المسجلة» */
   startShipAutoSync(){
-    if(this._shipTimer) return; let n = 0; const run = ()=>{ if(document.hidden || !this.key || !this.activeCompanyKey()) return; n++; if(n === 1 || n % 6 === 0){ const ak = this.activeCompanyKey(); if(ak) this.checkCompanyKeys(ak, { quiet:true }); } const swp = ()=>{ try{ this.returnsSweep({ net: n % 3 === 0 }); }catch(e){} }; if(n % 3 === 1) this.reconcileShipping({ bg:true }).finally(()=>this.syncShipping({ silent:true, bg:true }).finally(swp)); else this.syncShipping({ silent:true, bg:true }).finally(swp); };
+    if(this._shipTimer) return; let n = 0; const run = ()=>{ if(document.hidden || !this.key || !this.activeCompanyKey()) return; if(this.coPaused()){ this._coWasPaused = true; return; } if(this._coWasPaused){ this._coWasPaused = false; try{ this.coBgRefresh(); }catch(e){} } n++; if(n === 1 || n % 6 === 0){ const ak = this.activeCompanyKey(); if(ak) this.checkCompanyKeys(ak, { quiet:true }); try{ this.coBgRefresh(); }catch(e){} } const swp = ()=>{ try{ this.returnsSweep({ net: n % 3 === 0 }); }catch(e){} }; if(n % 3 === 1) this.reconcileShipping({ bg:true }).finally(()=>this.syncShipping({ silent:true, bg:true }).finally(swp)); else this.syncShipping({ silent:true, bg:true }).finally(swp); };
     /* المزامنة تعمل في هذه اللوحة فقط (متصفحك): عند العودة إلى التبويب أو عودة الاتصال بعد أكثر من 5 دقائق من آخر مزامنة تُجرى مزامنة فورية فلا تبقى الحالات قديمة بعد غياب */
     const catchUp = ()=>{ if(!document.hidden && Date.now() - (this._lastShipSync || 0) > 300000) setTimeout(run, 1500); };
     document.addEventListener("visibilitychange", catchUp); window.addEventListener("online", catchUp); window.addEventListener("focus", catchUp);
     setTimeout(run, 90000); this._shipTimer = setInterval(run, 900000);      /* مباعدة التحديثات: أول مزامنة بعد 90ث ثم كل 15 دقيقة (كانت 5) حفاظاً على حصة ياليدين */
   },
-  autoSyncShipped(){ if(!this._lastShipSync || Date.now() - this._lastShipSync > 600000) this.syncShipping({silent:true}); },
+  autoSyncShipped(){ if(!this.coBgOK()) return; if(!this._lastShipSync || Date.now() - this._lastShipSync > 600000) this.syncShipping({silent:true, auto:true}); },
   /* ───── طرود حسابك في ZR Express (على نمط بطاقة ياليدين): POST /parcels/search ⟵ الحالة والمبلغ ورسوم التوصيل والإرجاع، وتُكمَّل بها صفوف الطلبات المسجلة ───── */
   _zrP: (()=>{ try{ const j = JSON.parse(localStorage.getItem("alyssum_zr_parcels") || "null"); return j && Array.isArray(j.rows) ? j : { rows: [], at: 0 }; }catch(e){ return { rows: [], at: 0 }; } })(),
   zrInfo(t){
@@ -11873,7 +11898,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-stmt.js?v=38ab644d"></script>
 <script src="assets/js/admin-dupalert.js?v=a0f9adbe"></script>
 <script src="assets/js/admin-modal-stable.js?v=5275da0e"></script>
-<script src="assets/js/admin-delivery-alerts.js?v=bce86aea"></script>
+<script src="assets/js/admin-delivery-alerts.js?v=4ee09c8d"></script>
 <script src="assets/js/admin-shipdaily.js?v=7f9cbbad"></script>
 <script src="assets/js/admin-scrollguard.js?v=419037d7"></script>
 <script src="assets/js/admin-pagehead.js?v=66cd44cc"></script>

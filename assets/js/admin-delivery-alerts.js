@@ -119,7 +119,9 @@ const AdminDlvAlerts = (() => {
   const infoOf = id => { const x = D.info && D.info[String(id)]; return x && (x.desk || x.address || x.carrier) ? x : null; };
   let enriching = false;
   async function enrich(L) {
-    if (enriching) return; const a = A(); if (!a || !a.courierFetch) return; enriching = true;
+    if (enriching) return; const a = A(); if (!a || !a.courierFetch) return;
+    if (a.coBgOK) L = L.filter(x => a.coBgOK(x.t.company));      /* جلب تفاصيل الطرود تلقائي: للشركة الافتراضية النشطة وخارج فترة التوقف فقط */
+    if (!L.length) return; enriching = true;
     try {
       let n = 0;
       for (const x of L) {

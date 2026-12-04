@@ -1750,7 +1750,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     R.res = await Admin.checkCompanyKeys("yalidine", { explain: true }); R.state = Admin._keyState.yalidine; R.notice = notices[0] || "";
     Admin.renderDeliveryBanners(); R.banner = (document.getElementById("orders-banner") || {}).innerHTML || "";
     // المزامنة: ثلاثة طرود، يكفي طلب واحد مرفوض
-    Admin._keyState = {}; Admin.orders = [mkO(1), mkO(2), mkO(3)]; calls = 0; await Admin.syncShipping({ silent: true, bg: true }); R.syncCalls = calls; R.syncState = (Admin._keyState.yalidine || {}).ok;
+    Admin._keyState = {}; Admin.orders = [mkO(1), mkO(2), mkO(3)]; calls = 0; Admin.coHour = () => 12; await Admin.syncShipping({ silent: true, bg: true }); R.syncCalls = calls; R.syncState = (Admin._keyState.yalidine || {}).ok;
     // مفاتيح صحيحة ← يزول الشريط
     mode = 200; R.ok = await Admin.checkCompanyKeys("yalidine"); Admin.renderDeliveryBanners(); R.bannerGone = !/ترفض مفاتيح/.test((document.getElementById("orders-banner") || {}).innerHTML || ""); R.okState = Admin._keyState.yalidine && Admin._keyState.yalidine.ok;
     // حفظ مفاتيح جديدة يفحصها فوراً
