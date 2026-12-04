@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1667">
+<meta name="admin-version" content="1.89.1668">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -200,6 +200,19 @@ tr:hover td{background:#FAF7F0}
 html.white .hs-nav{opacity:1;color:#475569}html.white .hs-nav button{background:#eef2f1!important;color:#1f2123!important;border:1px solid #cdd5e0!important;box-shadow:none!important}html.white .hs-bar::-webkit-scrollbar-track{background:#e4e9e7}html.white .hs-bar::-webkit-scrollbar-thumb{background:linear-gradient(#e2fe17,#cfe60f);border:3px solid transparent;background-clip:padding-box}
 .modal.xl{width:min(1280px,96vw);max-height:94vh;padding:1.6rem 2rem 0}
 .modal.xl .grid2{gap:0 2.2rem}
+.modal.xl.pm{width:min(860px,96vw)}
+.pm-tabs{display:flex;gap:.35rem;overflow-x:auto;position:sticky;top:0;z-index:3;padding:.4rem 0 .5rem;margin:0 0 .6rem;background:var(--pm-bg,#fff);border-bottom:1.5px solid var(--line);scrollbar-width:none}
+.pm-tabs::-webkit-scrollbar{display:none}
+.pm-tab{flex:none;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:.5rem .9rem;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.pm-tab.on{background:linear-gradient(#effe17,#e2fe17);border-color:transparent;color:#1f2123}
+.pm-pane[hidden]{display:none}
+.pm-sec{border:1px solid var(--line);border-radius:14px;padding:.2rem 1rem .8rem;margin:0 0 .8rem;background:rgba(127,127,127,.06)}
+.pm-det{margin:.7rem 0 0;border-top:1px dashed var(--line);padding-top:.5rem}
+.pm-det>summary{cursor:pointer;font-weight:800;padding:.3rem 0}
+.pm-bar{display:flex;gap:.6rem;align-items:stretch}
+.pm-bar .pm-save{flex:1 1 auto;min-height:3rem;font-size:1.05rem;font-weight:900;padding:.7rem 1.4rem;border-radius:14px}
+.pm-bar .small{min-height:3rem}
+@media(max-width:760px){.pm-bar{flex-wrap:nowrap!important;gap:.4rem}.pm-bar .small{padding:.6rem .8rem;white-space:nowrap}.pm-bar .pm-save{padding:.6rem .8rem}}
 .modal.xl .action-bar{position:sticky;bottom:0;background:#fff;padding:.9rem 0;margin-top:1rem;border-top:1.5px solid var(--line);z-index:2}
 @media(max-width:760px){.modal.xl{width:100%;padding:1.2rem 1rem 0}}
 .modal h3{color:var(--green);margin-bottom:1rem}
@@ -272,8 +285,8 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 .ca-ord{display:flex;flex-wrap:wrap;gap:.45rem}.ca-chip{display:inline-flex;align-items:center;gap:.2rem;background:#f4efe6;border-radius:999px;padding:.2rem .3rem .2rem .7rem;font-weight:800;font-size:.85rem;color:var(--green)}.ca-chip small{color:#999;font-weight:600}
 @media(max-width:700px){.ca-row,.ca-soc{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="assets/css/admin-glass-auto.css?v=d53a4274">
-<link rel="stylesheet" href="assets/css/admin-glass.css?v=d2058099">
+<link rel="stylesheet" href="assets/css/admin-glass-auto.css?v=d085c1b2">
+<link rel="stylesheet" href="assets/css/admin-glass.css?v=56998cb1">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=2916cbbf">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=dbdefb32">
 <link rel="stylesheet" href="assets/css/admin-soft.css?v=4fd14004">
@@ -1269,14 +1282,20 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 
 <!-- نافذة منتج -->
 <div class="modal-bg" id="prod-modal-bg">
-  <div class="modal xl">
+  <div class="modal xl pm">
     <h3 id="prod-modal-title">منتج جديد</h3>
-    <div class="grid2">
-      <div>
+    <div class="pm-tabs" id="pm-tabs" role="tablist">
+      <button type="button" role="tab" class="pm-tab on" data-pt="basic" onclick="Admin.prodTab('basic')">الأساسي</button>
+      <button type="button" role="tab" class="pm-tab" data-pt="price" onclick="Admin.prodTab('price')">السعر والعروض</button>
+      <button type="button" role="tab" class="pm-tab" data-pt="ship" onclick="Admin.prodTab('ship')">التوصيل</button>
+      <button type="button" role="tab" class="pm-tab" data-pt="pages" onclick="Admin.prodTab('pages')">الصفحات والظهور</button>
+      <button type="button" role="tab" class="pm-tab" data-pt="seo" onclick="Admin.prodTab('seo')">البحث والوكيل</button>
+      <button type="button" role="tab" class="pm-tab" data-pt="types" onclick="Admin.prodTab('types')">السمات والتنويعات</button>
+    </div>
+
+    <section class="pm-pane" data-pane="basic">
+      <div class="pm-sec">
         <div class="section-title">المعلومات الأساسية</div>
-        <label class="fl-t" for="f-slug">المعرّف (slug)</label>
-        <input id="f-slug" placeholder="المعرف (slug) — إنجليزي بدون مسافات" dir="ltr">
-        <div class="hint">يُستخدم في رابط الصفحة</div>
         <label class="fl-t" for="f-title">اسم المنتج</label>
         <input id="f-title" placeholder="اسم المنتج">
         <label class="fl-t" for="f-titlefr">الاسم بالفرنسية (اختياري)</label>
@@ -1285,79 +1304,118 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
         <label class="fl-t" for="f-bord">الاسم الظاهر على البوردرو</label>
         <input id="f-bord" placeholder="مثال: عسل طبيعي 500غ (يُسجَّل به الطلب عند إضافته يدوياً)">
         <div class="hint">إن تُرك فارغاً يُستعمل اسم المنتج الأصلي.</div>
-        <label class="fl-t" for="f-type">نوع المنتج</label>
-        <select id="f-type" onchange="Admin.onProductTypeChange()">
-          <option value="simple">📦 منتج فردي</option>
-          <option value="variable">🎛️ منتج متغيّر (ألوان / مقاسات / نكهات...)</option>
-          <option value="grouped">🧺 منتج مجمّع (عدة منتجات في صفحة واحدة)</option>
-        </select>
-        <div class="hint" id="f-type-hint" style="margin-top:0"></div>
-        <div class="grid2">
-          <label class="fl"><span>السعر (دج)</span><input id="f-price" type="number" placeholder="السعر (دج)"></label>
-          <label class="fl"><span>السعر قبل التخفيض (اختياري)</span><input id="f-old" type="number" placeholder="قبل التخفيض (اختياري)" oninput="Admin.autoSaleTag()"></label>
-        </div>
+        <label class="fl-t" for="f-slug">المعرّف (slug)</label>
+        <input id="f-slug" placeholder="المعرف (slug) — إنجليزي بدون مسافات" dir="ltr">
+        <div class="hint">يُستخدم في رابط الصفحة</div>
+      </div>
+      <div class="pm-sec">
+        <div class="section-title">التصنيف والحالة</div>
         <label class="fl-t" for="f-cat">التصنيف</label>
         <select id="f-cat"></select>
         <label class="fl-t" for="f-active">حالة المنتج</label>
         <select id="f-active"><option value="1">✅ نشط — يظهر في المتجر</option><option value="0">⛔ موقوف — مخفي</option></select>
+      </div>
+      <div class="pm-sec">
+        <div class="section-title">وصف المنتج</div>
+        <label class="fl-t" for="f-desc">وصف مختصر</label>
+        <textarea id="f-desc" rows="3" placeholder="وصف مختصر"></textarea>
+      </div>
+      <div class="pm-sec">
+        <div class="section-title">🏠 صورة المنتج</div>
+        <div class="hint" style="margin-top:0">هذه الصورة تظهر في بطاقة المنتج بالصفحة الرئيسية، «الأكثر مبيعاً»، وسلة الشراء. صور معرض صفحة المنتج الخاصة تُدار لاحقاً من محرر صفحة المنتج مباشرة</div>
+        <div style="display:flex;gap:.8rem;align-items:center;margin-bottom:.8rem">
+        <img id="f-cover-preview" class="thumb-preview" style="width:88px;height:88px;flex:none;border-radius:12px;object-fit:cover;border:1.5px solid var(--line)" src="" onerror="this.style.opacity=0" alt="">
+        <div style="flex:1;display:flex;flex-direction:column;gap:.5rem">
+        <label class="small blue" style="display:inline-block;cursor:pointer;text-align:center">🔄 تغيير (رفع من الجهاز)<input type="file" accept="image/*" style="display:none" onchange="Admin.fetchCoverFromDevice(this)"></label>
+        <button class="small warn" type="button" onclick="Admin.deleteCoverImage()">🗑️ حذف الصورة</button>
+        </div>
+        </div>
+        <input id="f-cover" placeholder="مسار صورة الغلاف" dir="ltr" oninput="Admin.renderCoverPreview()" style="display:none">
+        <div style="display:flex;gap:.5rem;align-items:flex-start">
+        <input id="f-cover-url" aria-label="رابط صورة من الإنترنت" placeholder="أو الصق رابط صورة من الإنترنت هنا (https://...)" dir="ltr" style="margin-bottom:.8rem">
+        <button class="small blue" type="button" style="white-space:nowrap" onclick="Admin.fetchCoverFromUrl()">📥 تحميل ورفع</button>
+        </div>
+        <input id="f-images" type="hidden">
+      </div>
+      <div class="pm-sec">
+        <div class="section-title">نوع المنتج</div>
+        <label class="fl-t" for="f-type">نوع المنتج</label>
+        <select id="f-type" onchange="Admin.onProductTypeChange()">
+        <option value="simple">📦 منتج فردي</option>
+        <option value="variable">🎛️ منتج متغيّر (ألوان / مقاسات / نكهات...)</option>
+        <option value="grouped">🧺 منتج مجمّع (عدة منتجات في صفحة واحدة)</option>
+        </select>
+        <div class="hint" id="f-type-hint" style="margin-top:0"></div>
         <label class="fl ad-dg" style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0"><input type="checkbox" id="f-digital"> <span>💾 منتج رقمي (حساب / مفتاح ترخيص / اشتراك / ملف) — بلا توصيل، ويُسلَّم بعد تأكيد الدفع</span></label>
         <label class="fl" style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0"><input type="checkbox" id="f-tryon"> <span>👗 تجربة افتراضية للزبون («جرّب عليك») — تظهر في صفحة المنتج للملابس والأزياء</span></label>
         <div class="hint" id="f-tryon-hint" style="display:none">يرفع الزبون صورته فيرى القطعة عليه (معاينة تقريبية لا تمثل المقاس). تتطلب تفعيل خدمة التجربة في المنصة وضبط مفتاحها؛ تواصل مع الدعم لتفعيلها. صورة الزبون لا تُحفظ.</div>
         <div class="hint" id="f-digital-hint" style="display:none">عند التفعيل يختفي من صفحة الطلب كل ما يخص التوصيل (الولاية والبلدية والعنوان وشركة التوصيل)، ويطلب البريد، ويقبل الدفع بـBaridiMob / CCP أو البطاقة. أضف المفاتيح أو الحسابات من تبويب «المنتجات الرقمية».</div>
+      </div>
+    </section>
+
+    <section class="pm-pane" data-pane="price" hidden>
+      <div class="pm-sec">
+        <div class="section-title">السعر</div>
+        <div class="grid2">
+        <label class="fl"><span>السعر (دج)</span><input id="f-price" type="number" placeholder="السعر (دج)"></label>
+        <label class="fl"><span>السعر قبل التخفيض (اختياري)</span><input id="f-old" type="number" placeholder="قبل التخفيض (اختياري)" oninput="Admin.autoSaleTag()"></label>
+        </div>
+      </div>
+      <div class="pm-sec" id="f-offers-box">
+        <div class="section-title">العروض</div>
+        <div class="hint" style="margin-top:0">كل صف عرضٌ يراه الزبون في صفحة الطلب: الكمية الكلية والسعر. الصف ذو الكمية 1 هو سعر القطعة الواحدة. لا حاجة لتكرار العروض في مكان آخر.</div>
+        <div id="f-offers"></div>
+        <button class="small blue" type="button" onclick="Admin.addOfferRow()">+ إضافة عرض</button>
+        <details class="pm-det">
+          <summary>تكلفة العروض (اختياري)</summary>
+          <div id="f-ocost"></div>
+          <div class="hint">اكتب تكلفة العرض الفعلية إن اختلفت عن «سعر الشراء × عدد القطع»: مثلاً «عرض 2+1 مجاناً» تكلفته علبتان + قارورة = 600 + 350 = 950 دج. الحقل الفارغ يُحسب تلقائياً (الرقم الباهت). لا تظهر للزبائن.</div>
+        </details>
+        <details class="pm-det">
+          <summary>⚠️ التنبيه تحت العروض</summary>
+          <label class="fl-t" for="f-mednote">نص التنبيه (النص الافتراضي معبّأ ليُعدَّل؛ إفراغه يعيد الافتراضي)</label>
+          <textarea id="f-mednote" rows="3" placeholder="مثال: ملاحظة: هذا المنتج عناية/مكمّل طبيعي وليس دواءً..."></textarea>
+          <label style="display:flex;gap:.4rem;align-items:center;margin:.3rem 0"><input type="checkbox" id="f-mednoteoff" style="width:auto"> إخفاء التنبيه لهذا المنتج</label>
+        </details>
+      </div>
+      <div class="pm-sec">
+        <div class="section-title">المخزون والتكلفة</div>
         <label class="fl-t" for="f-stock">الكمية في المخزون</label>
         <input id="f-stock" type="number" min="0" placeholder="الكمية المتوفرة في المخزون (اتركه فارغاً لعدم تتبع المخزون)">
         <label class="fl-t" for="f-cost">سعر الشراء (التكلفة) للقطعة</label>
         <input id="f-cost" type="number" min="0" placeholder="سعر الشراء (التكلفة) للقطعة — مرتبط بتبويب «المخزون والأرباح» (لا يظهر للزبائن)">
         <div class="hint">إذا تُرك فارغاً، يبقى المنتج متاحاً دائماً بدون تتبع كمية. إذا وصلت الكمية لـ 0 يظهر "نفدت الكمية" في الموقع ويُعطَّل الطلب تلقائياً.</div>
-        <label class="fl-t">تكلفة العروض (اختياري)</label>
-        <div id="f-ocost"></div>
-        <div class="hint">اكتب تكلفة العرض الفعلية إن اختلفت عن «سعر الشراء × عدد القطع»: مثلاً «عرض 2+1 مجاناً» تكلفته علبتان + قارورة = 600 + 350 = 950 دج. الحقل الفارغ يُحسب تلقائياً (الرقم الباهت). لا تظهر للزبائن.</div>
-        <label class="fl-t" for="f-desc">وصف مختصر</label>
-        <textarea id="f-desc" rows="3" placeholder="وصف مختصر"></textarea>
-        <div class="section-title">⚠️ التنبيه تحت العروض</div>
-        <label class="fl-t" for="f-mednote">نص التنبيه (النص الافتراضي معبّأ ليُعدَّل؛ إفراغه يعيد الافتراضي)</label>
-        <textarea id="f-mednote" rows="3" placeholder="مثال: ملاحظة: هذا المنتج عناية/مكمّل طبيعي وليس دواءً..."></textarea>
-        <label style="display:flex;gap:.4rem;align-items:center;margin:.3rem 0"><input type="checkbox" id="f-mednoteoff" style="width:auto"> إخفاء التنبيه لهذا المنتج</label>
-        <div class="section-title">🤖 كلمات مفتاحية للوكيل الذكي</div>
-        <label class="fl-t" for="f-keywords">كلمات مفتاحية للوكيل</label>
-        <textarea id="f-keywords" rows="2" placeholder="كلمات وعبارات يسأل بها الزبائن عن هذا المنتج، مفصولة بفاصلة — مثال: تركيز الاطفال, ذاكرة, الدراسة, miel concentration"></textarea>
-        <div class="hint">الوكيل يقترح هذا المنتج عندما يطابق سؤال الزبون أي من هذه الكلمات (عربي/دارجة/فرنسي). كلما كانت أدق ومتنوعة كان الاقتراح أصح.</div>
+      </div>
+    </section>
+
+    <section class="pm-pane" data-pane="ship" hidden>
+      <div class="pm-sec">
         <div class="section-title">🚚 سعر التوصيل لهذا المنتج</div>
         <label class="fl-t" for="f-shipco">شركة / تسعيرة التوصيل</label>
         <select id="f-shipco" onchange="Admin.shipFreeToggle()"></select>
         <div id="f-shipfree" style="display:none;gap:.5rem;margin-top:.5rem">
-          <label class="fl"><span>سعر التوصيل للمنزل (دج) — 0 = مجاني</span><input id="f-shipfree-home" type="number" min="0" placeholder="للمنزل (دج) — 0 = مجاني"></label>
-          <label class="fl"><span>سعر التوصيل للمكتب Stop Desk (دج)</span><input id="f-shipfree-stop" type="number" min="0" placeholder="للمكتب Stop Desk (دج)"></label>
+        <label class="fl"><span>سعر التوصيل للمنزل (دج) — 0 = مجاني</span><input id="f-shipfree-home" type="number" min="0" placeholder="للمنزل (دج) — 0 = مجاني"></label>
+        <label class="fl"><span>سعر التوصيل للمكتب Stop Desk (دج)</span><input id="f-shipfree-stop" type="number" min="0" placeholder="للمكتب Stop Desk (دج)"></label>
         </div>
         <div class="hint" id="f-shipco-h"></div>
         <label class="fl-t" for="f-shipadj-m" style="margin-top:.6rem">المبلغ المنقوص من سعر التوصيل</label>
         <select id="f-shipadj-m" onchange="Admin.shipAdjToggle()"><option value="">حسب إعداد شركة التوصيل (الافتراضي)</option><option value="none">بلا نقص لهذا المنتج</option><option value="custom">مبلغ خاص بهذا المنتج</option></select>
         <div id="f-shipadj-b" style="display:none;margin-top:.5rem"><label class="fl"><span>المبلغ المنقوص (دج) — رقم سالب = يزيد على سعر الشركة</span><input id="f-shipadj" type="number" step="10" placeholder="مثال: 200" dir="ltr"></label></div>
         <div class="hint" id="f-shipadj-h"></div>
-        <div id="f-seo-box"></div>
       </div>
-      <div>
-        <div class="section-title">🏠 صورة المنتج</div>
-        <div class="hint" style="margin-top:0">هذه الصورة تظهر في بطاقة المنتج بالصفحة الرئيسية، «الأكثر مبيعاً»، وسلة الشراء. صور معرض صفحة المنتج الخاصة تُدار لاحقاً من محرر صفحة المنتج مباشرة</div>
-        <div style="display:flex;gap:.8rem;align-items:center;margin-bottom:.8rem">
-          <img id="f-cover-preview" class="thumb-preview" style="width:88px;height:88px;flex:none;border-radius:12px;object-fit:cover;border:1.5px solid var(--line)" src="" onerror="this.style.opacity=0" alt="">
-          <div style="flex:1;display:flex;flex-direction:column;gap:.5rem">
-            <label class="small blue" style="display:inline-block;cursor:pointer;text-align:center">🔄 تغيير (رفع من الجهاز)<input type="file" accept="image/*" style="display:none" onchange="Admin.fetchCoverFromDevice(this)"></label>
-            <button class="small warn" type="button" onclick="Admin.deleteCoverImage()">🗑️ حذف الصورة</button>
-          </div>
-        </div>
-        <input id="f-cover" placeholder="مسار صورة الغلاف" dir="ltr" oninput="Admin.renderCoverPreview()" style="display:none">
-        <div style="display:flex;gap:.5rem;align-items:flex-start">
-          <input id="f-cover-url" aria-label="رابط صورة من الإنترنت" placeholder="أو الصق رابط صورة من الإنترنت هنا (https://...)" dir="ltr" style="margin-bottom:.8rem">
-          <button class="small blue" type="button" style="white-space:nowrap" onclick="Admin.fetchCoverFromUrl()">📥 تحميل ورفع</button>
-        </div>
-        <input id="f-images" type="hidden">
-        <div class="section-title">العروض والأسعار</div>
-        <div style="background:#faf6ec;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.4rem 0 .6rem">
-          <b style="font-size:.9rem">🏷️ الفئات (الصفحة الرئيسية)</b>
-          <div class="hint" style="margin:.2rem 0 .5rem">فعّل ظهور المنتج في فئات «الأكثر مبيعاً / الأكثر طلباً / التخفيضات / المنتجات الجديدة». إلغاء التحديد يحذفه من الفئة.</div>
-          <div id="f-tags-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem"></div>
-        </div>
+      <div class="pm-sec">
+        <label style="display:flex;gap:.5rem;align-items:center;margin-bottom:.3rem;font-weight:800"><input type="checkbox" id="f-freeship" style="width:auto"> 🚚 تفعيل الشحن المجاني لهذا المنتج</label>
+        <div class="hint" style="margin-top:0">عند التفعيل: إن لم تحدّد عروضاً بعينها يشمل كل العروض، وإن حدّدتَ عرضاً أو أكثر (خانة «مجاني» في صف العرض) يقتصر عليها.</div>
+      </div>
+    </section>
+
+    <section class="pm-pane" data-pane="pages" hidden>
+      <div class="pm-sec">
+        <div class="section-title">الظهور في الصفحة الرئيسية</div>
+        <div class="hint" style="margin:.2rem 0 .5rem">فعّل ظهور المنتج في فئات «الأكثر مبيعاً / الأكثر طلباً / التخفيضات / المنتجات الجديدة». إلغاء التحديد يحذفه من الفئة.</div>
+        <div id="f-tags-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem"></div>
+      </div>
+      <div class="pm-sec">
         <div class="section-title">صفحات المنتج</div>
         <div class="hint" style="margin-top:0">للمنتج صفحته الافتراضية، ويمكن أن تكون له صفحات هبوط أخرى (مثل «تركيز 2»). اختر أيّها الرسمية وأيّها تُفتح من الصفحة الرئيسية.</div>
         <label for="f-official">📄 الصفحة الرسمية (ما يتغيّر فيها يتغيّر في المنتج، والعكس)</label>
@@ -1366,38 +1424,45 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
         <select id="f-route"></select>
         <label>🧪 اختبار A/B تلقائي (اختياري): توزيع زوار الرئيسية بين صفحة المسار (أ) وصفحة أخرى (ب)</label>
         <div style="display:flex;gap:.5rem;align-items:flex-end"><label class="fl" style="flex:1"><span>الصفحة البديلة (ب)</span><select id="f-abb"></select></label><label class="fl" style="max-width:130px"><span>% للنسخة ب</span><input id="f-abpct" type="number" min="1" max="99" placeholder="%" title="نسبة الزوار الذين يرون النسخة ب"></label></div>
-        <label style="display:flex;gap:.5rem;align-items:center;margin-bottom:.3rem;font-weight:800"><input type="checkbox" id="f-freeship" style="width:auto"> 🚚 تفعيل الشحن المجاني لهذا المنتج</label>
-        <div class="hint" style="margin-top:0">عند التفعيل: إن لم تحدّد عروضاً بعينها يشمل كل العروض، وإن حدّدتَ عرضاً أو أكثر (خانة «🚚 مجاني» في صف العرض) يقتصر عليها.</div>
-        <div id="f-offers-box">
-          <div id="f-offers"></div>
-          <button class="small blue" type="button" onclick="Admin.addOfferRow()">+ إضافة عرض</button>
-        </div>
       </div>
-    </div>
-    <div id="f-types-wrap" style="margin-top:.4rem">
+    </section>
+
+    <section class="pm-pane" data-pane="seo" hidden>
+      <div class="pm-sec">
+        <div class="section-title">🤖 كلمات مفتاحية للوكيل الذكي</div>
+        <label class="fl-t" for="f-keywords">كلمات مفتاحية للوكيل</label>
+        <textarea id="f-keywords" rows="2" placeholder="كلمات وعبارات يسأل بها الزبائن عن هذا المنتج، مفصولة بفاصلة — مثال: تركيز الاطفال, ذاكرة, الدراسة, miel concentration"></textarea>
+        <div class="hint">الوكيل يقترح هذا المنتج عندما يطابق سؤال الزبون أي من هذه الكلمات (عربي/دارجة/فرنسي). كلما كانت أدق ومتنوعة كان الاقتراح أصح.</div>
+      </div>
+        <div id="f-seo-box"></div>
+    </section>
+
+    <section class="pm-pane" data-pane="types" hidden>
+      <div id="f-types-wrap" class="pm-sec">
     <div class="section-title">🏷️ السمات</div>
     <div class="hint" style="margin-top:0" id="f-attr-hint">المواصفات التي تظهر في صفحة المنتج. في المنتج المتغيّر فعّل «للتنويعات» على السمات التي يختار منها الزبون.</div>
     <div id="f-attrs"></div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-      <button class="small blue" type="button" onclick="Admin.addAttrRow()">+ سمة</button>
-      <select id="f-attr-lib" aria-label="إضافة سمة من المكتبة" onchange="Admin.addAttrFromLib(this)" style="margin:0;width:auto;flex:1 1 180px"><option value="">➕ من مكتبة السمات…</option></select>
+    <button class="small blue" type="button" onclick="Admin.addAttrRow()">+ سمة</button>
+    <select id="f-attr-lib" aria-label="إضافة سمة من المكتبة" onchange="Admin.addAttrFromLib(this)" style="margin:0;width:auto;flex:1 1 180px"><option value="">➕ من مكتبة السمات…</option></select>
     </div>
     <div id="f-var-section" class="hidden">
-      <div class="section-title">🎛️ التنويعات</div>
-      <div class="hint" style="margin-top:0">لكل تركيبة سعر ومخزون وصورة. العروض أعلاه تُحسب لأقل سعر وتُعدَّل نسبياً لباقي التنويعات. المخزون الفارغ = غير محدود.</div>
-      <button class="small gold" type="button" onclick="Admin.generateVariations()">⚙️ توليد التنويعات من السمات</button>
-      <div id="f-vars" style="margin-top:.5rem"></div>
+    <div class="section-title">🎛️ التنويعات</div>
+    <div class="hint" style="margin-top:0">لكل تركيبة سعر ومخزون وصورة. العروض أعلاه تُحسب لأقل سعر وتُعدَّل نسبياً لباقي التنويعات. المخزون الفارغ = غير محدود.</div>
+    <button class="small gold" type="button" onclick="Admin.generateVariations()">⚙️ توليد التنويعات من السمات</button>
+    <div id="f-vars" style="margin-top:.5rem"></div>
     </div>
     <div id="f-grp-section" class="hidden">
-      <div class="section-title">🧺 المنتجات المجمّعة</div>
-      <div class="hint" style="margin-top:0">اختر المنتجات الفردية التي تظهر في هذه الصفحة؛ يحدد الزبون كمية كل منها والسعر مجموعها.</div>
-      <div id="f-grp-list" class="grp-pick"></div>
+    <div class="section-title">🧺 المنتجات المجمّعة</div>
+    <div class="hint" style="margin-top:0">اختر المنتجات الفردية التي تظهر في هذه الصفحة؛ يحدد الزبون كمية كل منها والسعر مجموعها.</div>
+    <div id="f-grp-list" class="grp-pick"></div>
     </div>
-    </div>
-    <div class="action-bar">
-      <b>الإجراءات:</b>
+      </div>
+    </section>
+
+    <div class="action-bar pm-bar">
+      <button class="small gold pm-save" onclick="Admin.publishProduct()">✅ حفظ ونشر</button>
       <button class="small blue" onclick="Admin.previewProduct()">👁️ معاينة</button>
-      <button class="small gold" onclick="Admin.publishProduct()">✅ حفظ ونشر</button>
       <button class="small gray" onclick="Admin.closeModal()">إلغاء</button>
     </div>
   </div>
@@ -3600,6 +3665,8 @@ const Admin = {
     this.fillProductTypeUI(src);
     this.renderImagesPreview();
     this.renderCoverPreview();
+    { const ob = $f("f-offers"); if(ob && !ob._ocBound){ ob._ocBound = true; const rf = ()=>setTimeout(()=>{ try{ this.ocRefresh(); }catch(e){} }, 0); ob.addEventListener("change", rf); ob.addEventListener("click", rf); } }
+    this.prodTab("basic");
     $f("prod-modal-bg").classList.add("open");
   },
 
@@ -3891,6 +3958,7 @@ const Admin = {
     d.className = "offer-row";
     d.innerHTML = this.offerRowHtml({qty:1, price:0}, box.children.length+1);
     box.appendChild(d);
+    try{ this.ocRefresh(); }catch(e){}
   },
   async uploadOfferImage(input){
     const file = input.files && input.files[0]; if(!file) return;
@@ -4019,6 +4087,18 @@ const Admin = {
       : "<tr><td style='text-align:center;padding:2rem;color:#999'>المكتبة فارغة — أضف سمة أعلاه</td></tr>";
     const sel = $f("f-attr-lib");
     if(sel) sel.innerHTML = '<option value="">➕ من مكتبة السمات…</option>' + this.attrLib.map((a,i)=>'<option value="' + i + '">' + a.name + ' (' + a.values.length + ')</option>').join("");
+  },
+  prodTab(n){
+    document.querySelectorAll("#pm-tabs .pm-tab").forEach(b=>{ const on = b.dataset.pt === n; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    document.querySelectorAll("#prod-modal-bg .pm-pane").forEach(x=>{ x.hidden = x.dataset.pane !== n; });
+    const m = document.querySelector("#prod-modal-bg .modal"); if(m) m.scrollTop = 0;
+  },
+  /* تحديث صفوف «تكلفة العروض» عند تعديل العروض مع إبقاء ما كُتب فيها */
+  ocRefresh(){
+    const box = $f("f-ocost"); if(!box) return; const typed = {};
+    box.querySelectorAll(".oc-row").forEach(r=>{ const v = r.querySelector(".oc-c").value; if(String(v).trim() !== "") typed[r.dataset.q] = v; });
+    const offers = [...document.querySelectorAll("#f-offers .offer-row")].map(r=>({ qty: Number(r.querySelector(".of-qty").value) || 1, free: r.querySelector(".of-free").checked ? 1 : 0 }));
+    this._ocTyped = typed; try{ this.ocFill(this.editingSlug || $f("f-slug").value.trim(), offers); } finally { this._ocTyped = null; }
   },
   onProductTypeChange(){
     const t = $f("f-type").value;
@@ -4246,7 +4326,7 @@ const Admin = {
 
   saveProductDraft(){
     const p = this.collectProductForm();
-    if(!p.slug || !p.title){ toast("املأ الحقول الأساسية"); return }
+    if(!p.slug || !p.title){ this.prodTab("basic"); toast("املأ الحقول الأساسية"); return }
     this.pending = this.pending.filter(x=>!(x.type==="product" && x.slug===p.slug));
     this.pending.push({ type:"product", slug:p.slug, data:p, date:Date.now() });
     this.savePending();
@@ -4258,8 +4338,9 @@ const Admin = {
   async publishProduct(data, costRaw){
     const p = data || this.collectProductForm();
     const cr = costRaw !== undefined ? costRaw : (data ? undefined : $f("f-cost").value);   // سعر الشراء يُحفظ في بيانات المدير الخاصة لا في data.js العامة
+    if(!data){ if(!p.slug || !p.title) this.prodTab("basic"); else if(!p.price) this.prodTab(p.type === "variable" || p.type === "grouped" ? "types" : "price"); }
     if(!p.slug || !p.title || !p.price){ toast(p.type === "variable" ? "ولّد التنويعات وحدّد أسعارها" : p.type === "grouped" ? "اختر المنتجات المجمّعة" : "املأ الحقول الأساسية"); return }
-    const _terr = this.validateProductType(p); if(_terr){ toast("⚠️ " + _terr); return }
+    const _terr = this.validateProductType(p); if(_terr){ if(!data) this.prodTab("types"); toast("⚠️ " + _terr); return }
     API.saveProduct(this.key, p); // سجل في Google Sheets (تاريخي فقط — المصدر الحقيقي للموقع هو data.js أدناه)
     const i = this.products.findIndex(x=>x.slug===p.slug);
     if(i>=0) this.products[i]=p; else this.products.push(p);
@@ -6444,7 +6525,7 @@ const Admin = {
   /* محرّر «تكلفة العروض» في نافذة المنتج: صف لكل عرض بصيغته كما هو («عرض 2+1 مجاناً»، «عرض ×2»، «عرض ×1») وحقل تكلفته الفعلية؛ يُحفظ في بيانات المدير الخاصة لا في data.js العامة */
   ocLabel(o){ const q = Number(o.qty) || 1; return o.free && q > 1 ? "عرض " + (q - 1) + "+1 مجاناً" : "عرض ×" + q; },
   ocFill(slug, offers){
-    const box = $f("f-ocost"); if(!box) return; const have = (this.fin.oc || {})[slug] || {}, unit = Number(($f("f-cost") || {}).value) || Number((this.fin.costs || {})[slug]) || 0, rows = {};
+    const box = $f("f-ocost"); if(!box) return; const have = Object.assign({}, (this.fin.oc || {})[slug] || {}, this._ocTyped || {}), unit = Number(($f("f-cost") || {}).value) || Number((this.fin.costs || {})[slug]) || 0, rows = {};
     rows[1] = ["عرض ×1"]; (offers || []).forEach(o=>{ const q = Math.floor(Number(o && o.qty)); if(q > 0){ (rows[q] = rows[q] || []).push(this.ocLabel(o)); } });
     box.innerHTML = ""; Object.keys(rows).sort((a,b)=>a - b).forEach(q=>{
       const d = document.createElement("div"); d.className = "oc-row"; d.dataset.q = q; d.style.cssText = "display:flex;gap:.5rem;margin:.3rem 0;align-items:center";
@@ -11759,7 +11840,7 @@ if(Admin.phpMode()){
 <script src="assets/js/admin-social.js?v=8a73808a"></script>
 <script src="assets/js/admin-payments.js?v=2821868e"></script>
 <script src="assets/js/seo-box.js?v=aa1d6fc2"></script>
-<script src="assets/js/admin-seo.js?v=de4b03e8"></script>
+<script src="assets/js/admin-seo.js?v=768a67b7"></script>
 <script src="assets/js/admin-blog.js?v=98b5bb66"></script>
 <script src="assets/js/admin-agency.js?v=40636a52"></script>
 <script src="assets/js/speed-core.js?v=408e90a9"></script>

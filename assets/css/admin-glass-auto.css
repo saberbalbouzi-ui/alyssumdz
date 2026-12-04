@@ -32,6 +32,7 @@ html.glass .stat div{background:rgba(255,255,255,.06)}
 html.glass .stat span{color:var(--g-mut)}
 html.glass .modal{background:rgba(255,255,255,.06)}
 html.glass .modal.xl .action-bar{background:rgba(255,255,255,.06)}
+html.glass .pm-tabs{background:rgba(9,24,18,.99)}
 html.glass .action-bar{background:rgba(255,255,255,.06)}
 html.glass .badge-draft{color:hsl(44,90%,70%)}
 html.glass .diff-box{background:rgba(255,255,255,.06)}
