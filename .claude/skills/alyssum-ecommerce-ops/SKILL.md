@@ -87,7 +87,7 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 مرآة عنصر `orderorig`: تبويبات محتوى/تنسيق/متقدم (`Admin.coTab`)، ومجموعتا «المحتوى»/«خيارات العرض» قابلتا للطيّ (`Admin.coAcc`)، وتنسيق عام `oc.bg/tc/bd/ac/bt/fb/tb/cb/wb/r/z/ol` (`CO_STYLE`، `__ocStyleCss` في app.js). إعداد جديد في العنصر ⟵ أضفه في العام بالمفتاح نفسه.
 
 ## تأكيد الطلب اليدوي تلقائياً
-`Admin.manConfOn/setManConf` (مطفأ افتراضياً، محلي + `Priv manconf`) وخانة `mo-autoc` في admin-manualorder.js تستدعي `confirmOrder`؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.
+الطلب اليدوي الجديد يُؤكَّد دائماً بالكود في admin-manualorder.js (`autoC = mode !== "edit"`، تستدعي `confirmOrder`) بلا خانة ولا إعداد (حُذفت `mo-autoc` و`manConfOn/setManConf` في v1.89.1666)؛ الإرسال للشركة يتبع `autoOpt("send")`. اختبار: `scripts/test-manual-autoconfirm.js`.
 
 ## رسالة جماعية حسب المنتج (العملاء)
 **العملاء الموحَّد (v1.89.1657؛ كان إعادة الشراء + العملاء + الزبائن الأوفياء):** صفحة واحدة في `admin-customers.js`: كل الزبائن حسب الهاتف + فلتر المنتج (`canonizer`: يوحّد تسميات المنتج بالـslug المحفوظ مع البند ثم بمطابقة الاسم المطبَّع ثم بدمج يدوي `notes.aliases` في `customers.json`) + شرائح جديدة `due` (جاهز لإعادة الشراء من `Admin.repeatCandidates`) و`loyal` (مسلَّمة ≥ `loyalty.threshold`). الإرسال: `act(kind,c)` ← `resale` (`Admin.sendRepeat(ph,cand)` بكود شخصي) أو `loyal`/`gift` (واتساب بنص `loyalty.message`/`loyalty.giftMessage`)، وطابور جماعي (نقرة لكل زبون)، والحالة من `alyssum_repeat_sent` و`alyssum_loyalty_flags`. «الرسائل والهدايا» داخل الصفحة تكتب `repeat.json` عبر `Admin.saveRepeat(silent,R)` و`loyalty.json` عبر `Admin.saveLoyalty(L)`. التبويبان القديمان `repeat`/`loyalty` يحوّلان إلى العملاء (الشريحة due/loyal) ولا زر لهما. اختبار: `scripts/test-customers-unified.js`.
@@ -100,4 +100,3 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 ## إعدادات إضافة النموذج تُولَّد من تعريف عنصر المحرر (v1.89.1572)
 `Admin.ofdSpec()` تقرأ `PB.WIDGETS.orderorig.ctl` (مع `OF_SKIP` لما يخصّ صفحة بعينها) وتُولّد الحقول؛ القيم المخالِفة للافتراضي في `ofd` (مفاتيح العنصر)، و`oc` مشتقّ بـ`PB.ofParam`. **تحكّم جديد في العنصر يظهر في الإضافة تلقائياً**؛ لا تكتب حقولاً يدوية. اختبار: `test-checkout-oc.js`.
 
-- v1.89.1664: خانة `mo-autoc` (تأكيد تلقائي بعد الحفظ) في أسفل نافذة الطلب اليدوي فوق أزرار الحفظ، وتلميحها آخر بطاقة `#auto-reg-card`.
