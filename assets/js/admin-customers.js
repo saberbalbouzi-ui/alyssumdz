@@ -158,6 +158,7 @@ const AdminCustomers = (() => {
     cube:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
     search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
     filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    refresh:'<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>', braces:'<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>', layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>', ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>', eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>', pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 9c0 3 3 6 6 6l1.2-1.6-2-1-1 .7c-.8-.4-1.5-1.1-1.9-1.9l.7-1-1-2z"/>',
     chl:'<path d="m15 18-6-6 6-6"/>', chr:'<path d="m9 18 6-6-6-6"/>', chd:'<path d="m6 9 6 6 6-6"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     adduser:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
@@ -171,7 +172,7 @@ const AdminCustomers = (() => {
   const VALID = /^0[567]\d{8}$/;
   const dshort = v => { const d = v ? new Date(v) : null; if (!d || isNaN(d)) return "—"; const p2 = n => String(n).padStart(2, "0"), y = String(d.getFullYear()); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + '/<span class="yf">' + y + '</span><span class="yh">' + y.slice(2) + "</span>"; };
   let tab = "customers", fOpen = false, pSort = "spend", curTpl = "", candPref = [];
-  const bk = { aud: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false };
+  const bk = { aud: "all", mode: "product", seg: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false, pOpen: false, tplOpen: false, varOpen: false };
   const BK_TEXT = "مرحباً {name}،\nلدينا ما يهمّك من {product}:\n{link}\nيسعدنا خدمتك دائماً.";
   const optedOut = k => !!(((notes.notes || {})[k]) || {}).optout;
   const isBlocked = c => { const a = A(); return !!c.blocked || !!(a && a.isBlacklisted && a.isBlacklisted(c.key)); };
@@ -199,7 +200,7 @@ const AdminCustomers = (() => {
   }
   const TABS = [["customers", "العملاء", "users"], ["bulk", "الرسائل الجماعية", "send"], ["loyalty", "الولاء والمكافآت", "gift"]];
   const SEGS = [["all", "الكل"], ["due", "جاهز لإعادة الشراء"], ["loyal", "وفي"], ["new", "جديد"], ["repeat", "متكرر"], ["vip", "VIP"], ["inactive", "خامل"], ["risk", "مخاطرة"]];
-  const BTNX = /(\.cx-(?:tab|kpi|k[1-4]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb)(?:\.on|\.r|\.l)?)(?![\w-])/g;
+  const BTNX = /(\.cx-(?:tab|kpi|k[1-5]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb|md|tbn|sb|rb)(?:\.on|\.r|\.l)?)(?![\w-])/g;
   function css() {
     return CSSX().replace(BTNX, "$1:not(#_)");
   }
@@ -226,11 +227,11 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
 #customers-app .cx-th{display:flex;align-items:center;gap:.1rem;flex-wrap:wrap}#customers-app .cx-th img,#customers-app .cx-th i{width:24px;height:24px;border-radius:7px;object-fit:cover;background:var(--cx-soft);display:inline-grid;place-items:center;font-style:normal;font-size:.6rem;color:var(--cx-mut)}#customers-app .cx-th i.m{font-weight:800}
 #customers-app .cx-pl{display:inline-flex;align-items:center;gap:.2rem;padding:.2rem .4rem;border-radius:999px;max-width:100%;box-sizing:border-box;font-size:9.5px;overflow-wrap:normal;word-break:normal;text-align:center;font-weight:800;line-height:1.25}#customers-app .cx-pl .cx-i{width:12px;height:12px;flex:0 0 auto}#customers-app .cx-pl.loyal{background:#dff6d8;color:#1d7a2e}#customers-app .cx-pl.due{background:#e2eefd;color:#1d5fb8}#customers-app .cx-pl.act{background:#ffe9d6;color:#c2570a}#customers-app .cx-pl.new{background:#e5ecf5;color:#334a6b}#customers-app .cx-pl.idle{background:#eceff3;color:#5b6676}#customers-app .cx-pl.risk{background:#fde3e3;color:#a51d1d}
 #customers-app .cx-kb{width:18px;height:26px;border:0!important;border-radius:8px;background:transparent!important;color:var(--cx-mut)!important;display:grid;place-items:center;cursor:pointer;padding:0}
-#customers-app .cx-bot{display:flex;gap:.5rem;padding:.65rem;border-radius:22px;background:var(--cx-card);border:1px solid var(--cx-line);box-shadow:0 4px 18px rgba(16,24,40,.05);position:sticky;bottom:.5rem;z-index:5}#customers-app .cx-bot button{min-height:48px;border-radius:15px;font:inherit;font-size:.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:0 .6rem}#customers-app .cx-bp{flex:1.35 1 0;border:0;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123}#customers-app .cx-bp:disabled{opacity:.5;cursor:not-allowed}#customers-app .cx-bs{flex:1 1 0;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx)}
+#customers-app .cx-bot{display:flex;gap:.5rem;padding:.65rem;border-radius:22px;background:var(--cx-card);border:1px solid var(--cx-line);box-shadow:0 4px 18px rgba(16,24,40,.05);position:sticky;bottom:.5rem;z-index:5}.cx-bot{background:var(--cx-pop,#fff)}#customers-app .cx-bot button{min-height:48px;border-radius:15px;font:inherit;font-size:.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:0 .6rem}#customers-app .cx-bp{flex:1.35 1 0;border:0;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123}#customers-app .cx-bp:disabled{opacity:.5;cursor:not-allowed}#customers-app .cx-bs{flex:1 1 0;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx)}
 #customers-app .cx-empty{padding:1.4rem .5rem;text-align:center;color:var(--cx-mut);font-size:.84rem}
 #customers-app :is(pre,.cx-prev){font-family:inherit;font-size:.85rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;direction:rtl;text-align:right;overflow:hidden;margin:.3rem 0 .6rem;padding:.7rem .85rem;border-radius:14px;background:#f1f5f2;color:#1f2123;border:1px solid var(--cx-line)}#customers-app textarea{overflow:hidden!important;resize:none!important;scrollbar-width:none}#customers-app textarea::-webkit-scrollbar{display:none}#customers-app .cx-fm label{display:block;margin:.6rem 0 .2rem;font-weight:800;font-size:.82rem}#customers-app .cx-fm :is(input:not([type=checkbox]),select,textarea){width:100%;box-sizing:border-box;min-height:42px;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit}#customers-app .cx-fm textarea{min-height:120px}#customers-app .cx-note{margin:.5rem 0;padding:.6rem .75rem;border-radius:13px;background:var(--cx-soft);font-size:.8rem;line-height:1.6;color:var(--cx-mut)}#customers-app .cx-note b{color:var(--cx-tx)}#customers-app .cx-pre{white-space:pre-wrap;padding:.7rem;border-radius:14px;background:var(--cx-soft);font:inherit;font-size:.84rem;line-height:1.7;margin:.3rem 0}
 #customers-app .cx-bar{height:7px;border-radius:99px;background:var(--cx-soft);overflow:hidden;flex:1 1 100%}#customers-app .cx-bar i{display:block;height:100%;background:var(--cx-g2)}
-#customers-app button svg{stroke:currentColor!important}#customers-app .cx-pc.on{background:var(--cx-p2)!important;color:var(--cx-tx)}#customers-app .cc-rows>button{width:100%}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp,.cx-tab) :is(span,b,i,svg,small,div):not(#_){color:inherit}#customers-app .cx-pc .n2 b:not(#_):not(#__){color:#169a54}#customers-app .cx-pc .n1 b:not(#_):not(#__){color:var(--cx-tx)}#customers-app .cx-pc .n1:not(#_):not(#__),#customers-app .cx-pc .n2:not(#_):not(#__){color:var(--cx-mut)}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp){box-shadow:none!important}
+#customers-app button svg{stroke:currentColor!important}#customers-app .cx-pc.on{background:var(--cx-p2)!important;color:var(--cx-tx)}#customers-app .cc-rows>button{width:100%}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp,.cx-tab,.cx-md,.cx-tbn,.cx-sb,.cx-pop button) :is(span,b,i,svg,small,div,code):not(#_){color:inherit}#customers-app :is(.cx-md,.cx-tbn,.cx-sb,.cx-pop button) svg:not(#_){stroke:currentColor!important}#customers-app .cx-sb .l:not(#_){color:var(--cx-mut)}#customers-app .cx-pop code:not(#_){color:var(--cx-mut)}#customers-app .cx-pc .n2 b:not(#_):not(#__){color:#169a54}#customers-app .cx-pc .n1 b:not(#_):not(#__){color:var(--cx-tx)}#customers-app .cx-pc .n1:not(#_):not(#__),#customers-app .cx-pc .n2:not(#_):not(#__){color:var(--cx-mut)}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp){box-shadow:none!important}
 #customers-app .cx-t .dl{display:none}
 @media(max-width:560px){
 #customers-app .cx-t,#customers-app .cx-t tbody{display:block;width:100%}
@@ -244,6 +245,30 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
 #customers-app .cx-t td.od{font-size:.78rem}#customers-app .cx-t td.od b{font-weight:900}
 #customers-app .cx-t .cx-pl{font-size:.7rem}
 }
+#customers-app{--cx-pop:#ffffff;--cx-hl:#d9f5e3}
+html:not(.white) #customers-app{--cx-pop:#16241d;--cx-hl:rgba(47,191,117,.28)}
+#customers-app .cx-modes{margin:0 0 .7rem}#customers-app .cx-md{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:0 .8rem;font-size:.82rem}#customers-app .cx-md.on{background:var(--cx-g);color:#fff;border-color:var(--cx-g2)}#customers-app .cx-md .cx-i{flex:0 0 auto}
+#customers-app .cx-sr{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.5rem;border:1px solid var(--cx-line);border-radius:16px;background:var(--cx-card)}
+#customers-app .cx-sb{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:.55rem;min-height:46px;padding:0 .5rem;border:0;background:transparent;color:var(--cx-tx);font:inherit;font-size:.86rem;cursor:pointer;text-align:start;margin:0}#customers-app .cx-sb .l{color:var(--cx-mut);font-weight:700;white-space:nowrap}#customers-app .cx-sb b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:900}#customers-app .cx-sb img,#customers-app .cx-pth{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--cx-soft);display:grid;place-items:center}
+#customers-app .cx-chv{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--cx-soft);flex:0 0 auto;margin-inline-start:auto}
+#customers-app select#bk-seg{flex:1;min-height:38px;border:0;background:transparent;color:var(--cx-tx);font:inherit;font-weight:900;appearance:none;min-width:0;padding:0}
+#customers-app .cx-pill2{display:inline-flex;align-items:center;gap:.4rem;min-height:38px;padding:0 .8rem;border-radius:12px;background:#d9f5e3;color:#11633b;font-weight:800;font-size:.8rem;white-space:nowrap}html:not(.white) #customers-app .cx-pill2{background:rgba(47,191,117,.2);color:#8ff0b8}
+#customers-app .cx-pp{margin-top:.55rem}
+#customers-app .cx-tb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}#customers-app .cx-dd{position:relative}
+#customers-app .cx-tbn{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .85rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(16,24,40,.06)}
+#customers-app .cx-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:20;min-width:190px;padding:.3rem;border-radius:14px;border:1px solid var(--cx-line);background:var(--cx-pop);box-shadow:0 12px 30px rgba(16,24,40,.22)}#customers-app .cx-pop button:not(#_){background-image:none;box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:40px;padding:0 .7rem;border:0;border-radius:10px;background:transparent;color:var(--cx-tx);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:start}#customers-app .cx-pop button:hover{background:var(--cx-soft)}#customers-app .cx-pop code{direction:ltr;color:var(--cx-mut);font-size:.74rem}
+#customers-app .cx-ta{position:relative;border:1px solid var(--cx-line);border-radius:16px;background:var(--cx-card);overflow:hidden}
+#customers-app .cx-ta textarea{display:block;box-sizing:border-box;width:100%;margin:0;padding:.75rem .9rem 2rem;border:0;font:inherit;font-size:.9rem;line-height:1.9;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;direction:rtl;text-align:start}
+#customers-app .cx-ta textarea{position:relative;background:transparent!important;color:var(--cx-tx);box-shadow:none!important;outline:0;min-height:150px}
+#customers-app .cx-cnt{position:absolute;bottom:.5rem;inset-inline-end:.8rem;font-size:.74rem;color:var(--cx-mut);direction:ltr}
+#customers-app .cx-wa{display:flex;align-items:flex-start;gap:.6rem;padding:.8rem;border-radius:16px;background:#ece7dd;background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1px);background-size:14px 14px}html:not(.white) #customers-app .cx-wa{background-color:#16241d}
+#customers-app .cx-wai{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center}
+#customers-app .cx-wa .cx-pre{flex:1;min-width:0;margin:0;background:#fff;color:#1f2123;border-radius:14px 14px 14px 4px;padding:.65rem .8rem;box-shadow:0 1px 3px rgba(0,0,0,.12)}#customers-app .cx-wa .cx-pre b{font-weight:900}#customers-app .cx-wa .cx-pre .lk{color:#1a56c8;text-decoration:underline;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%}
+#customers-app .cx-okl{display:flex;gap:.5rem;align-items:center;margin:.7rem 0;font-weight:700;font-size:.84rem}#customers-app .cx-okl input{width:auto}
+#customers-app .cx-rb{flex:0 0 52px;padding:0;display:grid;place-items:center;border-radius:50%;min-height:52px}
+#customers-app .cx-k5{background:linear-gradient(135deg,#fff1d6,#fffaf0);border-color:#f3dfb0;color:#c98a12}html:not(.white) #customers-app .cx-k5{background:rgba(240,180,60,.16);color:#f0c060}
+#customers-app .cx-bk .cx-kpi b{margin-top:.1rem}
+@media(max-width:559px){#customers-app .cx-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}#customers-app .cx-md{min-width:0;padding:0 .3rem;font-size:.74rem;justify-content:center}}
 @media(min-width:700px){#customers-app .cx-kpi b{font-size:1.4rem}#customers-app .cx-kpi span{font-size:.8rem}#customers-app .cx-tab{font-size:.9rem}#customers-app .cx-q{font-size:.86rem;min-height:104px}#customers-app .cx-pc{flex-basis:19%}#customers-app table.cx-t{font-size:.84rem}#customers-app .cx-t th{font-size:.8rem}#customers-app .cx-nm b{font-size:.92rem}#customers-app .cx-nm small{font-size:.78rem}#customers-app .cx-av{width:34px;height:34px}#customers-app .cx-th img,#customers-app .cx-th i{width:32px;height:32px}#customers-app .cx-pl{font-size:.76rem;padding:.25rem .6rem}}
 </style>`;
   }
@@ -349,27 +374,63 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
       <button type="button" class="cx-bp" style="width:100%;min-height:48px;border-radius:15px;border:0;font:inherit;font-weight:900;cursor:pointer" data-bk="start" id="bk-start" ${bk.ok && n ? "" : "disabled"}>بدء الإرسال (${fm(n)} عميل)</button>
       <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك.</div>`;
   }
-  function viewBulk(all) {
-    const prods = prodStats(all), segs = SEGS.slice(1).concat((notes.segments || []).map(g => ["c:" + g.id, g.name]));
-    if (!bk.text) bk.text = BK_TEXT;
-    const aud = [["all", "كل العملاء"]].concat(segs.filter(x => x[0] !== "risk")).concat(bk.keys.size ? [[bk.aud === "list" ? "list" : "picked", "المحدَّدون من القائمة (" + bk.keys.size + ")"]] : []);
-    return `<div class="cx-card cx-fm"><div class="cx-ct">${IC("users", 20)}١. المستلمون</div>
-      <label for="bk-aud">الفئة</label><select id="bk-aud">${aud.map(([id, l]) => `<option value="${esc(id)}" ${bk.aud === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
-      <label>حسب المنتج (اختياري — يكفي أن يكون اشترى أحدها)</label><div class="cx-chips">${prods.length ? prods.map(p => `<button type="button" class="cx-chip ${bk.prods.has(p.key) ? "on" : ""}" data-bkprod="${esc(p.key)}">${esc(p.title)}<b>${fm(p.n)}</b></button>`).join("") : '<span class="cc-muted">لا منتجات مُسلَّمة بعد</span>'}</div></div>
-    <div class="cx-card cx-fm"><div class="cx-ct">${IC("send", 20)}٢. الرسالة</div>
-      <label for="bk-kind">نوع الرسالة</label><select id="bk-kind"><option value="bulk" ${bk.kind === "bulk" ? "selected" : ""}>رسالة حرة</option><option value="offer" ${bk.kind === "offer" ? "selected" : ""}>عرض خاص بكود شخصي</option><option value="loyal" ${bk.kind === "loyal" ? "selected" : ""}>رسالة وفاء</option>${giftOn() ? `<option value="gift" ${bk.kind === "gift" ? "selected" : ""}>مكافأة الوفاء</option>` : ""}</select>
-      ${bk.kind === "bulk" ? `<label for="bk-text">نص الرسالة</label><textarea id="bk-text" rows="6">${esc(bk.text)}</textarea><div class="cc-toks cx-chips" style="margin-top:.4rem"><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{name}">الاسم</button><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{product}">المنتج</button><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{link}">رابط المنتج</button></div>`
-        : `<div class="cx-note">نص هذه الرسالة وقيمة العرض أو المكافأة تُضبط من قسم «الولاء والمكافآت». <button type="button" class="cx-chip" data-tab="loyalty">فتح الإعدادات</button></div>`}
-      <label for="bk-name">اسم الحملة (اختياري)</label><input id="bk-name" value="${esc(bk.name)}" maxlength="60" placeholder="مثال: عرض عسل التركيز"></div>
-    <div class="cx-card cx-fm"><div class="cx-ct">${IC("check", 20)}٣. المعاينة والتأكيد</div><div id="bk-sum">${bulkSummary(all)}</div></div>`;
+  const BK_TPLS = [["ترحيب وعرض", BK_TEXT], ["تذكير بإعادة الشراء", "مرحباً {name}،\nبما أنك جربت {product} من قبل، يسعدنا أن نقدم لك عرضاً خاصاً لإعادة الشراء لفترة محدودة فقط!\nاطلبه الآن من هنا: {link}"], ["شكراً لثقتك", "مرحباً {name}،\nشكراً لثقتك بنا، نتمنى أن يكون {product} قد نال إعجابك.\nيمكنك طلبه مجدداً من هنا: {link}"]];
+  const BK_VARS = [["{name}", "الاسم"], ["{product}", "المنتج"], ["{link}", "رابط المنتج"]], BK_MODES = [["product", "حسب المنتج", "cube"], ["segment", "حسب الفئة", "tag"], ["due", "إعادة الشراء", "refresh"], ["loyal", "العملاء الأوفياء", "crown"], ["manual", "تحديد يدوي", "users"]];
+  function syncAud() { bk.aud = bk.mode === "product" ? "all" : bk.mode === "segment" ? bk.seg : bk.mode === "manual" ? "list" : bk.mode; if (bk.mode !== "product") bk.prods = new Set(); }
+    function bulkSummary(all) {
+    const { list, dups } = bulkAudience(all), el = eligible(list), s = el.skip, n = el.ok.length, first = el.ok[0], sk = [];
+    if (s.phone) sk.push("رقم غير صالح: " + s.phone); if (s.blocked) sk.push("قائمة سوداء: " + s.blocked); if (s.optout) sk.push("أوقفوا الرسائل التسويقية: " + s.optout);
+    let prev = ""; try { prev = first ? msgFor(bk.kind, first, bk.text) : ""; } catch (_) { prev = ""; }
+    let hp = esc(prev).replace(/(https?:\/\/[^\s<]+)/g, '<span class="lk">$1</span>'); try { const pn = first && candidate(first).product; if (pn) hp = hp.split(esc(pn)).join("<b>" + esc(pn) + "</b>"); } catch (_) { }
+    return `<div class="cx-note">المستلمون: <b>${fm(n)} عميل</b>${sk.length ? "<br>استُبعد: " + sk.join(" · ") : ""}${dups > 0 ? "<br>اشتروا أكثر من منتج محدَّد ويُحتسبون مرة واحدة (تكرار " + dups + ")" : ""}</div>
+      ${first ? `<div class="cc-muted" style="font-size:.78rem;margin:.2rem 0">معاينة الرسالة كما تصل إلى ${esc(first.name === "—" ? first.phone : first.name)}</div><div class="cx-wa"><div class="cx-pre">${hp}</div><span class="cx-wai">${IC("wa", 24)}</span></div>` : '<div class="cx-empty">لا يوجد مستلمون صالحون بهذه الاختيارات.</div>'}
+      <label class="cx-okl"><input type="checkbox" id="bk-ok" ${bk.ok && n ? "checked" : ""} ${n ? "" : "disabled"}> راجعتُ الرسالة وعدد المستلمين وأؤكد الإرسال</label>
+      <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك.</div>`;
   }
-  function bulkRefresh() { const s = $("bk-sum"); if (s) s.innerHTML = bulkSummary(dataset()); }
-  function bulkInput(e) { const id = e.target.id; if (id === "bk-text") { bk.text = e.target.value; bk.ok = false; bulkRefresh(); } else if (id === "bk-name") bk.name = e.target.value; }
-  function bulkChange(t) { if (t.id === "bk-aud") { bk.aud = t.value; bk.ok = false; render(); } else if (t.id === "bk-kind") { bk.kind = t.value; bk.ok = false; render(); } else if (t.id === "bk-ok") { bk.ok = t.checked; const b = $("bk-start"); if (b) b.disabled = !t.checked; } }
+  function bulkBar(all) { const n = eligible(bulkAudience(all).list).ok.length; return `<button type="button" class="cx-bp" data-bk="start" id="bk-start" ${bk.ok && n ? "" : "disabled"}>${IC("send", 18)}بدء الإرسال (${fm(n)} عميل)</button><button type="button" class="cx-bs cx-rb" data-bk="copy" aria-label="نسخ أرقام المستلمين" ${n ? "" : "disabled"}>${IC("copy", 18)}</button>`; }
+  function viewBulk(all) {
+    syncAud();
+    const prods = prodStats(all), segs = SEGS.slice(1).filter(x => !["risk", "due", "loyal"].includes(x[0])).concat((notes.segments || []).map(g => ["c:" + g.id, g.name]));
+    if (!bk.text) bk.text = BK_TEXT;
+    const { list } = bulkAudience(all), el = eligible(list), sk = el.skip, ex = (sk.phone || 0) + (sk.blocked || 0) + (sk.optout || 0), sp = el.ok.reduce((n, c) => n + c.spend, 0);
+    const kp = `<div class="cx-kpis cx-bk"><div class="cx-kpi cx-k5">${IC("star", 22)}<span>عملاء أوفياء</span><b>${fm(all.filter(c => c.segments.includes("loyal")).length)}</b></div><div class="cx-kpi cx-k1">${IC("cart", 22)}<span>مشتريات سابقة</span><b>${fm(sp)} دج</b></div><div class="cx-kpi cx-k2">${IC("users", 22)}<span>عملاء مستهدفون</span><b>${fm(el.ok.length)}</b></div><div class="cx-kpi cx-k3">${IC("ban", 22)}<span>مستبعدون</span><b>${fm(ex)}</b></div></div>`;
+    const sel = prods.filter(x => bk.prods.has(x.key)), one = sel[0];
+    const pname = !sel.length ? "كل المنتجات" : sel.length === 1 ? one.title : one.title + " + " + (sel.length - 1);
+    const thumb = one && one.img ? `<img src="${esc(one.img)}" alt="">` : `<span class="cx-pth">${IC("cube", 18)}</span>`;
+    const pill = '<span class="cx-pill2">' + IC("users", 15) + "العملاء المحدَّدون: " + fm(el.ok.length) + "</span>";
+    let inner = "", more = "";
+    if (bk.mode === "product") { inner = `<button type="button" class="cx-sb" data-bk="ptoggle" aria-expanded="${bk.pOpen}"><span class="l">المنتج</span>${thumb}<b>${esc(pname)}</b><span class="cx-chv">${IC("chd", 16)}</span></button>`; more = bk.pOpen ? `<div class="cx-chips cx-pp">${prods.length ? prods.map(p => `<button type="button" class="cx-chip ${bk.prods.has(p.key) ? "on" : ""}" data-bkprod="${esc(p.key)}">${esc(p.title)}<b>${fm(p.n)}</b></button>`).join("") : '<span class="cc-muted">لا منتجات مُسلَّمة بعد</span>'}</div>` : ""; }
+    else if (bk.mode === "segment") inner = `<label class="cx-sb" for="bk-seg"><span class="l">الفئة</span><select id="bk-seg"><option value="all" ${bk.seg === "all" ? "selected" : ""}>كل العملاء</option>${segs.map(([id, l]) => `<option value="${esc(id)}" ${bk.seg === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select><span class="cx-chv">${IC("chd", 16)}</span></label>`;
+    else if (bk.mode === "manual") inner = `<div class="cx-sb"><span class="l">المحدَّدون من القائمة</span><b>${fm(bk.keys.size)}</b>${bk.keys.size ? "" : `<button type="button" class="cx-chip" data-tab="customers">اختر من قائمة العملاء</button>`}</div>`;
+    else inner = `<div class="cx-sb"><span class="l">${bk.mode === "due" ? "جاهزون لإعادة الشراء" : "عملاء أوفياء"}</span></div>`;
+    const row = `<div class="cx-sr">${inner}${pill}</div>${more}`;
+    const free = bk.kind === "bulk";
+    return kp + `<div class="cx-card cx-fm"><div class="cx-ct">${IC("users", 20)}١. اختيار المستلمين</div>
+      <div class="cx-chips cx-modes">${BK_MODES.map(m => `<button type="button" class="cx-chip cx-md ${bk.mode === m[0] ? "on" : ""}" data-bkmode="${m[0]}">${IC(m[2], 16)}${m[1]}</button>`).join("")}</div>
+      ${row}</div>
+    <div class="cx-card cx-fm"><div class="cx-ct">${IC("pen", 20)}٢. محتوى الرسالة</div>
+      <label for="bk-kind">نوع الرسالة</label><select id="bk-kind"><option value="bulk" ${bk.kind === "bulk" ? "selected" : ""}>رسالة حرة</option><option value="offer" ${bk.kind === "offer" ? "selected" : ""}>عرض خاص بكود شخصي</option><option value="loyal" ${bk.kind === "loyal" ? "selected" : ""}>رسالة وفاء</option>${giftOn() ? `<option value="gift" ${bk.kind === "gift" ? "selected" : ""}>مكافأة الوفاء</option>` : ""}</select>
+      ${free ? `<div class="cx-tb"><div class="cx-dd"><button type="button" class="cx-tbn" data-bk="vtoggle">${IC("braces", 16)}إدراج متغير${IC("chd", 14)}</button>${bk.varOpen ? `<div class="cx-pop">${BK_VARS.map(v => `<button type="button" data-ins="bk-text" data-tok="${v[0]}">${v[1]} <code>${v[0]}</code></button>`).join("")}</div>` : ""}</div>
+        <div class="cx-dd"><button type="button" class="cx-tbn" data-bk="ttoggle">${IC("layers", 16)}قوالب جاهزة${IC("chd", 14)}</button>${bk.tplOpen ? `<div class="cx-pop">${BK_TPLS.map((t, i) => `<button type="button" data-tpl="${i}">${t[0]}</button>`).join("")}</div>` : ""}</div></div>
+        <div class="cx-ta"><textarea id="bk-text" rows="5" maxlength="500" aria-label="نص الرسالة">${esc(bk.text)}</textarea><span class="cx-cnt" id="bk-cnt">${bk.text.length} / 500</span></div>`
+        : `<div class="cx-note">نص هذه الرسالة وقيمة العرض أو المكافأة تُضبط من قسم «الولاء والمكافآت». <button type="button" class="cx-chip" data-tab="loyalty">فتح الإعدادات</button></div>`}</div>
+    <div class="cx-card cx-fm"><div class="cx-ct">${IC("eye", 20)}٣. المعاينة والتأكيد</div><div id="bk-sum">${bulkSummary(all)}</div></div>
+    <div class="cx-bot" id="bk-bar">${bulkBar(all)}</div>`;
+  }
+  function bulkRefresh() { const all = dataset(), s = $("bk-sum"); if (s) s.innerHTML = bulkSummary(all); const b = $("bk-bar"); if (b) b.innerHTML = bulkBar(all); }
+  function bulkInput(e) { const id = e.target.id; if (id === "bk-text") { bk.text = e.target.value; bk.ok = false; const c = $("bk-cnt"); if (c) c.textContent = bk.text.length + " / 500"; bulkRefresh(); } }
+  function bulkChange(t) { if (t.id === "bk-seg") { bk.seg = t.value; bk.ok = false; render(); } else if (t.id === "bk-kind") { bk.kind = t.value; bk.ok = false; render(); } else if (t.id === "bk-ok") { bk.ok = t.checked; const b = $("bk-start"); if (b) b.disabled = !t.checked; } }
   function bulkClick(e, all) {
+    const md = e.target.closest("[data-bkmode]"); if (md) { bk.mode = md.dataset.bkmode; bk.ok = false; bk.pOpen = false; if (bk.mode === "manual" && !bk.keys.size) bk.keys = new Set(); render(); return true; }
     const p = e.target.closest("[data-bkprod]"); if (p) { const k = p.dataset.bkprod; if (bk.prods.has(k)) bk.prods.delete(k); else bk.prods.add(k); bk.ok = false; render(); return true; }
-    const i = e.target.closest("[data-ins]"); if (i) { const ta = $(i.dataset.ins), tk = i.dataset.tok, s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s : ta.selectionEnd; ta.value = ta.value.slice(0, s) + tk + ta.value.slice(en); bk.text = ta.value; bk.ok = false; ta.focus(); ta.setSelectionRange(s + tk.length, s + tk.length); bulkRefresh(); return true; }
-    if (e.target.closest("[data-bk=start]")) { startCampaign(all); return true; }
+    const g = e.target.closest("[data-bk]"); if (g) { const k = g.dataset.bk;
+      if (k === "ptoggle") { bk.pOpen = !bk.pOpen; render(); return true; }
+      if (k === "vtoggle") { bk.varOpen = !bk.varOpen; bk.tplOpen = false; render(); return true; }
+      if (k === "ttoggle") { bk.tplOpen = !bk.tplOpen; bk.varOpen = false; render(); return true; }
+      if (k === "copy") { copyPhones(eligible(bulkAudience(all).list).ok); return true; }
+      if (k === "start") { startCampaign(all); return true; } }
+    const tp = e.target.closest("[data-tpl]"); if (tp) { bk.text = BK_TPLS[Number(tp.dataset.tpl)][1]; bk.tplOpen = false; bk.ok = false; render(); return true; }
+    const i = e.target.closest("[data-ins]"); if (i) { const ta = $(i.dataset.ins), tk = i.dataset.tok, s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s : ta.selectionEnd; const v = (ta.value.slice(0, s) + tk + ta.value.slice(en)).slice(0, 500); bk.text = v; bk.varOpen = false; bk.ok = false; render(); const t2 = $("bk-text"); if (t2) { t2.focus(); t2.setSelectionRange(Math.min(s + tk.length, v.length), Math.min(s + tk.length, v.length)); } return true; }
     return false;
   }
   function startCampaign(all) {
@@ -380,11 +441,11 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
   /* ── الإجراءات السريعة ── */
   function quick(kind, target) {
     bk.ok = false; bk.name = ""; bk.keys = new Set(); bk.prods = prodSel ? new Set([prodSel]) : new Set(); if (!bk.text) bk.text = BK_TEXT;
-    if (kind === "bulk-list") { bk.aud = "list"; bk.kind = "bulk"; bk.keys = new Set(target.map(c => c.key)); bk.prods = new Set(); }
-    else if (kind === "reward") { bk.aud = "loyal"; bk.kind = giftOn() ? "gift" : "loyal"; bk.prods = new Set(); }
-    else if (kind === "reorder") { bk.aud = "due"; bk.kind = "offer"; }
-    else if (kind === "offer") { bk.aud = "all"; bk.kind = "offer"; }
-    else { bk.aud = "all"; bk.kind = "bulk"; }
+    if (kind === "bulk-list") { bk.mode = "manual"; bk.kind = "bulk"; bk.keys = new Set(target.map(c => c.key)); bk.prods = new Set(); }
+    else if (kind === "reward") { bk.mode = "loyal"; bk.kind = giftOn() ? "gift" : "loyal"; bk.prods = new Set(); }
+    else if (kind === "reorder") { bk.mode = "due"; bk.kind = "offer"; }
+    else if (kind === "offer") { bk.mode = "segment"; bk.seg = "all"; bk.kind = "offer"; }
+    else { bk.mode = "product"; bk.kind = "bulk"; }
     tab = "bulk"; render(); try { window.scrollTo(0, 0); } catch (_) { }
   }
   /* ── قائمة إجراءات العميل (⋮) ── */

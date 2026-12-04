@@ -53,10 +53,14 @@ const { chromium } = require("playwright");
     // الرسائل الجماعية: استبعاد غير الصالح والقائمة السوداء، معاينة، تأكيد، منع التكرار
     click('[data-qa="bulk"]'); await wait(500);
     out.bulkTab = AdminCustomers.state().tab; out.sum1 = $("#bk-sum").textContent.replace(/\s+/g, " "); out.startDis0 = $("#bk-start").disabled; out.prev = ($(".cx-pre") || {}).textContent;
-    click('[data-bkprod="p:honey"]'); await wait(200); click('[data-bkprod="p:cream"]'); await wait(300);
+    out.modes = q(".cx-md").map(x => x.textContent.trim()).join("|"); out.bkKpi = q(".cx-bk .cx-kpi").map(x => x.querySelector("span").textContent).join("|");
+    click('[data-bk="ptoggle"]'); await wait(200); click('[data-bkprod="p:honey"]'); await wait(200); click('[data-bkprod="p:cream"]'); await wait(300);
     out.sum2 = $("#bk-sum").textContent.replace(/\s+/g, " ");
+    out.pillN = ($(".cx-pill2") || {}).textContent;
+    click('[data-bk="ttoggle"]'); await wait(200); out.tpls = q("[data-tpl]").length; click('[data-tpl="1"]'); await wait(300); out.tplText = $("#bk-text").value; out.cnt = $("#bk-cnt").textContent;
+    click('[data-bk="vtoggle"]'); await wait(200); click('[data-tok="{name}"]'); await wait(300); out.afterIns = $("#bk-text").value.includes("{name}") && $("#bk-text").value.length > out.tplText.length;
     click("#bk-ok"); await wait(200); out.startDis1 = $("#bk-start").disabled; opened.length = 0;
-    setv("bk-name", "حملة تجريبية"); click("#bk-start"); await wait(500);
+    click("#bk-start"); await wait(500);
     out.qTitle = ($("#customers-app .cc-overlay h3") || {}).textContent; click("#sq-next"); await wait(400); out.qOpened = opened.length; out.qBody = $("#sq-body p").textContent;
     click("#customers-app .cc-overlay [data-x]"); await wait(500);
     
@@ -88,6 +92,7 @@ const { chromium } = require("playwright");
   t("التبويبان القديمان يفتحان العملاء بشريحتيهما", R.repState.segment === "due" && R.loyState.segment === "loyal", { a: R.repState, b: R.loyState });
   t("قائمة ⋮: سارة (إعادة بيع)، أحمد الوفي (+وفاء)، وبعد تفعيل الهدية (+مكافأة)؛ والرسالة برقم الزبون ونصه", R.menuSara.includes("resale") && !R.menuSara.includes("loyal") && R.menuAhmed.includes("loyal") && !R.menuAhmed.includes("gift") && R.menuGift.includes("gift") && R.resale.length === 1 && R.resale[0].to === "213550000002" && /خصم 15/.test(R.resale[0].text) && /4 طلبات/.test(R.loyalMsg[0] || "") && /عينة مجانية 50غ/.test(R.giftMsg[0] || "") && !!R.flags.rewarded, R);
   t("الرسائل الجماعية: مستلمون 5 (استُبعد رقم غير صالح 1 وقائمة سوداء 1)، معاينة بالاسم، والإرسال معطَّل حتى التأكيد", R.bulkTab === "bulk" && /5 عميل/.test(R.sum1) && /رقم غير صالح: 1/.test(R.sum1) && /قائمة سوداء: 1/.test(R.sum1) && R.startDis0 && /مرحباً/.test(R.prev || ""), { s: R.sum1, d: R.startDis0, p: R.prev });
+  t("تصميم الرسائل الجماعية: خمسة أنماط اختيار، مؤشرات بالترتيب (أوفياء، مشتريات سابقة، مستهدفون، مستبعدون)، قوالب جاهزة تملأ النص وعدّاد حروف وإدراج متغير ومنتقي منتج وعدد المحدَّدين", R.modes === "حسب المنتج|حسب الفئة|إعادة الشراء|العملاء الأوفياء|تحديد يدوي" && R.bkKpi === "عملاء أوفياء|مشتريات سابقة|عملاء مستهدفون|مستبعدون" && R.tpls === 3 && /إعادة الشراء/.test(R.tplText) && /\/ 500/.test(R.cnt) && R.afterIns && /العملاء المحدَّدون: 3/.test(R.pillN), { m: R.modes, k: R.bkKpi, t: R.tpls, c: R.cnt, a: R.afterIns, p: R.pillN });
   t("منع التكرار: عسل + كريمة ← أحمد يُحتسب مرة واحدة (3 مستلمين، تكرار 1)، ويُفعَّل الزر بعد التأكيد فقط", /3 عميل/.test(R.sum2) && /تكرار 1/.test(R.sum2) && R.startDis1 === false, { s: R.sum2, d: R.startDis1 });
   t("بدء الإرسال لا يرسل تلقائياً: طابور واحد، نقرة واحدة تفتح واتساب لعميل واحد، ", R.qOpened === 1 && /1 من 3/.test(R.qBody), { o: R.qOpened, b: R.qBody });
   t("إيقاف الرسائل التسويقية لعميل يستبعده من المستلمين (5 ← 4)", /4 عميل/.test(R.sum3) && /أوقفوا الرسائل التسويقية: 1/.test(R.sum3), R.sum3);

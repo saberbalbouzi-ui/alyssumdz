@@ -15,9 +15,10 @@ const app=document.querySelector("#customers-app");const tag=app.querySelector("
 const out={scroll:[...app.querySelectorAll("*")].filter(sc).length,page:document.documentElement.scrollWidth>innerWidth+1,tag:tag&&tag.textContent,tagFull:tag&&tag.scrollWidth<=tag.clientWidth+1&&tag.scrollHeight<=tag.clientHeight+6&&getComputedStyle(tag).textOverflow!=="ellipsis",mscroll:!!app.querySelector("table.m-scroll,.hs-bar.on")||sc(app.querySelector(".cx-t")||app)};
 app.querySelector("[data-act=flt]").click();await w(300);app.querySelector("[data-act=merge]").click();await w(500);const ov=app.querySelector(".cc-overlay");out.mergeScroll=[...ov.querySelectorAll("*")].filter(sc).length;out.mergeBg=getComputedStyle(ov.querySelector(".cc-detail")).backgroundColor;ov.remove();
 app.querySelector("tr[data-customer]").click();await w(500);const ov2=app.querySelector(".cc-overlay");out.detailScroll=[...ov2.querySelectorAll("*")].filter(sc).length+(ov2.querySelector(".cc-detail").scrollWidth>ov2.querySelector(".cc-detail").clientWidth+1?1:0);
-return out});
+ov2.remove();app.querySelector("[data-qa=bulk]").click();await w(500);out.bulkScroll=[...app.querySelectorAll("*")].filter(sc).length+(document.documentElement.scrollWidth>innerWidth+1?1:0);const ta=app.querySelector("#bk-text");out.taOk=!!ta&&ta.scrollHeight<=ta.clientHeight+6;return out});
 t(label+": بلا سحب أفقي في الصفحة والنوافذ",r.scroll===0&&!r.page&&!r.mscroll&&r.mergeScroll===0&&r.detailScroll===0,r);
 t(label+": اسم المنتج كامل في بطاقة المنتج",r.tag&&r.tag.includes("الطويل جداً")&&r.tagFull,r);
+t(label+": الرسائل الجماعية بلا سحب أفقي ومربع النص بلا شريط",r.bulkScroll===0&&r.taOk,r);
 t(label+": نافذة الدمج بيضاء",/255, 255, 255/.test(r.mergeBg),r);
 t(label+": بلا أخطاء JS",errs.length===0,errs);await c.close()}
 await b.close();process.exit(bad?1:0)})();
