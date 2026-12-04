@@ -39,7 +39,7 @@ html.glass .sbx{--sx-tx:var(--g-tx,#eef3f6);--sx-line:rgba(255,255,255,.2);--sx-
 ${o.noImage ? "" : `<div class="sbx-l">صورة المشاركة (فيسبوك/واتساب/جوجل)<small>الافتراضي: ${o.kind === "page" ? "صورة الصفحة" : "صورة المنتج الرئيسية"}. ارفع صورة مخصّصة أو اخترها من صور المنتج.</small>
 <div class="sbx-img"><div class="sbx-th" id="${p}-th"></div><button type="button" class="sbx-btn g" id="${p}-up">⬆ تحميل صورة</button>${(o.imgs && o.imgs.length) ? `<select id="${p}-pick" style="width:auto"><option value="">🖼 من الصور…</option>${o.imgs.map(x => `<option value="${esc(x)}">${esc(String(x).split("/").pop())}</option>`).join("")}</select>` : ""}<button type="button" class="sbx-btn" id="${p}-def">↺ الافتراضية</button><input type="file" accept="image/*" id="${p}-file" hidden></div>
 <input type="hidden" id="${p}-img" value="${esc(v.img)}"></div>`}
-${o.noNoindex ? "" : `<label style="display:flex;gap:.5rem;align-items:center;font-weight:700;font-size:.86rem"><input type="checkbox" id="${p}-noidx"${v.noindex ? " checked" : ""}> 🚫 إخفاء من محركات البحث (noindex)</label>`}
+${o.noNoindex ? "" : `<label style="display:flex;gap:.5rem;align-items:center;font-weight:700;font-size:.86rem"><input type="checkbox" style="width:auto;flex:none;margin:0" id="${p}-noidx"${v.noindex ? " checked" : ""}> 🚫 إخفاء من محركات البحث (noindex)</label>`}
 <div class="sbx-pv" id="${p}-pv"><div class="u"></div><div class="t"></div><div class="d"></div></div></div>`;
   }
   function meter(p, kind, n) {
