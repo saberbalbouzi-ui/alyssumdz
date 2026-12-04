@@ -3,7 +3,7 @@ const AdminCustomers = (() => {
   const FILE = "assets/data/customers.json", LS = "alyssum_customers_notes", THRESHOLD = "alyssum_customers_vip_threshold";
   const $ = id => document.getElementById(id), esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const clone = x => JSON.parse(JSON.stringify(x));
-  let notes = { notes:{} }, sha, segment = "all", query = "", sort = "spend", selected = null, threshold = 20000, initialized = false, view = "list", prodSel = "", picked = new Set();
+  let notes = { notes:{} }, sha, segment = "all", query = "", sort = "spend", selected = null, threshold = 20000, initialized = false, prodSel = "", picked = new Set();
   const A = () => typeof Admin === "undefined" ? null : Admin;
   function phone(value) { const a = A(); return a && a.normalizePhone ? a.normalizePhone(value) : String(value || "").replace(/\D/g, "").replace(/^213/, "0").replace(/^(?!0)/, "0"); }
   function parseItems(order) { const a = A(); try { return a && a.parseOrderItems ? a.parseOrderItems(order.items) : []; } catch (_) { return []; } }
@@ -28,19 +28,21 @@ const AdminCustomers = (() => {
     }
     function items(o) {
       const a = A(), raws = parseItems(o); let can = []; try { can = a && a.orderItemsCanon ? a.orderItemsCanon(o) : []; } catch (_) { can = []; }
+      const amts = []; String(o.items || "").split(/\n/).forEach(l => { if (/^(.+?)\s*×\s*(\d+)\s*=/.test(l)) { const m = l.match(/=\s*([\d\s\u00a0.,]*\d)/); amts.push(m ? (Number(m[1].replace(/[^\d]/g, "")) || 0) : 0); } });
       return raws.map((it, i) => {
         const raw = nz(it.title), qty = Number(it.qty) || 1, sl = can[i] && can[i].slug, p = sl && bySlug(sl);
         const r = p ? { key: "p:" + p.slug, title: p.title, slug: p.slug } : resolve(raw); if (!r || !raw) return null;
-        reg(r.key, r.title, r.slug, raw, qty); return { key: r.key, qty };
+        reg(r.key, r.title, r.slug, raw, qty); return { key: r.key, qty, amt: amts[i] || 0 };
       }).filter(Boolean);
     }
     function finish() { groups.forEach(g => { if (g.slug) return; let best = ""; g.names.forEach((q, nm) => { if (!best || q > g.names.get(best)) best = nm; }); g.title = best || g.title; }); }
     return { items, groups, finish, title: k => (groups.get(k) || {}).title || "" };
   }
   let lastCanon = null;
+  const loyalSpend = () => { const a = A(); return Math.max(0, Number(a && a.loyalty && a.loyalty.minSpend) || 0); };
   const loyalMin = () => { const a = A(); return Math.max(1, Number(a && a.loyalty && a.loyalty.threshold) || 3); };
   function aggregate(orders, products, blacklist, vipLimit, now) {
-    const groups = new Map(), current = now == null ? Date.now() : now, C = canonizer(products, notes.aliases), lmin = loyalMin();
+    const groups = new Map(), current = now == null ? Date.now() : now, C = canonizer(products, notes.aliases), lmin = loyalMin(), lsp = loyalSpend();
     (orders || []).forEach(o => {
       const key = phone(o.phone); if (!key) return;
       if (!groups.has(key)) groups.set(key, []); groups.get(key).push(o);
@@ -48,24 +50,24 @@ const AdminCustomers = (() => {
     const out = [...groups.entries()].map(([key, list]) => {
       list.sort((x,y) => (new Date(y.date).getTime() || 0) - (new Date(x.date).getTime() || 0));
       const latest = list.find(o => o.name) || list[0], delivered = list.filter(o => o.status === "livree"), failed = list.filter(o => ["annulee","echec"].includes(o.status));
-      const spends = delivered.reduce((n,o) => n + (Number(o.total) || 0), 0), wilayas = new Map(), fav = new Map(), dprods = new Set(); let lastKey = "";
-      list.forEach(o => {
+      const spends = delivered.reduce((n,o) => n + (Number(o.total) || 0), 0), wilayas = new Map(), fav = new Map(), dprods = new Set(), pstat = new Map(); let lastKey = "";
+      list.forEach(o => { const seenO = new Set();
         const w = String(o.wilaya || "").trim(); if (w) wilayas.set(w, (wilayas.get(w) || 0) + 1);
-        C.items(o).forEach(it => { fav.set(it.key, (fav.get(it.key) || 0) + it.qty); if (o.status === "livree") { dprods.add(it.key); if (!lastKey) lastKey = it.key; } });
+        C.items(o).forEach(it => { fav.set(it.key, (fav.get(it.key) || 0) + it.qty); if (o.status === "livree") { dprods.add(it.key); if (!lastKey) lastKey = it.key; const ps = pstat.get(it.key) || { n: 0, qty: 0, spend: 0 }; if (!seenO.has(it.key)) { ps.n++; seenO.add(it.key); } ps.qty += it.qty; ps.spend += it.amt || 0; pstat.set(it.key, ps); } });
       });
       const wilaya = [...wilayas].sort((x,y) => y[1]-x[1] || x[0].localeCompare(y[0]))[0]?.[0] || "";
       const last = new Date(latest.date).getTime(), days = Number.isFinite(last) ? Math.max(0, (current-last)/86400000) : Infinity;
       const blocked = (blacklist || []).some(x => phone(x.phone) === key), segments = [];
       if (list.length === 1 && days <= 30) segments.push("new");
       if (delivered.length >= 2) segments.push("repeat");
-      if (delivered.length >= lmin && !blocked) segments.push("loyal");
+      if ((delivered.length >= lmin || (lsp > 0 && spends >= lsp)) && !blocked) segments.push("loyal");
       if (spends >= vipLimit || delivered.length >= 4) segments.push("vip");
       if (days > 60) segments.push("inactive");
       if (failed.length >= 2 || blocked) segments.push("risk");
-      return { key, name:latest.name || "—", phone:latest.phone || key, wilaya, orders:list.length, delivered:delivered.length, failed:failed.length, spend:spends, average:delivered.length ? spends/delivered.length : 0, first:list[list.length-1].date, last:latest.date, days, segments, blocked, _fav:fav, dprods, lastKey, history:list };
+      return { key, name:latest.name || "—", phone:latest.phone || key, wilaya, orders:list.length, delivered:delivered.length, failed:failed.length, spend:spends, average:delivered.length ? spends/delivered.length : 0, first:list[list.length-1].date, last:latest.date, days, segments, blocked, _fav:fav, dprods, lastKey, history:list, pstat };
     });
     C.finish(); lastCanon = C;
-    out.forEach(c => { c.favorites = [...c._fav].sort((x,y) => y[1]-x[1]).slice(0,5).map(([k,q]) => [C.title(k), q]); c.lastProd = c.lastKey; delete c._fav; });
+    out.forEach(c => { const fv = [...c._fav].sort((x,y) => y[1]-x[1]).slice(0,5); c.favorites = fv.map(([k,q]) => [C.title(k), q]); c.pk = fv.map(x => x[0]); c.lastProd = c.lastKey; delete c._fav; });
     return out;
   }
   function segmentName(s) { if (String(s).startsWith("c:")) { const g = (notes.segments || []).find(x => "c:" + x.id === s); return g ? g.name : s; } return ({new:"جديد",repeat:"متكرر",loyal:"وفي",due:"جاهز لإعادة الشراء",vip:"VIP",inactive:"خامل",risk:"مخاطرة"})[s] || "الكل"; }
@@ -83,7 +85,7 @@ const AdminCustomers = (() => {
   }
   function enrich(list) {
     const segs = Array.isArray(notes.segments) ? notes.segments : [], imp = notes.imported || {}, have = new Set(list.map(c => c.key)), out = list.slice();
-    Object.keys(imp).forEach(k => { if (have.has(k)) return; const i = imp[k] || {}; out.push({ key:k, name:i.name || "—", phone:i.phone || k, wilaya:i.wilaya || "", orders:0, delivered:0, failed:0, spend:0, average:0, first:"", last:"", days:Infinity, segments:[], blocked:false, favorites:[], history:[], dprods:new Set(), lastProd:"", imported:true }); });
+    Object.keys(imp).forEach(k => { if (have.has(k)) return; const i = imp[k] || {}; out.push({ key:k, name:i.name || "—", phone:i.phone || k, wilaya:i.wilaya || "", orders:0, delivered:0, failed:0, spend:0, average:0, first:"", last:"", days:Infinity, segments:[], blocked:false, favorites:[], history:[], dprods:new Set(), lastProd:"", imported:true, pstat:new Map(), pk:[] }); });
     out.forEach(c => { c.segments = c.segments.slice(); const tags = ((notes.notes || {})[c.key] || {}).tags || []; segs.forEach(g => { if (matchSeg(c, g.cond, Array.isArray(tags) ? tags : [])) c.segments.push("c:" + g.id); }); });
     return out;
   }
@@ -107,7 +109,7 @@ const AdminCustomers = (() => {
     return prodOptions(all).map(p => ({ title: p.title, slug: p.slug, customers: all.filter(c => c.dprods.has(p.key) && !bl.has(c.key)).map(c => ({ key: c.key, name: c.name, phone: c.phone, wilaya: c.wilaya, last: c.last })) })).filter(g => g.customers.length);
   }
   function candidate(c) {
-    const key = prodSel && c.dprods && c.dprods.has(prodSel) ? prodSel : c.lastProd, g = lastCanon && key ? lastCanon.groups.get(key) : null;
+    const pref = (candPref && candPref.length ? candPref : (prodSel ? [prodSel] : [])).find(k => c.dprods && c.dprods.has(k)), key = pref || c.lastProd, g = lastCanon && key ? lastCanon.groups.get(key) : null;
     return { ph: c.key, name: c.name === "—" ? "" : c.name, phone: c.phone, product: g ? g.title : "طلبك السابق", slug: g ? g.slug : "" };
   }
   function resaleText(c, code, msg) { const a = A(), cand = candidate(c); try { delete a._rpPick[cand.ph]; } catch (_) { } return a.repeatText(cand, code, msg); }
@@ -120,12 +122,13 @@ const AdminCustomers = (() => {
   /* يُنفَّذ داخل نقرة المستخدم (فتح واتساب)؛ إعادة البيع قد تنتظر إنشاء الكود الشخصي ثم تُرجع وعداً */
   function act(kind, c) {
     const a = A(); if (!a) return Promise.resolve();
-    if (kind === "resale") return Promise.resolve(a.sendRepeat(c.key, candidate(c)));
+    if (kind === "resale" || kind === "offer") return Promise.resolve(a.sendRepeat(c.key, candidate(c)));
+    if (kind === "bulk") { window.open("https://wa.me/" + intl(c.phone) + "?text=" + encodeURIComponent(freeText(c, curTpl)), "_blank", "noopener"); return Promise.resolve(); }
     const L = LOY(), text = loyalText(kind === "gift" ? (L.giftMessage || a.loyaltyDefaults().giftMessage) : (L.message || a.loyaltyDefaults().message), c);
     window.open("https://wa.me/" + intl(c.phone) + "?text=" + encodeURIComponent(text), "_blank", "noopener"); markLoyal(c.key, kind); return Promise.resolve();
   }
   const isDone = (kind, c, since) => kind === "resale" ? (repSent()[c.key] || 0) >= since : kind === "gift" ? !!(loyFlags()[c.key] || {}).rewarded : !!(loyFlags()[c.key] || {}).notified;
-  const KIND = { resale: "رسالة إعادة بيع", loyal: "رسالة وفاء", gift: "إرسال الهدية" };
+  const KIND = { resale: "رسالة إعادة بيع", offer: "عرض خاص", bulk: "رسالة جماعية", loyal: "رسالة وفاء", gift: "إرسال الهدية" };
   function pill(t, cls) { return '<span class="cc-pill ' + (cls || "") + '">' + t + '</span>'; }
   function statusCell(c, sent, fl) {
     const o = [], s = sent[c.key], f = fl[c.key] || {};
@@ -142,85 +145,282 @@ const AdminCustomers = (() => {
     const a = A(); if (!a || !a.setBadge) return;
     try { const all = list || dataset(), fl = loyFlags(); a.setBadge("nb-customers", all.filter(c => c.segments.includes("due")).length + all.filter(c => c.segments.includes("loyal") && !(fl[c.key] || {}).notified).length); } catch (_) { }
   }
+  /* ══ إدارة العملاء والتسويق: صفحة واحدة بأربعة أقسام (العملاء، الرسائل الجماعية، الحملات التسويقية، الولاء والمكافآت) ══ */
+  const ICP = {
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
+    bolt:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    tag:'<path d="M12.59 2.59a2 2 0 0 0-1.42-.59H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2 2 0 0 0 2.82 0l7.17-7.17a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+    gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    cube:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    chl:'<path d="m15 18-6-6 6-6"/>', chr:'<path d="m9 18 6-6-6-6"/>', chd:'<path d="m6 9 6 6 6-6"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    adduser:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>', pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+    x:'<path d="M18 6 6 18M6 6l12 12"/>'
+  };
+  const IC = (n, s) => '<svg class="cx-i" viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICP[n] + '</svg>';
+  const fm = n => Number(n || 0).toLocaleString("en-US");
+  const VALID = /^0[567]\d{8}$/;
+  const dshort = v => { const d = v ? new Date(v) : null; if (!d || isNaN(d)) return "—"; const p2 = n => String(n).padStart(2, "0"), y = String(d.getFullYear()); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + '/<span class="yf">' + y + '</span><span class="yh">' + y.slice(2) + "</span>"; };
+  let tab = "customers", fOpen = false, pSort = "spend", curTpl = "", candPref = [], campOpen = null;
+  const bk = { aud: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false };
+  const BK_TEXT = "مرحباً {name}،\nلدينا ما يهمّك من {product}:\n{link}\nيسعدنا خدمتك دائماً.";
+  const optedOut = k => !!(((notes.notes || {})[k]) || {}).optout;
+  const isBlocked = c => { const a = A(); return !!c.blocked || !!(a && a.isBlacklisted && a.isBlacklisted(c.key)); };
+  /* المستلمون الصالحون فقط: رقم جزائري صالح، ليس في القائمة السوداء، لم يوقف الرسائل التسويقية، ولا يتكرر (الزبون مرة واحدة مهما تعددت منتجاته) */
+  function eligible(list) {
+    const seen = new Set(), ok = [], skip = { phone: 0, blocked: 0, optout: 0, dup: 0 };
+    list.forEach(c => { if (seen.has(c.key)) { skip.dup++; return; } seen.add(c.key); if (isBlocked(c)) skip.blocked++; else if (optedOut(c.key)) skip.optout++; else if (!VALID.test(c.key)) skip.phone++; else ok.push(c); });
+    return { ok, skip };
+  }
+  const pimg = k => { const g = lastCanon && lastCanon.groups.get(k), a = A(), p = g && g.slug && a && (a.products || []).find(x => x.slug === g.slug); return p ? (p.cover || (p.images && p.images[0]) || "") : ""; };
+  function prodStats(all) {
+    const m = new Map();
+    all.forEach(c => c.pstat && c.pstat.forEach((s, k) => { let x = m.get(k); if (!x) m.set(k, x = { key: k, n: 0, due: 0, spend: 0 }); x.n++; x.spend += s.spend; if (c.segments.includes("due")) x.due++; }));
+    return [...m.values()].map(x => { const g = (lastCanon && lastCanon.groups.get(x.key)) || {}; return Object.assign(x, { title: g.title || "", slug: g.slug || "", img: pimg(x.key) }); }).filter(x => x.title)
+      .sort((x, y) => pSort === "n" ? y.n - x.n || y.spend - x.spend : pSort === "name" ? x.title.localeCompare(y.title) : y.spend - x.spend || y.n - x.n);
+  }
+  function statusOf(c) {
+    if (c.blocked) return ["risk", "مخاطرة", "pulse"];
+    if (c.segments.includes("loyal")) return ["loyal", "عميل وفي", "crown"];
+    if (c.segments.includes("due")) return ["due", "جاهز للشراء", "cart"];
+    if (!c.orders) return ["idle", "بلا طلبات", "user"];
+    if (c.segments.includes("new")) return ["new", "جديد", "user"];
+    if (c.segments.includes("inactive")) return ["idle", "خامل", "pulse"];
+    return ["act", "نشط", "pulse"];
+  }
+  const TABS = [["customers", "العملاء", "users"], ["bulk", "الرسائل الجماعية", "send"], ["campaigns", "الحملات التسويقية", "mega"], ["loyalty", "الولاء والمكافآت", "gift"]];
+  const SEGS = [["all", "الكل"], ["due", "جاهز لإعادة الشراء"], ["loyal", "وفي"], ["new", "جديد"], ["repeat", "متكرر"], ["vip", "VIP"], ["inactive", "خامل"], ["risk", "مخاطرة"]];
+  const BTNX = /(\.cx-(?:tab|kpi|k[1-4]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb)(?:\.on|\.r|\.l)?)(?![\w-])/g;
+  function css() {
+    return CSSX().replace(BTNX, "$1:not(#_)");
+  }
+  function CSSX() {
+    return `<style>
+#customers-app{--cx-card:#fff;--cx-line:#e7ebf1;--cx-tx:#0f172a;--cx-mut:#64748b;--cx-soft:#f4f6f9;--cx-g:#0b5d3b;--cx-g2:#1f9d5a;--cx-k1:linear-gradient(135deg,#e6faee,#f6fdf9);--cx-k2:linear-gradient(135deg,#e6f1ff,#f4f9ff);--cx-k3:linear-gradient(135deg,#efe7ff,#f8f4ff);--cx-k4:linear-gradient(135deg,#e3f9d6,#f3fcec);--cx-p0:#efe9fb;--cx-p1:#f7efe3;--cx-p2:#e6f6df;--cx-p3:#fbece2}
+html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(255,255,255,.14);--cx-tx:#f2f5f2;--cx-mut:rgba(255,255,255,.62);--cx-soft:rgba(255,255,255,.07);--cx-g:#1c8f58;--cx-g2:#2fbf75;--cx-k1:rgba(47,191,117,.16);--cx-k2:rgba(80,140,230,.16);--cx-k3:rgba(150,110,230,.16);--cx-k4:rgba(150,220,80,.15);--cx-p0:rgba(150,110,230,.14);--cx-p1:rgba(230,190,120,.13);--cx-p2:rgba(47,191,117,.14);--cx-p3:rgba(240,150,100,.13)}
+#customers-app{color:var(--cx-tx)}
+#customers-app .cx-hd{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .9rem}#customers-app .cx-hd .cx-logo{flex:0 0 auto;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#0f6a41,#1c9a5c);box-shadow:0 8px 18px rgba(11,93,59,.28)}#customers-app .cx-hd h2{margin:0;font-size:1.15rem;line-height:1.3}#customers-app .cx-hd p{margin:.15rem 0 0;color:var(--cx-mut);font-size:.74rem;line-height:1.5}
+#customers-app .cx-tabs{display:flex;gap:.4rem;margin:0 0 .8rem}#customers-app .cx-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;padding:.35rem .3rem;border-radius:14px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(16,24,40,.05)}#customers-app .cx-tab .cx-i{flex:0 0 auto}#customers-app .cx-tab.on{background:var(--cx-g);color:#fff;border:2px solid var(--cx-g2);box-shadow:0 6px 16px rgba(11,93,59,.3)}
+#customers-app .cx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:0 0 .8rem}#customers-app .cx-kpi{position:relative;min-width:0;padding:.55rem .45rem .5rem;border-radius:16px;border:1px solid rgba(16,24,40,.07);cursor:default;text-align:start;font:inherit;color:inherit}#customers-app button.cx-kpi{cursor:pointer}#customers-app .cx-kpi .cx-i{display:block;margin-bottom:.25rem}#customers-app .cx-kpi b{display:block;font-size:1.05rem;line-height:1.2;white-space:nowrap}#customers-app .cx-kpi span{display:block;margin-top:.15rem;font-size:.66rem;line-height:1.35;color:var(--cx-mut)}
+#customers-app .cx-k1{background:var(--cx-k1);border-color:#c9efd7;color:#12804d}#customers-app .cx-k2{background:var(--cx-k2);border-color:#cfe2fb;color:#2563c9}#customers-app .cx-k3{background:var(--cx-k3);border-color:#ddd0f6;color:#7547c9}#customers-app .cx-k4{background:var(--cx-k4);border-color:#cdeab9;color:#2a8a2a}#customers-app .cx-kpi b{color:var(--cx-tx)}
+#customers-app .cx-card{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:22px;padding:.85rem;margin:0 0 .8rem;box-shadow:0 4px 18px rgba(16,24,40,.05)}#customers-app .cx-list{padding-inline:.45rem}#customers-app .cx-list .cx-ct,#customers-app .cx-list .cx-row2,#customers-app .cx-list .cx-fp,#customers-app .cx-list .cx-pb{margin-inline:.4rem}#customers-app .cx-ct{display:flex;align-items:center;gap:.45rem;margin:0 0 .7rem;font-weight:900;font-size:1rem}#customers-app .cx-ct .cx-i{color:var(--cx-g)}#customers-app .cx-ct .sp{flex:1}
+#customers-app .cx-qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}#customers-app .cx-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;min-height:84px;padding:.5rem .3rem;border-radius:16px;border:1px solid transparent;font:inherit;font-size:.72rem;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;color:#14301f}#customers-app .cx-q1{background:linear-gradient(160deg,#cdf45a,#a6e82e);color:#173a10}#customers-app .cx-q2{background:#fff0dc;color:#7a4a0a;border-color:#f6dcb6}#customers-app .cx-q3{background:#e0f6e4;color:#14602b;border-color:#c4ebcd}#customers-app .cx-q4{background:#ece5ff;color:#4b2e9c;border-color:#d9ccf7}#customers-app .cx-q .cx-i{width:26px;height:26px}
+#customers-app .cx-cw{position:relative}#customers-app .cx-car{display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;padding:.15rem .1rem .3rem}#customers-app .cx-car::-webkit-scrollbar{display:none}#customers-app .cx-pc{position:relative;flex:0 0 31%;min-width:104px;scroll-snap-align:start;padding:.5rem .4rem .45rem;border-radius:16px;border:2px solid transparent;text-align:center;font:inherit;color:inherit;cursor:pointer}#customers-app .cx-pc:nth-child(4n+1){background:var(--cx-p0)}#customers-app .cx-pc:nth-child(4n+2){background:var(--cx-p1)}#customers-app .cx-pc:nth-child(4n+3){background:var(--cx-p2)}#customers-app .cx-pc:nth-child(4n+4){background:var(--cx-p3)}#customers-app .cx-pc.on{border-color:var(--cx-g2);box-shadow:0 6px 16px rgba(31,157,90,.22)}#customers-app .cx-pc .im{display:grid;place-items:center;height:64px;margin-bottom:.3rem}#customers-app .cx-pc img{max-width:100%;max-height:64px;object-fit:contain;mix-blend-mode:multiply}#customers-app .cx-pc .nm{display:block;font-weight:900;font-size:.8rem;line-height:1.3;min-height:2.1em;white-space:normal;overflow-wrap:anywhere;word-break:break-word}#customers-app .cx-pc{white-space:normal}#customers-app .cx-pc .n1{display:block;font-size:.72rem;color:var(--cx-mut);margin-top:.15rem}#customers-app .cx-pc .n1 b{color:var(--cx-tx);font-size:.9rem}#customers-app .cx-pc .n2{display:block;font-size:.72rem;color:var(--cx-mut)}#customers-app .cx-pc .n2 b{color:#169a54;font-size:.9rem}#customers-app .cx-pc .ck{position:absolute;top:.4rem;inset-inline-start:.4rem;width:22px;height:22px;border-radius:50%;background:var(--cx-g);color:#fff;display:grid;place-items:center}
+#customers-app .cx-ar{position:absolute;top:34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(16,24,40,.14);z-index:2;padding:0}#customers-app .cx-ar.r{right:-8px}#customers-app .cx-ar.l{left:-8px}
+#customers-app .cx-sel{min-height:38px;padding:0 .7rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-soft);color:var(--cx-tx);font:inherit;font-size:.82rem;font-weight:700}
+#customers-app .cx-row2{display:flex;gap:.5rem;align-items:center;margin:0 0 .6rem}#customers-app .cx-flt{flex:0 0 auto;display:flex;align-items:center;gap:.3rem;min-height:42px;padding:0 .75rem;border-radius:13px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}#customers-app .cx-flt.on{border-color:var(--cx-g2);color:var(--cx-g)}#customers-app .cx-search{flex:1 1 auto;min-width:0;position:relative}#customers-app .cx-search input{width:100%;min-height:42px;box-sizing:border-box;padding:0 2.3rem 0 .8rem;border-radius:13px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit;font-size:.84rem}#customers-app .cx-search .cx-i{position:absolute;top:50%;right:.7rem;transform:translateY(-50%);color:var(--cx-mut);pointer-events:none}
+#customers-app .cx-fp{padding:.7rem;border-radius:16px;background:var(--cx-soft);margin:0 0 .6rem}#customers-app .cx-fp h5{margin:.1rem 0 .4rem;font-size:.78rem;color:var(--cx-mut)}#customers-app .cx-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}#customers-app .cx-chip{min-height:34px;padding:0 .7rem;border-radius:999px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}#customers-app .cx-chip.on{background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;border-color:transparent}#customers-app .cx-chip b{margin-inline-start:.2rem}
+#customers-app .cx-pb{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:0 0 .6rem;padding:.5rem .7rem;border-radius:14px;background:var(--cx-p2);font-size:.8rem;font-weight:700}#customers-app .cx-xb{margin-inline-start:auto;border:0;background:transparent;color:inherit;cursor:pointer;display:flex;align-items:center;gap:.2rem;font:inherit;font-size:.78rem}
+#customers-app table.cx-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;min-width:0}#customers-app .cx-t th{padding:.55rem .15rem;background:var(--cx-soft);color:var(--cx-tx);font-weight:800;font-size:9px;text-align:start;border:0;white-space:normal;line-height:1.3}#customers-app .cx-t th:first-child{border-radius:0 12px 12px 0}#customers-app .cx-t th:last-child{border-radius:12px 0 0 12px}#customers-app .cx-t td{padding:.5rem .15rem;border:0;border-bottom:1px solid var(--cx-line);vertical-align:middle;white-space:normal;overflow-wrap:anywhere;text-align:start;background:transparent}#customers-app .cx-t tr[data-customer]{cursor:pointer}#customers-app .cx-t tr[data-customer]:hover td{background:var(--cx-soft)}
+#customers-app .cx-t .k{width:5%;text-align:center}#customers-app .cx-t .cu{width:28%}#customers-app .cx-t .pr{width:9%}#customers-app .cx-t .od{width:8%;text-align:center}#customers-app .cx-t .sp{width:13%;font-size:9.5px;white-space:nowrap}#customers-app .cx-t .sp em{font-style:normal;font-size:7.5px;opacity:.75}#customers-app .cx-t .ld{width:15%;font-size:9px;white-space:nowrap;letter-spacing:-.3px}#customers-app .cx-t .st{width:17%}#customers-app .cx-t .km{width:5%;text-align:center}#customers-app .cx-t .ls,#customers-app .cx-t .yh{display:none}@media(max-width:480px){#customers-app .cx-t .lf{display:none}#customers-app .cx-t .ls{display:inline}#customers-app .cx-t .yf{display:none}#customers-app .cx-t .yh{display:inline}}#customers-app .cx-t .cx-nm small{white-space:nowrap;overflow-wrap:normal}#customers-app .cx-t th{white-space:normal!important;overflow-wrap:normal!important;padding:.5rem .1rem!important}
+#customers-app .cx-t input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--cx-g)}#customers-app .cx-cu{display:flex;align-items:center;gap:.2rem;min-width:0}#customers-app .cx-av{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--cx-soft);color:var(--cx-mut);display:grid;place-items:center}#customers-app .cx-av .cx-i{width:12px;height:12px}#customers-app .cx-nm{min-width:0;display:block}#customers-app .cx-nm b{display:block;font-size:11.5px;line-height:1.3}#customers-app .cx-nm small{display:block;color:var(--cx-mut);font-size:9.5px;direction:ltr;text-align:right}
+#customers-app .cx-th{display:flex;align-items:center;gap:.1rem;flex-wrap:wrap}#customers-app .cx-th img,#customers-app .cx-th i{width:24px;height:24px;border-radius:7px;object-fit:cover;background:var(--cx-soft);display:inline-grid;place-items:center;font-style:normal;font-size:.6rem;color:var(--cx-mut)}#customers-app .cx-th i.m{font-weight:800}
+#customers-app .cx-pl{display:inline-flex;align-items:center;gap:.2rem;padding:.2rem .4rem;border-radius:999px;max-width:100%;box-sizing:border-box;font-size:9.5px;overflow-wrap:normal;word-break:normal;text-align:center;font-weight:800;line-height:1.25}#customers-app .cx-pl .cx-i{width:12px;height:12px;flex:0 0 auto}#customers-app .cx-pl.loyal{background:#dff6d8;color:#1d7a2e}#customers-app .cx-pl.due{background:#e2eefd;color:#1d5fb8}#customers-app .cx-pl.act{background:#ffe9d6;color:#c2570a}#customers-app .cx-pl.new{background:#e5ecf5;color:#334a6b}#customers-app .cx-pl.idle{background:#eceff3;color:#5b6676}#customers-app .cx-pl.risk{background:#fde3e3;color:#a51d1d}
+#customers-app .cx-kb{width:18px;height:26px;border:0!important;border-radius:8px;background:transparent!important;color:var(--cx-mut)!important;display:grid;place-items:center;cursor:pointer;padding:0}
+#customers-app .cx-bot{display:flex;gap:.5rem;padding:.65rem;border-radius:22px;background:var(--cx-card);border:1px solid var(--cx-line);box-shadow:0 4px 18px rgba(16,24,40,.05);position:sticky;bottom:.5rem;z-index:5}#customers-app .cx-bot button{min-height:48px;border-radius:15px;font:inherit;font-size:.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:0 .6rem}#customers-app .cx-bp{flex:1.35 1 0;border:0;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123}#customers-app .cx-bp:disabled{opacity:.5;cursor:not-allowed}#customers-app .cx-bs{flex:1 1 0;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx)}
+#customers-app .cx-empty{padding:1.4rem .5rem;text-align:center;color:var(--cx-mut);font-size:.84rem}
+#customers-app .cx-fm label{display:block;margin:.6rem 0 .2rem;font-weight:800;font-size:.82rem}#customers-app .cx-fm :is(input:not([type=checkbox]),select,textarea){width:100%;box-sizing:border-box;min-height:42px;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit}#customers-app .cx-fm textarea{min-height:120px}#customers-app .cx-note{margin:.5rem 0;padding:.6rem .75rem;border-radius:13px;background:var(--cx-soft);font-size:.8rem;line-height:1.6;color:var(--cx-mut)}#customers-app .cx-note b{color:var(--cx-tx)}#customers-app .cx-pre{white-space:pre-wrap;padding:.7rem;border-radius:14px;background:var(--cx-soft);font:inherit;font-size:.84rem;line-height:1.7;margin:.3rem 0}
+#customers-app .cx-camp{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.7rem;border:1px solid var(--cx-line);border-radius:16px;margin:.45rem 0}#customers-app .cx-camp .g{flex:1 1 150px;min-width:0}#customers-app .cx-bar{height:7px;border-radius:99px;background:var(--cx-soft);overflow:hidden;flex:1 1 100%}#customers-app .cx-bar i{display:block;height:100%;background:var(--cx-g2)}
+#customers-app button svg{stroke:currentColor!important}#customers-app .cx-pc.on{background:var(--cx-p2)!important;color:var(--cx-tx)}#customers-app .cc-rows>button{width:100%}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp,.cx-tab) :is(span,b,i,svg,small,div):not(#_){color:inherit}#customers-app .cx-pc .n2 b:not(#_):not(#__){color:#169a54}#customers-app .cx-pc .n1 b:not(#_):not(#__){color:var(--cx-tx)}#customers-app .cx-pc .n1:not(#_):not(#__),#customers-app .cx-pc .n2:not(#_):not(#__){color:var(--cx-mut)}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp){box-shadow:none!important}
+@media(min-width:700px){#customers-app .cx-kpi b{font-size:1.4rem}#customers-app .cx-kpi span{font-size:.8rem}#customers-app .cx-tab{font-size:.9rem}#customers-app .cx-q{font-size:.86rem;min-height:104px}#customers-app .cx-pc{flex-basis:19%}#customers-app table.cx-t{font-size:.84rem}#customers-app .cx-t th{font-size:.8rem}#customers-app .cx-nm b{font-size:.92rem}#customers-app .cx-nm small{font-size:.78rem}#customers-app .cx-av{width:34px;height:34px}#customers-app .cx-th img,#customers-app .cx-th i{width:32px;height:32px}#customers-app .cx-pl{font-size:.76rem;padding:.25rem .6rem}}
+</style>`;
+  }
   function render() {
     const host = $("customers-app"); if (!host) return;
-    const all = dataset(), prods = prodOptions(all), q = query.toLowerCase().trim();
+    const all = dataset(), prods = prodStats(all), q = query.toLowerCase().trim();
     if (prodSel && !prods.some(p => p.key === prodSel)) prodSel = "";
-    const rows = all.filter(c => (segment === "all" || c.segments.includes(segment)) && (!prodSel || c.dprods.has(prodSel)) && (!q || (c.name + " " + c.phone + " " + c.wilaya + " " + c.favorites.map(x => x[0]).join(" ")).toLowerCase().includes(q)))
-      .sort((x, y) => sort === "orders" ? y.orders - x.orders || y.spend - x.spend : sort === "last" ? (new Date(y.last) - new Date(x.last)) : y.spend - x.spend);
-    const names = [["all","الكل"],["due","جاهز لإعادة الشراء"],["loyal","وفي"],["new","جديد"],["repeat","متكرر"],["vip","VIP"],["inactive","خامل"],["risk","مخاطرة"],...(notes.segments || []).map(g => ["c:" + g.id, g.name])];
-    const cnt = id => id === "all" ? all.length : all.filter(c => c.segments.includes(id)).length, sent = repSent(), fl = loyFlags();
-    const pickedRows = rows.filter(c => picked.has(c.key)), pLoyal = pickedRows.filter(c => c.segments.includes("loyal"));
-    const spendAll = all.reduce((n, c) => n + c.spend, 0), got = all.filter(c => c.delivered > 0).length;
-    host.innerHTML = `<style>
-      #customers-app{color:var(--text,#f5f7f4)}#customers-app .cc-toolbar,#customers-app .cc-filters,#customers-app .cc-bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}#customers-app .cc-toolbar>*,#customers-app .cc-filters>*,#customers-app .cc-bar>*{flex:0 0 auto;max-width:100%}#customers-app .cc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:.7rem 0}
-      #customers-app .cc-toolbar input,#customers-app .cc-toolbar select,#customers-app .cc-detail input,#customers-app .cc-detail textarea{min-height:40px;padding:.55rem .7rem;border:1px solid rgba(255,255,255,.17);border-radius:11px;background:rgba(255,255,255,.07);color:inherit}
-      #customers-app .cc-toolbar input[type=number]{width:130px}#customers-app .cc-sel{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.7rem 0}#customers-app .cc-sel input,#customers-app .cc-sel select{min-height:40px;max-width:100%;box-sizing:border-box;padding:.55rem .7rem;border:1px solid rgba(255,255,255,.17);border-radius:11px;background:rgba(255,255,255,.07);color:inherit}#customers-app .cc-sel input[type=number]{width:110px}#customers-app .cc-sel label{display:flex;align-items:center;gap:.4rem}#customers-app .cc-btn{cursor:pointer;padding:.55rem .85rem;border-radius:12px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 14px rgba(0,0,0,.14);transition:.16s}
-      #customers-app .cc-btn:hover{transform:translateY(-2px);background:rgba(93,180,114,.25)}#customers-app .cc-btn.on{background:rgba(99,190,118,.29);border-color:rgba(117,218,142,.55)}
-      #customers-app table{width:100%;min-width:0;border-collapse:collapse}#customers-app th,#customers-app td{padding:.65rem .5rem;text-align:right;border-bottom:1px solid rgba(255,255,255,.1);white-space:normal;overflow-wrap:anywhere;vertical-align:top}#customers-app th{color:#cce8ce;font-size:.86rem}
-      #customers-app tr[data-customer]{cursor:pointer}#customers-app tr[data-customer]:hover{background:rgba(255,255,255,.06)}#customers-app .cc-tag{display:inline-block;padding:.15rem .45rem;margin:.1rem;border-radius:999px;background:rgba(117,218,142,.16);font-size:.78rem}
-      #customers-app .cc-kpi{padding:.7rem .95rem;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}#customers-app .cc-kpi b{display:block;font-size:1.35rem;line-height:1.2}#customers-app .cc-kpi span{font-size:.78rem;opacity:.78}
-      #customers-app .cc-pill{display:inline-block;padding:.12rem .5rem;margin:.08rem;border-radius:999px;font-size:.76rem;background:rgba(255,255,255,.1)}#customers-app .cc-pill.ok{background:rgba(99,190,118,.28)}#customers-app .cc-pill.gold{background:rgba(228,200,127,.3)}
-      #customers-app .cc-overlay{position:fixed;inset:0;z-index:100020;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,8,5,.78);backdrop-filter:blur(7px)}#customers-app .cc-detail{width:min(760px,100%);max-height:88vh;overflow:auto;background:rgba(9,24,18,.985);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:1rem}
-      #customers-app .cc-detail textarea{width:100%;min-height:90px;box-sizing:border-box}#customers-app .cc-detail input{box-sizing:border-box}#customers-app .cc-detail table{min-width:0}#customers-app .cc-muted{color:rgba(255,255,255,.64)}
-      #customers-app .ms label{display:block;margin:.55rem 0 .15rem;font-weight:700;font-size:.86rem}#customers-app .ms textarea,#customers-app .ms input:not([type=checkbox]),#customers-app .ms select{width:100%;box-sizing:border-box;min-height:42px;padding:.55rem .7rem;border:1px solid rgba(255,255,255,.17);border-radius:11px;background:rgba(255,255,255,.07);color:inherit;font:inherit}#customers-app .ms textarea{min-height:120px}
-      #customers-app .ms .cc-toks{display:flex;gap:.35rem;flex-wrap:wrap;margin:.35rem 0}#customers-app .ms pre{white-space:pre-wrap;padding:.6rem;border-radius:12px;background:rgba(127,127,127,.12);font:inherit;color:inherit;margin:.3rem 0}
-      @media(max-width:640px){#customers-app th,#customers-app td{padding:.5rem .35rem}}
-      #customers-app .cc-head{display:flex;align-items:baseline;gap:.4rem .8rem;flex-wrap:wrap}#customers-app .cc-head b{font-size:1.15rem;color:var(--green)}
-      #customers-app .cc-panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr);gap:.5rem;align-items:center;margin:.7rem 0}#customers-app .cc-panel>*{min-width:0}#customers-app .cc-panel input,#customers-app .cc-panel select{width:100%;min-height:42px;box-sizing:border-box;padding:.5rem .7rem;border:1px solid rgba(255,255,255,.17);border-radius:12px;background:rgba(255,255,255,.07);color:inherit}#customers-app .cc-panel label{display:flex;align-items:center;gap:.4rem;white-space:nowrap}#customers-app .cc-vipf{margin-inline-start:auto;display:flex;align-items:center;gap:.4rem;white-space:nowrap}#customers-app .cc-vipf input{width:100px;min-height:38px;box-sizing:border-box;padding:.3rem .6rem;border:1px solid rgba(255,255,255,.17);border-radius:12px;background:rgba(255,255,255,.07);color:inherit}
-      #customers-app .cc-sec{margin:.9rem 0 .25rem;font-size:.78rem;font-weight:800;opacity:.62}
-      #customers-app .cc-filters .cc-btn,#customers-app .cc-toolbar .cc-btn{min-height:38px;padding:.35rem .8rem;font-size:.86rem}
-      #customers-app .cc-bar{padding:.55rem .7rem;border-radius:14px;background:rgba(127,127,127,.09)}#customers-app .cc-bar .cc-count{font-weight:800}
-      #customers-app .cc-t td.c-ord,#customers-app .cc-t td.c-spend,#customers-app .cc-t td.c-last{white-space:nowrap;overflow-wrap:normal}#customers-app .cc-t td{background:transparent}#customers-app .cc-t .cc-l{display:none}#customers-app .cc-t small{display:block;opacity:.7;font-size:.78rem}#customers-app .cc-t td.c-prod .cc-tag{margin:.1rem .1rem .1rem 0}#customers-app .cc-t td.c-act{white-space:normal}#customers-app .cc-t td.c-act .cc-btn{margin:.1rem}
-      #customers-app .cc-rows{display:grid;gap:.5rem;margin-top:.5rem}#customers-app .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;padding:.7rem .8rem;border:1px solid rgba(127,127,127,.22);border-radius:14px}#customers-app .cc-row>.grow{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}#customers-app .cc-row select{width:100%;min-width:0}
-      @media(max-width:900px){#customers-app .cc-panel{grid-template-columns:1fr 1fr}#customers-app .cc-panel #cc-search,#customers-app .cc-panel #cc-prod{grid-column:1/-1}
-        #customers-app table.cc-t,#customers-app .cc-t tbody{display:block}#customers-app .cc-t thead{display:none}
-        #customers-app .cc-t tr{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;padding:.8rem .85rem;margin:.55rem 0;border:1px solid rgba(127,127,127,.24);border-radius:16px;background:rgba(127,127,127,.05)}
-        #customers-app .cc-t td{display:block;padding:0;border:0;min-width:0}#customers-app .cc-t td.c-ck{flex:0 0 auto}#customers-app .cc-t td.c-name{flex:1 1 70%;font-size:1rem}
-        #customers-app .cc-t td.c-ord,#customers-app .cc-t td.c-spend,#customers-app .cc-t td.c-last{flex:1 1 26%;padding:.35rem .5rem;border-radius:11px;background:rgba(127,127,127,.09);font-weight:700}#customers-app .cc-t .cc-l{display:block;font-weight:500;font-size:.72rem;opacity:.7}
-        #customers-app .cc-t td.c-prod,#customers-app .cc-t td.c-st,#customers-app .cc-t td.c-act{flex:1 1 100%}#customers-app .cc-t td.c-st:empty,#customers-app .cc-t td.c-st.none{display:none}#customers-app .cc-t td.c-act .cc-btn{margin:.1rem .1rem .1rem .3rem}}
-      @media(max-width:640px){#customers-app .cc-kpis{grid-template-columns:1fr 1fr;gap:.5rem}#customers-app .cc-kpi{padding:.55rem .7rem}#customers-app .cc-kpi b{font-size:1.1rem}}
-    </style>
-    <div class="card"><div class="cc-head"><b>العملاء</b><span class="cc-muted">${all.length} عميل حسب رقم الهاتف</span><label class="cc-muted cc-vipf" title="الزبون VIP إذا بلغ إنفاقه هذا الحد أو أتم 4 طلبات مسلّمة">حد VIP (دج) <input id="cc-threshold" type="number" min="0" step="1000" value="${threshold}" aria-label="حد الإنفاق لشريحة VIP"></label></div>
-      <div class="cc-kpis"><div class="cc-kpi"><b>${cnt("due")}</b><span>جاهز لإعادة الشراء</span></div><div class="cc-kpi"><b>${cnt("loyal")}</b><span>زبون وفي</span></div><div class="cc-kpi"><b>${got}</b><span>استلموا طلباتهم</span></div><div class="cc-kpi"><b>${spendAll.toLocaleString("fr-DZ")} دج</b><span>مشتريات المسلَّم</span></div></div>
-      <div class="cc-panel"><input id="cc-search" type="search" value="${esc(query)}" placeholder="بحث بالاسم أو الهاتف أو المنتج">
-      <select id="cc-prod" aria-label="تصفية حسب المنتج"><option value="">كل المنتجات</option>${prods.map(p => `<option value="${esc(p.key)}" ${prodSel === p.key ? "selected" : ""}>${esc(p.title)} (${p.n})</option>`).join("")}</select>
-      <select id="cc-sort" aria-label="ترتيب العملاء"><option value="spend" ${sort==="spend"?"selected":""}>الأعلى إنفاقاً</option><option value="orders" ${sort==="orders"?"selected":""}>الأكثر طلباً</option><option value="last" ${sort==="last"?"selected":""}>الأحدث طلباً</option></select></div>
-      <div class="cc-filters">${names.map(([id,label])=>`<button type="button" class="cc-btn ${segment===id?"on":""}" data-seg="${id}">${label} <b>${cnt(id)}</b></button>`).join("")}</div>
-      <div class="cc-toolbar"><button type="button" class="cc-btn" data-act="msgs">الرسائل والهدايا</button><button type="button" class="cc-btn" data-act="merge">دمج أسماء المنتجات</button><button type="button" class="cc-btn" data-act="segs">الشرائح المخصّصة</button><button type="button" class="cc-btn" data-act="csv">تصدير CSV</button><button type="button" class="cc-btn" data-act="copy">نسخ أرقام الشريحة</button><button type="button" class="cc-btn" data-act="import">استيراد CSV</button><input id="cc-file" type="file" accept=".csv,text/csv" hidden></div>
-      <div class="cc-bar"><span class="cc-muted cc-count">${pickedRows.length} زبون محدَّد</span><button type="button" class="cc-btn" data-act="pickall">${rows.length && pickedRows.length === rows.length ? "إلغاء التحديد" : "تحديد كل النتائج"}</button>
-        <button type="button" class="small" data-bulk="resale" ${pickedRows.length ? "" : "disabled"}>رسالة إعادة بيع (${pickedRows.length})</button><button type="button" class="small" data-bulk="loyal" ${pLoyal.length ? "" : "disabled"}>رسالة وفاء (${pLoyal.length})</button>${giftOn() ? `<button type="button" class="small" data-bulk="gift" ${pLoyal.length ? "" : "disabled"}>إرسال الهدية (${pLoyal.length})</button>` : ""}</div>
-      <div class="cc-wrap"><table class="cc-t" data-nomc><thead><tr><th></th><th>العميل</th><th>الطلبات</th><th>الإنفاق</th><th>آخر طلب</th><th>المنتجات</th><th>الحالة</th><th>إرسال</th></tr></thead><tbody>${rows.length?rows.map(c=>{ const st = statusCell(c, sent, fl); return `<tr data-customer="${esc(c.key)}"><td class="c-ck"><input type="checkbox" data-pick="${esc(c.key)}" ${picked.has(c.key) ? "checked" : ""} style="width:auto" aria-label="تحديد"></td><td class="c-name"><b>${esc(c.name)}</b><small dir="ltr" style="text-align:right;white-space:nowrap">${esc(c.phone)}</small>${c.wilaya ? "<small>" + esc(c.wilaya) + "</small>" : ""}</td><td class="c-ord"><span class="cc-l">الطلبات</span>${c.orders}<small>${c.delivered} مسلّمة</small></td><td class="c-spend"><span class="cc-l">الإنفاق</span>${c.spend.toLocaleString("fr-DZ")} دج</td><td class="c-last"><span class="cc-l">آخر طلب</span>${esc(c.last?new Date(c.last).toLocaleDateString("fr-DZ"):"—")}</td><td class="c-prod">${c.favorites.length?c.favorites.slice(0,3).map(f=>`<span class="cc-tag">${esc(f[0])}</span>`).join("") + (c.favorites.length > 3 ? '<span class="cc-muted" title="' + esc(c.favorites.slice(3).map(f=>f[0]).join("، ")) + '">+' + (c.favorites.length - 3) + "</span>" : ""):"—"}</td><td class="c-st ${st === "—" ? "none" : ""}">${st}</td><td class="c-act">${actionCell(c)}</td></tr>`; }).join(""):`<tr><td colspan="8" class="cc-muted" style="text-align:center;padding:1.5rem">لا توجد نتائج</td></tr>`}</tbody></table></div>
-    </div>`;
+    const keepCar = (host.querySelector(".cx-car") || {}).scrollLeft || 0;
+    const rows = all.filter(c => (segment === "all" || c.segments.includes(segment)) && (!prodSel || (c.pstat && c.pstat.has(prodSel))) && (!q || (c.name + " " + c.phone + " " + c.wilaya + " " + c.favorites.map(x => x[0]).join(" ")).toLowerCase().includes(q)))
+      .sort((x, y) => { const ps = prodSel ? (z => (z.pstat.get(prodSel) || { spend: 0 }).spend) : (z => z.spend); return sort === "orders" ? y.orders - x.orders || y.spend - x.spend : sort === "last" ? (new Date(y.last) - new Date(x.last)) : ps(y) - ps(x); });
+    const cnt = id => id === "all" ? all.length : all.filter(c => c.segments.includes(id)).length;
+    const spendAll = all.reduce((n, c) => n + c.spend, 0), pickedRows = rows.filter(c => picked.has(c.key));
+    const target = pickedRows.length ? pickedRows : rows, tcount = eligible(target).ok.length, lm = loyalMin();
+    const head = `<div class="cx-hd"><div class="cx-logo">${IC("users", 30)}</div><div><h2>إدارة العملاء والتسويق</h2><p>تجميع العملاء حسب المنتج وإنشاء رسائل جماعية</p></div></div>
+      <div class="cx-tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" class="cx-tab ${tab === t[0] ? "on" : ""}" data-tab="${t[0]}" aria-selected="${tab === t[0]}">${IC(t[2], 17)}<span>${t[1]}</span></button>`).join("")}</div>`;
+    let body = "";
+    if (tab === "customers") {
+      const segs = SEGS.concat((notes.segments || []).map(g => ["c:" + g.id, g.name]));
+      const selP = prodSel ? prods.find(p => p.key === prodSel) : null;
+      const colS = prodSel ? "مشتريات المنتج" : "إجمالي الإنفاق";
+      const thumbs = c => { const ks = (c.pk || []).slice(0, 2), more = (c.pk || []).length - ks.length; return ks.length ? '<div class="cx-th">' + ks.map(k => { const im = pimg(k), t = (lastCanon && lastCanon.groups.get(k) || {}).title || ""; return im ? `<img src="${esc(im)}" alt="${esc(t)}" title="${esc(t)}" loading="lazy">` : `<i title="${esc(t)}">${IC("cube", 14)}</i>`; }).join("") + (more > 0 ? `<i class="m">+${more}</i>` : "") + "</div>" : "—"; };
+      body = `<div class="cx-kpis">
+        <div class="cx-kpi cx-k1">${IC("users", 22)}<b>${fm(all.length)}</b><span>إجمالي العملاء</span></div>
+        <div class="cx-kpi cx-k2">${IC("cart", 22)}<b>${fm(spendAll)} دج</b><span>مشتريات العملاء</span></div>
+        <button type="button" class="cx-kpi cx-k3" data-kpi="due">${IC("star", 22)}<b>${fm(cnt("due"))}</b><span>جاهزون لإعادة الشراء</span></button>
+        <button type="button" class="cx-kpi cx-k4" data-kpi="loyal">${IC("crown", 22)}<b>${fm(cnt("loyal"))}</b><span>عملاء أوفياء (${lm}+ طلبات)</span></button></div>
+      <div class="cx-card"><div class="cx-ct">${IC("bolt", 20)}إجراءات سريعة</div><div class="cx-qa">
+        <button type="button" class="cx-q cx-q1" data-qa="bulk">${IC("send")}رسالة جماعية</button>
+        <button type="button" class="cx-q cx-q2" data-qa="reward">${IC("crown")}مكافأة العملاء الأوفياء</button>
+        <button type="button" class="cx-q cx-q3" data-qa="reorder">${IC("tag")}تنشيط إعادة الشراء</button>
+        <button type="button" class="cx-q cx-q4" data-qa="offer">${IC("gift")}إرسال عرض خاص</button></div></div>
+      <div class="cx-card"><div class="cx-ct">${IC("cube", 20)}تجميع العملاء حسب المنتج<span class="sp"></span><select class="cx-sel" id="cx-psort" aria-label="ترتيب المنتجات"><option value="spend" ${pSort === "spend" ? "selected" : ""}>الأعلى إنفاقاً</option><option value="n" ${pSort === "n" ? "selected" : ""}>الأكثر عملاء</option><option value="name" ${pSort === "name" ? "selected" : ""}>حسب الاسم</option></select></div>
+        ${prods.length ? `<div class="cx-cw"><button type="button" class="cx-ar r" data-car="1" aria-label="التالي">${IC("chr", 18)}</button><button type="button" class="cx-ar l" data-car="-1" aria-label="السابق">${IC("chl", 18)}</button><div class="cx-car">${prods.map(p => `<button type="button" class="cx-pc ${prodSel === p.key ? "on" : ""}" data-prod="${esc(p.key)}" aria-pressed="${prodSel === p.key}">${prodSel === p.key ? `<span class="ck">${IC("check", 14)}</span>` : ""}<span class="im">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : IC("cube", 34)}</span><span class="nm">${esc(p.title)}</span><span class="n1">عميل <b>${fm(p.n)}</b></span><span class="n2">جاهز <b>${fm(p.due)}</b></span></button>`).join("")}</div></div>` : '<div class="cx-empty">لا منتجات مُسلَّمة بعد لتجميع العملاء حسبها.</div>'}</div>
+      <div class="cx-card cx-list"><div class="cx-ct">${IC("users", 20)}قائمة العملاء (${fm(rows.length)})</div>
+        <div class="cx-row2"><button type="button" class="cx-flt ${fOpen ? "on" : ""}" data-act="flt" aria-expanded="${fOpen}">${IC("filter", 16)}تصفية</button><label class="cx-search"><input id="cc-search" type="search" value="${esc(query)}" placeholder="إبحث بالإسم أو الهاتف…" aria-label="بحث">${IC("search", 17)}</label></div>
+        ${fOpen ? `<div class="cx-fp"><h5>الشريحة</h5><div class="cx-chips">${segs.map(([id, label]) => `<button type="button" class="cx-chip ${segment === id ? "on" : ""}" data-seg="${id}">${esc(label)}<b>${cnt(id)}</b></button>`).join("")}</div>
+          <h5>الترتيب</h5><div class="cx-chips"><select class="cx-sel" id="cc-sort" aria-label="ترتيب العملاء"><option value="spend" ${sort === "spend" ? "selected" : ""}>الأعلى إنفاقاً</option><option value="orders" ${sort === "orders" ? "selected" : ""}>الأكثر طلباً</option><option value="last" ${sort === "last" ? "selected" : ""}>الأحدث طلباً</option></select><label class="cc-muted" style="display:flex;align-items:center;gap:.4rem;font-size:.78rem">حد VIP (دج) <input id="cc-threshold" type="number" min="0" step="1000" value="${threshold}" aria-label="حد الإنفاق لشريحة VIP" style="width:96px;min-height:34px" class="cx-sel"></label></div>
+          <h5>أدوات</h5><div class="cx-chips"><button type="button" class="cx-chip" data-act="merge">دمج أسماء المنتجات</button><button type="button" class="cx-chip" data-act="segs">الشرائح المخصّصة</button><button type="button" class="cx-chip" data-act="csv">تصدير CSV</button><button type="button" class="cx-chip" data-act="copy">نسخ أرقام القائمة</button><button type="button" class="cx-chip" data-act="import">استيراد CSV</button><input id="cc-file" type="file" accept=".csv,text/csv" hidden></div></div>` : ""}
+        ${selP ? `<div class="cx-pb"><b>${esc(selP.title)}</b><span>${fm(rows.length)} عميل اشتروه · إجمالي ${fm(rows.reduce((n, c) => n + ((c.pstat.get(prodSel) || {}).spend || 0), 0))} دج</span><button type="button" class="cx-xb" data-prod="">${IC("x", 14)}إلغاء</button></div>` : ""}
+        ${rows.length ? `<table class="cx-t" data-nomc><thead><tr><th class="k"><input type="checkbox" data-pickall aria-label="تحديد الكل" ${rows.length && pickedRows.length === rows.length ? "checked" : ""}></th><th class="cu">العميل</th><th class="pr"><span class="lf">المنتج(ات)</span><span class="ls">المنتج</span></th><th class="od">${prodSel ? '<span class="lf">مرات الشراء</span><span class="ls">مرات</span>' : '<span class="lf">الطلبات</span><span class="ls">طلبات</span>'}</th><th class="sp">${colS}</th><th class="ld">آخر طلب</th><th class="st">الحالة</th><th class="km"></th></tr></thead><tbody>${rows.map(c => { const s = statusOf(c), ps = prodSel ? (c.pstat.get(prodSel) || { n: 0, spend: 0 }) : null; return `<tr data-customer="${esc(c.key)}"><td class="k"><input type="checkbox" data-pick="${esc(c.key)}" ${picked.has(c.key) ? "checked" : ""} aria-label="تحديد"></td><td class="cu"><div class="cx-cu"><span class="cx-av">${IC("user", 16)}</span><span class="cx-nm"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span></div></td><td class="pr">${thumbs(c)}</td><td class="od">${ps ? ps.n : c.orders}</td><td class="sp">${fm(ps ? ps.spend : c.spend)} <em>دج</em></td><td class="ld">${dshort(c.last)}</td><td class="st"><span class="cx-pl ${s[0]}">${IC(s[2], 12)}${s[1]}</span></td><td class="km"><button type="button" class="cx-kb" data-menu="${esc(c.key)}" aria-label="المزيد">${IC("dots", 17)}</button></td></tr>`; }).join("")}</tbody></table>` : '<div class="cx-empty">لا توجد نتائج</div>'}</div>
+      <div class="cx-bot"><button type="button" class="cx-bp" data-qa="bulk-list" ${tcount ? "" : "disabled"}>${IC("send", 18)}إنشاء رسالة جماعية (${fm(tcount)} عميل)</button><button type="button" class="cx-bs" data-act="add">${IC("adduser", 18)}إضافة عميل جديد</button></div>`;
+    } else if (tab === "bulk") body = viewBulk(all);
+    else if (tab === "campaigns") body = viewCamp();
+    else { const L = LOY(), nl = all.filter(c => c.segments.includes("loyal")).length, ms = Number(L.minSpend) || 0; body = `<div class="cx-card"><div class="cx-ct">${IC("crown", 20)}الولاء والمكافآت</div><div class="cx-note"><b>${fm(nl)} عميل وفي</b> — يُصنَّف العميل وفياً تلقائياً إذا أتمّ <b>${lm}</b> طلبات مسلَّمة فأكثر${ms > 0 ? " أو بلغت مشترياته المسلَّمة <b>" + fm(ms) + " دج</b>" : ""}، ولا تُحتسب الطلبات الملغاة أو غير المسلَّمة. غيّر الشرط من البطاقة الثالثة أدناه.</div></div><div id="cx-loy"></div>`; }
+    host.innerHTML = css() + head + body;
+    const car = host.querySelector(".cx-car"); if (car) car.scrollLeft = keepCar;
     badge(all);
-    host.oninput = e => { if(e.target.id==="cc-search"){query=e.target.value;const p=e.target.selectionStart;render();const x=$("cc-search");x.focus();x.setSelectionRange(p,p);} };
+    if (tab === "loyalty") renderMsgs($("cx-loy"), all);
+    host.oninput = e => { if (e.target.id === "cc-search") { query = e.target.value; const p = e.target.selectionStart; render(); const x = $("cc-search"); x.focus(); x.setSelectionRange(p, p); } else if (tab === "bulk") bulkInput(e); };
     host.onchange = e => { const t = e.target;
-      if (t.id === "cc-file") { const f=t.files[0]; t.value=""; if(f){const r=new FileReader();r.onload=()=>importPreview(String(r.result||""));r.readAsText(f);} return; }
-      if (t.id === "cc-sort") { sort = t.value; render(); } else if (t.id === "cc-prod") { prodSel = t.value; picked.clear(); render(); }
+      if (t.id === "cc-file") { const f = t.files[0]; t.value = ""; if (f) { const r = new FileReader(); r.onload = () => importPreview(String(r.result || "")); r.readAsText(f); } return; }
+      if (t.id === "cc-sort") { sort = t.value; render(); } else if (t.id === "cx-psort") { pSort = t.value; render(); }
       else if (t.id === "cc-threshold") { threshold = Math.max(0, Number(t.value) || 0); try { localStorage.setItem(THRESHOLD, String(threshold)); } catch (_) { } render(); }
-      else if (t.dataset.pick != null) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); render(); } };
-    if (view === "msgs") return renderMsgs(host, all);
+      else if (t.dataset.pick != null) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); render(); }
+      else if (t.dataset.pickall != null) { if (t.checked) rows.forEach(c => picked.add(c.key)); else rows.forEach(c => picked.delete(c.key)); render(); }
+      else if (tab === "bulk") bulkChange(t); };
     host.onclick = e => {
+      const tg = e.target.closest("[data-tab]"); if (tg) { tab = tg.dataset.tab; render(); window.scrollTo && window.scrollTo(0, 0); return; }
       const s = e.target.closest("[data-send]"); if (s) { e.stopPropagation(); const c = all.find(x => x.key === s.dataset.k); if (c) act(s.dataset.send, c).then(render); return; }
-      if (e.target.closest("[data-pick]")) { e.stopPropagation(); return; }
-      const bk = e.target.closest("[data-bulk]"); if (bk) { const k = bk.dataset.bulk, list = k === "resale" ? pickedRows : pLoyal; if (list.length) sendQueue(k, list); return; }
-      const b = e.target.closest("[data-act],[data-seg],[data-customer]"); if(!b)return;
-      if(b.dataset.seg){segment=b.dataset.seg;picked.clear();render();} else if(b.dataset.act==="msgs"){view="msgs";render();} else if(b.dataset.act==="merge") mergeEditor(); else if(b.dataset.act==="pickall"){ if (rows.length && pickedRows.length === rows.length) rows.forEach(c => picked.delete(c.key)); else rows.forEach(c => picked.add(c.key)); render(); }
-      else if(b.dataset.act==="csv") exportCsv(rows); else if(b.dataset.act==="copy") copyPhones(rows); else if(b.dataset.act==="segs") segEditor(); else if(b.dataset.act==="import") { const f=$("cc-file"); if(f) f.click(); }
-      else if(b.dataset.customer) detail(b.dataset.customer);
+      if (e.target.closest("[data-pick],[data-pickall]")) { e.stopPropagation(); return; }
+      if (tab === "bulk" && bulkClick(e, all)) return;
+      if (tab === "campaigns" && campClick(e)) return;
+      const kb = e.target.closest("[data-kpi]"); if (kb) { segment = segment === kb.dataset.kpi ? "all" : kb.dataset.kpi; picked.clear(); fOpen = false; render(); return; }
+      const ca = e.target.closest("[data-car]"); if (ca) { const c = host.querySelector(".cx-car"); if (c) c.scrollBy({ left: -Number(ca.dataset.car) * Math.max(120, c.clientWidth * 0.7), behavior: "smooth" }); return; }
+      const pr = e.target.closest("[data-prod]"); if (pr) { prodSel = prodSel === pr.dataset.prod ? "" : pr.dataset.prod; picked.clear(); render(); return; }
+      const qa = e.target.closest("[data-qa]"); if (qa) { quick(qa.dataset.qa, target); return; }
+      const mn = e.target.closest("[data-menu]"); if (mn) { e.stopPropagation(); rowMenu(all.find(x => x.key === mn.dataset.menu)); return; }
+      const b = e.target.closest("[data-act],[data-seg],[data-customer]"); if (!b) return;
+      if (b.dataset.seg) { segment = b.dataset.seg; picked.clear(); render(); }
+      else if (b.dataset.act === "flt") { fOpen = !fOpen; render(); }
+      else if (b.dataset.act === "merge") mergeEditor(); else if (b.dataset.act === "csv") exportCsv(rows); else if (b.dataset.act === "copy") copyPhones(rows); else if (b.dataset.act === "segs") segEditor(); else if (b.dataset.act === "import") { const f = $("cc-file"); if (f) f.click(); }
+      else if (b.dataset.act === "add") addCustomer();
+      else if (b.dataset.customer) detail(b.dataset.customer);
+    };
+  }
+  /* ── الرسائل الجماعية: تحديد المستلمين ← الرسالة ← معاينة وعدد وتأكيد؛ لا يُرسَل شيء تلقائياً ── */
+  function bulkAudience(all) {
+    let list = bk.aud === "picked" || bk.aud === "list" ? all.filter(c => bk.keys.has(c.key)) : bk.aud === "all" ? all.slice() : all.filter(c => c.segments.includes(bk.aud)), dups = 0;
+    if (bk.prods.size) { let tot = 0; list = list.filter(c => { const n = [...bk.prods].filter(k => c.pstat && c.pstat.has(k)).length; tot += n; return n > 0; }); dups = tot - list.length; }
+    return { list, dups };
+  }
+  const audName = id => id === "all" ? "كل العملاء" : id === "picked" || id === "list" ? "المحدَّدون من القائمة" : segmentName(id);
+  function msgFor(kind, c, tpl) {
+    const a = A(), L = LOY();
+    candPref = [...bk.prods];
+    if (kind === "offer") return resaleText(c, "BACK-XXXXXX");
+    if (kind === "loyal") return loyalText(L.message || a.loyaltyDefaults().message, c);
+    if (kind === "gift") return loyalText(L.giftMessage || a.loyaltyDefaults().giftMessage, c);
+    return freeText(c, tpl);
+  }
+  function freeText(c, tpl) {
+    const a = A(), cand = candidate(c), o = a && a.siteOrigin ? a.siteOrigin() : "", link = cand.slug ? o + "/p/" + cand.slug + "/" : o + "/";
+    return String(tpl || "").replace(/\{name\}/g, firstName(c.name === "—" ? "" : c.name)).replace(/\{product\}/g, cand.product).replace(/\{link\}/g, link);
+  }
+  function bulkSummary(all) {
+    const { list, dups } = bulkAudience(all), el = eligible(list), s = el.skip, n = el.ok.length, first = el.ok[0], sk = [];
+    if (s.phone) sk.push("رقم غير صالح: " + s.phone); if (s.blocked) sk.push("قائمة سوداء: " + s.blocked); if (s.optout) sk.push("أوقفوا الرسائل التسويقية: " + s.optout);
+    let prev = ""; try { prev = first ? msgFor(bk.kind, first, bk.text) : ""; } catch (_) { prev = ""; }
+    return `<div class="cx-note">المستلمون: <b>${fm(n)} عميل</b>${sk.length ? "<br>استُبعد: " + sk.join(" · ") : ""}${dups > 0 ? "<br>اشتروا أكثر من منتج محدَّد ويُحتسبون مرة واحدة (تكرار " + dups + ")" : ""}</div>
+      ${first ? `<div class="cc-muted" style="font-size:.78rem">معاينة الرسالة كما تصل إلى ${esc(first.name === "—" ? first.phone : first.name)}</div><div class="cx-pre">${esc(prev)}</div>` : '<div class="cx-empty">لا يوجد مستلمون صالحون بهذه الاختيارات.</div>'}
+      <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-weight:700;font-size:.84rem"><input type="checkbox" id="bk-ok" ${bk.ok && n ? "checked" : ""} ${n ? "" : "disabled"} style="width:auto"> راجعتُ الرسالة وعدد المستلمين وأؤكد الإرسال</label>
+      <button type="button" class="cx-bp" style="width:100%;min-height:48px;border-radius:15px;border:0;font:inherit;font-weight:900;cursor:pointer" data-bk="start" id="bk-start" ${bk.ok && n ? "" : "disabled"}>بدء الإرسال (${fm(n)} عميل)</button>
+      <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك، ويُحفظ سجل الحملة.</div>`;
+  }
+  function viewBulk(all) {
+    const prods = prodStats(all), segs = SEGS.slice(1).concat((notes.segments || []).map(g => ["c:" + g.id, g.name]));
+    if (!bk.text) bk.text = BK_TEXT;
+    const aud = [["all", "كل العملاء"]].concat(segs.filter(x => x[0] !== "risk")).concat(bk.keys.size ? [[bk.aud === "list" ? "list" : "picked", "المحدَّدون من القائمة (" + bk.keys.size + ")"]] : []);
+    return `<div class="cx-card cx-fm"><div class="cx-ct">${IC("users", 20)}١. المستلمون</div>
+      <label for="bk-aud">الفئة</label><select id="bk-aud">${aud.map(([id, l]) => `<option value="${esc(id)}" ${bk.aud === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <label>حسب المنتج (اختياري — يكفي أن يكون اشترى أحدها)</label><div class="cx-chips">${prods.length ? prods.map(p => `<button type="button" class="cx-chip ${bk.prods.has(p.key) ? "on" : ""}" data-bkprod="${esc(p.key)}">${esc(p.title)}<b>${fm(p.n)}</b></button>`).join("") : '<span class="cc-muted">لا منتجات مُسلَّمة بعد</span>'}</div></div>
+    <div class="cx-card cx-fm"><div class="cx-ct">${IC("send", 20)}٢. الرسالة</div>
+      <label for="bk-kind">نوع الرسالة</label><select id="bk-kind"><option value="bulk" ${bk.kind === "bulk" ? "selected" : ""}>رسالة حرة</option><option value="offer" ${bk.kind === "offer" ? "selected" : ""}>عرض خاص بكود شخصي</option><option value="loyal" ${bk.kind === "loyal" ? "selected" : ""}>رسالة وفاء</option>${giftOn() ? `<option value="gift" ${bk.kind === "gift" ? "selected" : ""}>مكافأة الوفاء</option>` : ""}</select>
+      ${bk.kind === "bulk" ? `<label for="bk-text">نص الرسالة</label><textarea id="bk-text" rows="6">${esc(bk.text)}</textarea><div class="cc-toks cx-chips" style="margin-top:.4rem"><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{name}">الاسم</button><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{product}">المنتج</button><button type="button" class="cx-chip" data-ins="bk-text" data-tok="{link}">رابط المنتج</button></div>`
+        : `<div class="cx-note">نص هذه الرسالة وقيمة العرض أو المكافأة تُضبط من قسم «الولاء والمكافآت». <button type="button" class="cx-chip" data-tab="loyalty">فتح الإعدادات</button></div>`}
+      <label for="bk-name">اسم الحملة (اختياري)</label><input id="bk-name" value="${esc(bk.name)}" maxlength="60" placeholder="مثال: عرض عسل التركيز"></div>
+    <div class="cx-card cx-fm"><div class="cx-ct">${IC("check", 20)}٣. المعاينة والتأكيد</div><div id="bk-sum">${bulkSummary(all)}</div></div>`;
+  }
+  function bulkRefresh() { const s = $("bk-sum"); if (s) s.innerHTML = bulkSummary(dataset()); }
+  function bulkInput(e) { const id = e.target.id; if (id === "bk-text") { bk.text = e.target.value; bk.ok = false; bulkRefresh(); } else if (id === "bk-name") bk.name = e.target.value; }
+  function bulkChange(t) { if (t.id === "bk-aud") { bk.aud = t.value; bk.ok = false; render(); } else if (t.id === "bk-kind") { bk.kind = t.value; bk.ok = false; render(); } else if (t.id === "bk-ok") { bk.ok = t.checked; const b = $("bk-start"); if (b) b.disabled = !t.checked; } }
+  function bulkClick(e, all) {
+    const p = e.target.closest("[data-bkprod]"); if (p) { const k = p.dataset.bkprod; if (bk.prods.has(k)) bk.prods.delete(k); else bk.prods.add(k); bk.ok = false; render(); return true; }
+    const i = e.target.closest("[data-ins]"); if (i) { const ta = $(i.dataset.ins), tk = i.dataset.tok, s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s : ta.selectionEnd; ta.value = ta.value.slice(0, s) + tk + ta.value.slice(en); bk.text = ta.value; bk.ok = false; ta.focus(); ta.setSelectionRange(s + tk.length, s + tk.length); bulkRefresh(); return true; }
+    if (e.target.closest("[data-bk=start]")) { startCampaign(all); return true; }
+    return false;
+  }
+  function startCampaign(all) {
+    const el = eligible(bulkAudience(all).list).ok; if (!el.length || !bk.ok) return;
+    candPref = [...bk.prods]; curTpl = bk.text;
+    const id = "k" + Date.now().toString(36), name = bk.name.trim() || (KIND[bk.kind] + " — " + new Date().toLocaleDateString("fr-DZ"));
+    const item = { id, name, at: new Date().toISOString(), kind: bk.kind, aud: audName(bk.aud) + (bk.prods.size ? " · " + [...bk.prods].map(k => (lastCanon.groups.get(k) || {}).title).filter(Boolean).join("، ") : ""), count: el.length, sent: 0 };
+    notes = { ...notes, campaigns: [item].concat(notes.campaigns || []).slice(0, 100) }; campDirty = true;
+    campFlush(); bk.ok = false; sendQueue(bk.kind, el, id);
+  }
+  let campDirty = false;
+  function campTouch(id) { const c = (notes.campaigns || []).find(x => x.id === id); if (c) { c.sent = (c.sent || 0) + 1; campDirty = true; } }
+  async function campFlush() { if (!campDirty) return; campDirty = false; try { await persist(notes, "سجل حملة عملاء"); } catch (e) { toast("تعذّر حفظ سجل الحملة: " + (e.message || "")); } }
+  /* ── الحملات التسويقية: سجل الحملات المُطلَقة وتقدّم كل منها ── */
+  function viewCamp() {
+    const L = notes.campaigns || [];
+    return `<div class="cx-card"><div class="cx-ct">${IC("mega", 20)}الحملات التسويقية<span class="sp"></span><button type="button" class="cx-chip on" data-camp="new">حملة جديدة</button></div>
+      ${L.length ? L.map(c => { const pc = c.count ? Math.min(100, Math.round((c.sent || 0) / c.count * 100)) : 0; return `<div class="cx-camp"><div class="g"><b>${esc(c.name)}</b><div class="cc-muted" style="font-size:.76rem">${esc(new Date(c.at).toLocaleDateString("fr-DZ"))} · ${esc(KIND[c.kind] || "")} · ${esc(c.aud || "")}</div></div><span class="cc-pill ${pc >= 100 ? "ok" : ""}">${fm(c.sent || 0)} من ${fm(c.count)}</span><div class="cx-bar"><i style="width:${pc}%"></i></div></div>`; }).join("") : '<div class="cx-empty">لا حملات بعد. أنشئ حملة من «الرسائل الجماعية» أو «إرسال عرض خاص» وسيظهر هنا سجلها وتقدّم إرسالها.</div>'}</div>`;
+  }
+  function campClick(e) { if (e.target.closest("[data-camp=new]")) { bk.kind = "offer"; bk.aud = "all"; bk.ok = false; tab = "bulk"; render(); return true; } return false; }
+  /* ── الإجراءات السريعة ── */
+  function quick(kind, target) {
+    bk.ok = false; bk.name = ""; bk.keys = new Set(); bk.prods = prodSel ? new Set([prodSel]) : new Set(); if (!bk.text) bk.text = BK_TEXT;
+    if (kind === "bulk-list") { bk.aud = "list"; bk.kind = "bulk"; bk.keys = new Set(target.map(c => c.key)); bk.prods = new Set(); }
+    else if (kind === "reward") { bk.aud = "loyal"; bk.kind = giftOn() ? "gift" : "loyal"; bk.prods = new Set(); }
+    else if (kind === "reorder") { bk.aud = "due"; bk.kind = "offer"; }
+    else if (kind === "offer") { bk.aud = "all"; bk.kind = "offer"; }
+    else { bk.aud = "all"; bk.kind = "bulk"; }
+    tab = "bulk"; render(); try { window.scrollTo(0, 0); } catch (_) { }
+  }
+  /* ── قائمة إجراءات العميل (⋮) ── */
+  function rowMenu(c) {
+    if (!c) return; const loyal = c.segments.includes("loyal"), oo = optedOut(c.key);
+    const m = overlay(`<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">${esc(c.name)}</h3><button class="cc-btn" data-x>إغلاق</button></div><div class="cc-rows">
+      <button type="button" class="cc-btn" data-rm="detail">عرض التفاصيل</button><button type="button" class="cc-btn" data-rm="wa">فتح واتساب</button>
+      <button type="button" class="cc-btn" data-rm="resale">إرسال عرض إعادة الشراء</button>${loyal ? '<button type="button" class="cc-btn" data-rm="loyal">رسالة وفاء</button>' : ""}${loyal && giftOn() ? '<button type="button" class="cc-btn" data-rm="gift">إرسال المكافأة</button>' : ""}
+      <button type="button" class="cc-btn" data-rm="opt">${oo ? "السماح بالرسائل التسويقية" : "إيقاف الرسائل التسويقية"}</button></div>`);
+    m.addEventListener("click", async e => {
+      const b = e.target.closest("[data-rm]"); if (!b) return; const k = b.dataset.rm;
+      if (k === "opt") { try { await setOptout(c.key, !oo); m.remove(); render(); toast(oo ? "يستقبل الرسائل التسويقية" : "أُوقفت الرسائل التسويقية له"); } catch (er) { toast("تعذّر الحفظ: " + (er.message || "")); } return; }
+      m.remove(); if (k === "detail") detail(c.key); else if (k === "wa") { const d = c.phone.replace(/\D/g, ""); window.open("https://wa.me/" + (d.startsWith("0") ? "213" + d.slice(1) : d.startsWith("213") ? d : "213" + d), "_blank", "noopener"); } else act(k, c).then(render);
+    });
+  }
+  async function setOptout(key, v) { const old = (notes.notes || {})[key] || { tags: [], note: "" }, nn = { ...notes, notes: { ...(notes.notes || {}), [key]: { ...old, optout: !!v } } }; await persist(nn, "تحديث تفضيل الرسائل التسويقية"); notes = nn; }
+  /* ── إضافة عميل جديد يدوياً ── */
+  function addCustomer() {
+    const m = overlay('<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">إضافة عميل جديد</h3><button class="cc-btn" data-x>إغلاق</button></div><div class="ms"><label for="ad-n">الاسم</label><input id="ad-n" maxlength="60"><label for="ad-p">رقم الهاتف</label><input id="ad-p" type="tel" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX"><label for="ad-w">الولاية (اختياري)</label><input id="ad-w" maxlength="40"></div><div style="margin-top:.8rem"><button type="button" class="small" id="ad-ok">حفظ العميل</button></div>');
+    m.querySelector("#ad-ok").onclick = async () => {
+      const key = phone(m.querySelector("#ad-p").value), name = m.querySelector("#ad-n").value.trim(), wilaya = m.querySelector("#ad-w").value.trim();
+      if (!VALID.test(key)) { toast("أدخل رقم هاتف جزائرياً صالحاً"); return; }
+      if (counts().some(c => c.key === key)) { toast("هذا الرقم موجود بين العملاء"); return; }
+      try { const next = { ...notes, imported: { ...(notes.imported || {}), [key]: { name, phone: key, wilaya } } }; await persist(next, "إضافة عميل"); notes = next; m.remove(); render(); toast("تمت إضافة العميل"); } catch (e) { toast("تعذّر الحفظ: " + (e.message || "")); }
     };
   }
   /* طابور الإرسال: كل نقرة تفتح واتساب برسالة زبون واحد (لا نوافذ متعددة دفعة واحدة)؛ والمُرسَل يُعرف من حالة الزبون نفسها فلا يتكرّر */
-  function sendQueue(kind, list) {
+  function sendQueue(kind, list, campId) {
     const since = Date.now() - 1000, mine = new Set();
     const draw = () => {
       const n = list.filter(r => mine.has(r.key)).length;
       m.querySelector("#sq-body").innerHTML = `<p class="cc-muted">أُرسل ${n} من ${list.length}</p><div class="cc-rows">${list.map(r => `<div class="cc-row"><div class="grow"><b>${esc(r.name || "—")}</b> <small dir="ltr" class="cc-muted">${esc(r.phone)}</small><div class="cc-muted">${esc(candidate(r).product)}</div></div>${mine.has(r.key) ? '<span class="cc-pill ok">أُرسل</span>' : `<button type="button" class="cc-btn" data-sq="${esc(r.key)}">إرسال</button>`}</div>`).join("")}</div>`;
       const nb = m.querySelector("#sq-next"); if (nb) nb.disabled = n >= list.length;
-    }, open = r => { mine.add(r.key); const p = act(kind, r); draw(); p.then(() => { try { badge(); } catch (_) { } }); };
+    }, open = r => { mine.add(r.key); if (campId) campTouch(campId); const p = act(kind, r); draw(); p.then(() => { try { badge(); } catch (_) { } }); };
     const m = overlay('<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">' + KIND[kind] + '</h3><button class="cc-btn" data-x>إغلاق</button></div><div style="margin:.6rem 0"><button type="button" class="small" id="sq-next">إرسال للزبون التالي</button></div><div id="sq-body"></div>');
     m.addEventListener("click", e => { const b = e.target.closest("[data-sq]"); if (b) { const r = list.find(x => x.key === b.dataset.sq); if (r && !mine.has(r.key)) open(r); return; } if (e.target.closest("#sq-next")) { const r = list.find(x => !mine.has(x.key)); if (r) open(r); } });
-    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) render(); });
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) { campFlush(); render(); } });
     draw();
   }
   /* ── الرسائل والهدايا: رسالة إعادة البيع، رسالة الزبون الوفي، الهدية ── */
@@ -229,9 +429,8 @@ const AdminCustomers = (() => {
   const toks = (id, list) => '<div class="cc-toks">' + list.map(t => `<button type="button" class="cc-btn" data-ins="${id}" data-tok="{${t[0]}}">${t[1]}</button>`).join("") + "</div>";
   function renderMsgs(host, all) {
     const a = A(), R = Object.assign(a.repeatDefaults(), a.repeat || {}), L = Object.assign(a.loyaltyDefaults(), a.loyalty || {});
-    const box = document.createElement("div"), st = host.querySelector("style");
-    box.innerHTML = `<div class="card ms"><div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap"><b style="color:var(--green)">الرسائل والهدايا</b><span class="cc-muted">ثلاث رسائل جاهزة لزبائنك تُرسَل من قائمة العملاء بنقرة</span><span style="flex:1"></span><button type="button" class="cc-btn" data-ms="back">← رجوع إلى العملاء</button></div></div>
-    <div class="card ms"><h4 style="margin:0 0 .2rem">رسالة إعادة البيع</h4><p class="cc-muted" style="margin:0">تُرسَل لزبون استلم طلبه ليعيد الشراء، وتتضمن كود تخفيض خاصاً به.</p>
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="card ms"><h4 style="margin:0 0 .2rem">رسالة إعادة البيع</h4><p class="cc-muted" style="margin:0">تُرسَل لزبون استلم طلبه ليعيد الشراء، وتتضمن كود تخفيض خاصاً به.</p>
       <label for="ms-rmsg">نص الرسالة</label><textarea id="ms-rmsg" rows="6">${esc(R.message || a.repeatMsgDefault())}</textarea>${toks("ms-rmsg", TOK_R)}
       <div class="grid2"><div><label for="ms-rtype">نوع الخصم</label><select id="ms-rtype"><option value="percent" ${R.type==="percent"?"selected":""}>نسبة %</option><option value="fixed" ${R.type==="fixed"?"selected":""}>مبلغ ثابت (دج)</option><option value="freeship" ${R.type==="freeship"?"selected":""}>توصيل مجاني</option></select></div><div><label for="ms-rval">القيمة</label><input id="ms-rval" type="number" min="0" value="${esc(R.value)}"></div>
       <div><label for="ms-rmin">أول تذكير بعد (أيام من تاريخ الطلب)</label><input id="ms-rmin" type="number" min="1" value="${esc(R.minDays)}"></div><div><label for="ms-rmax">آخر موعد للتذكير (أيام)</label><input id="ms-rmax" type="number" min="1" value="${esc(R.maxDays)}"></div><div><label for="ms-rdays">صلاحية الكود (أيام)</label><input id="ms-rdays" type="number" min="1" value="${esc(R.validDays)}"></div></div>
@@ -239,6 +438,7 @@ const AdminCustomers = (() => {
       <div class="cc-muted">معاينة</div><pre id="ms-rprev"></pre><button type="button" class="small" data-ms="saveR">حفظ رسالة إعادة البيع</button></div>
     <div class="card ms"><h4 style="margin:0 0 .2rem">رسالة الزبون الوفي</h4><p class="cc-muted" style="margin:0">تُرسَل لمن أتمّ العدد المحدَّد من الطلبات المسلَّمة شكراً على وفائه.</p>
       <label for="ms-lth">عدد الطلبات المسلَّمة ليصبح الزبون وفياً</label><input id="ms-lth" type="number" min="1" value="${esc(L.threshold)}">
+      <label for="ms-lms">أو بلوغ إجمالي مشترياته المسلَّمة (دج) — 0 لتعطيل الشرط</label><input id="ms-lms" type="number" min="0" step="1000" value="${esc(L.minSpend || 0)}">
       <label for="ms-lmsg">نص الرسالة</label><textarea id="ms-lmsg" rows="5">${esc(L.message)}</textarea>${toks("ms-lmsg", TOK_L)}<div class="cc-muted">معاينة</div><pre id="ms-lprev"></pre></div>
     <div class="card ms"><h4 style="margin:0 0 .2rem">الهدية</h4><p class="cc-muted" style="margin:0">مكافأة الزبون الوفي ورسالة إرسالها إليه.</p>
       <label for="ms-gtype">نوع الهدية</label><select id="ms-gtype"><option value="none" ${L.reward==="none"?"selected":""}>بدون هدية</option><option value="points" ${L.reward==="points"?"selected":""}>نقاط</option><option value="discount" ${L.reward==="discount"?"selected":""}>تخفيض على الطلب القادم</option><option value="gift" ${L.reward==="gift"?"selected":""}>هدية</option></select>
@@ -247,10 +447,10 @@ const AdminCustomers = (() => {
       <div id="ms-ggift" ${L.reward==="gift"?"":"hidden"}><label for="ms-gdesc">وصف الهدية</label><input id="ms-gdesc" value="${esc(L.gift || "")}" placeholder="مثال: عينة مجانية من منتج جديد"></div>
       <label for="ms-gmsg">رسالة الهدية</label><textarea id="ms-gmsg" rows="5">${esc(L.giftMessage || a.loyaltyDefaults().giftMessage)}</textarea>${toks("ms-gmsg", TOK_G)}<div class="cc-muted">معاينة</div><pre id="ms-gprev"></pre>
       <button type="button" class="small" data-ms="saveL">حفظ رسالة الوفاء والهدية</button></div>`;
-    host.innerHTML = ""; if (st) host.appendChild(st); host.appendChild(box);
+    host.innerHTML = ""; host.appendChild(box);
     const v = id => { const e = $(id); return e ? e.value : ""; }, n = (id, d) => { const x = Number(v(id)); return v(id) !== "" && isFinite(x) ? x : d; };
     const readR = () => ({ minDays: Math.max(1, n("ms-rmin", 21)), maxDays: Math.max(1, n("ms-rmax", 90)), code: String(R.code || ""), validDays: Math.max(1, n("ms-rdays", 14)), type: v("ms-rtype"), value: n("ms-rval", 0), invite: $("ms-rinv").checked, message: v("ms-rmsg") });
-    const readL = () => ({ threshold: Math.max(1, n("ms-lth", 3)), reward: v("ms-gtype"), percent: Math.min(100, Math.max(1, n("ms-gpc", 10))), pointsPer: Math.max(1, n("ms-gper", 100)), gift: v("ms-gdesc").trim(), notify: true, message: v("ms-lmsg"), giftMessage: v("ms-gmsg") });
+    const readL = () => ({ threshold: Math.max(1, n("ms-lth", 3)), minSpend: Math.max(0, n("ms-lms", 0)), reward: v("ms-gtype"), percent: Math.min(100, Math.max(1, n("ms-gpc", 10))), pointsPer: Math.max(1, n("ms-gper", 100)), gift: v("ms-gdesc").trim(), notify: true, message: v("ms-lmsg"), giftMessage: v("ms-gmsg") });
     const sample = k => all.find(c => c.segments.includes(k)) || all.find(c => c.delivered > 0) || all[0];
     const prev = () => {
       const dl = readL(), keep = a.loyalty; a.loyalty = Object.assign({}, a.loyalty || {}, dl);
@@ -269,9 +469,8 @@ const AdminCustomers = (() => {
     host.onclick = async e => {
       const i = e.target.closest("[data-ins]"); if (i) { const ta = $(i.dataset.ins), tk = i.dataset.tok, s = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? s : ta.selectionEnd; ta.value = ta.value.slice(0, s) + tk + ta.value.slice(en); ta.focus(); ta.setSelectionRange(s + tk.length, s + tk.length); prev(); return; }
       const b = e.target.closest("[data-ms]"); if (!b) return; const k = b.dataset.ms;
-      if (k === "back") { view = "list"; render(); }
-      else if (k === "saveR") { await a.saveRepeat(false, readR()); }
-      else if (k === "saveL") { await a.saveLoyalty(readL()); }
+      if (k === "saveR") { await a.saveRepeat(false, readR()); }
+      else if (k === "saveL") { await a.saveLoyalty(readL()); render(); }
     };
   }
   /* ── دمج أسماء المنتجات: كل تسمية غير مطابقة لمنتج من المتجر تُدمج في منتج واحد ── */
@@ -298,7 +497,7 @@ const AdminCustomers = (() => {
   function detail(key) {
     const c=counts().find(x=>x.key===key); if(!c)return;
     selected=key; const saved=notes.notes[key]||{tags:[],note:""}, tags=Array.isArray(saved.tags)?saved.tags:[];
-    const modal=document.createElement("div");modal.className="cc-overlay";modal.innerHTML=`<section class="cc-detail" role="dialog" aria-modal="true" aria-label="تفاصيل العميل"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><h3 style="margin:.2rem 0;color:#cce8ce">${esc(c.name)}</h3><span dir="ltr">${esc(c.phone)}</span><span style="margin-inline-start:auto"><button class="cc-btn" data-modal="wa">واتساب</button> <button class="cc-btn" data-modal="orders">فتح الطلبات</button> <button class="cc-btn" data-modal="export" title="ملف بكل ما نملكه عن هذا الزبون (طلب الاطلاع على البيانات)">⬇️ بيانات الزبون</button> <button class="cc-btn" data-modal="erase" title="محو رقمه من السلال المتروكة">🧹 محو من السلال</button> <button class="cc-btn" data-modal="close" aria-label="إغلاق">إغلاق</button></span></div>
+    const modal=document.createElement("div");modal.className="cc-overlay";modal.innerHTML=`<section class="cc-detail" role="dialog" aria-modal="true" aria-label="تفاصيل العميل"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><h3 style="margin:.2rem 0;color:#cce8ce">${esc(c.name)}</h3><span dir="ltr">${esc(c.phone)}</span><span style="margin-inline-start:auto"><button class="cc-btn" data-modal="wa">واتساب</button> <button class="cc-btn" data-modal="orders">فتح الطلبات</button> <button class="cc-btn" data-modal="export" title="ملف بكل ما نملكه عن هذا الزبون (طلب الاطلاع على البيانات)">⬇️ بيانات الزبون</button> <button class="cc-btn" data-modal="erase" title="محو رقمه من السلال المتروكة">🧹 محو من السلال</button> <button class="cc-btn" data-modal="optout">${optedOut(key) ? "السماح بالرسائل التسويقية" : "إيقاف الرسائل التسويقية"}</button> <button class="cc-btn" data-modal="close" aria-label="إغلاق">إغلاق</button></span></div>
       <p class="cc-muted">${esc(c.wilaya||"—")} · ${c.orders} طلب · ${c.delivered} مسلّمة · إنفاق ${c.spend.toLocaleString("fr-DZ")} دج · متوسط ${Math.round(c.average).toLocaleString("fr-DZ")} دج</p>
       <div class="grid2"><label>الوسوم (مفصولة بفاصلة)<input id="cc-tags" style="display:block;width:100%;margin-top:.35rem" value="${esc(tags.join(", "))}"></label><label>ملاحظة<textarea id="cc-note">${esc(saved.note||"")}</textarea></label></div>
       <div style="margin:.7rem 0"><button class="cc-btn" data-modal="save">حفظ الوسوم والملاحظة</button> <span id="cc-save-msg" class="cc-muted"></span></div>
@@ -307,6 +506,7 @@ const AdminCustomers = (() => {
       if(b.dataset.modal==="wa"){const d=c.phone.replace(/\D/g,"");window.open("https://wa.me/"+(d.startsWith("0")?"213"+d.slice(1):d.startsWith("213")?d:"213"+d),"_blank","noopener");}
       if(b.dataset.modal==="orders"){const nav=[...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'orders'"));if(nav)nav.click();const q=$("order-filter-q");if(q){q.value=c.phone;try{A().applyOrderFilters();}catch(_){}}modal.remove();}
       if(b.dataset.modal==="export"){const data={exported_at:new Date().toISOString(),name:c.name,phone:c.phone,wilaya:c.wilaya||"",tags,note:saved.note||"",orders:c.history.map(o=>({id:o.id,date:o.date,status:o.status,total:o.total,items:parseItems(o).map(i=>i.title+" x"+i.qty),address:[o.wilaya,o.commune].filter(Boolean).join(" / ")}))},u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="customer-"+c.phone+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+      if(b.dataset.modal==="optout"){try{await setOptout(key,!optedOut(key));modal.remove();render();detail(key);}catch(err){toast("تعذّر الحفظ: "+(err.message||""));}return;}
       if(b.dataset.modal==="erase"){if(!confirm("محو رقم هذا الزبون من قائمة السلال المتروكة؟"))return;const r=typeof AdminCarts!=="undefined"?await AdminCarts.call("DELETE","/v1/carts/phone/"+encodeURIComponent(c.phone)):null;toast(r&&r.ok?"✅ مُحي ("+((r.j&&r.j.removed)||0)+")":"⚠️ الخدمة غير متاحة على هذا الموقع");}
       if(b.dataset.modal==="save"){
         try{await saveNote(key,$("cc-tags").value.split(",").map(x=>x.trim()).filter(Boolean),$("cc-note").value);const m=$("cc-save-msg");if(m)m.textContent="تم الحفظ";render();setTimeout(()=>detail(key),0);}catch(err){const m=$("cc-save-msg");if(m)m.textContent="تعذّر الحفظ: "+err.message;}
@@ -327,7 +527,7 @@ const AdminCustomers = (() => {
     if(configured){const b64=btoa(unescape(encodeURIComponent(json))),res=await GH.putFile(FILE,b64,sha,msg || "حفظ ملاحظات العملاء والوسوم");sha=res&&res.content?res.content.sha:sha;}
     else localStorage.setItem(LS,json);
   }
-  async function saveNote(key,tags,note){const next={...notes,notes:{...(notes.notes||{}),[key]:{tags:[...new Set((tags||[]).map(x=>String(x).trim()).filter(Boolean))],note:String(note||"").trim()}}};await persist(next);notes=next;return clone(next.notes[key]);}
+  async function saveNote(key,tags,note){const next={...notes,notes:{...(notes.notes||{}),[key]:{...((notes.notes||{})[key]||{}),tags:[...new Set((tags||[]).map(x=>String(x).trim()).filter(Boolean))],note:String(note||"").trim()}}};await persist(next);notes=next;return clone(next.notes[key]);}
   function overlay(html) {
     const m = document.createElement("div"); m.className = "cc-overlay"; m.innerHTML = '<section class="cc-detail" role="dialog" aria-modal="true">' + html + '</section>';
     $("customers-app").appendChild(m); m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); }); return m;
@@ -384,13 +584,13 @@ const AdminCustomers = (() => {
     initialized=true; try{threshold=Math.max(0,Number(localStorage.getItem(THRESHOLD))||20000);}catch(_){}
     const oldTab=a.tab; a.tab=function(t,btn){
       /* «إعادة الشراء» و«الزبائن الأوفياء» صارتا جزءاً من هذه الصفحة: أي استدعاء قديم (بحث/صوت/رابط) يفتحها مع الشريحة المناسبة */
-      if(t==="repeat"||t==="loyalty"){ segment = t==="repeat" ? "due" : "loyal"; view = "list"; picked.clear(); t = "customers"; btn = null; arguments[0] = t; arguments[1] = btn; }
+      if(t==="repeat"||t==="loyalty"){ segment = t==="repeat" ? "due" : "loyal"; tab = "customers"; picked.clear(); t = "customers"; btn = null; arguments[0] = t; arguments[1] = btn; }
       if(t!=="customers")$("tab-customers")?.classList.add("hidden");const r=oldTab.apply(this,arguments);if(t==="customers"){$("tab-customers")?.classList.remove("hidden");render();}return r;};
     let bt=0; const later=()=>{ clearTimeout(bt); bt=setTimeout(()=>{ try{ badge(); }catch(_){} },700); };
     const oldAll=a.renderAll; if(oldAll)a.renderAll=function(){const r=oldAll.apply(this,arguments);const t=$("tab-customers");if(t&&!t.classList.contains("hidden"))render();else later();return r;};
     load().then(()=>{ render(); later(); }); window.addEventListener("storage",e=>{if(e.key===LS){try{notes=JSON.parse(e.newValue)||{notes:{}};render();}catch(_){}}});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-  return { productGroups, aggregate, enrich, matchSeg, render, badge, canonizer, normName, state: () => ({ view, product: prodSel, segment, picked: [...picked] }), open:detail, reload:load, saveNote, get notes(){return clone(notes);}, get threshold(){return threshold;} };
+  return { productGroups, aggregate, enrich, matchSeg, render, badge, canonizer, normName, state: () => ({ view: tab, tab, product: prodSel, segment, picked: [...picked], bulk: { aud: bk.aud, kind: bk.kind, prods: [...bk.prods] } }), open:detail, reload:load, saveNote, get notes(){return clone(notes);}, get threshold(){return threshold;} };
 })();
 window.AdminCustomers = AdminCustomers;

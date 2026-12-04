@@ -1,4 +1,4 @@
-/* العملاء الموحَّد (كان: إعادة الشراء + العملاء + الزبائن الأوفياء): (1) لا أزرار قديمة في القائمة وشارة للعملاء، والتبويبان القديمان يفتحان العملاء بشريحتهما؛ (2) توحيد تسميات المنتج في منتج واحد (بالمطابقة وبالدمج اليدوي)؛ (3) فلترة بالمنتج للمسلَّمين فقط؛ (4) رسالة إعادة البيع ورسالة الوفاء والهدية تُفتح بواتساب بنصوصها وتُسجَّل؛ (5) طابور جماعي؛ (6) حفظ الرسائل والإعدادات */
+/* إدارة العملاء والتسويق (صفحة واحدة بأربعة أقسام): الترويسة والتبويبات والمؤشرات والإجراءات السريعة وتجميع المنتجات والقائمة؛ فلترة المنتج بمرات الشراء والمشتريات؛ توحيد التسميات؛ إجراءات العميل (⋮)؛ الرسائل الجماعية (استبعاد غير الصالح، منع التكرار، معاينة وتأكيد، سجل الحملة)؛ الولاء بالإنفاق. NODE_PATH=/opt/node-tools/node_modules */
 const { chromium } = require("playwright");
 (async () => {
   let bad = 0; const t = (n, ok, x) => { console.log((ok ? "✓ " : "✗ ") + n + (ok ? "" : " " + JSON.stringify(x))); if (!ok) bad++; };
@@ -9,82 +9,82 @@ const { chromium } = require("playwright");
   await p.goto("http://localhost:" + (process.env.PORT || 8765) + "/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(8000);
   const R = await p.evaluate(async () => {
     const A = Admin, out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.toast = () => { };
-    const q = s => [...document.querySelectorAll(s)], names = () => q("#customers-app tbody tr[data-customer]").map(r => r.children[1].querySelector("b").textContent).sort().join("،");
+    const q = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s), names = () => q("#customers-app tbody tr[data-customer]").map(r => r.querySelector(".cx-nm b").textContent).sort().join("،");
+    const click = s => { const e = $(s); if (!e) throw new Error("لا عنصر " + s); e.click(); }, setv = (id, v, ev) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(ev || "input", { bubbles: true })); };
     A.products = [{ slug: "honey", title: "عسل التركيز", price: 1800, active: true, stock: 9, cat: "x", offers: [], images: [] }, { slug: "cream", title: "كريمة الوجه", price: 2400, active: true, stock: 9, cat: "x", offers: [], images: [] }];
     const d = n => new Date(Date.now() - n * 864e5).toISOString(), o = (id, name, ph, st, items, n) => ({ id, name, phone: ph, wilaya: "Alger", commune: "x", dtype: "home", items, subtotal: 1800, fee: 600, total: 2400, status: st, date: d(n), extra: {}, note: "" });
-    A.orders = [o("1", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 40), o("2", "أحمد بن علي", "0550000001", "livree", "التركيز و الذاكرة ألبسوم ×1 = 1800 DA", 30), o("3", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 20),
+    A.orders = [o("1", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 40), o("2", "أحمد بن علي", "0550000001", "livree", "التركيز و الذاكرة ألبسوم ×1 = 1800 DA", 30), o("3", "أحمد بن علي", "0550000001", "livree", "عسل التركيز ×1 = 1800 DA", 20), o("9", "أحمد بن علي", "0550000001", "livree", "كريمة الوجه ×1 = 2400 DA", 10),
       o("4", "سارة", "0550000002", "livree", "عسل التركيز (500g) ×2 = 3600 DA", 35), o("5", "ياسين", "0550000003", "livree", "كريمة الوجه ×1 = 2400 DA", 5), o("6", "كمال", "0550000004", "nouvelle", "عسل التركيز ×1 = 1800 DA", 1),
-      o("7", "لمين", "0550000005", "livree", "زيت اللوز الحلو ×1 = 900 DA", 50), o("8", "نادية", "0550000006", "livree", "زيت لوز حلو ×1 = 900 DA", 44)];
-    A.personalPromoBackend = () => false;
+      o("7", "لمين", "0550000005", "livree", "زيت اللوز الحلو ×1 = 900 DA", 50), o("8", "نادية", "0550000006", "livree", "زيت لوز حلو ×1 = 900 DA", 44), o("10", "هاتف خاطئ", "0412345678", "livree", "كريمة الوجه ×1 = 2400 DA", 15)];
+    A.blacklist = [{ phone: "0550000005" }]; A.personalPromoBackend = () => false;
+    const opened = []; window.open = (u) => { if (u) { opened.push(String(u)); return null; } return { location: { set href(v) { opened.push(String(v)); } }, close() { } }; };
     out.navOld = q(".nav-btn").filter(x => /tab\('(repeat|loyalty)'/.test(x.getAttribute("onclick") || "")).length;
-    out.tabsOld = ["tab-repeat", "tab-loyalty"].map(i => !!document.getElementById(i));
     A.tab("customers"); await wait(900);
-    out.opts = q("#cc-prod option").map(x => x.textContent); out.badge = (document.getElementById("nb-customers") || {}).textContent;
-    out.all = names();
-    // 1) التبويبان القديمان
-    A.tab("repeat"); await wait(500); out.repState = AdminCustomers.state(); out.repRows = names(); out.repVisible = !document.getElementById("tab-customers").classList.contains("hidden");
-    A.tab("loyalty"); await wait(500); out.loyState = AdminCustomers.state(); out.loyRows = names();
-    A.tab("customers"); await wait(300); document.querySelector('[data-seg="all"]').click(); await wait(200);
-    // 2) فلترة المنتج: مسلَّم فقط
-    const pick = v => { const s = document.getElementById("cc-prod"); s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); };
-    pick("p:honey"); await wait(300); out.honey = names();
-    pick("p:cream"); await wait(300); out.cream = names();
-    // 3) الدمج اليدوي: «التركيز و الذاكرة ألبسوم» ← عسل التركيز
-    pick(""); await wait(200); document.querySelector('[data-act="merge"]').click(); await wait(300);
-    const sel = document.querySelector('[data-mg]'); out.mergeRows = q("[data-mg]").length;
-    const mg = q("[data-mg]").find(s => /الذاكرة/.test(s.closest(".cc-row").querySelector("b").textContent)); mg.value = "p:honey"; document.getElementById("mg-save").click(); await wait(500);
-    out.optsAfter = q("#cc-prod option").map(x => x.textContent);
-    pick("p:honey"); await wait(300); out.honey2 = names(); pick(""); await wait(200);
-    // 4) إرسال إعادة البيع
+    out.title = $("#customers-app .cx-hd h2").textContent; out.tabs = q(".cx-tab").map(x => x.textContent.trim()); out.kpis = q(".cx-kpi").length; out.qa = q(".cx-q").map(x => x.textContent.trim());
+    out.kpiTxt = q(".cx-kpi").map(x => x.textContent.replace(/\s+/g, " ").trim());
+    out.cards = Object.fromEntries(q("[data-prod]").map(x => [x.dataset.prod, [x.querySelector(".n1 b").textContent, x.querySelector(".n2 b").textContent]]));
+    out.sec = q(".cx-ct").map(x => x.textContent.trim().replace(/\s+/g, " ")); out.all = names();
+    // تجميع حسب المنتج: عدد مرات الشراء وإجمالي مشتريات كل عميل
+    click('[data-prod="p:honey"]'); await wait(300);
+    out.honey = names(); out.honeyHead = q(".cx-t th").map(x => x.textContent.replace(/\s+/g, " ").trim());
+    const row = n => q("#customers-app tbody tr").find(r => r.querySelector(".cx-nm b").textContent === n);
+    out.ahmed = [row("أحمد بن علي").querySelector(".od").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
+    out.sara = [row("سارة").querySelector(".od").textContent.trim(), row("سارة").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
+    out.banner = ($(".cx-pb") || {}).textContent;
+    click('[data-prod="p:honey"]'); await wait(200); out.backAll = names() === out.all;
+    // دمج التسميات يدوياً
+    click('[data-act="flt"]'); await wait(200); click('[data-act="merge"]'); await wait(300);
+    const mg = q("[data-mg]").find(s => /الذاكرة/.test(s.closest(".cc-row").querySelector("b").textContent)); mg.value = "p:honey"; click("#mg-save"); await wait(500);
+    click('[data-prod="p:honey"]'); await wait(300); out.ahmed2 = [row("أحمد بن علي").querySelector(".od").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()]; click('[data-prod="p:honey"]'); await wait(200);
+    // التبويبات القديمة
+    A.tab("repeat"); await wait(500); out.repState = AdminCustomers.state(); A.tab("loyalty"); await wait(500); out.loyState = AdminCustomers.state(); A.tab("customers"); await wait(300);
+    if (!$('[data-seg="all"]')) click('[data-act="flt"]'); await wait(150); click('[data-seg="all"]'); await wait(200);
+    // إجراءات العميل ⋮
     A.repeat = Object.assign(A.repeatDefaults(), { type: "percent", value: 15, code: "BACK15", validDays: 7, invite: false, message: "مرحباً {name} بخصوص {product}: {offer} {link}" });
     A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3, reward: "none" }); A._rpPick = {};
-    const opened = []; window.open = (u) => { if (u) { opened.push(String(u)); return null; } return { location: { set href(v) { opened.push(String(v)); } }, close() { } }; };
-    document.getElementById("cc-search").value = "سارة"; document.getElementById("cc-search").dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
-    document.querySelector('[data-send="resale"]').click(); await wait(500);
+    setv("cc-search", "سارة"); await wait(300); click("[data-menu]"); await wait(300); out.menuSara = q("[data-rm]").map(x => x.dataset.rm).join(); click('[data-rm="resale"]'); await wait(500);
     out.resale = opened.map(u => ({ to: (u.match(/wa\.me\/(\d+)/) || [])[1], text: decodeURIComponent(u.split("?text=")[1] || "") }));
-    out.sentMark = !!JSON.parse(localStorage.getItem("alyssum_repeat_sent") || "{}")["0550000002"];
-    // 5) وفاء وهدية
-    document.getElementById("cc-search").value = "أحمد"; document.getElementById("cc-search").dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
-    out.btnsNoGift = q("[data-send]").map(b => b.dataset.send);
-    opened.length = 0; document.querySelector('[data-send="loyal"]').click(); await wait(300);
+    setv("cc-search", "أحمد"); await wait(300); click("[data-menu]"); await wait(300); out.menuAhmed = q("[data-rm]").map(x => x.dataset.rm).join(); opened.length = 0; click('[data-rm="loyal"]'); await wait(300);
     out.loyalMsg = opened.map(u => decodeURIComponent(u.split("?text=")[1] || ""));
     A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3, reward: "gift", gift: "عينة مجانية 50غ" }); AdminCustomers.render(); await wait(300);
-    out.btnsGift = q("[data-send]").map(b => b.dataset.send);
-    opened.length = 0; document.querySelector('[data-send="gift"]').click(); await wait(300);
-    out.giftMsg = opened.map(u => decodeURIComponent(u.split("?text=")[1] || ""));
-    out.flags = JSON.parse(localStorage.getItem("alyssum_loyalty_flags") || "{}")["0550000001"] || {};
-    // 6) طابور جماعي لإعادة البيع
-    document.getElementById("cc-search").value = ""; document.getElementById("cc-search").dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
-    document.querySelector('[data-act="pickall"]').click(); await wait(300);
-    out.bulkLabel = document.querySelector('[data-bulk="resale"]').textContent; opened.length = 0;
-    document.querySelector('[data-bulk="resale"]').click(); await wait(300);
-    out.q0 = document.querySelector("#sq-body p").textContent; document.getElementById("sq-next").click(); await wait(400); document.getElementById("sq-next").click(); await wait(400);
-    out.qOpened = opened.length; out.q1 = document.querySelector("#sq-body p").textContent;
-    document.querySelector("#customers-app [data-x]").click(); await wait(200);
-    // 7) حفظ الرسائل
-    const puts = []; const oldPut = GH.putFile; GH.putFile = async (f, b64, sha, m) => { puts.push([f, JSON.parse(decodeURIComponent(escape(atob(b64))))]); return { content: { sha: "x" } }; };
-    document.querySelector('[data-act="msgs"]').click(); await wait(400);
-    out.msgCards = q("#customers-app .ms").length; out.prevR = document.getElementById("ms-rprev").textContent.slice(0, 80);
-    const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
-    set("ms-rmsg", "رسالة جديدة {name} {offer}"); set("ms-rval", "20");
-    document.querySelector('[data-ms="saveR"]').click(); await wait(500);
-    set("ms-lth", "4"); set("ms-lmsg", "شكراً {name} على {orders}"); const gt = document.getElementById("ms-gtype"); gt.value = "discount"; gt.dispatchEvent(new Event("change", { bubbles: true })); set("ms-gpc", "12"); set("ms-gmsg", "هديتك {gift}");
-    out.prevG = document.getElementById("ms-gprev").textContent;
-    document.querySelector('[data-ms="saveL"]').click(); await wait(500); GH.putFile = oldPut;
-    out.puts = puts.map(x => [x[0], x[1]]);
-    document.querySelector('[data-ms="back"]').click(); await wait(300); out.back = !!document.querySelector("#cc-prod");
+    click("[data-menu]"); await wait(300); out.menuGift = q("[data-rm]").map(x => x.dataset.rm).join(); opened.length = 0; click('[data-rm="gift"]'); await wait(300);
+    out.giftMsg = opened.map(u => decodeURIComponent(u.split("?text=")[1] || "")); out.flags = JSON.parse(localStorage.getItem("alyssum_loyalty_flags") || "{}")["0550000001"] || {};
+    A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3, reward: "none" }); setv("cc-search", "", "input"); await wait(300);
+    // الرسائل الجماعية: استبعاد غير الصالح والقائمة السوداء، معاينة، تأكيد، منع التكرار
+    click('[data-qa="bulk"]'); await wait(500);
+    out.bulkTab = AdminCustomers.state().tab; out.sum1 = $("#bk-sum").textContent.replace(/\s+/g, " "); out.startDis0 = $("#bk-start").disabled; out.prev = ($(".cx-pre") || {}).textContent;
+    click('[data-bkprod="p:honey"]'); await wait(200); click('[data-bkprod="p:cream"]'); await wait(300);
+    out.sum2 = $("#bk-sum").textContent.replace(/\s+/g, " ");
+    click("#bk-ok"); await wait(200); out.startDis1 = $("#bk-start").disabled; opened.length = 0;
+    setv("bk-name", "حملة تجريبية"); click("#bk-start"); await wait(500);
+    out.qTitle = ($("#customers-app .cc-overlay h3") || {}).textContent; click("#sq-next"); await wait(400); out.qOpened = opened.length; out.qBody = $("#sq-body p").textContent;
+    click("#customers-app .cc-overlay [data-x]"); await wait(500);
+    click('[data-tab="campaigns"]'); await wait(300); out.camp = ($(".cx-camp") || {}).textContent.replace(/\s+/g, " ");
+    // إيقاف الرسائل التسويقية لعميل ← يُستبعد
+    click('[data-tab="customers"]'); await wait(300); setv("cc-search", "ياسين"); await wait(300); click("[data-menu]"); await wait(300); click('[data-rm="opt"]'); await wait(500);
+    setv("cc-search", "", "input"); await wait(300); click('[data-qa="bulk"]'); await wait(500); out.sum3 = $("#bk-sum").textContent.replace(/\s+/g, " ");
+    // الولاء بالإنفاق
+    A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 99, minSpend: 2000, reward: "none" }); click('[data-tab="loyalty"]'); await wait(500);
+    out.loyCards = q("#customers-app .ms").length; out.hasMinSpend = !!$("#ms-lms");
+    click('[data-tab="customers"]'); await wait(400); out.loyalKpi = $(".cx-k4 b").textContent;
+    // إضافة عميل
+    click('[data-act="add"]'); await wait(300); setv("ad-n", "عميل جديد"); setv("ad-p", "0661234567"); click("#ad-ok"); await wait(500); out.added = q("#customers-app tbody tr").some(r => /عميل جديد/.test(r.textContent));
     return out; });
-  t("القائمة بلا «إعادة الشراء» و«الزبائن الأوفياء» وصفحاتهما القديمة محذوفة، وللعملاء شارة", R.navOld === 0 && R.tabsOld.every(x => !x) && /^\d+$/.test(R.badge || ""), { n: R.navOld, tabs: R.tabsOld, b: R.badge });
-  t("توحيد التسميات: «عسل التركيز» و«عسل التركيز (500g)» منتج واحد (2 زبون)، و«زيت اللوز الحلو»=«زيت لوز حلو» (2)", R.opts.includes("عسل التركيز (2)") && R.opts.includes("زيت اللوز الحلو (2)") && R.opts.length === 5, R.opts);
-  t("تبويب «إعادة الشراء» القديم يفتح العملاء بشريحة «جاهز لإعادة الشراء»، و«الأوفياء» بشريحة «وفي»", R.repVisible && R.repState.segment === "due" && R.loyState.segment === "loyal" && R.loyRows === "أحمد بن علي" && !/كمال/.test(R.repRows), { r: R.repState, l: R.loyState, rr: R.repRows, lr: R.loyRows });
-  t("فلترة المنتج: «عسل التركيز» ← المسلَّمون فقط (أحمد، سارة؛ لا كمال غير المسلَّم)، و«كريمة الوجه» ← ياسين", R.honey === "أحمد بن علي،سارة" && R.cream === "ياسين", { h: R.honey, c: R.cream });
-  t("الدمج اليدوي: تسمية «التركيز و الذاكرة ألبسوم» تُدمج في «عسل التركيز» فتختفي من القائمة ويبقى أحمد وسارة", R.mergeRows >= 1 && R.optsAfter.length === 4 && !R.optsAfter.some(x => /الذاكرة/.test(x)) && R.honey2 === "أحمد بن علي،سارة", { m: R.mergeRows, o: R.optsAfter, h: R.honey2 });
-  t("إعادة البيع: يفتح واتساب برقم الزبون برسالته (الاسم والمنتج والعرض ورابط المنتج) ويُسجَّل", R.resale.length === 1 && R.resale[0].to === "213550000002" && /سارة/.test(R.resale[0].text) && /عسل التركيز/.test(R.resale[0].text) && /خصم 15%/.test(R.resale[0].text) && /\/p\/honey\//.test(R.resale[0].text) && R.sentMark, R.resale);
-  t("الوفاء: زر «وفاء» للوفي فقط، و«هدية» لا يظهر بلا هدية؛ ورسالة الوفاء بعدد الطلبات", R.btnsNoGift.join() === "resale,loyal" && /3 طلبات/.test(R.loyalMsg[0] || ""), { b: R.btnsNoGift, m: R.loyalMsg });
-  t("الهدية: بعد تفعيلها يظهر زر «هدية»، والرسالة تحمل وصفها، ويُعلَّم «مُنحت»", R.btnsGift.join() === "resale,loyal,gift" && /عينة مجانية 50غ/.test(R.giftMsg[0] || "") && !!R.flags.rewarded, { b: R.btnsGift, m: R.giftMsg, f: R.flags });
-  t("الطابور الجماعي: تحديد كل النتائج ← زر بعددهم، وكل نقرة تفتح واتساب لزبون واحد", /\(6\)/.test(R.bulkLabel) && /0 من 6/.test(R.q0) && R.qOpened === 2 && /2 من 6/.test(R.q1), { l: R.bulkLabel, q0: R.q0, o: R.qOpened, q1: R.q1 });
-  t("الرسائل والهدايا: ثلاث بطاقات مع معاينة، والحفظ يكتب إعدادات إعادة البيع (الرسالة والقيمة) ثم الوفاء والهدية (الحد والنوع والنسبة والرسالتين)", R.msgCards === 4 && R.puts.length === 2 && R.puts[0][0] === "assets/data/repeat.json" && R.puts[0][1].message === "رسالة جديدة {name} {offer}" && R.puts[0][1].value === 20 && R.puts[1][0] === "assets/data/loyalty.json" && R.puts[1][1].threshold === 4 && R.puts[1][1].reward === "discount" && R.puts[1][1].percent === 12 && R.puts[1][1].giftMessage === "هديتك {gift}" && R.puts[1][1].message === "شكراً {name} على {orders}", { c: R.msgCards, p: R.puts });
-  t("الزر «رجوع إلى العملاء» يعيد القائمة", R.back, R.back);
+  const num = s => String(s || "").replace(/\D/g, "");
+  t("الترويسة «إدارة العملاء والتسويق» وأربعة تبويبات بالترتيب (العملاء، الرسائل الجماعية، الحملات التسويقية، الولاء والمكافآت)", R.title === "إدارة العملاء والتسويق" && R.tabs.join("|") === "العملاء|الرسائل الجماعية|الحملات التسويقية|الولاء والمكافآت" && R.navOld === 0, { t: R.title, tabs: R.tabs });
+  t("أربع بطاقات مؤشرات (إجمالي العملاء، مشتريات العملاء، جاهزون لإعادة الشراء، عملاء أوفياء) وأربع إجراءات سريعة", R.kpis === 4 && /إجمالي العملاء/.test(R.kpiTxt[0]) && /مشتريات العملاء/.test(R.kpiTxt[1]) && /جاهزون لإعادة الشراء/.test(R.kpiTxt[2]) && /عملاء أوفياء \(3\+ طلبات\)/.test(R.kpiTxt[3]) && R.qa.join("|") === "رسالة جماعية|مكافأة العملاء الأوفياء|تنشيط إعادة الشراء|إرسال عرض خاص", { k: R.kpiTxt, q: R.qa });
+  t("الأقسام بترتيب التصميم: إجراءات سريعة، تجميع العملاء حسب المنتج، قائمة العملاء", R.sec.join("|").includes("إجراءات سريعة|تجميع العملاء حسب المنتج") && /قائمة العملاء \(7\)/.test(R.sec.join("|")), R.sec);
+  t("بطاقات المنتجات بعد توحيد التسميات: عسل التركيز (2 عميل)، كريمة الوجه (3: ياسين وأحمد والرقم الخاطئ)، زيت اللوز الحلو (2)", R.cards["p:honey"][0] === "2" && R.cards["p:cream"][0] === "3", R.cards);
+  t("اختيار منتج يعرض مشتريه فقط مع عدد مرات الشراء وإجمالي مشترياته منه (أحمد: 2 مرتان و3,600؛ سارة: مرة واحدة و3,600)", R.honey === "أحمد بن علي،سارة" && /مرات|مرات الشراء/.test(R.honeyHead.join(" ")) && R.ahmed[0] === "2" && /3,600/.test(R.ahmed[1]) && R.sara[0] === "1" && /3,600/.test(R.sara[1]) && /عسل التركيز/.test(R.banner) && R.backAll, { h: R.honey, head: R.honeyHead, a: R.ahmed, s: R.sara, b: R.banner });
+  t("دمج «التركيز و الذاكرة ألبسوم» في عسل التركيز ← أحمد 3 مرات و5,400", R.ahmed2[0] === "3" && /5,400/.test(R.ahmed2[1]), R.ahmed2);
+  t("التبويبان القديمان يفتحان العملاء بشريحتيهما", R.repState.segment === "due" && R.loyState.segment === "loyal", { a: R.repState, b: R.loyState });
+  t("قائمة ⋮: سارة (إعادة بيع)، أحمد الوفي (+وفاء)، وبعد تفعيل الهدية (+مكافأة)؛ والرسالة برقم الزبون ونصه", R.menuSara.includes("resale") && !R.menuSara.includes("loyal") && R.menuAhmed.includes("loyal") && !R.menuAhmed.includes("gift") && R.menuGift.includes("gift") && R.resale.length === 1 && R.resale[0].to === "213550000002" && /خصم 15/.test(R.resale[0].text) && /4 طلبات/.test(R.loyalMsg[0] || "") && /عينة مجانية 50غ/.test(R.giftMsg[0] || "") && !!R.flags.rewarded, R);
+  t("الرسائل الجماعية: مستلمون 5 (استُبعد رقم غير صالح 1 وقائمة سوداء 1)، معاينة بالاسم، والإرسال معطَّل حتى التأكيد", R.bulkTab === "bulk" && /5 عميل/.test(R.sum1) && /رقم غير صالح: 1/.test(R.sum1) && /قائمة سوداء: 1/.test(R.sum1) && R.startDis0 && /مرحباً/.test(R.prev || ""), { s: R.sum1, d: R.startDis0, p: R.prev });
+  t("منع التكرار: عسل + كريمة ← أحمد يُحتسب مرة واحدة (3 مستلمين، تكرار 1)، ويُفعَّل الزر بعد التأكيد فقط", /3 عميل/.test(R.sum2) && /تكرار 1/.test(R.sum2) && R.startDis1 === false, { s: R.sum2, d: R.startDis1 });
+  t("بدء الإرسال لا يرسل تلقائياً: طابور واحد، نقرة واحدة تفتح واتساب لعميل واحد، وسجل الحملة يظهر (1 من 3)", R.qOpened === 1 && /1 من 3/.test(R.qBody) && /حملة تجريبية/.test(R.camp || "") && /1 من 3/.test(R.camp || ""), { o: R.qOpened, b: R.qBody, c: R.camp });
+  t("إيقاف الرسائل التسويقية لعميل يستبعده من المستلمين (5 ← 4)", /4 عميل/.test(R.sum3) && /أوقفوا الرسائل التسويقية: 1/.test(R.sum3), R.sum3);
+  t("الولاء حسب قيمة المشتريات أيضاً: حد الإنفاق 2000 ← 5 أوفياء، وبطاقات الولاء فيها حقل الإنفاق", R.hasMinSpend && R.loyCards === 3 && R.loyalKpi === "5", { c: R.loyCards, h: R.hasMinSpend, k: R.loyalKpi });
+  t("إضافة عميل جديد يدوياً تُظهره في القائمة", R.added, R.added);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

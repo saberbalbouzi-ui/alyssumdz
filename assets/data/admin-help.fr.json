@@ -916,6 +916,13 @@
   "go": "customers"
  },
  {
+  "id": "customers-hub",
+  "t": "Gestion des clients et marketing (quatre sections)",
+  "k": "clients marketing message groupé campagnes fidélité récompense rachat offre spéciale regroupement par produit doublons aperçu confirmation messages marketing ajouter client العملاء رسالة جماعية الولاء",
+  "a": "La page **Clients** comporte quatre sections : **Clients** (indicateurs, actions rapides, regroupement par produit, liste), **Messages groupés**, **Campagnes marketing**, **Fidélité et récompenses**. Choisissez un produit dans les cartes « Clients regroupés par produit » : seuls ses acheteurs s'affichent, avec leur **nombre d'achats** et leur **total dépensé** pour ce produit (commandes livrées). **Messages groupés :** choisissez les destinataires (tous, sélectionnés, ou acheteurs d'un ou plusieurs produits), rédigez un message libre ou choisissez « Offre spéciale avec code personnel » ou « Récompense de fidélité », vérifiez **l'aperçu et le nombre de destinataires**, puis confirmez : rien n'est envoyé automatiquement, une conversation WhatsApp s'ouvre pour un client à votre clic et l'historique est conservé dans **Campagnes marketing**. Un client ayant acheté plusieurs produits n'est compté **qu'une fois** par campagne. Sont exclus automatiquement : les clients sans numéro algérien valide, la liste noire et ceux dont vous avez désactivé les messages marketing (menu ⋮ ou fiche client). **Fidélité :** un client est classé fidèle automatiquement selon son nombre de commandes livrées ou le montant de ses achats livrés (seuil de dépense dans la carte fidélité). **Ajouter un client** manuellement avec le bouton « + ».",
+  "go": "customers"
+ },
+ {
   "id": "bulk-products",
   "t": "Modification groupée des produits",
   "k": "modification groupée produits prix ancien prix catégorie étiquettes stock importer exporter csv paramètres communs tarification livraison remarque médicale تعديل جماعي المنتجات الأسعار السعر القديم الفئة الوسوم المخزون تفعيل استيراد CSV تصدير CSV اعدادات مشتركة تسعير التوصيل شحن مجاني ملاحظة طبية المناطق",
