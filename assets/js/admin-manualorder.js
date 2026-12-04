@@ -253,7 +253,7 @@ ${fld("ملاحظة (اختياري)", `<input id="mo-note" value="" placeholder
     if (mode !== "edit" && coFields(ad).indexOf("echange") >= 0) return `<div style="margin:.2rem 0 .5rem">${optRow("mo-ech", false, "🔄 استبدال (Avec Échange)", "طلب استبدال: تُعلَّم الشحنة كاستبدال عند الشركة")}</div>`;
     if (mode !== "edit" && coFields(ad).indexOf("fragile") >= 0) return `<div style="margin:.2rem 0 .5rem">${optRow("mo-frag", false, "📦 قابل للكسر (Fragile)")}</div>`;
     if (mode === "edit" || !ad.enabledCompanyKeys || !coIs(ad, ["wecan"])) return "";
-    return `<div style="margin:.2rem 0 .5rem">${optRow("mo-frag", false, "📦 قابل للكسر (Fragile)")}${optRow("mo-open", true, "🔓 السماح بفتح الطرد")}</div>`;
+    return `<div style="margin:.2rem 0 .5rem">${optRow("mo-frag", true, "📦 قابل للكسر (Fragile)")}${optRow("mo-open", false, "🔓 السماح بفتح الطرد")}</div>`;
   }
   function xchHtml(ad, mode, fld) {
     if (mode === "edit" || !ad.enabledCompanyKeys || !coIs(ad, ["yalidine", "wecan"])) return "";
