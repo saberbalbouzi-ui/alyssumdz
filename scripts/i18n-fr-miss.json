@@ -1403,7 +1403,7 @@
  "لا إنفاق إعلاني محتسب في الفترة": "Aucune dépense publicitaire comptée sur la période",
  "لا طلبات مسلَّمة في الفترة بعد": "Aucune commande livrée sur la période pour l'instant",
  "لا ربح إجمالي يغطي الإعلان بعد": "Aucun bénéfice brut ne couvre encore la publicité",
- "الإنفاق": "Dépense",
+ "الإنفاق": "Dépenses",
  "بلغتها بزيادة": "Atteint avec un excédent de",
  "ينقصك": "Il vous manque",
  "طلباً مسلَّماً": "commandes livrées",
@@ -2306,5 +2306,7 @@
  "نص دعوة التسجيل (يُضاف في آخر الرسالة)": "Texte d'invitation à l'inscription (ajouté à la fin du message)",
  "معاينة الرسالة كما تصل إلى الزبون": "Aperçu du message tel que reçu par le client",
  "رابط التسجيل": "Lien d'inscription",
- "هدية التسجيل": "Cadeau d'inscription"
+ "هدية التسجيل": "Cadeau d'inscription",
+ "للمحدَّدين": "pour les sélectionnés",
+ "لكل القائمة": "pour toute la liste"
 }

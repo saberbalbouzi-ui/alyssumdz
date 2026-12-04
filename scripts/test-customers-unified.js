@@ -28,14 +28,14 @@ const { chromium } = require("playwright");
     click('[data-prod="p:honey"]'); await wait(300);
     out.honey = names(); out.honeyHead = q(".cx-t th").map(x => x.textContent.replace(/\s+/g, " ").trim());
     const row = n => q("#customers-app tbody tr").find(r => r.querySelector(".cx-nm b").textContent === n);
-    out.ahmed = [row("أحمد بن علي").querySelector(".od").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
-    out.sara = [row("سارة").querySelector(".od").textContent.trim(), row("سارة").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
+    out.ahmed = [row("أحمد بن علي").querySelector(".od b").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
+    out.sara = [row("سارة").querySelector(".od b").textContent.trim(), row("سارة").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()];
     out.banner = ($(".cx-pb") || {}).textContent;
     click('[data-prod="p:honey"]'); await wait(200); out.backAll = names() === out.all;
     // دمج التسميات يدوياً
     click('[data-act="flt"]'); await wait(200); click('[data-act="merge"]'); await wait(300);
     const mg = q("[data-mg]").find(s => /الذاكرة/.test(s.closest(".cc-row").querySelector("b").textContent)); mg.value = "p:honey"; click("#mg-save"); await wait(500);
-    click('[data-prod="p:honey"]'); await wait(300); out.ahmed2 = [row("أحمد بن علي").querySelector(".od").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()]; click('[data-prod="p:honey"]'); await wait(200);
+    click('[data-prod="p:honey"]'); await wait(300); out.ahmed2 = [row("أحمد بن علي").querySelector(".od b").textContent.trim(), row("أحمد بن علي").querySelector(".sp").textContent.replace(/\s+/g, " ").trim()]; click('[data-prod="p:honey"]'); await wait(200);
     // التبويبات القديمة
     A.tab("repeat"); await wait(500); out.repState = AdminCustomers.state(); A.tab("loyalty"); await wait(500); out.loyState = AdminCustomers.state(); A.tab("customers"); await wait(300);
     if (!$('[data-seg="all"]')) click('[data-act="flt"]'); await wait(150); click('[data-seg="all"]'); await wait(200);
