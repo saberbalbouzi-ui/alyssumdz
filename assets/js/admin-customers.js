@@ -145,7 +145,7 @@ const AdminCustomers = (() => {
     const a = A(); if (!a || !a.setBadge) return;
     try { const all = list || dataset(), fl = loyFlags(); a.setBadge("nb-customers", all.filter(c => c.segments.includes("due")).length + all.filter(c => c.segments.includes("loyal") && !(fl[c.key] || {}).notified).length); } catch (_) { }
   }
-  /* ══ إدارة العملاء والتسويق: صفحة واحدة بأربعة أقسام (العملاء، الرسائل الجماعية، الحملات التسويقية، الولاء والمكافآت) ══ */
+  /* ══ إدارة العملاء والتسويق: صفحة واحدة بثلاثة أقسام (العملاء، الرسائل الجماعية، الولاء والمكافآت) ══ */
   const ICP = {
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
@@ -170,7 +170,7 @@ const AdminCustomers = (() => {
   const fm = n => Number(n || 0).toLocaleString("en-US");
   const VALID = /^0[567]\d{8}$/;
   const dshort = v => { const d = v ? new Date(v) : null; if (!d || isNaN(d)) return "—"; const p2 = n => String(n).padStart(2, "0"), y = String(d.getFullYear()); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + '/<span class="yf">' + y + '</span><span class="yh">' + y.slice(2) + "</span>"; };
-  let tab = "customers", fOpen = false, pSort = "spend", curTpl = "", candPref = [], campOpen = null;
+  let tab = "customers", fOpen = false, pSort = "spend", curTpl = "", candPref = [];
   const bk = { aud: "all", kind: "bulk", prods: new Set(), keys: new Set(), text: "", name: "", ok: false };
   const BK_TEXT = "مرحباً {name}،\nلدينا ما يهمّك من {product}:\n{link}\nيسعدنا خدمتك دائماً.";
   const optedOut = k => !!(((notes.notes || {})[k]) || {}).optout;
@@ -197,7 +197,7 @@ const AdminCustomers = (() => {
     if (c.segments.includes("inactive")) return ["idle", "خامل", "pulse"];
     return ["act", "نشط", "pulse"];
   }
-  const TABS = [["customers", "العملاء", "users"], ["bulk", "الرسائل الجماعية", "send"], ["campaigns", "الحملات التسويقية", "mega"], ["loyalty", "الولاء والمكافآت", "gift"]];
+  const TABS = [["customers", "العملاء", "users"], ["bulk", "الرسائل الجماعية", "send"], ["loyalty", "الولاء والمكافآت", "gift"]];
   const SEGS = [["all", "الكل"], ["due", "جاهز لإعادة الشراء"], ["loyal", "وفي"], ["new", "جديد"], ["repeat", "متكرر"], ["vip", "VIP"], ["inactive", "خامل"], ["risk", "مخاطرة"]];
   const BTNX = /(\.cx-(?:tab|kpi|k[1-4]|q[1-4]?|pc|ar|flt|chip|bp|bs|kb|xb)(?:\.on|\.r|\.l)?)(?![\w-])/g;
   function css() {
@@ -228,8 +228,8 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
 #customers-app .cx-kb{width:18px;height:26px;border:0!important;border-radius:8px;background:transparent!important;color:var(--cx-mut)!important;display:grid;place-items:center;cursor:pointer;padding:0}
 #customers-app .cx-bot{display:flex;gap:.5rem;padding:.65rem;border-radius:22px;background:var(--cx-card);border:1px solid var(--cx-line);box-shadow:0 4px 18px rgba(16,24,40,.05);position:sticky;bottom:.5rem;z-index:5}#customers-app .cx-bot button{min-height:48px;border-radius:15px;font:inherit;font-size:.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:0 .6rem}#customers-app .cx-bp{flex:1.35 1 0;border:0;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123}#customers-app .cx-bp:disabled{opacity:.5;cursor:not-allowed}#customers-app .cx-bs{flex:1 1 0;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx)}
 #customers-app .cx-empty{padding:1.4rem .5rem;text-align:center;color:var(--cx-mut);font-size:.84rem}
-#customers-app .cx-fm label{display:block;margin:.6rem 0 .2rem;font-weight:800;font-size:.82rem}#customers-app .cx-fm :is(input:not([type=checkbox]),select,textarea){width:100%;box-sizing:border-box;min-height:42px;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit}#customers-app .cx-fm textarea{min-height:120px}#customers-app .cx-note{margin:.5rem 0;padding:.6rem .75rem;border-radius:13px;background:var(--cx-soft);font-size:.8rem;line-height:1.6;color:var(--cx-mut)}#customers-app .cx-note b{color:var(--cx-tx)}#customers-app .cx-pre{white-space:pre-wrap;padding:.7rem;border-radius:14px;background:var(--cx-soft);font:inherit;font-size:.84rem;line-height:1.7;margin:.3rem 0}
-#customers-app .cx-camp{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.7rem;border:1px solid var(--cx-line);border-radius:16px;margin:.45rem 0}#customers-app .cx-camp .g{flex:1 1 150px;min-width:0}#customers-app .cx-bar{height:7px;border-radius:99px;background:var(--cx-soft);overflow:hidden;flex:1 1 100%}#customers-app .cx-bar i{display:block;height:100%;background:var(--cx-g2)}
+#customers-app :is(pre,.cx-prev){font-family:inherit;font-size:.85rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;direction:rtl;text-align:right;overflow:hidden;margin:.3rem 0 .6rem;padding:.7rem .85rem;border-radius:14px;background:#f1f5f2;color:#1f2123;border:1px solid var(--cx-line)}#customers-app textarea{overflow:hidden!important;resize:none!important;scrollbar-width:none}#customers-app textarea::-webkit-scrollbar{display:none}#customers-app .cx-fm label{display:block;margin:.6rem 0 .2rem;font-weight:800;font-size:.82rem}#customers-app .cx-fm :is(input:not([type=checkbox]),select,textarea){width:100%;box-sizing:border-box;min-height:42px;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--cx-line);background:var(--cx-card);color:var(--cx-tx);font:inherit}#customers-app .cx-fm textarea{min-height:120px}#customers-app .cx-note{margin:.5rem 0;padding:.6rem .75rem;border-radius:13px;background:var(--cx-soft);font-size:.8rem;line-height:1.6;color:var(--cx-mut)}#customers-app .cx-note b{color:var(--cx-tx)}#customers-app .cx-pre{white-space:pre-wrap;padding:.7rem;border-radius:14px;background:var(--cx-soft);font:inherit;font-size:.84rem;line-height:1.7;margin:.3rem 0}
+#customers-app .cx-bar{height:7px;border-radius:99px;background:var(--cx-soft);overflow:hidden;flex:1 1 100%}#customers-app .cx-bar i{display:block;height:100%;background:var(--cx-g2)}
 #customers-app button svg{stroke:currentColor!important}#customers-app .cx-pc.on{background:var(--cx-p2)!important;color:var(--cx-tx)}#customers-app .cc-rows>button{width:100%}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp,.cx-tab) :is(span,b,i,svg,small,div):not(#_){color:inherit}#customers-app .cx-pc .n2 b:not(#_):not(#__){color:#169a54}#customers-app .cx-pc .n1 b:not(#_):not(#__){color:var(--cx-tx)}#customers-app .cx-pc .n1:not(#_):not(#__),#customers-app .cx-pc .n2:not(#_):not(#__){color:var(--cx-mut)}#customers-app :is(.cx-kb,.cx-xb,.cx-ar,.cx-chip,.cx-q,.cx-kpi,.cx-pc,.cx-flt,.cx-bs,.cx-bp){box-shadow:none!important}
 @media(min-width:700px){#customers-app .cx-kpi b{font-size:1.4rem}#customers-app .cx-kpi span{font-size:.8rem}#customers-app .cx-tab{font-size:.9rem}#customers-app .cx-q{font-size:.86rem;min-height:104px}#customers-app .cx-pc{flex-basis:19%}#customers-app table.cx-t{font-size:.84rem}#customers-app .cx-t th{font-size:.8rem}#customers-app .cx-nm b{font-size:.92rem}#customers-app .cx-nm small{font-size:.78rem}#customers-app .cx-av{width:34px;height:34px}#customers-app .cx-th img,#customers-app .cx-th i{width:32px;height:32px}#customers-app .cx-pl{font-size:.76rem;padding:.25rem .6rem}}
 </style>`;
@@ -273,13 +273,14 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
         ${rows.length ? `<table class="cx-t" data-nomc><thead><tr><th class="k"><input type="checkbox" data-pickall aria-label="تحديد الكل" ${rows.length && pickedRows.length === rows.length ? "checked" : ""}></th><th class="cu">العميل</th><th class="pr"><span class="lf">المنتج(ات)</span><span class="ls">المنتج</span></th><th class="od">${prodSel ? '<span class="lf">مرات الشراء</span><span class="ls">مرات</span>' : '<span class="lf">الطلبات</span><span class="ls">طلبات</span>'}</th><th class="sp">${colS}</th><th class="ld">آخر طلب</th><th class="st">الحالة</th><th class="km"></th></tr></thead><tbody>${rows.map(c => { const s = statusOf(c), ps = prodSel ? (c.pstat.get(prodSel) || { n: 0, spend: 0 }) : null; return `<tr data-customer="${esc(c.key)}"><td class="k"><input type="checkbox" data-pick="${esc(c.key)}" ${picked.has(c.key) ? "checked" : ""} aria-label="تحديد"></td><td class="cu"><div class="cx-cu"><span class="cx-av">${IC("user", 16)}</span><span class="cx-nm"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></span></div></td><td class="pr">${thumbs(c)}</td><td class="od">${ps ? ps.n : c.orders}</td><td class="sp">${fm(ps ? ps.spend : c.spend)} <em>دج</em></td><td class="ld">${dshort(c.last)}</td><td class="st"><span class="cx-pl ${s[0]}">${IC(s[2], 12)}${s[1]}</span></td><td class="km"><button type="button" class="cx-kb" data-menu="${esc(c.key)}" aria-label="المزيد">${IC("dots", 17)}</button></td></tr>`; }).join("")}</tbody></table>` : '<div class="cx-empty">لا توجد نتائج</div>'}</div>
       <div class="cx-bot"><button type="button" class="cx-bp" data-qa="bulk-list" ${tcount ? "" : "disabled"}>${IC("send", 18)}إنشاء رسالة جماعية (${fm(tcount)} عميل)</button><button type="button" class="cx-bs" data-act="add">${IC("adduser", 18)}إضافة عميل جديد</button></div>`;
     } else if (tab === "bulk") body = viewBulk(all);
-    else if (tab === "campaigns") body = viewCamp();
     else { const L = LOY(), nl = all.filter(c => c.segments.includes("loyal")).length, ms = Number(L.minSpend) || 0; body = `<div class="cx-card"><div class="cx-ct">${IC("crown", 20)}الولاء والمكافآت</div><div class="cx-note"><b>${fm(nl)} عميل وفي</b> — يُصنَّف العميل وفياً تلقائياً إذا أتمّ <b>${lm}</b> طلبات مسلَّمة فأكثر${ms > 0 ? " أو بلغت مشترياته المسلَّمة <b>" + fm(ms) + " دج</b>" : ""}، ولا تُحتسب الطلبات الملغاة أو غير المسلَّمة. غيّر الشرط من البطاقة الثالثة أدناه.</div></div><div id="cx-loy"></div>`; }
     host.innerHTML = css() + head + body;
     const car = host.querySelector(".cx-car"); if (car) car.scrollLeft = keepCar;
     badge(all);
     if (tab === "loyalty") renderMsgs($("cx-loy"), all);
-    host.oninput = e => { if (e.target.id === "cc-search") { query = e.target.value; const p = e.target.selectionStart; render(); const x = $("cc-search"); x.focus(); x.setSelectionRange(p, p); } else if (tab === "bulk") bulkInput(e); };
+    const fit = t => { try { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; } catch (_) { } }, fitAll = () => host.querySelectorAll("textarea").forEach(fit);
+    fitAll(); requestAnimationFrame(fitAll); setTimeout(fitAll, 300);
+    host.oninput = e => { if (e.target.tagName === "TEXTAREA") fit(e.target); if (e.target.id === "cc-search") { query = e.target.value; const p = e.target.selectionStart; render(); const x = $("cc-search"); x.focus(); x.setSelectionRange(p, p); } else if (tab === "bulk") bulkInput(e); };
     host.onchange = e => { const t = e.target;
       if (t.id === "cc-file") { const f = t.files[0]; t.value = ""; if (f) { const r = new FileReader(); r.onload = () => importPreview(String(r.result || "")); r.readAsText(f); } return; }
       if (t.id === "cc-sort") { sort = t.value; render(); } else if (t.id === "cx-psort") { pSort = t.value; render(); }
@@ -288,11 +289,11 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
       else if (t.dataset.pickall != null) { if (t.checked) rows.forEach(c => picked.add(c.key)); else rows.forEach(c => picked.delete(c.key)); render(); }
       else if (tab === "bulk") bulkChange(t); };
     host.onclick = e => {
+      setTimeout(fitAll, 0);
       const tg = e.target.closest("[data-tab]"); if (tg) { tab = tg.dataset.tab; render(); window.scrollTo && window.scrollTo(0, 0); return; }
       const s = e.target.closest("[data-send]"); if (s) { e.stopPropagation(); const c = all.find(x => x.key === s.dataset.k); if (c) act(s.dataset.send, c).then(render); return; }
       if (e.target.closest("[data-pick],[data-pickall]")) { e.stopPropagation(); return; }
       if (tab === "bulk" && bulkClick(e, all)) return;
-      if (tab === "campaigns" && campClick(e)) return;
       const kb = e.target.closest("[data-kpi]"); if (kb) { segment = segment === kb.dataset.kpi ? "all" : kb.dataset.kpi; picked.clear(); fOpen = false; render(); return; }
       const ca = e.target.closest("[data-car]"); if (ca) { const c = host.querySelector(".cx-car"); if (c) c.scrollBy({ left: -Number(ca.dataset.car) * Math.max(120, c.clientWidth * 0.7), behavior: "smooth" }); return; }
       const pr = e.target.closest("[data-prod]"); if (pr) { prodSel = prodSel === pr.dataset.prod ? "" : pr.dataset.prod; picked.clear(); render(); return; }
@@ -333,7 +334,7 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
       ${first ? `<div class="cc-muted" style="font-size:.78rem">معاينة الرسالة كما تصل إلى ${esc(first.name === "—" ? first.phone : first.name)}</div><div class="cx-pre">${esc(prev)}</div>` : '<div class="cx-empty">لا يوجد مستلمون صالحون بهذه الاختيارات.</div>'}
       <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-weight:700;font-size:.84rem"><input type="checkbox" id="bk-ok" ${bk.ok && n ? "checked" : ""} ${n ? "" : "disabled"} style="width:auto"> راجعتُ الرسالة وعدد المستلمين وأؤكد الإرسال</label>
       <button type="button" class="cx-bp" style="width:100%;min-height:48px;border-radius:15px;border:0;font:inherit;font-weight:900;cursor:pointer" data-bk="start" id="bk-start" ${bk.ok && n ? "" : "disabled"}>بدء الإرسال (${fm(n)} عميل)</button>
-      <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك، ويُحفظ سجل الحملة.</div>`;
+      <div class="cx-note" style="margin-bottom:0">لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك.</div>`;
   }
   function viewBulk(all) {
     const prods = prodStats(all), segs = SEGS.slice(1).concat((notes.segments || []).map(g => ["c:" + g.id, g.name]));
@@ -361,21 +362,8 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
   function startCampaign(all) {
     const el = eligible(bulkAudience(all).list).ok; if (!el.length || !bk.ok) return;
     candPref = [...bk.prods]; curTpl = bk.text;
-    const id = "k" + Date.now().toString(36), name = bk.name.trim() || (KIND[bk.kind] + " — " + new Date().toLocaleDateString("fr-DZ"));
-    const item = { id, name, at: new Date().toISOString(), kind: bk.kind, aud: audName(bk.aud) + (bk.prods.size ? " · " + [...bk.prods].map(k => (lastCanon.groups.get(k) || {}).title).filter(Boolean).join("، ") : ""), count: el.length, sent: 0 };
-    notes = { ...notes, campaigns: [item].concat(notes.campaigns || []).slice(0, 100) }; campDirty = true;
-    campFlush(); bk.ok = false; sendQueue(bk.kind, el, id);
+    bk.ok = false; sendQueue(bk.kind, el);
   }
-  let campDirty = false;
-  function campTouch(id) { const c = (notes.campaigns || []).find(x => x.id === id); if (c) { c.sent = (c.sent || 0) + 1; campDirty = true; } }
-  async function campFlush() { if (!campDirty) return; campDirty = false; try { await persist(notes, "سجل حملة عملاء"); } catch (e) { toast("تعذّر حفظ سجل الحملة: " + (e.message || "")); } }
-  /* ── الحملات التسويقية: سجل الحملات المُطلَقة وتقدّم كل منها ── */
-  function viewCamp() {
-    const L = notes.campaigns || [];
-    return `<div class="cx-card"><div class="cx-ct">${IC("mega", 20)}الحملات التسويقية<span class="sp"></span><button type="button" class="cx-chip on" data-camp="new">حملة جديدة</button></div>
-      ${L.length ? L.map(c => { const pc = c.count ? Math.min(100, Math.round((c.sent || 0) / c.count * 100)) : 0; return `<div class="cx-camp"><div class="g"><b>${esc(c.name)}</b><div class="cc-muted" style="font-size:.76rem">${esc(new Date(c.at).toLocaleDateString("fr-DZ"))} · ${esc(KIND[c.kind] || "")} · ${esc(c.aud || "")}</div></div><span class="cc-pill ${pc >= 100 ? "ok" : ""}">${fm(c.sent || 0)} من ${fm(c.count)}</span><div class="cx-bar"><i style="width:${pc}%"></i></div></div>`; }).join("") : '<div class="cx-empty">لا حملات بعد. أنشئ حملة من «الرسائل الجماعية» أو «إرسال عرض خاص» وسيظهر هنا سجلها وتقدّم إرسالها.</div>'}</div>`;
-  }
-  function campClick(e) { if (e.target.closest("[data-camp=new]")) { bk.kind = "offer"; bk.aud = "all"; bk.ok = false; tab = "bulk"; render(); return true; } return false; }
   /* ── الإجراءات السريعة ── */
   function quick(kind, target) {
     bk.ok = false; bk.name = ""; bk.keys = new Set(); bk.prods = prodSel ? new Set([prodSel]) : new Set(); if (!bk.text) bk.text = BK_TEXT;
@@ -411,21 +399,21 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
     };
   }
   /* طابور الإرسال: كل نقرة تفتح واتساب برسالة زبون واحد (لا نوافذ متعددة دفعة واحدة)؛ والمُرسَل يُعرف من حالة الزبون نفسها فلا يتكرّر */
-  function sendQueue(kind, list, campId) {
+  function sendQueue(kind, list) {
     const since = Date.now() - 1000, mine = new Set();
     const draw = () => {
       const n = list.filter(r => mine.has(r.key)).length;
       m.querySelector("#sq-body").innerHTML = `<p class="cc-muted">أُرسل ${n} من ${list.length}</p><div class="cc-rows">${list.map(r => `<div class="cc-row"><div class="grow"><b>${esc(r.name || "—")}</b> <small dir="ltr" class="cc-muted">${esc(r.phone)}</small><div class="cc-muted">${esc(candidate(r).product)}</div></div>${mine.has(r.key) ? '<span class="cc-pill ok">أُرسل</span>' : `<button type="button" class="cc-btn" data-sq="${esc(r.key)}">إرسال</button>`}</div>`).join("")}</div>`;
       const nb = m.querySelector("#sq-next"); if (nb) nb.disabled = n >= list.length;
-    }, open = r => { mine.add(r.key); if (campId) campTouch(campId); const p = act(kind, r); draw(); p.then(() => { try { badge(); } catch (_) { } }); };
+    }, open = r => { mine.add(r.key); const p = act(kind, r); draw(); p.then(() => { try { badge(); } catch (_) { } }); };
     const m = overlay('<div style="display:flex;gap:.6rem;align-items:center"><h3 style="margin:0;flex:1">' + KIND[kind] + '</h3><button class="cc-btn" data-x>إغلاق</button></div><div style="margin:.6rem 0"><button type="button" class="small" id="sq-next">إرسال للزبون التالي</button></div><div id="sq-body"></div>');
     m.addEventListener("click", e => { const b = e.target.closest("[data-sq]"); if (b) { const r = list.find(x => x.key === b.dataset.sq); if (r && !mine.has(r.key)) open(r); return; } if (e.target.closest("#sq-next")) { const r = list.find(x => !mine.has(x.key)); if (r) open(r); } });
-    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) { campFlush(); render(); } });
+    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) { render(); } });
     draw();
   }
   /* ── الرسائل والهدايا: رسالة إعادة البيع، رسالة الزبون الوفي، الهدية ── */
   const TOK_R = [["name","الاسم"],["product","المنتج"],["link","رابط المنتج"],["code","الكود"],["offer","وصف العرض"],["days","صلاحية الكود"],["register","دعوة التسجيل"]];
-  const TOK_L = [["name","الاسم"],["orders","عدد الطلبات"],["reward","المكافأة"]], TOK_G = [["name","الاسم"],["orders","عدد الطلبات"],["gift","الهدية"]];
+  const TOK_I = [["link","رابط التسجيل"],["gift","هدية التسجيل"]], TOK_L = [["name","الاسم"],["orders","عدد الطلبات"],["reward","المكافأة"]], TOK_G = [["name","الاسم"],["orders","عدد الطلبات"],["gift","الهدية"]];
   const toks = (id, list) => '<div class="cc-toks">' + list.map(t => `<button type="button" class="cc-btn" data-ins="${id}" data-tok="{${t[0]}}">${t[1]}</button>`).join("") + "</div>";
   function renderMsgs(host, all) {
     const a = A(), R = Object.assign(a.repeatDefaults(), a.repeat || {}), L = Object.assign(a.loyaltyDefaults(), a.loyalty || {});
@@ -435,7 +423,8 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
       <div class="grid2"><div><label for="ms-rtype">نوع الخصم</label><select id="ms-rtype"><option value="percent" ${R.type==="percent"?"selected":""}>نسبة %</option><option value="fixed" ${R.type==="fixed"?"selected":""}>مبلغ ثابت (دج)</option><option value="freeship" ${R.type==="freeship"?"selected":""}>توصيل مجاني</option></select></div><div><label for="ms-rval">القيمة</label><input id="ms-rval" type="number" min="0" value="${esc(R.value)}"></div>
       <div><label for="ms-rmin">أول تذكير بعد (أيام من تاريخ الطلب)</label><input id="ms-rmin" type="number" min="1" value="${esc(R.minDays)}"></div><div><label for="ms-rmax">آخر موعد للتذكير (أيام)</label><input id="ms-rmax" type="number" min="1" value="${esc(R.maxDays)}"></div><div><label for="ms-rdays">صلاحية الكود (أيام)</label><input id="ms-rdays" type="number" min="1" value="${esc(R.validDays)}"></div></div>
       <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="ms-rinv" ${R.invite !== false ? "checked" : ""} style="width:auto"> دعوة الزبون للتسجيل في الموقع تلقائياً</label>
-      <div class="cc-muted">معاينة</div><pre id="ms-rprev"></pre><button type="button" class="small" data-ms="saveR">حفظ رسالة إعادة البيع</button></div>
+      <div id="ms-rinvbox"><label for="ms-rinvmsg">نص دعوة التسجيل (يُضاف في آخر الرسالة)</label><textarea id="ms-rinvmsg" rows="3">${esc(R.inviteMsg || a.registerLineDefault())}</textarea>${toks("ms-rinvmsg", TOK_I)}</div>
+      <div class="cc-muted">معاينة الرسالة كما تصل إلى الزبون</div><div id="ms-rprev" class="cx-prev"></div><button type="button" class="small" data-ms="saveR">حفظ رسالة إعادة البيع</button></div>
     <div class="card ms"><h4 style="margin:0 0 .2rem">رسالة الزبون الوفي</h4><p class="cc-muted" style="margin:0">تُرسَل لمن أتمّ العدد المحدَّد من الطلبات المسلَّمة شكراً على وفائه.</p>
       <label for="ms-lth">عدد الطلبات المسلَّمة ليصبح الزبون وفياً</label><input id="ms-lth" type="number" min="1" value="${esc(L.threshold)}">
       <label for="ms-lms">أو بلوغ إجمالي مشترياته المسلَّمة (دج) — 0 لتعطيل الشرط</label><input id="ms-lms" type="number" min="0" step="1000" value="${esc(L.minSpend || 0)}">
@@ -449,13 +438,14 @@ html:not(.white) #customers-app{--cx-card:rgba(255,255,255,.06);--cx-line:rgba(2
       <button type="button" class="small" data-ms="saveL">حفظ رسالة الوفاء والهدية</button></div>`;
     host.innerHTML = ""; host.appendChild(box);
     const v = id => { const e = $(id); return e ? e.value : ""; }, n = (id, d) => { const x = Number(v(id)); return v(id) !== "" && isFinite(x) ? x : d; };
-    const readR = () => ({ minDays: Math.max(1, n("ms-rmin", 21)), maxDays: Math.max(1, n("ms-rmax", 90)), code: String(R.code || ""), validDays: Math.max(1, n("ms-rdays", 14)), type: v("ms-rtype"), value: n("ms-rval", 0), invite: $("ms-rinv").checked, message: v("ms-rmsg") });
+    const readR = () => ({ minDays: Math.max(1, n("ms-rmin", 21)), maxDays: Math.max(1, n("ms-rmax", 90)), code: String(R.code || ""), validDays: Math.max(1, n("ms-rdays", 14)), type: v("ms-rtype"), value: n("ms-rval", 0), invite: $("ms-rinv").checked, message: v("ms-rmsg"), inviteMsg: (() => { const t = v("ms-rinvmsg").trim(); return t && t !== a.registerLineDefault().trim() ? t : ""; })() });
     const readL = () => ({ threshold: Math.max(1, n("ms-lth", 3)), minSpend: Math.max(0, n("ms-lms", 0)), reward: v("ms-gtype"), percent: Math.min(100, Math.max(1, n("ms-gpc", 10))), pointsPer: Math.max(1, n("ms-gper", 100)), gift: v("ms-gdesc").trim(), notify: true, message: v("ms-lmsg"), giftMessage: v("ms-gmsg") });
     const sample = k => all.find(c => c.segments.includes(k)) || all.find(c => c.delivered > 0) || all[0];
     const prev = () => {
       const dl = readL(), keep = a.loyalty; a.loyalty = Object.assign({}, a.loyalty || {}, dl);
       const keepR = a.repeat; a.repeat = Object.assign({}, a.repeat || {}, readR());
       try {
+        const ib = $("ms-rinvbox"); if (ib) ib.hidden = !$("ms-rinv").checked;
         const cr = sample("due"), cl = sample("loyal"), pr = $("ms-rprev"), pl = $("ms-lprev"), pg = $("ms-gprev");
         if (pr) pr.textContent = cr ? resaleText(cr, "BACK-XXXXXX", v("ms-rmsg")) : "لا يوجد زبائن بعد لمعاينة الرسالة.";
         if (pl) pl.textContent = cl ? loyalText(v("ms-lmsg"), cl) : "لا يوجد زبائن بعد لمعاينة الرسالة.";

@@ -2301,5 +2301,10 @@
  "عميل جديد": "Nouveau client",
  "موجود (تُدمج وسومه فقط)": "existant (seules ses étiquettes sont fusionnées)",
  "الأعمدة: اسم، هاتف، وسوم (مفصولة بـ": "Colonnes : nom, téléphone, étiquettes (séparées par",
- "، ولاية اختيارية. لا تُعدَّل الطلبات": ", wilaya facultative. Les commandes ne sont pas modifiées"
+ "، ولاية اختيارية. لا تُعدَّل الطلبات": ", wilaya facultative. Les commandes ne sont pas modifiées",
+ "لا يُرسَل شيء تلقائياً: تُفتح محادثة واتساب لكل عميل بنقرة منك": "Rien n'est envoyé automatiquement : une conversation WhatsApp s'ouvre pour chaque client à votre clic",
+ "نص دعوة التسجيل (يُضاف في آخر الرسالة)": "Texte d'invitation à l'inscription (ajouté à la fin du message)",
+ "معاينة الرسالة كما تصل إلى الزبون": "Aperçu du message tel que reçu par le client",
+ "رابط التسجيل": "Lien d'inscription",
+ "هدية التسجيل": "Cadeau d'inscription"
 }

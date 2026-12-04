@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
   await p.route(/supabase\.co|generativelanguage/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "[]" }));
   await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); localStorage.removeItem("alyssum_repeat_sent"); localStorage.removeItem("alyssum_loyalty_flags"); localStorage.setItem("alyssum_customers_notes", '{"notes":{}}'); } catch (e) { } });
   await p.goto("http://localhost:" + (process.env.PORT || 8765) + "/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(8000);
-  const R = await p.evaluate(async () => {
+  const R = await p.evaluate(async () => { try {
     const A = Admin, out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.toast = () => { };
     const q = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s), names = () => q("#customers-app tbody tr[data-customer]").map(r => r.querySelector(".cx-nm b").textContent).sort().join("،");
     const click = s => { const e = $(s); if (!e) throw new Error("لا عنصر " + s); e.click(); }, setv = (id, v, ev) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(ev || "input", { bubbles: true })); };
@@ -59,7 +59,7 @@ const { chromium } = require("playwright");
     setv("bk-name", "حملة تجريبية"); click("#bk-start"); await wait(500);
     out.qTitle = ($("#customers-app .cc-overlay h3") || {}).textContent; click("#sq-next"); await wait(400); out.qOpened = opened.length; out.qBody = $("#sq-body p").textContent;
     click("#customers-app .cc-overlay [data-x]"); await wait(500);
-    click('[data-tab="campaigns"]'); await wait(300); out.camp = ($(".cx-camp") || {}).textContent.replace(/\s+/g, " ");
+    
     // إيقاف الرسائل التسويقية لعميل ← يُستبعد
     click('[data-tab="customers"]'); await wait(300); setv("cc-search", "ياسين"); await wait(300); click("[data-menu]"); await wait(300); click('[data-rm="opt"]'); await wait(500);
     setv("cc-search", "", "input"); await wait(300); click('[data-qa="bulk"]'); await wait(500); out.sum3 = $("#bk-sum").textContent.replace(/\s+/g, " ");
@@ -67,11 +67,19 @@ const { chromium } = require("playwright");
     A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 99, minSpend: 2000, reward: "none" }); click('[data-tab="loyalty"]'); await wait(500);
     out.loyCards = q("#customers-app .ms").length; out.hasMinSpend = !!$("#ms-lms");
     click('[data-tab="customers"]'); await wait(400); out.loyalKpi = $(".cx-k4 b").textContent;
+    // رسائل الولاء: بلا شريط تمرير في مربعات النص، ونص دعوة التسجيل قابل للتعديل ويظهر في المعاينة
+    A.repeat = Object.assign(A.repeatDefaults(), { type: "percent", value: 10, invite: true }); A.loyalty = Object.assign(A.loyaltyDefaults(), { threshold: 3 }); click('[data-tab="loyalty"]'); await wait(600);
+    out.taOv = q("#customers-app textarea").map(x => getComputedStyle(x).overflowY + ":" + (x.scrollHeight <= x.clientHeight + 3)).join();
+    out.invDef = ($("#ms-rinvmsg") || {}).value; setv("ms-rinvmsg", "🌱 انضم إلينا مجاناً {link}"); await wait(200); out.prevInv = $("#ms-rprev").textContent;
+    click("#ms-rinv"); await wait(200); out.invHidden = $("#ms-rinvbox").hidden; click("#ms-rinv"); await wait(100);
+    out.reg = A.registerLine ? (A.repeat = Object.assign({}, A.repeat, { inviteMsg: "نص مخصص {link}" }), A.registerLine()) : "";
+    click('[data-tab="customers"]'); await wait(300);
     // إضافة عميل
     click('[data-act="add"]'); await wait(300); setv("ad-n", "عميل جديد"); setv("ad-p", "0661234567"); click("#ad-ok"); await wait(500); out.added = q("#customers-app tbody tr").some(r => /عميل جديد/.test(r.textContent));
-    return out; });
+    return out; } catch (e) { return { err: String(e.stack || e).slice(0, 400) }; } });
+  if (R.err) { console.log("ERR", R.err); process.exit(1); }
   const num = s => String(s || "").replace(/\D/g, "");
-  t("الترويسة «إدارة العملاء والتسويق» وأربعة تبويبات بالترتيب (العملاء، الرسائل الجماعية، الحملات التسويقية، الولاء والمكافآت)", R.title === "إدارة العملاء والتسويق" && R.tabs.join("|") === "العملاء|الرسائل الجماعية|الحملات التسويقية|الولاء والمكافآت" && R.navOld === 0, { t: R.title, tabs: R.tabs });
+  t("الترويسة «إدارة العملاء والتسويق» وأربعة تبويبات بالترتيب (العملاء، الرسائل الجماعية، الولاء والمكافآت)", R.title === "إدارة العملاء والتسويق" && R.tabs.join("|") === "العملاء|الرسائل الجماعية|الولاء والمكافآت" && R.navOld === 0, { t: R.title, tabs: R.tabs });
   t("أربع بطاقات مؤشرات (إجمالي العملاء، مشتريات العملاء، جاهزون لإعادة الشراء، عملاء أوفياء) وأربع إجراءات سريعة", R.kpis === 4 && /إجمالي العملاء/.test(R.kpiTxt[0]) && /مشتريات العملاء/.test(R.kpiTxt[1]) && /جاهزون لإعادة الشراء/.test(R.kpiTxt[2]) && /عملاء أوفياء \(3\+ طلبات\)/.test(R.kpiTxt[3]) && R.qa.join("|") === "رسالة جماعية|مكافأة العملاء الأوفياء|تنشيط إعادة الشراء|إرسال عرض خاص", { k: R.kpiTxt, q: R.qa });
   t("الأقسام بترتيب التصميم: إجراءات سريعة، تجميع العملاء حسب المنتج، قائمة العملاء", R.sec.join("|").includes("إجراءات سريعة|تجميع العملاء حسب المنتج") && /قائمة العملاء \(7\)/.test(R.sec.join("|")), R.sec);
   t("بطاقات المنتجات بعد توحيد التسميات: عسل التركيز (2 عميل)، كريمة الوجه (3: ياسين وأحمد والرقم الخاطئ)، زيت اللوز الحلو (2)", R.cards["p:honey"][0] === "2" && R.cards["p:cream"][0] === "3", R.cards);
@@ -81,9 +89,10 @@ const { chromium } = require("playwright");
   t("قائمة ⋮: سارة (إعادة بيع)، أحمد الوفي (+وفاء)، وبعد تفعيل الهدية (+مكافأة)؛ والرسالة برقم الزبون ونصه", R.menuSara.includes("resale") && !R.menuSara.includes("loyal") && R.menuAhmed.includes("loyal") && !R.menuAhmed.includes("gift") && R.menuGift.includes("gift") && R.resale.length === 1 && R.resale[0].to === "213550000002" && /خصم 15/.test(R.resale[0].text) && /4 طلبات/.test(R.loyalMsg[0] || "") && /عينة مجانية 50غ/.test(R.giftMsg[0] || "") && !!R.flags.rewarded, R);
   t("الرسائل الجماعية: مستلمون 5 (استُبعد رقم غير صالح 1 وقائمة سوداء 1)، معاينة بالاسم، والإرسال معطَّل حتى التأكيد", R.bulkTab === "bulk" && /5 عميل/.test(R.sum1) && /رقم غير صالح: 1/.test(R.sum1) && /قائمة سوداء: 1/.test(R.sum1) && R.startDis0 && /مرحباً/.test(R.prev || ""), { s: R.sum1, d: R.startDis0, p: R.prev });
   t("منع التكرار: عسل + كريمة ← أحمد يُحتسب مرة واحدة (3 مستلمين، تكرار 1)، ويُفعَّل الزر بعد التأكيد فقط", /3 عميل/.test(R.sum2) && /تكرار 1/.test(R.sum2) && R.startDis1 === false, { s: R.sum2, d: R.startDis1 });
-  t("بدء الإرسال لا يرسل تلقائياً: طابور واحد، نقرة واحدة تفتح واتساب لعميل واحد، وسجل الحملة يظهر (1 من 3)", R.qOpened === 1 && /1 من 3/.test(R.qBody) && /حملة تجريبية/.test(R.camp || "") && /1 من 3/.test(R.camp || ""), { o: R.qOpened, b: R.qBody, c: R.camp });
+  t("بدء الإرسال لا يرسل تلقائياً: طابور واحد، نقرة واحدة تفتح واتساب لعميل واحد، ", R.qOpened === 1 && /1 من 3/.test(R.qBody), { o: R.qOpened, b: R.qBody });
   t("إيقاف الرسائل التسويقية لعميل يستبعده من المستلمين (5 ← 4)", /4 عميل/.test(R.sum3) && /أوقفوا الرسائل التسويقية: 1/.test(R.sum3), R.sum3);
   t("الولاء حسب قيمة المشتريات أيضاً: حد الإنفاق 2000 ← 5 أوفياء، وبطاقات الولاء فيها حقل الإنفاق", R.hasMinSpend && R.loyCards === 3 && R.loyalKpi === "5", { c: R.loyCards, h: R.hasMinSpend, k: R.loyalKpi });
+  t("مربعات نص الرسائل بلا شريط تمرير (مخفي، وتتمدد مع النص)، ودعوة التسجيل قابلة للتعديل وتظهر في المعاينة ويُخفيها إلغاء الدعوة", /^(hidden:true)(,hidden:true)*$/.test(R.taOv) && /سجّل في موقعنا/.test(R.invDef) && /انضم إلينا مجاناً https:\/\/[^\s]+\/\?register=1/.test(R.prevInv) && R.invHidden === true && /^نص مخصص https:\/\/[^\s]+\/\?register=1$/.test(R.reg), { o: R.taOv, d: R.invDef, p: R.prevInv, h: R.invHidden, r: R.reg });
   t("إضافة عميل جديد يدوياً تُظهره في القائمة", R.added, R.added);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
