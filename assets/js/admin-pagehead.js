@@ -3,7 +3,9 @@
 const AdminPageHead = (() => {
   const TITLES = { alerts: "التنبيهات", notify: "إشعارات الزبائن", pending: "تعديلات بانتظار التأكيد" };
   const stack = [];     /* سجل الصفحات: {t, btn, y} حيث كنا قبل فتح الصفحة الحالية — «رجوع» يعيدك إلى آخر صفحة وموضعها */
-  let going = false;
+  let going = false, gestureAt = 0;
+  /* لا يُسجَّل في السجل إلا تنقّل يقوم به المستخدم (نقرة/لمس/لوحة مفاتيح قبل لحظات)؛ استدعاءات التبويب البرمجية (تحديث/إعادة رسم/توجيه) كانت تُدخل صفحات لم يزرها فيرجع الزر إلى صفحة مختلفة */
+  ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { gestureAt = Date.now(); }, true));
   const $ = id => document.getElementById(id);
   const visibleTab = () => { const e = [...document.querySelectorAll('[id^="tab-"]')].find(x => /^tab-[a-z0-9]+$/.test(x.id) && !x.classList.contains("hidden")); return e ? e.id.slice(4) : "home"; };
   function css() {
@@ -19,14 +21,15 @@ const AdminPageHead = (() => {
   }
   function back() {
     const A = typeof Admin !== "undefined" ? Admin : null; if (!A) return; const f = stack.pop() || { t: "home" };
-    going = true; try { A.tab(f.t || "home", f.btn || undefined); } finally { going = false; }
+    going = true; try { if (f.t === "finance" && f.finV !== undefined) A._finV = f.finV; if (f.t === "appcfg" && f.app && typeof AdminNav !== "undefined" && AdminNav.app) AdminNav.app(f.app, f.btn || undefined); else A.tab(f.t || "home", f.btn || undefined); } finally { going = false; }
     if (f.y != null) { [250, 700].forEach(ms => setTimeout(() => window.scrollTo(0, f.y), ms)); }
   }
   function hook() {
     if (typeof Admin === "undefined" || !Admin.tab || Admin.__pgHook) return false; Admin.__pgHook = 1; const orig = Admin.tab;
     Admin.tab = function (t, btn) {
       const cur = visibleTab();
-      if (!going && t !== cur && !(stack.length && stack[stack.length - 1].t === cur)) { const b = document.querySelector(".nav-btn.on"); stack.push({ t: cur, btn: b || undefined, y: window.scrollY }); if (stack.length > 30) stack.shift(); }
+      if (!going && t !== cur && Date.now() - gestureAt < 2500 && !(stack.length && stack[stack.length - 1].t === cur)) {
+        const b = document.querySelector(".nav-btn.on"), ac = $("app-cfg-body"); stack.push({ t: cur, btn: b || undefined, y: window.scrollY, app: cur === "appcfg" && ac ? ac.dataset.app || "" : "", finV: cur === "finance" ? this._finV : undefined }); if (stack.length > 30) stack.shift(); }
       const r = orig.call(this, t, btn);
       try { mount(t); if (TITLES[t]) { const s = $("sec-title"); if (s) s.textContent = TITLES[t]; } } catch (e) { }
       return r;

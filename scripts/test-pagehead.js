@@ -16,8 +16,8 @@ o.back=vis("orders")&&!vis("alerts");o.y1=Math.round(scrollY);
 document.getElementById("bell-btn").click();await W(600);document.getElementById("bell-btn").click();await W(600);document.querySelector("#tab-alerts>.pghead [data-pgback]").click();await W(1200);o.back2=vis("orders");
 
 /* كل صفحة عادية لها «رجوع» في أعلاها، وسلسلة رجوع متعددة الخطوات، والرئيسية بلا زر */
-Admin.tab("home");await W(300);o.homeNo=!document.querySelector("#tab-home>.pghead");
-Admin.tab("orders");await W(300);Admin.tab("finance");await W(500);Admin.tab("products");await W(500);
+const go=t=>{document.dispatchEvent(new Event("pointerdown",{bubbles:true}));Admin.tab(t)};go("home");await W(300);o.homeNo=!document.querySelector("#tab-home>.pghead");
+go("orders");await W(300);go("finance");await W(500);go("products");await W(500);
 o.slim=!!document.querySelector("#tab-products>.pghead.slim [data-pgback]");o.slimFin=!!document.querySelector("#tab-finance>.pghead [data-pgback]");
 document.querySelector("#tab-products>.pghead [data-pgback]").click();await W(600);o.chain1=vis("finance");
 document.querySelector("#tab-finance>.pghead [data-pgback]").click();await W(600);o.chain2=vis("orders");
