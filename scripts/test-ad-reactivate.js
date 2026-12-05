@@ -30,6 +30,9 @@ const { chromium } = require("playwright");
     A.fin.adh = []; A.fin.ads = { pk: { method: "spend", a: 3120, n: 0, m: 1, daily: true, from: "2026-10-28" } }; A._adSig = null; A.adRowsInit(); day = "2026-11-10"; await A.toggleAdRow(0);
     out.rowOff = A._adRows[0].cfg.off === true && A.fin.ads.pk.offAt === "2026-11-10"; A._adSig = null; A.adRowsInit(); day = "2026-11-20"; await A.toggleAdRow(0);
     out.row = { from: A.fin.ads.pk.from, off: A.fin.ads.pk.off, offAt: A.fin.ads.pk.offAt, hist: A.fin.adh.length, histTo: A.fin.adh[0] && A.fin.adh[0].to };
+    // 6) معطَّلة بتاريخ تعطيل: فترتها الفعّالة (من ← offAt) تبقى محتسبة كفترة منتهية، وبلا تاريخ تعطيل تبقى صفراً
+    A.fin.adh = []; A.fin.ads = { pk: { method: "spend", a: 3120, n: 0, m: 1, daily: true, from: "2026-10-28", off: true, offAt: "2026-12-04" }, "pk#2": { method: "spend", a: 3120, n: 0, m: 1, daily: true, from: "2026-11-15", off: true } };
+    const L6 = A.adAllCamps(), pre = L6.find(x => x.id === "pk#pre"); out.pre = { has: !!pre, cur: pre && pre.cur, off: pre && pre.cfg.off, to: pre && pre.cfg.to, noPre2: !L6.some(x => x.id === "pk#2#pre"), effPre: A.adCampsEff().some(x => x.id === "pk#pre") };
     return out; } catch (e) { return { fatal: String(e) }; } });
   t("التعطيل يسجّل تاريخه offAt", R.off === true, R);
   t("إعادة التفعيل: تبدأ من اليوم (2026-11-20) بلا to ولا off", R.on && R.on.from === "2026-11-20" && !R.on.off && !R.on.offAt && !R.on.to && R.on.a === 3120 && R.on.daily === true, R.on);
@@ -39,6 +42,7 @@ const { chromium } = require("playwright");
   t("حملة معطَّلة سابقاً بلا تاريخ تعطيل: تبدأ من اليوم بلا أرشفة", R.legacy && R.legacy.from === "2026-11-20" && !R.legacy.off && R.legacy.hist === 0, R.legacy);
   t("مبلغ كلي: الجديدة بمبلغ فارغ والقديم يُؤرشف بـ8000", R.total && R.total.a === 0 && R.total.n === 0 && R.total.from === "2026-11-20" && R.total.hist === 8000, R.total);
   t("من صفحة الحملات (toggleAdRow): نفس السلوك", R.rowOff && R.row && R.row.from === "2026-11-20" && !R.row.off && !R.row.offAt && R.row.hist === 1 && R.row.histTo === "2026-11-10", R);
+  t("معطَّلة بـoffAt: فترتها السابقة تُحتسب (pk#pre تنتهي 12-04) وبلا offAt لا شيء", R.pre && R.pre.has && R.pre.cur === false && !R.pre.off && R.pre.to === "2026-12-04" && R.pre.noPre2 && R.pre.effPre, R.pre);
   t("بلا أخطاء JS", errs.length === 0, errs.slice(0, 3));
   console.log(bad ? "فشل " + bad : "كل الاختبارات نجحت"); await b.close(); process.exit(bad ? 1 : 0);
 })();
