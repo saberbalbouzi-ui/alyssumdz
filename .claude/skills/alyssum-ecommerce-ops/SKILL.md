@@ -116,3 +116,4 @@ description: منطق المتجر والتشغيل في أليسوم: الطل�
 - v1.89.1678: حملات الإعلان: التعطيل يحفظ `offAt`، وإعادة التفعيل (`adToggleCfg`) تبدأ من اليوم وتؤرشف الفترة الفعّالة السابقة في `adhist`؛ `adNorm`/`adSync` يحفظان `offAt`.
 - v1.89.1679: «السعر الموحّد» = إعداد `flatShip` في checkout.json (لا زر يكتب المناطق): المتجر `shipQuote` (`__FLATSHIP`)، واللوحة `Admin.flatShipCfg()` وخيار `mo-ps=flat` في الطلب اليدوي (`shipFeeFor(..., "flat")`). حُذف تطبيق قالب المناطق.
 - v1.89.1680: عرض الكمية 1 يتبع سعر المنتج البسيط تلقائياً: `Admin.syncBoxOffers/syncBoxRow` (تحميل/حفظ/نشر/نموذج) وشريحة `app.js` للمتجر؛ لا يمسّ المتنوّع/المجمّع ولا العروض غير الأولى.
+- v1.89.1681: عروض جماعية: `admin-bulk-products.js` قسم العروض (`offersDelta`/`bulkOffersPreview`)، العرض بقاعدة `rule` يتبع السعر (`Admin.offerRulePrice` في `syncBoxOffers`)، والتعديل الفردي يضع `man:1` ويسقط `rule` (`collectProductForm` + حقل `of-meta`)؛ الجماعي يتخطّى `man` إلا بالاستبدال.

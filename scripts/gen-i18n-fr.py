@@ -182,6 +182,15 @@ PAIRS.update({
  'حد VIP': 'Seuil VIP', 'نسخ أرقام الشريحة': 'Copier les numéros du segment', 'الشرائح المخصّصة': 'Segments personnalisés',
 })
 PATTERNS += [
+ [r'^تُخطّي (\d+) منتج: منتج متنوّع/مجمّع$', r'\1 produit(s) ignoré(s) : produit à variantes/groupé'],
+ [r'^تُخطّي (\d+) منتج: بلا سعر$', r'\1 produit(s) ignoré(s) : sans prix'],
+ [r'^تُخطّي (\d+) منتج: عرضه معدَّل فردياً$', r'\1 produit(s) ignoré(s) : offre modifiée individuellement'],
+ [r'^تُخطّي (\d+) منتج: سعر غير صالح$', r'\1 produit(s) ignoré(s) : prix invalide'],
+ [r'^تُخطّي (\d+) منتج: ليس له عرض رقم (\d+)$', r"\1 produit(s) ignoré(s) : n'a pas d'offre n°\2"],
+ [r'^(\d+) منتج على هذا الإعداد أصلاً$', r'\1 produit(s) déjà dans cette configuration'],
+ [r'^(.*)عروض: (.*)$', r'\1Offres : \2'],
+]
+PATTERNS += [
  [r'^في انتظار التأكيد: (\d+)$', r'En attente de confirmation : \1'], [r'^قيد التجهيز: (\d+)$', r'En préparation : \1'], [r'^في الطريق: (\d+)$', r'En route : \1'], [r'^تم التسليم: (\d+)$', r'Livrées : \1'], [r'^ملغاة / فشل: (\d+)$', r'Annulées / échec : \1'],
  [r'^(\d+) قطعة$', r'\1 pièces'], [r'^(\d+) من أصل (\d+) \(بعد الفلترة\)$', r'\1 sur \2 (après filtrage)'], [r'^طباعة \((\d+)\)$', r'Imprimer (\1)'],
  [r'^عدد الإرجاعات: (\d+) — آخرها (.+)$', r'Nombre de retours : \1 — dernier le \2'], [r'^(\d+) عميل حسب رقم الهاتف$', r'\1 client(s) par numéro de téléphone'],
