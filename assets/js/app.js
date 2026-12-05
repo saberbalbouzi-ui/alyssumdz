@@ -2259,10 +2259,18 @@ const Track = {
     const b = document.getElementById("trk-body");
     b.innerHTML = '<h3>📦 تتبّع طلبك</h3><p class="acc-sub">أدخل رقم التتبع الذي وصلك على واتساب.</p>' +
       '<form id="trk-form" class="acc-link"><input name="t" placeholder="مثال: yal-123456" dir="ltr" value="' + Account.esc(t || "") + '" required><button class="btn btn-gold" type="submit">تتبّع</button></form><div id="trk-res"></div>';
-    b.querySelector("#trk-form").onsubmit = ev=>{ ev.preventDefault(); this.lookup(ev.target.t.value.trim()); };
+    /* الزر والإدخال يعملان بأي وسيلة (نقر/لمس/Enter)؛ نُغلق لوحة المفاتيح كي لا تُخفي النتيجة، وننزل بالنافذة إلى النتيجة */
+    const f = b.querySelector("#trk-form"), go = ()=>{ const v = String(f.t.value || "").replace(/[\s\u200e\u200f\u200b-\u200d\ufeff]+/g, ""); try{ f.t.blur(); }catch(e){} this.lookup(v); };
+    f.onsubmit = ev=>{ ev.preventDefault(); go(); };
+    const gb = f.querySelector("button"); gb.type = "button"; gb.onclick = ev=>{ ev.preventDefault(); go(); };
+    f.t.addEventListener("keydown", ev=>{ if(String(ev.key || "") === "Enter"){ ev.preventDefault(); go(); } });
     if(t) this.lookup(t);
   },
   async lookup(t){
+    try{ await this.lookup0(t); }catch(e){ const bx = document.getElementById("trk-res"); if(bx) bx.innerHTML = '<div class="acc-msg bad">تعذّر عرض النتيجة — أعد المحاولة.</div>'; }
+    const bx = document.getElementById("trk-res"); if(bx && bx.scrollIntoView) setTimeout(()=>{ try{ bx.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){} }, 60);
+  },
+  async lookup0(t){
     const box = document.getElementById("trk-res"); this.cur = t;
     if(!/^[A-Za-z0-9._-]{4,40}$/.test(t)){ box.innerHTML = '<div class="acc-msg bad">رقم التتبع غير صالح.</div>'; return; }
     box.innerHTML = '<p class="acc-sub">⏳ جارِ البحث…</p>';
