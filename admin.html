@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1695">
+<meta name="admin-version" content="1.89.1696">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -815,16 +815,16 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
       <div class="rtw" style="overflow:auto"><table id="notify-table" class="rt"></table></div>
     </div>
     <div class="card" id="nt-det"><b style="color:var(--green)">📣 رسائل الزبون عند تغيّر حالة الطلب</b>
-      <style>#nt-how .nt-steps{margin:.6rem 0 0;padding-inline-start:1.2rem;line-height:1.9;font-size:.86rem}#nt-det .nt-card{margin:.7rem 0 0;padding:.8rem .9rem;border-radius:16px;border:1px solid rgba(127,127,127,.22);background:rgba(127,127,127,.07)}#nt-det .nt-sw{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-weight:800;cursor:pointer}#nt-det .nt-sw input{width:22px;height:22px;flex:none}#nt-det .nt-h{margin:0 0 .45rem;font-weight:800;font-size:.9rem}#nt-det .nt-vars{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 0}#nt-det .nt-vars button{padding:.25rem .65rem;border-radius:99px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);color:inherit;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}#nt-det .nt-msg{margin:.7rem 0 0}#nt-det .nt-msg label{display:block;margin:0 0 .3rem;font-weight:800;font-size:.84rem}#nt-det .nt-msg textarea{width:100%}#nt-det .nt-act{display:flex;gap:.5rem;flex-wrap:wrap;margin:.9rem 0 0}</style>
+      <style>#nt-how .nt-steps{margin:.6rem 0 0;padding-inline-start:1.2rem;line-height:1.9;font-size:.86rem}#nt-det .nt-card{margin:.7rem 0 0;padding:.8rem .9rem;border-radius:16px;border:1px solid rgba(127,127,127,.22);background:rgba(127,127,127,.07)}#nt-det .nt-sw{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-weight:800;cursor:pointer}#nt-det .nt-sw input{width:22px;height:22px;flex:none}#nt-det .nt-h{margin:0 0 .45rem;font-weight:800;font-size:.9rem}#nt-det .nt-vars{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 0}#nt-det .nt-vars button{padding:.25rem .65rem;border-radius:99px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);color:inherit;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}#nt-det .nt-msg{margin:.7rem 0 0}#nt-det .nt-msg label{display:block;margin:0 0 .3rem;font-weight:800;font-size:.84rem}#nt-det .nt-msg textarea{width:100%}#nt-det .nt-mh{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 .3rem}#nt-det .nt-mh>label:first-child{margin:0;flex:1 1 auto}#nt-det .nt-msg label.nt-tg{display:inline-flex;align-items:center;gap:.35rem;margin:0;flex:none;font-weight:700;font-size:.8rem;cursor:pointer}#nt-det .nt-tg input{width:20px;height:20px;margin:0}#nt-det .nt-msg.off textarea{opacity:.45}#nt-det .nt-act{display:flex;gap:.5rem;flex-wrap:wrap;margin:.9rem 0 0}</style>
       <div class="nt-card"><label class="nt-sw"><span>تفعيل إشعارات الزبائن</span><input type="checkbox" id="nt-enabled"></label></div>
       <div class="nt-card"><div class="nt-h">المتغيّرات</div><div class="hint" style="margin:0 0 .4rem">اضغط متغيّراً لإدراجه في الرسالة التي تكتب فيها.</div><div class="nt-vars"><button type="button" onclick="Admin.ntIns('{name}')">{name}</button><button type="button" onclick="Admin.ntIns('{id}')">{id}</button><button type="button" onclick="Admin.ntIns('{items}')">{items}</button><button type="button" onclick="Admin.ntIns('{total}')">{total}</button><button type="button" onclick="Admin.ntIns('{wilaya}')">{wilaya}</button><button type="button" onclick="Admin.ntIns('{store}')">{store}</button><button type="button" onclick="Admin.ntIns('{tracking}')">{tracking}</button><button type="button" onclick="Admin.ntIns('{link}')">{link}</button></div></div>
       <div class="nt-card"><div class="nt-h">نص الرسالة لكل حالة</div>
-        <div class="nt-msg"><label for="nt-registered">عند التسجيل لدى شركة التوصيل (رقم التتبع ورابطه)</label><textarea id="nt-registered" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
-        <div class="nt-msg"><label for="nt-confirmee">عند تأكيد الطلب (قيد التجهيز)</label><textarea id="nt-confirmee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
-        <div class="nt-msg"><label for="nt-expediee">عند الشحن (في الطريق)</label><textarea id="nt-expediee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
-        <div class="nt-msg"><label for="nt-livree">عند التسليم</label><textarea id="nt-livree" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
-        <div class="nt-msg"><label for="nt-echec">عند فشل التوصيل</label><textarea id="nt-echec" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
-        <div class="nt-msg"><label for="nt-annulee">عند إلغاء الطلب</label><textarea id="nt-annulee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div></div>
+        <div class="nt-msg" id="nt-m-registered"><div class="nt-mh"><label for="nt-registered">عند التسجيل لدى شركة التوصيل (رقم التتبع ورابطه)</label><label class="nt-tg"><input type="checkbox" id="nt-on-registered" checked onchange="Admin.ntToggle('registered')"><span>مفعّل</span></label></div><textarea id="nt-registered" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
+        <div class="nt-msg" id="nt-m-confirmee"><div class="nt-mh"><label for="nt-confirmee">عند تأكيد الطلب (قيد التجهيز)</label><label class="nt-tg"><input type="checkbox" id="nt-on-confirmee" checked onchange="Admin.ntToggle('confirmee')"><span>مفعّل</span></label></div><textarea id="nt-confirmee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
+        <div class="nt-msg" id="nt-m-expediee"><div class="nt-mh"><label for="nt-expediee">عند الشحن (في الطريق)</label><label class="nt-tg"><input type="checkbox" id="nt-on-expediee" checked onchange="Admin.ntToggle('expediee')"><span>مفعّل</span></label></div><textarea id="nt-expediee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
+        <div class="nt-msg" id="nt-m-livree"><div class="nt-mh"><label for="nt-livree">عند التسليم</label><label class="nt-tg"><input type="checkbox" id="nt-on-livree" checked onchange="Admin.ntToggle('livree')"><span>مفعّل</span></label></div><textarea id="nt-livree" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
+        <div class="nt-msg" id="nt-m-echec"><div class="nt-mh"><label for="nt-echec">عند فشل التوصيل</label><label class="nt-tg"><input type="checkbox" id="nt-on-echec" checked onchange="Admin.ntToggle('echec')"><span>مفعّل</span></label></div><textarea id="nt-echec" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div>
+        <div class="nt-msg" id="nt-m-annulee"><div class="nt-mh"><label for="nt-annulee">عند إلغاء الطلب</label><label class="nt-tg"><input type="checkbox" id="nt-on-annulee" checked onchange="Admin.ntToggle('annulee')"><span>مفعّل</span></label></div><textarea id="nt-annulee" rows="3" onfocus="Admin._ntLast=this" oninput="Admin.ntPreview()"></textarea></div></div>
       <div class="nt-act"><button class="small gold" onclick="Admin.saveNotify()">💾 حفظ</button> <button class="small gray" onclick="Admin.resetNotify()">استرجاع الافتراضي</button></div>
     </div>
   </div>
@@ -11831,7 +11831,7 @@ const Admin = {
 
   /* ════════ 📣 إشعارات الزبائن عند تغيّر الحالة ════════ */
   notifyCfg: null, notifyCfgSha: undefined, notifyQ: [],
-  notifyDefaults(){ return { enabled:false, templates:{
+  notifyDefaults(){ return { enabled:false, off:{}, templates:{
     registered:"مرحباً {name} 🌿\nتم تسجيل طلبك بنجاح ✅\nرقم التتبع: {tracking}\nتابع حالته في أي وقت من هنا:\n{link}\n\nيمكنك أيضاً إنشاء حساب بنفس رقم هاتفك لترى كل طلباتك وتحصل على هدية ترحيبية 🎁",
     expediee:"مرحباً {name} 🌿\nتم شحن طلبك رقم {id} وهو في الطريق إليك. {tracking}\nشكراً لثقتك.",
     livree:"مرحباً {name} 🌿\nتم تسليم طلبك رقم {id}. نتمنى أن ينال إعجابك، وسعداء بخدمتك دائماً.",
@@ -11841,22 +11841,25 @@ const Admin = {
   async loadNotify(){
     this.notifyCfg = this.notifyDefaults();
     try{ const f = await GH.getFile("assets/data/notify.json"); this.notifyCfgSha = f.sha; const j = JSON.parse(decodeURIComponent(escape(atob((f.content||"").replace(/\n/g,"")))));
-      this.notifyCfg = { enabled: !!j.enabled, templates: Object.assign({}, this.notifyDefaults().templates, j.templates||{}) }; }catch(e){ this.notifyCfgSha = undefined; }
+      this.notifyCfg = { enabled: !!j.enabled, off: (j.off && typeof j.off === "object") ? j.off : {}, templates: Object.assign({}, this.notifyDefaults().templates, j.templates||{}) }; }catch(e){ this.notifyCfgSha = undefined; }
     try{ this.notifyQ = JSON.parse(localStorage.getItem("alyssum_notify_q") || "[]") || []; }catch(e){ this.notifyQ = []; }
     this.fillNotifyForm(); this.renderNotifyBadge();
   },
   fillNotifyForm(){
     const c = this.notifyCfg || this.notifyDefaults(); if(!$f("nt-enabled")) return;
-    $f("nt-enabled").checked = !!c.enabled; this.NT_KEYS.forEach(k=>$f("nt-"+k).value = c.templates[k] || ""); this.ntPreview(); [60, 400, 1200].forEach(ms=>setTimeout(()=>{ try{ this.ntGrowAll(); }catch(e){} }, ms));
+    $f("nt-enabled").checked = !!c.enabled; this.NT_KEYS.forEach(k=>{ $f("nt-"+k).value = c.templates[k] || ""; const on = $f("nt-on-"+k); if(on){ on.checked = !(c.off && c.off[k]); this.ntToggle(k); } }); this.ntPreview(); [60, 400, 1200].forEach(ms=>setTimeout(()=>{ try{ this.ntGrowAll(); }catch(e){} }, ms));
   },
   async saveNotify(){
-    const c = { enabled: $f("nt-enabled").checked, templates:Object.fromEntries(this.NT_KEYS.map(k=>[k, $f("nt-"+k).value])) };
+    const off = {}; this.NT_KEYS.forEach(k=>{ const on = $f("nt-on-"+k); if(on && !on.checked) off[k] = true; });
+    const c = { enabled: $f("nt-enabled").checked, off, templates:Object.fromEntries(this.NT_KEYS.map(k=>[k, $f("nt-"+k).value])) };
     try{
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(c, null, 2))));
       const res = await GH.putFile("assets/data/notify.json", b64, this.notifyCfgSha, "إعدادات إشعارات الزبائن عبر لوحة التحكم");
-      this.notifyCfgSha = res && res.content ? res.content.sha : undefined; this.notifyCfg = c; this.renderNotifyBadge(); toast("✅ حُفظت إعدادات الإشعارات");
+      this.notifyCfgSha = res && res.content ? res.content.sha : undefined; this.notifyCfg = c; const nq = this.notifyQ.length; this.notifyQ = this.notifyQ.filter(x=>!off[x.status]); if(this.notifyQ.length !== nq) this.saveNotifyQ(); this.renderNotifyBadge(); toast("✅ حُفظت إعدادات الإشعارات");
     }catch(err){ console.error(err); toast("❌ " + err.message); }
   },
+  /* تفعيل رسالة حالة بمفردها: المعطَّلة لا تُجهَّز في «الإشعارات المنتظرة» (وتُزال الموجودة منها عند الحفظ) */
+  ntToggle(k){ const on = $f("nt-on-" + k), m = $f("nt-m-" + k); if(on && m) m.classList.toggle("off", !on.checked); },
   NT_KEYS:["registered","confirmee","expediee","livree","echec","annulee"],
   NT_LBL:{ registered:"تسجيل + تتبع", confirmee:"تأكيد الطلب", expediee:"في الطريق", livree:"تم التسليم", echec:"فشل التوصيل", annulee:"إلغاء" },
   /* معاينة حيّة بطلب تجريبي + عدّاد الحروف */
@@ -11875,7 +11878,7 @@ const Admin = {
     b.classList.toggle("hidden", !on && !this.notifyQ.length); $f("notify-count").textContent = this.notifyQ.length ? "(" + this.notifyQ.length + ")" : "";
   },
   enqueueNotify(o, status){
-    const c = this.notifyCfg; if(!c || !c.enabled || !c.templates[status] || !o.phone) return;
+    const c = this.notifyCfg; if(!c || !c.enabled || !c.templates[status] || !o.phone || (c.off && c.off[status])) return;
     try{ const sl = JSON.parse(localStorage.getItem("alyssum_notify_sent") || "{}"); if(sl[o.id + "|" + status]) return; }catch(e){}      // أُرسلت هذه الحالة لهذا الطلب سابقاً
     this.notifyQ = this.notifyQ.filter(x=>!(x.id === o.id)); // آخر حالة فقط لكل طلب
     let its = ""; try{ its = this.parseOrderItems(o.items).map(i=>i.title + (i.qty > 1 ? " ×" + i.qty : "")).join("، "); }catch(e){}
