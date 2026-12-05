@@ -2238,7 +2238,7 @@ const Track = {
   STEPS: [["confirmee", "تم تسجيل الطلب ✅"], ["expediee", "في الطريق إليك 🚚"], ["livree", "تم التسليم 🎉"]],
   /* مراحل الطلب الخمس (الخادم يُرجع stage 0-4 وآخر حالة من شركة التوصيل raw)؛ الخادم القديم بلا stage يبقى على الثلاث مراحل */
   STEPS5: ["تم استلام طلبك", "تم تأكيد طلبك وهو قيد التجهيز ✅", "في الطريق إليك 🚚", "خرج للتسليم", "تم التسليم 🎉"],
-  RAW: [[/livr[ée]\b|delivered/i, "تم تسليم الطرد"], [/sorti en livraison|en cours de livraison|en livraison|out for delivery/i, "الطرد مع موزّع التوصيل اليوم"], [/tentative|echec livraison|injoignable/i, "تعذّر التسليم وسنعاود المحاولة"], [/en attente du client|pret pour livreur/i, "الطرد جاهز وبانتظار التسليم"], [/transfert|expedi|centre|vers wilaya|re[cç]u|ramass/i, "الطرد في طريقه بين مراكز التوزيع"], [/pr[eê]t [aà] exp[ée]dier|pr[eé]paration|pas encore/i, "الطرد قيد التجهيز للشحن"]],
+  RAW: [[/ne r[ée]pond pas|sans r[ée]ponse|no answer/i, "حاول الموزّع الاتصال بك دون ردّ — يرجى إبقاء هاتفك مفتوحاً"], [/livr[ée]\b|delivered/i, "تم تسليم الطرد"], [/sorti en livraison|en cours de livraison|en livraison|out for delivery/i, "الطرد مع موزّع التوصيل اليوم"], [/tentative|echec livraison|injoignable/i, "تعذّر التسليم وسنعاود المحاولة"], [/en attente du client|pret pour livreur/i, "الطرد جاهز وبانتظار التسليم"], [/transfert|expedi|centre|vers wilaya|re[cç]u|ramass/i, "الطرد في طريقه بين مراكز التوزيع"], [/pr[eê]t [aà] exp[ée]dier|pr[eé]paration|pas encore/i, "الطرد قيد التجهيز للشحن"]],
   rawText(raw){ raw = String(raw || "").trim(); if(!raw) return ""; for(const [re, t] of this.RAW) if(re.test(raw)) return t; return raw; },
   cur: "",
   fromUrl(){
