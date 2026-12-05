@@ -91,8 +91,6 @@ out.mkdir(parents=True, exist_ok=True)
 # صفحة التتبّع في مجلد (suivi/index.html) فيعمل الرابط النظيف /suivi/ على أي استضافة: تُبدَّل المسارات النسبية إلى ../
 _sv = page("تتبّع طلبي", "تتبّع طلبك برقم التتبع من الاستلام حتى التسليم", TRACK, "initTrackPage()", True)
 _sv = re.sub(r'(href|src)="(?!https?:|//|/|#|mailto:|tel:|data:|\.\./)([^"]+)"', r'\1="../\2"', _sv).replace('const REL="";', 'const REL="../";')
-# ترويسة الهاتف في صفحة التتبّع: الشعار في الوسط وزر القائمة (ثلاث خطوط) في أقصى اليمين وبقية الأزرار يساراً
-_sv = _sv.replace("</head>", '<style>@media(max-width:860px){html body header.site.pb-hd .container{position:relative}html body header.site.pb-hd .mb-burger{order:-1;margin-inline-start:0}html body header.site.pb-hd .pb-sp{display:none}html body header.site.pb-hd .logo.pb-lg{position:absolute;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);margin:0;z-index:1}html body header.site.pb-hd .hd-soc{margin-inline-start:auto}}</style></head>', 1)
 (out / "suivi").mkdir(parents=True, exist_ok=True)
 (out / "suivi" / "index.html").write_text(_sv, encoding="utf-8")
 print("ok: shop.html, account.html, cart.html, suivi/index.html ←", src)

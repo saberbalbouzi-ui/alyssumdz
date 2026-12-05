@@ -160,7 +160,7 @@ def sec_head(title, btn, icon_html, k, link="/shop.html"):
 hdr_s = reid(PARTS["sitehead"]); hs = hdr_s["free"][0]["set"]
 hs.pop("hsite", None); hs.update({"ltx": True, "la": "ALYSSUM", "lion": True, "lsplit": False, "hbg": "#04120a", "hbr": "#14532d", "lc": "#ffffff", "lac": "#86efac", "mc": "#d1fae5", "cbg": "#16a34a", "lfs": {"d": 26}, "stk": True,
     "menu": [{"t": "", "l": "@home"}, {"t": "", "l": "@prods"}, {"t": "", "l": "@cats"}, {"t": "", "l": "@sets"}]})
-hs["fxs"] = [FX("زجاج الهيدر", "selector{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(134,239,172,.22);box-shadow:0 10px 40px rgba(0,0,0,.45)}selector .pb-hd{background:rgba(3,16,9,.78)!important}")]
+hs["fxs"] = [FX("زجاج الهيدر", "selector{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(134,239,172,.22);box-shadow:0 10px 40px rgba(0,0,0,.45)}selector .pb-hd{background:rgba(3,16,9,.78)!important}/*mob-hd*/@media(max-width:860px){selector .pb-hd .container{position:relative}selector .pb-hd .mb-burger{order:-1;margin-inline-start:0}selector .pb-hd .pb-sp{display:none}selector .pb-hd .logo.pb-lg{position:absolute;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);margin:0;z-index:1}selector .pb-hd .hd-soc{margin-inline-start:auto}}")]
 
 hero_text = C([
     alyhtml("<span class='aly-pill'>%s منتجات طبيعية 100%%</span>" % S_(I_LEAF), **anim("fadeDown", .7)),
