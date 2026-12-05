@@ -10,7 +10,7 @@ const AdminPageHead = (() => {
   const visibleTab = () => { const e = [...document.querySelectorAll('[id^="tab-"]')].find(x => /^tab-[a-z0-9]+$/.test(x.id) && !x.classList.contains("hidden")); return e ? e.id.slice(4) : "home"; };
   function css() {
     if ($("pghead-css")) return; const st = document.createElement("style"); st.id = "pghead-css";
-    st.textContent = ".pghead{display:flex;align-items:center;gap:.8rem;margin:0 0 1rem}.pghead.slim{margin:0 0 .7rem}.pghead h2{margin:0;font-size:1.4rem;font-weight:900;flex:1 1 auto}.pghead .small{display:inline-flex;align-items:center;gap:.35rem;flex:none}";
+    st.textContent = ".pghead{display:flex;align-items:center;gap:.8rem;margin:0 0 1rem}.pghead.slim{margin:0 0 .7rem}.pghead h2{margin:0;font-size:1.4rem;font-weight:900;flex:1 1 auto}.pghead h2{order:1}.pghead .small{display:inline-flex;align-items:center;gap:.35rem;flex:none;order:2;margin-inline-start:auto}";
     document.head.appendChild(st);
   }
   /* كل صفحة غير الرئيسية: زر «رجوع» في أعلاها (والصفحات المسجَّلة في TITLES تحمل عنواناً أيضاً) */
