@@ -182,6 +182,8 @@ PAIRS.update({
  'حد VIP': 'Seuil VIP', 'نسخ أرقام الشريحة': 'Copier les numéros du segment', 'الشرائح المخصّصة': 'Segments personnalisés',
 })
 PATTERNS += [
+ [r'^مثال: سعر العلبة (\d+) دج ← (\d+) علبة = (\d+) دج$', r'Exemple : boîte à \1 DA → \2 boîtes = \3 DA'],
+ [r'^معاينة قبل/بعد \((\d+) محدد\)$', r'Aperçu avant/après (\1 sélectionné(s))'],
  [r'^تُخطّي (\d+) منتج: منتج متنوّع/مجمّع$', r'\1 produit(s) ignoré(s) : produit à variantes/groupé'],
  [r'^تُخطّي (\d+) منتج: بلا سعر$', r'\1 produit(s) ignoré(s) : sans prix'],
  [r'^تُخطّي (\d+) منتج: عرضه معدَّل فردياً$', r'\1 produit(s) ignoré(s) : offre modifiée individuellement'],

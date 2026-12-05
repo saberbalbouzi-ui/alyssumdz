@@ -19,7 +19,7 @@ const { chromium } = require("playwright");
     o.panel = !!q(".bp-offers") && !!q("#bp-ofn") && !!q("#bp-ofa") && !!q("#bp-ofm");
     q("#bp-all").click(); await wait(200); // تحديد الكل
     const set = (id, v) => { const e = host.querySelector(id); if (e.type === "checkbox") e.checked = v; else e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); };
-    set("#bp-ofn", "3"); set("#bp-ofa", "set"); set("#bp-ofq", "3"); set("#bp-off", true); set("#bp-ofm", "x");
+    set("#bp-ofn", "3"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", true); set("#bp-ofm", "x");
     q('[data-act="preview-offers"]').click(); await wait(300);
     o.prev1 = document.querySelector(".bp-overlay") ? document.querySelector(".bp-overlay").innerText.replace(/\s+/g, " ").slice(0, 600) : null;
     document.querySelector('[data-act="confirm-preview"]').click(); await wait(300);
@@ -35,6 +35,13 @@ const { chromium } = require("playwright");
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
     q("#bp-all").click(); await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", false); set("#bp-ofm", "add"); set("#bp-ofv", "700"); set("#bp-ofover", true); q('[data-act="preview-offers"]').click(); await wait(250); document.querySelector('[data-act="confirm-preview"]').click(); await wait(250);
     o.b2over = (AB.changes.get("b").offers).map(x => [x.qty, x.price, x.man || 0]);
+    // طرق السعر الجديدة: × رقم، علبة واحدة، + مبلغ، ونص «كيف يُحسب»
+    AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
+    q("#bp-all").click(); await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", false); set("#bp-ofm", "mul"); set("#bp-ofv", "1.8"); o.how = q("#bp-ofhow").innerText; q('[data-act="preview-offers"]').click(); await wait(250); document.querySelector('[data-act="confirm-preview"]').click(); await wait(250);
+    o.mulA = (AB.changes.get("a").offers).map(x => [x.qty, x.price]);
+    AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
+    q("#bp-all").click(); await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", true); set("#bp-ofm", "one"); o.order = (() => { const a = host.querySelector(".bp-offers"), t = host.querySelector(".bp-wrap"); return !!(a.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })(); q('[data-act="preview-offers"]').click(); await wait(250); document.querySelector('[data-act="confirm-preview"]').click(); await wait(250);
+    o.oneA = (AB.changes.get("a").offers).map(x => [x.qty, x.price, x.free || 0])
     // تعطيل وتفعيل
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
     q("#bp-all").click(); await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "off"); q('[data-act="preview-offers"]').click(); await wait(250); document.querySelector('[data-act="confirm-preview"]').click(); await wait(250);
@@ -56,6 +63,9 @@ const { chromium } = require("playwright");
     return o; } catch (e) { return { fatal: String(e), st: e.stack && e.stack.slice(0, 300) }; } });
   t("اللوحة: قسم «العروض» موجود في التعديل الجماعي", R.panel === true, R);
   t("تحديد الكل + العرض الثالث (3 قطع، علبة مجانية، ضعف السعر): a = 3 × 4000 🎁، c له عرض ثالث", R.a3 && R.a3[2] && R.a3[2][0] === 3 && R.a3[2][1] === 4000 && R.a3[2][2] === 1 && R.c3 && R.c3.length === 2 && R.c3[1][0] === 3 && R.c3[1][1] === 3000, R);
+  t("ضعف/رقم: العرض الثاني = سعر العلبة × 1.8 (2000 ⟵ 3600) ونص الحساب ظاهر", R.mulA && R.mulA.find(x => x[0] === 2)[1] === 3600 && /× الرقم/.test(R.how) && /مثال/.test(R.how), [R.mulA, R.how]);
+  t("«سعر علبة واحدة» مع علبة مجانية: الكمية 3 بسعر 2000", R.oneA && R.oneA.find(x => x[0] === 3 && x[1] === 2000 && x[2] === 1), R.oneA);
+  t("قسم العروض قبل جدول اختيار المنتجات", R.order === true, R.order);
   t("المنتج المتنوّع لا يُعدَّل", R.vch === false, R);
   t("العرض المحدَّد يتبع سعر المنتج: السعر 2500 ⟵ العرض 3 = 5000 والثاني 5000 بقي", R.follow && R.follow[0][1] === 2500 && R.follow.find(x => x[0] === 3)[1] === 5000, R.follow);
   t("خصم 10% للعرض الثاني (قطعتان): a = 3600، وb المعدَّل فردياً لم يتغيّر (1800) مع تحذير تخطٍّ", R.a2 && R.a2[1][1] === 3600 && R.b2 && R.b2[1][1] === 1800 && /تُخطّي/.test(R.warn), R);
