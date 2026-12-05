@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1687">
+<meta name="admin-version" content="1.89.1688">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -202,6 +202,7 @@ html.white .hs-nav{opacity:1;color:#475569}html.white .hs-nav button{background:
 .modal.xl .grid2{gap:0 2.2rem}
 .modal.xl.pm{width:min(860px,96vw)}
 .pm-tabs{display:flex;gap:.35rem;overflow-x:auto;position:sticky;top:0;z-index:3;padding:.4rem 0 .5rem;margin:0 0 .6rem;background:var(--pm-bg,#fff);border-bottom:1.5px solid var(--line);scrollbar-width:none}
+.ad-per{margin:.8rem 0}.ad-per b{display:block;margin-bottom:.4rem}.ad-per-w{overflow-x:auto}.ad-per table{width:100%;border-collapse:collapse;font-size:.82rem}.ad-per th,.ad-per td{padding:.35rem .5rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.ad-per tr.gap td{opacity:.65}.ad-per-f{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.5rem;font-size:.85rem}.ad-per-f input{max-width:150px}
 .pm-tabs::-webkit-scrollbar{display:none}
 .modal.pm .pm-tabs{margin-left:46px}/* مكان زر الإغلاق × فلا يغطي آخر تبويب */
 .pm-tab{flex:none;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:.5rem .9rem;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap}
@@ -1865,7 +1866,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-search.js?v=2c877e01"></script>
 <script src="assets/js/admin-hand.js?v=162845f8"></script>
 <script src="assets/js/admin-inventory.js?v=cb82c0a5"></script>
-<script src="assets/js/admin-zones.js?v=3e7598a7"></script>
+<script src="assets/js/admin-zones.js?v=ec6cab43"></script>
 <script src="assets/js/admin-zones-io.js?v=304685a5"></script>
 <script src="assets/js/admin-archive.js?v=1d40210c"></script>
 <script src="assets/js/admin-yalidine.js?v=1387d6f0"></script>
@@ -6852,8 +6853,36 @@ const Admin = {
         fld("عدد الطلبات", '<input id="fin-p' + i + '-n" type="number" min="0" step="1" placeholder="تلقائي" value="' + v(c.n) + '" style="' + (c.daily ? "display:none" : "") + '"><small id="fin-p' + i + '-auto" class="hint">' + (c.daily ? "يوزَّع كل يوم على طلبات ذلك اليوم المسلَّمة (حدّد «من» أول يوم للحملة)" : "الفارغ = الناجحة (" + nS + ")") + '</small>') +
         fld("تكلفة الإعلان (لكل طلب)", '<select id="fin-p' + i + '-mode">' + this.adOpts(c, nS).map(o=>'<option value="' + o.v + '"' + (o.v === mode ? " selected" : "") + '>' + o.t + '</option>').join("") + '</select><input id="fin-p' + i + '-fx" type="number" min="0" step="any" placeholder="دج / طلب" value="' + v(c.method === "fixed" ? c.a : "") + '" style="' + (mode === "fixed" ? "" : "display:none") + '">') +
         fld("ملاحظة", '<input id="fin-p' + i + '-note" type="text" placeholder="ملاحظة (سبب الإيقاف، النتيجة…)" value="' + escH(c.note || "") + '">') +
-        '</div><div class="hint">الحملة مفتوحة حتى تضغط «⏹ إيقاف الحملة» أو تحدّد نهاية</div><div class="ad-btns">' + btns + '</div></div></details>';
+        '</div>' + this.adPeriods(r, i) + '<div class="hint">الحملة مفتوحة حتى تضغط «⏹ إيقاف الحملة» أو تحدّد نهاية</div><div class="ad-btns">' + btns + '</div></div></details>';
     }).join("");
+  },
+  /* سجل التفعيل والتعطيل: الفترات الفعّالة (المؤرشفة + الحالية) والمعطَّلة بينها بتواريخها، وإنفاق كل فترة وطلباتها وصافيها؛ وإضافة فترة فعّالة سابقة يدوياً */
+  adPeriods(r, i){
+    if(!r || !r.saved) return ""; const c = r.cfg || {}, base = this.adBase(r.slug), nm = String(c.name || "").trim(), today = this.isoDay(), nf = x=>Math.round(Number(x) || 0).toLocaleString("en-US");
+    const hs = ((this.fin && this.fin.adh) || []).filter(h=>h.slug === base && String(h.name || "").trim() === nm).slice().sort((a, b)=>String(a.from || "").localeCompare(String(b.from || "")));
+    const dayMs = 864e5, dd = (a, b)=>Math.floor((new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) / dayMs), addD = (d, n)=>this.isoDay(new Date(new Date(d + "T00:00:00").getTime() + n * dayMs));
+    const stat = k=>{ if(!k.from) return { d: "—", sp: "—", n: "—", net: "—" }; const to = k.to && k.to < today ? k.to : today, days = Math.max(0, dd(k.from, to) + 1); let sp = k.method === "fixed" ? null : (k.daily ? (Number(k.a) || 0) * Math.min(800, days) : (Number(k.a) || 0)), n = "—", net = "—";
+      try{ const W = this.adWinOf({ from: k.from, to: k.to || today }), F = this.computeFinance(0, { from: W.f, to: W.e + 1 }), q = F.per[base]; if(q){ n = q.units + (q.expUnits || 0); if(sp != null) net = nf(q.profit - Math.max(0, sp - q.ad)) + " دج"; else { sp = q.ad; net = nf(q.profit) + " دج"; } } }catch(e){}
+      return { d: days, sp: sp == null ? "—" : nf(sp) + " دج", n, net }; };
+    const rows = hs.map(h=>({ t: "on", from: h.from || "", to: h.to || "", cfg: Object.assign(this.adNorm(h.cfg), { from: h.from || "", to: h.to || "" }), id: h.id }));
+    if(c.off){ if(c.offAt) rows.push({ t: "off", from: c.offAt, to: "", cfg: null }); } else rows.push({ t: "on", from: c.from || "", to: c.to || "", cfg: c, cur: true });
+    rows.sort((a, b)=>String(a.from).localeCompare(String(b.from)));
+    const out = []; rows.forEach((x, k)=>{ const pv = out[out.length - 1]; if(pv && pv.to && x.from && x.t === "on" && pv.t === "on" && addD(pv.to, 1) < x.from) out.push({ t: "gap", from: addD(pv.to, 1), to: addD(x.from, -1) }); out.push(x); });
+    const tr = out.map(x=>{ if(x.t === "gap" || x.t === "off") return '<tr class="gap"><td>معطَّلة</td><td>' + escH(x.from) + '</td><td>' + (x.to ? escH(x.to) : "الآن") + '</td><td colspan="4">بلا تكلفة ولا احتساب</td><td></td></tr>';
+      const st = stat(x.cfg); return '<tr><td>فعّالة</td><td>' + escH(x.from || "—") + '</td><td>' + (x.to ? escH(x.to) : "الآن") + '</td><td>' + st.d + '</td><td>' + st.sp + '</td><td>' + st.n + '</td><td>' + st.net + '</td><td>' + (x.id ? '<button class="small warn" type="button" onclick="Admin.adDelPeriod(\'' + escH(x.id) + '\')" aria-label="حذف الفترة">🗑</button>' : "") + '</td></tr>'; }).join("");
+    return '<div class="ad-per" onclick="event.stopPropagation()"><b>سجل التفعيل والتعطيل</b><div class="ad-per-w"><table><thead><tr><th>الحالة</th><th>من</th><th>إلى</th><th>الأيام</th><th>الإنفاق</th><th>الطلبات</th><th>الصافي</th><th></th></tr></thead><tbody>' + (tr || '<tr><td colspan="8">لا فترات بعد</td></tr>') + '</tbody></table></div>' +
+      '<div class="ad-per-f"><span>إضافة فترة فعّالة سابقة:</span><input id="fin-p' + i + '-pf" type="date" aria-label="من"><input id="fin-p' + i + '-pt" type="date" aria-label="إلى"><button class="small" type="button" onclick="Admin.adAddPeriod(' + i + ')">➕ إضافة</button></div></div>';
+  },
+  async adAddPeriod(i){
+    this.adSync(); const r = (this._adRows || [])[i]; if(!r || !r.slug || !r.saved) return; const f = ($f("fin-p" + i + "-pf") || {}).value, t = ($f("fin-p" + i + "-pt") || {}).value, c = r.cfg, cur = c.from || "";
+    if(!f || !t || t < f) return toast("حدّد تاريخ بداية ونهاية صحيحين للفترة");
+    if(cur && !c.off && t >= cur) return toast("الفترة السابقة يجب أن تنتهي قبل بداية الحملة الحالية (" + cur + ")");
+    const h = (this.fin.adh || []).concat([{ id: "h" + Date.now(), slug: this.adBase(r.slug), name: c.name || "", from: f, to: t, note: "", cfg: { method: c.method, a: c.a, n: c.n, m: c.m, daily: c.daily } }]);
+    this.fin.adh = h; await Priv.set("adhist", h); this._adSig = null; this._adCampsC = null; try{ this.renderFinance(true); }catch(e){} try{ this.renderAds(true); }catch(e){} toast("أُضيفت الفترة وحُسبت تكلفتها وأرباحها");
+  },
+  async adDelPeriod(id){
+    if(!confirm("حذف هذه الفترة من السجل؟ لن تُحتسب تكلفتها بعد الآن.")) return; const h = (this.fin.adh || []).filter(x=>x.id !== id); this.fin.adh = h; await Priv.set("adhist", h); this._adSig = null; this._adCampsC = null;
+    try{ this.renderFinance(true); }catch(e){} try{ this.renderAds(true); }catch(e){} toast("حُذفت الفترة");
   },
   adTog(d){ const k = d && d.dataset && d.dataset.k; if(!k) return; this._adOpen = this._adOpen || new Set(); d.open ? this._adOpen.add(k) : this._adOpen.delete(k); },
   /* v1.89.228: إيقاف/استئناف/أرشفة حملة */

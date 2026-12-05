@@ -55,7 +55,7 @@ html.white #zn-card details{border-color:#d2d9e3;background:#fff}html.white #zn-
     const n = (z.wilayas || []).length, open = S.edit.includes(z.id), x = zex(z), m = v => Number(v || 0).toLocaleString("fr-DZ");
     const head = `<div class="zn-hd"><div><b>${esc(z.name)}</b> <span class="zn-tag">🏠 ${z.freeHome ? "مجاني" : m(z.home) + " دج"}</span><span class="zn-tag">🏢 ${z.freeStop ? "مجاني" : m(z.stop) + " دج"}</span>${Number(z.freeOver) > 0 ? `<span class="zn-tag">مجاني ≥ ${m(z.freeOver)}</span>` : ""}<span class="zn-tag">${n} ولاية</span>${x.whole.length + x.list.length ? `<span class="zn-tag rd">${x.whole.length ? x.whole.length + " ولاية و" : ""}${x.list.length} بلدية غير متاحة</span>` : ""}</div>
 <div class="zn-c" style="margin:0"><button type="button" class="small" data-zedit="${esc(z.id)}">${open ? "إغلاق التعديل" : "تعديل المنطقة"}</button><button type="button" class="small warn" data-zdel="${esc(z.id)}">حذف</button></div></div>
-${open || !n ? (n ? `<div class="zn-ws zn-chips">${(z.wilayas || []).slice().sort((p, q) => p - q).map(wl).join("")}</div>` : `<div class="zn-ws">لا ولايات بعد — اضغط «تعديل المنطقة» لاختيارها.</div>`) : ""}`;
+${!n ? `<div class="zn-ws">لا ولايات بعد — اضغط «تعديل المنطقة» لاختيارها.</div>` : ""}`;
     if (!open) return `<div class="zn-z" data-z="${esc(z.id)}">${head}</div>`;
     const ew = +S.exWil[z.id] || 0, w = (A().fees || []).find(q => q.id === ew), comm = (w && w.communes) || [], sel = S.exSel[z.id] || [];
     return `<div class="zn-z" data-z="${esc(z.id)}">${head}<div class="zn-r" style="margin-top:12px"><div><label>اسم المنطقة</label><input data-f="name" value="${esc(z.name)}"></div>
@@ -92,7 +92,7 @@ ${w ? `<details open><summary>البلديات (${comm.length}) — حدّد غ�
 <div class="hint">كل منطقة: سعر للمنزل وسعر للمكتب، شحن مجاني اختياري، وبلديات أو ولايات «التوصيل غير متوفر». اضغط «تعديل المنطقة» لتغيير ما فيها. الولايات الجديدة (59–69) تُرسَل لشركة التوصيل باسم ولايتها الأم.</div></div>
 <button type="button" class="small" data-zadd="1">+ منطقة جديدة</button></div><div class="hint" id="zn-st"></div>
 ${S.zones.length ? S.zones.map(zoneHtml).join("") : '<div class="hint" style="margin-top:10px">لا مناطق بعد — أضف منطقة.</div>'}
-${rest.length ? `<div class="zn-z"><b>ولايات بلا منطقة (${rest.length})</b><div class="zn-ws">${rest.map(w => `<bdi>${pad(w.id)} ${esc(w.name)}</bdi>`).join("، ")} — تبقى بسعرها الفردي الحالي؛ أضفها إلى منطقة من زر «تعديل».</div></div>` : ""}`;
+${rest.length ? `<div class="zn-z"><details open><summary>ولايات بلا منطقة (${rest.length})</summary><div class="zn-l">${rest.map(w => `<label><bdi>${pad(w.id)} ${esc(w.name)}</bdi></label>`).join("")}</div></details><div class="hint" style="margin-top:6px">تبقى بسعرها الفردي الحالي؛ أضفها إلى منطقة من زر «تعديل».</div></div>` : ""}`;
     bind(host); zrest(host, snap);
   }
   function bind(host) {

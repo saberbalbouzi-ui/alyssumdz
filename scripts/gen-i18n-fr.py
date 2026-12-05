@@ -182,6 +182,8 @@ PAIRS.update({
  'حد VIP': 'Seuil VIP', 'نسخ أرقام الشريحة': 'Copier les numéros du segment', 'الشرائح المخصّصة': 'Segments personnalisés',
 })
 PATTERNS += [
+ [r'^ولايات بلا منطقة \((\d+)\)$', r'Wilayas sans zone (\1)'],
+ [r'^الفترة السابقة يجب أن تنتهي قبل بداية الحملة الحالية \((.+)\)$', r'La période passée doit se terminer avant le début de la campagne actuelle (\1)'],
  [r'^مثال: سعر العلبة (\d+) دج ← (\d+) علبة = (\d+) دج$', r'Exemple : boîte à \1 DA → \2 boîtes = \3 DA'],
  [r'^معاينة قبل/بعد \((\d+) محدد\)$', r'Aperçu avant/après (\1 sélectionné(s))'],
  [r'^تُخطّي (\d+) منتج: منتج متنوّع/مجمّع$', r'\1 produit(s) ignoré(s) : produit à variantes/groupé'],

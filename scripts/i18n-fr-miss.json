@@ -2510,5 +2510,20 @@
  "الحساب: سعر العرض = سعر علبة واحدة × عدد العلب المدفوعة.": "Calcul : prix de l'offre = prix d'une boîte × nombre de boîtes payées.",
  "العلبة المجانية: الزبون يستلم علبة إضافية دون زيادة في السعر.": "Boîte gratuite : le client reçoit une boîte de plus sans supplément de prix.",
  "أدخل رقماً أكبر من صفر": "Saisissez un nombre supérieur à zéro",
- "عدد العلب بين 1 و19": "Le nombre de boîtes doit être entre 1 et 19"
+ "عدد العلب بين 1 و19": "Le nombre de boîtes doit être entre 1 et 19",
+ "بلا تكلفة ولا احتساب": "Sans coût ni comptabilisation",
+ "حذف الفترة": "Supprimer la période",
+ "سجل التفعيل والتعطيل": "Historique d'activation et de désactivation",
+ "لا فترات بعد": "Aucune période pour l'instant",
+ "إضافة فترة فعّالة سابقة": "Ajouter une période active passée",
+ "حدّد تاريخ بداية ونهاية صحيحين للفترة": "Indiquez une date de début et de fin valides pour la période",
+ "أُضيفت الفترة وحُسبت تكلفتها وأرباحها": "Période ajoutée ; son coût et ses bénéfices sont calculés",
+ "حذف هذه الفترة من السجل؟ لن تُحتسب تكلفتها بعد الآن.": "Supprimer cette période de l'historique ? Son coût ne sera plus comptabilisé.",
+ "حُذفت الفترة": "Période supprimée",
+ "تبقى بسعرها الفردي الحالي؛ أضفها إلى منطقة من زر «تعديل».": "Elles gardent leur tarif individuel actuel ; ajoutez-les à une zone avec le bouton « Modifier ».",
+ "➕ إضافة": "➕ Ajouter",
+ "إضافة فترة فعّالة سابقة:": "Ajouter une période active passée :",
+ "الأيام": "Jours",
+ "فعّالة": "Active",
+ "معطَّلة": "Désactivée"
 }
