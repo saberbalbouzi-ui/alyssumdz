@@ -401,21 +401,31 @@ end $$;
 create table if not exists public.track_fails (at timestamptz not null default now());
 alter table public.track_fails enable row level security;
 revoke all on public.track_fails from anon, authenticated;
+-- v1.89.1694: يُرجع أيضاً مرحلة الطلب (0-4) وحالته (active|delivered|returned|cancelled) وآخر حالة من شركة التوصيل (ship_raw يكتبها الـwebhook واللوحة)
+alter table public.orders add column if not exists ship_raw text;
+alter table public.orders add column if not exists ship_at timestamptz;
+grant update (ship_raw, ship_at) on public.orders to authenticated;
 create or replace function public.track_order(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare t text := btrim(coalesce(p ->> 'tracking', '')); o record;
+declare t text := btrim(coalesce(p ->> 'tracking', '')); o record; m text[]; v_stage int; v_raw text; v_state text;
 begin
   if t !~ '^[A-Za-z0-9._-]{4,40}$' then return jsonb_build_object('found', false); end if;
   perform public._rl_hit('track', 30, interval '1 minute');
   delete from public.track_fails where at < now() - interval '1 hour';
   if (select count(*) from public.track_fails where at > now() - interval '1 minute') >= 40 then raise exception 'rate_limited'; end if;
-  select status, created_at, wilaya, commune, dtype into o from public.orders
+  select status, created_at, wilaya, commune, dtype, note, ship_raw, ship_at into o from public.orders
    where substring(note from '🚚[a-z0-9_]+:([A-Za-z0-9._-]+)') = t limit 1;
   if not found then
     insert into public.track_fails default values;       -- محاولة فاشلة تُحتسب (تُرجَع قيمة لا استثناء حتى لا تُلغى)
     return jsonb_build_object('found', false);
   end if;
-  return jsonb_build_object('found', true, 'status', o.status, 'date', o.created_at, 'wilaya', coalesce(o.wilaya, ''), 'commune', coalesce(o.commune, ''), 'dtype', coalesce(o.dtype, ''));
+  m := regexp_match(coalesce(o.note, ''), '🚚([a-z0-9_]+):');
+  v_raw := coalesce(o.ship_raw, '');
+  v_state := case o.status when 'annulee' then 'cancelled' when 'livree' then 'delivered' when 'echec' then 'returned' else 'active' end;
+  v_stage := case o.status when 'nouvelle' then 0 when 'confirmee' then 1 when 'livree' then 4 else 2 end;
+  if o.status = 'expediee' and lower(v_raw) ~ '(sorti en livraison|en livraison|en cours de livraison|pret pour livreur|out for delivery)' then v_stage := 3; end if;
+  return jsonb_build_object('found', true, 'status', o.status, 'date', o.created_at, 'wilaya', coalesce(o.wilaya, ''), 'commune', coalesce(o.commune, ''), 'dtype', coalesce(o.dtype, ''),
+    'stage', v_stage, 'state', v_state, 'ret', coalesce((regexp_match(coalesce(o.note, ''), '🔁(transit|ready|received)'))[1], ''), 'raw', left(v_raw, 120), 'at', o.ship_at, 'co', coalesce(m[1], ''));
 end $$;
 revoke all on function public.track_order(jsonb) from public;
 grant execute on function public.track_order(jsonb) to anon, authenticated;

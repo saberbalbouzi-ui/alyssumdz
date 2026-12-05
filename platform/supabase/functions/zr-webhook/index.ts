@@ -64,6 +64,7 @@ Deno.serve(async (req) => {
     for (const x of (await r.json()) as any[]) { const m = /🚚[a-z0-9_]+:([A-Za-z0-9._-]+)/.exec(x.note ?? ""); if (m && m[1] === trk) { row = x; break; } }
   }
   if (!row && /^[A-Za-z0-9._-]{1,40}$/.test(oid)) { const r = await rest(`orders?id=eq.${encodeURIComponent(oid)}&select=id,status,note`); row = ((await r.json()) as any[])[0] ?? null; }
+  if (row && rawSt.trim() && row.status !== "annulee") await rest(`orders?id=eq.${encodeURIComponent(row.id)}`, { method: "PATCH", body: JSON.stringify({ ship_raw: rawSt.trim().slice(0, 120), ship_at: new Date().toISOString() }), headers: { Prefer: "return=minimal" } });      // آخر حالة لصفحة تتبّع الزبون
   const nw = evt === "parcel.state.situation.created" ? null : map(rawSt);       // الحالات الفرعية (محاولة فاشلة…) لا تغيّر الحالة
   if (!row || !nw || ["livree", "annulee"].includes(row.status)) return new Response(JSON.stringify({ ok: true, updated: 0 }), { headers: { "Content-Type": "application/json" } });
   const allowed = nw === "echec" || (RANK[nw] ?? 0) > (RANK[row.status] ?? 0);

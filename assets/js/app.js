@@ -2078,7 +2078,7 @@ const Account = {
       return `<div class="acc-ord"><div class="ao-h"><b dir="ltr">${this.esc(o.id)}</b><span style="color:${s[1]}">${s[0]}</span></div>
         <div class="ao-i">${this.esc(o.items).replace(/\n/g, "<br>")}</div>
         <div class="ao-f"><span>${new Date(o.date).toLocaleDateString("ar-DZ")}</span><b>${fmt(Number(o.total) || 0)}</b></div>
-        ${o.tracking ? `<div class="ao-t">رقم التتبع: <b dir="ltr">${this.esc(o.tracking)}</b></div>` : ""}</div>`; }).join("");
+        ${o.tracking ? `<div class="ao-t">رقم التتبع: <a href="?t=${encodeURIComponent(o.tracking)}" style="text-decoration:underline" title="تتبّع الطلب"><b dir="ltr">${this.esc(o.tracking)}</b></a></div>` : ""}</div>`; }).join("");
     const wOpts = '<option value="">—</option>' + (typeof WILAYAS !== "undefined" ? WILAYAS.filter(w=>!w.hide).map(w=>`<option value="${this.esc(w.name)}"${w.name === pr.wilaya ? " selected" : ""}>${this.esc(w.name)}</option>`).join("") : "");
     const gifts = await Gifts.cardsHtml();
     const b = this.body(`
@@ -2236,6 +2236,10 @@ const Gifts = {
    الرابط ?t=TRACKING يفتح النافذة مباشرة (يرسله لك مركز إشعارات واتساب). يتطلب Supabase أو نسخة PHP. */
 const Track = {
   STEPS: [["confirmee", "تم تسجيل الطلب ✅"], ["expediee", "في الطريق إليك 🚚"], ["livree", "تم التسليم 🎉"]],
+  /* مراحل الطلب الخمس (الخادم يُرجع stage 0-4 وآخر حالة من شركة التوصيل raw)؛ الخادم القديم بلا stage يبقى على الثلاث مراحل */
+  STEPS5: ["تم استلام طلبك", "تم تأكيد طلبك وهو قيد التجهيز ✅", "في الطريق إليك 🚚", "خرج للتسليم", "تم التسليم 🎉"],
+  RAW: [[/livr[ée]\b|delivered/i, "تم تسليم الطرد"], [/sorti en livraison|en cours de livraison|en livraison|out for delivery/i, "الطرد مع موزّع التوصيل اليوم"], [/tentative|echec livraison|injoignable/i, "تعذّر التسليم وسنعاود المحاولة"], [/en attente du client|pret pour livreur/i, "الطرد جاهز وبانتظار التسليم"], [/transfert|expedi|centre|vers wilaya|re[cç]u|ramass/i, "الطرد في طريقه بين مراكز التوزيع"], [/pr[eê]t [aà] exp[ée]dier|pr[eé]paration|pas encore/i, "الطرد قيد التجهيز للشحن"]],
+  rawText(raw){ raw = String(raw || "").trim(); if(!raw) return ""; for(const [re, t] of this.RAW) if(re.test(raw)) return t; return raw; },
   cur: "",
   fromUrl(){
     try{ const t = new URLSearchParams(location.search).get("t"); if(t && /^[A-Za-z0-9._-]{4,40}$/.test(t)){ try{ localStorage.setItem("alyssum_pending_track", t); }catch(e){} this.open(t); } }catch(e){}
@@ -2265,10 +2269,14 @@ const Track = {
     try{ r = await API.track(t); }catch(e){ box.innerHTML = '<div class="acc-msg bad">' + (e.message === "rate_limited" ? "محاولات كثيرة — انتظر دقيقة." : "تعذّر الاتصال — أعد المحاولة.") + '</div>'; return; }
     if(r === null){ box.innerHTML = '<div class="acc-msg bad">خدمة التتبع غير متاحة في هذا الموقع حالياً.</div>'; return; }
     if(!r.found){ box.innerHTML = '<div class="acc-msg bad">لم نجد طلباً بهذا الرقم. تأكد منه أو تواصل معنا على واتساب.</div>'; return; }
-    const idx = this.STEPS.findIndex(x=>x[0] === r.status), bad = r.status === "annulee" || r.status === "echec";
-    const steps = bad ? '<div class="trk-bad">' + (r.status === "annulee" ? "تم إلغاء هذا الطلب." : "تعذّر توصيل الطلب — سنتواصل معك.") + '</div>'
-      : '<ol class="trk-steps">' + this.STEPS.map((x, i)=>'<li class="' + (i <= idx ? "done" : "") + (i === idx ? " now" : "") + '">' + x[1] + '</li>').join("") + '</ol>';
-    box.innerHTML = steps + '<div class="trk-meta">رقم التتبع: <b dir="ltr">' + Account.esc(t) + '</b><br>الوجهة: ' + Account.esc((r.wilaya || "") + (r.commune ? " — " + r.commune : "")) +
+    const rich = typeof r.stage === "number", idx = rich ? Math.max(0, Math.min(4, r.stage)) : this.STEPS.findIndex(x=>x[0] === r.status), bad = r.status === "annulee" || r.status === "echec";
+    const lbl = rich ? this.STEPS5 : this.STEPS.map(x=>x[1]), done = r.state === "delivered" || r.status === "livree";
+    const badTxt = r.status === "annulee" ? "تم إلغاء هذا الطلب." : (r.ret === "received" ? "تعذّر توصيل الطلب وعاد إلينا — سنتواصل معك." : (r.ret ? "تعذّر توصيل الطلب وهو في طريق العودة إلينا — سنتواصل معك." : "تعذّر توصيل الطلب — سنتواصل معك."));
+    const steps = bad ? '<div class="trk-bad">' + badTxt + '</div>'
+      : '<ol class="trk-steps">' + lbl.map((x, i)=>'<li class="' + (i <= idx ? "done" : "") + (i === idx && !done ? " now" : "") + '">' + x + '</li>').join("") + '</ol>';
+    const rt = rich ? this.rawText(r.raw) : "", at = rich && r.at ? new Date(r.at).toLocaleString("ar-DZ", { dateStyle:"medium", timeStyle:"short" }) : "";
+    const last = rt && !bad ? '<div class="trk-meta" style="border-top:0;padding-top:0"><b>آخر تحديث:</b> ' + Account.esc(rt) + (at ? " — " + Account.esc(at) : "") + "</div>" : "";
+    box.innerHTML = steps + last + '<div class="trk-meta">رقم التتبع: <b dir="ltr">' + Account.esc(t) + '</b><br>الوجهة: ' + Account.esc((r.wilaya || "") + (r.commune ? " — " + r.commune : "")) +
       (r.dtype === "stop" ? " (مكتب)" : "") + '<br>التاريخ: ' + new Date(r.date).toLocaleDateString("ar-DZ") + '</div>' +
       (API.cust.profile() && API.cust.mode() !== "local" ? '<button class="btn btn-ghost trk-link" type="button" style="width:100%;margin-top:.6rem">🔗 أضف هذا الطلب إلى حسابي</button>'
         : '<button class="btn btn-gold trk-reg" type="button" style="width:100%;margin-top:.6rem">👤 سجّل حسابك لتتابع كل طلباتك</button>');

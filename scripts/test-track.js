@@ -1,0 +1,31 @@
+/* اختبار نافذة تتبّع الطلب برقم التتبع (مراحل + آخر حالة من الشركة): node scripts/test-track.js (يتطلب python3 -m http.server 8765) */
+const { chromium } = require("playwright");
+let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log("✗", n, x === undefined ? "" : JSON.stringify(x)); } else console.log("✓", n); };
+(async () => {
+  const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 390, height: 800 } });
+  const calls = []; let reply = {};
+  await pg.route("**/rest/v1/rpc/track_order", r => { calls.push(JSON.parse(r.request().postData())); r.fulfill({ status: reply === "rate" ? 400 : 200, contentType: "application/json", body: JSON.stringify(reply === "rate" ? { message: "rate_limited" } : reply) }); });
+  await pg.goto("http://localhost:8765/index.html"); await pg.waitForFunction(() => typeof Track !== "undefined" && typeof API !== "undefined");
+  const run = async (rep, code) => { reply = rep; return pg.evaluate(async c => { Track.open(); await Track.lookup(c); const o = document.getElementById("trk-res"); return { steps: [...o.querySelectorAll(".trk-steps li")].map(e => e.className.trim()), txt: o.innerText, bad: !!o.querySelector(".trk-bad") }; }, code); };
+  const base = { found: true, date: "2026-12-04T09:00:00Z", wilaya: "Alger", commune: "El Biar", dtype: "home" };
+  let r = await run({ ...base, status: "expediee", stage: 2, state: "active", ret: "", raw: "Transfert vers wilaya", at: "2026-12-05T10:00:00Z", co: "yalidine" }, "YAL-12345");
+  ok("أرسل رقم التتبع فقط", calls.length === 1 && calls[0].p.tracking === "YAL-12345", calls);
+  ok("المرحلة 2: ثلاث خطوات منجزة والأخيرة 'now' على الثالثة", r.steps.join("|") === "done|done|done now||", r.steps);
+  ok("آخر تحديث بالعربية", /آخر تحديث/.test(r.txt) && /بين مراكز التوزيع/.test(r.txt), r.txt);
+  r = await run({ ...base, status: "expediee", stage: 3, state: "active", ret: "", raw: "Sorti en livraison", at: null, co: "yalidine" }, "YAL-12345");
+  ok("خرج للتسليم: الرابعة now", r.steps.join("|") === "done|done|done|done now|", r.steps);
+  r = await run({ ...base, status: "livree", stage: 4, state: "delivered", ret: "", raw: "Livré", at: null, co: "x" }, "YAL-12345");
+  ok("تم التسليم: كلها منجزة بلا now", r.steps.length === 5 && r.steps.every(c => c === "done"), r.steps);
+  r = await run({ ...base, status: "echec", stage: 2, state: "returned", ret: "transit", raw: "Retour vers centre", at: null, co: "x" }, "YAL-12345");
+  ok("مرتجع في الطريق: رسالة بدل الخطوات", r.bad && /طريق العودة/.test(r.txt) && !r.steps.length, r);
+  r = await run({ ...base, status: "echec", stage: 2, state: "returned", ret: "received", raw: "", at: null, co: "x" }, "YAL-12345");
+  ok("مرتجع عاد: رسالة العودة", /وعاد إلينا/.test(r.txt), r.txt);
+  r = await run({ ...base, status: "annulee", stage: 0, state: "cancelled", ret: "", raw: "", at: null, co: "" }, "YAL-12345");
+  ok("ملغى", /تم إلغاء/.test(r.txt));
+  r = await run({ ...base, status: "confirmee" }, "YAL-12345");
+  ok("خادم قديم بلا stage ← الثلاث مراحل القديمة", r.steps.length === 3 && r.steps[0].includes("now"), r.steps);
+  r = await run({ found: false }, "YAL-12345"); ok("غير موجود", /لم نجد طلباً/.test(r.txt));
+  const n = calls.length; r = await run({}, "x y"); ok("رمز غير صالح لا يستدعي الخادم", calls.length === n && /غير صالح/.test(r.txt));
+  r = await run("rate", "YAL-12345"); ok("تجاوز الحدّ", /محاولات كثيرة/.test(r.txt), r.txt);
+  await b.close(); console.log(bad ? "FAIL " + bad : "OK track"); process.exit(bad ? 1 : 0);
+})();

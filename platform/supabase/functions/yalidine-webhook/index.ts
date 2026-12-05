@@ -69,6 +69,8 @@ Deno.serve(async (req) => {
     }
     if (!row && oid) { const r = await rest(`orders?id=eq.${encodeURIComponent(oid)}&select=id,status,note`); row = ((await r.json()) as any[])[0] ?? null; }
     const nw = map(rawSt);
+    // آخر حالة من الشركة لصفحة تتبّع الزبون (حتى لو لم تتغيّر حالة الطلب)
+    if (row && rawSt.trim() && !["annulee"].includes(row.status)) await rest(`orders?id=eq.${encodeURIComponent(row.id)}`, { method: "PATCH", body: JSON.stringify({ ship_raw: rawSt.trim().slice(0, 120), ship_at: new Date().toISOString() }), headers: { Prefer: "return=minimal" } });
     if (!row || !nw || ["livree", "annulee"].includes(row.status)) continue;
     const allowed = nw === "echec" || (RANK[nw] ?? 0) > (RANK[row.status] ?? 0);
     // وسم 🔁مرحلة في ملاحظة الطلب: تقرؤه اللوحة لتعيد الطرد إلى المخزون حين يصل فعلاً (حتى لو كانت مغلقة وقت الحدث)
