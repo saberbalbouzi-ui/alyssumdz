@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1678">
+<meta name="admin-version" content="1.89.1679">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -1124,6 +1124,17 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
         <input type="checkbox" id="co-steps" style="width:auto;margin-top:.3rem"><span><b>الطلب بمراحل (مساعد تسهيل ملء النموذج)</b><br><small style="color:#777">بدل نموذج واحد طويل يمرّ الزبون بمرحلتين تُضافان تحت بعضهما دون تحميل صفحة: (1) الولاية والبلدية ثم العروض ثم السعر مع تكلفة التوصيل فوراً، ثم «متابعة» فتظهر (2) الاسم والهاتف وزر «تأكيد الطلب» تحت المرحلة الأولى (تبقى ظاهرة وقابلة للتعديل). لا شاشة مراجعة، وأي خانة ناقصة أو خاطئة تحمرّ برسالة واضحة. «اطلب الآن» ينقله بسلاسة إلى النموذج. لا يعمل مع المنتجات المتغيّرة أو الرقمية (يبقى النموذج العادي لها).</small></span>
       </label>
     </div>
+    <div class="card">
+      <div class="section-title">سعر التوصيل الموحّد</div>
+      <label class="chk-row" style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.7rem">
+        <input type="checkbox" id="co-flat-on" style="width:auto;margin-top:.3rem"><span><b>سعر توصيل واحد لكل الولايات</b><br><small style="color:#777">يُطبَّق في نموذج الطلب على كل الولايات والبلديات بدل أسعار الشركة أو المناطق؛ ويبقى التوصيل المجاني (بالولاية أو بحدّ مبلغ الطلب) كما هو. يظهر أيضاً كخيار في نموذج الطلب اليدوي.</small></span>
+      </label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+        <label class="hint" style="margin:0">منزل (دج)<input id="co-flat-home" type="number" min="0" placeholder="600" style="max-width:140px"></label>
+        <label class="hint" style="margin:0">مكتب (دج)<input id="co-flat-stop" type="number" min="0" placeholder="400" style="max-width:140px"></label>
+      </div>
+      <button class="small gold" style="margin-top:.6rem" onclick="Admin.publishCheckout()">💾 حفظ ونشر</button>
+    </div>
     </div></div>
     </div>
 
@@ -1838,7 +1849,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-stockcheck.js?v=3a7e454c"></script>
 <script src="assets/js/admin-orderedit.js?v=9bb59870"></script>
 <script src="assets/js/admin-wilkids.js?v=f737668d"></script>
-<script src="assets/js/admin-manualorder.js?v=90755b2d"></script>
+<script src="assets/js/admin-manualorder.js?v=685d5aab"></script>
 <script src="assets/js/admin-stores.js?v=3b20e665"></script>
 <script src="assets/js/float-icons.js?v=eeb75b82"></script>
 <script src="assets/js/admin-float.js?v=f7f25222"></script>
@@ -1854,7 +1865,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
 <script src="assets/js/admin-hand.js?v=162845f8"></script>
 <script src="assets/js/admin-inventory.js?v=cb82c0a5"></script>
 <script src="assets/js/admin-zones.js?v=73999dfc"></script>
-<script src="assets/js/admin-zones-io.js?v=533ce8b0"></script>
+<script src="assets/js/admin-zones-io.js?v=304685a5"></script>
 <script src="assets/js/admin-archive.js?v=1d40210c"></script>
 <script src="assets/js/admin-yalidine.js?v=1387d6f0"></script>
 <script src="assets/js/admin-busy.js?v=6b5569f7"></script>
@@ -8249,6 +8260,7 @@ const Admin = {
     $f("co-show-cart").checked = c.showAddToCart !== false;
     $f("co-steps").checked = c.steps === true;
     const gd = c.guard || {}; $f("co-antibot").checked = !!gd.antibot; $f("co-dup").checked = !!gd.dup; $f("co-dup-hours").value = gd.hours || 24; $f("co-phonedz").checked = c.phoneDz !== false;
+    { const fl = c.flatShip || {}; $f("co-flat-on").checked = !!fl.on; $f("co-flat-home").value = fl.home != null ? fl.home : ""; $f("co-flat-stop").value = fl.stop != null ? fl.stop : ""; }
     this.ofdRender(c); this.tyRender(c);
     { let k = "content"; try{ k = localStorage.getItem("alyssum_co_seg") || "content"; }catch(e){} this.coTab(k); }
 
@@ -8348,6 +8360,10 @@ const Admin = {
       .filter(f=>f.label && f.label.trim())
       .map((f,i)=>({ id:"f"+(i+1), label:f.label.trim(), placeholder:(f.placeholder||"").trim(), required: !!f.required }));
     const ofd = this.ofdCollect(), DF = this.CHECKOUT_DEFAULTS;
+    const fnum = id=>{ const v = String($f(id).value || "").trim(); return v === "" ? null : Number(v); }, fh = fnum("co-flat-home"), fs = fnum("co-flat-stop"), fon = $f("co-flat-on").checked;
+    if((fh !== null && !(fh >= 0)) || (fs !== null && !(fs >= 0))){ toast("⚠️ السعر الموحّد: أدخل مبلغاً صحيحاً غير سالب"); return }
+    if(fon && fh === null && fs === null){ toast("⚠️ فعّلتَ السعر الموحّد: أدخل سعر المنزل أو المكتب"); return }
+    const flatShip = (fh !== null || fs !== null) ? { on: fon, ...(fh !== null ? { home: fh } : {}), ...(fs !== null ? { stop: fs } : {}) } : undefined;
     const checkout = {
       waNumber,
       showWhatsappBtn: ofd.fwa !== false,
@@ -8357,6 +8373,7 @@ const Admin = {
       showOffers: ofd.fof !== false,
       steps: $f("co-steps").checked,
       phoneDz: $f("co-phonedz").checked,
+      flatShip: flatShip,
       guard: { antibot: $f("co-antibot").checked, dup: $f("co-dup").checked, hours: Math.min(720, Math.max(1, Number($f("co-dup-hours").value) || 24)), phoneDz: $f("co-phonedz").checked },
       orderBtnText: ofd.obtn || DF.orderBtnText,
       whatsappBtnText: ofd.lwa || DF.whatsappBtnText,
@@ -9501,9 +9518,12 @@ const Admin = {
     if(!this._supP){ this._supP = fetch("assets/data/ship-co.json", { cache:"no-store" }).then(r=>r.ok ? r.json() : null).then(j=>{ this._supPub = (j && j.sup) || {}; this._cpPub = (j && j.cp) || {}; this._ndPub = (j && j.nd) || {}; }).catch(()=>{ this._supPub = this._supPub || {}; }); }
     return this._supP;
   },
+  /* السعر الموحّد لكل الولايات من إعدادات نموذج الطلب: {on, home, stop} أو null إن لم يُضبط */
+  flatShipCfg(){ const f = this.checkout && this.checkout.flatShip; if(!f) return null; const n = v=>(v === "" || v == null || !isFinite(Number(v)) || Number(v) < 0) ? null : Number(v), h = n(f.home), s = n(f.stop); if(h === null && s === null) return null; return { on: !!f.on, home: h !== null ? h : s, stop: s !== null ? s : h }; },
   shipFeeFor(w, commune, type, zones){
     if(!w) return { fee:0, base:0, sup:0 }; let base = Number(type === "stop" ? w.stop : w.home) || 0;
-    if(zones) return { fee:base, base, sup:0, known:true };   /* مصدر «أسعار المناطق» (للطلب اليدوي): سعر الولاية من الإعدادات بلا إضافة بلدية */
+    if(zones === "flat"){ const f = this.flatShipCfg(), v = f ? Number(type === "stop" ? f.stop : f.home) : NaN; if(isFinite(v) && v >= 0) return { fee:v, base:v, sup:0, known:true }; }     /* مصدر «السعر الموحّد» (إعدادات نموذج الطلب) */
+    if(zones === true) return { fee:base, base, sup:0, known:true };   /* مصدر «أسعار المناطق» (للطلب اليدوي): سعر الولاية من الإعدادات بلا إضافة بلدية */
     try{ const st = this.pricingState(); const pr = st.key && this.deliveryCfg[st.key] && (this.deliveryCfg[st.key].prices || {})[w.id]; const v = pr ? Number(type === "stop" ? pr.stop : pr.home) : 0; if(v > 0) base = v; }catch(e){}   /* بلا «المبلغ المنقوص»: يخص المتجر وحده، والطلب اليدوي بسعر الشركة الحقيقي */
     let fee = base, known = false;
     try{ const key = (() => { try{ return this.pricingState().key; }catch(e){ return ""; } })(), k = String(commune || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""), cp = this.shipCp()[w.par || w.id]; known = !!cp;

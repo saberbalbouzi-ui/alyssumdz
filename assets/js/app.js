@@ -23,7 +23,7 @@ function shipBlocked(w, commune, type){
    وللمنتج اختيار خاص: shipCo = مفتاح شركة | "zones" (أسعار المناطق) | "free" (سعر حر ثابت shipFreeHome/shipFreeStop) */
 /* __OCSC: تكاليف الشحن لنموذج الطلب المضمَّن في صفحة هبوط (oc.sc): "" = الشركة الافتراضية، "zones" = مناطق التوصيل؛ null = حسب إعداد المنتج */
 let __OCSC = null, __OCPF = null; const pshipCo = p => __OCSC !== null ? __OCSC : (p && p.shipCo);
-let __SHIPCO = null, __SHIPDEF = "", __SHIPSUP = {}, __SHIPCP = {}; let __SHIPNOSTOP = false;
+let __SHIPCO = null, __SHIPDEF = "", __SHIPSUP = {}, __SHIPCP = {}; let __SHIPNOSTOP = false; let __FLATSHIP = null;     /* «سعر التوصيل الموحّد» من إعدادات نموذج الطلب (checkout.json ⟵ flatShip) */
 /* مكاتب Stop Desk: تُعرض مكاتب شركة التوصيل الافتراضية (أو شركة المنتج) فقط؛ المكتب بلا وسم شركة (قديم) يبقى ظاهراً. وسم الشركة: d.co (يكتبه تحميل المراكز في اللوحة) أو «[Yalidine]/[EasyAndSpeed]» في اسم مراكز ياليدين */
 let __SHIPDK = "", __SHIPDP = [], __SHIPCD = {};
 const deskCo = d => (d && d.co) || (/\[(?:Yalidine|EasyAndSpeed)\]\s*$/i.test(String((d && d.name) || "")) ? "yalidine" : "");
@@ -87,6 +87,7 @@ function shipQuote(w, commune, type, sub, co, pf, pa){
   const msg = shipBlocked(w, commune, type); if(msg) return { fee:0, free:false, blocked:true, msg };
   let base = type === "stop" ? w.stop : w.home, flatFree = false, supAdd = 0, adjApplied = 0;
   let src = co || ""; if(src === "free" && !pf) src = "";
+  if(src !== "free" && __FLATSHIP && __FLATSHIP.on){ const fv = type === "stop" ? (__FLATSHIP.stop != null ? __FLATSHIP.stop : __FLATSHIP.home) : (__FLATSHIP.home != null ? __FLATSHIP.home : __FLATSHIP.stop); if(fv != null && fv >= 0){ base = Number(fv); src = "zones"; } }     /* سعر موحّد لكل الولايات: يحلّ محلّ أسعار الشركة/المناطق ولا إضافة بلدية؛ التوصيل المجاني بالولاية/الحدّ يبقى */
   if(src === "free"){
     const v = type === "stop" ? (pf.stop !== null ? pf.stop : pf.home) : (pf.home !== null ? pf.home : pf.stop);
     if(v !== null && v >= 0){ base = v; flatFree = v === 0; }
@@ -599,6 +600,7 @@ function applyCheckoutColors(colors){
 }
 function applyCheckout(cfg){
   if(!cfg || typeof cfg !== "object") return;
+  try{ const fs = cfg.flatShip, nn = v=>(v === undefined || v === null || v === "" || !isFinite(Number(v)) || Number(v) < 0) ? null : Number(v); __FLATSHIP = (fs && typeof fs === "object" && fs.on && (nn(fs.home) !== null || nn(fs.stop) !== null)) ? { on:true, home:nn(fs.home), stop:nn(fs.stop) } : null; }catch(e){ __FLATSHIP = null; }
   try{
     if(cfg.waNumber){
       const digits = String(cfg.waNumber).replace(/[^\d]/g,"");

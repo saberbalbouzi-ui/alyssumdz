@@ -26,7 +26,11 @@ window.ManualOrder = (function () {
     try { const k = ad.activeCompanyKey && ad.activeCompanyKey(), cfg = (k && ad.deliveryCfg && ad.deliveryCfg[k]) || {}, want = ad.normName ? ad.normName(cfg.fromWilayaName || "Alger") : String(cfg.fromWilayaName || "alger").toLowerCase(); const w = W().find(x => !x.par && (ad.normName ? ad.normName(x.name) : String(x.name).toLowerCase()) === want); return w ? w.name : ""; } catch (e) { return ""; }
   }
   /* مصدر سعر التوصيل: أسعار الشركة المفعّلة (الافتراضية في الإعدادات) أو أسعار المناطق؛ يظهر فقط إن كان تسعير الشركة فعّالاً */
-  function psHtml(ad, fld) { let st = null; try { st = ad.pricingState && ad.pricingState(); } catch (e) {} if (!st || !st.company) return ""; return fld("مصدر سعر التوصيل", `<select id="mo-ps"><option value="co" selected>أسعار ${esc(st.name || "الشركة")} المفعّلة (الافتراضية)</option><option value="zones">أسعار المناطق (من إعدادات الموقع)</option></select>`); }
+  function psHtml(ad, fld) {
+    let st = null; try { st = ad.pricingState && ad.pricingState(); } catch (e) {} let fl = null; try { fl = ad.flatShipCfg && ad.flatShipCfg(); } catch (e) {}
+    const co = !!(st && st.company); if (!co && !fl) return ""; const sel = fl && fl.on ? "flat" : (co ? "co" : "zones"), o = (v, t) => `<option value="${v}"${v === sel ? " selected" : ""}>${t}</option>`;
+    return fld("مصدر سعر التوصيل", `<select id="mo-ps">${co ? o("co", `أسعار ${esc(st.name || "الشركة")} المفعّلة (الافتراضية)`) : ""}${o("zones", "أسعار المناطق (من إعدادات الموقع)")}${fl ? o("flat", "سعر التوصيل الموحّد") : ""}</select>`);
+  }
   function fromOpts(ad) { const d = fromDef(ad); return W().filter(x => !x.par).slice().sort((a, b) => a.id - b.id).map(w => `<option value="${esc(w.name)}"${w.name === d ? " selected" : ""}>${w.id} — ${esc(w.name)}${w.name === d ? " (الافتراضية)" : ""}</option>`).join(""); }
   const offLabel = o => (num(o.free) > 0 ? (num(o.qty) - num(o.free)) + " + " + num(o.free) + " مجاناً" : num(o.qty) + (num(o.qty) === 1 ? " قطعة" : " قطع")) + " — " + num(o.price).toLocaleString("fr-DZ") + " دج";
   function offerIdx(l, ofs) {
@@ -79,7 +83,7 @@ ${fld("ملاحظة (اختياري)", `<input id="mo-note" value="" placeholder
     function autoFee() {
       if ($("mo-free") && $("mo-free").checked) { $("mo-fee").value = 0; $("mo-fee").disabled = true; $("mo-fh").textContent = "توصيل مجاني — يتحمّل المتجر رسم الشركة"; if (!bg._brand) { const c0 = cheapDef(); bg._brand = c0 ? c0.b : ""; } bg._force = false; try { drawOpts(); } catch (e) { } total(); return; }
       if ($("mo-fee")) $("mo-fee").disabled = false;
-      const w = wOf($("mo-wil").value), zn = $("mo-ps") && $("mo-ps").value === "zones", q = w && ad.shipFeeFor ? ad.shipFeeFor(w, $("mo-com").value, dt(), zn) : { fee: w ? num(dt() === "stop" ? w.stop : w.home) : 0, base: 0, sup: 0 }; let base = q.fee, note = zn ? " (أسعار المناطق من الإعدادات)" : (ad.feeNote ? ad.feeNote(q, $("mo-com").value) : "");
+      const w = wOf($("mo-wil").value), psv = $("mo-ps") ? $("mo-ps").value : "", zn = psv === "flat" ? "flat" : psv === "zones", q = w && ad.shipFeeFor ? ad.shipFeeFor(w, $("mo-com").value, dt(), zn) : { fee: w ? num(dt() === "stop" ? w.stop : w.home) : 0, base: 0, sup: 0 }; let base = q.fee, note = zn === "flat" ? " (سعر التوصيل الموحّد)" : zn ? " (أسعار المناطق من الإعدادات)" : (ad.feeNote ? ad.feeNote(q, $("mo-com").value) : "");
       /* ولاية انطلاق غير الافتراضية ← تعريفة ياليدين لذلك الزوج (انطلاق، وجهة) بدل سعر الولاية الافتراضي */
       const fe = $("mo-from"), fw = fe && fe.value && fe.value !== fromDef(ad) ? wOf(fe.value) : null;
       if (w && fw && $("mo-com").value && ad.fromFeeFor) {

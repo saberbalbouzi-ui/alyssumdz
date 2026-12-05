@@ -107,35 +107,13 @@ const AdminZonesIO = (() => {
     const raw=localStorage.getItem(KEY); if(!raw){toast("لا توجد نسخة تراجع محفوظة.");return;}
     try{const b=JSON.parse(raw),s=state();if(!s)throw 0;s.zones=b.zones;s.ex=b.ex;s.exw=b.exw;refreshZones();localStorage.removeItem(KEY);toast("تم التراجع عن آخر استيراد أو قالب.");}catch(_){toast("تعذّر استعادة النسخة الاحتياطية.");}
   }
-  const south = new Set([1,3,7,8,11,17,30,32,33,37,39,45,47,49,50,51,52,53,54,55,56,57,58]);
-  const center = new Set([5,14,20,26,28,34,38,40,41,43]);
-  function template(kind, prices) {
-    const ws=fees(); if(!ws.length)throw new Error("قائمة الولايات غير متاحة.");
-    const home=prices.home,stop=prices.stop, zones=[];
-    if(kind==="flat") zones.push({name:"سعر موحّد",home,stop,freeHome:false,freeStop:false,freeOver:0,wilayas:ws.map(w=>Number(w.id))});
-    else {
-      const group={"الشمال":[],"الوسط":[],"الجنوب":[]};
-      ws.forEach(w=>{let parent=Number(w.id);if(parent>=59&&w.par)parent=Number(w.par);const key=south.has(parent)?"الجنوب":center.has(parent)?"الوسط":"الشمال";group[key].push(Number(w.id));});
-      const rates=kind==="three"?{الشمال:[home,stop],الوسط:[home+100,stop+100],الجنوب:[home+250,stop+200]}:{الشمال:[home,stop],الوسط:[home,stop],الجنوب:[home,stop]};
-      Object.keys(group).forEach(name=>zones.push({name,home:rates[name][0],stop:rates[name][1],freeHome:false,freeStop:false,freeOver:0,wilayas:group[name]}));
-    }
-    return zones.filter(z=>z.wilayas.length);
-  }
-  function applyTemplate(kind) {
-    const home=Number($("#znio-home")?.value), stop=Number($("#znio-stop")?.value);
-    if(!Number.isFinite(home)||home<0||!Number.isFinite(stop)||stop<0){toast("أدخل سعراً صحيحاً غير سالب.");return;}
-    let zones;try{zones=template(kind,{home,stop});}catch(e){toast(e.message);return;}
-    const label=kind==="flat"?"سعر موحّد":"الشمال/الوسط/الجنوب";
-    if(!confirm(`سيستبدل قالب «${label}» المناطق الحالية (${state().zones.length}) بمجموعات مقترحة وأسعار قابلة للتعديل. تطبيق القالب؟`))return;
-    saveBackup();const s=state();s.zones=zones;s.ex=[];s.exw=[];refreshZones();toast("طُبّق القالب المقترح. عدّل الأسعار ثم اضغط «حفظ الكل».");
-  }
   function inject() {
     const host=$("#zn-card");if(!host||!state()?.inited)return;
     let bar=$("#znio-tools",host);if(bar)return;
     bar=document.createElement("div");bar.id="znio-tools";bar.className="znio-tools";
-    bar.innerHTML='<div class="znio-sec"><b>سعر موحّد لكل الولايات</b><div class="znio-prices"><label><span>منزل (دج)</span><input id="znio-home" type="number" min="0" value="600"></label><label><span>مكتب (دج)</span><input id="znio-stop" type="number" min="0" value="400"></label></div><div class="znio-actions"><button type="button" data-zio-flat>تطبيق سعر موحّد</button><button type="button" data-zio-three>تطبيق قالب المناطق</button></div></div><div class="znio-sec"><b>ملف CSV والتراجع</b><div class="znio-actions"><button type="button" data-zio-export>تصدير CSV</button><button type="button" data-zio-import>استيراد CSV</button><button type="button" data-zio-undo>تراجع Ctrl+Z</button><input type="file" accept=".csv,text/csv" hidden data-zio-file></div></div><p>القوالب مقترحة وقابلة للتعديل. التغييرات غير منشورة حتى تضغط «حفظ الكل».</p>';
+    bar.innerHTML='<div class="znio-sec"><b>ملف CSV والتراجع</b><div class="znio-actions"><button type="button" data-zio-export>تصدير CSV</button><button type="button" data-zio-import>استيراد CSV</button><button type="button" data-zio-undo>تراجع Ctrl+Z</button><input type="file" accept=".csv,text/csv" hidden data-zio-file></div></div><p>التغييرات غير منشورة حتى تضغط «حفظ الكل».</p>';
     host.prepend(bar);
-    const file=$("[data-zio-file]",bar);$("[data-zio-export]",bar).onclick=downloadCSV;$("[data-zio-import]",bar).onclick=()=>file.click();file.onchange=()=>{if(file.files[0])csvPreview(file.files[0]);file.value="";};$("[data-zio-flat]",bar).onclick=()=>applyTemplate("flat");$("[data-zio-three]",bar).onclick=()=>applyTemplate("three");$("[data-zio-undo]",bar).onclick=undo;
+    const file=$("[data-zio-file]",bar);$("[data-zio-export]",bar).onclick=downloadCSV;$("[data-zio-import]",bar).onclick=()=>file.click();file.onchange=()=>{if(file.files[0])csvPreview(file.files[0]);file.value="";};$("[data-zio-undo]",bar).onclick=undo;
   }
   function addStyle() { if(styleAdded)return;styleAdded=true;const st=document.createElement("style");st.textContent=`#znio-tools{--zf:#eef3f6}html.white #znio-tools{--zf:#0f172a}#znio-tools,#znio-tools *{color:var(--zf)!important}#znio-tools{margin:12px 0;padding:14px;border:1px solid rgba(127,127,127,.28);border-radius:18px;background:rgba(127,127,127,.07);color:inherit}.znio-sec{margin:0 0 12px}.znio-sec>b{display:block;margin:0 0 8px;font-weight:900;font-size:.9rem}.znio-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.znio-prices label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.8rem}.znio-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#znio-tools input[type=number]{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.1);color:inherit;font:inherit}#znio-tools button,.znio-actions button{padding:10px 12px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:rgba(127,127,127,.1);color:inherit;font:inherit;font-weight:800;cursor:pointer;transition:.18s}#znio-tools button:hover,.znio-actions button:hover{background:rgba(127,127,127,.2)}#znio-tools>p{margin:0;font-size:.78rem;opacity:.8;line-height:1.7}#znio-preview{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px}.znio-dialog{width:min(760px,100%);max-height:90vh;overflow:auto;padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:rgba(9,24,18,.985);color:#fff;box-shadow:0 20px 60px #0008}.znio-dialog h3{margin-top:0}.znio-scroll{max-height:45vh;overflow:auto}.znio-dialog table{width:100%;border-collapse:collapse}.znio-dialog th,.znio-dialog td{padding:8px;border-bottom:1px solid #ffffff22;text-align:start}.znio-errors{padding:12px;border-radius:12px;background:#f004;color:#ffc1c1}.znio-warning{color:#ffd08a}.znio-dialog button{padding:9px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff12;color:white;font:inherit;cursor:pointer}.znio-dialog button:disabled{opacity:.45;cursor:not-allowed}`;document.head.appendChild(st); }
   function attach() {

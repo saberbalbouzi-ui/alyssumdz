@@ -2446,5 +2446,15 @@
  "تعذّر الحفظ:": "Échec de l'enregistrement :",
  "الرابط": "Le lien",
  "تذكير بعد": "Rappel après",
- "▶ فُعّلت الحملة — تُحتسب من اليوم": "▶ Campagne réactivée — comptée à partir d'aujourd'hui"
+ "▶ فُعّلت الحملة — تُحتسب من اليوم": "▶ Campagne réactivée — comptée à partir d'aujourd'hui",
+ "سعر التوصيل الموحّد": "Tarif de livraison unique",
+ "سعر توصيل واحد لكل الولايات": "Un seul tarif de livraison pour toutes les wilayas",
+ "يُطبَّق في نموذج الطلب على كل الولايات والبلديات بدل أسعار الشركة أو المناطق؛ ويبقى التوصيل المجاني (بالولاية أو بحدّ مبلغ الطلب) كما هو. يظهر أيضاً كخيار في نموذج الطلب اليدوي.": "Appliqué dans le formulaire de commande à toutes les wilayas et communes, à la place des tarifs du transporteur ou des zones ; la livraison gratuite (par wilaya ou à partir d'un montant de commande) reste inchangée. Apparaît aussi comme option dans le formulaire de commande manuelle.",
+ "⚠️ السعر الموحّد: أدخل مبلغاً صحيحاً غير سالب": "⚠️ Tarif unique : saisissez un montant valide, non négatif",
+ "⚠️ فعّلتَ السعر الموحّد: أدخل سعر المنزل أو المكتب": "⚠️ Tarif unique activé : saisissez le prix à domicile ou au bureau",
+ "التغييرات غير منشورة حتى تضغط «حفظ الكل».": "Les modifications ne sont pas publiées tant que vous ne cliquez pas sur « Tout enregistrer ».",
+ "يُطبَّق في نموذج الطلب على كل الولايات والبلديات بدل أسعار الشركة أو المناطق؛ ويبقى التوصيل المجاني (بالولاية أو بحدّ مبلغ الطلب) كما هو. يظهر أيضاً كخيار في نموذج الطلب اليدوي": "Appliqué dans le formulaire de commande à toutes les wilayas et communes, à la place des tarifs du transporteur ou des zones ; la livraison gratuite (par wilaya ou à partir d'un montant de commande) reste inchangée. Apparaît aussi comme option dans le formulaire de commande manuelle",
+ "السعر الموحّد: أدخل مبلغاً صحيحاً غير سالب": "Tarif unique : saisissez un montant valide, non négatif",
+ "فعّلتَ السعر الموحّد: أدخل سعر المنزل أو المكتب": "Tarif unique activé : saisissez le prix à domicile ou au bureau",
+ "التغييرات غير منشورة حتى تضغط «حفظ الكل»": "Les modifications ne sont pas publiées tant que vous ne cliquez pas sur « Tout enregistrer »"
 }
