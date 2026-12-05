@@ -2525,5 +2525,9 @@
  "إضافة فترة فعّالة سابقة:": "Ajouter une période active passée :",
  "الأيام": "Jours",
  "فعّالة": "Active",
- "معطَّلة": "Désactivée"
+ "معطَّلة": "Désactivée",
+ "🎯 منتجات أو صفحات هبوط محددة فقط": "🎯 Produits ou pages d'atterrissage précis uniquement",
+ "اختر منتجاً أو صفحة هبوط واحدة على الأقل، أو بدّل النطاق لكل الموقع": "Choisissez au moins un produit ou une page d'atterrissage, ou passez à tout le site",
+ "المنتجات (تشمل صفحات الهبوط التي تبيعها)": "Produits (inclut les pages d'atterrissage qui les vendent)",
+ "صفحات هبوط محددة": "Pages d'atterrissage précises"
 }
