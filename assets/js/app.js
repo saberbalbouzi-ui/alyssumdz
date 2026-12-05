@@ -149,6 +149,8 @@ function lowStockNote(p){ const stock = Number(p && p.stock); return Number.isFi
 
 /* ── أنواع المنتجات: فردي (simple) | متغيّر (variable: سمات + تنويعات بسعر/مخزون/صورة لكل تنويع) | مجمّع (grouped: عدة منتجات فردية في صفحة واحدة) ── */
 function productType(p){ return (p && (p.type === "variable" || p.type === "grouped")) ? p.type : "simple"; }
+/* عرض «علبة واحدة» (الكمية 1) يتبع سعر المنتج دائماً (المنتج البسيط)؛ يُطبَّق عند التحميل على كل المنتجات حتى لو لم تُنشر بياناتها من اللوحة بعد */
+(function(){ try{ if(typeof PRODUCTS === "undefined") return; PRODUCTS.forEach(p=>{ if(!p || productType(p) !== "simple") return; const pr = Number(p.price); if(!(pr > 0) || !Array.isArray(p.offers)) return; p.offers.forEach(o=>{ if(o && (Number(o.qty) || 1) === 1 && !o.free) o.price = pr; }); }); }catch(e){} })();
 function activeVariations(p){ return ((p && p.variations) || []).filter(v=>v && v.active !== false); }
 function varOut(v){ return v.stock !== undefined && v.stock !== null && Number(v.stock) <= 0; }
 function variationLabel(p, v){ return ((p && p.attributes) || []).filter(a=>a.variation && v && v.attrs && v.attrs[a.name] != null).map(a=>a.name + ": " + v.attrs[a.name]).join(" / "); }
