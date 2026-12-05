@@ -10,7 +10,7 @@ const { chromium } = require("playwright");
     const R = await p.evaluate(async () => {
       const A = Admin, out = {}, wait = ms => new Promise(r => setTimeout(r, ms)); window.toast = m => { (window.__t = window.__t || []).push(String(m)); };
       if (!(A.products || []).length && typeof PRODUCTS !== "undefined") A.products = JSON.parse(JSON.stringify(PRODUCTS));
-      const pr = A.products.find(x => (x.type || "simple") === "simple" && (x.offers || []).length > 1) || A.products[0];
+      const pr = A.products.find(x => (x.type || "simple") === "simple" && (x.offers || []).length > 1 && !(x.offersOff || []).length) || A.products[0];
       A.editProduct(pr.slug); await wait(600);
       const m = document.getElementById("prod-modal-bg"), vis = () => [...m.querySelectorAll(".pm-pane")].filter(x => !x.hidden).map(x => x.dataset.pane);
       out.tabs = m.querySelectorAll("#pm-tabs .pm-tab").length; out.v0 = vis();
