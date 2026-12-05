@@ -2271,8 +2271,8 @@ const Track = {
     if(!r.found){ box.innerHTML = '<div class="acc-msg bad">لم نجد طلباً بهذا الرقم. تأكد منه أو تواصل معنا على واتساب.</div>'; return; }
     const rich = typeof r.stage === "number", idx = rich ? Math.max(0, Math.min(4, r.stage)) : this.STEPS.findIndex(x=>x[0] === r.status), bad = r.status === "annulee" || r.status === "echec";
     const lbl = rich ? this.STEPS5 : this.STEPS.map(x=>x[1]), done = r.state === "delivered" || r.status === "livree";
-    const badTxt = r.status === "annulee" ? "تم إلغاء هذا الطلب." : (r.ret === "received" ? "تعذّر توصيل الطلب وعاد إلينا — سنتواصل معك." : (r.ret ? "تعذّر توصيل الطلب وهو في طريق العودة إلينا — سنتواصل معك." : "تعذّر توصيل الطلب — سنتواصل معك."));
-    const steps = bad ? '<div class="trk-bad">' + badTxt + '</div>'
+    const badTxt = "لمعرفة آخر مستجدات طلبك، تواصل معنا عبر واتساب.";      // الملغى والمرتجع لا يُكشف سببهما للزبون: رسالة محايدة فقط
+    const steps = bad ? '<div class="trk-meta" style="border-top:0">' + badTxt + (typeof WA_NUMBER !== "undefined" && WA_NUMBER ? ' <a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener" style="font-weight:800;text-decoration:underline">واتساب</a>' : "") + '</div>'
       : '<ol class="trk-steps">' + lbl.map((x, i)=>'<li class="' + (i <= idx ? "done" : "") + (i === idx && !done ? " now" : "") + '">' + x + '</li>').join("") + '</ol>';
     const rt = rich ? this.rawText(r.raw) : "", at = rich && r.at ? new Date(r.at).toLocaleString("ar-DZ", { dateStyle:"medium", timeStyle:"short" }) : "";
     const last = rt && !bad ? '<div class="trk-meta" style="border-top:0;padding-top:0"><b>آخر تحديث:</b> ' + Account.esc(rt) + (at ? " — " + Account.esc(at) : "") + "</div>" : "";

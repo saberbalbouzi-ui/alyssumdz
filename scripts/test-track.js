@@ -17,11 +17,11 @@ let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log("✗", n, x 
   r = await run({ ...base, status: "livree", stage: 4, state: "delivered", ret: "", raw: "Livré", at: null, co: "x" }, "YAL-12345");
   ok("تم التسليم: كلها منجزة بلا now", r.steps.length === 5 && r.steps.every(c => c === "done"), r.steps);
   r = await run({ ...base, status: "echec", stage: 2, state: "returned", ret: "transit", raw: "Retour vers centre", at: null, co: "x" }, "YAL-12345");
-  ok("مرتجع في الطريق: رسالة بدل الخطوات", r.bad && /طريق العودة/.test(r.txt) && !r.steps.length, r);
+  ok("مرتجع في الطريق: رسالة محايدة لا تكشف الفشل", !r.steps.length && /واتساب/.test(r.txt) && !/عودة|العودة|تعذّر|فشل|إلغاء|مرتجع/.test(r.txt), r.txt);
   r = await run({ ...base, status: "echec", stage: 2, state: "returned", ret: "received", raw: "", at: null, co: "x" }, "YAL-12345");
-  ok("مرتجع عاد: رسالة العودة", /وعاد إلينا/.test(r.txt), r.txt);
+  ok("مرتجع عاد: رسالة محايدة", !/عاد|العودة|تعذّر|فشل|إلغاء|مرتجع/.test(r.txt) && /واتساب/.test(r.txt), r.txt);
   r = await run({ ...base, status: "annulee", stage: 0, state: "cancelled", ret: "", raw: "", at: null, co: "" }, "YAL-12345");
-  ok("ملغى", /تم إلغاء/.test(r.txt));
+  ok("ملغى: رسالة محايدة بلا ذكر الإلغاء", !/إلغاء|ألغي|ملغى/.test(r.txt) && /واتساب/.test(r.txt) && !r.steps.length, r.txt);
   r = await run({ ...base, status: "confirmee" }, "YAL-12345");
   ok("خادم قديم بلا stage ← الثلاث مراحل القديمة", r.steps.length === 3 && r.steps[0].includes("now"), r.steps);
   r = await run({ found: false }, "YAL-12345"); ok("غير موجود", /لم نجد طلباً/.test(r.txt));
