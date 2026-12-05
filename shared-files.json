@@ -553,7 +553,8 @@
       "index.html",
       "shop.html (يُولَّد بـ scripts/build-shop-pages.py من هيدر وفوتر index.html)",
       "account.html (كذلك)",
-      "cart.html (كذلك: السلة مضمَّنة في صفحة)"
+      "cart.html (كذلك: السلة مضمَّنة في صفحة)",
+      "suivi/index.html (كذلك: صفحة تتبّع الطلب على الرابط النظيف /suivi/)"
     ],
     "المظهر والمحتوى": [
       "assets/data/chrome.json",

@@ -2242,6 +2242,7 @@ const Track = {
   rawText(raw){ raw = String(raw || "").trim(); if(!raw) return ""; for(const [re, t] of this.RAW) if(re.test(raw)) return t; return raw; },
   cur: "",
   fromUrl(){
+    if(document.getElementById("trk-page")) return;      /* صفحة /suivi/ تعرض النتيجة مضمَّنة بدل النافذة */
     try{ const t = new URLSearchParams(location.search).get("t"); if(t && /^[A-Za-z0-9._-]{4,40}$/.test(t)){ try{ localStorage.setItem("alyssum_pending_track", t); }catch(e){} this.open(t); } }catch(e){}
   },
   ensure(){
@@ -2281,7 +2282,7 @@ const Track = {
       (API.cust.profile() && API.cust.mode() !== "local" ? '<button class="btn btn-ghost trk-link" type="button" style="width:100%;margin-top:.6rem">🔗 أضف هذا الطلب إلى حسابي</button>'
         : '<button class="btn btn-gold trk-reg" type="button" style="width:100%;margin-top:.6rem">👤 سجّل حسابك لتتابع كل طلباتك</button>');
     const lk = box.querySelector(".trk-link"); if(lk) lk.onclick = async ()=>{ lk.disabled = true; const ok = await this.link(t); lk.textContent = ok ? "✅ أُضيف إلى حسابي" : "لم نستطع ربطه (يلزم تطابق هاتف الحساب مع هاتف الطلب)"; };
-    const rg = box.querySelector(".trk-reg"); if(rg) rg.onclick = ()=>{ document.getElementById("trk-bg").classList.remove("open"); Account.open(); };
+    const rg = box.querySelector(".trk-reg"); if(rg) rg.onclick = ()=>{ const tb = document.getElementById("trk-bg"); if(tb) tb.classList.remove("open"); Account.open(); };
   },
   async link(t){
     try{ const r = await API.cust.call("link_order", { token: API.cust.token(), order_id: t }); localStorage.removeItem("alyssum_pending_track"); return r === true || !!(r && r.linked); }catch(e){ return false; }
@@ -2292,6 +2293,16 @@ const Track = {
     if(t && API.cust.token()) await this.link(t);
   },
 };
+
+/* صفحة التتبّع المستقلة /suivi/?t=رقم: نموذج + النتيجة مضمَّنة (نفس Track.lookup) */
+function initTrackPage(){
+  const box = document.getElementById("trk-page"); if(!box) return;
+  box.innerHTML = '<p class="acc-sub" style="text-align:center">أدخل رقم التتبع الذي وصلك على واتساب.</p><form id="trk-form" class="acc-link"><input name="t" placeholder="مثال: yal-123456" dir="ltr" required><button class="btn btn-gold" type="submit">تتبّع</button></form><div id="trk-res"></div>';
+  const f = box.querySelector("#trk-form"), run = v=>{ v = String(v || "").trim(); Track.lookup(v); try{ if(/^[A-Za-z0-9._-]{4,40}$/.test(v)){ const u = new URL(location.href); u.searchParams.set("t", v); history.replaceState(null, "", u); } }catch(e){} };
+  f.onsubmit = ev=>{ ev.preventDefault(); run(f.t.value); };
+  let q = ""; try{ q = new URLSearchParams(location.search).get("t") || ""; }catch(e){}
+  if(q){ f.t.value = q; run(q); }
+}
 
 PWA.init();
 (function(){ const go = ()=>{ try{ Account.init(); Gifts.checkInstall(); Track.fromUrl(); }catch(e){} }; document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go(); })();

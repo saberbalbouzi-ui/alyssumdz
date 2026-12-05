@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يولّد shop.html (المتجر/التصنيفات/الفئات) و account.html (حسابي) من هيدر وفوتر وسلة index.html نفسه،
+"""يولّد shop.html (المتجر/التصنيفات/الفئات) و account.html (حسابي) و suivi/index.html (تتبّع الطلب) من هيدر وفوتر وسلة index.html نفسه،
 فتحمل الصفحتان هوية الموقع كما هي. يُستعمل للموقع الحالي ولقالب الزبائن:
     python3 scripts/build-shop-pages.py [index.html المصدر] [مجلد الإخراج]
 """
@@ -70,6 +70,11 @@ CART = '''<section class="shop-page"><div class="container" style="max-width:820
   <p style="text-align:center;margin-top:1.2rem"><a href="shop.html" style="font-weight:800">← متابعة التسوق</a></p>
 </div></section>
 '''
+TRACK = '''<section class="shop-page"><div class="container" style="max-width:560px;text-align:center">
+  <div class="sec-title"><span class="kicker">تتبّع طلبك</span><h1 style="font-size:clamp(1.6rem,4vw,2.2rem);margin:.2rem 0">📦 تتبّع طلبي</h1></div>
+  <div id="trk-page" style="background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.6rem;text-align:start"></div>
+</div></section>
+'''
 INIT = '<script>document.addEventListener("DOMContentLoaded",()=>{bootStore().then(()=>{%s;initCartDrawer();fillCartWilayas();initReveal();});});</script></body></html>'
 
 
@@ -83,4 +88,9 @@ out.mkdir(parents=True, exist_ok=True)
 (out / "shop.html").write_text(page("المتجر", "تصفّح كل المنتجات والتصنيفات والعروض — الدفع عند الاستلام", SHOP, "initShop()"), encoding="utf-8")
 (out / "account.html").write_text(page("حسابي", "سجّل الدخول أو أنشئ حساباً جديداً لتتبّع طلباتك", ACCT, "initAccountPage()", True), encoding="utf-8")
 (out / "cart.html").write_text(page("السلة", "راجع منتجاتك وعدّل الكميات ثم أكّد طلبك — الدفع عند الاستلام", CART, "initCartPage()", True), encoding="utf-8")
-print("ok: shop.html, account.html, cart.html ←", src)
+# صفحة التتبّع في مجلد (suivi/index.html) فيعمل الرابط النظيف /suivi/ على أي استضافة: تُبدَّل المسارات النسبية إلى ../
+_sv = page("تتبّع طلبي", "تتبّع طلبك برقم التتبع من الاستلام حتى التسليم", TRACK, "initTrackPage()", True)
+_sv = re.sub(r'(href|src)="(?!https?:|//|/|#|mailto:|tel:|data:|\.\./)([^"]+)"', r'\1="../\2"', _sv).replace('const REL="";', 'const REL="../";')
+(out / "suivi").mkdir(parents=True, exist_ok=True)
+(out / "suivi" / "index.html").write_text(_sv, encoding="utf-8")
+print("ok: shop.html, account.html, cart.html, suivi/index.html ←", src)

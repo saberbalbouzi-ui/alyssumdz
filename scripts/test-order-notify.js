@@ -26,7 +26,7 @@ let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log("✗", n, x 
     return out;
   });
   ok("الحالة الافتراضية: مؤكَّد + طرد مسجَّل ← registered", r.st1 === "registered", r.st1);
-  ok("النافذة تُفتح ونص الرسالة معبّأ بالاسم ورقم التتبع", r.open1 && /أحمد/.test(r.t1) && /YAL123/.test(r.t1), r.t1);
+  ok("النافذة تُفتح ونص الرسالة معبّأ بالاسم ورقم التتبع ورابط /suivi/ النظيف", r.open1 && /أحمد/.test(r.t1) && /YAL123/.test(r.t1) && /\/suivi\/\?t=YAL123/.test(r.t1), r.t1);
   ok("ست رسائل في القائمة والمعطَّل موسوم", r.opts === 6 && /معطَّل/.test(r.offLbl), [r.opts, r.offLbl]);
   ok("جديد ← confirmee، مسلَّم ← livree", r.st2 === "confirmee" && r.st3 === "livree", [r.st2, r.st3]);
   ok("الإرسال يفتح واتساب برقم الزبون والنص المعدَّل", /wa\.me\/213550123456\?text=/.test(r.url) && decodeURIComponent(r.url).includes("نص معدَّل يدوياً"), r.url);

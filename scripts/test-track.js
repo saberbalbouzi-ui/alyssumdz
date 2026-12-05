@@ -27,5 +27,14 @@ let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log("✗", n, x 
   r = await run({ found: false }, "YAL-12345"); ok("غير موجود", /لم نجد طلباً/.test(r.txt));
   const n = calls.length; r = await run({}, "x y"); ok("رمز غير صالح لا يستدعي الخادم", calls.length === n && /غير صالح/.test(r.txt));
   r = await run("rate", "YAL-12345"); ok("تجاوز الحدّ", /محاولات كثيرة/.test(r.txt), r.txt);
+  /* الصفحة المستقلة /suivi/ */
+  const pg2 = await b.newPage({ viewport: { width: 390, height: 800 } }), bad404 = [];
+  pg2.on("response", r => { if (r.status() >= 400 && /localhost:8765/.test(r.url())) bad404.push(r.status() + " " + r.url().replace("http://localhost:8765", "")); });
+  const calls2 = []; await pg2.route("**/rest/v1/rpc/track_order", r => { calls2.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ found: true, status: "expediee", stage: 3, state: "active", ret: "", raw: "Sorti en livraison", at: null, co: "x", date: "2026-12-04T09:00:00Z", wilaya: "Alger", commune: "", dtype: "home" }) }); });
+  await pg2.goto("http://localhost:8765/suivi/?t=YAL-777777"); await pg2.waitForSelector(".trk-steps", { timeout: 10000 });
+  const s2 = await pg2.evaluate(() => ({ steps: [...document.querySelectorAll(".trk-steps li")].map(e => e.className.trim()).join("|"), noModal: !document.getElementById("trk-bg") || !document.getElementById("trk-bg").classList.contains("open"), form: !!document.getElementById("trk-form"), val: document.querySelector("#trk-form input").value, sw: document.documentElement.scrollWidth, css: !!document.querySelector('link[href="../assets/css/style.css"]') && getComputedStyle(document.body).fontFamily.length > 0, title: document.title }));
+  ok("/suivi/?t= يبحث تلقائياً ويعرض المراحل مضمَّنة", calls2.length === 1 && calls2[0].p.tracking === "YAL-777777" && s2.steps === "done|done|done|done now|" && s2.form && s2.val === "YAL-777777", [calls2, s2]);
+  ok("بلا نافذة منبثقة وبلا تمرير أفقي", s2.noModal && s2.sw <= 392, s2);
+  ok("كل الموارد تُحمَّل (لا 404) من المجلد الفرعي", !bad404.length, bad404);
   await b.close(); console.log(bad ? "FAIL " + bad : "OK track"); process.exit(bad ? 1 : 0);
 })();
