@@ -1,0 +1,40 @@
+/* اختبار إشعار الزبون من الطلب (معاينة + تعديل + إرسال): node scripts/test-order-notify.js (يتطلب python3 -m http.server 8765) */
+const { chromium } = require("playwright");
+let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log("✗", n, x === undefined ? "" : JSON.stringify(x)); } else console.log("✓", n); };
+(async () => {
+  const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 390, height: 900 } });
+  pg.on("pageerror", e => console.log("PAGEERR", e.message.slice(0, 120)));
+  await pg.goto("http://localhost:8765/admin.html"); await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(async () => {
+    document.getElementById("login-box") && (document.getElementById("login-box").style.display = "none"); document.getElementById("app").style.display = "block";
+    const a = Admin, out = {}; const opened = []; window.open = u => { opened.push(u); return null; };
+    GH.getFile = async () => { throw new Error("none"); };
+    a.notifyCfg = a.notifyDefaults(); a.notifyCfg.enabled = false; a.notifyCfg.off = { echec: true }; a.notifyQ = [];
+    const mk = (id, st, note) => ({ id, status: st, date: new Date().toISOString(), note: note || "", phone: "0550123456", name: "أحمد", items: "[]", total: 4500, wilaya: "Alger" });
+    a.orders = [mk("O1", "confirmee", "🚚yalidine:YAL123"), mk("O2", "nouvelle"), mk("O3", "livree"), mk("O4", "echec")];
+    await a.openOrderNotify(0);
+    const sel = () => document.getElementById("ntm-st"), txt = () => document.getElementById("ntm-txt");
+    out.st1 = sel().value; out.open1 = document.getElementById("ntm-bg").classList.contains("open"); out.t1 = txt().value; out.opts = sel().options.length; out.offLbl = [...sel().options].find(o => o.value === "echec").text;
+    await a.openOrderNotify(1); out.st2 = sel().value; await a.openOrderNotify(2); out.st3 = sel().value;
+    await a.openOrderNotify(0); txt().value = "نص معدَّل يدوياً"; a.notifyQ = [{ id: "O1", status: "registered", phone: "0550123456", name: "أحمد", tracking: "YAL123" }, { id: "O9", status: "livree", phone: "0550", name: "x" }];
+    a.ntmSend(); out.url = opened[0]; out.q = a.notifyQ.map(x => x.id + ":" + x.status); out.sentAt = a.ntSentAt("O1", "registered") > 0; out.closed = !document.getElementById("ntm-bg").classList.contains("open");
+    await a.openOrderNotify(0); out.sentHint = document.getElementById("ntm-sent").textContent;
+    a.notifyQ = [{ id: "O3", status: "livree", phone: "0550123456", name: "أحمد", tracking: "" }]; a.sendNotify(0); out.qOpen = document.getElementById("ntm-bg").classList.contains("open") && document.getElementById("ntm-st").value === "livree"; out.openedAfter = opened.length;
+    a.renderNotifyBadge(); const nb = document.getElementById("notify-btn"); out.btn = nb ? !nb.classList.contains("hidden") : "none";
+    out.icon = a.rowIcons(a.orders[0], 0).includes("openOrderNotify");
+    const m = document.querySelector("#ntm-bg .modal").getBoundingClientRect(); out.w = Math.round(m.width); out.sw = document.documentElement.scrollWidth;
+    return out;
+  });
+  ok("الحالة الافتراضية: مؤكَّد + طرد مسجَّل ← registered", r.st1 === "registered", r.st1);
+  ok("النافذة تُفتح ونص الرسالة معبّأ بالاسم ورقم التتبع", r.open1 && /أحمد/.test(r.t1) && /YAL123/.test(r.t1), r.t1);
+  ok("ست رسائل في القائمة والمعطَّل موسوم", r.opts === 6 && /معطَّل/.test(r.offLbl), [r.opts, r.offLbl]);
+  ok("جديد ← confirmee، مسلَّم ← livree", r.st2 === "confirmee" && r.st3 === "livree", [r.st2, r.st3]);
+  ok("الإرسال يفتح واتساب برقم الزبون والنص المعدَّل", /wa\.me\/213550123456\?text=/.test(r.url) && decodeURIComponent(r.url).includes("نص معدَّل يدوياً"), r.url);
+  ok("الإرسال يسجّل المُرسَل ويزيل من الطابور ذلك الطلب/الحالة فقط", r.sentAt && r.q.join() === "O9:livree" && r.closed, r.q);
+  ok("المُرسَل سابقاً يُنبَّه", /أُرسلت هذه الرسالة سابقاً/.test(r.sentHint), r.sentHint);
+  ok("إرسال الطابور يفتح المعاينة بدل الإرسال المباشر", r.qOpen && r.openedAfter === 1, [r.qOpen, r.openedAfter]);
+  ok("زر الإشعارات ظاهر ولو كان التفعيل معطَّلاً", r.btn === true || r.btn === "none", r.btn);
+  ok("أيقونة الطلب في الصف", r.icon);
+  ok("بلا تمرير أفقي", r.sw <= 392, r.sw);
+  await b.close(); console.log(bad ? "FAIL " + bad : "OK order-notify"); process.exit(bad ? 1 : 0);
+})();

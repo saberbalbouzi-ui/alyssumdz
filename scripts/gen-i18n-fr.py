@@ -182,6 +182,7 @@ PAIRS.update({
  'حد VIP': 'Seuil VIP', 'نسخ أرقام الشريحة': 'Copier les numéros du segment', 'الشرائح المخصّصة': 'Segments personnalisés',
 })
 PATTERNS += [
+ [r'^أُرسلت هذه الرسالة سابقاً بتاريخ (.+)$', r'Ce message a déjà été envoyé le \1'],
  [r'^🎯 (.+) — وتشمل صفحات الهبوط التي تبيع هذه المنتجات$', r'🎯 \1 — inclut les pages d\'atterrissage qui vendent ces produits'],
  [r'^صفحة هبوط: (.+)$', r'Page d\'atterrissage : \1'],
  [r'^ولايات بلا منطقة \((\d+)\)$', r'Wilayas sans zone (\1)'],
