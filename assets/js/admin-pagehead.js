@@ -27,7 +27,7 @@ const AdminPageHead = (() => {
   function hook() {
     if (typeof Admin === "undefined" || !Admin.tab || Admin.__pgHook) return false; Admin.__pgHook = 1; const orig = Admin.tab;
     Admin.tab = function (t, btn) {
-      const cur = visibleTab();
+      window.__admTabAt = Date.now(); const cur = visibleTab();
       if (!going && t !== cur && Date.now() - gestureAt < 2500 && !(stack.length && stack[stack.length - 1].t === cur)) {
         const b = document.querySelector(".nav-btn.on"), ac = $("app-cfg-body"); stack.push({ t: cur, btn: b || undefined, y: window.scrollY, app: cur === "appcfg" && ac ? ac.dataset.app || "" : "", finV: cur === "finance" ? this._finV : undefined }); if (stack.length > 30) stack.shift(); }
       const r = orig.call(this, t, btn);
