@@ -2759,5 +2759,8 @@
  "استيراد قالب": "Importer un modèle",
  "يفتح ملفات جهازك لاختيار ملف القالب": "Ouvre les fichiers de votre appareil pour choisir le fichier du modèle",
  "＋ صورة إشهارية جديدة": "＋ Nouvelle image publicitaire",
- "＋ صفحة ويب جديدة": "＋ Nouvelle page web"
+ "＋ صفحة ويب جديدة": "＋ Nouvelle page web",
+ "تاريخ التعطيل": "Date de désactivation",
+ "حملات معطّلة": "Campagnes désactivées",
+ "الحملات النشطة": "Campagnes actives"
 }

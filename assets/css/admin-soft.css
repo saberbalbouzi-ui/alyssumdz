@@ -1325,3 +1325,6 @@ html:not(.white) body .pbx-nmenu button:not(#_){color:#f1f5f2}
 html body .pbx-nmenu button:not(#_):hover,html body .pbx-nmenu button:not(#_):focus-visible{background:rgba(110,200,120,.18);outline:none}
 html body .pbx-nmenu button b:not(#_){font-size:.95rem;font-weight:800;color:inherit}
 html body .pbx-nmenu button small:not(#_){font-size:.76rem;font-weight:500;opacity:.75;color:inherit;white-space:normal}
+/* عناوين مجموعات نتائج الحملات (نشطة / معطّلة) */
+#tab-ads .rp-grp{margin:.9rem 0 .45rem;font-size:.78rem;font-weight:900;opacity:.75}
+#tab-ads .rp-grp:first-of-type{margin-top:0}
