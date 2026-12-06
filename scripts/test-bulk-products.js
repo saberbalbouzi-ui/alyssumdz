@@ -41,6 +41,7 @@ const { chromium } = require("playwright");
     const R2 = B.buildReview(); out.discRows = R2.rows.filter(r => !r.none).length; out.p1 = R2.rows.find(r => r.slug === "p1").n;
     /* قوائم منسدلة: اختيار منتجات / كل المنتجات / استثناء */
     B.state.excl.clear(); $("bp-on-disc").checked = false; fire("bp-on-disc"); on("bp-on-price"); document.querySelector('[data-mode="filter"]').click(); await wait(100);
+    { const keep = A.products; A.products = []; B.render(); out.lateEmpty = document.querySelectorAll('#bp-dd [data-dd="pick"]').length; A.products = keep; B.render(); await wait(50); }
     out.ddItems = document.querySelectorAll('#bp-dd [data-dd="pick"]').length; out.ddBase = B.targets().length;
     const pk = v => { const i = document.querySelector('#bp-dd [data-dd="pick"][value="' + v + '"]'); i.checked = !i.checked; i.dispatchEvent(new Event("change", { bubbles: true })); };
     pk("p1"); pk("p3"); await wait(60); out.ddPick = B.targets().map(p => p.slug).join(",");
@@ -56,6 +57,7 @@ const { chromium } = require("playwright");
     $("bp-on-price").checked = false; fire("bp-on-price");
     return out;
   });
+  t("المنتجات المتأخرة التحميل تظهر في القائمتين عند فتح الصفحة", R.lateEmpty === 0 && R.ddItems === 4 && R.ddBase === 4, [R.lateEmpty, R.ddItems]);
   t("القوائم المنسدلة تعرض كل المنتجات", R.ddItems === 4 && R.ddBase === 4, [R.ddItems, R.ddBase]); t("اختيار منتجات محددة", R.ddPick === "p1,p3", R.ddPick); t("الاستثناء من المحدد", R.ddExc === "p1", R.ddExc);
   t("شرائح المنتجات والمستثنى", /المنتجات: 2/.test(R.ddChips) && /المستثنى: 1/.test(R.ddChips), R.ddChips); t("«كل المنتجات» تمسح الاختيار فقط", R.ddAll === 3 && R.ddExcAfterAll === 1, [R.ddAll, R.ddExcAfterAll]);
   t("فتح القائمة والبحث فيها", R.ddOpen && R.ddSearch === 1, [R.ddOpen, R.ddSearch]); t("صف العروض وشرحه ظاهران دون فتح «تعديلات أخرى»", R.ofVisible && R.ofNote, [R.ofVisible, R.ofNote]);
