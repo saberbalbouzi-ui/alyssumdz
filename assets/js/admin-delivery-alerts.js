@@ -10,12 +10,12 @@ const AdminDlvAlerts = (() => {
   /* رسائل الزبون منظَّمة بأسطر (لا كتلة واحدة): السطر الذي يحوي متغيّراً فارغاً (مكتب/عنوان/مبلغ) يُحذف تلقائياً */
   const DEF_AR = {
     desk: "السلام عليكم {name}،\n\nطلبك وصل إلى المكتب وينتظر استلامك.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• المكتب: {office}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو التوجّه لاستلامه في أقرب وقت ومعك بطاقة الهوية.\nشكراً لثقتك.",
-    out: "السلام عليكم {name}،\n\nطلبك خرج للتوصيل وسيصلك اليوم بإذن الله.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو أن يكون هاتفك مفتوحاً للردّ على موزّع {company}.\nشكراً لثقتك.",
-    att: "السلام عليكم {name}،\n\nحاول موزّع {company} تسليم طلبك ولم تتم العملية.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو الرد على هذه الرسالة أو الاتصال بنا لتحديد موعد جديد للتسليم.\nشكراً لثقتك."
+    out: "السلام عليكم {name}،\n\nطلبك خرج للتوصيل وسيصلك اليوم بإذن الله.\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو أن يكون هاتفك مفتوحاً للردّ على الموزّع\nشكراً لثقتك.",
+    att: "السلام عليكم {name}،\n\nحاول الموزّع تسليم طلبك. لكنك لم ترد على الهاتف\n\n• المنتج: {product}\n• المبلغ الإجمالي: {total}\n• العنوان: {address}\n• رقم التتبع: {tracking}\n\nالمرجو الاتصال بالموزع لتحديد موعد جديد للتسليم.\nشكراً لثقتك."
   }, DEF_FR = {
     desk: "Bonjour {name},\n\nVotre commande est arrivée au bureau et attend votre retrait.\n\n• Produit : {product}\n• Montant total : {total}\n• Bureau : {office}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de passer la retirer au plus vite avec votre pièce d'identité.\nMerci de votre confiance.",
-    out: "Bonjour {name},\n\nVotre commande est en cours de livraison et vous sera livrée aujourd'hui, inch'Allah.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de garder votre téléphone allumé pour répondre au livreur {company}.\nMerci de votre confiance.",
-    att: "Bonjour {name},\n\nLe livreur {company} a tenté de livrer votre commande sans succès.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de répondre à ce message ou de nous appeler pour fixer une nouvelle date de livraison.\nMerci de votre confiance."
+    out: "Bonjour {name},\n\nVotre commande est en cours de livraison et vous sera livrée aujourd'hui, inch'Allah.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci de garder votre téléphone allumé pour répondre au livreur.\nMerci de votre confiance.",
+    att: "Bonjour {name},\n\nLe livreur a tenté de livrer votre commande mais vous n'avez pas répondu au téléphone.\n\n• Produit : {product}\n• Montant total : {total}\n• Adresse : {address}\n• N° de suivi : {tracking}\n\nMerci d'appeler le livreur pour fixer une nouvelle date de livraison.\nMerci de votre confiance."
   };
   const D = { seen: {}, done: {}, snooze: {}, cx: {}, cfg: {}, info: {} }; let loaded = false, tm = 0, busyScan = false, open = false, ptab = "list";
   const siteFr = () => { try { return typeof STORE_ADMIN !== "undefined" && STORE_ADMIN && STORE_ADMIN.lang === "fr"; } catch (e) { return false; } };
