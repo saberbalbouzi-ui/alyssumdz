@@ -42,6 +42,20 @@ const AdminAudit = (() => {
       if (r.status === 404 || r.status === 410) return false; if (r.ok) return true; return null;
     } catch (e) { return null; }
   }
+  /* ترتيب المشكلات وحساب الدرجة والحالة (مشترك بين الفحص الكامل والتحديث التلقائي) */
+  function finish(issues) {
+    const order = { critical: 0, high: 1, medium: 2, low: 3 }; issues.sort((a, b) => order[a.severity] - order[b.severity]);
+    const score = Math.max(0, 100 - issues.reduce((n, x) => n + x.points, 0)), crit = issues.some(i => i.severity === "critical");
+    return { score, grade: crit || score < 50 ? "critical" : issues.some(i => i.severity !== "low") ? "medium" : "healthy" };
+  }
+  /* بصمة المنتج: تتغيّر بأي تعديل يخص الفحص، فلا يُعاد فحص إلا المنتجات التي تغيّرت */
+  const hash = x => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return h.toString(36); };
+  const psig = p => hash([p.slug, p.title, p.price, p.old, p.cover, (p.images || []).join(","), p.desc || p.description || "", p.cat, (p.tags || []).join(","), p.stock, p.active].join("~"));
+  const CK = "alyssum_audit_cache_v1";
+  function saveCache() { try { localStorage.setItem(CK, JSON.stringify({ at: S.at, products: S.products, linkOk: [...S.linkOk] })); } catch (e) { } }
+  function loadCache() {
+    try { const c = JSON.parse(localStorage.getItem(CK) || "null"); if (!c || !Array.isArray(c.products) || !c.products.length || !c.products[0].ps) return false; S.products = c.products; S.at = c.at || 0; S.linkOk = new Map(c.linkOk || []); S.sig = sigOf(); return true; } catch (e) { return false; }
+  }
   const mk = (code, extra) => { const r = RMAP[code]; return { code, severity: r.sev, type: r.type, message: extra || r.msg, points: POINTS[r.sev] }; };
   async function inspect(p, titles, opt) {
     const issues = [], title = String(p.title || "").trim(), imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [], cover = p.cover || "", active = p.active !== false;
@@ -63,10 +77,8 @@ const AdminAudit = (() => {
     if (allImgs.some(src => !/\.webp(?:[?#]|$)/i.test(String(src)))) issues.push(mk("not-webp"));
     const slug = String(p.slug || ""); if (!slug || /[\s؀-ۿ]/i.test(slug)) issues.push(mk("slug"));
     let link = null; if (active && slug && opt.links) { link = await checkLink(slug); S.linkOk.set(slug, link); if (link === false) issues.push(mk("link")); } else if (S.linkOk.has(slug)) { link = S.linkOk.get(slug); if (link === false && active) issues.push(mk("link")); }
-    const order = { critical: 0, high: 1, medium: 2, low: 3 }; issues.sort((a, b) => order[a.severity] - order[b.severity]);
-    const score = Math.max(0, 100 - issues.reduce((n, x) => n + x.points, 0)), crit = issues.some(i => i.severity === "critical");
-    const grade = crit || score < 50 ? "critical" : issues.some(i => i.severity !== "low") ? "medium" : "healthy";
-    return { slug, title: title || slug, thumb: cover || imgs[0] || "", active, score, grade, issues, link };
+    const f = finish(issues);
+    return { slug, title: title || slug, thumb: cover || imgs[0] || "", active, score: f.score, grade: f.grade, issues, link, nt: norm(title), ps: psig(p) };
   }
   const sigOf = () => (A().products || []).map(p => [p.slug, p.title, p.price, p.old, p.cover, (p.images || []).length, String(p.desc || p.description || "").length, p.cat, (p.tags || []).length, p.stock, p.active].join("~")).join("|");
   const avg = () => S.products.length ? Math.round(S.products.reduce((n, p) => n + p.score, 0) / S.products.length) : 0;
@@ -264,7 +276,7 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
     if (S.busy) return; S.busy = true; S.prog = "جارٍ الفحص…"; draw();
     try {
       S.damaged = await damagedReturns(); const products = (A().products || []).filter(Boolean);
-      S.products = await run(products, { links: links !== false }); S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(s => S.products.some(p => p.slug === s)));
+      S.products = await run(products, { links: links !== false }); S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(s => S.products.some(p => p.slug === s))); saveCache();
     } finally { S.busy = false; S.prog = ""; draw(); }
   }
   /* إعادة فحص المنتجات التي بها مشكلات (بعد إصلاحها) + أي منتج جديد، بآخر بياناتها */
@@ -274,17 +286,44 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
       const cur = (A().products || []).filter(Boolean), bad = new Set(S.products.filter(p => p.issues.length).map(p => p.slug)), known = new Set(S.products.map(p => p.slug));
       const todo = cur.filter(p => bad.has(String(p.slug)) || !known.has(String(p.slug))); todo.forEach(p => S.linkOk.delete(String(p.slug)));
       const fresh = await run(todo, { links: true }), by = new Map(fresh.map(r => [r.slug, r]));
-      S.products = cur.map(p => by.get(String(p.slug)) || S.products.find(r => r.slug === String(p.slug))).filter(Boolean); S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(s => S.products.some(p => p.slug === s)));
+      S.products = cur.map(p => by.get(String(p.slug)) || S.products.find(r => r.slug === String(p.slug))).filter(Boolean); S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(s => S.products.some(p => p.slug === s))); saveCache();
     } finally { S.busy = false; S.prog = ""; draw(); }
   }
+  /* تحديث تلقائي: أي منتج جديد أو معدَّل أو محذوف يصل الصفحة دون إعادة فحص الباقي */
+  function dupFix(titles) {
+    S.products.forEach(r => {
+      const should = !!r.nt && (titles.get(r.nt) || 0) > 1, i = r.issues.findIndex(x => x.code === "duplicate-title");
+      if (should && i < 0) r.issues.push(mk("duplicate-title")); else if (!should && i >= 0) r.issues.splice(i, 1); else return;
+      const f = finish(r.issues); r.score = f.score; r.grade = f.grade;
+    });
+  }
+  async function sync() {
+    if (S.busy || S.syncing || !S.products.length) return;
+    const cur = (A().products || []).filter(Boolean); if (!cur.length) return;
+    const by = new Map(S.products.map(r => [r.slug, r])), keys = new Set(cur.map(p => String(p.slug)));
+    const fresh0 = cur.filter(p => !by.has(String(p.slug))), edited = cur.filter(p => by.has(String(p.slug)) && by.get(String(p.slug)).ps !== psig(p));
+    const gone = S.products.some(r => !keys.has(r.slug)); if (!fresh0.length && !edited.length && !gone) return;
+    S.syncing = true;
+    try {
+      const titles = new Map(); cur.forEach(p => { const k = norm(p.title); if (k) titles.set(k, (titles.get(k) || 0) + 1); });
+      const out = [...await run(edited, { links: false }), ...await run(fresh0, { links: true })], fm = new Map(out.map(r => [r.slug, r]));
+      S.products = cur.map(p => fm.get(String(p.slug)) || by.get(String(p.slug))).filter(Boolean); dupFix(titles);
+      S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(x => S.products.some(p => p.slug === x))); saveCache(); draw();
+    } finally { S.syncing = false; }
+  }
   async function render() {
-    host = $("admin-audit-app"); if (!host) return; draw();
-    if (!S.busy && (!S.products.length || S.sig !== sigOf())) await scan(true);
+    host = $("admin-audit-app"); if (!host) return;
+    if (!S.products.length) loadCache();
+    draw();
+    if (S.busy) return;
+    if (!S.products.length) { await scan(true); return; }
+    S.damaged = await damagedReturns(); draw(); await sync();
   }
   document.addEventListener("DOMContentLoaded", () => {
     if (typeof Admin === "undefined") return;
     const original = Admin.tab;
     Admin.tab = function (t, btn) { const result = original.call(this, t, btn); const audit = $("tab-audit"); if (audit) audit.classList.toggle("hidden", t !== "audit"); if (t === "audit") AdminAudit.render(); return result; };
+    setInterval(() => { try { const el = $("tab-audit"); if (el && !el.classList.contains("hidden") && !document.hidden) AdminAudit.sync(); } catch (e) { } }, 4000);
   });
-  return { render, scan, rescan, state: S, inspect, shown, reportHtml, RULES };
+  return { render, scan, rescan, sync, state: S, inspect, shown, reportHtml, RULES };
 })();
