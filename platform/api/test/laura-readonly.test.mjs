@@ -30,5 +30,5 @@ ok("الرفض الصريح لمعلَّق يبقى ممكناً حتى والك
 /* صرامة القيمة: فقط on */
 for (const v of ["yes", "true", "1", "off", "onn"]) { cfg.LAURA_WRITES = v; [, b] = await call("GET", "/v1/laura/health", null, A.key, {}, OW); ok(`LAURA_WRITES="${v}" لا يفتح الكتابة`, b.writes_enabled === false); }
 cfg.LAURA_WRITES = " ON "; [, b] = await call("GET", "/v1/laura/health", null, A.key, {}, OW); ok('LAURA_WRITES=" ON " (حالة/مسافات) يفتحها', b.writes_enabled === true);
-cfg.LAURA_WRITES = "on"; [, b] = await call("GET", "/v1/laura/tools", null, A.key, {}, OW); ok("مع on: أدوات الكتابة تظهر (28 أداة للمالك)", b.tools.length === 28 && b.tools.some((t) => t.tier === "write"), b.tools.length);
+cfg.LAURA_WRITES = "on"; [, b] = await call("GET", "/v1/laura/tools", null, A.key, {}, OW); ok("مع on: أدوات الكتابة تظهر (29 أداة للمالك)", b.tools.length === 29 && b.tools.some((t) => t.tier === "write"), b.tools.length);
 done();
