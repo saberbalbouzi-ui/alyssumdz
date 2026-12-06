@@ -2740,5 +2740,10 @@
  "⚠️ تعذّر حفظ بعض الصفوف: خانة فارغة أو قيمة غير صالحة": "⚠️ Certaines lignes n'ont pas été enregistrées : champ vide ou valeur invalide",
  "✅ تم حفظ كل التعديلات": "✅ Toutes les modifications sont enregistrées",
  "✅ لا توجد تعديلات للحفظ": "✅ Aucune modification à enregistrer",
- "يحفظ كل الصفوف المعدَّلة دفعة واحدة": "Enregistre toutes les lignes modifiées en une fois"
+ "يحفظ كل الصفوف المعدَّلة دفعة واحدة": "Enregistre toutes les lignes modifiées en une fois",
+ "إزالة هذا المنتج من «تكلفة المنتجات» وحذف سعر شرائه؟ يبقى المنتج في المتجر ويمكن إظهاره لاحقاً من «المنتجات المخفية».": "Retirer ce produit de « Coût des produits » et supprimer son prix d'achat ? Le produit reste dans la boutique et peut être réaffiché depuis « Produits masqués ».",
+ "✅ تم إظهار المنتجات": "✅ Produits réaffichés",
+ "المنتجات المخفية": "Produits masqués",
+ "مخفية من «تكلفة المنتجات» فقط؛ لم تُحذف من المتجر.": "Masqués uniquement de « Coût des produits » ; non supprimés de la boutique.",
+ "إظهار الكل": "Tout afficher"
 }

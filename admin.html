@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1724">
+<meta name="admin-version" content="1.89.1725">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}#au-slow{display:none}html.au-boot.au-slow #au-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eef4ee}html.au-boot.au-slow #au-slow{display:block}#au-slow b{display:block;font-size:1.1rem;margin-bottom:12px}#au-slow button{margin:0 .3rem;padding:.65rem 1.1rem;border-radius:14px;border:0;font:inherit;font-weight:800;cursor:pointer;background:#e2fe17;color:#1f2123}#au-slow button.g{background:rgba(255,255,255,.14);color:#eef4ee}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -6071,7 +6071,7 @@ const Admin = {
     if(S0.retMode !== "val"){ S0.retMode = "val"; S0.retVal = 0; }      /* تكلفة الإرجاع: لا نسبة ولا ثابت مفترض — أرقام الشركة نفسها، وإلا ما يكتبه صاحب المتجر (0 افتراضياً) */
     if(!old.ad && old.adVal) S0.ad = { method: old.adMode === "total" ? "spend" : "fixed", a: old.adVal, b:0, m:2, n:0 };   // ترحيل
     try{ if(window.AdminWh && AdminWh.load) this.wh = await AdminWh.load(); }catch(e){}
-    this.fin = { costs: costs || {}, oc: (await Priv.get("offercosts", {})) || {}, ads: (await Priv.get("adcfg", {})) || {}, adh: (await Priv.get("adhist", [])) || [], pw: (await Priv.get("profwant", {})) || {}, cc: (await Priv.get("costcalc", {})) || {}, mats: (await Priv.get("costmats", {})) || {}, rcp: (await Priv.get("recipes", {})) || {}, set: S0, cfg: cfg || { since: null }, log: Array.isArray(log) ? log : [] };
+    this.fin = { costs: costs || {}, oc: (await Priv.get("offercosts", {})) || {}, ads: (await Priv.get("adcfg", {})) || {}, adh: (await Priv.get("adhist", [])) || [], pw: (await Priv.get("profwant", {})) || {}, cc: (await Priv.get("costcalc", {})) || {}, cchide: (await Priv.get("cchide", {})) || {}, mats: (await Priv.get("costmats", {})) || {}, rcp: (await Priv.get("recipes", {})) || {}, set: S0, cfg: cfg || { since: null }, log: Array.isArray(log) ? log : [] };
     if(!this.fin.cfg.since){ this.fin.cfg.since = new Date().toISOString(); Priv.set("stockcfg", this.fin.cfg); }
     try{ this.rcpMigrate(); }catch(e){ }
     try{ await this.coExpMigrate(); await this.coExpMigrate3(); }catch(e){ console.warn("coexp-migrate", e); }
@@ -6987,7 +6987,12 @@ const Admin = {
   },
   /* مصاريف أخرى: قيمة ثابتة (دج) أو نسبة مئوية (othm:"pct") من (تكلفة المادة + سعر العلبة والتغليف) */
   ccCalc(c){ const f = k=>Math.max(0, Number(c && c[k]) || 0), mat = f("raw") * f("ml") / 1000, pack = f("pack"), oth = c && c.othm === "pct" ? (mat + pack) * f("oth") / 100 : f("oth"); return { mat, pack, oth, total: mat + pack + oth }; },
-  ccList(){ const cc = (this.fin && this.fin.cc) || {}; return this.products.filter(p=>p.slug !== "test").concat(Object.keys(cc).filter(k=>k.indexOf("x:") === 0).map(k=>({ slug: k, title: cc[k].name || k, manual: true }))); },
+  ccHiddenHtml(){
+    const hd = (this.fin && this.fin.cchide) || {}, items = (this.products || []).filter(p=>hd[p.slug]); if(!items.length) return "";
+    return '<details style="margin:.8rem 0 0"><summary style="cursor:pointer;font-weight:800;padding:.3rem 0">' + AdminI18n.t("المنتجات المخفية") + ' <small style="opacity:.7">(' + items.length + ')</small></summary><div class="hint" style="margin:.2rem 0 .5rem">' + AdminI18n.t("مخفية من «تكلفة المنتجات» فقط؛ لم تُحذف من المتجر.") + '</div><div style="display:flex;gap:.4rem;flex-wrap:wrap">' +
+      items.map(p=>'<button class="small" type="button" onclick="Admin.ccUnhide(\'' + String(p.slug).replace(/['\\<>&"]/g, "") + '\')">' + String(p.title || p.slug).replace(/[<>&"]/g, "") + ' ＋</button>').join("") + '<button class="small green" type="button" onclick="Admin.ccUnhide()">' + AdminI18n.t("إظهار الكل") + '</button></div></details>';
+  },
+  ccList(){ const cc = (this.fin && this.fin.cc) || {}, hd = (this.fin && this.fin.cchide) || {}; return this.products.filter(p=>p.slug !== "test" && !hd[p.slug]).concat(Object.keys(cc).filter(k=>k.indexOf("x:") === 0).map(k=>({ slug: k, title: cc[k].name || k, manual: true }))); },
   ccModeOf(slug){ const c = ((this.fin && this.fin.cc) || {})[slug] || {}; return c.mode || ((c.raw || c.ml || (c.rec && c.rec.length)) ? "made" : "bought"); },
   ccRowHtml(i, mode){
     const L = this.ccList(), p = L[i], cc = (this.fin && this.fin.cc) || {}, dr = (this._ccDraft || {})[p.slug] || {}, td = 'style="padding:.35rem .5rem;border-top:1px solid var(--line);vertical-align:middle"', n = v=>(Math.round(v * 100) / 100).toLocaleString("fr-DZ");
@@ -7040,7 +7045,7 @@ const Admin = {
         '<div style="overflow-x:auto">' + (list.made.length ? '<table style="width:100%;border-collapse:collapse;min-width:1050px"><tr class="hd"><th ' + th + '>المنتج</th><th ' + th + '>الوحدة</th><th ' + th + '>سعر اللتر / الكلغ (دج)</th><th ' + th + '>حجم العبوة (مل / غ)</th><th ' + th + '>تكلفة المادة للعلبة</th><th ' + th + '>سعر العلبة والتغليف (دج)</th><th ' + th + '>مصاريف أخرى (ثابتة أو %)</th><th ' + th + '>التكلفة الإجمالية للعلبة</th><th ' + th + '></th></tr>' + rows("made") + '</table>' : '<div class="hint">لا منتجات مصنَّعة بعد. أضف منتجاً من القائمة أو اكتب اسمه.</div>') + '</div>' + addMade + '</details>' +
       '<details class="cc-sec" data-k="bought"' + (st.bought ? " open" : "") + ' ontoggle="Admin.ccToggle(\'bought\',this.open)" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:800;font-size:1.02rem;padding:.4rem 0">🛒 تكلفة المنتجات الجاهزة (المشتراة) <small style="opacity:.7">(' + list.bought.length + ')</small></summary>' +
         '<div class="hint" style="margin:.2rem 0 .5rem">منتجات تشتريها جاهزة: اكتب سعر شراء العلبة مباشرة.</div>' +
-        '<div style="overflow-x:auto">' + (list.bought.length ? '<table style="width:100%;border-collapse:collapse;min-width:520px"><tr class="hd"><th ' + th + '>المنتج</th><th ' + th + '>سعر شراء العلبة (دج)</th><th ' + th + '></th></tr>' + rows("bought") + '</table>' : '<div class="hint">لا منتجات جاهزة بعد. أضف منتجاً من القائمة أدناه.</div>') + '</div>' + addBought + '</details>';
+        '<div style="overflow-x:auto">' + (list.bought.length ? '<table style="width:100%;border-collapse:collapse;min-width:520px"><tr class="hd"><th ' + th + '>المنتج</th><th ' + th + '>سعر شراء العلبة (دج)</th><th ' + th + '></th></tr>' + rows("bought") + '</table>' : '<div class="hint">لا منتجات جاهزة بعد. أضف منتجاً من القائمة أدناه.</div>') + '</div>' + addBought + '</details>' + this.ccHiddenHtml();
     setTimeout(()=>{ L.forEach((p, i)=>this.ccLive(i)); }, 0);
   },
   /* تبويبا الصفحة: «الوصفات» و«التكلفة» */
@@ -7067,9 +7072,16 @@ const Admin = {
   },
   async ccRemove(i){
     const p = this.ccList()[i]; if(!p) return; const cc = Object.assign({}, this.fin.cc || {}), saved = cc[p.slug] || this.fin.costs[p.slug] != null;
-    if(saved && !confirm("إزالة «" + (p.title || p.slug) + "» من القائمة وحذف سعر شراءه؟")) return;
+    if(!p.manual){ if(!confirm("«" + (p.title || p.slug) + "»\n" + AdminI18n.t("إزالة هذا المنتج من «تكلفة المنتجات» وحذف سعر شرائه؟ يبقى المنتج في المتجر ويمكن إظهاره لاحقاً من «المنتجات المخفية».") )) return; }
+    else if(saved && !confirm("إزالة «" + (p.title || p.slug) + "» من القائمة وحذف سعر شراءه؟")) return;
     this.ccSnap(); if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug]; if(this._ccDirty) delete this._ccDirty[p.slug];
+    if(!p.manual){ this.fin.cchide = Object.assign({}, this.fin.cchide || {}, { [p.slug]: 1 }); Priv.set("cchide", this.fin.cchide); }
     if(saved) return this.ccClear(p, cc); this.renderCostCalc(true);
+  },
+  /* إظهار منتجات أُخفيت من «تكلفة المنتجات» (الإخفاء لا يمسّ المتجر) */
+  async ccUnhide(slug){
+    const h = Object.assign({}, this.fin.cchide || {}); if(slug) delete h[slug]; else Object.keys(h).forEach(k=>delete h[k]);
+    this.fin.cchide = h; await Priv.set("cchide", h); toast(AdminI18n.t("✅ تم إظهار المنتجات")); this.renderCostCalc(true);
   },
   ccRead(i){
     const o = {}; ["raw", "ml"].forEach(k=>{ const v = Number(($f("cc" + i + "-" + k) || {}).value); if(v > 0) o[k] = v; });
@@ -7086,7 +7098,7 @@ const Admin = {
   /* مسح سعر الشراء وبيانات التكلفة لكل المنتجات (بتأكيد) لتُدخل الأسعار من جديد في هذا الجدول */
   async ccClearAll(){
     const n = Object.keys(this.fin.costs || {}).length; if(!confirm("حذف أسعار الشراء وبيانات التكلفة لكل المنتجات (" + n + " سعر)؟\nلا يمكن التراجع، وتبدأ من جديد.")) return;
-    this.fin.costs = {}; this.fin.cc = {}; await Priv.set("costs", {}); await Priv.set("costcalc", {});
+    this.fin.costs = {}; this.fin.cc = {}; await Priv.set("costs", {}); await Priv.set("costcalc", {}); this.fin.cchide = {}; await Priv.set("cchide", {});
     if($f("f-cost")) $f("f-cost").value = ""; this.renderCostCalc(true); this.renderFinance(true); toast("🗑 حُذفت كل أسعار الشراء");
   },
   /* مسح الصف كاملاً: يُحذف سعر الشراء وبيانات التكلفة (ويبقى المنتج بلا سعر شراء حتى تُدخله) */

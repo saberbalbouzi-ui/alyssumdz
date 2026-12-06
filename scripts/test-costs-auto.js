@@ -26,7 +26,13 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
     document.getElementById("app").classList.remove("hidden"); A.tab("orders", null); out.stay = !document.getElementById("tab-costs").classList.contains("hidden"); out.asked = asked;
     window.confirm = oc; const btn = [...document.querySelectorAll("#fin-cc button")].find(b => /حفظ الكل|Tout/.test(b.textContent)); out.hasBtn = !!btn; btn && btn.click(); await wait(900);
     out.all = [A.fin.costs.a1, A.fin.costs.b2]; out.clean = A.ccDirtyN() === 0 && !(document.getElementById("cc-dirty") || {}).textContent;
-    window.confirm = () => true; return out;
+    /* إخفاء منتج من «تكلفة المنتجات» (بلا حذفه من المتجر) واسترجاعه */
+    window.confirm = () => true; A.ccDirtyN() && (A._ccDirty = {}); A._ccPend = { a1: "bought", b2: "bought" }; A.renderCostCalc(true); await wait(200);
+    A.ccRemove(0); await wait(600);
+    out.hid = !!(A.fin.cchide || {}).a1 && !A.ccList().some(p => p.slug === "a1") && A.products.some(p => p.slug === "a1") && A.fin.costs.a1 === undefined;
+    out.notInSelect = !/منتج أ<\/option>/.test(document.getElementById("fin-cc-rows").innerHTML); out.hidBox = /المنتجات المخفية|Produits masqués/.test(document.getElementById("fin-cc-rows").innerHTML);
+    out.saveHide = sets.includes("cchide"); await A.ccUnhide("a1"); await wait(300); out.back = A.ccList().some(p => p.slug === "a1") && !(A.fin.cchide || {}).a1;
+    return out;
   });
   t("خانة سعر الشراء موجودة", R.hasInput, R);
   t("التعديل يُحفظ تلقائياً (350) في التكلفة والبيانات", R.cost === 350 && R.saved && R.mode === "bought", [R.cost, R.saved, R.mode]);
@@ -36,6 +42,8 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
   t("زر «حفظ الكل» موجود وشارة التعديلات غير المحفوظة تُحصي الصفوف", R.hasBtn && R.dirtyN === 2 && /2/.test(R.badge || ""), [R.hasBtn, R.dirtyN, R.badge]);
   t("مغادرة التبويب بتعديلات غير محفوظة تسأل وتبقى عند الرفض", R.asked === 1 && R.stay, [R.asked, R.stay]);
   t("«حفظ الكل» يحفظ الصفوف المعدَّلة ويمسح الشارة", R.all[0] === 410 && R.all[1] === 220 && R.clean, [R.all, R.clean]);
+  t("🗑 يُخفي المنتج من تكلفة المنتجات (لا من المتجر) ويحفظ ذلك", R.hid && R.notInSelect && R.hidBox && R.saveHide, [R.hid, R.notInSelect, R.hidBox, R.saveHide]);
+  t("«المنتجات المخفية» ترجع المنتج", R.back, R.back);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); console.log(bad ? "FAILED " + bad : "ALL OK"); process.exit(bad ? 1 : 0);
 })();
