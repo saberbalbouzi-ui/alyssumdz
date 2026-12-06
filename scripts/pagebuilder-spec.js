@@ -720,6 +720,8 @@ ${o.extra ? o.extra + "\n" : ""}
   function prods() { return (typeof Admin !== "undefined" && Admin.products) || (typeof PRODUCTS !== "undefined" ? PRODUCTS : []) || []; }
   function open() {
     const old = document.getElementById("pbx-spec"); if (old) old.remove(); S.imp = null;
+    /* النافذة داكنة دائماً: في المظهر الفاتح كانت قواعد الصفحة تجعل التسميات سوداء فلا تُقرأ */
+    if (!document.getElementById("pbx-spec-css")) { const st = document.createElement("style"); st.id = "pbx-spec-css"; st.textContent = "html body #pbx-spec :is(h3,label,p,b,small,li):not(#_){color:#e6f2ea!important;opacity:1}html body #pbx-spec :is(input,select):not(#_){color:#fff!important;-webkit-text-fill-color:#fff}html body #pbx-spec textarea:not(#_){-webkit-text-fill-color:currentColor}html body #pbx-spec button:not(#_){color:#fff!important}"; document.head.appendChild(st); }
     const ps = prods(), bg = document.createElement("div"); bg.id = "pbx-spec";
     bg.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)";
     const btn = "border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:.6rem 1rem;font-weight:800;cursor:pointer;font-family:inherit;backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.25)";

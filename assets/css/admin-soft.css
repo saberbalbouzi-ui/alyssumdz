@@ -504,8 +504,11 @@ html:not(.white) #sh-soft #sh-tools:not([hidden]){background:#0c1714;color:#f1f5
 #pb-list .pbx-pl .pbx-pc{display:grid!important;grid-template-columns:52px 290px 400px 110px max-content;align-items:center;column-gap:.9rem}
 #pb-list .pbx-pc .pbx-pin{display:contents!important}
 #pb-list .pbx-pc .pbx-pin>b{min-width:0;overflow:hidden;white-space:nowrap}
+#pb-list .pbx-pc .pbx-pin>b{display:flex!important;align-items:center;gap:.4rem}
+#pb-list .pbx-pc .pbx-pin>b .pbx-tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pb-list .pbx-pc .pbx-pin>b .pill{flex:0 0 auto}
 #pb-list .pbx-pc .pbx-url{min-width:0}
-#pb-list .pbx-pc .pbx-url>a{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+#pb-list .pbx-pc .pbx-url>a{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
 #pb-list .pbx-pc .pbx-pin>small{white-space:nowrap}
 #pb-list .pbx-pl .pbx-pc{grid-template-columns:52px 290px 400px 110px auto!important}
 #pb-list .pbx-pc .pbx-pact{grid-column:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0}
