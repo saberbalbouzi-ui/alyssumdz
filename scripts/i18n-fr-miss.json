@@ -2746,5 +2746,9 @@
  "المنتجات المخفية": "Produits masqués",
  "مخفية من «تكلفة المنتجات» فقط؛ لم تُحذف من المتجر.": "Masqués uniquement de « Coût des produits » ; non supprimés de la boutique.",
  "إظهار الكل": "Tout afficher",
- "لم يُحدَّد أي منتج": "Aucun produit sélectionné"
+ "لم يُحدَّد أي منتج": "Aucun produit sélectionné",
+ "🌐 صفحة هبوط ويب": "🌐 Page d'atterrissage web",
+ "صفحة جاهزة بأقسام ونصوص حيّة وصور (الخيار الحالي)": "Page prête avec sections, textes vivants et images (option actuelle)",
+ "🖼️ صفحة هبوط صورة ثم أقسام": "🖼️ Page d'atterrissage image puis sections",
+ "تولّد صورة صفحة طويلة ثم تُقطَّع إلى أقسام قابلة للتعديل": "Génère une longue image de page puis la découpe en sections modifiables"
 }

@@ -34,10 +34,13 @@ const PagePilot = (() => {
   const bmHref = () => { try { return typeof PBSpec !== "undefined" && PBSpec.bookmarklet ? PBSpec.bookmarklet(location.origin + location.pathname) : "#"; } catch (_) { return "#"; } };
   function open() {
     const old = document.getElementById("pp-bg"); if (old) old.remove(); S.info = null; S.imgBlob = null; S.imgPath = ""; S.imp = null;
+    /* النافذة داكنة دائماً: في المظهر الفاتح كانت التسميات تُرسم سوداء فلا تُقرأ */
+    if (!document.getElementById("pp-bg-css")) { const st = document.createElement("style"); st.id = "pp-bg-css"; st.textContent = "html body #pp-bg :is(h3,label,p,b,small,summary):not(#_){color:#e6f2ea!important;opacity:1}html body #pp-bg :is(input:not([type=checkbox]),select,textarea):not(#_){color:#fff!important;-webkit-text-fill-color:#fff}html body #pp-bg button:not(#_){color:#fff!important}"; document.head.appendChild(st); }
     const ps = prods(), bg = document.createElement("div"); bg.id = "pp-bg";
     bg.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)";
     bg.innerHTML = `<div style="width:min(860px,100%);max-height:94vh;overflow:auto;background:rgba(9,24,18,.985);color:#fff;border:1px solid rgba(226,254,23,.3);border-radius:18px;padding:18px;direction:rtl;font-family:inherit">
 <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🚀 منشئ الصفحات</h3><button data-pp="x" style="${BTN_CSS};background:rgba(255,255,255,.1)">✕</button></div>${typeof Credits !== "undefined" ? Credits.chip("pagepilot") : ""}
+<div id="pp-kind" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.5rem 0 .6rem"><div style="padding:.6rem .7rem;border-radius:12px;border:1.5px solid #4ade80;background:rgba(198,254,23,.14);line-height:1.6"><b>🌐 صفحة هبوط ويب</b><div style="font-size:.76rem;opacity:.85">صفحة جاهزة بأقسام ونصوص حيّة وصور (الخيار الحالي)</div></div><button type="button" data-pp="imgpage" style="padding:.6rem .7rem;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;text-align:start;font-family:inherit;line-height:1.6"><b>🖼️ صفحة هبوط صورة ثم أقسام</b><div style="font-size:.76rem;opacity:.85;font-weight:400">تولّد صورة صفحة طويلة ثم تُقطَّع إلى أقسام قابلة للتعديل</div></button></div>
 <p style="margin:.3rem 0 .8rem;opacity:.85;line-height:1.8;font-size:.88rem">اختر منتجاً من متجرك أو الصق رابطه أو اكتب وصفه، فتبني الأداة صفحة هبوط جاهزة بأقسامها ونصوصها وصورها، وتُفتح في المطوّر لتعدّل عليها ما شئت.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <label style="font-size:.8rem;grid-column:1/-1">① منتج من متجرك (اختياري)<select id="pp-prod" style="${FLD}"><option value="">— بلا (رابط أو وصف يدوي) —</option>${ps.map(p => `<option value="${esc(p.slug)}">${esc(p.title)}</option>`).join("")}</select></label>
@@ -152,6 +155,7 @@ const PagePilot = (() => {
     bg.addEventListener("click", async e => {
       const b = e.target.closest("[data-pp]"); if (!b) { if (e.target === bg) bg.remove(); return; } const a = b.dataset.pp;
       if (a === "x") bg.remove();
+      else if (a === "imgpage") { bg.remove(); try { if (typeof Admin !== "undefined") Admin.tab("pbgen"); } catch (e) { } }
       else if (a === "col") setColor(b.dataset.c);
       else if (a === "cols") {
         b.disabled = true;
