@@ -26,6 +26,11 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
     document.getElementById("app").classList.remove("hidden"); A.tab("orders", null); out.stay = !document.getElementById("tab-costs").classList.contains("hidden"); out.asked = asked;
     window.confirm = oc; const btn = [...document.querySelectorAll("#fin-cc button")].find(b => /حفظ الكل|Tout/.test(b.textContent)); out.hasBtn = !!btn; btn && btn.click(); await wait(900);
     out.all = [A.fin.costs.a1, A.fin.costs.b2]; out.clean = A.ccDirtyN() === 0 && !(document.getElementById("cc-dirty") || {}).textContent;
+    /* «إضافة منتج» زر كبير أولاً ثم تظهر القائمة */
+    A.products.push({ slug: "c3", title: "منتج ج", price: 500, active: true }); A._ccPend = {}; A.renderCostCalc(true); await wait(200); document.getElementById("tab-costs").classList.remove("hidden");
+    const ab = document.getElementById("cc-addbtn-bought"), abx = document.getElementById("cc-addbox-bought"); out.addBtn = !!ab && abx.classList.contains("hidden") && !abx.offsetParent;
+    ab && ab.click(); out.addOpen = !abx.classList.contains("hidden") && !!document.getElementById("cc-add-bought") && ab.classList.contains("hidden");
+    A.products = A.products.filter(p => p.slug !== "c3");
     /* إخفاء منتج من «تكلفة المنتجات» (بلا حذفه من المتجر) واسترجاعه */
     window.confirm = () => true; A.ccDirtyN() && (A._ccDirty = {}); A._ccPend = { a1: "bought", b2: "bought" }; A.renderCostCalc(true); await wait(200);
     A.ccRemove(0); await wait(600);
@@ -42,6 +47,7 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
   t("زر «حفظ الكل» موجود وشارة التعديلات غير المحفوظة تُحصي الصفوف", R.hasBtn && R.dirtyN === 2 && /2/.test(R.badge || ""), [R.hasBtn, R.dirtyN, R.badge]);
   t("مغادرة التبويب بتعديلات غير محفوظة تسأل وتبقى عند الرفض", R.asked === 1 && R.stay, [R.asked, R.stay]);
   t("«حفظ الكل» يحفظ الصفوف المعدَّلة ويمسح الشارة", R.all[0] === 410 && R.all[1] === 220 && R.clean, [R.all, R.clean]);
+  t("«إضافة منتج» زر كبير أولاً ثم تظهر القائمة عند الضغط", R.addBtn && R.addOpen, [R.addBtn, R.addOpen]);
   t("🗑 يُخفي المنتج من تكلفة المنتجات (لا من المتجر) ويحفظ ذلك", R.hid && R.notInSelect && R.hidBox && R.saveHide, [R.hid, R.notInSelect, R.hidBox, R.saveHide]);
   t("«المنتجات المخفية» ترجع المنتج", R.back, R.back);
   t("بلا أخطاء JS", errs.length === 0, errs);
