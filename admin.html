@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1738">
+<meta name="admin-version" content="1.89.1739">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}#au-slow{display:none}html.au-boot.au-slow #au-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eef4ee}html.au-boot.au-slow #au-slow{display:block}#au-slow b{display:block;font-size:1.1rem;margin-bottom:12px}#au-slow button{margin:0 .3rem;padding:.65rem 1.1rem;border-radius:14px;border:0;font:inherit;font-weight:800;cursor:pointer;background:#e2fe17;color:#1f2123}#au-slow button.g{background:rgba(255,255,255,.14);color:#eef4ee}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -293,7 +293,7 @@ button.small:hover{filter:brightness(1.06)}button.small:active{transform:transla
 <link rel="stylesheet" href="assets/css/admin-glass.css?v=56998cb1">
 <link rel="stylesheet" href="assets/css/admin-theme.css?v=2916cbbf">
 <link rel="stylesheet" href="assets/css/admin-lime.css?v=9a27a3fa">
-<link rel="stylesheet" href="assets/css/admin-soft.css?v=f5ed0560">
+<link rel="stylesheet" href="assets/css/admin-soft.css?v=7ed4d9ee">
 <script>window.AdminTheme={K:"admin_theme",C:"admin_theme_cfg",D:{dark:{accent:"#e2fe17",fs:15},white:{accent:"#059669",fs:15}},
 mode:function(){var m=null;try{m=localStorage.getItem(this.K)}catch(e){}return(m==="white"||m==="classic")?"white":"dark"},
 cfg:function(){var c={};try{c=JSON.parse(localStorage.getItem(this.C)||"{}")||{}}catch(e){}return{dark:Object.assign({},this.D.dark,c.dark||{}),white:Object.assign({},this.D.white,c.white||{})}},
@@ -686,17 +686,15 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
   <div id="tab-builder" class="hidden">
     <div id="pb-ad" class="hidden"><div class="card app-cfg" id="ig-body"></div></div>      <!-- مولّد الصور يُفتح هنا من قائمة «مولّد الصور» (PBAdmin.mode("ad")) -->
     <div id="pb-web"><div class="card">
-      <div class="search-bar">
-        <b style="color:var(--green);align-self:center">📄 الصفحات</b>
-        <span class="pbx-nw" style="position:relative;display:inline-block"><button class="small" id="pbx-nbtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="PBAdmin.nmenu(event)">＋ صفحة جديدة <span aria-hidden="true">▾</span></button>
+      <div class="pbx-hd"><b style="color:var(--green)">📄 الصفحات</b><button class="small gray" type="button" onclick="PBAdmin.refresh()">↻ تحديث</button></div>
+      <div class="pbx-newbar">
+        <span class="pbx-nw"><button class="small" id="pbx-nbtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="PBAdmin.nmenu(event)">＋ صفحة جديدة <span aria-hidden="true">▾</span></button>
           <div class="pbx-nmenu" id="pbx-nmenu" role="menu" hidden>
             <button type="button" role="menuitem" onclick="PBAdmin.nmenu(0);PBAdmin.newPage({kind:'web'})"><b>صفحة ويب</b><small>صفحة هبوط بأقسام وعناصر تُنشر برابط</small></button>
             <button type="button" role="menuitem" onclick="PBAdmin.nmenu(0);PBAdmin.newPage({kind:'size'})"><b>صورة إشهارية</b><small>تصميم بمقاس منصة (فيسبوك، إنستغرام، تيك توك…)</small></button>
             <button type="button" role="menuitem" onclick="PBAdmin.nmenu(0);AdminNav.tpl()"><b>استعمال قالب</b><small>يفتح مكتبة القوالب لتختار منها</small></button>
             <button type="button" role="menuitem" onclick="PBAdmin.nmenu(0);PBAdmin.importPage()"><b>استيراد قالب</b><small>يفتح ملفات جهازك لاختيار ملف القالب</small></button>
           </div></span>
-        <button class="small gold" onclick="PBAdmin.openGen()" title="يحوّل صورة تصميم إلى صفحة هبوط قابلة للتعديل">🪄 صفحة هبوط ذكية</button>
-        <button class="small gold" onclick="PBAdmin.refresh()">↻ تحديث</button>
       </div>
       <div class="hint">صمّم صفحات هبوط بأقسام وأعمدة وعناصر (عنوان، نص، صورة، زر، منتجات، أسئلة شائعة، عدّ تنازلي، معرض...) مع إعدادات مستقلة للمكتب والتابلت والهاتف وتحرير مباشر على الصفحة. تُنشر الصفحة على الرابط <code dir="ltr">exemple.com/اسم-الصفحة</code>، وصفحة المنتج على <code dir="ltr">exemple.com/اسم-المنتج</code>.</div>
       <div id="pb-cta"></div>

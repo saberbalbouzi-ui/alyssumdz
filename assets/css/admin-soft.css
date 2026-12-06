@@ -1328,3 +1328,11 @@ html body .pbx-nmenu button small:not(#_){font-size:.76rem;font-weight:500;opaci
 /* عناوين مجموعات نتائج الحملات (نشطة / معطّلة) */
 #tab-ads .rp-grp{margin:.9rem 0 .45rem;font-size:.78rem;font-weight:900;opacity:.75}
 #tab-ads .rp-grp:first-of-type{margin-top:0}
+/* إعداد الصفحات: «＋ صفحة جديدة» زر كبير بعرض الصفحة، و«تحديث» ثانوي بجانب العنوان */
+#tab-builder .pbx-hd{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 .7rem}
+#tab-builder .pbx-hd>b{font-size:1.05rem}
+html body #tab-builder .pbx-hd button:not(#_){margin:0;width:auto}
+#tab-builder .pbx-newbar{display:block;margin:0 0 .6rem}
+#tab-builder .pbx-nw{position:relative;display:block;width:100%}
+html body #tab-builder #pbx-nbtn:not(#_){display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:56px;margin:0;font-size:1.1rem;font-weight:900}
+#tab-builder .pbx-nw .pbx-nmenu{inset-inline-start:0;inset-inline-end:0;min-width:0;width:auto}
