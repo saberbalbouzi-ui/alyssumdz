@@ -1336,3 +1336,9 @@ html body #tab-builder .pbx-hd button:not(#_){margin:0;width:auto}
 #tab-builder .pbx-nw{position:relative;display:block;width:100%}
 html body #tab-builder #pbx-nbtn:not(#_){display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:56px;margin:0;font-size:1.1rem;font-weight:900}
 #tab-builder .pbx-nw .pbx-nmenu{inset-inline-start:0;inset-inline-end:0;min-width:0;width:auto}
+/* قائمة «الصفحات»: صفوف متلاصقة بلا فراغ بينها (خط فاصل واحد بين كل صفّين) */
+#pb-list .pbx-pl{gap:0;margin-top:.5rem}
+html body #pb-list .pbx-pl .pbx-pc:not(#_){margin:0;border-radius:0;border-top-width:0}
+html body #pb-list .pbx-pl .pbx-pc:first-child:not(#_){border-top-width:1.5px;border-radius:14px 14px 0 0}
+html body #pb-list .pbx-pl .pbx-pc:last-child:not(#_){border-radius:0 0 14px 14px}
+html body #pb-list .pbx-pl .pbx-pc:only-child:not(#_){border-radius:14px}
