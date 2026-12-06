@@ -43,6 +43,12 @@ const { chromium } = require("playwright");
     out.syncSame = g("ok-one") === refOk; out.syncEdit = codes("gone-two"); out.syncNew = !!g("new-six"); out.syncDup = [codes("ok-one"), codes("new-six")].map(x => /duplicate-title/.test(x));
     A.products = A.products.filter(x => x.slug !== "new-six"); await U.sync(); await wait(100); out.syncDel = !g("new-six") && U.state.products.length === nBefore; out.syncDupGone = !/duplicate-title/.test(codes("ok-one"));
     U.state.products = []; U.state.sig = ""; await U.render(); await wait(300); out.cacheLoad = [U.state.products.length === nBefore, !U.state.busy, !!g("ok-one")];
+    /* بيانات شاذة (بلا رابط/رابط مكرر) لا تسبب إعادة رسم متكررة تقفز بالصفحة */
+    A.products.push({ ...full, slug: "", title: "بلا رابط", price: 1 }, { ...full, slug: "ok-one", title: "نسخة", price: 2 }); await U.sync(); await wait(200);
+    let muts = 0; const mo = new MutationObserver(l => { muts += l.length; }); mo.observe($("aq-list"), { childList: true, subtree: true });
+    await U.sync(); await U.sync(); await wait(300); mo.disconnect(); out.noRedraw = muts;
+    const cb = document.querySelector("[data-pick]"); let m2 = 0; const mo2 = new MutationObserver(l => { m2 += l.length; }); mo2.observe($("aq-list"), { childList: true, subtree: true }); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change", { bubbles: true })); await wait(100); mo2.disconnect(); out.pickNoListRedraw = m2;
+    A.products = A.products.filter(x => x.slug && x.title !== "نسخة"); await U.sync(); cb.checked = false;
     /* الفرنسية */
     await AdminI18n.set("fr", true); U.render && await U.render(); await wait(500);
     const AR = /[؀-ۿ]/, left = []; const w = document.createTreeWalker(document.getElementById("admin-audit-app"), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (AR.test(n.nodeValue)) left.push(n.nodeValue.trim().slice(0, 60)); }
@@ -70,6 +76,8 @@ const { chromium } = require("playwright");
   t("تحديث تلقائي: المعدَّل يُحدَّث والجديد يظهر والمحذوف يختفي", /zero-price/.test(R.syncEdit) && R.syncNew && R.syncDel, [R.syncEdit, R.syncNew, R.syncDel]);
   t("تحديث تلقائي: العنوان المكرر يُضاف ويُزال", R.syncDup[0] && R.syncDup[1] && R.syncDupGone, [R.syncDup, R.syncDupGone]);
   t("فتح الصفحة لاحقاً يعرض النتائج المحفوظة بلا فحص", R.cacheLoad.every(Boolean), R.cacheLoad);
+  t("مزامنة بلا تغيير = لا إعادة رسم (لا قفز)", R.noRedraw === 0, R.noRedraw);
+  t("تحديد منتج لا يعيد رسم القائمة", R.pickNoListRedraw === 0, R.pickNoListRedraw);
   t("الفرنسية: لا نص عربي متبقٍّ في الصفحة", R.left.length === 0, R.left);
   t("الفرنسية: التقرير مترجم", R.frReport === true, R.frReport);
   const realErrs = errs.filter(e => !/serviceWorker/.test(e)); t("بلا أخطاء JS", realErrs.length === 0, realErrs);

@@ -235,7 +235,7 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
     $("aq-top").innerHTML = topHtml(); drawList(); $("aq-rules").innerHTML = rulesHtml(); $("aq-dmg").innerHTML = damagedHtml(); drawBar();
   }
   function drawList() { const box = $("aq-list"); if (!box) return; const keep = document.activeElement && document.activeElement.id === "aq-q", pos = keep ? document.activeElement.selectionStart : 0; box.innerHTML = listHtml(); if (keep) { const i = $("aq-q"); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) { } } }
-  function drawBar() { const b = $("aq-bar"); if (b) b.innerHTML = barHtml(); }
+  function drawBar() { const b = $("aq-bar"); if (!b) return; const h = barHtml(); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
   function bind() {
     host.onclick = e => {
       const t = e.target.closest("[data-type],[data-grade],[data-act],[data-edit]"); if (!t) return;
@@ -297,18 +297,21 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
       const f = finish(r.issues); r.score = f.score; r.grade = f.grade;
     });
   }
+  const curSig = cur => cur.map(p => String(p.slug || "") + ":" + psig(p)).join("|");
   async function sync() {
     if (S.busy || S.syncing || !S.products.length) return;
     const cur = (A().products || []).filter(Boolean); if (!cur.length) return;
+    const cs = curSig(cur); if (cs === S.lsig) return;   /* لا شيء تغيّر منذ آخر مزامنة: لا إعادة رسم ولا قفز */
     const by = new Map(S.products.map(r => [r.slug, r])), keys = new Set(cur.map(p => String(p.slug)));
     const fresh0 = cur.filter(p => !by.has(String(p.slug))), edited = cur.filter(p => by.has(String(p.slug)) && by.get(String(p.slug)).ps !== psig(p));
-    const gone = S.products.some(r => !keys.has(r.slug)); if (!fresh0.length && !edited.length && !gone) return;
+    const gone = S.products.some(r => !keys.has(r.slug)); if (!fresh0.length && !edited.length && !gone) { S.lsig = cs; return; }
     S.syncing = true;
     try {
       const titles = new Map(); cur.forEach(p => { const k = norm(p.title); if (k) titles.set(k, (titles.get(k) || 0) + 1); });
       const out = [...await run(edited, { links: false }), ...await run(fresh0, { links: true })], fm = new Map(out.map(r => [r.slug, r]));
       S.products = cur.map(p => fm.get(String(p.slug)) || by.get(String(p.slug))).filter(Boolean); dupFix(titles);
-      S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(x => S.products.some(p => p.slug === x))); saveCache(); draw();
+      S.at = Date.now(); S.sig = sigOf(); S.sel = new Set([...S.sel].filter(x => S.products.some(p => p.slug === x))); saveCache(); S.lsig = cs;
+      if (typeof AdminKeep !== "undefined" && AdminKeep.run && host) AdminKeep.run(host, draw); else draw();
     } finally { S.syncing = false; }
   }
   async function render() {
