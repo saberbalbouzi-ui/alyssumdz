@@ -1315,3 +1315,13 @@ html.white #customers-app .cc-bar .cc-btn:not(#_),#customers-app .cc-bar button.
 html.white #customers-app .cc-vipf input:not(#_){background:#fff;border:1px solid rgba(16,24,40,.12);color:#0f172a;height:36px;min-height:36px}
 #customers-app :is(.cc-filters,.cc-toolbar){gap:.4rem!important}
 @media(max-width:900px){#customers-app .cc-t td:not(.c-ord):not(.c-spend):not(.c-last):not(#_){background:transparent!important}#customers-app .cc-t td.c-last:not(#_),#customers-app .cc-t td.c-spend:not(#_),#customers-app .cc-t td.c-ord:not(#_){white-space:nowrap;overflow-wrap:normal}#customers-app .cc-t tr:not(#_){background-image:none}}
+
+/* قائمة «＋ صفحة جديدة» (الصفحات): سطح عائم بخلفية معتمة في المظهرين */
+.pbx-nmenu{position:absolute;top:calc(100% + .35rem);inset-inline-start:0;z-index:60;min-width:min(290px,86vw);padding:.35rem;border-radius:16px;background:rgb(255,255,255);border:1px solid rgba(15,23,42,.14);box-shadow:0 14px 34px rgba(15,23,42,.22);display:flex;flex-direction:column;gap:.15rem}
+.pbx-nmenu[hidden]{display:none}
+html:not(.white) .pbx-nmenu{background:#0c1714;border-color:rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+html body .pbx-nmenu button:not(#_){display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;width:100%;text-align:start;padding:.55rem .7rem;margin:0;border-radius:12px;border:0;background:transparent;box-shadow:none;color:#0f172a;font-family:inherit;cursor:pointer}
+html:not(.white) body .pbx-nmenu button:not(#_){color:#f1f5f2}
+html body .pbx-nmenu button:not(#_):hover,html body .pbx-nmenu button:not(#_):focus-visible{background:rgba(110,200,120,.18);outline:none}
+html body .pbx-nmenu button b:not(#_){font-size:.95rem;font-weight:800;color:inherit}
+html body .pbx-nmenu button small:not(#_){font-size:.76rem;font-weight:500;opacity:.75;color:inherit;white-space:normal}

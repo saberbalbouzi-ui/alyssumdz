@@ -4499,6 +4499,14 @@ ${this.quickImg(this.q.cover)}
   async exportPage(slug) {
     try { const p = await this.load(slug), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: "application/json" })); a.download = "page-" + slug + ".json"; a.click(); } catch (e) { toast("❌ " + e.message); }
   },
+  /* قائمة «＋ صفحة جديدة»: صفحة ويب / صورة إشهارية / استعمال قالب (مكتبة القوالب) / استيراد قالب (ملفات الجهاز). nmenu(0) يغلقها */
+  nmenu(ev) {
+    const m = document.getElementById("pbx-nmenu"), b = document.getElementById("pbx-nbtn"); if (!m) return;
+    const open = ev === 0 ? false : m.hidden; if (ev && ev.stopPropagation) ev.stopPropagation();
+    m.hidden = !open; if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { m.style.transform = ""; const r = m.getBoundingClientRect(), vw = document.documentElement.clientWidth; let dx = 0; if (r.left < 8) dx = 8 - r.left; else if (r.right > vw - 8) dx = (vw - 8) - r.right; if (dx) m.style.transform = "translateX(" + Math.round(dx) + "px)"; }     // لا يخرج عن الشاشة على الهاتف
+    if (!PBAdmin._nmx) { PBAdmin._nmx = 1; document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".pbx-nw")) PBAdmin.nmenu(0); }); document.addEventListener("keydown", e => { if (String(e.key || "") === "Escape") PBAdmin.nmenu(0); }); }
+  },
   importPage() {
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
     inp.onchange = async () => { try { const p = JSON.parse(await inp.files[0].text()); if (!p || !Array.isArray(p.sections)) throw new Error("ملف صفحة غير صالح"); this.fresh(p); p.slug = String(p.slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "page-" + Date.now().toString(36).slice(-4); PBApp.open(p, "", true); } catch (e) { toast("❌ " + e.message); } };
@@ -4507,14 +4515,15 @@ ${this.quickImg(this.q.cover)}
   /* صفحة جديدة: نافذة (الاسم + نوعها: صفحة ويب أو تصميم بمقاس من القائمة/مخصّص). newPage({title}) ينشئ صفحة ويب مباشرة (الأوامر الصوتية) */
   newPage(arg) {
     if (arg && arg.title) return PBAdmin.mkPage(arg.title);
+    const KIND = arg && (arg.kind === "web" || arg.kind === "size") ? arg.kind : "";
     document.getElementById("pbnp-bg") && document.getElementById("pbnp-bg").remove();
     if (!document.getElementById("pbnp-css")) { const st = document.createElement("style"); st.id = "pbnp-css"; st.textContent = "#pbnp-bg{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}#pbnp{width:min(460px,100%);max-height:calc(100dvh - 2rem);max-height:calc(100vh - 2rem);overflow:hidden;background:rgba(9,24,18,.985);color:#fff;border:1px solid rgba(198,254,23,.35);border-radius:16px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;direction:rtl;font-family:inherit}#pbnp h3{margin:0;font-size:1.05rem;flex:none}#pbnp .np-body{display:flex;flex-direction:column;gap:.7rem;min-height:0;flex:1 1 auto;overflow:auto;padding:.15rem}@media(max-height:760px){#pbnp{padding:.8rem .9rem;gap:.5rem}#pbnp .np-body{gap:.5rem}#pbnp .np-t button{padding:.45rem .4rem}#pbnp .np-pv{display:none}}#pbnp label{font-weight:800;font-size:.82rem;display:block;margin-bottom:.25rem}#pbnp input[type=text],#pbnp input[type=number],#pbnp select{width:100%;padding:.55rem .6rem;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit}#pbnp select option,#pbnp select optgroup{background:#0b1f17;color:#fff}#pbnp .np-t{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#pbnp .np-t button{padding:.7rem .5rem;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;font-weight:800;cursor:pointer;line-height:1.5}#pbnp .np-t button.on{border-color:#4ade80;background:rgba(198,254,23,.18)}#pbnp .np-s{display:flex;flex-direction:column;gap:.55rem}#pbnp .np-s[hidden]{display:none}#pbnp .np-wh{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem;align-items:end}#pbnp .np-wh span{padding-bottom:.55rem;font-weight:800}#pbnp .np-pv{align-self:center;border:1px dashed rgba(255,255,255,.4);border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.7rem;opacity:.9}#pbnp .np-b{display:flex;gap:.5rem;flex:none}#pbnp .np-b button{flex:1;padding:.7rem;border-radius:12px;font-weight:800;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1)}#pbnp .np-b .go{background:rgba(170,220,10,.3);border-color:rgba(198,254,23,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 4px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.25)}#pbnp .np-b button:hover{transform:translateY(-2px)}html body #pbnp h3:not(#_){color:#fff!important}html body #pbnp label:not(#_){color:#d7ebdf!important;opacity:1!important}html body #pbnp :is(input,select):not(#_){color:#fff!important;-webkit-text-fill-color:#fff;margin:0}html body #pbnp ::placeholder{color:rgba(255,255,255,.55)}html body #pbnp .np-t button:not(#_){color:#fff!important}html body #pbnp .np-t button small:not(#_){color:rgba(255,255,255,.78)!important;opacity:1!important;font-weight:600}html body #pbnp .np-t button.on small:not(#_){color:#e8f7d0!important}html body #pbnp .np-b button:not(#_){color:#fff!important}html body #pbnp .np-wh span:not(#_){color:#fff}"; document.head.appendChild(st); }
     const groups = (typeof ImgGen !== "undefined" && ImgGen.sizes) ? ImgGen.sizes() : [["أخرى", [["custom", "مخصّص…", 1080, 1080]]]];
     const opts = groups.map(g => `<optgroup label="${PB.esc(g[0])}">${g[1].map(z => `<option value="${z[0]}" data-w="${z[2]}" data-h="${z[3]}">${PB.esc(z[1])}</option>`).join("")}</optgroup>`).join("");
     const bg = document.createElement("div"); bg.id = "pbnp-bg";
-    bg.innerHTML = `<div id="pbnp" role="dialog" aria-label="صفحة جديدة"><h3>＋ صفحة جديدة</h3><div class="np-body">
+    bg.innerHTML = `<div id="pbnp" role="dialog" aria-label="صفحة جديدة"><h3>${KIND === "size" ? "＋ صورة إشهارية جديدة" : KIND === "web" ? "＋ صفحة ويب جديدة" : "＋ صفحة جديدة"}</h3><div class="np-body">
 <div><label>اسم الصفحة</label><input type="text" id="np-name" value="عرض خاص" maxlength="80"></div>
-<div><label>نوع الصفحة</label><div class="np-t"><button type="button" data-np="web" class="on">🌐 صفحة ويب<br><small>صفحة هبوط/موقع تُنشر برابط</small></button><button type="button" data-np="size">📐 تصميم بمقاس<br><small>صورة إعلان أو منشور بأبعاد محددة</small></button></div></div>
+<div${KIND ? " hidden" : ""}><label>نوع الصفحة</label><div class="np-t"><button type="button" data-np="web" class="on">🌐 صفحة ويب<br><small>صفحة هبوط/موقع تُنشر برابط</small></button><button type="button" data-np="size">📐 تصميم بمقاس<br><small>صورة إعلان أو منشور بأبعاد محددة</small></button></div></div>
 <div class="np-s" id="np-sz" hidden><div><label>المقاس</label><select id="np-sel">${opts}</select></div>
 <div class="np-wh"><div><label>العرض (px)</label><input type="number" id="np-w" min="50" max="6000" value="1080"></div><span>×</span><div><label>الارتفاع (px)</label><input type="number" id="np-h" min="50" max="6000" value="1080"></div></div><div class="np-pv" id="np-pv"></div></div></div>
 <div class="np-b"><button type="button" class="go" data-np="go">افتح</button><button type="button" data-np="x">إلغاء</button></div></div>`;
@@ -4535,6 +4544,7 @@ ${this.quickImg(this.q.cover)}
     };
     bg.addEventListener("click", e => { if (e.target === bg) return close(); const b = e.target.closest("[data-np]"); if (!b) return; const a = b.dataset.np; if (a === "x") close(); else if (a === "go") go(); else setMode(a); });
     bg.addEventListener("keydown", e => { if (e.key === "Escape") close(); else if (e.key === "Enter" && e.target.id === "np-name") go(); });
+    if (KIND === "size") setMode("size");
     $("np-name").focus(); $("np-name").select();
   },
   mkPage(t) {

@@ -2750,5 +2750,14 @@
  "🌐 صفحة هبوط ويب": "🌐 Page d'atterrissage web",
  "صفحة جاهزة بأقسام ونصوص حيّة وصور (الخيار الحالي)": "Page prête avec sections, textes vivants et images (option actuelle)",
  "🖼️ صفحة هبوط صورة ثم أقسام": "🖼️ Page d'atterrissage image puis sections",
- "تولّد صورة صفحة طويلة ثم تُقطَّع إلى أقسام قابلة للتعديل": "Génère une longue image de page puis la découpe en sections modifiables"
+ "تولّد صورة صفحة طويلة ثم تُقطَّع إلى أقسام قابلة للتعديل": "Génère une longue image de page puis la découpe en sections modifiables",
+ "صفحة هبوط بأقسام وعناصر تُنشر برابط": "Page d'atterrissage avec sections et éléments, publiée par lien",
+ "صورة إشهارية": "Image publicitaire",
+ "تصميم بمقاس منصة (فيسبوك، إنستغرام، تيك توك…)": "Création aux dimensions d'une plateforme (Facebook, Instagram, TikTok…)",
+ "استعمال قالب": "Utiliser un modèle",
+ "يفتح مكتبة القوالب لتختار منها": "Ouvre la bibliothèque de modèles pour en choisir un",
+ "استيراد قالب": "Importer un modèle",
+ "يفتح ملفات جهازك لاختيار ملف القالب": "Ouvre les fichiers de votre appareil pour choisir le fichier du modèle",
+ "＋ صورة إشهارية جديدة": "＋ Nouvelle image publicitaire",
+ "＋ صفحة ويب جديدة": "＋ Nouvelle page web"
 }
