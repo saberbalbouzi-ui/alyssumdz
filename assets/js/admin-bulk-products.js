@@ -290,6 +290,7 @@ const AdminBulkProducts = (() => {
     window.addEventListener("beforeunload",e=>{if(changes.size){e.preventDefault();e.returnValue="";}});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-  return {render,undo,save,validate,parseCsv,buildNext,openReview,execute,buildReview,readOps,targets,filtered,state:S,get changes(){return changes;},get original(){return original;}};
+  function selectSlugs(list){selected.clear();(list||[]).forEach(x=>{if(getBase(x))selected.add(String(x));});S.mode="manual";S.q=S.cat=S.tag=S.st="";S.excl.clear();if(host&&host.dataset.built){renderSel();renderSum();renderSteps();}}
+  return {selectSlugs,render,undo,save,validate,parseCsv,buildNext,openReview,execute,buildReview,readOps,targets,filtered,state:S,get changes(){return changes;},get original(){return original;}};
 })();
 window.AdminBulkProducts=AdminBulkProducts;

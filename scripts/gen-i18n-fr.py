@@ -340,6 +340,24 @@ PATTERNS += [
  ['^(.+) · (.+) · (\\d+) منتجاً$', '\\1 · \\2 · \\3 produit(s)'],
  ['^(.+) · (.+) · (\\d+) منتجاً \\(مستثنى (\\d+)\\)$', '\\1 · \\2 · \\3 produit(s) (exclus : \\4)'],
 ]
+# مركز فحص الجودة (admin-audit.js): نصوص ديناميكية بأرقام
+PATTERNS += [
+ ['^الكل \\((\\d+)\\)$', 'Tous (\\1)'],
+ ['^حرجة \\((\\d+)\\)$', 'Critiques (\\1)'],
+ ['^متوسطة \\((\\d+)\\)$', 'Moyens (\\1)'],
+ ['^يحتاج لتعديل \\((\\d+)\\)$', 'À corriger (\\1)'],
+ ['^محدد (\\d+)$', 'Sélection : \\1'],
+ ['^تحديد كل المعروض \\((\\d+)\\)$', 'Sélectionner tout ce qui est affiché (\\1)'],
+ ['^عرض المزيد \\((\\d+)\\)$', 'Afficher plus (\\1)'],
+ ['^جارٍ الفحص… (\\d+)/(\\d+)$', 'Contrôle en cours… \\1/\\2'],
+ ['^آخر فحص: (.+)$', 'Dernier contrôle : \\1'],
+ ['^(\\d+) صورة مكسورة أو غير قابلة للتحميل$', '\\1 image(s) cassée(s) ou impossible(s) à charger'],
+ ['^الوصف قصير \\((\\d+)/80 حرفاً\\)$', 'Description courte (\\1/80 caractères)'],
+ ['^العنوان طويل \\((\\d+)/70 حرفاً\\)$', 'Titre trop long (\\1/70 caractères)'],
+ ['^سجلّ المنتجات في المرتجعات التالفة \\((\\d+)\\)$', 'Produits dans les retours endommagés (\\1)'],
+ ['^تعذّر التحقق من رابط صفحة بعض المنتجات ولم تُحتسب مشكلة عليها: (\\d+)$', 'Impossible de vérifier le lien de page de certains produits, aucun problème retenu : \\1'],
+ ['^فُتح أول المنتجات المحددة \\((\\d+)\\)\\. بعد حفظه اختر التالي واضغط «إعادة الفحص»\\.$', "Le premier des produits sélectionnés (\\1) est ouvert. Après l\\'avoir enregistré, choisissez le suivant puis cliquez sur « Relancer le contrôle »."],
+]
 out = {'exact': exact, 'patterns': PATTERNS}
 dst = os.path.join(ROOT, 'assets', 'data', 'i18n-fr.json')
 json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
