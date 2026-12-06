@@ -232,7 +232,7 @@ html body #bulk-products-app .bpx-ddb:not(#_){min-height:38px;padding:.3rem .5re
       if(set.size)v.innerHTML=`<span>${set.size}</span> <span>${k==="pick"?"منتجاً محدداً":"منتجاً مستثنى"}</span>`;else v.innerHTML=k==="pick"?`<span>كل المنتجات</span> <span>${original.length}</span>`:"<span>بدون استثناء</span>";
       const all=d.querySelector("[data-ddall]");if(all)all.checked=!set.size;d.querySelectorAll("[data-dd]").forEach(i=>{i.checked=set.has(i.value);});});}
   function renderDD(){const box=$("bp-dd");if(!box)return;const sig=original.map(p=>p.slug).join("|");
-    if(box._sig!==sig){const keep={};box.querySelectorAll("[data-ddq]").forEach(q=>{keep[q.dataset.ddq]=q.value;});box.innerHTML=ddHtml("pick")+ddHtml("exc");box._sig=sig;ddSync();}
+    if(box._sig!==sig){const keep={};box.querySelectorAll("[data-ddq]").forEach(q=>{keep[q.dataset.ddq]=q.value;});box.innerHTML=ddHtml("pick");box._sig=sig;ddSync();}
     box.hidden=S.mode!=="filter";}
   function ddToggle(k){S.dd=S.dd===k?"":k;host.querySelectorAll(".bpx-dd").forEach(d=>d.classList.toggle("open",d.dataset.ddk===S.dd));}
   function ddRefresh(){ddSync();renderSel();renderSum();renderSteps();renderSheet();}
