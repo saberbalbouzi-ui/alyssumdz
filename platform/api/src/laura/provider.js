@@ -1,7 +1,7 @@
 /* محوّل مزوّد النموذج (بروتوكول generateContent مع استدعاء الدوال). المفتاح من أسرار الـWorker فقط (LAURA_LLM_KEY) ولا يخرج منه أبداً — لا في ردّ ولا خطأ ولا سجلّ.
    الاتصال عبر ctx.fetchFn (فيخضع لحارس الخروج في البيئات غير الإنتاجية). أخطاء مصنَّفة بلا نصّ المزوّد الخام (قد يحوي أجزاء من الطلب). */
 export class LlmError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
-export const DEFAULT_ENDPOINT = "https://generativelanguage.googleapis.com", DEFAULT_MODEL = "gemini-2.0-flash";
+export const DEFAULT_ENDPOINT = "https://generativelanguage.googleapis.com", DEFAULT_MODEL = "gemini-flash-latest";
 export function llmConfig(config) { const c = config ?? {}; return { key: String(c.LAURA_LLM_KEY ?? ""), endpoint: String(c.LAURA_LLM_ENDPOINT || DEFAULT_ENDPOINT).replace(/\/+$/, ""), model: String(c.LAURA_MODEL || DEFAULT_MODEL).replace(/[^A-Za-z0-9._-]/g, ""), timeoutMs: Math.min(60000, Math.max(200, +c.LAURA_TIMEOUT_MS || 20000)) }; }
 export const llmConfigured = (config) => !!llmConfig(config).key;
 /** contents: [{role:"user"|"model", parts:[{text}|{functionCall}|{functionResponse}]}] ؛ tools: [{name,description,parameters}] — يُرجع { text, calls:[{name,args}], raw_parts } */
