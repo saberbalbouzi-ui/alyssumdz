@@ -299,6 +299,47 @@ for _k, _v in list(exact.items()):
 _RX = re.compile(r'(?<!technologie )(?<!technologie IA )\bAlyssum\b(?! (?:API|3D|Box|Mockup|Studio|Pack))')
 PATTERNS += [[r'^(\d+) زبون محدَّد من (\d+)$', r'\1 client(s) sélectionné(s) sur \2'], [r'^أُرسل (\d+) من (\d+)$', r'Envoyé : \1 sur \2'], [r'^إرسال رسالة جماعية \((\d+)\)$', r'Envoyer un message groupé (\1)']]
 exact = {k: _RX.sub('أليسوم', v) for k, v in exact.items()}      # اسم المتجر/القالب بالعربية: يحوّله المحرّك إلى اسم المتجر ويستبدله مولّد الحزمة باسم العميل
+# التعديلات الجماعية على المنتجات (admin-bulk-products.js): نصوص ديناميكية بأرقام
+PATTERNS += [
+ ['^النتيجة (\\d+) منتجاً$', 'Résultat : \\1 produit(s)'],
+ ['^المحدد (\\d+) منتجاً$', 'Sélection : \\1 produit(s)'],
+ ['^المنتج: (.+)$', 'Produit : \\1'],
+ ['^الفئة: (.+)$', 'Catégorie : \\1'],
+ ['^الوسم: (.+)$', 'Tag : \\1'],
+ ['^الحالة: نشط$', 'Statut : actif'],
+ ['^الحالة: متوقف$', 'Statut : inactif'],
+ ['^الحالة: نفد المخزون$', 'Statut : rupture de stock'],
+ ['^تحديد كل المعروض \\((\\d+)\\)$', 'Sélectionner tout ce qui est affiché (\\1)'],
+ ['^حُدِّد (\\d+) منتجاً من الملف$', '\\1 produit(s) sélectionné(s) depuis le fichier'],
+ ['^حُدِّد (\\d+) منتجاً من الملف — (\\d+) غير موجود: (.+)$', '\\1 produit(s) sélectionné(s) depuis le fichier — \\2 introuvable(s) : \\3'],
+ ['^([+-]?[\\d.]+)% على السعر$', '\\1 % sur le prix'],
+ ['^([+-]?[\\d.]+) دج على السعر$', '\\1 DA sur le prix'],
+ ['^السعر = (.+) دج$', 'Prix = \\1 DA'],
+ ['^المخزون = (\\d+)$', 'Stock = \\1'],
+ ['^المخزون \\+(\\d+)$', 'Stock +\\1'],
+ ['^المخزون −(\\d+)$', 'Stock −\\1'],
+ ['^خصم (.+)%$', 'Remise \\1 %'],
+ ['^خصم (.+) دج$', 'Remise \\1 DA'],
+ ['^تحديد العرض (\\d+)$', "Définir l\\'offre n°\\1"],
+ ['^تفعيل العرض (\\d+)$', "Activer l\\'offre n°\\1"],
+ ['^تعطيل العرض (\\d+)$', "Désactiver l\\'offre n°\\1"],
+ ['^نقل إلى: (.+)$', 'Déplacer vers : \\1'],
+ ['^إضافة وسم: (.+)$', 'Ajouter le tag : \\1'],
+ ['^إزالة وسم: (.+)$', 'Retirer le tag : \\1'],
+ ['^تطبيق التعديلات على (\\d+) منتجاً$', 'Appliquer les modifications à \\1 produit(s)'],
+ ['^تُطبَّق التعديلات على المنتجات المحددة فقط \\((\\d+) منتجاً\\)\\.$', "Les modifications ne s\\'appliquent qu\\'aux produits sélectionnés (\\1 produit(s))."],
+ ['^سيُغيَّر (\\d+) منتج\\.$', '\\1 produit(s) seront modifiés.'],
+ ['^سيُغيَّر (\\d+) منتج \\(مستثنى يدوياً: (\\d+)\\)\\.$', '\\1 produit(s) seront modifiés (exclus manuellement : \\2).'],
+ ['^تأكيد وتنفيذ على (\\d+) منتجاً$', 'Confirmer et exécuter sur \\1 produit(s)'],
+ ['^(\\d+) منتج لن يتغيّر \\(على هذه القيم أصلاً أو لا ينطبق عليه\\)\\.$', '\\1 produit(s) ne changeront pas (déjà à ces valeurs ou non concernés).'],
+ ['^(\\d+) منتج لن يتغيّر \\(على هذه القيم أصلاً أو لا ينطبق عليه\\): (.+)\\.$', '\\1 produit(s) ne changeront pas (déjà à ces valeurs ou non concernés) : \\2.'],
+ ['^(\\d+) منتج استُبعد لأن نتيجته غير صالحة\\.$', '\\1 produit(s) exclu(s) car le résultat est invalide.'],
+ ['^تُعرض أول 300 منتج؛ التنفيذ يشمل كل المنتجات المؤهَّلة\\.$', "Les 300 premiers produits sont affichés ; l\\'exécution concerne tous les produits éligibles."],
+ ['^مستبعد تلقائياً: (.+)$', 'Exclu automatiquement : \\1'],
+ ['^✅ نُفِّذت التعديلات على (\\d+) منتجاً$', '✅ Modifications exécutées sur \\1 produit(s)'],
+ ['^(.+) · (.+) · (\\d+) منتجاً$', '\\1 · \\2 · \\3 produit(s)'],
+ ['^(.+) · (.+) · (\\d+) منتجاً \\(مستثنى (\\d+)\\)$', '\\1 · \\2 · \\3 produit(s) (exclus : \\4)'],
+]
 out = {'exact': exact, 'patterns': PATTERNS}
 dst = os.path.join(ROOT, 'assets', 'data', 'i18n-fr.json')
 json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
