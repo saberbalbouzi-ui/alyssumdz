@@ -10,17 +10,17 @@ window.AdminKeep = {
     const anc = []; for (let e = host.parentElement; e && e !== document.documentElement; e = e.parentElement) if (e.scrollTop || e.scrollLeft) anc.push({ e, t: e.scrollTop, l: e.scrollLeft });      /* حاويات التمرير الأعلى (محتوى اللوحة نفسه) */
     const a = document.activeElement, ak = a && host.contains(a) ? { id: a.id || "", pk: a.getAttribute && a.getAttribute("data-pk"), i: all.indexOf(a) } : null;
     /* مرساة: الصف الذي ضغطتَ زرّه يبقى في مكانه على الشاشة؛ وإن اختفى بعد الرسم (فلتر «غير مجهَّز») يحلّ مكانه الصف التالي، فلا تتحرك القائمة تحت إصبعك. وإلا أول صفوف ظاهرة. */
-    const rowsOf = () => [...host.querySelectorAll("[data-id]")], topOf = e => e.getBoundingClientRect().top;
-    const lc = window.AdminKeep._last, clicked = lc && Date.now() - lc.at < 8000 && host.contains(lc.el) ? lc.el.closest("[data-id]") : null;
+    const KA = e => (e.hasAttribute("data-id") ? "data-id" : "data-trk"), KV = e => e.getAttribute(KA(e)), rowsOf = () => [...host.querySelectorAll("[data-id],[data-trk]")], topOf = e => e.getBoundingClientRect().top;      /* صفوف «المُرسَلة» مفتاحها data-trk */
+    const lc = window.AdminKeep._last, clicked = lc && Date.now() - lc.at < 8000 && host.contains(lc.el) ? lc.el.closest("[data-id],[data-trk]") : null;
     const anchors = [];
     if (clicked) { const all = rowsOf(), k = all.indexOf(clicked), t0 = topOf(clicked), nx = all.slice(k + 1).find(e => e.tagName === clicked.tagName), pv = k > 0 ? all[k - 1] : null;
-      anchors.push({ id: clicked.getAttribute("data-id"), top: t0 }); if (nx) anchors.push({ id: nx.getAttribute("data-id"), top: t0 }); if (pv) anchors.push({ id: pv.getAttribute("data-id"), top: topOf(pv) }); }
-    for (const e of rowsOf()) { const b = e.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) { anchors.push({ id: e.getAttribute("data-id"), top: b.top }); if (anchors.length >= 8) break; } }
+      anchors.push({ a: KA(clicked), id: KV(clicked), top: t0 }); if (nx) anchors.push({ a: KA(nx), id: KV(nx), top: t0 }); if (pv) anchors.push({ a: KA(pv), id: KV(pv), top: topOf(pv) }); }
+    for (const e of rowsOf()) { const b = e.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) { anchors.push({ a: KA(e), id: KV(e), top: b.top }); if (anchors.length >= 8) break; } }
     const scroller = () => { for (let e = host; e && e !== document.documentElement; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight + 2) return e; } return null; };
     const r = fn();
     try { if (window.AdminMTables && window.AdminMTables.pass) window.AdminMTables.pass(host); } catch (_) { }      /* تحويل الجداول العريضة إلى m-scroll فوراً (كان يجري بعد 250ms فيتغيّر ارتفاع رأس الجدول وتقفز الصفحة بعد التحديد) */
     const reanchor = () => {
-      for (const an of anchors) { const el = host.querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(an.id) : an.id) + '"]'); if (!el) continue; const d = el.getBoundingClientRect().top - an.top; if (Math.abs(d) > 1) { const sc = scroller(); if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } return; }
+      for (const an of anchors) { const el = host.querySelector('[' + (an.a || "data-id") + '="' + (window.CSS && CSS.escape ? CSS.escape(an.id) : an.id) + '"]'); if (!el) continue; const d = el.getBoundingClientRect().top - an.top; if (Math.abs(d) > 1) { const sc = scroller(); if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } return; }
     };
     const restore = () => {
       const now = [...host.querySelectorAll("*")];
@@ -114,4 +114,12 @@ document.addEventListener("click", e => {
     const top = [...document.body.children].reverse().find(el => overlayOf(el));
     if (top) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+})();
+/* قفزات الصفحة: إعادة رسم «المُرسَلة» (من مزامنة الشركات أو الفلاتر) تمرّ عبر AdminKeep فيبقى موضع التمرير والصف الظاهر ثابتين */
+(() => {
+  let k = 0; const w = () => {
+    const a = typeof Admin !== "undefined" ? Admin : null; if (!a || !a.renderShipped || a._keepSh) return; a._keepSh = 1; const o = a.renderShipped;
+    a.renderShipped = function () { const h = document.getElementById("tab-shipped"), args = arguments, self = this; return (h && window.AdminKeep && !h.classList.contains("hidden")) ? window.AdminKeep.run(h, () => o.apply(self, args)) : o.apply(self, args); };
+  };
+  w(); const t = setInterval(() => { w(); if ((typeof Admin !== "undefined" && Admin._keepSh) || ++k > 60) clearInterval(t); }, 1000);
 })();

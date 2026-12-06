@@ -195,7 +195,14 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
     const L = active(), c = cfg(); const nb = $("nb-dlv"); if (nb) { nb.textContent = L.length > 99 ? "99+" : L.length; nb.classList.toggle("hidden", !(L.length > 0 && c.on)); }
     try { bell(L, c.on); } catch (e) { }
-    const pg = pageHost(); const setH = (el, h) => { if (!el || el._dh === h) return false; el._dh = h; el.innerHTML = h; return true; };      /* لا نستبدل DOM بمحتوى مطابق: إعادة الرسم المتكررة (كل مزامنة/دقيقة) كانت تقطع التمرير وتجعل الصفحة تقفز */
+    const pg = pageHost();
+    /* لا نستبدل DOM بمحتوى مطابق؛ وإن اختلفت النصوص النسبية وحدها («قبل 16 دقيقة») نحدّثها في مكانها دون استبدال، وأي استبدال حقيقي يمرّ عبر AdminKeep (يحفظ موضع التمرير ويثبّت الصف الظاهر) فلا تقفز الصفحة عند كل مزامنة أو دقيقة */
+    const setH = (el, h) => {
+      if (!el || el._dh === h) return false;
+      const sig = h.replace(/<span data-i18n-skip="1">[^<]*<\/span>/g, "<t>");
+      if (el._sg === sig) { const tmp = document.createElement("div"); tmp.innerHTML = h; const nw = tmp.querySelectorAll('[data-i18n-skip="1"]'), old = el.querySelectorAll('[data-i18n-skip="1"]'); if (nw.length === old.length) { nw.forEach((n, i) => { if (old[i].textContent !== n.textContent) old[i].textContent = n.textContent; }); el._dh = h; return false; } }
+      el._dh = h; el._sg = sig; const put = () => { el.innerHTML = h; }; if (window.AdminKeep && AdminKeep.run) AdminKeep.run(el, put); else put(); return true;
+    };
     if (setH(pg, pageHtml(L, c))) growSoon();
     /* في «الطلبات المسجلة» تبقى البطاقة قابلة للطيّ؛ صفحة الجرس لها تبويبان (التنبيهات ثم الإعدادات في الآخر) */
     const OPEN = open ? settingsHtml() : "", T = ' data-dla="toggle"';
@@ -245,7 +252,7 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
   function onClick(e) {
     const b = e.target.closest("[data-dla]"); if (!b) return; const k = b.dataset.dla, id = b.dataset.id, s = id && D.seen[id];
     if (k === "pt") { ptab = b.dataset.t === "set" ? "set" : "list"; draw(); return; }
-    if (k === "msgreset") { const kk = b.dataset.k; D.cfg = D.cfg || {}; D.cfg[kk] = ""; save(); const pgh = $("dlv-alerts-p"); if (pgh) pgh._dh = null; draw(); try { growSoon(); } catch (x) { } return; }
+    if (k === "msgreset") { const kk = b.dataset.k; D.cfg = D.cfg || {}; D.cfg[kk] = ""; save(); const pgh = $("dlv-alerts-p"); if (pgh) { pgh._dh = null; pgh._sg = null; } draw(); try { growSoon(); } catch (x) { } return; }
     if (k === "raw") { const r = D.info && D.info[id] && D.info[id].raw; try { navigator.clipboard.writeText(r || "لا ردّ محفوظ بعد — حدّث الحالة ثم أعد المحاولة"); if (typeof toast === "function") toast(r ? "✅ نُسخ ردّ الشركة" : "ℹ️ لا ردّ محفوظ بعد"); } catch (x) { } return; }
     if (k === "refresh") { try { A().refreshShipped(); } catch (x) { } return; }
     if (k === "toggle") { if (e.target.closest("a,button,input,label")) return; open = !open; draw(); return; }
