@@ -29,7 +29,7 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
     /* «إضافة منتج» زر كبير أولاً ثم تظهر القائمة */
     A.products.push({ slug: "c3", title: "منتج ج", price: 500, active: true }); A._ccPend = {}; A.renderCostCalc(true); await wait(200); document.getElementById("tab-costs").classList.remove("hidden");
     const ab = document.getElementById("cc-addbtn-bought"), abx = document.getElementById("cc-addbox-bought"); out.addBtn = !!ab && abx.classList.contains("hidden") && !abx.offsetParent;
-    ab && ab.click(); out.addOpen = !abx.classList.contains("hidden") && !!document.getElementById("cc-add-bought") && ab.classList.contains("hidden");
+    ab && ab.click(); out.addOpen = !abx.classList.contains("hidden") && !!document.getElementById("cc-add-bought") && getComputedStyle(ab).display === "none";
     A.products = A.products.filter(p => p.slug !== "c3");
     /* إخفاء منتج من «تكلفة المنتجات» (بلا حذفه من المتجر) واسترجاعه */
     window.confirm = () => true; A.ccDirtyN() && (A._ccDirty = {}); A._ccPend = { a1: "bought", b2: "bought" }; A.renderCostCalc(true); await wait(200);
