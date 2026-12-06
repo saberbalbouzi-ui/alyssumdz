@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest-admin.webmanifest"><meta name="theme-color" content="#0b1210"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="اللوحة">
-<meta name="admin-version" content="1.89.1723">
+<meta name="admin-version" content="1.89.1724">
 <!-- v1.89.894: أُزيلت إعادة التحميل التلقائية عند اكتشاف نسخة أحدث (كانت تحمّل اللوحة مرتين عند كل تحديث للمتصفح على الهاتف)؛ التحديث الآن بزر «تحديث» أو بإشعار النسخة الجديدة فقط -->
 <style id="au-boot-css">html.au-boot #login-box{display:none!important}#au-boot{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#0b1f17}#sa-card{display:none!important}#yd-card [data-yd=load]:not([disabled]){display:none!important}/* زر التحديث الواحد في أعلى «الطلبات المسجلة»؛ يبقى مؤشر التقدم أثناء التحميل *//* قائمة «تجميع شركات التوصيل» المكرّرة محذوفة من الواجهة بطلب صاحب المتجر */html.au-boot #au-boot{display:none}#au-slow{display:none}html.au-boot.au-slow #au-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eef4ee}html.au-boot.au-slow #au-slow{display:block}#au-slow b{display:block;font-size:1.1rem;margin-bottom:12px}#au-slow button{margin:0 .3rem;padding:.65rem 1.1rem;border-radius:14px;border:0;font:inherit;font-weight:800;cursor:pointer;background:#e2fe17;color:#1f2123}#au-slow button.g{background:rgba(255,255,255,.14);color:#eef4ee}html.au-boot.au-snap #au-boot{display:flex;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#eef4ee}#au-snap{display:none}html.au-snap #au-snap{display:block;width:100%;max-width:420px}#au-snap h2{margin:0 0 4px;font-size:1.3rem}#au-snap p{margin:0 0 14px;opacity:.7;font-size:.9rem}#au-snap .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}#au-snap .k div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 8px}#au-snap .k b{display:block;font-size:1.4rem}#au-snap .k span{font-size:.85rem;opacity:.75}#au-boot.s i{opacity:.8}/* لا شاشة دوّامة كاملة: تظهر اللوحة فوراً (معطَّلة اللمس) مع شريط تحميل رفيع إلى أن تصل البيانات */html.au-boot #app.hidden{display:block!important}html.au-boot #app [id^="tab-"]{display:none!important}/* أثناء التحميل لا تُعرض صفحة «الطلبات» الافتراضية الفارغة؛ الهيكل العلوي فقط حتى تُفتح الرئيسية */html.au-boot #app{pointer-events:none;opacity:.55;transition:opacity .25s}html.au-boot body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,transparent,#e2fe17,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:aubar 1.1s ease-in-out infinite}@keyframes aubar{0%{background-position:-40% 0}100%{background-position:140% 0}}#au-boot i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#e2fe17;animation:aub .8s linear infinite}@keyframes aub{to{transform:rotate(360deg)}}
 /* الطلبات: على الهاتف تُطوى الفلاتر الثانوية والأدوات خلف زر كي تظهر قائمة الطلبات في الأعلى */
@@ -833,7 +833,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") SitePreview.clo
     <div class="ord-head"><span class="ord-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a2 2 0 002 3h10a2 2 0 002-3l-5-10V3"/><path d="M8 15h8"/></svg></span><div><h2>تكلفة المنتجات</h2><p>سعر الشراء: مباشرة للمشترى جاهزاً، أو يُحسب من المواد الأولية للمصنَّع</p></div></div>
     <div class="tab-seg" id="cc-seg"><button type="button" class="small green" data-cv="rcp" onclick="Admin.ccView('rcp')">🧪 الوصفات</button><button type="button" class="small gold on" data-cv="cost" onclick="Admin.ccView('cost')">🏭 التكلفة</button></div>
     <div class="card" id="fin-cc">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="color:var(--green);font-size:1.02rem">🧪 تكلفة المنتجات</b><span style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="small blue" type="button" onclick="Admin.matOpen()" title="المواد الأولية وأسعارها في مكان واحد تُستعمل في كل الوصفات">📚 مكتبة المواد الأولية</button><button class="small warn" type="button" onclick="Admin.ccClearAll()" title="يحذف سعر الشراء وبيانات التكلفة لكل المنتجات لتبدأ من جديد">🗑 مسح كل الأسعار</button></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="color:var(--green);font-size:1.02rem">🧪 تكلفة المنتجات</b><span style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="small blue" type="button" onclick="Admin.matOpen()" title="المواد الأولية وأسعارها في مكان واحد تُستعمل في كل الوصفات">📚 مكتبة المواد الأولية</button><span id="cc-dirty" class="hint" style="margin:0;align-self:center;color:var(--amber,#b45309);font-weight:800"></span><button class="small green" type="button" onclick="Admin.ccSaveAll()" title="يحفظ كل الصفوف المعدَّلة دفعة واحدة">💾 حفظ الكل</button><button class="small warn" type="button" onclick="Admin.ccClearAll()" title="يحذف سعر الشراء وبيانات التكلفة لكل المنتجات لتبدأ من جديد">🗑 مسح كل الأسعار</button></span></div>
       <details id="cc-help" style="margin:.2rem 0 .6rem"><summary style="cursor:pointer;font-weight:700">كيف تُحسب التكلفة؟</summary><div class="hint" style="margin:.4rem 0">القسمان أدناه <b>يحدّدان سعر الشراء لكل منتج</b> (يظهر في «المخزون والأرباح») ويُفتح كل منهما ويُغلق. <b>🏭 التكلفة الإنتاجية</b> للمنتجات التي تصنّعها: <b>سعر اللتر/الكلغ</b> يأتي تلقائياً من تبويب <b>🧪 الوصفات</b> (ويتغيّر معها)، وتُدخل <b>حجم العبوة (مل/غ)</b> فتُحسب <b>تكلفة المادة = السعر × الحجم ÷ 1000</b> ثم <b>سعر العلبة والتغليف</b> و<b>مصاريف أخرى</b>. <b>🛒 المنتجات الجاهزة</b> للتي تشتريها جاهزة: اكتب <b>سعر شراء العلبة</b> مباشرة. أضف أي منتج من قائمة <b>＋ إضافة منتج</b> (اختيار أو كتابة اسم). زر <b>💾 حفظ</b> يجعل الناتج سعر شراء المنتج. و<b>📚 مكتبة المواد الأولية</b> تُحدّث الوصفات وتكلفة المنتجات عند تغيير سعر مادة.</div></details>
       <div id="rcp-view" class="hidden"></div>
       <div id="fin-cc-rows" style="overflow-x:auto"></div>
@@ -2979,7 +2979,7 @@ const Admin = {
     });
     if(t==="finance"){ this.renderFinance(); if(this._finV === "real"){ try{ AdminProfit.render(); }catch(e){} } }
     if(t==="ads"){ try{ this.renderAds(true); }catch(e){ console.warn("ads", e); } try{ if(typeof AdminProfit !== "undefined") AdminProfit.mountAccounts(); }catch(e){ console.warn("ads-acc", e); } }
-    if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._rc = null; this.ccView(this._ccV || "cost"); }
+    if(t==="costs"){ this._ccDraft = {}; this._ccPend = {}; this._ccDirty = {}; this.ccDirtyShow(); this.ccWarnInit(); this._rc = null; this.ccView(this._ccV || "cost"); }
     if(t==="setup") this.renderSetup();
     if(t==="shipped"){ this.shipFocus(); this.renderShipped(); this.autoSyncShipped(); }
     if(t==="pending") this.renderPending();
@@ -6997,7 +6997,7 @@ const Admin = {
     const r = this.ccCalc(c), kg = c.unit === "kg", buy = dr.buy != null ? dr.buy : this.fin.costs[p.slug];
     const inp = (k, ph, w, ro)=>'<input id="cc' + i + '-' + k + '" type="number" min="0" step="any" placeholder="' + ph + '" value="' + (c[k] || "") + '" style="max-width:' + w + 'px"' + (ro ? ' readonly title="محسوب من الوصفة — عدّله من تبويب الوصفات" ' : '') + '>';
     const name = '<td style="padding:.35rem .5rem;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap;min-width:150px"><b>' + String(p.title || p.slug).replace(/[<>&"]/g, "") + '</b>' + (p.manual ? ' <small class="hint" style="margin:0">(يدوي)</small>' : '') + '</td>';
-    return '<tr data-cc="' + i + '" data-sec="' + (made ? "made" : "bought") + '" oninput="Admin.ccLive(' + i + ')" onchange="Admin.ccLive(' + i + ');Admin.ccAuto(' + i + ')">' + name +
+    return '<tr data-cc="' + i + '" data-sec="' + (made ? "made" : "bought") + '" oninput="Admin.ccLive(' + i + ');Admin.ccMark(' + i + ')" onchange="Admin.ccLive(' + i + ');Admin.ccAuto(' + i + ')">' + name +
       (made ? '<td ' + td + '><select id="cc' + i + '-unit"' + (rcp ? ' disabled title="الوحدة من الوصفة"' : '') + '><option value="L"' + (kg ? "" : " selected") + '>لتر</option><option value="kg"' + (kg ? " selected" : "") + '>كلغ</option></select></td>' +
         '<td ' + td + '>' + inp("raw", "0", 120, !!rcp) + (rcp ? '<div class="hint" style="margin:.15rem 0 0">من الوصفة</div>' : '') + '</td><td ' + td + '>' + inp("ml", "0", 100) + '</td>' +
         '<td ' + td + '><b id="cc' + i + '-mat">' + n(r.mat) + '</b> دج</td><td ' + td + '><input id="cc' + i + '-pack" type="text" inputmode="decimal" dir="ltr" placeholder="مثال: 50+30+20" value="' + String(c.packx || c.pack || "").replace(/"/g, "") + '" title="اكتب رقماً أو مجموعاً كما في إكسل مثل 50+30+20" style="max-width:150px"><div class="hint" id="cc' + i + '-packv" style="margin:.15rem 0 0"></div></td>' +
@@ -7068,7 +7068,7 @@ const Admin = {
   async ccRemove(i){
     const p = this.ccList()[i]; if(!p) return; const cc = Object.assign({}, this.fin.cc || {}), saved = cc[p.slug] || this.fin.costs[p.slug] != null;
     if(saved && !confirm("إزالة «" + (p.title || p.slug) + "» من القائمة وحذف سعر شراءه؟")) return;
-    this.ccSnap(); if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug];
+    this.ccSnap(); if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug]; if(this._ccDirty) delete this._ccDirty[p.slug];
     if(saved) return this.ccClear(p, cc); this.renderCostCalc(true);
   },
   ccRead(i){
@@ -7091,10 +7091,23 @@ const Admin = {
   },
   /* مسح الصف كاملاً: يُحذف سعر الشراء وبيانات التكلفة (ويبقى المنتج بلا سعر شراء حتى تُدخله) */
   async ccClear(p, cc){
-    if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug];
+    if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug]; if(this._ccDirty){ delete this._ccDirty[p.slug]; this.ccDirtyShow(); }
     if(p.manual){ delete cc[p.slug]; this.fin.cc = cc; await Priv.set("costcalc", cc); toast("🗑 أُزيل «" + (p.title || p.slug) + "»"); this.renderCostCalc(true); return; }
     delete cc[p.slug]; this.fin.cc = cc; await Priv.set("costcalc", cc); this.setCost(p.slug, "");
     toast("🗑 حُذف سعر شراء «" + (p.title || p.slug) + "»"); this.renderCostCalc(true);
+  },
+  /* تعديلات لم تُحفظ بعد: تُعلَّم عند الكتابة وتُمسح عند حفظ الصف (الخانة الفارغة/القيمة غير الصالحة تبقى «غير محفوظة») */
+  ccMark(i){ const p = this.ccList()[i]; if(!p) return; this._ccDirty = this._ccDirty || {}; this._ccDirty[p.slug] = 1; this.ccDirtyShow(); },
+  ccDirtyN(){ return Object.keys(this._ccDirty || {}).length; },
+  ccDirtyShow(){ const e = $f("cc-dirty"), n = this.ccDirtyN(); if(e) e.textContent = n ? AdminI18n.t("تعديلات غير محفوظة") + " (" + n + ")" : ""; },
+  /* حارس المغادرة: غلاف خارجي فوق كل أغلفة Admin.tab (يُعاد تركيبه إن جاء غلاف أحدث) فلا تتغيّر الصفحة ولا العنوان إن رفض المستخدم */
+  ccGuard(){ if(Admin.tab && !Admin.tab.__ccg){ const o = Admin.tab; const f = function(t, btn){ try{ if(t !== "costs" && Admin.ccDirtyN()){ const el = document.getElementById("tab-costs"); if(el && !el.classList.contains("hidden")){ if(!confirm(AdminI18n.t("لديك تعديلات في «تكلفة المنتجات» لم تُحفظ. هل تغادر الصفحة دون حفظ؟"))) return; Admin._ccDirty = {}; Admin.ccDirtyShow(); } } }catch(e){} return o.apply(this, arguments); }; f.__ccg = 1; Admin.tab = f; } },
+  ccWarnInit(){ this.ccGuard(); if(this._ccWI) return; this._ccWI = true; window.addEventListener("beforeunload", e=>{ if(!window.__auReload && this.ccDirtyN() && !(document.getElementById("tab-costs") || { classList: { contains: ()=>true } }).classList.contains("hidden")){ e.preventDefault(); e.returnValue = ""; } }); },
+  async ccSaveAll(){
+    const rows = [...document.querySelectorAll('#fin-cc-rows tr[data-cc]')].map(tr=>Number(tr.dataset.cc)); this.ccSnap();
+    const before = this.ccDirtyN(); for(const i of rows){ try{ await this.ccSave(i, true); }catch(e){} }
+    const left = this.ccDirtyN(); this.ccDirtyShow(); this.renderCostCalc(true);
+    toast(left ? "⚠️ تعذّر حفظ بعض الصفوف: خانة فارغة أو قيمة غير صالحة" : (before ? "✅ تم حفظ كل التعديلات" : "✅ لا توجد تعديلات للحفظ"));
   },
   /* حفظ تلقائي عند أي تعديل في الصف (لا يعيد رسم الجدول فلا يضيع التنقل بين الخانات)؛ المسح والحذف يبقيان بزر 💾/🗑 */
   ccAuto(i){ this._ccT = this._ccT || {}; clearTimeout(this._ccT[i]); this._ccT[i] = setTimeout(()=>{ try{ this.ccSave(i, true); }catch(e){} }, 350); },
@@ -7113,7 +7126,7 @@ const Admin = {
       if(!(price > 0)){ if(silent) return; if(!Object.keys(c).some(k=>["raw", "ml", "pack", "oth", "rec"].includes(k))) return this.ccClear(p, cc); toast("⚠️ التكلفة الإجمالية صفر — أكمل البيانات أو امسحها كلها لحذف السعر"); return; }
       cc[p.slug] = c;
     }
-    this.fin.cc = cc; await Priv.set("costcalc", cc); if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug]; if(!p.manual) this.setCost(p.slug, Math.round(price));
+    this.fin.cc = cc; await Priv.set("costcalc", cc); if(this._ccPend) delete this._ccPend[p.slug]; if(this._ccDraft) delete this._ccDraft[p.slug]; if(this._ccDirty){ delete this._ccDirty[p.slug]; this.ccDirtyShow(); } if(!p.manual) this.setCost(p.slug, Math.round(price));
     if(silent){ const ok = $f("cc" + i + "-ok"); if(ok){ ok.textContent = AdminI18n.t("تم الحفظ"); clearTimeout(ok._t); ok._t = setTimeout(()=>{ ok.textContent = ""; }, 2500); } return; }
     toast("✅ " + (p.manual ? "تكلفة" : "سعر شراء") + " «" + (p.title || p.slug) + "»: " + Math.round(price).toLocaleString("fr-DZ") + " دج"); this.renderCostCalc(true);
   },

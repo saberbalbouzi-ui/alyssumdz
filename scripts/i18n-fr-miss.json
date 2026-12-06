@@ -2735,5 +2735,10 @@
  "عالية": "Élevée",
  "حالة الجودة": "État qualité",
  "تصفية": "Filtrer",
- "لا يمكن التراجع بعد التنفيذ، لذا يُنصح بالمراجعة أولاً.": "Impossible d'annuler après l'exécution ; il est donc conseillé de vérifier d'abord."
+ "لا يمكن التراجع بعد التنفيذ، لذا يُنصح بالمراجعة أولاً.": "Impossible d'annuler après l'exécution ; il est donc conseillé de vérifier d'abord.",
+ "لديك تعديلات في «تكلفة المنتجات» لم تُحفظ. هل تغادر الصفحة دون حفظ؟": "Des modifications de « Coût des produits » ne sont pas enregistrées. Quitter la page sans enregistrer ?",
+ "⚠️ تعذّر حفظ بعض الصفوف: خانة فارغة أو قيمة غير صالحة": "⚠️ Certaines lignes n'ont pas été enregistrées : champ vide ou valeur invalide",
+ "✅ تم حفظ كل التعديلات": "✅ Toutes les modifications sont enregistrées",
+ "✅ لا توجد تعديلات للحفظ": "✅ Aucune modification à enregistrer",
+ "يحفظ كل الصفوف المعدَّلة دفعة واحدة": "Enregistre toutes les lignes modifiées en une fois"
 }

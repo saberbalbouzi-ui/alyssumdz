@@ -18,13 +18,24 @@ const { chromium } = require("playwright"); let bad = 0; const t = (n, ok, x) =>
     const i2 = document.getElementById("cc1-buy"); i2.value = ""; i2.dispatchEvent(new Event("change", { bubbles: true })); await wait(700); out.emptyKeeps = A.fin.costs.b2 === undefined && !("b2" in A.fin.cc);
     inp.value = "abc"; inp.dispatchEvent(new Event("change", { bubbles: true })); await wait(700); out.badKeeps = A.fin.costs.a1 === 350;
     A.tab("orders", null); await wait(200); A.tab("costs", null); await wait(600); A._ccPend = { a1: "bought" }; A.renderCostCalc(true); await wait(200); out.after = (document.getElementById("cc0-buy") || {}).value;
-    return out;
+    /* حفظ عام + تنبيه المغادرة */
+    A._ccPend = { a1: "bought", b2: "bought" }; A.renderCostCalc(true); await wait(200);
+    const x1 = document.getElementById("cc0-buy"), x2 = document.getElementById("cc1-buy"); x1.value = "410"; x1.dispatchEvent(new Event("input", { bubbles: true })); x2.value = "220"; x2.dispatchEvent(new Event("input", { bubbles: true }));
+    out.dirtyN = A.ccDirtyN(); out.badge = (document.getElementById("cc-dirty") || {}).textContent;
+    let asked = 0, ans = false; const oc = window.confirm; window.confirm = () => { asked++; return ans; };
+    document.getElementById("app").classList.remove("hidden"); A.tab("orders", null); out.stay = !document.getElementById("tab-costs").classList.contains("hidden"); out.asked = asked;
+    window.confirm = oc; const btn = [...document.querySelectorAll("#fin-cc button")].find(b => /حفظ الكل|Tout/.test(b.textContent)); out.hasBtn = !!btn; btn && btn.click(); await wait(900);
+    out.all = [A.fin.costs.a1, A.fin.costs.b2]; out.clean = A.ccDirtyN() === 0 && !(document.getElementById("cc-dirty") || {}).textContent;
+    window.confirm = () => true; return out;
   });
   t("خانة سعر الشراء موجودة", R.hasInput, R);
   t("التعديل يُحفظ تلقائياً (350) في التكلفة والبيانات", R.cost === 350 && R.saved && R.mode === "bought", [R.cost, R.saved, R.mode]);
   t("يظهر «تم الحفظ»", /تم الحفظ/.test(R.okMark || ""), R.okMark);
   t("الخانة الفارغة والقيمة الخاطئة لا تمسح ولا تحفظ تلقائياً", R.emptyKeeps && R.badKeeps, [R.emptyKeeps, R.badKeeps]);
   t("بعد مغادرة الصفحة والعودة يبقى السعر", R.after === "350", R.after);
+  t("زر «حفظ الكل» موجود وشارة التعديلات غير المحفوظة تُحصي الصفوف", R.hasBtn && R.dirtyN === 2 && /2/.test(R.badge || ""), [R.hasBtn, R.dirtyN, R.badge]);
+  t("مغادرة التبويب بتعديلات غير محفوظة تسأل وتبقى عند الرفض", R.asked === 1 && R.stay, [R.asked, R.stay]);
+  t("«حفظ الكل» يحفظ الصفوف المعدَّلة ويمسح الشارة", R.all[0] === 410 && R.all[1] === 220 && R.clean, [R.all, R.clean]);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); console.log(bad ? "FAILED " + bad : "ALL OK"); process.exit(bad ? 1 : 0);
 })();
