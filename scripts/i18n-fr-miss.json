@@ -2734,5 +2734,6 @@
  "ألغِ هذه الطرود عند الشركة": "Annulez ces colis chez la société",
  "عالية": "Élevée",
  "حالة الجودة": "État qualité",
- "تصفية": "Filtrer"
+ "تصفية": "Filtrer",
+ "لا يمكن التراجع بعد التنفيذ، لذا يُنصح بالمراجعة أولاً.": "Impossible d'annuler après l'exécution ; il est donc conseillé de vérifier d'abord."
 }
