@@ -2725,5 +2725,11 @@
  "حفظ الرسالة": "Enregistrer le message",
  "✓ حُفظ": "✓ Enregistré",
  "✅ حُفظت الرسالة": "✅ Message enregistré",
- "النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وتُحفظ تعديلاتك تلقائياً أثناء الكتابة (تظهر «✓ حُفظ» بجانب الرسالة)، ويمكنك الضغط على «حفظ الرسالة» للتأكيد، وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».": "Le texte affiché est celui par défaut et vous le modifiez à votre guise ; vos modifications sont enregistrées automatiquement pendant la saisie (« ✓ Enregistré » apparaît à côté du message), vous pouvez aussi appuyer sur « Enregistrer le message » pour confirmer, et « Rétablir le texte par défaut » le restaure. Les statuts se mettent à jour avec la synchronisation des sociétés (toutes les 15 minutes) et avec le bouton « Actualiser le statut »."
+ "النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وتُحفظ تعديلاتك تلقائياً أثناء الكتابة (تظهر «✓ حُفظ» بجانب الرسالة)، ويمكنك الضغط على «حفظ الرسالة» للتأكيد، وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».": "Le texte affiché est celui par défaut et vous le modifiez à votre guise ; vos modifications sont enregistrées automatiquement pendant la saisie (« ✓ Enregistré » apparaît à côté du message), vous pouvez aussi appuyer sur « Enregistrer le message » pour confirmer, et « Rétablir le texte par défaut » le restaure. Les statuts se mettent à jour avec la synchronisation des sociétés (toutes les 15 minutes) et avec le bouton « Actualiser le statut ».",
+ "ℹ️ ألغِ هذه الطرود عند الشركة": "ℹ️ Annulez ces colis chez la société",
+ "هذه الشركة لا تتيح إلغاء الطرد من اللوحة، فبقي طرده عندها:": "Cette société ne permet pas d'annuler le colis depuis le panneau, il reste donc chez elle :",
+ ". لن يعود الطرد كطلب في لوحتك، لكن ألغِه من لوحة الشركة كي لا يُشحن.": ". Le colis ne reviendra pas comme commande dans votre panneau, mais annulez-le depuis le panneau de la société pour qu'il ne soit pas expédié.",
+ "لن يعود الطرد كطلب في لوحتك، لكن ألغِه من لوحة الشركة كي لا يُشحن.": "Le colis ne reviendra pas comme commande dans votre panneau, mais annulez-le depuis le panneau de la société pour qu'il ne soit pas expédié.",
+ "،": ",",
+ "ألغِ هذه الطرود عند الشركة": "Annulez ces colis chez la société"
 }
