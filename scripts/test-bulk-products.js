@@ -39,8 +39,26 @@ const { chromium } = require("playwright");
     /* خصم 20% + إيقاف */
     B.state.excl.clear(); $("bp-on-price").checked = false; fire("bp-on-price"); on("bp-on-disc"); set("bp-dm", "pct"); set("bp-dv", "20"); on("bp-on-active"); set("bp-am", "off");
     const R2 = B.buildReview(); out.discRows = R2.rows.filter(r => !r.none).length; out.p1 = R2.rows.find(r => r.slug === "p1").n;
+    /* قوائم منسدلة: اختيار منتجات / كل المنتجات / استثناء */
+    B.state.excl.clear(); $("bp-on-disc").checked = false; fire("bp-on-disc"); on("bp-on-price"); document.querySelector('[data-mode="filter"]').click(); await wait(100);
+    out.ddItems = document.querySelectorAll('#bp-dd [data-dd="pick"]').length; out.ddBase = B.targets().length;
+    const pk = v => { const i = document.querySelector('#bp-dd [data-dd="pick"][value="' + v + '"]'); i.checked = !i.checked; i.dispatchEvent(new Event("change", { bubbles: true })); };
+    pk("p1"); pk("p3"); await wait(60); out.ddPick = B.targets().map(p => p.slug).join(",");
+    const exd = v => { const i = document.querySelector('#bp-dd [data-dd="exc"][value="' + v + '"]'); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); };
+    exd("p3"); await wait(60); out.ddExc = B.targets().map(p => p.slug).join(",");
+    out.ddChips = [...document.querySelectorAll("#bp-selbox .bpx-ch, .bpx-chip")].map(e => e.textContent.trim()).join("|");
+    const all = document.querySelector('#bp-dd [data-ddall="pick"]'); all.checked = true; all.dispatchEvent(new Event("change", { bubbles: true })); await wait(60); out.ddAll = B.targets().length;
+    out.ddExcAfterAll = B.state.exc.size;
+    document.querySelector('#bp-dd [data-ddt="pick"]').click(); out.ddOpen = document.querySelector('#bp-dd [data-ddk="pick"]').classList.contains("open");
+    const q = document.querySelector('#bp-dd [data-ddq="pick"]'); q.value = "منتج 2"; q.dispatchEvent(new Event("input", { bubbles: true })); out.ddSearch = [...document.querySelectorAll('#bp-dd [data-ddk="pick"] .bpx-ddi')].filter(e => !e.hidden).length;
+    q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); B.state.pick.clear(); B.state.exc.clear(); B.state.dd = ""; B.render(); await wait(100);
+    out.ofVisible = !!($("bp-on-offers") && $("bp-on-offers").offsetParent !== null); out.ofNote = !!document.querySelector(".bpx-ofnote") && document.querySelector(".bpx-ofnote").offsetParent !== null;
+    $("bp-on-price").checked = false; fire("bp-on-price");
     return out;
   });
+  t("القوائم المنسدلة تعرض كل المنتجات", R.ddItems === 4 && R.ddBase === 4, [R.ddItems, R.ddBase]); t("اختيار منتجات محددة", R.ddPick === "p1,p3", R.ddPick); t("الاستثناء من المحدد", R.ddExc === "p1", R.ddExc);
+  t("شرائح المنتجات والمستثنى", /المنتجات: 2/.test(R.ddChips) && /المستثنى: 1/.test(R.ddChips), R.ddChips); t("«كل المنتجات» تمسح الاختيار فقط", R.ddAll === 3 && R.ddExcAfterAll === 1, [R.ddAll, R.ddExcAfterAll]);
+  t("فتح القائمة والبحث فيها", R.ddOpen && R.ddSearch === 1, [R.ddOpen, R.ddSearch]); t("صف العروض وشرحه ظاهران دون فتح «تعديلات أخرى»", R.ofVisible && R.ofNote, [R.ofVisible, R.ofNote]);
   t("كل المنتجات مستهدفة افتراضياً", R.initialT === 4, R.initialT); t("تصفية بالاسم", R.byName === 1, R.byName); t("تصفية بالحالة", R.byOff === 1, R.byOff);
   t("لا مراجعة بلا تعديل", /تعديلاً/.test(R.noOpToast || ""), R.noOpToast); t("رفض قيمة غير صالحة وعدم فتح المراجعة", /-100/.test(R.badToast || "") && R.noModalOnErr, [R.badToast, R.noModalOnErr]);
   t("نافذة المراجعة بأربعة منتجات", R.modal && R.rows === 4, [R.modal, R.rows]); t("السعر القديم ← الجديد ظاهر", /1.?000.*1.?100/.test(R.firstText), R.firstText);
@@ -58,6 +76,7 @@ const { chromium } = require("playwright");
     const left = []; const scan = (root, tag) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (AR.test(n.nodeValue) && !n.parentElement.closest("[data-i18n-skip],script,style")) left.push(tag + ":" + n.nodeValue.trim().slice(0, 70)); } root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(e => ["placeholder", "title", "aria-label"].forEach(a => { const v = e.getAttribute(a); if (v && AR.test(v)) left.push(tag + "@" + a + ":" + v.slice(0, 60)); })); };
     const host = $("bulk-products-app"), step = async tag => { await wait(250); scan(host, tag); };
     await step("filtre"); document.querySelector('[data-mode="manual"]').click(); await step("manuel"); document.querySelector('[data-mode="csv"]').click(); B.state.csvMsg = "حُدِّد 2 منتجاً من الملف — 1 غير موجود: zz"; B.render(); await step("csv"); document.querySelector('[data-mode="filter"]').click();
+    document.querySelector('#bp-dd [data-ddt="pick"]').click(); await step("dd"); { const i = document.querySelector('#bp-dd [data-dd="pick"]'); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); } { const i = document.querySelectorAll('#bp-dd [data-dd="exc"]')[1]; i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); } await step("ddsel");
     set("bp-q", "Produit"); set("bp-fc", "honey"); set("bp-ft", "new"); set("bp-fs", "active"); await step("chips");
     for (const k of ["price", "stock", "disc", "ship", "active", "offers", "cat", "tag", "med"]) { $("bp-on-" + k).checked = true; fire("bp-on-" + k); }
     set("bp-pm", "pct"); set("bp-pv", "10"); set("bp-sv", "5"); set("bp-dm", "pct"); set("bp-dv", "10"); await step("ops");

@@ -2713,5 +2713,13 @@
  "🏢 التوصيل إلى المكتب (Stop desk)": "🏢 Livraison au bureau (Stop desk)",
  "التوصيل إلى المكتب (Stop desk)": "Livraison au bureau (Stop desk)",
  "🏠 التوصيل إلى المنزل": "🏠 Livraison à domicile",
- "التوصيل إلى المنزل": "Livraison à domicile"
+ "التوصيل إلى المنزل": "Livraison à domicile",
+ "استثناء منتجات": "Exclure des produits",
+ "بدون استثناء": "Aucune exclusion",
+ "بحث عن منتج...": "Rechercher un produit...",
+ "لا توجد منتجات": "Aucun produit",
+ "منتجاً محدداً": "produit(s) sélectionné(s)",
+ "منتجاً مستثنى": "produit(s) exclu(s)",
+ "كيف تُحسب العروض: يُحدَّد العرض برقم ترتيبه في بطاقة المنتج (الثاني إلى الخامس)، ويُحسب سعره من سعر العلبة الواحدة لكل منتج بالقاعدة المختارة (× رقم، أو + مبلغ ثابت، أو بنفس السعر، أو بخصم نسبة)، ثم يظهر مثال حيّ بسعر أول منتج محدد. العروض المعدَّلة يدوياً في المنتج لا تُمسّ إلا بخيار «استبدال حتى العروض المعدَّلة فردياً».": "Comment les offres sont calculées : l'offre est identifiée par son rang dans la fiche produit (de la deuxième à la cinquième) et son prix est calculé à partir du prix d'une seule boîte de chaque produit selon la règle choisie (× un nombre, + un montant fixe, au même prix, ou avec une remise en %), puis un exemple en direct s'affiche avec le prix du premier produit sélectionné. Les offres modifiées à la main dans un produit ne sont touchées qu'avec l'option « Remplacer même les offres modifiées individuellement ».",
+ "تعديل عروض الكميات (حزم)": "Modifier les offres de quantités (packs)"
 }
