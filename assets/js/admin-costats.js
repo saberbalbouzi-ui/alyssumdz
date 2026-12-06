@@ -53,19 +53,7 @@ const AdminCoStats = (() => {
     return `<div class="search-bar"><b style="color:var(--green)">🚚 إحصائيات حسب شركة التوصيل</b><select id="costats-days" aria-label="الفترة"><option value="7"${S.days === 7 ? " selected" : ""}>آخر 7 أيام</option><option value="30"${S.days === 30 ? " selected" : ""}>آخر 30 يوماً</option><option value="90"${S.days === 90 ? " selected" : ""}>آخر 90 يوماً</option><option value="0"${S.days === 0 ? " selected" : ""}>كل الفترات</option></select></div>
       <div class="hint">لكل شركة طلباتها المُرسَلة إليها فعلاً (من وسم التتبع) ونسبة التسليم = المسلَّم ÷ (المسلَّم + المرتجع)، وفي الأسفل الخلاصة العامة لكل الشركات.</div>${tableHtml(agg)}`;
   }
-  /* بطاقة «إحصائيات حسب شركة التوصيل» مكانها صفحة «شركات التوصيل» (آخرها) لا إحصائيات المنتجات؛ وتُزال البطاقة القديمة من صفحة الإحصائيات إن وُجدت */
-  function renderStats() {
-    const old = document.getElementById("analytics-co-card"); if (old && old.parentNode && old.parentNode.id !== "tab-delivery") old.parentNode.removeChild(old);
-    const tab = document.getElementById("tab-delivery"); if (!tab) return;
-    let card = document.getElementById("delivery-co-card");
-    if (!card) { card = document.createElement("div"); card.className = "card"; card.id = "delivery-co-card"; tab.appendChild(card); }
-    card.innerHTML = statsCard();
-    const sel = document.getElementById("costats-days"); if (sel) sel.onchange = () => { S.days = Number(sel.value) || 0; renderStats(); };
-  }
-  document.addEventListener("DOMContentLoaded", () => {
-    if (typeof Admin === "undefined" || Admin._coStatsWrapped) return;
-    const orig = Admin.renderDelivery;
-    if (typeof orig === "function") { Admin.renderDelivery = function () { const r = orig.apply(this, arguments); try { renderStats(); } catch (e) { console.warn(e); } return r; }; Admin._coStatsWrapped = true; }
-  });
+  /* البطاقة القديمة (في تبويبَي الإحصائيات والتوصيل) أُلغيت: تُعرض الآن داخل صفحة «إحصائيات المنتجات» (admin-pstats.js)؛ هذه الدالة تنظّف ما بقي منها فقط */
+  function renderStats() { ["analytics-co-card", "delivery-co-card"].forEach(id => { const e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); }); }
   return { keyOf, nameOf, keysFor, aggregate, tableHtml, statsCard, renderStats, NONE, S };
 })();

@@ -85,3 +85,5 @@ description: اتفاقيات واجهة لوحة تحكم أليسوم: الم�
 - «تكلفة المنتجات»: 🗑 على منتج المتجر يُخفيه (`cchide`) لا يحذفه؛ استرجاعه من «المنتجات المخفية».
 
 - «الصفحات»: «＋ صفحة جديدة» قائمة منسدلة (`PBAdmin.nmenu`): صفحة ويب / صورة إشهارية / استعمال قالب (مكتبة القوالب) / استيراد قالب (ملف). اختبار `scripts/test-newpage-menu.js`.
+
+- **إحصائيات المنتجات (`#tab-analytics`)**: يرسمها `assets/js/admin-pstats.js` (`AdminPStats`، ملف مشترك في `shared-files.json`) فوق `Admin.renderAnalytics/renderVisits`؛ تبويبات `sum/del/vis/pag/best/wil` عبر `SHOW`، وCSS تحت `#pst` في `admin-soft.css` بمتغيرات `--pst-*`. التصميم ملزِم من نموذج صاحب المتجر: بطاقات KPI مع شارة التغيّر (`<bdi dir="ltr">`)، دونات + مخطط (viewBox ~210×150)، جدول التوصيل والمقارنة بـ`table-layout:fixed` (لا تضع `display:flex` على `td`، لفّه بـ`div`). `admin-costats.js` لم يعد يرسم بطاقات الشركات في هذه الصفحة.
