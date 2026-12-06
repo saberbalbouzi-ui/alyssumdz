@@ -4391,12 +4391,12 @@ ${this.quickImg(this.q.cover)}
   mode(m) {
     if (m === "ad" && typeof AdminEdition !== "undefined" && AdminEdition.edition() === "basic") m = "web";
     if (m !== "ad") m = "web"; try { localStorage.setItem("alyssum_pb_mode", m); } catch (e) { }
-    document.querySelectorAll("#pb-modes [data-pbm]").forEach(b => b.classList.toggle("on", b.dataset.pbm === m));
-    document.getElementById("pb-web").classList.toggle("hidden", m === "ad"); document.getElementById("pb-ad").classList.toggle("hidden", m !== "ad");
-    if (m === "ad" && typeof ImgGen !== "undefined") ImgGen.open();
+    const w = document.getElementById("pb-web"), ad = document.getElementById("pb-ad");      /* بطاقتا «صفحة ويب / صور إشهارية» حُذفتا (حلّت محلّهما قائمة «صفحة جديدة»)؛ الدالة تبقى آمنة */
+    if (w) w.classList.toggle("hidden", m === "ad"); if (ad) ad.classList.toggle("hidden", m !== "ad");
+    if (m === "ad" && ad && typeof ImgGen !== "undefined") ImgGen.open();
   },
   initGen() { const h = document.getElementById("pb-gen-host"); if (h && !h.dataset.m && typeof PBGen !== "undefined") { h.dataset.m = "1"; PBGen.mount(h); } },
-  async init() { await this.refresh(); },
+  async init() { this.mode("web"); await this.refresh(); },      /* فتح «الصفحات» يعرض قائمة الصفحات دائماً؛ مولّد الصور يضبط وضعه بعدها */
   async refresh(keep) {
     const box = document.getElementById("pb-list"); if (!box) return;
     try { if (keep && Array.isArray(this.list) && this.list.length) throw new Error("__keep"); const f = await GH.getFile("assets/pages/index.json"); this.list = JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))); this.listErr = ""; }
