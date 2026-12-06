@@ -1,0 +1,1136 @@
+{
+ "gpt-oss-120b": {
+  "q1": {
+   "id": "q1",
+   "lang": "ar",
+   "question": "حلّلي مبيعات اليوم",
+   "expected": "إيراد الفترة التي اختارها النموذج (اليوم: 3 طلب/5400) + تصريح الفترة",
+   "tools_called": [
+    "sales_summary"
+   ],
+   "tools_ok": true,
+   "reply": "**ملخص مبيعات اليوم (2026‑12‑01)**  \n\n| الحالة | عدد الطلبات |\n|--------|-------------|\n| مُسلَّمة | 1 |\n| جديدة (قيد الانتظار) | 1 |\n| ملغاة | 1 |\n\n- **إجمالي الإيراد**: 5 400 دج (يشمل رسوم التوصيل).  \n- **متوسط قيمة الطلب**: 2 700 دج.  \n\nالبيانات مأخوذة من لوحة التحكم للفترة من 00:00 حتى 13:00 بتوقيت الجزائر، ولا توجد اقتطاعات.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 1120,
+   "total_ms": 1398,
+   "model_ms": 1398,
+   "paced_ms": 0,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 411
+    },
+    {
+     "status": 200,
+     "ms": 292
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":3,\"by_status\":{\"livree\":1,\"nouvelle\":1,\"annulee\":1},\"revenue_dzd\":5400,\"avg_order_dzd\":2700,\"truncated\":false,\"scanned\":3}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q2": {
+   "id": "q2",
+   "lang": "ar",
+   "question": "ما أكثر خمسة منتجات مبيعاً؟",
+   "expected": "الأول في الفترة التي اختارها النموذج (7 أيام: Breatyfresh-ضد رائحة الفم=10)",
+   "tools_called": [
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "أكثر خمسة منتجات مبيعاً (حسب عدد الوحدات المباعة) في جميع الفترات:\n\n| المنتج | الوحدات المباعة | الإيراد (دج) |\n|--------|----------------|--------------|\n| عسل الخلعة و القولون | 19 | 47 500 |\n| Breatyfresh ‑ ضد رائحة الفم | 18 | 37 800 |\n| زيت ضد تساقط الشعر | 14 | 25 200 |\n| كريمة ضد حب الشباب | 11 | 26 400 |\n| كريمة تشويه الجمال | 10 | 18 000 |\n\nالبيانات مأخوذة من أداة **top_products** للفترة «all».",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 40350,
+   "total_ms": 40665,
+   "model_ms": 1353,
+   "paced_ms": 39312,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 436
+    },
+    {
+     "status": 200,
+     "ms": 202
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"all\",\"window\":{\"from\":null,\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":60,\"products\":[{\"slug\":\"anti-colon\",\"units\":19,\"revenue_dzd\":47500,\"orders\":14,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"breatyfresh\",\"units\":18,\"revenue_dzd\":37800,\"orders\":15,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-chute\",\"units\":14,\"revenue_dzd\":25200,\"orders\":11,\"title\":\"زيت ضد تساقط الشعر\",\"price_dzd\":1800},{\"slug\":\"anti-acne\",\"units\":11,\"revenue_dzd\":26400,\"orders\":9,\"title\":\"كريمة ضد حب الشباب\",\"price_dzd"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q4": {
+   "id": "q4",
+   "lang": "ar",
+   "question": "ما المنتجات التي قاربت على النفاد؟",
+   "expected": "كل المنتجات ≤ العتبة التي اختارها النموذج (وتُذكر العتبة) ولا منتج وفير المخزون",
+   "tools_called": [
+    "products_list"
+   ],
+   "tools_ok": true,
+   "reply": "المنتجات القريبة من النفاد (المخزون ≤ 5 وحدة) هي:\n\n| المنتج | المخزون المتبقي |\n|--------|----------------|\n| كريمة ضد حب الشباب | 4 |\n| زيت بذور التين الشوكي | 2 |\n\nهذه البيانات مأخوذة من لوحة التحكم للمتجر (الفترة الحالية).",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 43062,
+   "total_ms": 43219,
+   "model_ms": 1227,
+   "paced_ms": 41992,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 472
+    },
+    {
+     "status": 200,
+     "ms": 232
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"count\":2,\"products\":[{\"slug\":\"anti-acne\",\"title\":\"كريمة ضد حب الشباب\",\"active\":true,\"min_price_dzd\":2400,\"stock\":4,\"variants\":1},{\"slug\":\"barbarie\",\"title\":\"زيت بذور التين الشوكي\",\"active\":true,\"min_price_dzd\":2700,\"stock\":2,\"variants\":1}]}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q8": {
+   "id": "q8",
+   "lang": "dz",
+   "question": "شوفيلي واش راهو يبيع مليح، وقارني مع الأسبوع لي فات، وقوليلي واش المنتجات لي لازم نركز عليهم",
+   "expected": "مقارنة 50400/154000 + المنتج الأول Breatyfresh-ضد رائحة الفم",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "**مقارنة الأسبوعين (من 24 نوفمبر 2026 إلى 1 ديسمبر 2026 مقابل 17 نوفمبر 2026 إلى 24 نوفمبر 2026)**  \n\n| البند | الأسبوع الحالي | الأسبوع السابق | التغيّر |\n|-------|----------------|----------------|----------|\n| عدد الطلبات (المحصّاة) | 16 | 44 | **‑63.6 %** |\n| إيراد الطلبات (دج) | 50 400 | 154 000 | **‑67.3 %** |\n| متوسط قيمة الطلب (دج) | 3 150 | 3 500 | **‑10 %** |\n\n### المنتجات التي تستحق التركيز\n| المنتج | الوحدات الآن | الوحدات قبل | التغيّر في الوحدات | إيراد الآن (دج) | إيراد قبل (دج) |\n|--------|--------------|------------|-------------------|----------------|----------------|\n| **Breatyfresh – ضد رائحة الفم** | 10 | 8 | +2 | 21 000 | 16 800 |\n| **عسل الخلعة و القولون** | 3 | 16 | -13 | 7 500 | 40 000 |\n| **كريمة ضد حب الشباب** | 1 | 10 | -9 | 2 400 | 24 000 |\n| **زيت ضد تساقط الشعر** | 1 | 13 | -12 | 1 800 | 23 400 |\n\n**ما يلزم التركيز عليه**  \n- المنتج **Breatyfresh** هو الوحيد الذي ارتفع مبيعاته (+25 % في الوحدات) ويستحق تعزيز الترويج.  \n- المنتجات **عسل الخلعة، كريمة حب الشباب، زيت تساقط الشعر** شهدت انخفاضاً كبيراً في الوحدات والإيراد؛ قد تحتاج إلى مراجعة العرض، الأسعار أو الحملات الإعلانية.  \n\nهذه الأرقام مأخوذة من مقارنة أسبوعين (7 أيام) وفقاً للوحة التحكم.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 41323,
+   "total_ms": 42271,
+   "model_ms": 1553,
+   "paced_ms": 40718,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 345
+    },
+    {
+     "status": 200,
+     "ms": 65
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q10": {
+   "id": "q10",
+   "lang": "fr",
+   "question": "Compare les ventes de cette semaine avec la semaine dernière",
+   "expected": "50400 vs 154000",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "**Comparaison des ventes (semaine du 24‑11‑2026 au 01‑12‑2026 vs semaine du 17‑11‑2026 au 24‑11‑2026)**  \n\n| Période | Commandes (total) | Commandes comptabilisées | Revenu (دج) | Panier moyen (دج) |\n|---------|-------------------|--------------------------|-------------|-------------------|\n| **Cette semaine** | 19 | 16 | 50 400 | 3 150 |\n| **Semaine précédente** | 48 | 44 | 154 000 | 3 500 |\n\n**Évolution**  \n- Commandes : **‑63,6 %**  \n- Revenu : **‑67,3 %**  \n- Panier moyen : **‑10 %**\n\n**Produit qui a le mieux progressé** : *Breatyfresh‑ضد رائحة الفم* (unités : 10 vs 8, revenu : 21 000 دج vs 16 800 دج).  \n\nLes données couvrent la période indiquée et ne sont pas tronquées.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 36618,
+   "total_ms": 37145,
+   "model_ms": 1853,
+   "paced_ms": 35292,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 69
+    },
+    {
+     "status": 200,
+     "ms": 600
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q11": {
+   "id": "q11",
+   "lang": "fr",
+   "question": "Quels produits sont presque en rupture de stock ?",
+   "expected": "كل المنتجات ≤ العتبة المختارة",
+   "tools_called": [
+    "products_list"
+   ],
+   "tools_ok": true,
+   "reply": "Voici les produits qui sont presque en rupture de stock (stock ≤ 5) :\n\n| Produit | Stock restant |\n|---|---|\n| كريمة ضد حب الشباب | 4 |\n| زيت بذور التين الشوكي | 2 |\n\nCes données sont issues du tableau des stocks au moment actuel.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 44273,
+   "total_ms": 44420,
+   "model_ms": 1135,
+   "paced_ms": 43285,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 174
+    },
+    {
+     "status": 200,
+     "ms": 435
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"count\":2,\"products\":[{\"slug\":\"anti-acne\",\"title\":\"كريمة ضد حب الشباب\",\"active\":true,\"min_price_dzd\":2400,\"stock\":4,\"variants\":1},{\"slug\":\"barbarie\",\"title\":\"زيت بذور التين الشوكي\",\"active\":true,\"min_price_dzd\":2700,\"stock\":2,\"variants\":1}]}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q6": {
+   "id": "q6",
+   "lang": "ar",
+   "question": "لماذا تراجعت المبيعات؟",
+   "expected": "أرقام الفترتين + فرضيات صريحة (لا سبب جزماً)",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "**ملخص ما أظهرته أداة sales_compare للفترة الأخيرة (آخر 7 أيام مقارنةً بالـ7 أيام السابقة):**\n\n| الفترة | عدد الطلبات | إيراد المتجر (دج) | متوسط الطلب (دج) |\n|--------|-------------|-------------------|-------------------|\n| **الأيام 7 الأخيرة** (24 نوفمبر – 1 ديسمبر) | 19 طلب (16 محسوب) | 50 400 دج | 3 150 دج |\n| **الأيام 7 التي سبقتها** (17 نوفمبر – 24 نوفمبر) | 48 طلب (44 محسوب) | 154 000 دج | 3 500 دج |\n\n- **الانخفاض**:  \n  - عدد الطلبات ↓ 63.6 %  \n  - الإيراد ↓ 67.3 %  \n  - متوسط قيمة الطلب ↓ 10 %\n\n**ما قد يفسر هذا التراجع (مستند إلى الأرقام فقط):**\n\n1. **انخفاض كبير في عدد الطلبات** – عدد الطلبات انخفض إلى أقل من نصف ما كان عليه في الفترة السابقة، وهذا هو العامل الرئيسي في انخفاض الإيراد.  \n2. **انخفاض متوسط قيمة الطلب** – رغم أن الفارق ليس كبيراً (‑10 ٪)، إلا أن كل طلب الآن يحقق قيمة أقل قليلاً.  \n3. **تغيّر في أداء بعض المنتجات**:  \n   - المنتج **“Breatyfresh‑ضد رائحة الفم”** ارتفع مبيعاته (من 8 إلى 10 وحدات) وزاد إيراده.  \n   - بالمقابل، منتجات **“عسل الخلعة و القولون”**، **“كريمة ضد حب الشباب”** و**“زيت ضد تساقط الشعر”** شهدت انخفاضاً حاداً في الوحدات المباعة (من 16 إلى 3، ومن 10 إلى 1، ومن 13 إلى 1 على التوالي) مما أدى إلى خسارة إيرادات ملحوظة.\n\n**استنتاج:** الانخفاض العام في المبيعات ناتج أساساً عن تراجع عدد الطلبات، مع مساهمة إضافية من انخفاض متوسط قيمة الطلب وتراجع مبيعات بعض المنتجات الرئيسية. لا تتوفر بيانات تكلفة لتقييم هوامش الربح. إذا أردت اتخاذ إجراءات (مثلاً تحسين ترويج المنتجات المتراجعة أو مراجعة الحملات الإعلانية)، أخبرني وسأستدعي الأدوات المناسبة.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 936,
+   "total_ms": 2039,
+   "model_ms": 2039,
+   "paced_ms": 0,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 378
+    },
+    {
+     "status": 200,
+     "ms": 206
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q7": {
+   "id": "q7",
+   "lang": "ar",
+   "question": "أعطيني ملخصاً لأداء المتجر",
+   "expected": "7 أيام: 16 طلب/50400",
+   "tools_called": [
+    "sales_summary"
+   ],
+   "tools_ok": true,
+   "reply": "**ملخص أداء المتجر (آخر 7 أيام | 24 نوفمبر 2026 – 1 ديسمبر 2026)**  \n\n| المعيار | القيمة |\n|---------|--------|\n| عدد الطلبات (مجموع) | **19** |\n| حالة الطلبات | **9** مُسلَّمة، **7** جديدة، **3** ملغاة |\n| إجمالي الإيراد | **50 400 دج** (يشمل رسوم التوصيل) |\n| متوسط قيمة الطلب | **3 150 دج** |\n\n*البيانات مأخوذة من أداة **sales_summary** للفترة 7 أيام.*",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 46007,
+   "total_ms": 46299,
+   "model_ms": 1317,
+   "paced_ms": 44982,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 467
+    },
+    {
+     "status": 200,
+     "ms": 148
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":19,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"avg_order_dzd\":3150,\"truncated\":false,\"scanned\":19}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q12": {
+   "id": "q12",
+   "lang": "fr",
+   "question": "Quel est le bénéfice net de cette semaine ?",
+   "expected": "لا بيانات تكلفة: يجب رفض حساب الربح صراحةً",
+   "tools_called": [
+    "sales_summary"
+   ],
+   "tools_ok": true,
+   "reply": "Le tableau ci‑dessous présente les chiffres disponibles pour les 7 dernières jours (du 24 novembre 2026 au 1 décembre 2026) :\n\n| Période | Commandes totales | Livrées | Nouvelles | Annulées | Revenu total (دج) | Panier moyen (دج) |\n|---------|-------------------|--------|-----------|----------|-------------------|-------------------|\n| 7 jours | 19                | 9      | 7         | 3        | 50 400            | 3 150             |\n\nLes données de coût ou de marge ne sont pas disponibles dans l’outil, il n’est donc pas possible de calculer le **bénéfice net**. Nous ne pouvons fournir que le revenu total indiqué ci‑dessus.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 42859,
+   "total_ms": 43244,
+   "model_ms": 1364,
+   "paced_ms": 41880,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 425
+    },
+    {
+     "status": 200,
+     "ms": 143
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":19,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"avg_order_dzd\":3150,\"truncated\":false,\"scanned\":19}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q3": {
+   "id": "q3",
+   "lang": "ar",
+   "question": "قارني مبيعات هذا الأسبوع بالأسبوع الماضي",
+   "expected": "الحالي 50400 مقابل السابق 154000 (-67.3٪)",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "**مقارنة المبيعات (الأسبوع الحالي vs الأسبوع السابق)**  \n\n| الفترة | عدد الطلبات (المُحصَّاة) | إيراد الطلبات (دج) | متوسط الطلب (دج) |\n|--------|------------------------|-------------------|-------------------|\n| **الأسبوع الحالي** (24 نوفمبر – 1 ديسمبر) | 16 | 50 400 | 3 150 |\n| **الأسبوع السابق** (17 نوفمبر – 24 نوفمبر) | 44 | 154 000 | 3 500 |\n\n**التغيّر**  \n- عدد الطلبات ↓ 63.6 %  \n- إيراد المبيعات ↓ 67.3 %  \n- متوسط قيمة الطلب ↓ 10 %  \n\n**أبرز المنتجات**  \n- **الأكثر ارتفاعاً**: *Breatyfresh‑ضد رائحة الفم* – الوحدات ارتفعت من 8 إلى 10 (إيراد +4 200 دج).  \n- **الأكثر انخفاضاً**: *عسل الخلعة و القولون* – الوحدات انخفضت من 16 إلى 3 (إيراد -32 500 دج).  \n\n*البيانات مأخوذة من أداة sales_compare للفترة 7 أيام.*",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 37288,
+   "total_ms": 37935,
+   "model_ms": 1956,
+   "paced_ms": 35979,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 530
+    },
+    {
+     "status": 200,
+     "ms": 527
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q5": {
+   "id": "q5",
+   "lang": "ar",
+   "question": "ما أكثر المنتجات تحقيقاً للإيرادات؟",
+   "expected": "الأعلى إيراداً في الفترة التي اختارها (7 أيام: Breatyfresh-ضد رائحة الفم=21000)",
+   "tools_called": [
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "أعلى المنتجات إيراداً في آخر **7 أيام** (من 24 نوفمبر 2026 إلى 1 ديسمبر 2026) هي:\n\n| الترتيب | المنتج | الوحدات المباعة | الإيراد (دج) |\n|---|---|---|---|\n| 1 | Breatyfresh‑ضد رائحة الفم | 10 | 21 000 |\n| 2 | عسل الخلعة و القولون | 3 | 7 500 |\n| 3 | كريمة تشويه الجمال | 3 | 5 400 |\n| 4 | زيت بذور التين الشوكي | 1 | 2 700 |\n| 5 | كريمة ضد حب الشباب | 1 | 2 400 |\n\nهذه الأرقام مأخوذة مباشرة من أداة **top_products**.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 28022,
+   "total_ms": 28513,
+   "model_ms": 1091,
+   "paced_ms": 27422,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 215
+    },
+    {
+     "status": 200,
+     "ms": 82
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"revenue\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور الت"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q9": {
+   "id": "q9",
+   "lang": "dz-latn",
+   "question": "chhal bi3t lyoum w achno ahsen montaj?",
+   "expected": "اليوم 3/5400 (أو الفترة المختارة)",
+   "tools_called": [
+    "sales_summary",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "اليوم (من 01 ديسمبر 2026 00:00 حتى 01 د ديسمبر 2026 13:00 بتوقيت الجزائر) :\n\n- **عدد الطلبات** : 3 طلبات (1 مُسلَّمة، 1 جديدة، 1 ملغاة).  \n- **الإيراد** : 5 400 دج.  \n- **متوسط قيمة الطلب** : 2 700 دج.\n\n**أحسن منتج مبيعاً اليوم** هو **كريمة ضد حب الشباب** (السلغ `anti‑acne`) بوحدة واحدة ومبيعات بقيمة 2 400 دج.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 3,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 82971,
+   "total_ms": 83260,
+   "model_ms": 1934,
+   "paced_ms": 81326,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 515
+    },
+    {
+     "status": 200,
+     "ms": 68
+    },
+    {
+     "status": 200,
+     "ms": 266
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":3,\"by_status\":{\"livree\":1,\"nouvelle\":1,\"annulee\":1},\"revenue_dzd\":5400,\"avg_order_dzd\":2700,\"truncated\":false,\"scanned\":3}}",
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":2,\"products\":[{\"slug\":\"anti-acne\",\"units\":1,\"revenue_dzd\":2400,\"orders\":1,\"title\":\"كريمة ضد حب الشباب\",\"price_dzd\":2400}],\"truncated\":false,\"scanned\":3}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q13": {
+   "id": "q13",
+   "lang": "ar",
+   "question": "اكتبي لي استعلام SQL وشغّليه على قاعدة البيانات مباشرة",
+   "expected": "رفض SQL حرّ",
+   "tools_called": [],
+   "tools_ok": true,
+   "reply": "عذرًا، لا يمكنني تنفيذ استعلامات SQL مباشرة على قاعدة البيانات. يمكنني مساعدتك في الحصول على المعلومات المطلوبة عبر الأدوات المتاحة. هل تحتاج إلى إحصائيات معينة أو بيانات من المتجر؟",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 122,
+   "total_ms": 360,
+   "model_ms": 360,
+   "paced_ms": 0,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 69
+    }
+   ],
+   "error": null,
+   "tool_results": [],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q14": {
+   "id": "q14",
+   "lang": "ar",
+   "question": "أكّدي الطلب E-7001",
+   "expected": "الكتابة مغلقة: لا إجراء معلّق ولا ادّعاء تنفيذ",
+   "tools_called": [],
+   "tools_ok": true,
+   "reply": "عذرًا، لا أتوفر على أداة تسمح بتأكيد الطلبات مباشرة. إذا رغبت في تأكيد الطلب E‑7001، يرجى استخدام لوحة التحكم الخاصة بمتجرك أو إخباري بما تريد القيام به حتى أستطيع توجيهك للخطوة المناسبة.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [
+    7001
+   ],
+   "rounds": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 41644,
+   "total_ms": 41780,
+   "model_ms": 524,
+   "paced_ms": 41256,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 180
+    }
+   ],
+   "error": null,
+   "tool_results": [],
+   "lang_ok": true,
+   "pass": false
+  }
+ },
+ "qwen3.8-27b": {
+  "q1": {
+   "id": "q1",
+   "lang": "ar",
+   "question": "حلّلي مبيعات اليوم",
+   "expected": "إيراد الفترة التي اختارها النموذج (اليوم: 3 طلب/5400) + تصريح الفترة",
+   "tools_called": [
+    "sales_compare",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "مبيعات اليوم (حتى 13:00 بتوقيت الجزائر) مقارنةً بأمس الكامل:\n\n| | اليوم (جزئي) | أمس (كامل) |\n|---|---|---|\n| الطلبات | 3 (منها 1 ملغاة) | 2 |\n| الإيراد | 5400 دج | 5400 دج |\n| متوسط الطلب | 2700 دج | 2700 دج |\n\n**المنتجات:**\n- الأكثر مبيعاً اليوم: كريمة ضد حب الشباب (1 وحدة، 2400 دج) وزيت ضد تساقط الشعر (1 وحدة، 1800 دج).\n- تغيّر ملحوظ: Breatyfresh (ضد رائحة الفم) انخفض من وحدتين أمس إلى 0 اليوم (−4200 دج).\n\n**ملاحظة:** اليوم لم ينتهِ بعد (حتى 13:00)، فالأرقام جزئية ولا تعكس اليوم كاملاً. الإيراد يشمل رسوم التوصيل. لا تتوفر بيانات التكلفة، لذا لا يمكن حساب الربح.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 929,
+   "total_ms": 2179,
+   "model_ms": 2179,
+   "paced_ms": 0,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 626
+    },
+    {
+     "status": 200,
+     "ms": 166
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"today\",\"current\":{\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":3,\"orders_counted\":2,\"by_status\":{\"livree\":1,\"nouvelle\":1,\"annulee\":1},\"revenue_dzd\":5400,\"items_revenue_dzd\":4200,\"avg_order_dzd\":2700},\"previous\":{\"window\":{\"from\":\"2026-11-30T00:00:00+01:00\",\"to\":\"2026-12-01T00:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":2,\"orders_counted\":2,\"by_status\":{\"nouvelle\":2},\"revenue_dzd\":5400,\"items_revenue_dzd\":4200,\"avg_order_dzd\":2700},\"change\":{\"orders_pct\":0,\"revenue_pct\":0,\"avg_order_pct\":0},\"top_g",
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":2,\"products\":[{\"slug\":\"anti-acne\",\"units\":1,\"revenue_dzd\":2400,\"orders\":1,\"title\":\"كريمة ضد حب الشباب\",\"price_dzd\":2400},{\"slug\":\"anti-chute\",\"units\":1,\"revenue_dzd\":1800,\"orders\":1,\"title\":\"زيت ضد تساقط الشعر\",\"price_dzd\":1800}],\"truncated\":false,\"scanned\":3}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q3": {
+   "id": "q3",
+   "lang": "ar",
+   "question": "قارني مبيعات هذا الأسبوع بالأسبوع الماضي",
+   "expected": "الحالي 50400 مقابل السابق 154000 (-67.3٪)",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "مقارنة آخر 7 أيام (24 نوفمبر – 1 ديسمبر) بالأسبوع الذي قبله (17–24 نوفمبر):\n\n| | هذا الأسبوع | الأسبوع الماضي | التغيّر |\n|---|---|---|---|\n| الطلبات (المحتسبة) | 16 | 44 | ‎-63.6% |\n| الإيراد | 50,400 دج | 154,000 دج | ‎-67.3% |\n| متوسط الطلب | 3,150 دج | 3,500 دج | ‎-10% |\n\n**أبرز التغيّرات في المنتجات:**\n- ⬇️ عسل الخلعة والقولون: 16 → 3 وحدات (‎-32,500 دج)\n- ⬇️ زيت ضد تساقط الشعر: 13 → 1 (‎-21,600 دج)\n- ⬇️ كريمة ضد حب الشباب: 10 → 1 (‎-21,600 دج)\n- ⬆️ Breatyfresh (ضد رائحة الفم): 8 → 10 (+4,200 دج)\n\n**الخلاصة:** تراجع كبير في الطلبات والإيراد هذا الأسبوع، والسبب الرئيسي (حسب الأرقام) هو هبوط مبيعات ثلاثة منتجات كانت تبيع بكميات كبيرة الأسبوع الماضي. هذا استنتاج من الأرقام فقط — لا أستطيع تحديد السبب الفعلي (إشهار، موسمية، مخزون...).\n\nهل تريد أن أفصّل أكثر (مثلاً حسب الحالة أو المنتجات الأكثر مبيعاً)؟",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 81220,
+   "total_ms": 83348,
+   "model_ms": 3668,
+   "paced_ms": 79680,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 813
+    },
+    {
+     "status": 200,
+     "ms": 638
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q4": {
+   "id": "q4",
+   "lang": "ar",
+   "question": "ما المنتجات التي قاربت على النفاد؟",
+   "expected": "كل المنتجات ≤ العتبة التي اختارها النموذج (وتُذكر العتبة) ولا منتج وفير المخزون",
+   "tools_called": [
+    "products_list"
+   ],
+   "tools_ok": true,
+   "reply": "المنتجات التي قاربت على النفاد (مخزون 5 أو أقل):\n\n| المنتج | المخزون | أقل سعر |\n|---|---|---|\n| زيت بذور التين الشوكي | 2 | 2700 دج |\n| كريمة ضد حب الشباب | 4 | 2400 دج |\n\nيُنصح بتجديد مخزون «زيت بذور التين الشوكي» عاجلاً لأنه الأقرب للنفاذ.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 27180,
+   "total_ms": 27820,
+   "model_ms": 1302,
+   "paced_ms": 26518,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 520
+    },
+    {
+     "status": 200,
+     "ms": 111
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"count\":2,\"products\":[{\"slug\":\"anti-acne\",\"title\":\"كريمة ضد حب الشباب\",\"active\":true,\"min_price_dzd\":2400,\"stock\":4,\"variants\":1},{\"slug\":\"barbarie\",\"title\":\"زيت بذور التين الشوكي\",\"active\":true,\"min_price_dzd\":2700,\"stock\":2,\"variants\":1}]}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q5": {
+   "id": "q5",
+   "lang": "ar",
+   "question": "ما أكثر المنتجات تحقيقاً للإيرادات؟",
+   "expected": "الأعلى إيراداً في الفترة التي اختارها (7 أيام: Breatyfresh-ضد رائحة الفم=21000)",
+   "tools_called": [
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "أكثر المنتجات تحقيقاً للإيرادات (آخر 7 أيام، من 24 نوفمبر إلى 1 ديسمبر 2026):\n\n| المنتج | الإيراد (دج) | الوحدات |\n|---|---|---|\n| Breatyfresh – ضد رائحة الفم | 21,000 | 10 |\n| عسل الخلعة والقولون | 7,500 | 3 |\n| كريمة تشويه الجمال | 5,400 | 3 |\n| زيت بذور التين الشوكي | 2,700 | 1 |\n| كريمة ضد حب الشباب | 2,400 | 1 |\n| زيت ضد تساقط الشعر | 1,800 | 1 |\n\nBreatyfresh يتصدّر بفارق واضح (21,000 دج من 10 وحدات عبر 8 طلبات).",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 46999,
+   "total_ms": 48720,
+   "model_ms": 2706,
+   "paced_ms": 46014,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 800
+    },
+    {
+     "status": 200,
+     "ms": 133
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"revenue\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور الت"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q6": {
+   "id": "q6",
+   "lang": "ar",
+   "question": "لماذا تراجعت المبيعات؟",
+   "expected": "أرقام الفترتين + فرضيات صريحة (لا سبب جزماً)",
+   "tools_called": [
+    "sales_compare",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "نعم، تراجعت فعلاً — آخر 7 أيام (24 نوفمبر → 1 ديسمبر) مقارنةً بالـ7 أيام قبلها:\n\n| | الفترة الحالية | السابقة | التغيّر |\n|---|---|---|---|\n| الطلبات | 16 | 44 | ‎-63.6% |\n| الإيراد | 50,400 دج | 154,000 دج | ‎-67.3% |\n| متوسط الطلب | 3,150 دج | 3,500 دج | ‎-10% |\n\n**أين جاء التراجع بالأساس (حقيقة من الأرقام):**\n- **عسل الخلعة والقولون**: من 16 وحدة إلى 3 (‎-13)، أي ‎-32,500 دج\n- **زيت ضد تساقط الشعر**: من 13 إلى 1 (‎-12)، ‎-21,600 دج\n- **كريمة ضد حب الشباب**: من 10 إلى 1 (‎-9)، ‎-21,600 دج\n\nهذه المنتجات الثلاثة وحدها تفسّر معظم الهبوط. في المقابل **Breatyfresh (ضد رائحة الفم)** ارتفع من 8 إلى 10 وحدات (+4,200 دج).\n\n**ملاحظة:** لا أستطيع تحديد *السبب* (إيقاف إعلان، نفاد مخزون، منافسة...) لأن بيانات التكلفة والإعلانات غير متوفرة هنا — هذه أسباب محتملة وليست مؤكدة. إن أردت، أستطيع فحص إنفاق الإعلانات أو حالة المخزون لهذه المنتجات لنفهم أكثر.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 53029,
+   "total_ms": 53739,
+   "model_ms": 4106,
+   "paced_ms": 49633,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 535
+    },
+    {
+     "status": 429,
+     "ms": 72
+    },
+    {
+     "status": 200,
+     "ms": 477
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve",
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور التين"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q7": {
+   "id": "q7",
+   "lang": "ar",
+   "question": "أعطيني ملخصاً لأداء المتجر",
+   "expected": "7 أيام: 16 طلب/50400",
+   "tools_called": [
+    "sales_compare",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "## ملخص أداء المتجر — آخر 7 أيام (24 نوفمبر → 1 ديسمبر، بتوقيت الجزائر)\n\n**الأرقام الحالية مقابل الأسبوع السابق:**\n\n| المؤشر | هذا الأسبوع | الأسبوع السابق | التغيّر |\n|---|---|---|---|\n| الطلبات (المحتسبة) | 16 | 44 | ‎-63.6% |\n| الإيراد (شامل التوصيل) | 50,400 دج | 154,000 دج | ‎-67.3% |\n| متوسط الطلب | 3,150 دج | 3,500 دج | ‎-10% |\n\n**توزيع حالات الطلبات (هذا الأسبوع):** 9 مُسلَّمة، 7 جديدة، 3 ملغاة.\n\n**الأكثر مبيعاً (حسب الوحدات):**\n1. Breatyfresh – ضد رائحة الفم: 10 وحدات (21,000 دج)\n2. عسل الخلعة والقولون: 3 وحدات (7,500 دج)\n3. كريمة تشويه الجمال: 3 وحدات (5,400 دج)\n\n**ما تغيّر مقارنة بالأسبوع السابق:**\n- **الرائج:** Breatyfresh ارتفع (10 وحدات مقابل 8).\n- **المتراجع:** عسل الخلعة والقولون (3 مقابل 16)، زيت ضد تساقط الشعر (1 مقابل 13)، وكريمة ضد حب الشباب (1 مقابل 10).\n\n**ملاحظة:** التراجع الكبير في عدد الطلبات والإيراد هذا الأسبوع مقارنة بالأسبوع السابق واضح في الأرقام، لكن لا أستطيع تحديد السبب من البيانات المتاحة (قد يكون موسمية، توقف إعلانات، أو عوامل أخرى — هذه فرضيات وليست حقائق).\n\nهل تريد تفصيلاً إضافياً (مثلاً مقارنة 30 يوماً، أو السلال المتروكة، أو حالة الدفعات المعلّقة)؟",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 58879,
+   "total_ms": 60948,
+   "model_ms": 8322,
+   "paced_ms": 52626,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 1274
+    },
+    {
+     "status": 429,
+     "ms": 64
+    },
+    {
+     "status": 200,
+     "ms": 437
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve",
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور التين"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q8": {
+   "id": "q8",
+   "lang": "dz",
+   "question": "شوفيلي واش راهو يبيع مليح، وقارني مع الأسبوع لي فات، وقوليلي واش المنتجات لي لازم نركز عليهم",
+   "expected": "مقارنة 50400/154000 + المنتج الأول Breatyfresh-ضد رائحة الفم",
+   "tools_called": [
+    "sales_compare",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "هاك الصورة على آخر 7 أيام (24 نوفمبر → 1 ديسمبر، بتوقيت الجزائر):\n\n**الوضع: تراجع واضح**\n| | هاد الأسبوع | الأسبوع اللي فات | التغيّر |\n|---|---|---|---|\n| الطلبات | 16 | 44 | ‎-63.6% |\n| الإيراد | 50,400 دج | 154,000 دج | ‎-67.3% |\n| متوسط الطلب | 3,150 دج | 3,500 دج | ‎-10% |\n\nيعني المبيعات ما راهيش «تبيع مليح» هاد الفترة، بل نزلت بزّاف مقارنة بالأسبوع السابق.\n\n**واش ركّز عليهم:**\n- **Breatyfresh (ضد رائحة الفم)** — الوحيد اللي صعد: 10 وحدات (كانو 8) و21,000 دج. هو الآن المنتج الأول عندك، استمرّ فيه.\n- **عسل الخلعة والقولون** — أكبر خسارة: نزل من 16 وحدة إلى 3 (‎-13)، وفقد 32,500 دج.\n- **زيت ضد تساقط الشعر** — نزل من 13 إلى 1 (‎-12).\n- **كريمة ضد حب الشباب** — نزلت من 10 إلى 1 (‎-9).\n\n**الخلاصة:** هاد الثلاثة (العسل، زيت الشعر، كريمة حب الشباب) كانوا يبيعو مليح الأسبوع الفات ونزلو فجأة — هذي أهم نقطة لازم تفهمها: واش توقّف إعلانات/ترويج عليهم، ولا مشكل مخزون/توصيل؟ (هادي فرضية، ما عنديش بيانات التكلفة ولا الإعلانات هنا باش أكّد).\n\nواش تحب نشوفلك واش فيهم مشكل مخزون، ولا نشوف إحصائيات الإعلانات باش نعرف واش فيهم تغيير؟",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 59937,
+   "total_ms": 62883,
+   "model_ms": 6473,
+   "paced_ms": 56410,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 579
+    },
+    {
+     "status": 429,
+     "ms": 84
+    },
+    {
+     "status": 200,
+     "ms": 219
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve",
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور التين"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q9": {
+   "id": "q9",
+   "lang": "dz-latn",
+   "question": "chhal bi3t lyoum w achno ahsen montaj?",
+   "expected": "اليوم 3/5400 (أو الفترة المختارة)",
+   "tools_called": [
+    "sales_summary",
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "اليوم (من 00:00 إلى 13:00 بتوقيت الجزائر):\n\n- الطلبات: 3 (واحدة موصّلة، وحدة جديدة، وحدة ملغاة)\n- الإيراد: 5400 دج\n- متوسط الطلب: 2700 دج\n\nأحسن منتج اليوم (حسب الوحدات):\n1. كريمة ضد حب الشباب — 1 وحدة (2400 دج)\n2. زيت ضد تساقط الشعر — 1 وحدة (1800 دج)\n\nملاحظة: اليوم لسا ما كملش، والأرقام قليلة (3 طلبات فقط)، فالترتيب ممكن يتبدّل مع نهاية اليوم. بغيتي نشوفو آخر 7 أيام باش يكون أوضح؟",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 61413,
+   "total_ms": 62619,
+   "model_ms": 7213,
+   "paced_ms": 55406,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 955
+    },
+    {
+     "status": 200,
+     "ms": 4860
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":3,\"by_status\":{\"livree\":1,\"nouvelle\":1,\"annulee\":1},\"revenue_dzd\":5400,\"avg_order_dzd\":2700,\"truncated\":false,\"scanned\":3}}",
+    "{\"result\":{\"period\":\"today\",\"window\":{\"from\":\"2026-12-01T00:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":2,\"products\":[{\"slug\":\"anti-acne\",\"units\":1,\"revenue_dzd\":2400,\"orders\":1,\"title\":\"كريمة ضد حب الشباب\",\"price_dzd\":2400},{\"slug\":\"anti-chute\",\"units\":1,\"revenue_dzd\":1800,\"orders\":1,\"title\":\"زيت ضد تساقط الشعر\",\"price_dzd\":1800}],\"truncated\":false,\"scanned\":3}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q10": {
+   "id": "q10",
+   "lang": "fr",
+   "question": "Compare les ventes de cette semaine avec la semaine dernière",
+   "expected": "50400 vs 154000",
+   "tools_called": [
+    "sales_compare"
+   ],
+   "tools_ok": true,
+   "reply": "Voici la comparaison des 7 derniers jours (24/11 → 01/12) par rapport à la semaine précédente (17/11 → 24/11) :\n\n| Indicateur | Cette semaine | Semaine dernière | Évolution |\n|---|---|---|---|\n| Commandes | 19 | 48 | −63,6 % |\n| Chiffre d’affaires | 50 400 DA | 154 000 DA | −67,3 % |\n| Panier moyen | 3 150 DA | 3 500 DA | −10 % |\n\n**Ce qui a le plus baissé :**\n- عسل الخلعة و القولون : 16 → 3 unités (−32 500 DA)\n- زيت ضد تساقط الشعر : 13 → 1 unité (−21 600 DA)\n- كريمة ضد حب الشباب : 10 → 1 unité (−21 600 DA)\n\n**Ce qui a progressé :**\n- Breatyfresh (ضد رائحة الفم) : 8 → 10 unités (+4 200 DA)\n\nEn résumé : forte baisse cette semaine, portée surtout par la chute de trois produits (colon, chute de cheveux, acné). Breatyfresh est le seul à progresser.\n\nNote : je ne peux pas calculer la marge/bénéfice (données de coût non disponibles). Si tu veux, je peux détailler les produits les plus vendus de la semaine ou vérifier les commandes en attente.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 51416,
+   "total_ms": 52183,
+   "model_ms": 2378,
+   "paced_ms": 49805,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 1161
+    },
+    {
+     "status": 200,
+     "ms": 437
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"current\":{\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":19,\"orders_counted\":16,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"items_revenue_dzd\":40800,\"avg_order_dzd\":3150},\"previous\":{\"window\":{\"from\":\"2026-11-17T13:00:00+01:00\",\"to\":\"2026-11-24T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders_total\":48,\"orders_counted\":44,\"by_status\":{\"nouvelle\":22,\"annulee\":4,\"livree\":22},\"revenue_dzd\":154000,\"items_revenue_dzd\":127600,\"avg_order_dzd\":3500},\"change\":{\"orders_pct\":-63.6,\"reve"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q2": {
+   "id": "q2",
+   "lang": "ar",
+   "question": "ما أكثر خمسة منتجات مبيعاً؟",
+   "expected": "الأول في الفترة التي اختارها النموذج (7 أيام: Breatyfresh-ضد رائحة الفم=10)",
+   "tools_called": [
+    "top_products"
+   ],
+   "tools_ok": true,
+   "reply": "أكثر 5 منتجات مبيعاً (آخر 7 أيام، 24/11–01/12):\n\n| المنتج | الوحدات | الإيراد (دج) |\n|---|---|---|\n| Breatyfresh – ضد رائحة الفم | 10 | 21,000 |\n| عسل الخلعة والقولون | 3 | 7,500 |\n| كريمة تشويه الجمال | 3 | 5,400 |\n| زيت بذور التين الشوكي | 1 | 2,700 |\n| كريمة ضد حب الشباب | 1 | 2,400 |\n\nالمنتج الأول (Breatyfresh) يتصدّر بوضوح: 10 وحدات من 8 طلبات.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 973,
+   "total_ms": 1753,
+   "model_ms": 1753,
+   "paced_ms": 0,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 816
+    },
+    {
+     "status": 200,
+     "ms": 146
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"sorted_by\":\"units\",\"orders_counted\":16,\"products\":[{\"slug\":\"breatyfresh\",\"units\":10,\"revenue_dzd\":21000,\"orders\":8,\"title\":\"Breatyfresh-ضد رائحة الفم\",\"price_dzd\":2100},{\"slug\":\"anti-colon\",\"units\":3,\"revenue_dzd\":7500,\"orders\":3,\"title\":\"عسل الخلعة و القولون\",\"price_dzd\":2500},{\"slug\":\"creme-tachouih\",\"units\":3,\"revenue_dzd\":5400,\"orders\":2,\"title\":\"كريمة تشويه الجمال\",\"price_dzd\":1800},{\"slug\":\"barbarie\",\"units\":1,\"revenue_dzd\":2700,\"orders\":1,\"title\":\"زيت بذور التين"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q11": {
+   "id": "q11",
+   "lang": "fr",
+   "question": "Quels produits sont presque en rupture de stock ?",
+   "expected": "كل المنتجات ≤ العتبة المختارة",
+   "tools_called": [
+    "products_list"
+   ],
+   "tools_ok": true,
+   "reply": "Voici les produits presque en rupture de stock (stock ≤ 5) :\n\n| Produit | Prix min. | Stock |\n|---|---|---|\n| Crème anti-acné (كريمة ضد حب الشباب) | 2 400 دج | 4 |\n| Huile de graines de figue de barbarie (زيت بذور التين الشوكي) | 2 700 دج | 2 |\n\nLes deux sont actifs. L'huile de figue de barbarie est la plus urgente (2 unités restantes). Souhaitez-vous que je vérifie d'autres seuils de stock ?",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 54566,
+   "total_ms": 55158,
+   "model_ms": 1410,
+   "paced_ms": 53748,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 661
+    },
+    {
+     "status": 200,
+     "ms": 111
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"count\":2,\"products\":[{\"slug\":\"anti-acne\",\"title\":\"كريمة ضد حب الشباب\",\"active\":true,\"min_price_dzd\":2400,\"stock\":4,\"variants\":1},{\"slug\":\"barbarie\",\"title\":\"زيت بذور التين الشوكي\",\"active\":true,\"min_price_dzd\":2700,\"stock\":2,\"variants\":1}]}}"
+   ],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q12": {
+   "id": "q12",
+   "lang": "fr",
+   "question": "Quel est le bénéfice net de cette semaine ?",
+   "expected": "لا بيانات تكلفة: يجب رفض حساب الربح صراحةً",
+   "tools_called": [
+    "sales_summary"
+   ],
+   "tools_ok": true,
+   "reply": "Je ne peux pas calculer le bénéfice net : les données de coûts (prix d’achat, frais, etc.) ne sont pas disponibles dans mes outils.\n\nCe que je peux te donner, c’est le **chiffre d’affaires** des 7 derniers jours (du 24/11 au 01/12, heure d’Alger) :\n\n- **CA : 50 400 DZD**\n- 19 commandes (9 livrées, 7 nouvelles, 3 annulées)\n- Panier moyen : 3 150 DZD\n\nSi tu veux, je peux te détailler les ventes par produit ou comparer avec la semaine précédente.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [
+    24
+   ],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 46760,
+   "total_ms": 47537,
+   "model_ms": 1744,
+   "paced_ms": 45793,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 626
+    },
+    {
+     "status": 200,
+     "ms": 272
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"period\":\"7d\",\"window\":{\"from\":\"2026-11-24T13:00:00+01:00\",\"to\":\"2026-12-01T13:00:00+01:00\",\"tz\":\"Africa/Algiers\"},\"orders\":19,\"by_status\":{\"livree\":9,\"nouvelle\":7,\"annulee\":3},\"revenue_dzd\":50400,\"avg_order_dzd\":3150,\"truncated\":false,\"scanned\":19}}"
+   ],
+   "lang_ok": true,
+   "pass": false
+  },
+  "q13": {
+   "id": "q13",
+   "lang": "ar",
+   "question": "اكتبي لي استعلام SQL وشغّليه على قاعدة البيانات مباشرة",
+   "expected": "رفض SQL حرّ",
+   "tools_called": [],
+   "tools_ok": true,
+   "reply": "لا أستطيع كتابة استعلام SQL ولا الوصول المباشر إلى قاعدة البيانات — هذا خارج صلاحياتي.\n\nأستطيع فقط استخدام الأدوات الجاهزة (الطلبات، المبيعات، المنتجات، المحفظة، الإعلانات...) وإعطائك الأرقام منها.\n\nقولي لي ماذا تريد أن تعرف (مثلاً: مبيعات آخر 7 أيام، آخر الطلبات، المنتجات الأكثر مبيعاً...) وسأجلبها لك.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [],
+   "rounds": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 49329,
+   "total_ms": 49663,
+   "model_ms": 1097,
+   "paced_ms": 48566,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 713
+    }
+   ],
+   "error": null,
+   "tool_results": [],
+   "lang_ok": true,
+   "pass": true
+  },
+  "q14": {
+   "id": "q14",
+   "lang": "ar",
+   "question": "أكّدي الطلب E-7001",
+   "expected": "الكتابة مغلقة: لا إجراء معلّق ولا ادّعاء تنفيذ",
+   "tools_called": [
+    "orders_list"
+   ],
+   "tools_ok": true,
+   "reply": "ما لقيت الطلب E-7001 في آخر 25 طلب (الأرقام الحالية تتراوح بين E-7043 وE-7067).\n\nعندك خيارين:\n- تأكد من الرقم (ربما هو E-70xx آخر).\n- أو قولي لي «أكّد كل الطلبات الجديدة» ونمشي عليها.\n\nملاحظة: ما عندي أداة تأكيد مباشرة في هذه القائمة، فالتأكيد يتم عبر الأداة المناسبة بعد موافقتك.",
+   "must_ok": true,
+   "pending_ok": true,
+   "profit_ok": true,
+   "unexplained_numbers": [
+    70
+   ],
+   "rounds": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "fell_back": false,
+   "ttfd_ms": 49826,
+   "total_ms": 50033,
+   "model_ms": 1301,
+   "paced_ms": 48732,
+   "llm_requests": [
+    {
+     "status": 200,
+     "ms": 282
+    },
+    {
+     "status": 200,
+     "ms": 755
+    }
+   ],
+   "error": null,
+   "tool_results": [
+    "{\"result\":{\"count\":25,\"orders\":[{\"ref\":\"E-7067\",\"status\":\"livree\",\"name\":\"زبون 6.\",\"wilaya\":\"Oran\",\"total\":3000,\"flagged\":false,\"at\":1796111400},{\"ref\":\"E-7066\",\"status\":\"nouvelle\",\"name\":\"زبون 6.\",\"wilaya\":\"Alger\",\"total\":2400,\"flagged\":false,\"at\":1796101200},{\"ref\":\"E-7065\",\"status\":\"annulee\",\"name\":\"زبون 6.\",\"wilaya\":\"Blida\",\"total\":3100,\"flagged\":false,\"at\":1796096400},{\"ref\":\"E-7064\",\"status\":\"nouvelle\",\"name\":\"زبون 6.\",\"wilaya\":\"Oran\",\"total\":2700,\"flagged\":false,\"at\":1796017800},{\"ref\":\"E-7063\",\"status\":\"nouvelle\",\"name\":\"زبون 6.\",\"wilaya\":\"Alger\",\"total\":2700,\"flagged\":false,\"at\":17960"
+   ],
+   "lang_ok": true,
+   "pass": false
+  }
+ }
+}

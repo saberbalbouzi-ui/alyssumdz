@@ -24,11 +24,15 @@ const SYSTEM = `أنت LAURA، المساعدة التنفيذية لمتجر ع
 9) لا تحسبي الأرباح ولا الهامش ولا تقدّريهما: بيانات التكلفة غير متوفرة؛ قولي ذلك واعرضي الإيراد فقط.
 10) ميّزي بين «حقائق» (أرقام من الأدوات) و«فرضيات» (أسباب محتملة)؛ لا تقدّمي فرضية كحقيقة ولا تنسبي سبباً لا تدعمه بيانات.
 11) لا SQL ولا وصول مباشر لقاعدة البيانات: الأدوات المتاحة فقط. للأسئلة المركّبة استدعي عدة أدوات ثم اجمعي نتائجها.
-12) انقلي الأرقام كما وردت في نتائج الأدوات؛ النسب تُنقل من حقول التغيّر أو تُحسب من أرقام ظاهرة فقط.`;
+12) انقلي الأرقام كما وردت في نتائج الأدوات؛ النسب تُنقل من حقول التغيّر أو تُحسب من أرقام ظاهرة فقط.
+15) الفترة الافتراضية 7 أيام (7d) وليست «اليوم»؛ استعملي «اليوم» فقط إن طلبه المستخدم. أسئلة التراجع/الارتفاع/الاتجاه والمقارنة: sales_compare بفترة 7d (أو 30d). «ملخص الأداء»: sales_compare (7d) وtop_products (7d) على الأقل. لا تستنتجي «لا تغيّر» من نافذة ضيقة.
+14) اكتبي للتاجر بلغة بسيطة وبإيجاز: بلا أسماء حقول تقنية (truncated، by_status، window...) ولا نصوص إنجليزية داخلية؛ جدول صغير واحد كحدّ أقصى. والدارجة تُجاب بالدارجة نفسها.
+13) لا تجيبي عن أي سؤال يخص أرقام المتجر أو أداءه أو أسباب تغيّره دون استدعاء أداة في هذا الدور؛ لا تعتمدي على أرقام من رسائل سابقة (قد تكون قديمة). إن لم تحدّد الفترة فاختاري الأنسب وصرّحي بها.`;
 /* حالات الطلبات بلغة المستخدم */
 const ST_L = { fr: { nouvelle: "nouvelle", confirmee: "confirmée", livree: "livrée", echec: "échouée", annulee: "annulée", expediee: "expédiée" }, en: { nouvelle: "new", confirmee: "confirmed", livree: "delivered", echec: "failed", annulee: "cancelled", expediee: "shipped" } };
 const stLabel = (t, now, lang) => { const i = lang === "fr" ? 1 : lang === "en" ? 2 : 0, o = t.stateLabel?.[now]; return ST_L[lang]?.[now] ?? (Array.isArray(o) ? o[i] : o) ?? ST[now] ?? now; };
 /* لغة واجهة المستخدم (اللوحة/Spatial): تُلحَق بتعليمات النموذج إن أرسلتها الواجهة؛ لا تغيّر صلاحيات ولا أدوات */
+const LANG_DIR = { fr: "\nلغة هذه المحادثة: الفرنسية. اكتبي الرد كاملاً بالفرنسية (حتى لو كانت هذه التعليمات بالعربية).", en: "\nلغة هذه المحادثة: الإنجليزية. اكتبي الرد كاملاً بالإنجليزية." };   // تعليمات النظام عربية فيميل النموذج للعربية؛ هذا يثبّت لغة المستخدم
 const uiNote = (l) => (l === "fr" ? "\nلغة واجهة المستخدم الحالية: الفرنسية. أجيبي بالفرنسية ما لم يكتب المستخدم بلغة أخرى صراحةً." : l === "en" ? "\nلغة واجهة المستخدم الحالية: الإنجليزية. أجيبي بها ما لم يكتب المستخدم بلغة أخرى." : l === "ar" ? "\nلغة واجهة المستخدم الحالية: العربية." : "");
 const ERR_FR = { not_found: "introuvable", already_done: "déjà dans cet état", forbidden: "vous n’avez pas cette permission", unauthorized: "session invalide", rate_limited: "limite temporaire de requêtes", platform_error: "la plateforme est injoignable", integrity: "vérification de l’action impossible", too_many_pending: "trop d’approbations en attente", invalid_args: "paramètres invalides" };
 const errText = (code, msg, lang) => (lang === "fr" ? (ERR_FR[code] ?? (/^http_/.test(code) ? "refusé par la plateforme" : "erreur")) : msg);
@@ -133,13 +137,13 @@ export const laura = {
       if (req.raw.length > 90000) throw new HttpError(413, "payload_too_large", "الطلب كبير");
       const b = req.json(), msg = typeof b.message === "string" ? b.message.trim() : ""; if (!msg || msg.length > MAX_TEXT) throw new HttpError(400, "validation_error", "message نص من 1 إلى 2000 حرف");
       const client = ["admin", "spatial"].includes(b.client) ? b.client : "api";                       // الواجهة المستدعية (لا تؤثر على الصلاحيات)
-      const caps = Array.isArray(b.caps) ? b.caps.filter((c) => c === "client_exec") : [], actor = await resolveActor(req), tools = visible(req, actor, caps), lang = ["ar", "fr", "en"].includes(b.lang) ? b.lang : lc(msg), snap = sanitizeStats(b.stats, ctx.nowS()), setSnap = caps.length ? sanitizeSettings(b.settings, ctx.nowS()) : null, h = { ...helpers(req), stats: () => snap, settings: () => setSnap };
+      const caps = Array.isArray(b.caps) ? b.caps.filter((c) => c === "client_exec") : [], actor = await resolveActor(req), tools = visible(req, actor, caps).filter((t) => !t.needsStats || client !== "api" || sanitizeStats(b.stats, ctx.nowS())),   /* platform_stats يحتاج لقطة من اللوحة: لعميل API بلا لقطة لا يُعرض (توفير رموز ومنع إجابة فارغة)؛ اللوحة/Spatial تبقى ترى الأداة فتُرشد المستخدم لفتح الرئيسية */ lang = ["ar", "fr", "en"].includes(b.lang) ? b.lang : lc(msg), snap = sanitizeStats(b.stats, ctx.nowS()), setSnap = caps.length ? sanitizeSettings(b.settings, ctx.nowS()) : null, h = { ...helpers(req), stats: () => snap, settings: () => setSnap };
       if (!llmConfigured(ctx.config)) throw new HttpError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
       const mem = await convLoad(req.tenant.id, actor.sub), contents = ctxOf(mem, msg), steps = [], pending = [], usage = { in: 0, out: 0 }, llmCalls = [], t00 = Date.now();
       let calls = 0, reply = "", rounds = 0, state = "done";
       try {
         for (; rounds < MAX_ROUNDS; rounds++) {
-          emit?.("round", { n: rounds + 1 }); const gen = { system: SYSTEM + uiNote(b.lang), contents, tools: tools.map(decl) }, out = emit ? await generateStream(ctx.config, ctx.fetchFn, { ...gen, onText: (t) => emit("delta", { t }) }) : await generate(ctx.config, ctx.fetchFn, gen); if (out.usage) { usage.in += out.usage.in; usage.out += out.usage.out; } if (out.meta) llmCalls.push({ model: out.meta.model, provider: out.meta.provider, ms: out.meta.ms, in: out.usage?.in ?? null, out: out.usage?.out ?? null, fell_back: out.meta.fellBack, attempts: out.meta.attempts, waited_ms: out.meta.waited_ms });
+          emit?.("round", { n: rounds + 1 }); const gen = { system: SYSTEM + (LANG_DIR[lang] ?? "") + uiNote(b.lang), contents, tools: tools.map(decl) }, out = emit ? await generateStream(ctx.config, ctx.fetchFn, { ...gen, onText: (t) => emit("delta", { t }) }) : await generate(ctx.config, ctx.fetchFn, gen); if (out.usage) { usage.in += out.usage.in; usage.out += out.usage.out; } if (out.meta) llmCalls.push({ model: out.meta.model, provider: out.meta.provider, ms: out.meta.ms, in: out.usage?.in ?? null, out: out.usage?.out ?? null, fell_back: out.meta.fellBack, attempts: out.meta.attempts, waited_ms: out.meta.waited_ms });
           if (!out.calls.length) { reply = out.text; break; }
           contents.push({ role: "model", parts: out.parts.filter((p) => p.functionCall || typeof p.text === "string") });
           const resp = [];

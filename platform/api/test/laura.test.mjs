@@ -143,7 +143,7 @@ const stat = (n, o = {}) => ({ taken_at: new Date(E.clock.t - (o.ageS ?? 5) * 10
 [, b] = await chat("ما نسب التسليم؟", await OWNER(), { stats: stat(9) }); ok("نسب التسليم من الرئيسية", /تم التسليم: 2/.test(b.reply), b.reply);
 mockFlags.prefer = true; [, b] = await chat("مبيعات اليوم؟", await OWNER(), { stats: stat(9) }); ok("مبيعات اليوم: لقطة الفترة «اليوم» (9 800) لا فترة 7 أيام", stepNames(b).join() === "platform_stats" && /المبيعات: 9 800 دج/.test(b.reply) && !/51 300/.test(b.reply), b.reply);
 [, b] = await chat("كم طلب اليوم؟", await OWNER(), { stats: stat(9) }); mockFlags.prefer = false; ok("عدد الطلبات اليوم من الرئيسية (3)", /الطلبات: 3/.test(b.reply), b.reply);
-[, b] = await chat("كم أرسلت من طلب اليوم؟", await OWNER()); ok("بلا لقطة: خطأ صريح بتوجيه (افتح الرئيسية) لا رقماً مخمَّناً", stepNames(b).join() === "platform_stats!no_snapshot" && /افتح لوحة التحكم/.test(b.reply) && !/\b9\b/.test(b.reply), b);
+[, b] = await chat("كم أرسلت من طلب اليوم؟", await OWNER(), { client: "admin" }); ok("بلا لقطة (من اللوحة): خطأ صريح بتوجيه (افتح الرئيسية) لا رقماً مخمَّناً", stepNames(b).join() === "platform_stats!no_snapshot" && /افتح لوحة التحكم/.test(b.reply) && !/\b9\b/.test(b.reply), b);
 [, b] = await chat("كم أرسلت من طلب اليوم؟", await OWNER(), { stats: stat(9, { ageS: 1800 }) }); ok("لقطة قديمة (>10 د): الأداة تعيد تنبيه القِدَم ليبلّغه النموذج للمستخدم", /أقدم من 10 دقائق/.test(b.reply), b.reply);
 [, b] = await chat("كم أرسلت من طلب اليوم؟", await AGENT(), { stats: stat(9) }); ok("موظف اتصال (بلا صلاحية analytics): لا أداة إحصائيات ← لا أرقام", stepNames(b).length === 0 && /لا أملك أداة/.test(b.reply) && !/41 200/.test(JSON.stringify(b)), b);
 [, b] = await chat('TEST_CALL:platform_stats:{"section":"الربح"}', await AGENT(), { stats: stat(9) }); ok("موظف + استدعاء قسري لـplatform_stats: forbidden", stepNames(b).join() === "platform_stats!forbidden", b);
@@ -368,4 +368,5 @@ ok("الكتابة لا تعتمد على اللقطة: طلب تأكيد يتح
 }
 /* حدّ المعدّل (آخر الاختبارات: يستهلك النافذة) */
 { bump = false; let last = 200; for (let i = 0; i < 25; i++) { [last] = await chat("كم طلب لدي؟", await OWNER(), { key: await mkKey(A, ["*"]).then(() => A.key) }); if (last === 429) break; } ok("حدّ المعدّل: 429 بعد ~20 رسالة/دقيقة", last === 429, last); }
+[, b] = await chat("كم أرسلت من طلب اليوم؟", await OWNER()); ok("عميل API بلا لقطة: platform_stats لا تُعرض (لا نداء ضائع)", !stepNames(b).join().includes("platform_stats"), b);
 done();
