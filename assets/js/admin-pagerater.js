@@ -139,7 +139,7 @@ ${r.cats.map(k => `<div class="pr-cat" data-cat="${k.id}"><div><b>${esc(k.name)}
     S.busy = false; draw();
   }
   function fix(t) {
-    try { if (t === "seo") { const p = S.res && S.res.page && S.res.page.own ? S.res.page.slug : ""; if (p && typeof Admin !== "undefined") { Admin.editProduct(p); return; } Admin.tab("seo"); return; } if (t === "catalog") { Admin.tab("imgtools"); const e = $("iq-card") || $("ib-card"); if (e) e.scrollIntoView({ behavior: "smooth" }); return; } if (typeof AdminNav !== "undefined") AdminNav.deepTool(t); } catch (e) { }
+    try { if (t === "seo") { const p = S.res && S.res.page && S.res.page.own ? S.res.page.slug : ""; if (p && typeof Admin !== "undefined") { Admin.editProduct(p); return; } Admin.tab("siteseo"); return; } if (t === "catalog") { Admin.tab("imgtools"); const e = $("iq-card") || $("ib-card"); if (e) e.scrollIntoView({ behavior: "smooth" }); return; } if (typeof AdminNav !== "undefined") AdminNav.deepTool(t); } catch (e) { }
   }
   function init() { if (!$("tab-imgtools")) return setTimeout(init, 300); draw(); const a = typeof Admin !== "undefined" ? Admin : null; if (a && !a.__prWrapped && a.tab) { a.__prWrapped = true; const o = a.tab.bind(a); a.tab = function (t) { const r = o.apply(a, arguments); if (t === "imgtools") draw(); return r; }; } }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 0)); else setTimeout(init, 0);
