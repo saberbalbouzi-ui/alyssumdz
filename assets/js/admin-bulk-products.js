@@ -95,6 +95,10 @@ const AdminBulkProducts = (() => {
       html body #bulk-products-app .bpx-st.cur:not(#_){background:linear-gradient(180deg,#118044,#0b6034);color:#fff;border-color:transparent}html body #bulk-products-app .bpx-st.cur:not(#_) i{background:#fff;color:#0b6034}
       html.white body #bulk-products-app .bp-btn:not(.primary):not(.sel):not(#_){background:#fff;color:#17261d;border:1px solid #d3dcd5;box-shadow:0 2px 6px rgba(15,60,30,.07);text-shadow:none}html.white body #bulk-products-app .bp-btn:not(.primary):not(.sel):not(#_) svg{color:#118044}
       html body #bulk-products-app .bpx-modes .bp-btn.sel:not(#_){background:linear-gradient(180deg,#118044,#0b6034);color:#fff;border-color:transparent;text-shadow:none;box-shadow:0 3px 8px rgba(11,96,52,.3)}
+      /* خلفية خضراء داكنة ← نص أبيض دائماً (قواعد المظاهر العامة كانت تُظهره أسود على الأخضر) */
+      html body #bulk-products-app .bpx-modes .bp-btn.sel:not(#_),html body #bulk-products-app .bpx-modes .bp-btn.sel:not(#_) *,html body #bulk-products-app .bpx-st.cur:not(#_),html body #bulk-products-app .bpx-st.cur:not(#_) span,html body #bulk-products-app .bpx-ph .bpx-pi:not(#_),html body #bulk-products-app .bpx-ph .bpx-pi:not(#_) *{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
+      html body #bulk-products-app .bpx-modes .bp-btn.sel:not(#_) svg,html body #bulk-products-app .bpx-ph .bpx-pi:not(#_) svg{color:#fff!important;stroke:#fff!important}
+      html body #bulk-products-app .bpx-st.cur:not(#_) i{background:#fff!important;color:#0b6034!important;-webkit-text-fill-color:#0b6034!important}
       @media(min-width:640px){#bulk-products-app .bpx-body{grid-template-columns:minmax(0,1fr) 250px}}
     </style>
     <div class="bpx">

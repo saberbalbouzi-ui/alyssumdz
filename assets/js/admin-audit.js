@@ -142,7 +142,7 @@ html.white #aa{--c-crit:#c0262d;--c-mid:#b45309;--c-ok:#15803d;--c-ln:#d5dbe4;--
 #aa .aq-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:14px;border:1px solid var(--c-ln);background:var(--c-bg);color:inherit;font:inherit;font-weight:800;cursor:pointer;min-height:42px;transition:transform .15s}
 #aa .aq-btn:hover{transform:translateY(-1px)}#aa .aq-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}#aa .aq-btn.sm{padding:6px 12px;min-height:34px;border-radius:12px}
 #aa .aq-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#aa .aq-tab{padding:9px 14px;border-radius:999px;border:1px solid var(--c-ln);background:var(--c-bg);color:inherit;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
-#aa .aq-tab.on{background:linear-gradient(180deg,#16a34a,#0f7a36);color:#ecfdf5;border-color:transparent}
+#aa .aq-tab.on{background:linear-gradient(180deg,#16a34a,#0f7a36);color:#ecfdf5;border-color:transparent}html body #aa .aq-tab.on:not(#_),html body #aa .aq-tab.on:not(#_) *{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 #aa .aq-fl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#aa .aq-fl input,#aa .aq-fl select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--c-ln);background:transparent;color:inherit;font:inherit;min-height:42px}
 #aa .aq-fl input{grid-column:1/-1}html.white #aa .aq-fl input,html.white #aa .aq-fl select{background:#fff}#aa .aq-fl select option{color:#111;background:#fff}
 #aa .aq-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;opacity:.85;margin:6px 2px}
