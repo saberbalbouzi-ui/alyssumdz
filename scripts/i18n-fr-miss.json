@@ -2721,5 +2721,9 @@
  "منتجاً محدداً": "produit(s) sélectionné(s)",
  "منتجاً مستثنى": "produit(s) exclu(s)",
  "كيف تُحسب العروض: يُحدَّد العرض برقم ترتيبه في بطاقة المنتج (الثاني إلى الخامس)، ويُحسب سعره من سعر العلبة الواحدة لكل منتج بالقاعدة المختارة (× رقم، أو + مبلغ ثابت، أو بنفس السعر، أو بخصم نسبة)، ثم يظهر مثال حيّ بسعر أول منتج محدد. العروض المعدَّلة يدوياً في المنتج لا تُمسّ إلا بخيار «استبدال حتى العروض المعدَّلة فردياً».": "Comment les offres sont calculées : l'offre est identifiée par son rang dans la fiche produit (de la deuxième à la cinquième) et son prix est calculé à partir du prix d'une seule boîte de chaque produit selon la règle choisie (× un nombre, + un montant fixe, au même prix, ou avec une remise en %), puis un exemple en direct s'affiche avec le prix du premier produit sélectionné. Les offres modifiées à la main dans un produit ne sont touchées qu'avec l'option « Remplacer même les offres modifiées individuellement ».",
- "تعديل عروض الكميات (حزم)": "Modifier les offres de quantités (packs)"
+ "تعديل عروض الكميات (حزم)": "Modifier les offres de quantités (packs)",
+ "حفظ الرسالة": "Enregistrer le message",
+ "✓ حُفظ": "✓ Enregistré",
+ "✅ حُفظت الرسالة": "✅ Message enregistré",
+ "النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وتُحفظ تعديلاتك تلقائياً أثناء الكتابة (تظهر «✓ حُفظ» بجانب الرسالة)، ويمكنك الضغط على «حفظ الرسالة» للتأكيد، وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».": "Le texte affiché est celui par défaut et vous le modifiez à votre guise ; vos modifications sont enregistrées automatiquement pendant la saisie (« ✓ Enregistré » apparaît à côté du message), vous pouvez aussi appuyer sur « Enregistrer le message » pour confirmer, et « Rétablir le texte par défaut » le restaure. Les statuts se mettent à jour avec la synchronisation des sociétés (toutes les 15 minutes) et avec le bouton « Actualiser le statut »."
 }

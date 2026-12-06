@@ -27,6 +27,9 @@ const AdminDlvAlerts = (() => {
   }
   let saveT = 0;
   function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { if (typeof Priv !== "undefined" && Priv.set) Priv.set(KEY, D); } catch (e) { } }, 600); }
+  function saveNow() { clearTimeout(saveT); try { if (typeof Priv !== "undefined" && Priv.set) return Priv.set(KEY, D); } catch (e) { } }
+  /* لا تضيع الكتابة إن أُغلقت الصفحة قبل انقضاء مهلة الحفظ */
+  window.addEventListener("pagehide", () => { if (saveT) saveNow(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) saveNow(); });
 
   /* تصنيف حالة الطرد: desk = وصل المكتب وينتظر الزبون، noans = حاول الموزّع الاتصال فلم يُجب، "" = غير ذلك */
   const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -152,6 +155,7 @@ const AdminDlvAlerts = (() => {
 .dla-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;cursor:pointer}.dla-h b{font-size:1rem}.dla-n{display:inline-block;min-width:22px;padding:0 .45rem;border-radius:99px;background:rgb(var(--g-amber-rgb));color:#1f2123;font-weight:900;text-align:center}.dla-h .dla-sp{flex:1}
 .dla-list{display:grid;gap:.55rem;margin-top:.6rem}.dla-row{display:grid;gap:.3rem;padding:.6rem .7rem;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}.dla-row.noans{border-color:rgba(var(--g-rose-rgb),.6)}.dla-row.desk{border-color:rgba(var(--g-mint-rgb),.55)}.dla-row.att{border-color:rgba(var(--g-amber-rgb),.75)}.dla-row.out{border-color:rgba(var(--g-blue-rgb),.6)}.dla-warn{color:rgb(var(--g-amber-rgb));font-weight:700}.dla-gh{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 .1rem;font-weight:900;font-size:.95rem}.dla-gh .dla-n{font-size:.8rem}.dla-sec{display:flex;align-items:center;gap:.5rem;margin:1.1rem 0 .2rem;padding:.55rem .8rem;border-radius:12px;font-weight:900;font-size:1.08rem;color:#fff;background:linear-gradient(135deg,#0f6b3a,#0b4d2b)}.dla-sec.home{background:linear-gradient(135deg,#1d4ed8,#1e3a8a)}.dla-sec .dla-n{background:#fff;color:#111;font-size:.82rem}html body .dla-sec:not(#_),html body .dla-sec:not(#_) span:not(.dla-n){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}html body .dla-sec .dla-n:not(#_){color:#111!important;-webkit-text-fill-color:#111!important}.dla-sec:first-child{margin-top:.4rem}.dla-gh{padding:.35rem .7rem;border-radius:10px;border-inline-start:4px solid currentColor;background:rgba(128,140,150,.12);font-size:1rem}.dla-gh.att{color:rgb(var(--g-amber-rgb))}.dla-gh.out{color:rgb(var(--g-blue-rgb))}.dla-gh.desk{color:rgb(var(--g-mint-rgb))}.dla-gh.att .dla-n{background:rgb(var(--g-amber-rgb))}.dla-gh.out .dla-n{background:rgb(var(--g-blue-rgb));color:#fff}.dla-gh.desk .dla-n{background:rgb(var(--g-mint-rgb))}.dla-t>span:nth-child(2){color:rgb(var(--g-mint-rgb))}.dla-sm b{color:rgb(var(--g-mint-rgb));font-size:1.02rem}html.white .dla-gh.att{color:#b45309}html.white .dla-gh.out{color:#1d4ed8}html.white .dla-gh.desk,html.white .dla-t>span:nth-child(2),html.white .dla-sm b{color:#166534}html.white .dla-gh .dla-n{color:#fff}html.white .dla-gh.att .dla-n{background:#b45309}html.white .dla-gh.desk .dla-n{background:#166534}html.white .dla-gh.out .dla-n{background:#1d4ed8}.dla-row.late{box-shadow:inset 0 0 0 2px rgba(var(--g-rose-rgb),.7)}
 .dla-t{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-weight:800}.dla-chip{display:inline-block;padding:.05rem .55rem;border-radius:99px;font-size:.74rem;font-weight:800;border:1px solid currentColor}.dla-m{font-size:.8rem;opacity:.85}.dla-act{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
+.dla-ok{font-weight:800;font-size:.8rem;color:rgb(var(--g-mint-rgb))}html.white .dla-ok{color:#0b6034}
 .dla-tabs{display:flex;gap:.4rem;margin:.2rem 0 .8rem;padding:.25rem;border-radius:16px;background:rgba(128,140,150,.12)}.dla-tab{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;box-shadow:none}.dla-tab.on{background:linear-gradient(135deg,#effe17,#e2fe17);color:#1f2123}.dla-tab .dla-n{background:rgb(var(--g-rose-rgb));color:#fff}.dla-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .7rem}.dla-bar .dla-sp{flex:1}.dla-act a.small,.dla-act button.small{text-decoration:none;display:inline-flex;align-items:center}.dla-cx{font-size:.76rem;color:rgb(var(--g-mint-rgb))}.dla-set{margin-top:.7rem;display:grid;gap:.8rem}.dla-sg{border:1px solid rgba(128,140,150,.3);border-radius:18px;padding:.3rem .9rem;background:rgba(128,140,150,.06)}.dla-sr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:56px;padding:.5rem 0}.dla-sr+.dla-sr{border-top:1px solid rgba(128,140,150,.25)}.dla-st{flex:1;min-width:0;font-weight:800;line-height:1.5}.dla-num{display:inline-flex;align-items:center;gap:.4rem;flex:none;font-weight:800}.dla-num input{width:76px!important;min-height:44px;text-align:center;border-radius:12px}.dla-sw{flex:none}.dla-sm{display:grid;gap:.5rem;padding:.7rem 0}.dla-sm+.dla-sm{border-top:1px solid rgba(128,140,150,.25)}.dla-sm b{font-size:.95rem}.dla-vars{display:flex;flex-wrap:wrap;gap:.35rem}.dla-vars code{padding:.1rem .5rem;border-radius:8px;background:rgba(128,140,150,.18);font-size:.8rem}.dla-set textarea{width:100%;min-height:96px;border-radius:14px;padding:.6rem .7rem;font:inherit;line-height:1.6;overflow:hidden;resize:none}`;
     document.head.appendChild(st);
   }
@@ -186,10 +190,10 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
       vars = '<div class="dla-vars" dir="ltr"><code>{name}</code><code>{product}</code><code>{total}</code><code>{office}</code><code>{address}</code><code>{company}</code><code>{where}</code><code>{tracking}</code></div>';
     return `<div class="dla-set"><div class="dla-sg">${row("on", c.on, "تفعيل تنبيهات التسليم")}${row("sound", c.sound, "صوت عند ظهور تنبيه جديد")}${row("notif", c.notif, "إشعار المتصفح عندما تكون اللوحة في الخلفية")}
 <div class="dla-sr"><span class="dla-st">اعتبر التأخّر في المكتب متجاوزاً بعد</span><span class="dla-num"><input type="number" min="1" max="30" data-dlas="deskDays" value="${esc(c.deskDays)}"><span>يوم</span></span></div></div>
-<div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk">${esc(c.msgDesk || D.desk)}</textarea><div><button type="button" class="small gray" data-dla="msgreset" data-k="msgDesk">↺ استرجاع النص الافتراضي</button></div></div>
-<div class="dla-sm"><b>رسالة «خرج للتوصيل»</b>${vars}<textarea data-dlas="msgOut">${esc(c.msgOut || D.out)}</textarea><div><button type="button" class="small gray" data-dla="msgreset" data-k="msgOut">↺ استرجاع النص الافتراضي</button></div></div>
-<div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt">${esc(c.msgAtt || D.att)}</textarea><div><button type="button" class="small gray" data-dla="msgreset" data-k="msgAtt">↺ استرجاع النص الافتراضي</button></div></div>
-<div class="dla-m">النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
+<div class="dla-sg"><div class="dla-sm"><b>رسالة «وصل إلى المكتب»</b>${vars}<textarea data-dlas="msgDesk">${esc(c.msgDesk || D.desk)}</textarea><div><button type="button" class="small" data-dla="msgsave" data-k="msgDesk">حفظ الرسالة</button> <button type="button" class="small gray" data-dla="msgreset" data-k="msgDesk">↺ استرجاع النص الافتراضي</button> <span class="dla-ok" data-ok="msgDesk"></span></div></div>
+<div class="dla-sm"><b>رسالة «خرج للتوصيل»</b>${vars}<textarea data-dlas="msgOut">${esc(c.msgOut || D.out)}</textarea><div><button type="button" class="small" data-dla="msgsave" data-k="msgOut">حفظ الرسالة</button> <button type="button" class="small gray" data-dla="msgreset" data-k="msgOut">↺ استرجاع النص الافتراضي</button> <span class="dla-ok" data-ok="msgOut"></span></div></div>
+<div class="dla-sm"><b>رسالة «محاولة تسليم فاشلة»</b>${vars}<textarea data-dlas="msgAtt">${esc(c.msgAtt || D.att)}</textarea><div><button type="button" class="small" data-dla="msgsave" data-k="msgAtt">حفظ الرسالة</button> <button type="button" class="small gray" data-dla="msgreset" data-k="msgAtt">↺ استرجاع النص الافتراضي</button> <span class="dla-ok" data-ok="msgAtt"></span></div></div>
+<div class="dla-m">النصّ الظاهر هو الافتراضي وتعدّله كما تشاء؛ وتُحفظ تعديلاتك تلقائياً أثناء الكتابة (تظهر «✓ حُفظ» بجانب الرسالة)، ويمكنك الضغط على «حفظ الرسالة» للتأكيد، وزر «استرجاع النص الافتراضي» يعيده. الحالات تتحدّث مع مزامنة الشركات (كل 15 دقيقة) وبزرّ «تحديث الحالة».</div></div></div>`;
   }
   function draw() {
     const a = A(); if (!a) return; const host = ensureHost(); if (!host) return; css();
@@ -203,9 +207,12 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
       if (el._sg === sig) { const tmp = document.createElement("div"); tmp.innerHTML = h; const nw = tmp.querySelectorAll('[data-i18n-skip="1"]'), old = el.querySelectorAll('[data-i18n-skip="1"]'); if (nw.length === old.length) { nw.forEach((n, i) => { if (old[i].textContent !== n.textContent) old[i].textContent = n.textContent; }); el._dh = h; return false; } }
       el._dh = h; el._sg = sig; const put = () => { el.innerHTML = h; }; if (window.AdminKeep && AdminKeep.run) AdminKeep.run(el, put); else put(); return true;
     };
-    if (setH(pg, pageHtml(L, c))) growSoon();
+    /* أثناء الكتابة في خانة إعدادات لا نعيد رسم القسم (كان يُفقد المؤشر والتركيز) */
+    const typing = el => { const ae = document.activeElement; return !!(el && ae && el.contains(ae) && /^(TEXTAREA|INPUT)$/.test(ae.tagName)); };
+    if (!typing(pg) && setH(pg, pageHtml(L, c))) growSoon();
     /* في «الطلبات المسجلة» تبقى البطاقة قابلة للطيّ؛ صفحة الجرس لها تبويبان (التنبيهات ثم الإعدادات في الآخر) */
     const OPEN = open ? settingsHtml() : "", T = ' data-dla="toggle"';
+    if (typing(host)) return;
     if (!c.on) { setH(host, `<div class="dla-box empty"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b><span class="dla-sp"></span><span class="dla-m">مطفأة</span></div>${OPEN}</div>`); return; }
     setH(host, `<div class="dla-box ${L.length ? "" : "empty"}"><div class="dla-h"${T}><b>🔔 تنبيهات التسليم</b>${L.length ? `<span class="dla-n">${L.length}</span>` : ""}<span class="dla-m">${L.length ? "اتّخذ إجراءً قبل فشل التوصيل" : "لا تنبيهات حالياً: لا طرد ينتظر الزبون في مكتب ولا محاولة تسليم فاشلة"}</span><span class="dla-sp"></span><span class="dla-m">${open ? "▲" : "⚙ الإعدادات ▼"}</span></div>${listHtml(L)}${OPEN}</div>`);
   }
@@ -241,17 +248,23 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
     let h = $("dlv-alerts"); if (h) return h; const b = $("ship-banner"); if (!b || !b.parentNode) return null;
     h = document.createElement("div"); h.id = "dlv-alerts"; b.parentNode.insertBefore(h, b.nextSibling); h.addEventListener("click", onClick); h.addEventListener("change", onChange); h.addEventListener("input", onInput); return h;
   }
-  function onInput(e) { const t = e.target; if (t && t.tagName === "TEXTAREA" && t.dataset && t.dataset.dlas) grow(t.parentNode); }
+  function onInput(e) { const t = e.target; if (t && t.tagName === "TEXTAREA" && t.dataset && t.dataset.dlas) { grow(t.parentNode); const k = applyCfg(t); if (k) { save(); clearTimeout(t._ok); t._ok = setTimeout(() => okMark(k), 700); } } }
   window.addEventListener("resize", () => grow());
-  function onChange(e) {
-    const t = e.target, k = t && t.dataset && t.dataset.dlas; if (!k) return; D.cfg = D.cfg || {};
+  function applyCfg(t) {
+    const k = t && t.dataset && t.dataset.dlas; if (!k) return ""; D.cfg = D.cfg || {};
     if (t.type === "checkbox") { D.cfg[k] = t.checked; if (k === "notif" && t.checked && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (x) { } } }
     else if (t.type === "number") D.cfg[k] = Math.max(1, Math.min(30, +t.value || 2)); else { const v = t.value.trim(), dk = k === "msgDesk" ? "desk" : k === "msgOut" ? "out" : k === "msgAtt" ? "att" : "", def = dk ? (siteFr() ? DEF_FR : DEF_AR)[dk] : ""; D.cfg[k] = (dk && v === def.trim()) ? "" : v; }      /* مطابق للافتراضي ← يُحفظ فارغاً فيتبع أي تحسين لاحق للنص الافتراضي */
-    save(); if (k === "on" || k === "deskDays") draw(); else grow();
+    return k;
+  }
+  const okMark = (k, now) => { try { const el = document.querySelector('#dlv-alerts-p [data-ok="' + k + '"], #dlv-alerts [data-ok="' + k + '"]'); if (!el) return; el.textContent = "✓ حُفظ"; clearTimeout(el._t); el._t = setTimeout(() => { el.textContent = ""; }, 2500); } catch (x) { } };
+  function onChange(e) {
+    const t = e.target, k = applyCfg(t); if (!k) return;
+    save(); if (/^msg/.test(k)) okMark(k); if (k === "on" || k === "deskDays") draw(); else grow();
   }
   function onClick(e) {
     const b = e.target.closest("[data-dla]"); if (!b) return; const k = b.dataset.dla, id = b.dataset.id, s = id && D.seen[id];
-    if (k === "pt") { ptab = b.dataset.t === "set" ? "set" : "list"; draw(); return; }
+    if (k === "pt") { ptab = b.dataset.t === "set" ? "set" : "list"; draw(); try { const tb = document.querySelector("#dlv-alerts-p .dla-tabs"); if (tb && tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block: "start" }); } catch (x) { } return; }
+    if (k === "msgsave") { const kk = b.dataset.k, ta = b.closest(".dla-sm") && b.closest(".dla-sm").querySelector("textarea"); if (ta) applyCfg(ta); saveNow(); okMark(kk); try { if (typeof toast === "function") toast("✅ حُفظت الرسالة"); } catch (x) { } return; }
     if (k === "msgreset") { const kk = b.dataset.k; D.cfg = D.cfg || {}; D.cfg[kk] = ""; save(); const pgh = $("dlv-alerts-p"); if (pgh) { pgh._dh = null; pgh._sg = null; } draw(); try { growSoon(); } catch (x) { } return; }
     if (k === "raw") { const r = D.info && D.info[id] && D.info[id].raw; try { navigator.clipboard.writeText(r || "لا ردّ محفوظ بعد — حدّث الحالة ثم أعد المحاولة"); if (typeof toast === "function") toast(r ? "✅ نُسخ ردّ الشركة" : "ℹ️ لا ردّ محفوظ بعد"); } catch (x) { } return; }
     if (k === "refresh") { try { A().refreshShipped(); } catch (x) { } return; }
