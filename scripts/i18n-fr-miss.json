@@ -2697,5 +2697,17 @@
  "المنتجات التي تحتاج إلى تدخل": "Produits nécessitant une intervention",
  "درجة الجودة": "Score de qualité",
  "لا توجد مشكلات.": "Aucun problème.",
- "شغّل الفحص أولاً": "Lancez d'abord le contrôle"
+ "شغّل الفحص أولاً": "Lancez d'abord le contrôle",
+ "🚚 خرج للتوصيل (Sorti en livraison)": "🚚 Sorti en livraison",
+ "🚚 خرج للتوصيل": "🚚 Sorti en livraison",
+ "رسالة «خرج للتوصيل»": "Message « Sorti en livraison »",
+ "خرج للتوصيل (Sorti en livraison)": "Sorti en livraison",
+ "خرج للتوصيل": "Sorti en livraison",
+ "العلامة": "Étiquette",
+ "كل العلامات": "Toutes les étiquettes",
+ "تقريب السعر الجديد لأقرب 50 دج": "Arrondir le nouveau prix aux 50 DA",
+ "تقريب السعر بعد الخصم لأقرب 50 دج": "Arrondir le prix après remise aux 50 DA",
+ "جارٍ فتح اللوحة… يستغرق أطول من المعتاد": "Ouverture du panneau… cela prend plus de temps que d'habitude",
+ "⚠️ تعذّر فتح اللوحة — أعد المحاولة أو سجّل الدخول من جديد": "⚠️ Impossible d'ouvrir le panneau — réessayez ou reconnectez-vous",
+ "إعادة المحاولة": "Réessayer"
 }

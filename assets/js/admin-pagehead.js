@@ -1,7 +1,7 @@
 /* Page head for tabs opened outside the side menu (platform rule): title + "back" button returning to the previous tab and scroll position.
    New page of this kind: add its tab id and title to TITLES below (shared by all customers: nothing store-specific). */
 const AdminPageHead = (() => {
-  const TITLES = { alerts: "التنبيهات", notify: "إشعارات الزبائن", pending: "تعديلات بانتظار التأكيد" };
+  const TITLES = { alerts: "التنبيهات", pending: "تعديلات بانتظار التأكيد" };
   const stack = [];     /* سجل الصفحات: {t, btn, y} حيث كنا قبل فتح الصفحة الحالية — «رجوع» يعيدك إلى آخر صفحة وموضعها */
   let going = false, gestureAt = 0;
   /* لا يُسجَّل في السجل إلا تنقّل يقوم به المستخدم (نقرة/لمس/لوحة مفاتيح قبل لحظات)؛ استدعاءات التبويب البرمجية (تحديث/إعادة رسم/توجيه) كانت تُدخل صفحات لم يزرها فيرجع الزر إلى صفحة مختلفة */
