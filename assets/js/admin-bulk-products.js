@@ -377,11 +377,12 @@ html body #bulk-products-app .bpx-op .bpx-more:not(#_){flex-basis:100%}
   function whoAmI(){try{const me=window.AdminRoles&&AdminRoles.state&&AdminRoles.state.me;return me&&!me.owner&&me.email?me.email:"المالك";}catch(e){return "المالك";}}
   async function addLog(entry){const L=await getLogs();L.unshift(entry);S.logs=L.slice(0,100);try{if(typeof Priv!=="undefined")await Priv.set("bulklog",S.logs);}catch(e){}}
   async function renderLog(){const box=$("bp-log");if(!box)return;const L=await getLogs();box.innerHTML=L.length?L.map(e=>`<div class="bpx-lr"><span>${esc(new Date(e.ts).toLocaleString(FR()?"fr-FR":"ar-DZ",{dateStyle:"medium",timeStyle:"short"}))} · ${esc(FR()&&typeof AdminI18n!=="undefined"?AdminI18n.t(e.who):e.who)} · ${e.n} منتجاً${e.excl?" (مستثنى "+e.excl+")":""}</span><span class="bpx-res">${(e.chips||[]).map(c=>`<span class="bpx-chip ${c[1]||""}">${esc(c[0])}</span>`).join("")}</span><small style="opacity:.7">${esc((e.names||[]).join(FR()?", ":"، "))}${e.n>(e.names||[]).length?" …":""}</small></div>`).join(""):'<span class="bpx-sub">لا تعديلات جماعية منفَّذة بعد.</span>';}
+  function refreshApp(){const a=A();try{a.renderProducts&&a.renderProducts();}catch(e){}try{a.renderStats&&a.renderStats();}catch(e){}try{a.renderFinance&&a.renderFinance();}catch(e){}}
   async function execute(){const R=buildReview();if(R.errs.length)return toast(R.errs[0]);const rows=R.rows.filter(r=>!r.none&&!r.err&&!S.excl.has(r.slug));if(!rows.length)return toast("لا توجد تغييرات للتنفيذ");
     const a=A(),before=copy(a.products||[]),patches=new Map(changes);rows.forEach(r=>patches.set(r.slug,r.merged));const next=buildNext(original,patches);
     for(const [slug] of patches){const p=next.find(x=>String(x.slug)===String(slug));const err=p&&validate(p);if(err){toast(p.title+": "+err);return;}}
     const b=$("bp-ex");if(b)b.disabled=true;a.products=next;const ok=await a.publishDataJs();if(!ok){a.products=before;if(b)b.disabled=false;return;}
-    original=copy(a.products);changes.clear();
+    original=copy(a.products);changes.clear();refreshApp();
     await addLog({ts:new Date().toISOString(),who:whoAmI(),n:rows.length,excl:S.excl.size,chips:R.ops.map(opChip),names:rows.slice(0,5).map(r=>r.p.title)});
     S.excl.clear();S.rev="";closeReview();renderAll2();toast("✅ نُفِّذت التعديلات على "+rows.length+" منتجاً");}
   function renderSheet(){const box=$("bp-sheet");if(!box)return;if(!S.sheet){box.innerHTML="";return;}const rows=filtered();
@@ -472,7 +473,7 @@ html body #bulk-products-app .bpx-op .bpx-more:not(#_){flex-basis:100%}
   }
   async function save(){if(!changes.size)return;const a=A(),before=copy(a.products||[]),next=buildNext(original,changes);
     for(const [slug,patch] of changes){const p=next.find(x=>String(x.slug)===String(slug));if(!p)continue;const err=validate(p);if(err){toast(p.title+": "+err);return;}}
-    a.products=next;const ok=await a.publishDataJs();if(!ok){a.products=before;return;}original=copy(a.products);changes.clear();selected.clear();render();toast("✅ تم حفظ التغييرات دفعة واحدة");
+    a.products=next;const ok=await a.publishDataJs();if(!ok){a.products=before;return;}original=copy(a.products);changes.clear();selected.clear();refreshApp();render();toast("✅ تم حفظ التغييرات دفعة واحدة");
   }
   function init(){if(initialized)return;const a=A();if(!a||!Array.isArray(a.products)||typeof a.tab!=="function")return setTimeout(init,300);initialized=true;original=copy(a.products);host=$("bulk-products-app");render();
     const oldTab=a.tab;a.tab=function(t,btn){if(t!=="bulkp"&&changes.size&&!confirm("لديك "+patchCount()+" تغيير غير محفوظ. هل تريد مغادرة التبويب؟"))return;if(t!=="bulkp")$("tab-bulkp")?.classList.add("hidden");const r=oldTab.apply(this,arguments);if(t==="bulkp"){$("tab-bulkp")?.classList.remove("hidden");render();}return r;};

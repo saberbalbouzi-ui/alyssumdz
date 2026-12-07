@@ -31,7 +31,8 @@ const { chromium } = require("playwright");
     out.untouched = A.products.map(p => p.price).join(",");
     /* استثناء منتج */
     B.state.excl.add("p2"); out.btn = "3";
-    await B.execute(); await wait(200);
+    let rp = 0; const orp = A.renderProducts; A.renderProducts = function () { rp++; try { return orp.apply(this, arguments); } catch (e) { } };
+    await B.execute(); await wait(200); out.rp = rp;
     out.after = A.products.map(p => p.price).join(","); out.published = published; out.modalClosed = !document.querySelector("[data-review]");
     out.logTxt = ($("bp-log").textContent || "").replace(/\s+/g, " ");
     out.logs = (await Priv.get("bulklog", [])).length;
@@ -68,7 +69,7 @@ const { chromium } = require("playwright");
   t("لا منتج مستهدف حتى يختار صاحب المتجر (طلب صاحب المتجر)", R.initialT === 0, R.initialT); t("تصفية بالاسم", R.byName === 1, R.byName); t("تصفية بالحالة", R.byOff === 1, R.byOff);
   t("لا مراجعة بلا تعديل", /تعديلاً/.test(R.noOpToast || ""), R.noOpToast); t("رفض قيمة غير صالحة وعدم فتح المراجعة", /-100/.test(R.badToast || "") && R.noModalOnErr, [R.badToast, R.noModalOnErr]);
   t("المراجعة تعرض منتجاً واحداً فقط وزر التأكيد يعدّ الكل", R.modal && R.rows === 1 && /4/.test(R.cnt || ""), [R.modal, R.rows, R.cnt]); t("السعر القديم ← الجديد ظاهر", /1.?000.*1.?100/.test(R.firstText), R.firstText);
-  t("لا تغيير قبل التأكيد", R.untouched === "1000,2000,3000,4000", R.untouched); t("زر التأكيد يعدّ المستثنى", /3/.test(R.btn || ""), R.btn);
+  t("قائمة المنتجات تُحدَّث بعد التنفيذ", R.rp >= 1, R.rp); t("لا تغيير قبل التأكيد", R.untouched === "1000,2000,3000,4000", R.untouched); t("زر التأكيد يعدّ المستثنى", /3/.test(R.btn || ""), R.btn);
   t("التنفيذ يطبّق على غير المستثنى فقط", R.after === "1100,2000,3300,4400", R.after); t("نُشر مرة واحدة وأُغلقت النافذة", R.published === 1 && R.modalClosed, [R.published, R.modalClosed]);
   t("السجل يُظهر العملية ومن نفّذها", /3 منتجاً/.test(R.logTxt) && /المالك|@/.test(R.logTxt), R.logTxt);
   t("الخصم ثم الإيقاف تُحسب بالتسلسل", R.discRows === 4 && R.p1 && R.p1.active === false && R.p1.old === 1100, R.p1);
