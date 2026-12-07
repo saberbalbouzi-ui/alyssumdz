@@ -14,13 +14,13 @@ const { chromium } = require("playwright");
     A.products = [mk("a", 2000), mk("b", 1000, { offers: [{ qty: 1, price: 1000 }, { qty: 2, price: 1800, man: 1 }] }), mk("v", 900, { type: "variable" }), mk("c", 1500, { offers: [{ qty: 1, price: 1500 }] })];
     const AB = AdminBulkProducts; AB.undo(); document.querySelector('[onclick*="\'bulkp\'"]') && A.tab("bulkp", document.querySelector('[onclick*="\'bulkp\'"]')); A.renderAll && A.renderAll(); await wait(500);
     // نعيد تهيئة النسخة الأصلية داخل الأداة
-    AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(200);
+    AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); AB.state.chosen = true; await wait(200);
     const host = document.getElementById("bulk-products-app"), q = s => host.querySelector(s);
-    o.panel = !!q("#bp-on-offers") && !!q("#bp-ofn") && !!q("#bp-ofa") && !!q("#bp-ofm");
+    o.panel = !!q("#bp-on-offers") && !!q("#bp-ofe2") && !!q("#bp-ofe3") && !!q("#bp-ofm2") && !!q("#bp-ofm3");
     0; await wait(200); // تحديد الكل
     const onOp = k => { const c = host.querySelector("#bp-on-" + k); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }, commit = () => { const R = AB.buildReview(); R.rows.filter(r => !r.none && !r.err).forEach(r => AB.changes.set(r.slug, r.merged)); document.querySelectorAll("[data-review]").forEach(e => e.remove()); };
     const set = (id, v) => { const e = host.querySelector(id); if (e.type === "checkbox") e.checked = v; else e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); };
-    set("#bp-ofn", "3"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", true); set("#bp-ofm", "x");
+    set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe3", "set"); set("#bp-ofq3", "2"); set("#bp-off3", true); set("#bp-ofm3", "x");
     (onOp("offers"), q('[data-act="review"]').click()); await wait(300);
     o.prev1 = document.querySelector(".bp-overlay") ? document.querySelector(".bp-overlay").innerText.replace(/\s+/g, " ").slice(0, 600) : null;
     commit(); await wait(300);
@@ -30,27 +30,27 @@ const { chromium } = require("playwright");
     const pa = JSON.parse(JSON.stringify(cur("a"))); pa.price = 2500; A.syncBoxOffers([pa]); o.follow = pa.offers.map(x => [x.qty, x.price]);
     // عرض ثانٍ معدَّل فردياً (b: man) يُتخطّى، ويُستبدل بخيار الاستبدال
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", false); set("#bp-ofm", "pct"); set("#bp-ofv", "10"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250);
+    0; await wait(150); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "set"); set("#bp-ofq2", "2"); set("#bp-off2", false); set("#bp-ofm2", "pct"); set("#bp-ofv2", "10"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250);
     o.warn = (document.querySelector(".bp-overlay .bp-warning") || {}).innerText || ""; commit(); await wait(250);
     const ch2 = AB.changes; o.b2 = (ch2.get("b") ? ch2.get("b").offers : AB.original.find(x => x.slug === "b").offers).map(x => [x.qty, x.price]); o.a2 = (ch2.get("a").offers).map(x => [x.qty, x.price]);
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", false); set("#bp-ofm", "add"); set("#bp-ofv", "700"); set("#bp-ofover", true); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
+    0; await wait(150); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "set"); set("#bp-ofq2", "2"); set("#bp-off2", false); set("#bp-ofm2", "add"); set("#bp-ofv2", "700"); set("#bp-ofover", true); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
     o.b2over = (AB.changes.get("b").offers).map(x => [x.qty, x.price, x.man || 0]);
     // طرق السعر الجديدة: × رقم، علبة واحدة، + مبلغ، ونص «كيف يُحسب»
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", false); set("#bp-ofm", "mul"); set("#bp-ofv", "1.8"); o.how = q("#bp-ofhow").innerText; (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
+    0; await wait(150); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "set"); set("#bp-ofq2", "2"); set("#bp-off2", false); set("#bp-ofm2", "mul"); set("#bp-ofv2", "1.8"); o.how = q("#bp-ofhow2").innerText; (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
     o.mulA = (AB.changes.get("a").offers).map(x => [x.qty, x.price]);
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "set"); set("#bp-ofq", "2"); set("#bp-off", true); set("#bp-ofm", "one"); o.order = (() => { const a = host.querySelector("#bp-on-offers"), t = host.querySelector("#bp-sheet-d"); return !!(a.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })(); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
+    0; await wait(150); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "set"); set("#bp-ofq2", "2"); set("#bp-off2", true); set("#bp-ofm2", "one"); o.order = (() => { const a = host.querySelector("#bp-on-offers"), t = host.querySelector("#bp-sheet-d"); return !!(a.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })(); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
     o.oneA = (AB.changes.get("a").offers).map(x => [x.qty, x.price, x.free || 0])
     // تعطيل وتفعيل
     AB.undo(); AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofover", false); set("#bp-ofn", "2"); set("#bp-ofa", "off"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
+    0; await wait(150); set("#bp-ofover", false); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "off"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
     o.off = { a: AB.changes.get("a") && { on: AB.changes.get("a").offers.length, off: (AB.changes.get("a").offersOff || []).map(x => [x.qty, x.at]) }, bSkipped: !AB.changes.has("b") };
     // احفظ عبر buildNext ثم أعد التفعيل
     const next = AB.buildNext(AB.original, AB.changes); o.nextA = { offers: next.find(x => x.slug === "a").offers.length, offOff: (next.find(x => x.slug === "a").offersOff || []).length };
     A.products = next; AB.original.length = 0; A.products.forEach(x => AB.original.push(JSON.parse(JSON.stringify(x)))); AB.undo(); AB.render(); await wait(150);
-    0; await wait(150); set("#bp-ofn", "2"); set("#bp-ofa", "on"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
+    0; await wait(150); set("#bp-ofe2", "keep"); set("#bp-ofe3", "keep"); set("#bp-ofe2", "set"); set("#bp-ofq2", "2"); set("#bp-off2", false); set("#bp-ofm2", "mul"); set("#bp-ofv2", "2"); (onOp("offers"), q('[data-act="review"]').click()); await wait(250); commit(); await wait(250);
     o.on = AB.changes.get("a") && { on: AB.changes.get("a").offers.length, off: (AB.changes.get("a").offersOff || []).length };
     // نافذة المنتج: عرض بقاعدة؛ لو لم يُمسّ يتبع السعر الجديد ويحتفظ بقاعدته، ولو عُدّل يدوياً يسقط ويُوسَم man
     A.products = [{ slug: "pk", title: "منتج", price: 2000, active: true, cat: "skin", images: [], offers: [{ qty: 1, price: 2000 }, { qty: 3, price: 4000, free: 1, rule: { m: "x", paid: 2 } }] }];
@@ -71,8 +71,8 @@ const { chromium } = require("playwright");
   t("العرض المحدَّد يتبع سعر المنتج: السعر 2500 ⟵ العرض 3 = 5000 والثاني 5000 بقي", R.follow && R.follow[0][1] === 2500 && R.follow.find(x => x[0] === 3)[1] === 5000, R.follow);
   t("خصم 10% للعرض الثاني (قطعتان): a = 3600، وb المعدَّل فردياً لم يتغيّر (1800) مع تحذير تخطٍّ", R.a2 && R.a2[1][1] === 3600 && R.b2 && R.b2[1][1] === 1800 && /معدَّل فردياً/.test(R.warn), R);
   t("خيار «استبدال»: b ⟵ سعر العلبة + 700 = 1700 ويسقط وسم التعديل الفردي", R.b2over && R.b2over[1][1] === 1700 && R.b2over[1][2] === 0, R.b2over);
-  t("تعطيل العرض الثاني: a يُنقل إلى المعطَّلة (offersOff) وb (فردي) يُتخطّى", R.off && R.off.a && R.off.a.on === 1 && R.off.a.off.length === 1 && R.off.a.off[0][0] === 2 && R.off.bSkipped === true, R.off);
-  t("buildNext يحفظ offersOff ثم «تفعيل» يعيده", R.nextA && R.nextA.offers === 1 && R.nextA.offOff === 1 && R.on && R.on.on === 2 && R.on.off === 0, [R.nextA, R.on]);
+  t("تعطيل العرض الثاني: a يُنقل إلى المعطَّلة (offersOff) ويُلغى العرض الأول تلقائياً (لا عرض مفعَّل)، وb (فردي) يُتخطّى", R.off && R.off.a && R.off.a.on === 0 && R.off.a.off.length === 2 && R.off.a.off.some(x => x[0] === 2) && R.off.bSkipped === true, R.off);
+  t("buildNext يحفظ offersOff ثم «تفعيل» يعيده", R.nextA && R.nextA.offers === 0 && R.nextA.offOff === 2 && R.on && R.on.on === 2 && R.on.off === 0, [R.nextA, R.on]);
   t("نافذة المنتج: عرض بقاعدة غير ممسوس يتبع السعر الجديد (2500 ⟵ 5000) ويحتفظ بقاعدته", R.m1 && R.m1[1] === "5000" && R.c1 && R.c1[1][1] === 5000 && R.c1[1][2] === true && R.c1[1][3] === 0, [R.m1, R.c1]);
   t("نافذة المنتج: تعديل سعره يدوياً (4900) ⟵ تسقط القاعدة ويُوسَم فردياً (man) ويبقى 4900", R.c2 && R.c2[1][1] === 4900 && R.c2[1][2] === false && R.c2[1][3] === 1, R.c2);
   t("نافذة المنتج: عرض جديد يُضاف يدوياً يُوسَم فردياً", R.c3m && R.c3m[R.c3m.length - 1][0] === 4 && R.c3m[R.c3m.length - 1][3] === 1, R.c3m);

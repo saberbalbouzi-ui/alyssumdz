@@ -1344,9 +1344,12 @@ html body #pb-list .pbx-pl .pbx-pc:last-child:not(#_){border-radius:0 0 14px 14p
 html body #pb-list .pbx-pl .pbx-pc:only-child:not(#_){border-radius:14px}
 /* قائمة «الصفحات»: أعمدة بقدر محتواها (شبكة فرعية مشتركة بين الصفوف) فلا فراغات كبيرة بين الاسم والرابط والسعر وأزرار التعديل */
 @supports (grid-template-columns:subgrid){
-  html body #pb-list .pbx-pl:not(#_){display:grid!important;grid-template-columns:52px max-content max-content max-content minmax(max-content,1fr);column-gap:.9rem;justify-content:start;width:100%}
+  html body #pb-list .pbx-pl:not(#_){display:grid!important;grid-template-columns:calc(52px + .8rem) max-content max-content max-content minmax(max-content,1fr);column-gap:.9rem;justify-content:start;width:100%}
   html body #pb-list .pbx-pl .pbx-pc .pbx-pin>b:not(#_),html body #pb-list .pbx-pl .pbx-pc .pbx-pin>small:not(#_){width:max-content;max-width:240px}
-  html body #pb-list .pbx-pl .pbx-pc:not(#_){grid-column:1/-1;grid-template-columns:subgrid!important;column-gap:.9rem;width:auto;min-width:0}
+  html body #pb-list .pbx-pl .pbx-pc:not(#_){grid-column:1/-1;grid-template-columns:subgrid!important;column-gap:.9rem;width:auto;min-width:0;padding-inline:0}
+  /* حشوة الصف الأفقية تُنقل إلى العنصرين الطرفيين: حشوة الشبكة الفرعية كانت تلتهم الفجوة فتلتصق الأسماء بالصورة */
+  html body #pb-list .pbx-pl .pbx-pc>.pbx-pth:not(#_){margin-inline-start:.8rem}
+  html body #pb-list .pbx-pl .pbx-pc>.pbx-pact:not(#_){margin-inline-end:.8rem}
 }
 
 /* ═════ إحصائيات المنتجات (admin-pstats.js) — تصميم النموذج ═════ */
@@ -1443,6 +1446,7 @@ html.glass #pst .pst-vk{box-shadow:none}
 #pst .pst-op{list-style:none;margin:0;padding:.7rem .8rem;display:grid;gap:.45rem;border-radius:14px;background:var(--pst-warn);border:1px solid var(--pst-warnb);font-size:.9rem;line-height:1.5}
 #pst .pst-op li{display:flex;gap:.4rem;align-items:flex-start}#pst .pst-op .pst-i{width:16px;height:16px;color:var(--pst-g);margin-top:.15rem}
 #pst .pst-em{margin:.2rem 0;color:var(--pst-mut);font-size:.9rem}
+@media(max-width:640px){#pst .pst-two{grid-template-columns:1fr}}
 @media(max-width:380px){#pst .pst-two{grid-template-columns:1fr}#pst .pst-vg{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:900px){#pst .pst-kg{grid-template-columns:repeat(4,1fr)}}
 

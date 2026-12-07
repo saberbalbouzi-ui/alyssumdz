@@ -334,6 +334,7 @@ PATTERNS += [
  ['^سيُغيَّر (\\d+) منتج\\.$', '\\1 produit(s) seront modifiés.'],
  ['^سيُغيَّر (\\d+) منتج \\(مستثنى يدوياً: (\\d+)\\)\\.$', '\\1 produit(s) seront modifiés (exclus manuellement : \\2).'],
  ['^تأكيد وتنفيذ على (\\d+) منتجاً$', 'Confirmer et exécuter sur \\1 produit(s)'],
+ ['^اعتماد المراجعة لـ (\\d+) منتجاً$', 'Valider la revue pour \\1 produit(s)'],
  ['^(\\d+) منتج لن يتغيّر \\(على هذه القيم أصلاً أو لا ينطبق عليه\\)\\.$', '\\1 produit(s) ne changeront pas (déjà à ces valeurs ou non concernés).'],
  ['^(\\d+) منتج لن يتغيّر \\(على هذه القيم أصلاً أو لا ينطبق عليه\\): (.+)\\.$', '\\1 produit(s) ne changeront pas (déjà à ces valeurs ou non concernés) : \\2.'],
  ['^(\\d+) منتج استُبعد لأن نتيجته غير صالحة\\.$', '\\1 produit(s) exclu(s) car le résultat est invalide.'],

@@ -27,7 +27,7 @@ const AdminPStats = (() => {
   const SHOW = { sum: ["sum", "del", "vis", "cmp", "wil", "opp"], del: ["del"], vis: ["vis", "pgs"], pag: ["cmp", "pgs"], best: ["best"], wil: ["wil", "opp"] };
 
   const T = o => new Date(o.date).getTime(), okSale = o => !["annulee", "echec"].includes(o.status), isConf = o => ["confirmee", "expediee", "livree"].includes(o.status);
-  const SRC = o => { let ex = o.extra; if (typeof ex === "string") { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } return (ex && ex["📄 الصفحة"]) || ""; };
+  const SRC = o => { let ex = o.extra; if (typeof ex === "string") { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } const src = (ex && ex["📄 الصفحة"]) || "", al = (typeof Admin !== "undefined" && Admin._pageAliases) || {}; return al[src] || src; };
   const itemsOf = o => { try { return A().orderItemsCanon ? A().orderItemsCanon(o) : []; } catch (e) { return []; } };
   const sum = (l, f) => l.reduce((s, o) => s + (Number(f ? f(o) : o.total) || 0), 0);
   const inR = (l, a, b) => l.filter(o => { const t = T(o); return t >= a && t < b; });
@@ -80,10 +80,14 @@ const AdminPStats = (() => {
   const card = (id, inner) => '<section class="pst-card" data-sec="' + id + '">' + inner + "</section>";
 
   function deliveryHtml(cur) {
-    const CS = typeof AdminCoStats !== "undefined" ? AdminCoStats : null; let rows = "";
+    const CS = typeof AdminCoStats !== "undefined" ? AdminCoStats : null, ad = A(); let rows = "";
     if (CS) {
       const ag = CS.aggregate(cur, 0), hue = k => { let h = 0; String(k).split("").forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 360; }); return h; };
-      rows = ag.keys.filter(k => k !== CS.NONE && ag.by[k] && ag.by[k].n > 0).map(k => { const g = ag.by[k], done = g.delivered + g.returned, r = done ? Math.round(g.delivered * 1000 / done) / 10 : null;
+      let en = [], dk = ""; try { en = ad.enabledCompanyKeys ? ad.enabledCompanyKeys() : []; dk = ad.activeCompanyKey ? ad.activeCompanyKey() : ""; } catch (e) { }
+      /* الشركة الافتراضية أولاً ثم بقية الشركات المفعَّلة بترتيب نشاطها (عدد طلباتها)، وتُضاف أي شركة غير مفعَّلة لها طلبات */
+      const ks = ag.keys.filter(k => k !== CS.NONE && ag.by[k] && (ag.by[k].n > 0 || en.includes(k))), ord = k => (en.indexOf(k) < 0 ? 99 : en.indexOf(k));
+      ks.sort((x, y) => ((y === dk) - (x === dk)) || (ag.by[y].n - ag.by[x].n) || (ord(x) - ord(y)));
+      rows = ks.map(k => { const g = ag.by[k], done = g.delivered + g.returned, r = done ? Math.round(g.delivered * 1000 / done) / 10 : null;
         return '<tr><td><div class="pst-co"><span class="pst-lg2" style="background:hsl(' + hue(k) + ',58%,42%)">' + ic("truck") + "</span><b>" + esc(CS.nameOf(k)) + "</b></div></td><td>" + g.n + "</td><td>" + g.transit + "</td><td>" + g.delivered + "</td><td>" + g.returned + "</td><td>" + (r == null ? "—" : '<span class="pst-rt ' + (r >= 80 ? "ok" : r >= 50 ? "mid" : "bad") + '">' + r + "%</span>") + "</td></tr>"; }).join("");
     }
     return card("del", head("إحصائيات شركات التوصيل", "أداء شركات التوصيل خلال الفترة المحددة", "truck") + (rows ? '<div class="pst-tw"><table class="pst-t"><thead><tr><th>شركة التوصيل</th><th>المرسلة</th><th>في الطريق</th><th>مسلمة</th><th>مرتجعة</th><th>نسبة التسليم</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : '<p class="pst-em">لا توجد طلبات مرسلة لشركات التوصيل في هذه الفترة.</p>'));
@@ -157,7 +161,13 @@ const AdminPStats = (() => {
     if (!r) { [...tab.children].forEach(c => { if (!c.classList.contains("pghead")) c.remove(); }); r = document.createElement("div"); r.id = "pst"; tab.appendChild(r); r.addEventListener("change", onChange); r.addEventListener("click", onClick); }
     return r;
   }
+  /* صفحات قديمة أُوقفت وحُوّلت إلى الصفحة الحالية (assets/data/page-aliases.json): تُدمج طلباتها في صفحة واحدة؛ يُحمَّل الملف مرة ثم يُعاد الرسم */
+  function loadAliases() {
+    const ad = A(); if (!ad || ad._pageAliases !== undefined) return; ad._pageAliases = null;
+    fetch("assets/data/page-aliases.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof j === "object") { delete j._doc; ad._pageAliases = j; try { render(); } catch (e) { } } }).catch(() => { });
+  }
   function render() {
+    loadAliases();
     const r = ensure(); if (!r) return; const y = window.scrollY, tabsEl = r.querySelector(".pst-tabs"), sl = tabsEl ? tabsEl.scrollLeft : 0;
     try { r.innerHTML = build(); } catch (e) { console.warn("pstats", e); r.innerHTML = '<p class="pst-em">تعذّر عرض الإحصائيات.</p>'; }
     const t2 = r.querySelector(".pst-tabs"); if (t2 && sl) t2.scrollLeft = sl; if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
