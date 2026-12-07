@@ -10,6 +10,7 @@ import { TOOLS, toolByName, visibleTools, ToolError } from "../laura/tools.js";
 import { route, META, GROUPS } from "../laura/router.js"; import { HINT } from "../laura/tool-hints.js";
 import { validateArgs } from "../laura/validate.js";
 import { generate, generateStream, LlmError, llmConfigured } from "../laura/provider.js";
+import { CREDIT_USD, PACKAGES, COSTS, classify, llmCostUsd, getBalance, grant, charge, replayOf } from "../laura/credits.js";
 
 const MAX_ROUNDS = 4, MAX_CALLS = 8, PENDING_TTL = 600, MAX_PENDING = 20, MAX_HIST = 12, MAX_TEXT = 2000, RESULT_CAP = 6000, MAX_STATS = 45000, MAX_MEM = 40;
 const SYSTEM = `You are LAURA, executive assistant of an ALYSSUM store (cash on delivery, Algeria; currency DZD = دج).
@@ -95,6 +96,22 @@ export const laura = {
     const pendingOf = async (tid, sub) => (await db.all("SELECT id,tool,summary,tool,expires_at FROM lr_pending WHERE tenant_id=? AND actor_sub=? AND state='pending' AND expires_at>? ORDER BY created_at LIMIT 10", tid, sub, ctx.nowS())).map((p) => ({ id: p.id, tool: p.tool, summary: p.summary, sensitive: !!toolByName(p.tool)?.sensitive, expires_in: p.expires_at - ctx.nowS() }));
     /* وضع «قراءة وتحليل فقط» (الافتراضي): أدوات الكتابة لا تُعرض للنموذج ولا تُنفَّذ ولا تُعتمد إلا إن ضُبط LAURA_WRITES=on صراحةً (يُفتح بعد اجتياز اختبارات الصلاحيات في الإنتاج) */
     const writesOn = () => String(ctx.config?.LAURA_WRITES ?? "").trim().toLowerCase() === "on";
+    const creditsOn = () => String(ctx.config?.LAURA_CREDITS ?? "").trim().toLowerCase() === "on";
+    r.get("/v1/laura/credits", { scope: "laura:chat", summary: "رصيد LAURA للمتجر (1 رصيد = 0.01$) + الباقات والتسعير + آخر العمليات" }, async (req) => {
+      await resolveActor(req); const tid = req.tenant.id, log = await db.all("SELECT req_id,kind,op_class,credits,credits_due,balance_after,model,fell_back,in_tokens,out_tokens,tool_calls,cost_usd,status,created_at FROM lr_credit_log WHERE tenant_id=? ORDER BY id DESC LIMIT 30", tid);
+      return ok({ ok: true, enforced: creditsOn(), balance: await getBalance(db, tid), credit_usd: CREDIT_USD, costs: COSTS, packages: PACKAGES, log });
+    });
+    r.get("/v1/laura/credits/report", { scope: "laura:chat", summary: "ربحية LAURA للمتجر: الإيراد (أرصدة×0.01) وتكلفة النماذج؛ الهامش النهائي null ما لم تكتمل التكاليف" }, async (req) => {
+      const actor = await resolveActor(req); if (actor.role !== "owner" && actor.role !== "key" && !hasPerm(actor, "settings")) throw new HttpError(403, "forbidden", "للمالك فقط");
+      const t = await db.one("SELECT COALESCE(SUM(credits),0) AS cr, COUNT(*) AS n, COALESCE(SUM(cost_usd),0) AS cost, SUM(cost_usd IS NULL) AS unknown FROM lr_credit_log WHERE tenant_id=? AND kind='charge'", req.tenant.id), f = await db.one("SELECT COUNT(*) AS n, COALESCE(SUM(cost_usd),0) AS cost FROM lr_credit_log WHERE tenant_id=? AND kind='fail'", req.tenant.id);
+      const rev = Math.round(t.cr * CREDIT_USD * 1e6) / 1e6, cost = Math.round((t.cost + f.cost) * 1e8) / 1e8, complete = !t.unknown;
+      return ok({ ok: true, operations: t.n, failed_operations: f.n, revenue_usd: rev, model_cost_usd: cost, operating_costs_included: false, gross_margin_model_only_pct: complete && rev > 0 ? Math.round(((rev - cost) / rev) * 10000) / 100 : null, gross_margin_final_pct: null, note: "الهامش النهائي غير معروض: التكاليف التشغيلية الأخرى غير مقيسة" });
+    });
+    r.post("/admin/tenants/:id/laura-credits", { auth: "admin", summary: "منح أرصدة LAURA لمتجر (بعد تأكيد الدفع خارجياً): { credits, ref (فريد، idempotency), note? }" }, async (req) => {
+      const tid = +req.params.id, b = req.json(); if (!Number.isInteger(tid) || tid < 1 || !/^[A-Za-z0-9_.:-]{6,64}$/.test(String(b.ref ?? ""))) throw new HttpError(400, "validation_error", "ref (6–64) وcredits مطلوبان");
+      if (!(await db.one("SELECT id FROM pf_tenants WHERE id=?", tid))) throw new HttpError(404, "not_found", "متجر غير موجود");
+      const g = await grant(db, tid, b.credits, String(b.ref), "admin", b.note, ctx.nowS()); if (g.error) throw new HttpError(400, "validation_error", "credits عدد صحيح 1..1000000"); return ok({ ok: true, ...g });
+    });
     const visible = (req, actor, caps = []) => visibleTools(req.scopes, actor, hasPerm, caps).filter((t) => t.tier === "read" || writesOn());
 
     r.get("/v1/laura/health", { scope: "laura:chat", summary: "حالة LAURA: هل النموذج مُهيّأ على الخادم وهل الهوية الموقَّعة مطلوبة (بلا أسرار)" }, async (req) => {
@@ -137,6 +154,10 @@ export const laura = {
       const client = ["admin", "spatial"].includes(b.client) ? b.client : "api";                       // الواجهة المستدعية (لا تؤثر على الصلاحيات)
       const caps = Array.isArray(b.caps) ? b.caps.filter((c) => c === "client_exec") : [], actor = await resolveActor(req), tools = visible(req, actor, caps).filter((t) => !t.needsStats || client !== "api" || sanitizeStats(b.stats, ctx.nowS())),   /* platform_stats يحتاج لقطة من اللوحة: لعميل API بلا لقطة لا يُعرض (توفير رموز ومنع إجابة فارغة)؛ اللوحة/Spatial تبقى ترى الأداة فتُرشد المستخدم لفتح الرئيسية */ lang = ["ar", "fr", "en"].includes(b.lang) ? b.lang : lc(msg), snap = sanitizeStats(b.stats, ctx.nowS()), setSnap = caps.length ? sanitizeSettings(b.settings, ctx.nowS()) : null, h = { ...helpers(req), stats: () => snap, settings: () => setSnap };
       if (!llmConfigured(ctx.config)) throw new HttpError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
+      /* الأرصدة: req_id يمنع الخصم المزدوج (إعادة الإرسال تُعيد الردّ المحفوظ بلا نموذج ولا أدوات ولا خصم)؛ الفحص قبل التنفيذ؛ الخصم بعد النجاح فقط */
+      const reqId = /^[A-Za-z0-9_.:-]{8,64}$/.test(String(b.req_id ?? "")) ? String(b.req_id) : "s" + randHex(12), credOn = creditsOn();
+      if (b.req_id !== undefined) { const rp = await replayOf(db, req.tenant.id, reqId); if (rp) return { ...rp.saved, replayed: true, credits: { charged: 0, replayed: true, balance: await getBalance(db, req.tenant.id), op_class: rp.op_class } }; }
+      if (credOn && (await getBalance(db, req.tenant.id)) < 1) { await aud(actor, "laura.no_credits", req.tenant.id, {}); throw new HttpError(402, "insufficient_credits", "رصيد LAURA غير كافٍ", { balance: 0 }); }
       const mem = await convLoad(req.tenant.id, actor.sub), contents = ctxOf(mem, msg), steps = [], pending = [], usage = { in: 0, out: 0, cached: 0 }, llmCalls = [], t00 = Date.now();
       const rt = route(msg, [...mem].reverse().find((x) => x.r === "u")?.t ?? ""), active = new Set(), addNames = (names) => { for (const x of tools) if (names.has(x.name)) active.add(x.name); }; addNames(rt.names); if (snap && (rt.groups.includes("sales") || rt.groups.includes("orders") || !rt.groups.length)) addNames(new Set(GROUPS.dashboard));   // لقطة اللوحة موجودة: أرقام الرئيسية متاحة للأسئلة الرقمية
       // توجيه حسب النيّة: التعريفات المُرسَلة فقط؛ التنفيذ والصلاحيات على كل الأدوات المتاحة
@@ -172,6 +193,7 @@ export const laura = {
           contents.push({ role: "user", parts: resp });
         }
       } catch (e) {
+        try { const fc = llmCostUsd(llmCalls); await db.run("INSERT OR IGNORE INTO lr_credit_log (tenant_id,req_id,kind,actor,model,in_tokens,out_tokens,tool_calls,cost_usd,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", req.tenant.id, reqId, "fail", actor.sub, llmCalls.map((c) => c.model).join(",").slice(0, 120), usage.in, usage.out, calls, llmCalls.length ? fc : 0, "failed", ctx.nowS()); } catch { /* سجل القياس لا يُفشل */ }
         if (e instanceof LlmError) { await aud(actor, "laura.llm_error", req.tenant.id, { code: e.code, tried: e.meta?.errors, attempts: e.meta?.attempts }); throw new HttpError(e.status, e.code, e.message, null, e.status === 429 ? { "Retry-After": "10" } : {}); }
         throw e;
       }
@@ -180,7 +202,12 @@ export const laura = {
       if (!reply && pending.length) { state = "awaiting_approval"; reply = lang === "fr" ? "J'ai demandé votre approbation avant d'exécuter." : lang === "en" ? "I've asked for your approval before doing it." : "طلبتُ موافقتك قبل التنفيذ."; }
       await convSave(req.tenant.id, actor.sub, [...mem, { r: "u", t: msg, at: ctx.nowS(), c: client }, { r: "a", t: reply.slice(0, MAX_TEXT), at: ctx.nowS(), c: client }]);   // الذاكرة تُحفظ بعد نجاح الردّ فقط
       const llm = { route: rt.groups, route_reason: rt.reason, tools_sent: active.size + 1, in_tokens: usage.in, out_tokens: usage.out, cached_tokens: usage.cached, calls: llmCalls.length, models: [...new Set(llmCalls.map((c) => c.model))], fell_back: llmCalls.some((c) => c.fell_back), llm_ms: llmCalls.reduce((x, c) => x + c.ms, 0), total_ms: Date.now() - t00 }; await aud(actor, "laura.llm", req.tenant.id, { ...llm, in: usage.in, out: usage.out });   // قياس فقط: بلا نصوص ولا مفاتيح
-      return { ok: true, reply, state, lang, llm, rounds: rounds >= MAX_ROUNDS ? MAX_ROUNDS : rounds + 1, tools: steps, pending, usage, actor: { role: actor.role, signed: actor.signed } };
+      const rr = rounds >= MAX_ROUNDS ? MAX_ROUNDS : rounds + 1, cls = classify(steps, rr), model = llmCalls.length ? llmCalls[llmCalls.length - 1].model : "", cost = llmCostUsd(llmCalls); let credits = { charged: 0, op_class: cls.op_class, due: cls.credits, balance: await getBalance(db, req.tenant.id), enforced: credOn };
+      const out = { ok: true, reply, state, lang, llm, rounds: rr, tools: steps, pending, usage, actor: { role: actor.role, signed: actor.signed } };
+      if (state !== "incomplete" && (credOn || b.req_id !== undefined)) {   // الخصم فقط لعملية أنتجت نتيجة صالحة؛ الاحتياطي لا يضيف رسماً؛ بدون LAURA_CREDITS يُسجَّل القياس بلا خصم
+        if (credOn) { const c = await charge(db, req.tenant.id, { req_id: reqId, actor: actor.sub, ...cls, model, fell_back: llm.fell_back, in_tokens: usage.in, out_tokens: usage.out, cost_usd: cost, reply: JSON.stringify({ ok: true, reply, state, lang, llm, rounds: rr, tools: steps, pending: [], usage, actor: out.actor }).slice(0, 12000) }, ctx.nowS()); credits = { ...credits, charged: c.charged, balance: c.balance, partial: !!c.partial, duplicate: !!c.duplicate }; await aud(actor, "laura.charge", req.tenant.id, { req_id: reqId, op_class: cls.op_class, credits: c.charged, due: cls.credits, cost_usd: cost, model, fell_back: llm.fell_back }); }
+      }
+      return { ...out, credits };
     };
     r.post("/v1/laura/chat", { scope: "laura:chat", limit: { key: "laura", max: 20, win: 60 }, summary: "محادثة LAURA: { message, history?: [{role:user|assistant,text}], lang?, stream?:true } ← { reply, state, tools[], pending[] } أو (stream:true) تدفّق SSE: round/delta/tool/step/pending ثم final (أو error)" }, async (req) => {
       let wantStream = false; try { wantStream = req.json().stream === true; } catch { /* يرفضه chatRun بخطأ التحقق */ }

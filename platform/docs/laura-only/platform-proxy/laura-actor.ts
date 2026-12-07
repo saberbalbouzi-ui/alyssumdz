@@ -3,7 +3,7 @@
 // الصلاحيات تأتي من الخادم فقط: المالك = ["*"]؛ الموظف = perms من جدول staff؛ بلا دور = لا هوية (لا وصول).
 export const LAURA_ALLOW: [string, RegExp][] = [
   ["POST", /^\/v1\/laura\/(chat|confirm|reset|report)$/],
-  ["GET", /^\/v1\/laura\/(tools|health|history)$/],
+  ["GET", /^\/v1\/laura\/(tools|health|history|credits|credits\/report)$/],
 ];
 export const isLauraPath = (method: string, path: string) => LAURA_ALLOW.some(([m, re]) => m === method && re.test(path));
 const te = new TextEncoder();
