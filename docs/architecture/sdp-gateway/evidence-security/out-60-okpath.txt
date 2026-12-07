@@ -1,0 +1,17 @@
+محجوب  ".github/workflows/x.yml"         ملف داخل .github (يجب أن يُحجب)
+مسموح  ".github"                         مدخل شجرة باسم .github نفسه (type=tree)
+مسموح  ".git"                            مدخل .git
+مسموح  "scripts"                         مدخل شجرة scripts
+محجوب  "scripts/x.sh"                    ملف داخل scripts
+مسموح  "platform"                        مدخل شجرة platform
+مسموح  "supabase"                        مدخل شجرة supabase
+محجوب  "CNAME"                           ملف CNAME
+محجوب  "api/config"                      ملف api/config
+مسموح  "api"                             مدخل شجرة api (يحوي config و_data)
+مسموح  "./.github/workflows/x.yml"       بادئة ./
+محجوب  ".GITHUB/workflows/x.yml"         حالة أحرف
+مسموح  " .github/workflows/x.yml"        مسافة بادئة
+محجوب  "a/../.github/x"                  نقطتان
+مسموح  "%2e%2egithub"                    ترميز (يُفكّ قبل الفحص في hub)
+مسموح  ".github\\workflows\\x.yml"       شرطة عكسية
+مسموح  "docs//.github/x"                 شرطة مزدوجة (ليست في البداية)

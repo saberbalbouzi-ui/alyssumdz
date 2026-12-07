@@ -1,0 +1,6 @@
+الدوال التي تغيّر تعريفها بعد إعادة v01b (prod ← prod2):
+< ruqya_book(jsonb) | len=8048
+< ruqya_lookup(text) | len=1248
+> ruqya_book(jsonb) | len=3872
+> ruqya_lookup(text) | len=1229
+(عدد الدوال المقارَنة: 143)

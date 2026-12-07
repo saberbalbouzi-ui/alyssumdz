@@ -1,0 +1,147 @@
+Output format is unaligned.
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+=== S1: بوابة مريض الرقية (token + PIN): عزل A/B ===
+  [admin]
+  [B]
+    select public.ruqya_portal_me() => {"linked": false}
+    select public.ruqya_portal_claim2('25c348aa97d741b4ab06d3b6cf1117713ab8348aa1ad4 => {"ok": false, "left": 4, "error": "bad_pin"}
+  [A]
+    select public.ruqya_portal_me() => {"linked": false}
+    select public.ruqya_portal_claim2('25c348aa97d741b4ab06d3b6cf1117713ab8348aa1ad4 => {"ok": true}
+    select public.ruqya_portal_me() => {"name": "PATIENT-A", "linked": true, "region": "", "visits": [{"day": "2026-12-02", "note": "NOTE-A-SHARED", "slot": "09:00", "followup": "", "progress": "better"}]}
+    select count(*) from public.ruqya_visits => 0
+    select public.ruqya_portal_invite2(9002) => ERR[P0001]:forbidden
+  [B]
+    select public.ruqya_portal_claim2('25c348aa97d741b4ab06d3b6cf1117713ab8348aa1ad4 => ERR[P0001]:invalid_link
+    select public.ruqya_portal_me() => {"linked": false}
+    {peek} select user_id::text, booking_id from public.ruqya_portal_accounts => a0000000-0000-0000-0000-00000000000a
+
+=== S1b: تخمين الرمز: 5 أخطاء ثم الرمز الصحيح؛ وحدّ IP مع/بلا ترويسة IP ===
+  [admin]
+  [B]
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => {"ok": false, "left": 4, "error": "bad_pin"}
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => {"ok": false, "left": 3, "error": "bad_pin"}
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => {"ok": false, "left": 2, "error": "bad_pin"}
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => {"ok": false, "left": 1, "error": "bad_pin"}
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => {"ok": false, "left": 0, "error": "bad_pin"}
+    select public.ruqya_portal_claim2('629ef102404b4fd6b00de5e79714e46ca40a56b6965f4 => ERR[P0001]:invalid_link
+
+  [self]
+    select 'ruqya_claim x15 مع ترويسة IP  : ' || pg_temp.hammer('B','{"x-forwarded-f => ruqya_claim x15 مع ترويسة IP  : ok=0 errors={"P0001:invalid_link": 15}
+  [self]
+    select 'ruqya_claim x15 بلا ترويسة IP : ' || pg_temp.hammer('B','{}',15,'select  => ruqya_claim x15 بلا ترويسة IP : ok=0 errors={"P0001:invalid_link": 15}
+    {peek} select 'صفوف rate_hits المسجَّلة بعد 30 محاولة فاشلة: ' || count(*) from public. => صفوف rate_hits المسجَّلة بعد 30 محاولة فاشلة: 0
+
+  [self]
+    select 'ruqya_lookup x20 مع IP (يعيد قيمة ولا يرمي): ' || pg_temp.hammer('anon', => ruqya_lookup x20 مع IP (يعيد قيمة ولا يرمي): ok=15 errors={"P0001:rate_limited": 5}
+    {peek} select 'rate_hits(ruqya_lookup): ' || count(*) from public.rate_hits where kind= => rate_hits(ruqya_lookup): 15
+
+=== S2: saas_submit من anon (لا مصادقة) ===
+    {peek} select 'موقع A قبل: ' || c.email || ' / ' || c.phone from public.saas_customers  => موقع A قبل: a@user.test / 0661000001
+  [anon]
+    select public.saas_submit('{"kind":"support","subject":"hello","origin":"https:/ => {"id": "66e56e1a-885e-412d-b804-f20959ccfcb1", "num": 9, "status": "new"}
+    {peek} select 'موقع A بعد: ' || c.email || ' / ' || c.phone from public.saas_customers  => موقع A بعد: attacker@evil.test / 0699999999
+    {peek} select 'تذاكر موقع A: ' || count(*) from public.saas_tickets where site_id='e000 => تذاكر موقع A: 2
+    select public.saas_submit('{"kind":"site_delete","subject":"احذف موقعي","origin" => {"id": "aa0253a3-f2f3-448d-a07a-ba512f024eea", "num": 10, "status": "new"}
+    {peek} select 'تذكرة الحذف: kind=' || kind || ' priority=' || priority || ' site=' || ( => تذكرة الحذف: kind=site_delete priority=high site=SITE-B origin_المرسل=https://attacker-origin.example
+    {peek} select 'موقع المهاجم أُنشئ: ' || name || ' status=' || status || ' domain_mode=' => موقع المهاجم أُنشئ: https://attacker-origin.example status=active domain_mode=own
+    select public.expert_contact('{"origin":"https://attacker-origin.example","id":" => {"wa": "213555000001", "name": "Expert A"}
+    select public.expert_contact('{"origin":"https://never-seen.example","id":"9a000 => ERR[42501]:unknown_site
+
+=== S2b: saas_ticket_view / reply بالمعرّف فقط ===
+  [B]
+    select public.saas_ticket_view('{"ids":["f0000000-0000-0000-0000-00000000000a"]} => [{"id": "f0000000-0000-0000-0000-00000000000a", "num": 1, "kind": "support", "status": "new", "subject": "TICKET-A", "messages": [{"at": "2026-12-07T23:00:06.124115+00:00", "body": "msg A", "author": "customer"}], "creat
+    select public.saas_ticket_view('{"ids":["f0000000-0000-0000-0000-0000000000ff"]} => []
+    select public.saas_ticket_reply('{"id":"f0000000-0000-0000-0000-00000000000a","b => {"ok": true}
+    {peek} select count(*) || ' رسائل في تذكرة A' from public.saas_messages where ticket_id => 3 رسائل في تذكرة A
+
+=== S2c: استنزاف حدود saas_submit (12/ساعة لكل origin و120/ساعة عالمياً) ===
+  [self]
+    select 'anon يملأ حدّ موقع A: ' || pg_temp.hammer('anon','{}',13,'select public. => anon يملأ حدّ موقع A: ok=11 errors={"53400:rate_limited": 2}
+  [self]
+    select 'anon يملأ الحدّ العالمي (130 origin عشوائي): ' || pg_temp.hammer('anon', => anon يملأ الحدّ العالمي (130 origin عشوائي): ok=107 errors={"53400:rate_limited": 23}
+  [self]
+    {peek} select 'مواقع active أُنشئت بلا مصادقة: ' || count(*) || ' (من أصل ' || (select  => مواقع active أُنشئت بلا مصادقة: 107 (من أصل 110)
+  [self]
+    select 'تاجر B الحقيقي بعد ذلك (بعد الاستنزاف، في نفس المعاملة): ' || pg_temp.ha => تاجر B الحقيقي بعد ذلك (بعد الاستنزاف، في نفس المعاملة): ok=0 errors={"53400:rate_limited": 1}
+
+=== S3: خبراء: المفتاح، والتسجيل المفتوح وحدّه العالمي (30/ساعة) ===
+  [anon]
+    select public.expert_me('{"id":"9a000000-0000-0000-0000-00000000000a","key":"wro => ERR[42501]:bad_key
+    select left(public.expert_me('{"id":"9a000000-0000-0000-0000-00000000000a","key" => {"id": "9a000000-0000-0000-0000-00000000000a", "bio": "", "cat": "media_buyers", "cur": "DZD", "city": "", "name": "Expe
+  [self]
+    select 'تسجيل 33 خبيراً مجهولاً: ' || pg_temp.hammer('anon','{}',33,'select publ => تسجيل 33 خبيراً مجهولاً: ok=29 errors={"53400:rate_limited": 4}
+  [self]
+    select 'تسجيل خبير حقيقي بعدها: ' || pg_temp.hammer('anon','{}',1,'select public => تسجيل خبير حقيقي بعدها: ok=0 errors={"53400:rate_limited": 1}
+
+=== S4: المحرر editor_*: تبطئة الفشل وتضخّم editor.fails ===
+  [self]
+    select 'محاولة فاشلة #1: ' || pg_temp.hammer('anon','{}',1,'select public.editor => محاولة فاشلة #1: ok=0 errors={"42501:forbidden": 1}
+    select 'زمن #1 (ث) = ' || round(extract(epoch from clock_timestamp() - '2026-12- => زمن #1 (ث) = 0.30
+    select 'محاولات فاشلة #2..#25: ' || pg_temp.hammer('anon','{}',24,'select public => محاولات فاشلة #2..#25: ok=0 errors={"42501:forbidden": 24}
+    select 'زمن 24 محاولة (ث) = ' || round(extract(epoch from clock_timestamp() - '2 => زمن 24 محاولة (ث) = 7.23
+    select 'محاولة فاشلة #26: ' || pg_temp.hammer('anon','{}',1,'select public.edito => محاولة فاشلة #26: ok=0 errors={"42501:forbidden": 1}
+    select 'زمن #26 (ث) = ' || round(extract(epoch from clock_timestamp() - '2026-12 => زمن #26 (ث) = 0.30
+    {peek} select 'editor.fails بعد 26 محاولة فاشلة: ' || count(*) from editor.fails => editor.fails بعد 26 محاولة فاشلة: 0
+  [self]
+    select 'المفتاح الصحيح بعد 25 فشلاً: ' || pg_temp.hammer('anon','{}',1,'select p => المفتاح الصحيح بعد 25 فشلاً: ok=1 errors={}
+    select 'زمن الصحيح (ث) = ' || round(extract(epoch from clock_timestamp() - '2026 => زمن الصحيح (ث) = 0.00
+
+=== S5: ادّعاء البريد (JWT.email) و MFA ===
+  [spoofhub]
+    select 'hub_my_sites لمن يحمل email=B@User.Test وsub=A: ' || (select string_agg( => hub_my_sites لمن يحمل email=B@User.Test وsub=A: site-b
+  [A]
+    select 'hub_my_sites لـA: ' || (select string_agg(id, ',') from public.hub_my_si => hub_my_sites لـA: site-a
+  [mfasaas1]
+    select 'مزوّد بـMFA موثَّق وaal1: صفوف saas_sites المقروءة = ' || count(*) from  => مزوّد بـMFA موثَّق وaal1: صفوف saas_sites المقروءة = 3
+  [mfaadm1]
+    select 'مالك بـMFA موثَّق وaal1: صفوف orders المقروءة = ' || count(*) from publi => مالك بـMFA موثَّق وaal1: صفوف orders المقروءة = 0
+  [mfaadm2]
+    select 'مالك بـMFA وaal2: صفوف orders المقروءة = ' || count(*) from public.order => مالك بـMFA وaal2: صفوف orders المقروءة = 2
+  [spoofadm]
+    select 'sub=A لكن email=بريد المالك: صفوف orders المقروءة = ' || count(*) from p => sub=A لكن email=بريد المالك: صفوف orders المقروءة = 2
+    select 'sub=A لكن email=بريد المالك: staff_me = ' || (public.staff_me())::text => sub=A لكن email=بريد المالك: staff_me = {"aal": "aal1", "mfa": false, "name": "", "role": "owner", "email": "owner@test.local", "owner": true, "perms": ["*"]}
+  [A]
+    select 'A: staff_me = ' || (public.staff_me())::text => A: staff_me = {"aal": "aal1", "mfa": false, "role": null}
+    select 'A: audit_event(login) = ' || public.audit_event('login','x','{}'::jsonb) => ERR[42501]:unauthorized
+  [agent]
+    select 'agent: audit_event(login) => ' || coalesce(public.audit_event('login','x => agent: audit_event(login) => 
+    {peek} select 'سجل التدقيق بعد ذلك: ' || actor || ' ' || action from public.audit_log o => سجل التدقيق بعد ذلك: agent@test.local login
+
+=== S6: زبائن المتجر (رمز bearer) ومعرفات التتبع ===
+  [B]
+    select left(public.customer_me(jsonb_build_object('token', repeat('a',48)))::tex => {"orders": [{"id": "SEC-ORD-A", "date": "2026-12-07T23:00:06.118518+00:00", "items": "", "total": 0, "status": "confirmee", "tracking": "TRACKA0001"}], "profile
+  [anon]
+    select public.customer_me('{"token":"wrong"}'::jsonb) => ERR[P0001]:unauthorized
+    select public.track_order('{"tracking":"TRACKA0001"}'::jsonb) => {"date": "2026-12-07T23:00:06.118518+00:00", "dtype": "", "found": true, "status": "confirmee", "wilaya": "", "commune": ""}
+  (headers={"x-forwarded-for":"203.0.113.9"})
+    select public.ruqya_lookup('0551110001') => {"found": true, "matches": [{"tail": "001"}]}
+    select public.ruqya_lookup('CUST-A') => {"found": true, "matches": [{"tail": "001"}]}
+    select public.validate_promo('{"code":"PROMO-A"}'::jsonb) => {"ok": false, "error": "invalid"}
+    select public.validate_promo('{"code":"PROMO-A","phone":"0551110002"}'::jsonb) => {"ok": false, "error": "invalid"}
+
+=== S6b: validate_promo: عدّاد فشل عام (60/10د) ===
+  [self]
+    select 'anon 65 كوداً خاطئاً: ' || pg_temp.hammer('anon','{}',65,'select public. => anon 65 كوداً خاطئاً: ok=60 errors={"P0001:rate_limited": 5}
+  [B]
+    select 'زبون حقيقي بعدها (B): ' || public.validate_promo('{"code":"PROMO-A","pho => ERR[P0001]:rate_limited
+
+=== S7: صلاحيات التسلسلات (sequences) والتخزين ===
+anon USAGE على كل تسلسل: 15 من 16
+authenticated USAGE على كل تسلسل: 15 من 16
+OK:9107
+OK:9108
+    {peek} select string_agg(id || '(public=' || public || ')', ', ') from storage.buckets => tenants(public=true), editor(public=true)
+  [anon]
+    insert into storage.objects (bucket_id, name) values ('tenants','x/evil.html') => ERR[42501]:new row violates row-level security policy for table "objects"
+    insert into storage.objects (bucket_id, name) values ('editor','no-grant/x.png') => ERR[42501]:new row violates row-level security policy for table "objects"
+  [A]
+    insert into storage.objects (bucket_id, name) values ('tenants','x/evil.html') => ERR[42501]:new row violates row-level security policy for table "objects"
+

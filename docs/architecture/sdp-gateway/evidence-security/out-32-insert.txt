@@ -1,0 +1,32 @@
+Output format is unaligned.
+Field separator is " | ".
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+=== T1b: اختبار الإدخال (insert default values): RLS-BLOCK = منعته السياسة؛ RLS-PASS = تجاوزت السياسة وسقط عند القيد (أي كان الإدخال سيُقبَل لو اكتملت الحقول)؛ PRIV-DENY = بلا صلاحية ===
+admin_kv                   | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+expert_categories          | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+expert_contacts            | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+expert_reports             | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+expert_reviews             | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+experts_profiles           | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+orders                     | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+owner_inbox                | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+promo_codes                | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+ruqya_blocks               | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+ruqya_bookings             | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+ruqya_visits               | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+ruqya_warnings             | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-PASS(23502) | mfaadm@aal1=RLS-BLOCK | saas=RLS-BLOCK | mfasaas@aal1=RLS-BLOCK
+saas_carrier_fixes         | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_customers             | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_messages              | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_outbox                | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_plans                 | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_settings              | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_sites                 | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)
+saas_tickets               | anon=PRIV-DENY | A=RLS-BLOCK | agent=RLS-BLOCK | admin=RLS-BLOCK | mfaadm@aal1=RLS-BLOCK | saas=RLS-PASS(23502) | mfasaas@aal1=RLS-PASS(23502)

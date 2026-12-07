@@ -1,0 +1,18 @@
+Output format is unaligned.
+--- views/matviews في public/editor وصلاحياتها:
+psql:/tmp/claude-0/-home-user-alyssumdz/a91d070d-656e-5a3b-a190-b97a117fe484/scratchpad/sec/21-views.sql:4: ERROR:  operator is not unique: text || "char"
+LINE 1: select c.oid::regclass::text || ' | kind=' || c.relkind || '...
+                                                   ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+(عدد الـviews = 0)
+--- supabase_realtime publication tables:
+public.saas_sites, public.saas_tickets, public.saas_messages, public.saas_outbox
+--- default privileges (ما يمنحه Supabase لكل كائن جديد، كما حاكيناه):
+psql:/tmp/claude-0/-home-user-alyssumdz/a91d070d-656e-5a3b-a190-b97a117fe484/scratchpad/sec/21-views.sql:9: ERROR:  operator is not unique: text || "char"
+LINE 1: select defaclrole::regrole::text || ' ' || defaclobjtype || ...
+                                                ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+--- دوال DEFINER بلا search_path مثبّت وقابلة للتنفيذ من anon/authenticated:
+--- إحصاءات:
+دوال قابلة للتنفيذ من anon: 66 | من authenticated: 106 | من authenticated وليس anon: 40 | الإجمالي: 134
+جداول: 52 | RLS مفعّل: 52 | anon له أي صلاحية جدول: 0 | authenticated له أي صلاحية: 31

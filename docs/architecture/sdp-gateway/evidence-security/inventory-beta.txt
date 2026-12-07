@@ -1,0 +1,160 @@
+Output format is unaligned.
+Field separator is "|".
+=== TABLES (schema.table | rls | force | anon(sel,ins,upd,del) | auth(sel,ins,upd,del) | policies) ===
+editor.assets|RLS|-|----|----|(no policy)
+editor.designs|RLS|-|----|----|(no policy)
+editor.fails|RLS|-|----|----|(no policy)
+editor.keys|RLS|-|----|----|(no policy)
+editor.projects|RLS|-|----|----|(no policy)
+editor.upload_grants|RLS|-|----|----|(no policy)
+public.admin_kv|RLS|-|----|SIU-|admin kv[all]{authenticated}:is_admin() ; staff finance read kv[sel]{authenticated}:((key = ANY (ARRAY['costs'::text, 'finset'::text, 'stockcfg'::text, 'stocklog'::text, 'ydfees'::text, 'ydactual'::text, 'stmts'::text, 'stmtmap'::text, 'adcfg'::text, 'costcalc'::text, 'costmats'::text, 'recipes'::text, 'offercosts'::text])) AND has_perm('finance'::text))
+public.admins|RLS|-|----|----|(no policy)
+public.agent_questions|RLS|-|----|S-U-|admin read questions[sel]{authenticated}:is_admin() ; admin update questions[upd]{authenticated}:is_admin()
+public.audit_log|RLS|-|----|S---|owner read audit[sel]{authenticated}:is_admin()
+public.customer_fails|RLS|-|----|----|(no policy)
+public.customer_sessions|RLS|-|----|----|(no policy)
+public.customers|RLS|-|----|S---|admin read customers[sel]{authenticated}:is_admin()
+public.expert_categories|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.expert_contacts|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.expert_reports|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.expert_reviews|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.experts_profiles|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.hub_members|RLS|-|----|----|(no policy)
+public.hub_secrets|RLS|-|----|----|(no policy)
+public.hub_sites|RLS|-|----|----|(no policy)
+public.orders|RLS|-|----|SI-D|admin delete orders[del]{authenticated}:is_admin() ; admin read orders[sel]{authenticated}:is_admin() ; admin import orders[ins]{authenticated}:- ; admin update orders[upd]{authenticated}:is_admin() ; staff read orders[sel]{authenticated}:has_perm('orders'::text) ; staff update orders[upd]{authenticated}:has_perm('orders.write'::text) ; staff insert orders[ins]{authenticated}:- ; staff delete orders[del]{authenticated}:has_perm('orders.delete'::text)
+public.pixabay_cache|RLS|-|----|----|(no policy)
+public.presence|RLS|-|----|S---|admin read presence[sel]{authenticated}:is_admin()
+public.promo_codes|RLS|-|----|SIUD|admin promo[all]{authenticated}:is_admin()
+public.promo_fails|RLS|-|----|----|(no policy)
+public.rate_hits|RLS|-|----|----|(no policy)
+public.saas_admins|RLS|-|----|----|(no policy)
+public.saas_ai_usage|RLS|-|----|S---|saas admin read[sel]{authenticated}:is_saas_admin()
+public.saas_carrier_fixes|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_customers|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_messages|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_outbox|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_plans|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_settings|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_sites|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.saas_tickets|RLS|-|----|SIUD|saas admin all[all]{authenticated}:is_saas_admin()
+public.staff|RLS|-|----|----|(no policy)
+public.track_fails|RLS|-|----|----|(no policy)
+public.visits|RLS|-|----|S---|admin read visits[sel]{authenticated}:is_admin()
+storage.buckets|NO-RLS|-|----|----|(no policy)
+storage.objects|RLS|-|SIUD|SIUD|editor_upload[ins]{anon,authenticated}:-
+=== FUNCTIONS (name | secdef | search_path | anon | authenticated | PUBLIC | identity-check-in-body) ===
+_aal_ok()|DEFINER|sp=public, auth|anon:-|auth:-|PUBLIC:-|auth.uid,jwt
+_actor_role()|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|jwt
+_audit(text,text,jsonb)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|auth.uid,jwt
+_call_marks(text)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_client_ip()|invoker|NO-SEARCH-PATH|anon:-|auth:-|PUBLIC:-|
+_cust_from_token(text)|DEFINER|sp=public, extensions|anon:-|auth:-|PUBLIC:-|
+_cust_new_session(uuid)|DEFINER|sp=public, extensions|anon:-|auth:-|PUBLIC:-|
+_cust_phone(text)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_cust_profile(uuid)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_ex_auth(uuid,text)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_ex_card(experts_profiles,boolean)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_ex_fields(jsonb)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_hash(text)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_langs(jsonb)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_portfolio(jsonb)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_recount(uuid)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_ex_site(text)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_ex_socials(jsonb)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_txt(text,integer)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_ex_wa(text)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_guard_secret()|DEFINER|sp=public, extensions|anon:-|auth:-|PUBLIC:-|
+_guard_sig(text)|DEFINER|sp=public, extensions|anon:-|auth:-|PUBLIC:-|
+_ip_hash(text)|DEFINER|sp=public, extensions|anon:-|auth:-|PUBLIC:-|
+_rl_hit(text,integer,interval)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_saas_deadline(saas_sites)|invoker|sp=public|anon:X|auth:X|PUBLIC:X|
+_saas_fill(text,saas_sites,saas_customers,jsonb)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_saas_origin(text)|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_saas_queue(saas_sites,text,text,jsonb)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_saas_site_bi()|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_saas_site_bu()|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_saas_site_notify()|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_saas_ticket_au()|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+_saas_ticket_bu()|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_saas_touch()|invoker|NO-SEARCH-PATH|anon:X|auth:X|PUBLIC:X|
+_staff_row()|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|jwt
+admin_analytics()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin
+admin_presence()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin
+audit_event(text,text,jsonb)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin,jwt
+audit_perf(integer)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin,jwt
+audit_stats(integer)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin,jwt
+customer_claim_gift(jsonb)|DEFINER|sp=public, extensions|anon:X|auth:X|PUBLIC:-|custtoken
+customer_link_order(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|custtoken
+customer_login(jsonb)|DEFINER|sp=public, extensions|anon:X|auth:X|PUBLIC:-|
+customer_logout(jsonb)|DEFINER|sp=public, extensions|anon:X|auth:X|PUBLIC:-|
+customer_me(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|custtoken
+customer_my_gifts(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|custtoken
+customer_register(jsonb)|DEFINER|sp=public, extensions|anon:X|auth:X|PUBLIC:-|ratelimit
+customer_update(jsonb)|DEFINER|sp=public, extensions|anon:X|auth:X|PUBLIC:-|custtoken
+editor._auth(text)|DEFINER|sp=editor, public, extensions|anon:-|auth:-|PUBLIC:-|
+editor.can_upload(text)|DEFINER|sp=editor, public|anon:X|auth:X|PUBLIC:-|
+editor.set_key(text)|DEFINER|sp=editor, public, extensions|anon:-|auth:-|PUBLIC:-|
+editor_asset_grant(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_design_load(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_design_save(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_ping(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_project_create(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_project_delete(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_project_rename(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_projects(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+editor_versions(jsonb)|DEFINER|sp=editor, public, extensions|anon:X|auth:X|PUBLIC:-|key
+expert_contact(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+expert_delete(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|key
+expert_get(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+expert_me(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|key
+expert_pause(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|key
+expert_register(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+expert_report(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+expert_review(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+expert_update(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|key
+experts_admin_reset_key(jsonb)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+experts_admin_review(jsonb)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+experts_admin_status(jsonb)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+experts_admin_verify(jsonb)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+experts_categories()|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+experts_search(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+form_token()|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+has_perm(text)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_admin
+hub_my_sites()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|jwt
+is_admin()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|jwt
+is_saas_admin()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|jwt
+log_question(text,text,text)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+orders_guard()|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|is_admin,has_perm,auth.uid
+pack_mark(text,boolean)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|has_perm
+pack_orders()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|has_perm
+public_viewers(text)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+ruqya_book(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:X|ratelimit
+ruqya_lookup(text)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:X|ratelimit
+saas_ai_charge(text,text)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+saas_ai_refund(text,text)|DEFINER|sp=public|anon:-|auth:-|PUBLIC:-|
+saas_ai_summary()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_ai_topup(uuid,integer,integer)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_calib_issues(integer)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_carrier_fixes()|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_deadlines()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_fix_del(bigint)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_fix_set(text,text,text,text,text)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin,jwt
+saas_fixes_admin()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_lifecycle_run()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin,jwt
+saas_reply(uuid,text,boolean,text)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_rotate_token(uuid)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_site_by_host(text,text)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_site_ping(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_site_status(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_stats(integer)|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_stats2()|DEFINER|sp=public|anon:-|auth:X|PUBLIC:-|is_saas_admin
+saas_submit(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_ticket_reply(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+saas_ticket_view(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+staff_me()|DEFINER|sp=public, auth|anon:-|auth:X|PUBLIC:-|is_admin,auth.uid,jwt
+submit_order(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|custtoken
+track_hit(text,text,boolean)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+track_order(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|ratelimit
+track_ping(text,text)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|
+validate_promo(jsonb)|DEFINER|sp=public|anon:X|auth:X|PUBLIC:-|

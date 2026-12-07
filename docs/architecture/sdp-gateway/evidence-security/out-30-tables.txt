@@ -1,0 +1,64 @@
+Output format is unaligned.
+Field separator is " | ".
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+=== T1: مصفوفة الجداول: لكل هوية  select/update/delete = عدد الصفوف المتأثرة (x = ممنوع بالصلاحية، e = خطأ) ===
+الأعمدة: table | anon | A | B | agent(staff orders) | packer | admin | saas_admin | (المجموع الفعلي بالجدول)
+admin_kv                         | anon=x/e/e | A=0/0/e | B=0/0/e | agent=0/0/e | packer=0/0/e | admin=3/3/e | saas=0/0/e | total=3
+admins                           | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=2
+agent_questions                  | anon=x/e/e | A=0/0/e | B=0/0/e | agent=0/0/e | packer=0/0/e | admin=0/0/e | saas=0/0/e | total=0
+ai_plans                         | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+ai_sites                         | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+ai_usage                         | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+audit_log                        | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+customer_fails                   | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+customer_sessions                | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=2
+customers                        | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=2/e/e | saas=0/e/e | total=2
+editor.assets                    | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+editor.designs                   | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+editor.fails                     | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+editor.keys                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=1
+editor.projects                  | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+editor.upload_grants             | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+expert_categories                | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=5/5/e | total=5
+expert_contacts                  | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+expert_reports                   | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+expert_reviews                   | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+experts_profiles                 | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=1/1/1 | total=1
+hub_members                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=2
+hub_secrets                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=2
+hub_sites                        | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=3
+orders                           | anon=x/e/e | A=0/e/0 | B=0/e/0 | agent=2/e/0 | packer=0/e/0 | admin=2/e/2 | saas=0/e/0 | total=2
+owner_inbox                      | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=1/1/1 | saas=0/0/0 | total=1
+owner_inbox_log                  | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=1/e/e | saas=0/e/e | total=1
+owner_inbox_tokens               | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+pixabay_cache                    | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+presence                         | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+promo_codes                      | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=1/1/1 | saas=0/0/0 | total=1
+promo_fails                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+rate_hits                        | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+ruqya_blocks                     | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+ruqya_bookings                   | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=2/2/2 | saas=0/0/0 | total=2
+ruqya_portal_accounts            | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+ruqya_portal_links               | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+ruqya_visits                     | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=3/3/3 | saas=0/0/0 | total=3
+ruqya_warnings                   | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+saas_admins                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=3
+saas_ai_usage                    | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
+saas_carrier_fixes               | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+saas_customers                   | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=3/3/3 | total=3
+saas_messages                    | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=3/3/3 | total=3
+saas_outbox                      | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=0/0/0 | total=0
+saas_plans                       | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=2/2/2 | total=2
+saas_settings                    | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=3/3/3 | total=3
+saas_sites                       | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=3/3/3 | total=3
+saas_tickets                     | anon=x/e/e | A=0/0/0 | B=0/0/0 | agent=0/0/0 | packer=0/0/0 | admin=0/0/0 | saas=2/2/2 | total=2
+staff                            | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=2
+track_fails                      | anon=x/e/e | A=x/e/e | B=x/e/e | agent=x/e/e | packer=x/e/e | admin=x/e/e | saas=x/e/e | total=0
+visits                           | anon=x/e/e | A=0/e/e | B=0/e/e | agent=0/e/e | packer=0/e/e | admin=0/e/e | saas=0/e/e | total=0
