@@ -2843,5 +2843,6 @@
  "العروض:": "Offres :",
  "الشحن:": "Expédition :",
  "(منها 1 مجانية)": "(dont 1 gratuite)",
- "المعاينة لمنتج واحد فقط كمثال، ويُطبَّق التعديل نفسه على بقية المنتجات. لن يُطبَّق شيء قبل ضغط «تأكيد وتنفيذ».": "L'aperçu ne montre qu'un seul produit à titre d'exemple ; la même modification s'applique aux autres produits. Rien n'est appliqué avant de cliquer sur « Confirmer et exécuter »."
+ "المعاينة لمنتج واحد فقط كمثال، ويُطبَّق التعديل نفسه على بقية المنتجات. لن يُطبَّق شيء قبل ضغط «تأكيد وتنفيذ».": "L'aperçu ne montre qu'un seul produit à titre d'exemple ; la même modification s'applique aux autres produits. Rien n'est appliqué avant de cliquer sur « Confirmer et exécuter ».",
+ " لتشملها فعّل «استبدال حتى العروض المعدَّلة فردياً» في تعديل العروض.": " Pour les inclure, activez « Remplacer même les offres modifiées individuellement » dans la modification des offres."
 }
