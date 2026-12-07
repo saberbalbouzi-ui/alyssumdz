@@ -14,7 +14,7 @@ E.fake.handler = async (url, init) => {
   const body = JSON.parse(init.body), c = als.getStore(); tot.req++; const rq = { t0: Date.now() }; c?.reqs.push(rq);
   const r = await realFetch(url, { ...init, signal: undefined }); const h = Object.fromEntries(r.headers);
   if (h["x-ratelimit-remaining-tokens"] !== undefined) { pace.rem = +h["x-ratelimit-remaining-tokens"]; pace.resetAt = Date.now() + dur(h["x-ratelimit-reset-tokens"]); }
-  rq.status = r.status; rq.dt = Date.now() - rq.t0; if (r.status === 429) { tot.rate429++; if (c) c.n429++; } if (c) c.lastBody = body;
+  rq.status = r.status; if (r.status === 429 && process.env.EVAL_DEBUG) { console.log("429", JSON.stringify(h).slice(0, 400), (await r.clone().text()).slice(0, 300)); } rq.dt = Date.now() - rq.t0; if (r.status === 429) { tot.rate429++; if (c) c.n429++; } if (c) c.lastBody = body;
   if (body.stream && r.status === 200) return [200, "", h, r.body];
   return [r.status, await r.text(), h];
 };
@@ -77,7 +77,7 @@ const OWN = async (tid) => ({ "x-laura-actor": await signActor(SECRET, { sub: "e
 const readSSE = async (r) => { const ev = [], rd = r.stream.getReader(), dec = new TextDecoder(); let buf = "", first = null; const t0 = Date.now(); for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf("\n\n")) >= 0) { const b = buf.slice(0, i); buf = buf.slice(i + 2); const m = /^event: (\w+)\ndata: ([\s\S]*)$/.exec(b.trim()); if (m) { const d = JSON.parse(m[2]); if (m[1] === "delta" && first === null) first = Date.now() - t0; ev.push([m[1], d]); } } } return { ev, first }; };
 async function runOne(S, q, rep) {
   const ctx = { reqs: [], lastBody: null, paced: 0, n429: 0 }; return als.run(ctx, async () => {
-    E.db.prepare("DELETE FROM lr_conv WHERE tenant_id=?").run(S.A.id); const t0 = Date.now(); let fin = null, steps = [], deltas = 0, first = null, err = null;
+    E.db.prepare("DELETE FROM lr_conv WHERE tenant_id=?").run(S.A.id); E.db.prepare("DELETE FROM pf_rl").run(); const t0 = Date.now(); let fin = null, steps = [], deltas = 0, first = null, err = null;
     try { const [s, , , r] = await call("POST", "/v1/laura/chat", { message: q.q, stream: true, lang: undefined }, S.key, {}, await OWN(S.A.id)); if (s !== 200 || !r?.stream) err = { status: s }; else { const x = await readSSE(r); first = x.first; deltas = x.ev.filter((e) => e[0] === "delta").length; fin = x.ev.find((e) => e[0] === "final")?.[1] ?? null; steps = x.ev.filter((e) => e[0] === "step").map((e) => e[1]); const er = x.ev.find((e) => e[0] === "error")?.[1]; if (er) err = er; } } catch (e) { err = { code: "exception", message: String(e?.message ?? e).slice(0, 200) }; }
     const u = fin?.llm; if (fin?.usage) { tot.in += fin.usage.in || 0; tot.out += fin.usage.out || 0; tot.cached += fin.usage.cached || 0; } if (err) tot.errors++;
     const msgs = ctx.lastBody?.messages ?? [], toolTexts = msgs.filter((m) => m.role === "tool").map((m) => m.content), reply = fin?.reply ?? "", called = (fin?.tools ?? steps).map((x) => x.name), C = callsOf(msgs), allowed = allowedFrom([...toolTexts, q.q]);

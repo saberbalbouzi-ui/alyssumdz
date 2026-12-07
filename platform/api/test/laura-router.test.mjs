@@ -34,7 +34,7 @@ state.plan = [{ calls: [{ name: "request_tools", args: { groups: ["payments"] } 
 ok("مفتاح ضيّق: request_tools لا يمنح أداة خارج نطاقه (الأداة محجوبة)", !state.seen[1]?.tools.includes("wallet_summary") && b.tools.some((s) => s.name === "wallet_summary" && s.ok === false), [state.seen.map((x) => x.tools.length), b.tools]);
 /* 3) تذييل اللغة: system ثابت، والتذييل متغيّر */
 state.plan = [{ text: "ok" }]; await chat("حلّلي مبيعات اليوم"); const s1 = state.seen[0].system; state.plan = [{ text: "ok" }]; await chat("Compare les ventes de cette semaine"); const s2 = state.seen[0].system;
-ok("gemini: system الأساسي ثابت بين اللغات والتذييل يضيف اللغة", s2.startsWith(s1.split("\nUI language")[0].trim()) && /Conversation language: French/.test(s2) && !/Conversation language/.test(s1));
+ok("gemini: system الأساسي ثابت بين اللغات والتذييل يضيف اللغة", s2.startsWith(s1.split("\nConversation language")[0].split("\nUI language")[0].trim()) && /Conversation language: French/.test(s2) && /Conversation language: Arabic/.test(s1));
 { const m = toOpenAIMessages("SYS", [{ role: "user", parts: [{ text: "سؤال" }] }, { role: "model", parts: [{ functionCall: { name: "a", args: {} } }] }, { role: "user", parts: [{ functionResponse: { name: "a", response: { r: 1 } } }] }], "Conversation language: French."); ok("openai: system بلا تغيير والتذييل على آخر رسالة مستخدم (يثبت عبر الجولات)", m[0].content === "SYS" && m[1].content.endsWith("[Conversation language: French.]") && !m.at(-1).content.includes("French"), m); }
 /* 4) كاش النتائج */
 state.plan = [{ calls: [{ name: "top_products", args: { period: "7d" } }] }, { text: "a" }]; [, b] = await chat("أكثر المنتجات مبيعاً"); const first = b.tools.find((s) => s.name === "top_products");
