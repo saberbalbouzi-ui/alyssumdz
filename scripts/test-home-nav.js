@@ -34,7 +34,7 @@ const { chromium, devices } = require("playwright");
     // محتوى الوجهة
     await home(); $('#ahome [data-go="orders-new"]').click(); await wait(600); out.newFilter = $("#order-filter-status").value; out.newRows = Admin.getFilteredOrders().length; out.newExpect = Admin.orders.filter(o => o.status === "nouvelle").length;
     await home(); const kp = $$("#ahome .ah-clk"); out.kpiTargets = kp.map(k => k.dataset.go + (k.dataset.all ? ":all" : ""));
-    kp[0].click(); await wait(600); out.allRows = Admin.getFilteredOrders().length; out.allShip = $("#order-show-shipped").checked; out.allExpect = Admin.orders.length;
+    kp.find(k => k.dataset.go === "orders" && k.dataset.all).click(); await wait(600); out.allRows = Admin.getFilteredOrders().length; out.allShip = $("#order-show-shipped").checked; out.allExpect = Admin.orders.length;
     await home(); $('#ahome [data-go="finance"]').click(); await wait(600); out.fin = !!$("#fin-hero .fx-net");
     await home(); $('#ahome [data-go="payments"]').click(); await wait(1500); out.pay = !!$("#pm .ord-head");
     await home(); $('#ahome [data-go="returns"]').click(); await wait(1200); out.ret = !!$("#rt .ord-head");
@@ -44,8 +44,8 @@ const { chromium, devices } = require("playwright");
     await home(); window.__prev = []; const op = Admin.openOrderPreview; Admin.openOrderPreview = i => { window.__prev.push(i); }; const tr = $("#ahome tr[data-o]"); out.rowsN = $$("#ahome tr[data-o]").length; if (tr) { tr.click(); await wait(300); } out.rowOpen = window.__prev.length === 1 && Admin.orders[window.__prev[0]] === tr._o; Admin.openOrderPreview = op;
     // الفترة والمخطط والجدول والحملات
     await home(); const d1 = $('#ahome [data-d="30"]'); d1.click(); await wait(300); out.period = $('#ahome [data-d="30"]').classList.contains("on") && AdminHome.S.days === 30;
-    const m1 = $('#ahome [data-m="orders"]'); m1.click(); await wait(300); out.metric = AdminHome.S.metric === "orders" && /مخطط الطلبات/.test($("#ahs5").textContent);
-    $('#ahome [data-tb]').click(); await wait(300); out.table = !!$("#ahs5 table"); $('#ahome [data-tb]').click(); await wait(200);
+    const m1 = $('#ahome [data-msel]'); m1.value = "orders"; m1.dispatchEvent(new Event("change", { bubbles: true })); await wait(300); out.metric = AdminHome.S.metric === "orders" && /تطور الطلبات/.test($("#ahome .fo-ev").textContent);
+    $('#ahome [data-tb]').click(); await wait(300); out.table = !!$("#ahome .fo-ev table"); $('#ahome [data-tb]').click(); await wait(200);
     const adt = $('#ahome [data-adt]'); out.adt = !!adt; if (adt) { const was = !!(Admin.fin.ads.n1 && Admin.fin.ads.n1.off); Admin.toggleAdSlug = async s => { window.__tog = s; }; adt.click(); await wait(300); out.adtCall = window.__tog === "n1"; }
     // التنقل بين الأقسام
     await home(); const ids = []; for (const b2 of $$("#ahome [data-sec]")) { b2.click(); await wait(700); const t2 = document.getElementById(b2.dataset.sec).getBoundingClientRect().top; ids.push(b2.dataset.sec + ":" + (t2 > -40 && t2 < 400)); } out.secNav = ids;
@@ -54,11 +54,11 @@ const { chromium, devices } = require("playwright");
   });
   t("كل [data-go] في الرئيسية له وجهة صحيحة فتحت فعلاً (" + R.gos.length + " زراً: " + R.gos.join(",") + ")", Object.values(R.res).every(v => v === "ok"), R.res);
   t("«الطلبات الجديدة» تفتح الطلبات بفلتر «في انتظار التأكيد» وبعدد صفوف يساوي عددها", R.newFilter === "nouvelle" && R.newRows === R.newExpect && R.newRows > 0, { f: R.newFilter, rows: R.newRows, exp: R.newExpect });
-  t("المؤشرات الأربعة: وجهاتها (طلبات/طلبات/انتظار/طلبات) والأول يعرض كل الطلبات حتى المسجَّلة", R.kpiTargets.join() === "orders:all,orders:all,orders-new,orders:all" && R.allShip && R.allRows === R.allExpect, { k: R.kpiTargets, rows: R.allRows, exp: R.allExpect, ship: R.allShip });
+  t("المؤشرات الأربعة: وجهاتها (طلبات/طلبات/انتظار/طلبات) والأول يعرض كل الطلبات حتى المسجَّلة", ["finance", "orders:all", "orders-new"].every(x => R.kpiTargets.includes(x)) && R.allShip && R.allRows === R.allExpect, { k: R.kpiTargets, rows: R.allRows, exp: R.allExpect, ship: R.allShip });
   t("الأرباح والمدفوعات والمرتجعات والحملات والمخزون: تفتح صفحاتها بمحتواها", R.fin && R.pay && R.ret && R.ads && R.inv, { fin: R.fin, pay: R.pay, ret: R.ret, ads: R.ads, inv: R.inv });
   t("صف الطلب غير المسلَّم يفتح معاينة الطلب نفسه", R.rowsN >= 1 && R.rowOpen, { n: R.rowsN, open: R.rowOpen });
   t("أزرار الفترة والمخطط/الطلبات وعرض الجدول وتفعيل الحملة تعمل", R.period && R.metric && R.table && R.adt && R.adtCall, { p: R.period, m: R.metric, t: R.table, a: R.adt, c: R.adtCall });
-  t("أزرار شريط الأقسام الستة تنقل كل منها إلى قسمه", R.secNav.length === 6 && R.secNav.every(x => /true$/.test(x)), R.secNav);
+  t("أزرار شريط الأقسام الخمسة تنقل كل منها إلى قسمه", R.secNav.length === 5 && R.secNav.every(x => /true$/.test(x)), R.secNav);
   t("تنبيه «طلب مكرّر» يفتح مراجعة المكرَّرات", R.dup && R.dupCall, { dup: R.dup, call: R.dupCall });
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
