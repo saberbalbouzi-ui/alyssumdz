@@ -115,6 +115,7 @@
       await streamCall("/v1/laura/chat", { message: text.slice(0, 2000), req_id: rid(), client: HOST, ...(LANG() === "fr" ? { lang: "fr" } : {}), ...(caps ? { caps } : {}), ...(caps && settings ? { settings } : {}), ...(stats ? { stats } : {}) }, onEv);
       if (!fin) throw { code: "network" }; const d = fin;
       const L = live_(); L.classList.remove("streaming"); const p = L.querySelector("p"); if (p.textContent !== d.reply) p.textContent = d.reply;                       /* الردّ النهائي هو المرجع */
+      if (!L.querySelector(".lm-chip") && (d.tools || []).length) (d.tools || []).forEach(x => chip(x.name, x.ok ? "ok" : "no"));                  /* نقل بلا بثّ: الشرائح من الردّ النهائي */
       if (!L.querySelector(".lm-chip")) L.querySelector(".lm-steps").remove(); L.querySelectorAll(".lm-chip.run").forEach(c => c.remove()); msgs.scrollTop = msgs.scrollHeight;
       showBal(d.credits); (d.pending || []).forEach(p => S.pend.set(p.id, p)); renderPending();
       const bad = (d.tools || []).some(s => !s.ok); core(d.state === "awaiting_approval" ? "idle" : bad ? "error" : "success"); status(d.state === "awaiting_approval" ? t("بانتظار موافقتك") : "", d.state === "awaiting_approval" ? "wait" : "ok"); speakText(d.reply, d.lang);
