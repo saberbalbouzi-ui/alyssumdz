@@ -24,7 +24,7 @@ const AdminPStats = (() => {
   const PERIODS = [[7, "آخر 7 أيام"], [30, "آخر 30 يوماً"], [90, "آخر 90 يوماً"], [0, "كل المدة"]];
   const SALES_LBL = { 7: "مبيعات آخر 7 أيام", 30: "مبيعات آخر 30 يوماً", 90: "مبيعات آخر 90 يوماً", 0: "مبيعات كل المدة" };
   const TABS = [["sum", "الملخص", "bars"], ["del", "التوصيل", "truck"], ["vis", "الزيارات", "eye"], ["pag", "الصفحات", "layers"], ["best", "الأكثر مبيعاً", "trophy"], ["wil", "الولايات", "pin"]];
-  const SHOW = { sum: ["sum", "del", "vis", "cmp", "wil", "opp"], del: ["del"], vis: ["vis", "pgs"], pag: ["cmp", "pgs"], best: ["best"], wil: ["wil", "opp"] };
+  const SHOW = { sum: ["sum", "del", "vis", "cmp", "wil", "opp"], del: ["del"], vis: ["vis", "top"], pag: ["pgs", "cmp"], best: ["best"], wil: ["wil", "opp"] };
 
   const T = o => new Date(o.date).getTime(), okSale = o => !["annulee", "echec"].includes(o.status), isConf = o => ["confirmee", "expediee", "livree"].includes(o.status);
   const SRC = o => { let ex = o.extra; if (typeof ex === "string") { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } const src = (ex && ex["📄 الصفحة"]) || "", al = (typeof Admin !== "undefined" && Admin._pageAliases) || {}; return al[src] || src; };
@@ -108,6 +108,12 @@ const AdminPStats = (() => {
     const rows = pagesOf(b); if (!rows.length) return "";
     return card("pgs", head("زيارات الصفحات", "الزيارات والطلبات ونسبة التحويل لكل صفحة", "layers") + '<div class="pst-tw"><table class="pst-t"><thead><tr><th>الصفحة</th><th>الزيارات</th><th>الطلبات</th><th>التحويل</th></tr></thead><tbody>' + rows.map(x => "<tr><td class=\"pst-nm\">" + esc(x.name) + "</td><td>" + nf(x.v) + "</td><td>" + (x.conv == null ? "—" : x.n) + "</td><td>" + (x.conv == null ? "—" : x.conv.toFixed(1) + "%") + "</td></tr>").join("") + "</tbody></table></div>");
   }
+  /* تبويب «الزيارات»: أكثر الصفحات زيارة (أعمدة)؛ أما جدول الصفحات (زيارات/طلبات/تحويل) ومقارنتها فتبويب «الصفحات» */
+  function topHtml(b) {
+    const v = S.vis; if (!v || !v.pages) return "";
+    const rows = pagesOf(b).slice(0, 8).map(x => [x.name, x.v]);
+    return card("top", head("أكثر الصفحات زيارة", "الصفحات الأعلى زيارات في الفترة", "eye") + barsHtml(rows));
+  }
   function compareHtml(cur) {
     const ad = A(), v = S.vis, g = {}, aliases = ad._pageAliases || {};
     cur.filter(okSale).forEach(o => { let src = SRC(o); if (!src) return; src = aliases[src] || src; const seen = new Set();
@@ -148,10 +154,10 @@ const AdminPStats = (() => {
     const tabs = '<nav class="pst-tabs" role="tablist">' + TABS.map(([id, l, i]) => '<button type="button" role="tab" data-t="' + id + '" class="' + (S.tab === id ? "on" : "") + '">' + ic(i) + "<span>" + l + "</span></button>").join("") + "</nav>";
     const summary = card("sum", head("ملخص الأداء", "أهم مؤشرات الأداء للفترة المحددة مقارنة بالفترة السابقة", "target") + kpiHtml(k) + '<div class="pst-mid">' + donutHtml(cur) + trendHtml(b, now) + "</div>" + stripHtml(cur));
     const best = {}; cur.filter(okSale).forEach(o => itemsOf(o).forEach(it => { best[it.title] = (best[it.title] || 0) + (Number(it.qty) || 1); }));
-    const secs = { sum: summary, del: deliveryHtml(cur), vis: visitsHtml(b), pgs: pagesTableHtml(b), cmp: compareHtml(cur),
+    const secs = { sum: summary, del: deliveryHtml(cur), vis: visitsHtml(b), pgs: pagesTableHtml(b), cmp: compareHtml(cur), top: topHtml(b),
       best: card("best", head("الأكثر مبيعاً", "حسب الكمية المباعة (من الطلبات غير الملغاة)", "trophy") + barsHtml(Object.entries(best).sort((a, c) => c[1] - a[1]).slice(0, 8))),
       wil: card("wil", head("توزيع الطلبات حسب الولاية", "أكثر 8 ولايات طلباً", "pin") + barsHtml(wil.rows)), opp: oppsHtml(b, wil) };
-    const show = SHOW[S.tab] || SHOW.sum, order = ["sum", "del", "vis", "cmp", "pgs", "best"], bottom = show.filter(x => x === "wil" || x === "opp");
+    const show = SHOW[S.tab] || SHOW.sum, order = ["sum", "del", "vis", "top", "pgs", "cmp", "best"], bottom = show.filter(x => x === "wil" || x === "opp");
     const main = order.filter(x => show.includes(x)).map(x => secs[x]).join(""), bot = bottom.length ? '<div class="pst-two' + (bottom.length === 1 ? " one" : "") + '">' + bottom.map(x => secs[x]).join("") + "</div>" : "";
     const hdr = '<div class="pst-top"><span class="pst-ttl">' + ic("bars", "pst-gi hero") + "<div><h2>إحصائيات المنتجات</h2><p>تحليل أداء المنتجات وصفحاتها والزيارات والمبيعات</p></div></span></div>";
     return hdr + filters + tabs + main + bot;

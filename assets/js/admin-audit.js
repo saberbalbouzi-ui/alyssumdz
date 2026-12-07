@@ -209,7 +209,7 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
     </div>
     <h3 class="aq-t">${ico("info", 18)}المشكلات المكتشفة</h3>
     <div class="aq-types">${TYPES.map(t => { const n = S.products.filter(p => p.issues.some(i => i.type === t[0])).length; return `<button type="button" class="aq-ty ${S.type === t[0] ? "on" : ""}" data-type="${t[0]}" ${n ? "" : "disabled"}>${ico(t[2], 22)}<span>${t[1]}</span><b>${n}</b></button>`; }).join("")}</div>
-    <div class="aq-card aq-acts"><button type="button" class="aq-btn go" data-act="scan" ${S.busy ? "disabled" : ""}>${ico("search", 18)}${S.busy ? (S.prog || "جارٍ الفحص…") : "فحص الجودة الآن"}</button><button type="button" class="aq-btn" data-act="rescan" ${S.busy || !S.products.length ? "disabled" : ""}>${ico("refresh", 18)}إعادة الفحص</button><button type="button" class="aq-btn" data-act="report" ${S.products.length ? "" : "disabled"}>${ico("file", 18)}تقرير مفصل</button><button type="button" class="aq-btn" data-act="csv" ${S.products.length ? "" : "disabled"}>${ico("down", 18)}تصدير CSV</button></div>
+    <div class="aq-card aq-acts"><button type="button" class="aq-btn go" data-act="scan" ${S.busy ? "disabled" : ""}>${ico("search", 18)}${S.busy ? (S.prog || "جارٍ الفحص…") : "فحص الجودة الآن"}</button><button type="button" class="aq-btn" data-act="report" ${S.products.length ? "" : "disabled"}>${ico("file", 18)}تقرير مفصل</button><button type="button" class="aq-btn" data-act="csv" ${S.products.length ? "" : "disabled"}>${ico("down", 18)}تصدير CSV</button></div>
     ${S.at ? `<div class="aq-meta"><span>آخر فحص: ${esc(fmtDate(S.at))}</span><span>الفحص للقراءة فقط ولا يعدّل أي منتج</span></div>` : ""}
     <div class="aq-tabs">${[["all", "الكل", ""], ["critical", "حرجة", "warn"], ["medium", "متوسطة", "alert"], ["need", "يحتاج لتعديل", "wrench"]].map(t => `<button type="button" class="aq-tab ${S.grade === t[0] ? "on" : ""}" data-grade="${t[0]}"><span>${t[1]}</span><span>(${cnt(t[0])})</span>${t[2] ? ico(t[2], 15) : ""}</button>`).join("")}</div>`;
   }
@@ -265,7 +265,7 @@ html body #aa .aq-btn.go:not(#_){background:linear-gradient(180deg,#118044,#0b60
   }
   function editSelected() {
     const list = [...S.sel]; if (!list.length) return; if (typeof A().editProduct === "function") A().editProduct(list[0]);
-    if (list.length > 1) toast(T("فُتح أول المنتجات المحددة (" + list.length + "). بعد حفظه اختر التالي واضغط «إعادة الفحص».") );
+    if (list.length > 1) toast(T("فُتح أول المنتجات المحددة (" + list.length + "). بعد حفظه اختر التالي واضغط «فحص الجودة الآن».") );
   }
   async function run(products, opt) {
     const titles = new Map(); (A().products || []).filter(Boolean).forEach(p => { const k = norm(p.title); if (k) titles.set(k, (titles.get(k) || 0) + 1); });
