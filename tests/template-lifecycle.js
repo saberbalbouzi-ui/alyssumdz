@@ -111,6 +111,18 @@ function writeCatalog(prods, cats) {
     }
   }
 
+  // ═════════ اللغات الثلاث: الرئيسية المنشورة بالقالب بالعربية والفرنسية والإنجليزية (حاسوب/جوال): اتجاه، lang، وبلا نص عربي من القالب (بيانات التاجر مستثناة) ═════════
+  if (process.env.TL_SHOTS !== "0") {
+    for (const [nm, w, h, mob] of [["desk", 1360, 900, false], ["mob", 390, 844, true]]) for (const L of ["ar", "fr", "en"]) {
+      const c = await mkc(w, h, mob), pg = await c.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message.slice(0, 120)));
+      await pg.goto(BASE + "/index.html?lang=" + L, { waitUntil: "load" }); await sleep(3200);
+      const v = await pg.evaluate(() => { const t = document.body.innerText.split("\n").filter(x => /[؀-ۿ]/.test(x) && !/منتج دورة حياة|فئة اختبار|متجر دورة الحياة|إعدادات التاجر|LIFECYCLE/.test(x)); return { dir: document.documentElement.dir, lang: document.documentElement.lang, left: t.length, sample: t.slice(0, 4), sx: document.documentElement.scrollWidth - innerWidth }; });
+      await pg.screenshot({ path: `${OUT}/shot-home-${L}-${nm}.png` });
+      ck("LANG", `الرئيسية ${L}/${nm}: ${L === "ar" ? "RTL" : "LTR"} وlang=${L} ${L === "ar" ? "" : "وبلا نص عربي متبقٍّ من القالب"} وبلا تمرير أفقي وبلا أخطاء JS`, v.lang === L && (L === "ar" ? v.dir !== "ltr" : v.dir === "ltr" && v.left <= 2) && v.sx <= 1 && !errs.length, { v, errs }); await c.close();
+    }
+  }
+
+  if (process.env.TL_HOLD) { console.log("HOLD " + BASE + " " + STORE); await sleep(+process.env.TL_HOLD * 1000); }
   // ═════════ L2 — تغيّر بيانات المتجر أثناء استعمال القالب (منتج جديد + طلب جديد) ═════════
   const P2 = P1.concat([prod(7, { title: "منتج أُضيف أثناء القالب الأول" })]); writeCatalog(P2, CATS);
   ck("L2", "طلب جديد أثناء استعمال القالب الأول", await placeOrder("tl-p7", "أثناء-القالب-A")); const S2 = snap(); ck("L2", "عدد الطلبات 2 على الأقل", (S2.db.orders || []).length >= 2, (S2.db.orders || []).length);

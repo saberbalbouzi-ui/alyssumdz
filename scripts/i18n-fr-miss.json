@@ -2849,5 +2849,6 @@
  "استعادة قالب ": "Restauration du modèle ",
  " بتعديلاتك": " avec vos modifications",
  "✅ استُعيد القالب بتعديلاتك السابقة — راجعه ثم «حفظ ونشر»": "✅ Modèle restauré avec vos modifications précédentes — vérifiez-le puis « Enregistrer et publier »",
- "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.": "Ce modèle a une copie enregistrée avec vos modifications précédentes. OK = restaurer vos modifications, Annuler = installer la version d'origine du modèle."
+ "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.": "Ce modèle a une copie enregistrée avec vos modifications précédentes. OK = restaurer vos modifications, Annuler = installer la version d'origine du modèle.",
+ "إظهار زر «ع | FR | EN» للزائر ليختار لغته بنفسه": "Afficher le bouton « ع | FR | EN » pour que le visiteur choisisse sa langue"
 }

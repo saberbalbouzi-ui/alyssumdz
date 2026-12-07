@@ -101,3 +101,8 @@ description: إنشاء وتعديل قوالب المتجر والصفحات ف
 - لا نموذج «قالب مفعَّل» منفصل: التثبيت على الرئيسية = استبدال أقسام الرئيسية في المطوّر (`tplInstallHome`) ولا ينشر قبل «حفظ ونشر»؛ «التعطيل» = `PBConvert.restore('home','home')` (يعيد الأصل ويُبقي المصدر).
 - عند التبديل تُحفظ نسخة القالب السابق بتعديلاتك في `P.tplSaved[skin]` (حتى 4) داخل `assets/pages/_conv/home.json`، وتُعرض للاستعادة عند إعادة تثبيته. لا تحفظ حالة القالب في أي ملف جديد ولا تمسّ بيانات المتجر (`data.js`، `assets/data/*.json`، `assets/img/pages`، قاعدة الطلبات).
 - الاختبار: `NODE_PATH=/opt/node-tools/node_modules node tests/template-lifecycle.js` (مقارنة قبل/بعد لكل الملفات وجداول SQLite).
+
+## الإنجليزية (لغة ثالثة لواجهة الزبون)
+- لغات المتجر الآن ar/fr/en: `site-i18n.js` يحمّل `assets/data/site-i18n-<lang>.json` ويضع على `<html>` الصنف `site-fr` (صفحة LTR مترجمة، فيبقى عكس الأقسام الحرة) + `site-en`/`site-fr` للغة؛ زر الزائر «ع | FR | EN»؛ إعداد «لغة الموقع» في `admin-stores.js` (`LANGS`) يضم English.
+- المصدر: `scripts/site-i18n/pairs-en.json` (عربي ← إنجليزي) يغطي كل مفاتيح الفرنسية؛ `python3 scripts/gen-site-i18n-fr.py` يولّد القاموسين، و`--check` يفشل إن نقصت الفرنسية أو الإنجليزية. أي نص جديد يُضاف في ملفات الفرنسية **و** `pairs-en.json`.
+- الاختبار: `EQA_BASE=http://localhost:8765 node tests/site-i18n-en.js`، وقسم «اللغات الثلاث» في `tests/template-lifecycle.js`.

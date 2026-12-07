@@ -135,6 +135,7 @@ section{padding:3.6rem 0}
 .field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.85rem}
 .field label{font-size:.85rem;font-weight:800;color:var(--ink)}
 .field input,.field select{border:1.5px solid var(--line);border-radius:12px;padding:.75rem .95rem;font-family:inherit;font-size:1rem;background:#FDFCFA;transition:.15s}
+.frow>.field{min-width:0}.field input,.field select{max-width:100%;min-width:0;box-sizing:border-box}      /* حقلان في صف: لا يتّسع الأول بأطول خيار فيه (كان يفيض خارج الدرج في اللغات الأطول كالإنجليزية والفرنسية) */
 .field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,162,75,.15)}
 .dtype{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.9rem}
 .dtype label{border:2px solid var(--line);border-radius:12px;padding:.7rem;text-align:center;font-weight:800;cursor:pointer;transition:.15s;font-size:.92rem}

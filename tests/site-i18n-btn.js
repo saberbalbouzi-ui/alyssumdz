@@ -16,15 +16,15 @@ const click = async (p, l) => { await Promise.all([p.waitForEvent("load", { time
   // أ.1 الافتراضي عربي ← فرنسية ← حفظ ← عربية
   { const c = await ctx(), p = await c.newPage(), errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 100)));
     await p.goto(BASE + "/", { waitUntil: "load" }).catch(() => { }); await sleep(3000); let s = await p.evaluate(ST);
-    ck("متجر/عربي", "زر واحد: ع نشط، RTL", s.n === 1 && s.labels.join() === "ع,FR" && s.pressed.join() === "true,false" && s.dir !== "ltr" && s.hit, s);
-    await click(p, "FR"); s = await p.evaluate(ST); ck("متجر/→FR", "الصفحة فرنسية LTR، FR نشط، الاختيار محفوظ، بلا عربي", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true" && s.ls === "fr" && !s.ar && s.hit, s);
-    await p.goto(BASE + "/shop.html", { waitUntil: "load" }).catch(() => { }); await sleep(3000); s = await p.evaluate(ST); ck("متجر/حفظ", "الاختيار يستمر في صفحة أخرى", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true" && !s.ar, s);
-    await click(p, "ع"); s = await p.evaluate(ST); ck("متجر/→ع", "العودة إلى العربية (RTL، lang=ar، نص عربي)", s.dir !== "ltr" && s.lang === "ar" && s.pressed.join() === "true,false" && s.ls === "ar" && s.ar, s);
+    ck("متجر/عربي", "زر واحد: ع نشط، RTL", s.n === 1 && s.labels.join() === "ع,FR,EN" && s.pressed.join() === "true,false,false" && s.dir !== "ltr" && s.hit, s);
+    await click(p, "FR"); s = await p.evaluate(ST); ck("متجر/→FR", "الصفحة فرنسية LTR، FR نشط، الاختيار محفوظ، بلا عربي", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true,false" && s.ls === "fr" && !s.ar && s.hit, s);
+    await p.goto(BASE + "/shop.html", { waitUntil: "load" }).catch(() => { }); await sleep(3000); s = await p.evaluate(ST); ck("متجر/حفظ", "الاختيار يستمر في صفحة أخرى", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true,false" && !s.ar, s);
+    await click(p, "ع"); s = await p.evaluate(ST); ck("متجر/→ع", "العودة إلى العربية (RTL، lang=ar، نص عربي)", s.dir !== "ltr" && s.lang === "ar" && s.pressed.join() === "true,false,false" && s.ls === "ar" && s.ar, s);
     ck("متجر", "بلا أخطاء JS", !errs.length, errs); await c.close(); }
   // أ.2 إعداد الموقع فرنسي: الزائر يختار العربية فتتقدّم
   { const c = await ctx(), p = await c.newPage(); await p.route("**/assets/data/store.json*", async r => { const j = await (await r.fetch()).json(); j.lang = "fr"; await r.fulfill({ json: j }); });
-    await p.goto(BASE + "/", { waitUntil: "load" }).catch(() => { }); await sleep(3000); let s = await p.evaluate(ST); ck("إعداد fr", "يبدأ فرنسياً وFR نشط", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true" && !s.ar, s);
-    await click(p, "ع"); s = await p.evaluate(ST); ck("إعداد fr", "اختيار الزائر للعربية يتقدّم (lang=ar، RTL، نص عربي)", s.dir !== "ltr" && s.lang === "ar" && s.pressed.join() === "true,false" && s.ar, s);
+    await p.goto(BASE + "/", { waitUntil: "load" }).catch(() => { }); await sleep(3000); let s = await p.evaluate(ST); ck("إعداد fr", "يبدأ فرنسياً وFR نشط", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true,false" && !s.ar, s);
+    await click(p, "ع"); s = await p.evaluate(ST); ck("إعداد fr", "اختيار الزائر للعربية يتقدّم (lang=ar، RTL، نص عربي)", s.dir !== "ltr" && s.lang === "ar" && s.pressed.join() === "true,false,false" && s.ar, s);
     await p.goto(BASE + "/shop.html", { waitUntil: "load" }).catch(() => { }); await sleep(3000); s = await p.evaluate(ST); ck("إعداد fr", "ويستمر في صفحة أخرى", s.dir !== "ltr" && s.lang === "ar" && s.ar, s); await c.close(); }
   // أ.3 langSwitch:false
   { const c = await ctx(), p = await c.newPage(); await p.route("**/assets/data/store.json*", async r => { const j = await (await r.fetch()).json(); j.langSwitch = false; await r.fulfill({ json: j }); });
@@ -50,9 +50,9 @@ const click = async (p, l) => { await Promise.all([p.waitForEvent("load", { time
       const mob = w < 600, c = await br.newContext({ viewport: { width: w, height: mob ? 844 : 900 }, isMobile: mob && !FF, hasTouch: mob && !FF, serviceWorkers: "block" }); await declareProtect(c); const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 100)));
       await p.route("**/__si.html*", r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html })); const tag = t.id + "@" + w;
       try { await p.goto(BASE + "/__si.html", { waitUntil: "load", timeout: 60000 }); } catch (e) { } await sleep(3600);
-      let s = await p.evaluate(ST); ck(tag, "زر واحد (ع،FR) ظاهر وغير مغطّى ولا يتقاطع مع عنصر عائم ولا يغطّي نصاً", s.n === 1 && s.labels.join() === "ع,FR" && s.hit && s.cover === 0 && s.txt <= 8 && s.pressed.join() === "true,false", s);
-      await click(p, "FR"); s = await p.evaluate(ST); ck(tag, "FR: الصفحة فرنسية LTR والزر نشط وغير مغطّى", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true" && s.n === 1 && s.hit && s.cover === 0 && s.txt <= 8, s);
-      await click(p, "ع"); s = await p.evaluate(ST); ck(tag, "ع: عودة إلى العربية", s.dir !== "ltr" && s.lang !== "fr" && s.pressed.join() === "true,false" && s.ar, s);
+      let s = await p.evaluate(ST); ck(tag, "زر واحد (ع،FR) ظاهر وغير مغطّى ولا يتقاطع مع عنصر عائم ولا يغطّي نصاً", s.n === 1 && s.labels.join() === "ع,FR,EN" && s.hit && s.cover === 0 && s.txt <= 8 && s.pressed.join() === "true,false,false", s);
+      await click(p, "FR"); s = await p.evaluate(ST); ck(tag, "FR: الصفحة فرنسية LTR والزر نشط وغير مغطّى", s.dir === "ltr" && s.lang === "fr" && s.pressed.join() === "false,true,false" && s.n === 1 && s.hit && s.cover === 0 && s.txt <= 8, s);
+      await click(p, "ع"); s = await p.evaluate(ST); ck(tag, "ع: عودة إلى العربية", s.dir !== "ltr" && s.lang !== "fr" && s.pressed.join() === "true,false,false" && s.ar, s);
       ck(tag, "بلا أخطاء JS", !errs.length, errs); await c.close();
     }
   }

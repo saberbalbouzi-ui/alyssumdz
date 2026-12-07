@@ -8,12 +8,12 @@
   var KEY = "site_lang", AR = /[؀-ۿ]/, H = document.documentElement;
   var me = document.currentScript, SRC = (me && me.src) || "", BASE = SRC ? SRC.replace(/assets\/js\/site-i18n\.js[^]*$/, "") : "";
   var cached = ""; try { cached = localStorage.getItem(KEY) || ""; } catch (e) { }
-  var UKEY = "site_lang_user", user = ""; try { user = localStorage.getItem(UKEY) || ""; } catch (e) { } if (user !== "fr" && user !== "ar") user = ""; if (user) cached = user;   /* اختيار الزائر بزر اللغة يتقدّم على إعداد الموقع */
-  var q = /[?&]lang=(fr|ar)\b/.exec(location.search); if (q) cached = q[1];
-  var dict = null, obs = null, busy = false, on = false, orig = new WeakMap(), origAttr = new WeakMap(), tm = 0;
+  var UKEY = "site_lang_user", user = ""; try { user = localStorage.getItem(UKEY) || ""; } catch (e) { } if (user !== "fr" && user !== "en" && user !== "ar") user = ""; if (user) cached = user;   /* اختيار الزائر بزر اللغة يتقدّم على إعداد الموقع */
+  var q = /[?&]lang=(fr|en|ar)\b/.exec(location.search); if (q) cached = q[1];
+  var LNG = "fr", dict = null, obs = null, busy = false, on = false, orig = new WeakMap(), origAttr = new WeakMap(), tm = 0;
   var SKIP = "script,style,textarea,code,pre,noscript,[data-i18n-skip],.notranslate,.pb-edit,#pb-app,#pbx-frame";
   var ATTRS = ["placeholder", "title", "aria-label", "alt"];
-  function hideUntil() { if (cached === "fr") { H.setAttribute("data-site-i18n", "wait"); var st = document.createElement("style"); st.id = "site-i18n-wait"; st.textContent = "html[data-site-i18n=wait] body{visibility:hidden!important}"; (document.head || H).appendChild(st); setTimeout(show, 2500); } }
+  function hideUntil() { if (cached === "fr" || cached === "en") { H.setAttribute("data-site-i18n", "wait"); var st = document.createElement("style"); st.id = "site-i18n-wait"; st.textContent = "html[data-site-i18n=wait] body{visibility:hidden!important}"; (document.head || H).appendChild(st); setTimeout(show, 2500); } }
   function show() { H.removeAttribute("data-site-i18n"); var s = document.getElementById("site-i18n-wait"); if (s && s.parentNode) s.parentNode.removeChild(s); }
   hideUntil();
   function rx() { return dict.rx || (dict.rx = (dict.patterns || []).map(function (p) { return [new RegExp(p[0]), String(p[1]).replace(/\\(\d)/g, "$$$1")]; })); }
@@ -89,8 +89,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
   function apply() {
     if (!dict) return; if (!baseP) { try { fit(true); } catch (e) { } } on = true; busy = true;
-    H.setAttribute("lang", "fr"); H.setAttribute("dir", "ltr"); H.classList.add("site-fr");
-    if (!document.getElementById("site-i18n-css")) { var cs = document.createElement("style"); cs.id = "site-i18n-css"; cs.textContent = "html.site-fr{overflow-x:clip}"; (document.head || H).appendChild(cs); }   /* ما كان يفيض يساراً بلا شريط في RTL يصير يميناً في LTR */
+    H.setAttribute("lang", LNG); H.setAttribute("dir", "ltr"); H.classList.add("site-fr"); H.classList.add("site-" + LNG);      /* site-fr = صفحة LTR مترجمة (فرنسية أو إنجليزية)؛ site-en/site-fr تحدّد اللغة */
+    if (!document.getElementById("site-i18n-css")) { var cs = document.createElement("style"); cs.id = "site-i18n-css"; cs.textContent = "html.site-fr{overflow-x:clip}html.site-fr body{direction:ltr}"; (document.head || H).appendChild(cs); }   /* ما كان يفيض يساراً بلا شريط في RTL يصير يميناً في LTR؛ و`body{direction:rtl}` في أنماط الصفحات يتجاوز dir=ltr فيبقى النص يميناً والنقطة في أوله والترويسة غير معكوسة: نفرض LTR على الجسم */
     try { walk(document.body || H); if (AR.test(document.title)) { var r = tr0(document.title); if (r !== document.title) document.title = r; }
       var md = document.querySelector('meta[name="description"]'); if (md && AR.test(md.content)) md.content = tr0(md.content); } catch (e) { }
     busy = false; fit(); show(); fitSoon();
@@ -105,10 +105,11 @@
   }
   function load() {
     if (dict) return Promise.resolve(dict);
-    return fetch(BASE + "assets/data/site-i18n-fr.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { dict = d; return d; }).catch(function () { return null; });
+    return fetch(BASE + "assets/data/site-i18n-" + LNG + ".json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { dict = d; return d; }).catch(function () { return null; });
   }
   function start(lang) {
-    if (lang !== "fr") { show(); return; }
+    if (lang !== "fr" && lang !== "en") { show(); return; }
+    LNG = lang;
     load().then(function (d) { if (!d) { show(); return; } var go = function () { var done = 0, run = function () { if (done) return; done = 1; apply(); watch(); };   /* انتظر الخطوط (حدّ 1.2ث) ليُقاس التخطيط العربي الأصلي بدقّة قبل الترجمة */
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(run); setTimeout(run, 1200); } else run(); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); setTimeout(apply, 600); setTimeout(apply, 2000); });
@@ -126,12 +127,12 @@
         "#site-lang-btn button[aria-pressed=true]{background:#fff;color:#111;cursor:default}#site-lang-btn button:focus-visible{outline:2px solid #fff;outline-offset:-3px}" +
         "@media(max-width:600px){#site-lang-btn{top:38%}#site-lang-btn button{padding:8px 5px;min-width:26px;font-size:11.5px}}@media print{#site-lang-btn{display:none!important}}";
       (document.head || H).appendChild(st);
-      var b = document.createElement("div"); b.id = "site-lang-btn"; b.className = "notranslate"; b.setAttribute("data-i18n-skip", ""); b.setAttribute("translate", "no"); b.setAttribute("role", "group"); b.setAttribute("data-side", cur === "fr" ? "r" : "l");   /* على حافة نهاية السطر: يسار في العربية (RTL) ويمين في الفرنسية فلا يغطّي بداية النص */ b.setAttribute("aria-label", "Langue / اللغة");
-      [["ar", "ع", "العربية"], ["fr", "FR", "Français"]].forEach(function (l) {
+      var b = document.createElement("div"); b.id = "site-lang-btn"; b.className = "notranslate"; b.setAttribute("data-i18n-skip", ""); b.setAttribute("translate", "no"); b.setAttribute("role", "group"); b.setAttribute("data-side", cur !== "ar" ? "r" : "l");   /* على حافة نهاية السطر: يسار في العربية (RTL) ويمين في الفرنسية فلا يغطّي بداية النص */ b.setAttribute("aria-label", "Langue / Language / اللغة");
+      [["ar", "ع", "العربية"], ["fr", "FR", "Français"], ["en", "EN", "English"]].forEach(function (l) {
         var x = document.createElement("button"); x.type = "button"; x.textContent = l[1]; x.setAttribute("aria-label", l[2]); x.setAttribute("aria-pressed", l[0] === cur ? "true" : "false");
         x.addEventListener("click", function () {
           if (l[0] === cur) return; try { localStorage.setItem(UKEY, l[0]); localStorage.setItem(KEY, l[0]); } catch (e) { }
-          var u = location.href.replace(/([?&])lang=(fr|ar)(&|$)/, function (m0, a, b0, c0) { return c0 ? a : ""; }).replace(/[?&]$/, ""); if (u !== location.href) location.replace(u); else location.reload();
+          var u = location.href.replace(/([?&])lang=(fr|en|ar)(&|$)/, function (m0, a, b0, c0) { return c0 ? a : ""; }).replace(/[?&]$/, ""); if (u !== location.href) location.replace(u); else location.reload();
         });
         b.appendChild(x);
       });
@@ -156,13 +157,13 @@
   function init() {
     if (q) { start(q[1]); return; }
     fetch(BASE + "assets/data/store.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (c) {
-      var lang = user || (c && c.lang) || (cached || "ar"); lang = lang === "fr" ? "fr" : "ar"; try { localStorage.setItem(KEY, lang); } catch (e) { }
-      if (lang === "fr" && cached !== "fr") { cached = "fr"; hideUntil(); }
+      var lang = user || (c && c.lang) || (cached || "ar"); lang = lang === "fr" || lang === "en" ? lang : "ar"; try { localStorage.setItem(KEY, lang); } catch (e) { }
+      if (lang !== "ar" && cached !== lang) { cached = lang; hideUntil(); }
       start(lang);
       if (!(c && c.langSwitch === false)) langBtn(lang);
     });
   }
-  window.SiteI18n = { user: function () { return user; }, lang: function () { return on ? "fr" : "ar"; }, apply: apply, tr: function (t) { return dict ? tr0(t) : t; }, ready: function () { return !!dict; } };
-  if (cached === "fr") load();      /* ابدأ تحميل القاموس مبكراً */
+  window.SiteI18n = { user: function () { return user; }, lang: function () { return on ? LNG : "ar"; }, apply: apply, tr: function (t) { return dict ? tr0(t) : t; }, ready: function () { return !!dict; } };
+  if (cached === "fr" || cached === "en") { LNG = cached; load(); }      /* ابدأ تحميل القاموس مبكراً */
   init();
 })();
