@@ -2849,6 +2849,9 @@
  "استعادة قالب ": "Restauration du modèle ",
  " بتعديلاتك": " avec vos modifications",
  "✅ استُعيد القالب بتعديلاتك السابقة — راجعه ثم «حفظ ونشر»": "✅ Modèle restauré avec vos modifications précédentes — vérifiez-le puis « Enregistrer et publier »",
- "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.": "Ce modèle a une copie enregistrée avec vos modifications précédentes. OK = restaurer vos modifications, Annuler = installer la version d'origine du modèle.",
- "إظهار زر «ع | FR | EN» للزائر ليختار لغته بنفسه": "Afficher le bouton « ع | FR | EN » pour que le visiteur choisisse sa langue"
+ "إظهار زر «ع | FR | EN» للزائر ليختار لغته بنفسه": "Afficher le bouton « ع | FR | EN » pour que le visiteur choisisse sa langue",
+ "حدّ القوالب المحفوظة بتعديلاتك 4. لحفظ القالب الحالي سيُحذف المحفوظ الأقدم: ": "Limite de 4 modèles enregistrés avec vos modifications. Pour enregistrer le modèle actuel, le plus ancien sera supprimé : ",
+ ". موافق = حذفه ومتابعة التثبيت، إلغاء = إيقاف التثبيت بلا أي تغيير.": ". OK = le supprimer et continuer l'installation, Annuler = arrêter l'installation sans rien changer.",
+ "أُوقف التثبيت — لم يتغيّر شيء": "Installation arrêtée — rien n'a changé",
+ "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية (وتبقى نسختك المحفوظة إلى أن تنتقل لقالب آخر فتُستبدل بما تعمل عليه).": "Ce modèle a une copie enregistrée avec vos modifications précédentes. OK = restaurer vos modifications, Annuler = installer la version d'origine du modèle (votre copie enregistrée est conservée jusqu'à ce que vous passiez à un autre modèle, puis remplacée par votre travail en cours)."
 }

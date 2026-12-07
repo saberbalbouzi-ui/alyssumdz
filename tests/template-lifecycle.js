@@ -24,13 +24,13 @@ const uniqPhone = () => "055" + String(Math.floor(1000000 + Math.random() * 8999
 // ─────── لقطة بيانات المتجر ───────
 const SKIP_DIR = /^(api\/_data\/(?!.*\.json$)|dist\/)/;
 function walk(dir, rel, out) { for (const n of fs.readdirSync(dir)) { const p = path.join(dir, n), r = rel ? rel + "/" + n : n; const st = fs.statSync(p); if (st.isDirectory()) walk(p, r, out); else if (!/^api\/_data\/store\.db/.test(r) && !SKIP_DIR.test(r)) out[r] = crypto.createHash("sha1").update(fs.readFileSync(p)).digest("hex"); } return out; }
-function dbDump() { const r = spawnSync("python3", ["-c", "import sqlite3,sys,json\nc=sqlite3.connect(sys.argv[1]);o={}\nfor (t,) in c.execute(\"select name from sqlite_master where type='table' and name not like 'sqlite_%'\").fetchall():\n  cols=[x[1] for x in c.execute('pragma table_info(%s)'%t)]\n  rows=[dict(zip(cols,[str(v) for v in r])) for r in c.execute('select * from %s'%t)]\n  o[t]=rows\nprint(json.dumps(o,ensure_ascii=False))", DB], { encoding: "utf8", maxBuffer: 1 << 28 }); try { return JSON.parse(r.stdout); } catch (e) { return {}; } }
+function dbDump() { const r = spawnSync("python3", ["-c", "import sqlite3,sys,json\nc=sqlite3.connect(sys.argv[1]);o={}\nfor (t,) in c.execute(\"select name from sqlite_master where type='table' and name not like 'sqlite_%'\").fetchall():\n  cols=[x[1] for x in c.execute('pragma table_info(%s)'%t)]\n  rows=[dict(zip(cols,[str(v) for v in r])) for r in c.execute('select * from %s'%t)]\n  if t=='admin_kv':\n    for r in rows: r.pop('updated',None)\n  o[t]=rows\nprint(json.dumps(o,ensure_ascii=False))", DB], { encoding: "utf8", maxBuffer: 1 << 28 }); try { return JSON.parse(r.stdout); } catch (e) { return {}; } }
 const snap = () => ({ files: walk(STORE, "", {}), db: dbDump() });
 // ما يملكه القالب (مسموح أن يتغيّر عند التثبيت/النشر)؛ كل ما عداه بيانات متجر
 const OWNED = [/^assets\/img\/tpl\/[^/]+-w\d+\.webp$/, /^(index|shop|cart|account)\.html$/, /^assets\/pages\//, /^lp\//, /^sw\.js$/, /^version\.json$/];
 const OWNED_PROD = /^p\/[a-z0-9-]+\/index\.html$/;      // صفحات المنتجات: يملك مظهرها القالب عند «تطبيق على صفحات المنتجات» فقط
 function diff(a, b) { const ch = [], add = [], del = []; for (const k of Object.keys(b.files)) { if (!(k in a.files)) add.push(k); else if (a.files[k] !== b.files[k]) ch.push(k); } for (const k of Object.keys(a.files)) if (!(k in b.files)) del.push(k); return { ch, add, del }; }
-function dbDiff(a, b) { const r = {}; for (const t of new Set([...Object.keys(a.db), ...Object.keys(b.db)])) { const A = a.db[t] || [], B = b.db[t] || [], ja = new Set(A.map(x => JSON.stringify(x))), jb = new Set(B.map(x => JSON.stringify(x))); const lost = A.filter(x => !jb.has(JSON.stringify(x))).length, gained = B.filter(x => !ja.has(JSON.stringify(x))).length; if (lost || gained) r[t] = { lost, gained }; } return r; }
+function dbDiff(a, b) { const r = {}; for (const t of new Set([...Object.keys(a.db), ...Object.keys(b.db)])) { const A = a.db[t] || [], B = b.db[t] || [], ja = new Set(A.map(x => JSON.stringify(x))), jb = new Set(B.map(x => JSON.stringify(x))); const lost = A.filter(x => !jb.has(JSON.stringify(x))).length, gained = B.filter(x => !ja.has(JSON.stringify(x))).length; if (lost || gained) r[t] = { lost, gained, keys: A.filter(x => !jb.has(JSON.stringify(x))).slice(0, 3).map(x => String(x.k || x.key || x.name || Object.values(x)[0]).slice(0, 60)) }; } return r; }
 // يتحقق أن الانتقال لم يمسّ بيانات المتجر: لا ملف بيانات تغيّر/حُذف، لا صف قاعدة بيانات ضاع (يُسمح بإضافة صفوف فقط عبر allowRows)
 function dataSafe(g, label, a, b, o = {}) {
   const d = diff(a, b), dd = dbDiff(a, b), own = f => OWNED.some(re => re.test(f)) || (o.prodPages && OWNED_PROD.test(f));
@@ -49,7 +49,7 @@ function writeCatalog(prods, cats) {
   const df = path.join(STORE, "assets/js/data.js"); let t = fs.readFileSync(df, "utf8");
   t = t.replace(/var CATEGORIES = .*;\n/, "var CATEGORIES = " + JSON.stringify(cats) + ";\n").replace(/var PRODUCTS = .*;\n?/, "var PRODUCTS = " + JSON.stringify(prods) + ";\n"); fs.writeFileSync(df, t);
   const tpl = fs.readFileSync(path.join(STORE, "p/_template/index.html"), "utf8");
-  for (const p of prods) { const d = path.join(STORE, "p", p.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), tpl.replace(/\{\{SLUG\}\}/g, p.slug)); }
+  for (const p of prods) { const d = path.join(STORE, "p", p.slug); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), ((tpl, p, cat) => { const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), v = { SLUG: p.slug, TITLE: e(p.title), TITLE_URL: encodeURIComponent(p.title || p.slug), DESC: e(p.desc || p.title), SUB: e(cat), CAT: e(cat), SITE_NAME: "Mystore", SITE_EN: "Mystore", WA: "213000000000", YEAR: String(new Date().getFullYear()) }; return tpl.replace(/<meta name="robots" content="noindex" data-template>\n?/, "").replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => k in v ? v[k] : m); })(tpl, p, cats[p.cat] || "")); }
 }
 
 (async () => {
@@ -156,5 +156,44 @@ function writeCatalog(prods, cats) {
   ck("L6", "عدد المنتجات في data.js = 7 (الستة + المضاف)", ((fs.readFileSync(path.join(STORE, "assets/js/data.js"), "utf8").match(/"slug":"tl-p\d+"/g)) || []).length === 7);
   fs.writeFileSync(OUT + "/lifecycle-diff.json", JSON.stringify({ filesChanged: finalDiff.ch, filesAdded: finalDiff.add, filesDeleted: finalDiff.del, db: fd, jsErrs }, null, 1));
   ck("L7", "لا أخطاء JS في اللوحة طوال الدورة", jsErrs.length === 0, jsErrs.slice(0, 4));
+  // ═════════ L8 — أكثر من 4 قوالب: لا استبدال صامت؛ استعادة؛ إعادة تثبيت؛ تحديث إصدار القالب ═════════
+  {
+    const HOME_JSON = path.join(STORE, "assets/pages/_conv/home.json"), savedKeys = () => { try { return Object.keys(JSON.parse(fs.readFileSync(HOME_JSON, "utf8")).tplSaved || {}); } catch (e) { return null; } };
+    const setAns = async m => admin.evaluate(m => { window.__cf = []; window.confirm = msg => { msg = String(msg); window.__cf.push(msg); if (msg.indexOf("نسخة محفوظة") >= 0) return m.restore; if (msg.indexOf("حدّ القوالب") >= 0) return m.drop; return true; }; }, m);
+    const cfs = async () => admin.evaluate(() => window.__cf || []);
+    const homeSecs = async () => admin.evaluate(() => JSON.stringify(PBApp.E.page.sections).length);
+    const hasMark = async mk => admin.evaluate(m => JSON.stringify(PBApp.E.page.sections).indexOf(m) >= 0, mk);
+    const skinNow = async () => admin.evaluate(() => PBApp.E.page.tplSkin);
+    await openAdmin(); await setAns({ restore: true, drop: true });
+    const SEQ = ["s-nexus-beauty", "s-nexus-tech", "s-nexus-food"], marks = {}; let prev = snap();
+    for (const id of SEQ) { const r = await installHome(id); marks[id] = "L8-MARK-" + id + "-" + Date.now().toString(36); await setMark(marks[id]); const pb = await publishHome(); const cur = snap(); ck("L8", `تثبيت ${id} ونشره`, r.ok && pb === "ok" && (await home()).includes(marks[id]), r); dataSafe("L8", `بعد ${id}`, prev, cur); prev = cur; }
+    let keys = savedKeys(); ck("L8", "بعد 4 قوالب: المحفوظ بتعديلاتها داخل مصدر الرئيسية ≥ 3 ولا شيء ضاع", keys && keys.length >= 3 && ["s-nexus-fashion", "s-nexus", "s-nexus-beauty", "s-nexus-tech"].filter(k => keys.includes(k)).length >= 3, keys);
+    // القالب الخامس يتجاوز الحد: الإلغاء = لا تغيير إطلاقاً
+    const before = { keys: savedKeys(), home: await home(), skin: await skinNow() }; await setAns({ restore: true, drop: false });
+    const rej = await installHome("s-men"); const c1 = await cfs();
+    ck("L8", "تجاوز الحد 4: يُسأل المستخدم ويذكر القالب الذي سيُحذف", c1.some(m => m.indexOf("حدّ القوالب") >= 0), c1.map(m => m.slice(0, 120)));
+    ck("L8", "الإلغاء: لا تثبيت ولا تغيير في الصفحة المنشورة ولا في المحفوظ (لا فقدان صامت)", (await skinNow()) === before.skin && (await home()) === before.home && JSON.stringify(savedKeys()) === JSON.stringify(before.keys), { skin: await skinNow(), keys: savedKeys() });
+    // الموافقة: يُحذف الأقدم فقط وبعد إذن
+    await setAns({ restore: true, drop: true }); const ok5 = await installHome("s-men"); const mk5 = "L8-MARK-men-" + Date.now().toString(36); await setMark(mk5); await publishHome(); keys = savedKeys(); const cd = await cfs();
+    ck("L8", "الموافقة على الحذف: تثبيت القالب الخامس ونشره", ok5.ok && (await home()).includes(mk5), ok5);
+    ck("L8", "المحفوظ ≤ 4 والأقدم وحده حُذف بإذن صريح", keys && keys.length <= 4 && !keys.includes("s-nexus-fashion") && keys.includes("s-nexus-beauty") && keys.includes("s-nexus-tech") && keys.includes("s-nexus-food"), keys);
+    dataSafe("L8", "بعد القالب الخامس", prev, snap()); prev = snap();
+    // العودة إلى قالب محفوظ تستعيد تعديلاته
+    await setAns({ restore: true, drop: true }); const rb = await installHome("s-nexus-beauty"); const cb = await cfs();
+    ck("L8", "العودة إلى beauty: عُرض خيار الاستعادة وعادت تعديلاته المحفوظة", cb.some(m => m.indexOf("نسخة محفوظة") >= 0) && (await hasMark(marks["s-nexus-beauty"])), { rb });
+    await publishHome(); ck("L8", "نشر beauty المستعاد يظهر في المتجر", (await home()).includes(marks["s-nexus-beauty"]));
+    // إعادة تثبيت قالب مرفوض الاستعادة = نسخة القالب الأصلية مع بقاء نسخة تعديلاتك محفوظة
+    await setAns({ restore: false, drop: true }); await installHome("s-nexus-tech"); ck("L8", "إعادة تثبيت tech بالنسخة الأصلية (رفض الاستعادة): تعديلاتك السابقة ليست فيها", !(await hasMark(marks["s-nexus-tech"])));
+    await setMark("L8-MARK-tech2"); await publishHome(); keys = savedKeys(); ck("L8", "نسخة tech بتعديلاتك القديمة بقيت محفوظة (لم تُستبدل صامتاً)", !!keys && keys.includes("s-nexus-tech"), keys);
+    // تحديث إصدار القالب: ملف القالب في المتجر يتغيّر؛ التثبيت الجديد يأخذ المحتوى الجديد ولا يمسّ نسخك المحفوظة
+    const tf = path.join(STORE, "assets/pages/templates/s-nexus-food.json"), orig = fs.readFileSync(tf, "utf8"); const NEWV = "L8-NEW-VERSION-TEXT";
+    let upd = orig; const tj = JSON.parse(orig); let done = false; const wk = n => { if (done || !n) return; if (n.type === "heading" && n.set && typeof n.set.text === "string") { n.set.text = NEWV; done = true; return; } Object.values(n).forEach(v => { if (v && typeof v === "object") wk(v); }); }; wk(tj); upd = JSON.stringify(tj); fs.writeFileSync(tf, upd);
+    await setAns({ restore: false, drop: true }); await installHome("s-nexus-food"); ck("L8", "تحديث إصدار القالب: التثبيت الجديد يحمل محتوى الإصدار الجديد", await hasMark(NEWV));
+    await publishHome(); keys = savedKeys(); ck("L8", "نسخة food القديمة بتعديلاتك بقيت محفوظة بعد التحديث", !!keys && keys.includes("s-nexus-food"), keys);
+    fs.writeFileSync(tf, orig);
+    const fin = snap(); dataSafe("L8", "نهاية L8 مقارنة بالبداية", prev, fin, { prodPages: false });
+    const lost = Object.entries(dbDiff(SF, fin)).filter(([, v]) => v.lost); ck("L8", "لا صف ضاع من أي جدول عبر كل سيناريوهات L8", !lost.length, lost);
+    ck("L8", "لا أخطاء JS في اللوحة أثناء L8", jsErrs.length === 0, jsErrs.slice(0, 3));
+  }
   await browser.close(); console.log(`\nالنتيجة: ${pass} ناجح، ${fail} فاشل`); if (failures.length) console.log("الإخفاقات:\n - " + failures.join("\n - ")); process.exit(fail ? 1 : 0);
 })();

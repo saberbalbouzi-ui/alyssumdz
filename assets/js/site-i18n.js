@@ -35,14 +35,21 @@
     if (out == null) { var cur = k.replace(/(\d[\d\s.,]*)\s*دج\b/g, "$1\u00a0DA").replace(/\bدج\b/g, "DA"); if (cur !== k) out = cur; }
     return out == null ? t : lead + out + tail;
   }
+  /* محتوى التاجر (أسماء المنتجات والفئات كما أدخلها في data.js) لا يُترجَم بالقاموس أبداً: يبقى حرفياً مهما كانت لغة الواجهة.
+     يُحمى النص المطابق تماماً لاسم منتج/فئة خارج الهيكل (القائمة/الترويسة/التذييل) كي لا يُمنع ترجمة نص واجهة يصادف أن يطابق اسماً. */
+  var MER = null, CHROME = "nav,header,footer,.topbar,.pb-sh,.pb-sf,.pb-dc";
+  function mer() { if (MER) return MER; MER = {}; try { var add = function (v) { if (typeof v === "string" && AR.test(v)) MER[v.replace(/\s+/g, " ").trim()] = 1; };
+    if (typeof PRODUCTS !== "undefined" && PRODUCTS) PRODUCTS.forEach(function (p) { if (p) add(p.title); }); if (typeof CATEGORIES !== "undefined" && CATEGORIES) Object.keys(CATEGORIES).forEach(function (k) { var c = CATEGORIES[k]; add(typeof c === "string" ? c : c && c.name); }); } catch (e) { } return MER; }
+  function isMer(txt, el) { var k = String(txt || "").replace(/\s+/g, " ").trim(); return !!(k && mer()[k] && !(el && el.closest && el.closest(CHROME))); }
   function trNode(n) {
     var t = n.nodeValue; if (!t || !AR.test(t)) { if (orig.has(n) && t === orig.get(n)[1]) return; return; }
+    if (isMer(t, n.parentElement)) return;
     var o = orig.get(n); if (o && o[1] === t) return;      /* نصّ سبقت ترجمته */
     var r = tr0(t); if (r !== t) { orig.set(n, [t, r]); n.nodeValue = r; }
   }
   function trAttrs(el) {
     for (var i = 0; i < ATTRS.length; i++) {
-      var a = ATTRS[i], v = el.getAttribute && el.getAttribute(a); if (!v || !AR.test(v)) continue;
+      var a = ATTRS[i], v = el.getAttribute && el.getAttribute(a); if (!v || !AR.test(v)) continue; if (isMer(v, el)) continue;
       var r = tr0(v); if (r !== v) { var m = origAttr.get(el) || {}; m[a] = v; origAttr.set(el, m); el.setAttribute(a, r); }
     }
     if (el.tagName === "INPUT" && /^(submit|button)$/i.test(el.type) && AR.test(el.value || "")) { var rv = tr0(el.value); if (rv !== el.value) el.value = rv; }

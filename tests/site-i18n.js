@@ -11,21 +11,21 @@ const LEFT = () => { const AR = /[؀-ۿ]/, SK = "script,style,textarea,code,pre,
   const idx = (await admin.evaluate(async () => (await (await fetch("assets/pages/templates/index.json", { cache: "no-store" })).json()).map(x => ({ id: x.id, file: x.file || x.id })))).filter(x => !IDS || IDS.includes(x.id));
   for (const t of idx) {
     const html = await admin.evaluate(async file => { const r = await fetch("assets/pages/templates/" + file + ".json", { cache: "no-store" }); const pg = PB.migrate(await r.json()); pg.slug = "si"; return PB.fullHtml(pg, { base: "", baseHref: location.origin + "/", edit: false, path: "", demo: true, products: [], pageProduct: "", site: { name: "Mystore", wa: "213000000000" } }); }, t.file);
-    for (const lang of ["ar", "fr"]) {
+    for (const lang of (process.env.SI_LANGS || "ar,fr,en").split(",")) {
       const c = await br.newContext({ viewport: { width: 1360, height: 900 }, serviceWorkers: "block" }); await declareProtect(c); const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 120)));
       await p.route("**/__si.html*", r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }));
       try { await p.goto(BASE + "/__si.html?lang=" + lang, { waitUntil: "load", timeout: 60000 }); } catch (e) { } await sleep(1800);
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }); await sleep(900);
-      const r = await p.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, hidden: document.documentElement.getAttribute("data-site-i18n") }));
+      const r = await p.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, hidden: document.documentElement.getAttribute("data-site-i18n"), bodyDir: getComputedStyle(document.body).direction }));
       const L = await p.evaluate(LEFT), tag = t.id + "@" + lang;
-      if (lang === "fr") {
-        ck(tag, "الصفحة LTR وlang=fr", r.dir === "ltr" && r.lang === "fr" && !r.hidden, r);
+      if (lang !== "ar") {
+        ck(tag, "الصفحة LTR وlang=" + lang + " والجسم LTR فعلاً", r.dir === "ltr" && r.lang === lang && !r.hidden && r.bodyDir === "ltr", r);
         const rate = L.length; ck(tag, "نصوص عربية متبقية ≤ 3", rate <= 3, L.slice(0, 6)); for (const s of L) left[s] = (left[s] || 0) + 1;
-      } else { ck(tag, "العربية بلا تغيير (RTL، لا قاموس)", r.dir !== "ltr" && L.length > 5, { dir: r.dir, n: L.length }); }
+      } else { ck(tag, "العربية بلا تغيير (RTL، لا قاموس)", r.dir !== "ltr" && r.bodyDir === "rtl" && L.length > 5, { dir: r.dir, n: L.length, b: r.bodyDir }); }
       ck(tag, "بلا أخطاء JS", !errs.length, errs); await c.close();
-      if (lang === "fr") { const m = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: process.env.SI_BROWSER !== "firefox", hasTouch: process.env.SI_BROWSER !== "firefox", serviceWorkers: "block" }); await declareProtect(m); const q = await m.newPage(); await q.route("**/__si.html*", r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }));
-        try { await q.goto(BASE + "/__si.html?lang=fr", { waitUntil: "load", timeout: 60000 }); } catch (e) { } await sleep(1500);
-        const ov = await q.evaluate(() => { window.scrollTo(200, 0); return window.scrollX; }); ck(t.id + "@fr-390", "لا تمرير أفقي على الهاتف", ov <= 1, ov); await m.close(); }
+      if (lang !== "ar") { const m = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: process.env.SI_BROWSER !== "firefox", hasTouch: process.env.SI_BROWSER !== "firefox", serviceWorkers: "block" }); await declareProtect(m); const q = await m.newPage(); await q.route("**/__si.html*", r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }));
+        try { await q.goto(BASE + "/__si.html?lang=" + lang, { waitUntil: "load", timeout: 60000 }); } catch (e) { } await sleep(1500);
+        const ov = await q.evaluate(() => { window.scrollTo(200, 0); return window.scrollX; }); ck(t.id + "@" + lang + "-390", "لا تمرير أفقي على الهاتف", ov <= 1, ov); await m.close(); }
     }
   }
   if (process.env.SI_OUT) fs.writeFileSync(process.env.SI_OUT, JSON.stringify(Object.entries(left).sort((a, b) => b[1] - a[1]), null, 0));

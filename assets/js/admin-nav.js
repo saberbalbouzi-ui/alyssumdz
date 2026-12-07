@@ -216,14 +216,18 @@ const AdminNav = (() => {
       if (prev && !P.tplSkin && prev.tplSkin && Array.isArray(prev.sections) && prev.sections.length) { P.tplSkin = prev.tplSkin; P.tplCss = prev.tplCss || ""; P.sections = prev.sections; fromPrev = true; }      /* الرئيسية المفتوحة أُعيدت إلى أصلها: نعتبر القالب السابق هو الحالي لنحفظه قبل التبديل */
       let shopCss = ""; if (!x.alyssum && !x.my) { try { shopCss = (await tplProdLoad(x.file)).shop || ""; } catch (_) { } }
       const newSkin = x.alyssum ? "alyssum" : (x.file || ""), oldSkin = P.tplSkin || "", clone = o => JSON.parse(JSON.stringify(o));
-      /* حفظ إعدادات القالب السابق (أقسامه بتعديلاتك وأنماطه) داخل مصدر الرئيسية نفسه، لتُستعاد عند العودة إليه دون المساس بأي بيانات متجر */
-      if (oldSkin && (oldSkin !== newSkin || fromPrev) && P.sections && P.sections.length) {
-        P.tplSaved = P.tplSaved || {}; P.tplSaved[oldSkin] = { sections: clone(P.sections), tplCss: P.tplCss || "", ff: P.ff || "", bg: P.bg || "", at: Date.now() };
-        Object.keys(P.tplSaved).sort((a, b) => P.tplSaved[b].at - P.tplSaved[a].at).slice(4).forEach(k => delete P.tplSaved[k]);
-      }
-      const sv = newSkin && (newSkin !== oldSkin || fromPrev) && P.tplSaved && P.tplSaved[newSkin];
-      if (sv && confirm(typeof AdminI18n !== "undefined" ? AdminI18n.t("لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.") : "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.")) {
-        P.sections = clone(sv.sections); P.tplCss = sv.tplCss || ""; if (sv.ff) P.ff = sv.ff; if (sv.bg) P.bg = sv.bg; delete P.tplSaved[newSkin]; P.tplSkin = newSkin; P.title = "الصفحة الرئيسية";
+      /* حفظ إعدادات القالب السابق (أقسامه بتعديلاتك وأنماطه) داخل مصدر الرئيسية نفسه، لتُستعاد عند العودة إليه دون المساس بأي بيانات متجر. كل شيء يُحسب أولاً ولا يُطبَّق إلا بعد موافقة المستخدم: لا حذف صامت ولا تغيير عند الإلغاء. */
+      const tr = m => typeof AdminI18n !== "undefined" ? AdminI18n.t(m) : m, nmOf = k => { const t = tplFind(k); return t ? tr(t.n) : k; }, MAXSAVED = 4;
+      const saved = Object.assign({}, P.tplSaved || {});
+      if (oldSkin && (oldSkin !== newSkin || fromPrev) && P.sections && P.sections.length) saved[oldSkin] = { sections: clone(P.sections), tplCss: P.tplCss || "", ff: P.ff || "", bg: P.bg || "", at: Date.now() };
+      const sv = newSkin && (newSkin !== oldSkin || fromPrev) ? saved[newSkin] : null;
+      const restore = !!sv && confirm(tr("لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية (وتبقى نسختك المحفوظة إلى أن تنتقل لقالب آخر فتُستبدل بما تعمل عليه)."));
+      if (restore) delete saved[newSkin];
+      const drop = Object.keys(saved).sort((a, b) => saved[b].at - saved[a].at).slice(MAXSAVED);
+      if (drop.length && !confirm(tr("حدّ القوالب المحفوظة بتعديلاتك " + MAXSAVED + ". لحفظ القالب الحالي سيُحذف المحفوظ الأقدم: " + drop.map(nmOf).join("، ") + ". موافق = حذفه ومتابعة التثبيت، إلغاء = إيقاف التثبيت بلا أي تغيير."))) { toast("أُوقف التثبيت — لم يتغيّر شيء"); return; }
+      drop.forEach(k => delete saved[k]); P.tplSaved = saved;
+      if (restore) {
+        const r = sv; P.sections = clone(r.sections); P.tplCss = r.tplCss || ""; if (r.ff) P.ff = r.ff; if (r.bg) P.bg = r.bg; P.tplSkin = newSkin; P.title = "الصفحة الرئيسية";
         PBApp.E.nextLabel = "استعادة قالب " + x.n + " بتعديلاتك"; PBApp.E.dirty = true; PBApp.commitAfter(P.sections[0].id);
         toast("✅ استُعيد القالب بتعديلاتك السابقة — راجعه ثم «حفظ ونشر»"); return;
       }

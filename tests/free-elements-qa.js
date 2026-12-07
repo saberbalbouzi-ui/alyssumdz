@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let page;
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+  const browser = await chromium.launch(fs.existsSync(process.env.EQA_CHROME || "/usr/bin/chromium") ? { executablePath: process.env.EQA_CHROME || "/usr/bin/chromium" } : {});
   const ctx = await newQAContext(browser, { viewport: { width: 1360, height: 900 } });
   page = await ctx.newPage();
   page.on("dialog", d => d.accept());
@@ -209,7 +209,7 @@ let page;
       const m0 = await model();
       // يفضَّل العنصر المتدفق في أي قسم (T5/T13 تفترض عنواناً متدفقاً)، ثم الحر؛ كان البحث قسماً بقسم فيلتقط عنواناً حراً في هيرو حر قبل أي متدفق
       const wtype = t => { for (const s of m0.secs) for (const w of s.cols) if (w.type === t) return { id: w.id, free: false, sec: s.id }; for (const s of m0.secs) for (const w of s.free) if (w.type === t) return { id: w.id, free: true, sec: s.id }; return null; };
-      const sbar = wtype("sbar"), shdr = wtype("shdr"), heading = wtype("heading"), textW = wtype("text"), testi = wtype("testimonial"), products = wtype("products"), countdown = wtype("countdown"), coupon = wtype("coupon");
+      const sbar = wtype("sbar"), shdr = wtype("shdr"), heading = wtype("heading"), textW = wtype("text"), testi = wtype("testimonial") || Object.assign(wtype("image"), { isImg: true }), products = wtype("products"), countdown = wtype("countdown"), coupon = wtype("coupon");
       await check(tpl, "inventory: 2 free (sbar+shdr)", !!(sbar && sbar.free && shdr && shdr.free), JSON.stringify({ sbar: sbar && sbar.id, shdr: shdr && shdr.id }));
       await check(tpl, "inventory: commerce widgets present", !!(products && countdown && coupon), JSON.stringify({ products: !!products, countdown: !!countdown, coupon: !!coupon }));
 
@@ -465,12 +465,13 @@ let page;
       } catch (e) { t13msg = e.message.slice(0, 140); }
       await check(tpl, "T13 section→free conversion + drag + undo", t13ok, t13msg);
 
-      // ── T14: replace testimonial avatar via the media library (products tab) ──
+      // ── T14: replace testimonial avatar (أو صورة الصفحة إن لم يوجد قسم آراء) via the media library (products tab) ──
+      const IMGK = testi.isImg ? "src" : "img";
       await clickWidget(testi.id);
-      const libFound = await ensureField('#pbx-insp button[data-lib="img"]');
+      const libFound = await ensureField(`#pbx-insp button[data-lib="${IMGK}"]`);
       let t14ok = false, t14msg = "";
       if (libFound && await selIs(testi.id)) {
-        await page.locator('#pbx-insp button[data-lib="img"]').first().click(); await sleep(900);
+        await page.locator(`#pbx-insp button[data-lib="${IMGK}"]`).first().click(); await sleep(900);
         const lib = page.locator("#pbx-lib");
         if (await lib.count()) {
           await lib.locator('[data-t="prod"]').click().catch(() => {}); await sleep(400);
@@ -480,11 +481,11 @@ let page;
             const picked = await item.getAttribute("data-p");
             await item.click(); await sleep(600);
             const tw2 = findW(await model(), testi.id);
-            t14ok = tw2.w.set.img === picked; t14msg = "img=" + picked;
-            if (t14ok) mods.testiImg = picked;
+            t14ok = tw2.w.set[IMGK] === picked; t14msg = "img=" + picked;
+            if (t14ok) { mods.testiImg = picked; mods.imgK = IMGK; }
           } else t14msg = "library empty (both tabs)";
         } else t14msg = "library dialog did not open";
-      } else t14msg = "data-lib=img button not found or selection lost";
+      } else t14msg = "testi=" + JSON.stringify(testi) + " data-lib=" + IMGK + " button not found or selection lost: " + JSON.stringify(await page.evaluate(() => ({ btns: [...document.querySelectorAll("#pbx-insp [data-lib],#pbx-insp [data-up]")].map(b => b.outerHTML.slice(0, 50)), title: (document.querySelector("#pbx-insp") || {}).innerText ? document.querySelector("#pbx-insp").innerText.slice(0, 100).replace(/\s+/g, " ") : "", sel: PBApp.E.sel })));
       await check(tpl, "T14 replace image via library", t14ok, t14msg);
 
       // ── T15: section background image set via library, then cleared ──
@@ -538,14 +539,14 @@ let page;
       await check(tpl, "T15 section background image set/clear", t15ok, t15msg);
 
       // ── T16: mobile device mode + editor preview overlay (s-perfume) ──
-      await page.click('button[data-dv="m"]'); await sleep(900);
+      await page.locator('button[data-dv="m"]:visible').first().click(); await sleep(900);
       const mob = await page.evaluate(() => {
         const f = document.getElementById("pbx-frame");
         return { dev: PBApp.E.dev, w: f ? Math.round(f.getBoundingClientRect().width) : 0, widgets: f && f.contentDocument ? f.contentDocument.querySelectorAll('[data-kind="widget"]').length : 0 };
       });
       await check(tpl, "T16 editor mobile mode renders", mob.dev === "m" && mob.w > 200 && mob.w < 600 && mob.widgets > 10, JSON.stringify(mob));
       await page.screenshot({ path: `${OUT}/eqa-${tpl}-03-mobile-editor.png` });
-      await page.click('button[data-dv="d"]'); await sleep(700);
+      await page.locator('button[data-dv="d"]:visible').first().click(); await sleep(700);
       if (tpl === "s-perfume") {
         await page.click("#pbx-prev"); await sleep(2500);
         const prevOk = await page.evaluate(() => document.querySelectorAll("iframe").length > 1);
@@ -591,7 +592,7 @@ let page;
       if (mods.color) per.push(["color", (rh.w.set.color || "").toLowerCase() === mods.color]);
       if (mods.shdr) per.push(["shdr position", Math.abs((Number(eff(rsh.w.set, "fx", "d")) || 0) - mods.shdr.fx) < 0.7 && Math.abs((Number(eff(rsh.w.set, "fy", "d")) || 0) - mods.shdr.fy) < 7]);
       if (mods.sbar) per.push(["sbar size", Math.abs((Number(eff(rs.w.set, "fwd", "d")) || 0) - mods.sbar.fwd) < 0.7 && Math.abs((Number(eff(rs.w.set, "fh", "d")) || 0) - mods.sbar.fh) < 7]);
-      if (mods.testiImg) per.push(["testimonial img", rt.w.set.img === mods.testiImg]);
+      if (mods.testiImg) per.push(["testimonial img", rt.w.set[mods.imgK || "img"] === mods.testiImg]);
       per.push(["no stray lock", !(rs.w.set.locked || rsh.w.set.locked)]);
       per.push(["no stray hidden", !rtx.w.set.hd]);
       per.push(["widget count stable", widgetCount(rm) === widgetCount(m0)]);
