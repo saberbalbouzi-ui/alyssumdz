@@ -365,7 +365,7 @@ PATTERNS += [
  ['^اطلب (\\d+) واحصل على الرابعة مجاناً$', 'Commandez \\1 et recevez la 4e gratuitement'],
  ['^اطلب (\\d+) واحصل على الخامسة مجاناً$', 'Commandez \\1 et recevez la 5e gratuitement'],
  ['^اطلب (\\d+) واحصل على قطعة مجانية$', 'Commandez \\1 et recevez une pièce gratuite'],
- ['^(\\d+)\\+(\\d+) هدية$', '\\1+\\2 cadeau(x)'],
+ ['^مجانا (\\d+)\\+(\\d+)$', 'gratuit \\1+\\2'],
  ['^\\(منها (\\d+) مجانية\\)$', '(dont \\1 gratuites)'],
  ['^(\\d+) قطع$', '\\1 pièces'],
  ['^فُتح أول المنتجات المحددة \\((\\d+)\\)\\. بعد حفظه اختر التالي واضغط «فحص الجودة الآن»\\.$', "Le premier des produits sélectionnés (\\1) est ouvert. Après l\\'avoir enregistré, choisissez le suivant puis cliquez sur « Lancer le contrôle »."],
