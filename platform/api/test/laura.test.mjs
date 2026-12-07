@@ -202,7 +202,7 @@ ok("الكتابة لا تعتمد على اللقطة: طلب تأكيد يتح
   { const CID2 = sql("SELECT id FROM cr_carts WHERE tenant_id=? AND id<>? ORDER BY id LIMIT 1", A.id, CID).id, PA3 = pm(A, "W-5003", 900, "Yacine");
     [, b] = await chat('TEST_CALL:cart_set_status:{"id":' + CID2 + ',"status":"recovered"}', AG, { lang: "fr" }); const PF = b.pending?.[0];
     ok("فرنسية: ملخص الإجراء المعلّق بالفرنسية (حالة السلة)", !!PF && /Changer l’état du panier/.test(PF.summary) && /récupéré/.test(PF.summary), PF);
-    ok("تعليمة لغة الواجهة تُلحَق بتعليمات النموذج (الفرنسية) بلا تغيير في الأدوات", /الفرنسية/.test(JSON.stringify(mock.lastBody.systemInstruction ?? mock.lastBody)), Object.keys(mock.lastBody));
+    ok("تعليمة لغة الواجهة تُلحَق بتعليمات النموذج (الفرنسية) بلا تغيير في الأدوات", /French/.test(JSON.stringify(mock.lastBody.systemInstruction ?? mock.lastBody)), Object.keys(mock.lastBody));
     [s, b] = await confirm(PF.id, true, AG); ok("فرنسية: نتيجة التنفيذ بالفرنسية وحالة «récupéré» (لا عربية)", s === 200 && b.verified === true && /^Fait : /.test(b.reply) && /récupéré/.test(b.reply) && !/[؀-ۿ]/.test(b.reply), b);
     [, b] = await chat('TEST_CALL:payment_approve:{"id":' + PA3 + '}', OW, { lang: "fr" }); const PF2 = b.pending?.[0]; ok("فرنسية: اعتماد دفعة — ملخص بالفرنسية وحساس", !!PF2 && /Approuver la preuve de paiement/.test(PF2.summary) && PF2.sensitive === true, PF2);
     [s, b] = await confirm(PF2.id, true, OW); ok("فرنسية: «approuvé» بعد التحقق", s === 200 && b.verified === true && /approuvé/.test(b.reply) && !/[؀-ۿ]/.test(b.reply), b);

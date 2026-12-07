@@ -14,9 +14,9 @@ export function llmChain(config) {
 }
 export const llmConfigured = (config) => !!llmConfig(config).key;
 /** contents: [{role:"user"|"model", parts:[{text}|{functionCall}|{functionResponse}]}] ؛ tools: [{name,description,parameters}] — يُرجع { text, calls:[{name,args}], raw_parts } */
-async function geminiGenerate(cand, fetchFn, { system, contents, tools, maxTokens = 700 }) {
+async function geminiGenerate(cand, fetchFn, { system, tail, contents, tools, maxTokens = 700 }) {
   const c = cand; if (!c.key) throw new LlmError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
-  const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens }, ...(tools?.length ? { tools: [{ functionDeclarations: tools }], toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) };
+  const body = { systemInstruction: { parts: [{ text: system + (tail ? "\n" + tail : "") }] }, contents, generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens }, ...(tools?.length ? { tools: [{ functionDeclarations: tools }], toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) };
   let last = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), c.timeoutMs); let res;
@@ -37,9 +37,9 @@ async function geminiGenerate(cand, fetchFn, { system, contents, tools, maxToken
 }
 
 /** نسخة تدفّقية (SSE): streamGenerateContent?alt=sse — تستدعي onText(delta) لكل جزء نصّي فور وصوله، وتعيد النتيجة نفسها كـgenerate. مهلة الاتصال كالعادة؛ لا إعادة محاولة بعد بدء التدفّق (لا تكرار نص). */
-async function geminiStream(cand, fetchFn, { system, contents, tools, maxTokens = 700, onText }) {
+async function geminiStream(cand, fetchFn, { system, tail, contents, tools, maxTokens = 700, onText }) {
   const c = cand; if (!c.key) throw new LlmError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
-  const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens }, ...(tools?.length ? { tools: [{ functionDeclarations: tools }], toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) };
+  const body = { systemInstruction: { parts: [{ text: system + (tail ? "\n" + tail : "") }] }, contents, generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens }, ...(tools?.length ? { tools: [{ functionDeclarations: tools }], toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) };
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), c.timeoutMs * 3); let res;
   try { res = await fetchFn(`${c.endpoint}/v1beta/models/${c.model}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": c.key }, body: JSON.stringify(body), signal: ac.signal }); }
   catch (e) { clearTimeout(timer); throw ac.signal.aborted ? new LlmError(504, "llm_timeout", "انتهت مهلة النموذج") : new LlmError(502, "llm_unavailable", "تعذّر الاتصال بالنموذج"); }
@@ -67,7 +67,7 @@ async function geminiStream(cand, fetchFn, { system, contents, tools, maxTokens 
 /* ───── مزوّد متوافق مع OpenAI (Groq وغيره): chat/completions مع tools ─────
    المحرّك يتعامل داخلياً بصيغة contents (generateContent)؛ المحوّل يترجمها إلى رسائل OpenAI ويعيد النتيجة بالشكل نفسه: لا مساس بمحرّك الأدوات. */
 const MAX_OUT = 1600;                                                                                   // رموز الخرج (تشمل التفكير لدى gpt-oss)
-export function toOpenAIMessages(system, contents) {
+export function toOpenAIMessages(system, contents, tail = "") {
   const msgs = [{ role: "system", content: system }]; let pend = [], n = 0;                            // pend: معرّفات نداءات النموذج بانتظار ردودها (بالترتيب)
   for (const c of contents ?? []) {
     const parts = Array.isArray(c.parts) ? c.parts : [];
@@ -80,9 +80,10 @@ export function toOpenAIMessages(system, contents) {
       if (txt) msgs.push({ role: "user", content: txt });
     }
   }
+  if (tail) { for (let i = msgs.length - 1; i > 0; i--) if (msgs[i].role === "user") { msgs[i] = { ...msgs[i], content: msgs[i].content + "\n[" + tail + "]" }; break; } }      // التذييل المتغيّر آخر رسالة مستخدم: البادئة (system+tools) تبقى ثابتة لتخزين Groq المؤقت
   return msgs;
 }
-const oaBody = (c, { system, contents, tools, maxTokens }, stream) => ({ model: c.model, messages: toOpenAIMessages(system, contents), temperature: 0.2, max_completion_tokens: Math.min(maxTokens || 700, MAX_OUT) + (/gpt-oss|qwen/i.test(c.model) ? 700 : 0),
+const oaBody = (c, { system, tail, contents, tools, maxTokens }, stream) => ({ model: c.model, messages: toOpenAIMessages(system, contents, tail), temperature: 0.2, max_completion_tokens: Math.min(maxTokens || 700, MAX_OUT) + (/gpt-oss|qwen/i.test(c.model) ? 700 : 0),
   ...(tools?.length ? { tools: tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.parameters ?? { type: "object", properties: {} } } })), tool_choice: "auto" } : {}),
   ...(c.reasoning ? { reasoning_effort: c.reasoning } : /gpt-oss/i.test(c.model) ? { reasoning_effort: "low" } : {}), ...(stream ? { stream: true, stream_options: { include_usage: true } } : {}) });
 const retryAfterMs = (res) => { const ra = +res.headers?.get?.("retry-after"); if (ra > 0) return Math.min(ra * 1000, 60000); const t = String(res.headers?.get?.("x-ratelimit-reset-tokens") ?? ""), m = /^(?:(\d+)m)?(?:([\d.]+)s)?$/.exec(t); return m && (m[1] || m[2]) ? Math.min(((+m[1] || 0) * 60 + (+m[2] || 0)) * 1000, 60000) : 0; };
