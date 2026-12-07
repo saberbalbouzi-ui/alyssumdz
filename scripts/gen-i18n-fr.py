@@ -360,6 +360,8 @@ PATTERNS += [
  ['^العنوان طويل \\((\\d+)/70 حرفاً\\)$', 'Titre trop long (\\1/70 caractères)'],
  ['^سجلّ المنتجات في المرتجعات التالفة \\((\\d+)\\)$', 'Produits dans les retours endommagés (\\1)'],
  ['^تعذّر التحقق من رابط صفحة بعض المنتجات ولم تُحتسب مشكلة عليها: (\\d+)$', 'Impossible de vérifier le lien de page de certains produits, aucun problème retenu : \\1'],
+ ['^\\(منها (\\d+) مجانية\\)$', '(dont \\1 gratuites)'],
+ ['^(\\d+) قطع$', '\\1 pièces'],
  ['^فُتح أول المنتجات المحددة \\((\\d+)\\)\\. بعد حفظه اختر التالي واضغط «فحص الجودة الآن»\\.$', "Le premier des produits sélectionnés (\\1) est ouvert. Après l\\'avoir enregistré, choisissez le suivant puis cliquez sur « Lancer le contrôle »."],
 ]
 out = {'exact': exact, 'patterns': PATTERNS}

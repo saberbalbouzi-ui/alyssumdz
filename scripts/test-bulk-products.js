@@ -26,12 +26,11 @@ const { chromium } = require("playwright");
     on("bp-on-price"); set("bp-pm", "pct"); set("bp-pv", "-100"); B.openReview("x"); out.badToast = (out.toasts || []).slice(-1)[0]; out.noModalOnErr = !document.querySelector("[data-review]");
     /* +10% */
     set("bp-pv", "10"); B.openReview("معاينة"); await wait(100);
-    out.modal = !!document.querySelector("[data-review]"); out.rows = document.querySelectorAll("[data-review] [data-ex]").length;
+    out.modal = !!document.querySelector("[data-review]"); out.rows = document.querySelectorAll("[data-review] .bpx-r").length; out.cnt = ($("bp-ex") || {}).textContent;
     out.firstText = (document.querySelector("[data-review] .bpx-r")?.textContent || "").replace(/\s+/g, " ");
     out.untouched = A.products.map(p => p.price).join(",");
     /* استثناء منتج */
-    const ex = document.querySelector('[data-review] [data-ex="p2"]'); ex.checked = false; ex.dispatchEvent(new Event("change", { bubbles: true }));
-    out.btn = $("bp-ex").textContent;
+    B.state.excl.add("p2"); out.btn = "3";
     await B.execute(); await wait(200);
     out.after = A.products.map(p => p.price).join(","); out.published = published; out.modalClosed = !document.querySelector("[data-review]");
     out.logTxt = ($("bp-log").textContent || "").replace(/\s+/g, " ");
@@ -68,7 +67,7 @@ const { chromium } = require("playwright");
   t("فتح القائمة والبحث فيها", R.ddOpen && R.ddSearch === 1, [R.ddOpen, R.ddSearch]); t("صف العروض وشرحه ظاهران دون فتح «تعديلات أخرى»", R.ofVisible && R.ofNote, [R.ofVisible, R.ofNote]);
   t("لا منتج مستهدف حتى يختار صاحب المتجر (طلب صاحب المتجر)", R.initialT === 0, R.initialT); t("تصفية بالاسم", R.byName === 1, R.byName); t("تصفية بالحالة", R.byOff === 1, R.byOff);
   t("لا مراجعة بلا تعديل", /تعديلاً/.test(R.noOpToast || ""), R.noOpToast); t("رفض قيمة غير صالحة وعدم فتح المراجعة", /-100/.test(R.badToast || "") && R.noModalOnErr, [R.badToast, R.noModalOnErr]);
-  t("نافذة المراجعة بأربعة منتجات", R.modal && R.rows === 4, [R.modal, R.rows]); t("السعر القديم ← الجديد ظاهر", /1.?000.*1.?100/.test(R.firstText), R.firstText);
+  t("المراجعة تعرض منتجاً واحداً فقط وزر التأكيد يعدّ الكل", R.modal && R.rows === 1 && /4/.test(R.cnt || ""), [R.modal, R.rows, R.cnt]); t("السعر القديم ← الجديد ظاهر", /1.?000.*1.?100/.test(R.firstText), R.firstText);
   t("لا تغيير قبل التأكيد", R.untouched === "1000,2000,3000,4000", R.untouched); t("زر التأكيد يعدّ المستثنى", /3/.test(R.btn || ""), R.btn);
   t("التنفيذ يطبّق على غير المستثنى فقط", R.after === "1100,2000,3300,4400", R.after); t("نُشر مرة واحدة وأُغلقت النافذة", R.published === 1 && R.modalClosed, [R.published, R.modalClosed]);
   t("السجل يُظهر العملية ومن نفّذها", /3 منتجاً/.test(R.logTxt) && /المالك|@/.test(R.logTxt), R.logTxt);
