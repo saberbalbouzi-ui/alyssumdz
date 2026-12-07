@@ -153,6 +153,7 @@
     "assets/js/admin-addons.js",
     "assets/js/admin-delivery-alerts.js",
     "assets/js/admin-pagehead.js",
+    "assets/js/admin-scrollkeep.js",
     "assets/js/admin-scrollguard.js",
     "assets/js/admin-shipdaily.js",
     "assets/js/admin-stmt.js",
@@ -173,6 +174,7 @@
     "assets/js/admin-coparcels.js",
     "assets/js/admin-copyset.js",
     "assets/js/admin-costats.js",
+    "assets/js/admin-pstats.js",
     "assets/js/admin-coupons2.js",
     "assets/js/admin-credits.js",
     "assets/js/admin-customers.js",
@@ -552,7 +554,8 @@
       "index.html",
       "shop.html (يُولَّد بـ scripts/build-shop-pages.py من هيدر وفوتر index.html)",
       "account.html (كذلك)",
-      "cart.html (كذلك: السلة مضمَّنة في صفحة)"
+      "cart.html (كذلك: السلة مضمَّنة في صفحة)",
+      "suivi/index.html (كذلك: صفحة تتبّع الطلب على الرابط النظيف /suivi/)"
     ],
     "المظهر والمحتوى": [
       "assets/data/chrome.json",

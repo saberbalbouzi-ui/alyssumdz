@@ -69,6 +69,7 @@ Deno.serve(async (req: Request) => {
     for (const x of (await r.json()) as any[]) { const mm = /🚚[a-z0-9_]+:([A-Za-z0-9._-]+)/.exec(x.note ?? ""); if (mm && mm[1] === trk) { row = x; break; } }
   }
   if (!row && /^[A-Za-z0-9._-]{1,40}$/.test(ref)) { const r = await rest(`orders?id=eq.${encodeURIComponent(ref)}&select=id,status,note`); row = ((await r.json()) as any[])[0] ?? null; }
+  if (row && row.status !== "annulee") await rest(`orders?id=eq.${encodeURIComponent(row.id)}`, { method: "PATCH", body: JSON.stringify({ ship_raw: String(d?.state?.title || d?.state?.code || j?.event || "").trim().slice(0, 120), ship_at: new Date().toISOString() }), headers: { Prefer: "return=minimal" } });      // آخر حالة لصفحة تتبّع الزبون
   if (!row || ["livree", "annulee"].includes(row.status)) return reply({ ok: true, updated: 0 });
   const allowed = nw === "echec" || (RANK[nw] ?? 0) > (RANK[row.status] ?? 0);
   let note: string | undefined;

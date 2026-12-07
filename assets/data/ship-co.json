@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-01T09:17:34.392Z",
+ "updated": "2026-12-03T15:06:31.396Z",
  "def": "wecan",
  "dk": "wecan",
- "dp": "",
+ "dp": "Hub, ZR",
  "noStop": false,
  "companies": {
   "yalidine": {
@@ -13669,9 +13669,62 @@
   }
  },
  "nd": {
+  "5": [
+   "gosbat",
+   "larbaa",
+   "ouledammar"
+  ],
   "6": [
    "tamokra",
    "tizinberber"
+  ],
+  "10": [
+   "bordjokhriss",
+   "boukram",
+   "dechmia",
+   "dirrah",
+   "elhakimia",
+   "guerrouma",
+   "hadjerazerga",
+   "maala",
+   "maamora",
+   "mezdour",
+   "ridane",
+   "taguedit",
+   "zbarbar"
+  ],
+  "12": [
+   "birelater"
+  ],
+  "14": [
+   "madna",
+   "nadorah",
+   "sidibakhti"
+  ],
+  "15": [
+   "zekri"
+  ],
+  "17": [
+   "ainchouhada",
+   "amourah",
+   "faidhelbotma",
+   "guernini",
+   "guettara",
+   "mliliha",
+   "oumlaadham",
+   "sedrahal",
+   "selmana",
+   "sidibaizid",
+   "tadmit",
+   "zaafrane"
+  ],
+  "18": [
+   "boucifouledaskeur",
+   "selmabenziada"
+  ],
+  "27": [
+   "ouledmaallah",
+   "sidibelattar"
   ],
   "32": [
    "cheguig",

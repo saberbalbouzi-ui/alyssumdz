@@ -282,7 +282,7 @@ html.white .sa-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}html.white
   function wrapSync() {
     if (typeof Admin === "undefined" || !Admin.syncShipping) return false; if (Admin.syncShipping.__sa) return true;
     const orig = Admin.syncShipping;
-    Admin.syncShipping = async function () { const rv = await orig.apply(this, arguments); try { await syncGw(); } catch (e) { } return rv; };
+    Admin.syncShipping = async function (o0) { const rv = await orig.apply(this, arguments); if (o0 && (o0.bg || o0.auto) && !(o0.now || (Admin.coBgOK && Admin.coBgOK()))) return rv; try { await syncGw(); } catch (e) { } return rv; };
     Admin.syncShipping.__sa = 1; return true;
   }
 

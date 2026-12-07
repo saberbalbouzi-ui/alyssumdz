@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
   await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); } catch (e) { } });
   await p.goto("http://localhost:8765/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(6500);
   const R = await p.evaluate(async () => {
-    const A = Admin, out = {}; window.toast = () => { }; A.renderOrders = () => { }; A.renderShipped = () => { }; A.renderStats = () => { }; A.onStatusChange = (i, m) => { A.orders[i].status = m; }; API.updateOrder = () => { }; A.deliveryCfg = { wecan: { enabled: true, apiKey: "k", apiSecret: "s" } };
+    const A = Admin, out = {}; A.coHour = () => 12; window.toast = () => { }; A.renderOrders = () => { }; A.renderShipped = () => { }; A.renderStats = () => { }; A.onStatusChange = (i, m) => { A.orders[i].status = m; }; API.updateOrder = () => { }; A.deliveryCfg = { wecan: { enabled: true, apiKey: "k", apiSecret: "s" } };
     const mk = (id, st, trk) => ({ id, date: new Date().toISOString(), name: "ز", phone: "0550000000", wilaya: "Béchar", commune: "Béchar", dtype: "stop", items: "م ×1 = 2200 DA", subtotal: 2200, fee: 800, total: 3000, extra: {}, status: st, note: "🚚wecan:" + trk });
     const co = A.allDeliveryCompanies().wecan;
     out.map = { partial: co.mapStatus("partially_returned"), partial2: co.mapStatus("Partially Returned"), ret: co.mapStatus("returned_to_sender"), liv: co.mapStatus("delivered") };

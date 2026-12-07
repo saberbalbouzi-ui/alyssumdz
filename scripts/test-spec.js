@@ -58,11 +58,8 @@ let ok = 0, bad = 0; const t = (n, c, x) => { if (c) ok++; else { bad++; console
   t("جوال: بلا فيض أفقي", mob.sw <= mob.iw + 2, mob);
 
   /* ٣) الواجهة: فتح النافذة، فحص النموذج، فتح كصفحة جديدة في المطوّر */
-  await p.evaluate(() => PBSpec.open()); await p.waitForSelector("#pbx-spec");
-  await p.click('[data-sp="sample"]'); await p.waitForTimeout(300);
-  t("واجهة: فحص ناجح", /صالح/.test(await p.textContent("#sp-rep")), await p.textContent("#sp-rep"));
-  t("واجهة: زر الفتح مفعّل", !(await p.$eval("#sp-new", e => e.disabled)));
-  await p.click('[data-sp="new"]'); await p.waitForTimeout(1800);
+  t("واجهة «تصميم بطبقات» محذوفة (PBSpec.open غير موجودة والزر غير ظاهر)", await p.evaluate(() => typeof PBSpec.open === "undefined" && ![...document.querySelectorAll("button")].some(b => /تصميم بطبقات/.test(b.textContent))));
+  await p.evaluate(() => { const r = PBSpec.validate(PBSpec.SAMPLE); const pg = PBSpec.toPage(r, {}); PBApp.open(pg, "", true); }); await p.waitForTimeout(1800);
   const ed = await p.evaluate(() => ({ on: document.getElementById("pb-app").classList.contains("on"), n: PBApp.E.page && PBApp.E.page.sections.length, fr: !!document.getElementById("pbx-frame") }));
   t("المطوّر يفتح الصفحة بالأقسام", ed.on && ed.n === 2, ed);
   const sel = await p.evaluate(async () => { const fr = document.getElementById("pbx-frame"), d = fr.contentDocument; return { w: d.querySelectorAll("[data-pb]").length }; });

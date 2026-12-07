@@ -9,6 +9,14 @@ const AdminUpdate = (() => {
   function paint() {
     if (busy) return;
     document.querySelectorAll("[data-au]").forEach(b => { b.classList.toggle("au-new", avail); b.title = avail ? "يتوفر تحديث جديد " + latest + " — اضغط لتحديث هذه الصفحة" : "تحديث الصفحة لآخر نسخة (الحالية " + (cur || "؟") + ")"; const t = b.querySelector(".au-t"); if (t) t.textContent = avail ? "تحديث " + latest : "تحديث"; });
+    /* إشعار في الشريط العلوي (يظهر على الهاتف والحاسوب): شارة «تحديث جديد» تضغطها فتُحدَّث الصفحة، ونقطة حمراء على زر القائمة؛ والقائمة تُعاد بناؤها لتُظهر الوسم */
+    try {
+      const top = document.querySelector("#app .top"), old = document.getElementById("au-top");
+      if (!avail) { if (old) old.remove(); } else if (top && !old) { const n = document.createElement("button"); n.id = "au-top"; n.type = "button"; n.innerHTML = '<span class="au-tn" aria-hidden="true"></span><span class="au-tt">يتوفر تحديث جديد</span><b dir="ltr" class="au-tv"></b><span class="au-tg">حدّث الآن</span>'; n.onclick = apply; top.parentNode.insertBefore(n, top); }
+      const nb = document.getElementById("au-top"); if (nb) { nb.title = "يتوفر تحديث جديد " + latest + " — اضغط لتحديث هذه الصفحة"; const v = nb.querySelector(".au-tv"); if (v) v.textContent = latest; }
+      const mn = document.getElementById("top-menu"); if (mn) mn.classList.toggle("au-dot", avail);
+      document.dispatchEvent(new CustomEvent("au-state", { detail: { avail, latest } }));
+    } catch (e) { }
   }
   function banner() {
     if (!avail || noted === latest) return; noted = latest; warm(); try { if (localStorage.getItem("au_dismiss") === latest || sessionStorage.getItem("au_dismiss") === latest) return; } catch (e) { }
@@ -114,7 +122,7 @@ const AdminUpdate = (() => {
   }
   const init = () => {
     const add = () => { const top = document.querySelector("#app .top"); if (!top || document.getElementById("au-btn")) return; const b = document.createElement("button"); b.id = "au-btn"; b.type = "button"; b.className = "small gold au-b"; b.setAttribute("data-au", "1"); b.innerHTML = '<span class="au-i">🔄</span> <span class="au-t">تحديث</span>'; b.onclick = apply; const lg = top.querySelector(".logout"); lg ? top.insertBefore(b, lg) : top.appendChild(b); const c = document.createElement("button"); c.id = "au-cc"; c.type = "button"; c.className = "small gray"; c.title = "مسح كاش المتصفح لهذا الموقع وإعادة تحميل الصفحة"; c.innerHTML = "🧹 مسح الكاش"; c.onclick = clearCache; b.after(c); paint(); };
-    const st = document.createElement("style"); st.textContent = ".au-new{position:relative;animation:aupulse 1.6s infinite}.au-new::after{content:\"\";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#e53935;border:2px solid #fff}@keyframes aupulse{50%{box-shadow:0 0 0 6px rgba(200,162,75,.35)}}"; document.head.appendChild(st);
+    const st = document.createElement("style"); st.textContent = "#au-top{display:flex;align-items:center;gap:.55rem;width:100%;box-sizing:border-box;margin:0 0 .5rem;padding:.55rem .9rem;border:0;border-radius:16px;background:linear-gradient(90deg,#effe17,#e2fe17);color:#1f2123;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;text-align:start}#au-top .au-tn{width:9px;height:9px;border-radius:50%;background:#e53935;flex:0 0 auto;animation:aupulse 1.6s infinite}#au-top .au-tt{flex:1}#au-top .au-tg{background:#1f2123;color:#e2fe17;border-radius:10px;padding:.25rem .7rem;font-weight:900}#top-menu.au-dot{position:relative}#top-menu.au-dot::after{content:\"\";position:absolute;top:4px;inset-inline-end:4px;width:10px;height:10px;border-radius:50%;background:#e53935;border:2px solid #fff}.au-new{position:relative;animation:aupulse 1.6s infinite}.au-new::after{content:\"\";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#e53935;border:2px solid #fff}@keyframes aupulse{50%{box-shadow:0 0 0 6px rgba(200,162,75,.35)}}"; document.head.appendChild(st);
     hookRestore(); add(); setInterval(add, 1500); check(false); setInterval(() => check(false), 5 * 60 * 1000); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(false); });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

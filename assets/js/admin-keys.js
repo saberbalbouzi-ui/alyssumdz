@@ -1,7 +1,7 @@
 /* اختصارات لوحة المفاتيح العامة للوحة: «g» ثم حرف للانتقال السريع (g h الرئيسية، g o الطلبات…)، و«?» لعرض كل الاختصارات.
    لا تعمل أثناء الكتابة في الحقول. واجهة فقط، متوافقة مع كل الأنظمة. Ctrl+K للبحث الشامل في admin-search.js. */
 const AdminKeys = (() => {
-  const MAP = [["h", "home", "لوحة التحكم"], ["o", "orders", "الطلبات"], ["s", "shipped", "الطلبات المسجلة"], ["p", "products", "المنتجات"], ["c", "coupons", "أكواد الخصم"], ["a", "analytics", "التحليلات"], ["f", "finance", "المخزون والأرباح"], ["r", "repeat", "إعادة الشراء"], ["t", "theme", "المظهر"], ["b", "builder", "مطوّر الصفحات"]];
+  const MAP = [["h", "home", "لوحة التحكم"], ["o", "orders", "الطلبات"], ["s", "shipped", "الطلبات المسجلة"], ["p", "products", "المنتجات"], ["c", "coupons", "أكواد الخصم"], ["a", "analytics", "التحليلات"], ["f", "finance", "المخزون والأرباح"], ["r", "customers", "العملاء"], ["t", "theme", "المظهر"], ["b", "builder", "مطوّر الصفحات"]];
   let armed = 0, box = null;
   const go = tab => { const b = [...document.querySelectorAll(".nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'" + tab + "'")); if (b) b.click(); };
   function help() {

@@ -3,8 +3,8 @@
    - جدول الطلبات له تحديده الخاص (admin-orders-plus.js) ويستعمل المساعدات المصدَّرة هنا: printRows/downloadRows/menuHtml/toggleMenu. */
 window.TableSel = (() => {
   const LIST = [
-    ["#ship-table", "الطلبات المسجلة"], ["#rp-table", "إعادة الشراء"], ["#loyalty-table", "الزبائن الأوفياء"], ["#fin-table", "المخزون والأرباح"],
-    ["#products-table", "المنتجات"], ["#coupons-table", "أكواد الخصم"], ["#blacklist-table", "القائمة السوداء"], ["#customers-app table", "العملاء"], ["#rt table", "المرتجعات"], ["#yd-card table", "طرود شركة التوصيل"], ["#cop-card table", "طرود شركة التوصيل"]
+    ["#ship-table", "الطلبات المسجلة"], ["#fin-table", "المخزون والأرباح"],
+    ["#products-table", "المنتجات"], ["#coupons-table", "أكواد الخصم"], ["#blacklist-table", "القائمة السوداء"], ["#rt table", "المرتجعات"], ["#yd-card table", "طرود شركة التوصيل"], ["#cop-card table", "طرود شركة التوصيل"]
   ];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = id => document.getElementById(id);

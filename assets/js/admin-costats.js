@@ -1,6 +1,6 @@
 /* فصل المدفوعات والإحصائيات حسب شركة التوصيل (ياليدين، WeCan، وأي شركة مفعّلة) مع خلاصة عامة:
    الشركة = شركة وسم التتبع 🚚 على الطلب (الشركة التي أُرسل إليها فعلاً)؛ الطلبات بلا تتبع تُجمع في «غير مرسلة».
-   تُستعمل من تبويب الإحصائيات (بطاقة «حسب شركة التوصيل») ومن admin-payments.js (شرائح الشركات وخلاصة المدفوعات). */
+   تُستعمل من صفحة «شركات التوصيل» (بطاقة «حسب شركة التوصيل») ومن admin-payments.js (شرائح الشركات وخلاصة المدفوعات). */
 const AdminCoStats = (() => {
   const NONE = "none", A = () => (typeof Admin !== "undefined" ? Admin : {});
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -53,17 +53,7 @@ const AdminCoStats = (() => {
     return `<div class="search-bar"><b style="color:var(--green)">🚚 إحصائيات حسب شركة التوصيل</b><select id="costats-days" aria-label="الفترة"><option value="7"${S.days === 7 ? " selected" : ""}>آخر 7 أيام</option><option value="30"${S.days === 30 ? " selected" : ""}>آخر 30 يوماً</option><option value="90"${S.days === 90 ? " selected" : ""}>آخر 90 يوماً</option><option value="0"${S.days === 0 ? " selected" : ""}>كل الفترات</option></select></div>
       <div class="hint">لكل شركة طلباتها المُرسَلة إليها فعلاً (من وسم التتبع) ونسبة التسليم = المسلَّم ÷ (المسلَّم + المرتجع)، وفي الأسفل الخلاصة العامة لكل الشركات.</div>${tableHtml(agg)}`;
   }
-  function renderStats() {
-    const tab = document.getElementById("tab-analytics"); if (!tab) return;
-    let card = document.getElementById("analytics-co-card");
-    if (!card) { card = document.createElement("div"); card.className = "card"; card.id = "analytics-co-card"; const sum = document.getElementById("analytics-summary"); if (sum && sum.parentNode) sum.parentNode.insertBefore(card, sum.nextSibling); else tab.insertBefore(card, tab.firstChild); }
-    card.innerHTML = statsCard();
-    const sel = document.getElementById("costats-days"); if (sel) sel.onchange = () => { S.days = Number(sel.value) || 0; renderStats(); };
-  }
-  document.addEventListener("DOMContentLoaded", () => {
-    if (typeof Admin === "undefined" || Admin._coStatsWrapped) return;
-    const orig = Admin.renderAnalytics;
-    if (typeof orig === "function") { Admin.renderAnalytics = function () { const r = orig.apply(this, arguments); try { renderStats(); } catch (e) { console.warn(e); } return r; }; Admin._coStatsWrapped = true; }
-  });
+  /* البطاقة القديمة (في تبويبَي الإحصائيات والتوصيل) أُلغيت: تُعرض الآن داخل صفحة «إحصائيات المنتجات» (admin-pstats.js)؛ هذه الدالة تنظّف ما بقي منها فقط */
+  function renderStats() { ["analytics-co-card", "delivery-co-card"].forEach(id => { const e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); }); }
   return { keyOf, nameOf, keysFor, aggregate, tableHtml, statsCard, renderStats, NONE, S };
 })();

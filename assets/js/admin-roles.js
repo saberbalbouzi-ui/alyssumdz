@@ -31,7 +31,7 @@
     warehouse: { label: "أمين المخزن", perms: ["pack"] },
   };
   const TAB_PERM = {
-    home: "analytics", orders: "orders", callcenter: "callcenter",
+    home: "analytics", orders: "orders", notify: "orders", callcenter: "callcenter",
     shipped: "ship", alerts: "ship", delivery: "ship", fees: "ship",
     finance: "finance", payments: "finance", costs: "finance", ads: "finance",
     customers: "customers", repeat: "marketing", coupons: "marketing", upsell: "marketing", loyalty: "marketing", social: "marketing", pixels: "marketing",

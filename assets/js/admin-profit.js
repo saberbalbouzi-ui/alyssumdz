@@ -212,7 +212,7 @@ const AdminProfit = (() => {
     const h = $("pf-acc-app"); if (!h) return; keepDraft();
     h.innerHTML = (S.err ? `<div class="pf-err">${esc(S.err)}</div>` : "") + (S.off ? '<div class="pf-note">ربط حسابات الإعلانات غير متاح في هذا الإعداد؛ الأرقام تعتمد على تقدير الإعلان في «المخزون والأرباح».</div>' : accounts());
     const tk = $("pf-tok"); if (tk && S.tok) tk.value = S.tok;
-    const n = $("ads-acc-n"); if (n) n.textContent = S.off ? "" : (S.ads.length ? S.ads.length + " مربوط" : "لا حساب مربوط");
+    const n = $("ads-acc-n"), ok = $("ads-acc-ok"), c = S.ads.length; if (n) n.textContent = S.off ? "" : (c === 0 ? "لا حساب مربوط" : c === 1 ? "حساب واحد متصل" : c === 2 ? "حسابان متصلان" : "حسابات متصلة"); if (ok) ok.classList.toggle("hidden", S.off || !c);
   }
   async function mountAccounts(open) {
     const host = $("ads-accounts"); if (!host) return; const card = $("ads-acc-card");
@@ -235,7 +235,7 @@ const AdminProfit = (() => {
     if (typeof Admin === "undefined" || !Admin.computeFinance || !Admin.fin) { h.innerHTML = ""; return; }
     const g = range(), K = Admin.computeFinance(0, { from: g.from, to: g.to }).K, sp = S.spend ? spendBy(S.spend.spend) : null, cm = sp ? campaigns(K.bySrc, sp.camp) : null;
     const seg = `<div class="pf-seg">${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(d => `<button data-pf="days" data-d="${d[0]}" class="${S.days === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}</div>`;
-    h.innerHTML = `<div class="pf-card"><div class="pf-head"><h3>أداء الحملات: الإنفاق مقابل صافي الطلبات</h3>${seg}</div>` + (cm ? `<div class="pf-wrap"><table class="pf-tbl"><tr><th>الحملة</th><th>مسلَّم</th><th>مرتجع</th><th>محصَّل</th><th>إنفاق</th><th>الصافي</th></tr>${cm.rows.map(r => `<tr><td>${esc(r.name)}${!r.matched && !r.raw ? ' <span class="pf-mut" title="لم نجد حملة بهذا الاسم في حساباتك الإعلانية">·غير مطابقة</span>' : ""}</td><td>${r.ok}</td><td>${r.ko}</td><td>${nf(r.rev)}</td><td>${r.spend ? nf(r.spend) : "—"}</td><td class="${r.net < 0 ? "neg" : "pos"}">${dz(r.net)}</td></tr>`).join("") || '<tr><td colspan="6" class="pf-mut">لا بيانات</td></tr>'}</table></div>
+    h.innerHTML = `<div class="pf-card pf-cp"><div class="pf-head"><span class="ads-si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/></svg></span><h3>مقارنة الأداء</h3>${seg}</div>` + (cm ? `<div class="pf-wrap"><table class="pf-tbl"><tr><th>الحملة</th><th>مسلَّم</th><th>مرتجع</th><th>محصَّل</th><th>إنفاق</th><th>الصافي</th></tr>${cm.rows.map(r => `<tr><td>${esc(r.name)}${!r.matched && !r.raw ? ' <span class="pf-mut" title="لم نجد حملة بهذا الاسم في حساباتك الإعلانية">·غير مطابقة</span>' : ""}</td><td>${r.ok}</td><td>${r.ko}</td><td>${nf(r.rev)}</td><td>${r.spend ? nf(r.spend) : "—"}</td><td class="${r.net < 0 ? "neg" : "pos"}">${dz(r.net)}</td></tr>`).join("") || '<tr><td colspan="6" class="pf-mut">لا بيانات</td></tr>'}</table></div>
       ${cm.orphanSpend ? `<div class="pf-note">إنفاق ${dz(cm.orphanSpend)} لا يقابله طلب منسوب بالاسم: ${cm.orphan.slice(0, 5).map(x => esc(x.name)).join("، ")}. اجعل اسم الحملة في رابط الإعلان (utm_campaign) مطابقاً لاسمها في المنصة ليُنسب كل طلب لحملته.</div>` : ""}` : '<div class="pf-sub">اربط حساباً إعلانياً من «ربط حسابات الإعلانات» أسفل الصفحة لتقارن إنفاق كل حملة بصافي طلباتها.</div>') + "</div>";
   }
   function drawMain() {

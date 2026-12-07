@@ -18,7 +18,7 @@ const AdminStudio = (() => {
   const groups = () => tools().reduce((a, t) => (a.indexOf(t.g) < 0 && a.push(t.g), a), []);
   const byId = id => tools().find(t => t.id === id);
   const badge = t => `<em class="sd-b ${t.needs === "free" ? "free" : "pro"}">${t.needs === "free" ? "مجانية" : "PRO"}</em>`;
-  const ico = (t, cls) => t.ic ? `<img src="assets/img/tools/ic/${esc(t.ic)}.webp" alt="" loading="lazy">` : `<i>${esc(t.name.charAt(0))}</i>`;
+  const ico = (t, cls) => t.ic ? `<img src="assets/img/tools/ic/${esc(t.ic)}.webp" alt="" decoding="async" data-n="${esc(t.name.charAt(0))}" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='assets/img/tools/ic/${esc(t.ic)}.webp?r='+Date.now()}else{var i=document.createElement('i');i.textContent=this.dataset.n;this.replaceWith(i)}">` : `<i>${esc(t.name.charAt(0))}</i>`;
   const fold = s => String(s || "").toLowerCase().replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
   function match(t) { if (S.k === "p" && !t.pd) return false; if (S.k === "o" && t.pd) return false; const q = fold(S.q).trim(); if (!q) return true; const h = fold([t.name, t.tag, t.what, t.id].join(" ")); return q.split(/\s+/).every(w => h.indexOf(w) >= 0); }
   function listHtml() {

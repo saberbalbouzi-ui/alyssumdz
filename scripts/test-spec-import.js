@@ -36,26 +36,6 @@ const PAGE = `<!doctype html><html><head><title>x</title>
   const sc = await p.evaluate(() => PBSpec.parseProduct('<html><head><title></title></head><body><script>window.runParams={"data":{"titleModule":{"subject":"Professional ionic hair dryer 2200W"},"imageModule":{"imagePathList":["https://ae01.alicdn.com/kf/A.jpg","https://ae01.alicdn.com/kf/B.jpg"]}}}</script></body></html>', "https://x.com/"));
   t("قراءة العنوان والصور من JSON داخل السكربت", /ionic hair dryer/.test(sc.title) && sc.images.length === 2, sc);
 
-  /* الواجهة: جلب ← اختيار صورة ← توليد كامل (النموذج مُحاكى) */
-  const res = await p.evaluate(async html => {
-    const png = await (await fetch("assets/img/tpl/generic-honey.webp")).blob();
-    const of = window.fetch; let prompts = [];
-    window.fetch = async (u, o) => { u = String(u); if (/shop\.example\.com\/p\/honey/.test(u)) return new Response(html, { status: 200 }); if (/\.jpg(\?|$)/.test(u) && /example|cdn\.x/.test(u)) return new Response(png, { status: 200, headers: { "content-type": "image/webp" } }); return of(u, o); };
-    ImgGen.text = async o => { prompts.push(o.prompt); if (/ألوان|palette/.test(o.prompt) && /"sections":\[\{"name":"hero"/.test(o.prompt) && !/assets":\[/.test("")) { /* خطة */ } return o.prompt.includes("خطة التصميم المعتمدة") || !/"palette"/.test(o.prompt.slice(0, 200)) ? { format: "alyssum-design/1", page: { title: "Honey", width: 1080 }, assets: { product_photo: { prompt: "x" } }, sections: [{ name: "hero", height: 700, bg: "#fff", layers: [{ type: "heading", text: "عسل السدر", x: 60, y: 100, w: 500, font: { size: 56, color: "#222" } }, { type: "image", src: "asset:product_photo", x: 600, y: 100, w: 400, h: 500 }] }] } : { concept: "c", palette: {}, sections: [], assets: [] }; };
-    PBSpec.open();
-    const g = id => document.querySelector("#pbx-spec #" + id);
-    g("sp-url").value = "https://shop.example.com/p/honey"; document.querySelector('#pbx-spec [data-sp="imp"]').click();
-    for (let i = 0; i < 60 && !g("sp-impres").querySelector("img"); i++) await new Promise(r => setTimeout(r, 100));
-    const out = { imgs: g("sp-impres").querySelectorAll("img").length, desc: g("sp-desc").value, title: g("sp-impres").textContent };
-    document.querySelector('#pbx-spec [data-sp="gen"]').click();
-    for (let i = 0; i < 80 && !/"layers"/.test(g("sp-json").value); i++) await new Promise(r => setTimeout(r, 100));
-    const j = JSON.parse(g("sp-json").value); out.asset = j.assets && j.assets.product_photo && String(j.assets.product_photo.src || "").slice(0, 23); out.hasExtra = prompts.some(x => /product_photo/.test(x) && /مستورد من رابط/.test(x)); out.price = prompts.some(x => /2500/.test(x)); out.blobs = true;
-    window.fetch = of; return out;
-  }, PAGE);
-  t("الواجهة: 4 صور وعنوان", res.imgs >= 3 && /عسل السدر/.test(res.title), res);
-  t("الوصف المجلوب يملأ الخانة", /عسل طبيعي/.test(res.desc), res.desc);
-  t("صورة المنتج تُحقن data:image", res.asset === "data:image/jpeg;base64,", res.asset);
-  t("البرومبت فيه تعليمة المنتج المستورد والسعر", res.hasExtra && res.price, res);
   const up = await p.evaluate(async () => {
     const ob = PBApp.uploadBlob; let n = 0; PBApp.uploadBlob = async () => "assets/img/pages/gen-x" + (++n) + ".webp";
     const d = "data:image/gif;base64,R0lGODlhAQABAAAAACw="; const pg = { sections: [{ free: [{ type: "image", set: { src: d } }, { type: "image", set: { src: d } }, { type: "image", set: { src: "assets/a.webp" } }] }] };

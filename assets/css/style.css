@@ -404,7 +404,7 @@ section[id]{scroll-margin-top:84px}
 .acc-prof{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
 .acc-prof summary{cursor:pointer;font-weight:800;color:var(--green);margin-bottom:.7rem}
 .acc-out{display:block;margin:1rem auto 0;background:transparent;color:var(--red);font-weight:800;padding:.4rem 1rem}
-@media(max-width:560px){.acc-bg{align-items:flex-end;padding:0}.acc-box{border-radius:22px 22px 0 0;max-height:94vh}}
+@media(max-width:560px){.acc-bg{align-items:flex-end;padding:0}.acc-box{border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh}}
 .acc-box .btn-ghost{background:var(--bg);color:var(--green);border:1.5px solid var(--line);box-shadow:none}
 .acc-cont{width:100%;margin-top:.3rem}
 .acc-gift{border:1.5px dashed var(--gold);background:linear-gradient(135deg,#FFF9E8,#FBF8F2);border-radius:16px;padding:.8rem 1rem;margin:.7rem 0;text-align:right;font-size:.88rem}

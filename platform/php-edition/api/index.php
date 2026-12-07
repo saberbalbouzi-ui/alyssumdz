@@ -75,6 +75,7 @@ function db(): PDO {
     $pcols = array_column($pdo->query('PRAGMA table_info(promo_codes)')->fetchAll(), 'name');
     if (!in_array('kind', $pcols, true)) { $pdo->exec('ALTER TABLE promo_codes ADD COLUMN kind TEXT'); $pdo->exec('ALTER TABLE promo_codes ADD COLUMN product TEXT'); $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS promo_kind_uq ON promo_codes(phone, kind) WHERE kind IS NOT NULL'); }   // هدايا الترحيب الشخصية
     if (!in_array('ip_hash', $ocols, true)) { $pdo->exec('ALTER TABLE orders ADD COLUMN ip_hash TEXT'); $pdo->exec('CREATE INDEX IF NOT EXISTS orders_ip ON orders(ip_hash, created_at)'); }   // بصمة IP مجزّأة
+    if (!in_array('ship_raw', $ocols, true)) { $pdo->exec('ALTER TABLE orders ADD COLUMN ship_raw TEXT'); $pdo->exec('ALTER TABLE orders ADD COLUMN ship_at INTEGER'); }   // آخر حالة من شركة التوصيل لصفحة تتبّع الزبون
     return $pdo;
 }
 /* ── حسابات الزبائن: هاتف + كلمة سر؛ رمز جلسة عشوائي لا يُخزَّن منه إلا الـ sha256 ── */
@@ -703,10 +704,16 @@ switch ($route) {
         rateLimit('trk' . clientIp(), 40, 60);
         $t = trim((string)(body()['tracking'] ?? ''));
         if (!preg_match('/^[A-Za-z0-9._-]{4,40}$/', $t)) out(200, ['found' => false]);
-        $st = db()->prepare('SELECT status, created_at, wilaya, commune, dtype, note FROM orders WHERE note LIKE ? LIMIT 5'); $st->execute(['%' . $t . '%']);
+        $st = db()->prepare('SELECT status, created_at, wilaya, commune, dtype, note, ship_raw, ship_at FROM orders WHERE note LIKE ? LIMIT 5'); $st->execute(['%' . $t . '%']);
         foreach ($st->fetchAll() as $o) {
-            if (preg_match('/🚚[a-z0-9_]+:([A-Za-z0-9._-]+)/u', (string)$o['note'], $m) && $m[1] === $t)
-                out(200, ['found' => true, 'status' => $o['status'], 'date' => iso((int)$o['created_at']), 'wilaya' => $o['wilaya'] ?? '', 'commune' => $o['commune'] ?? '', 'dtype' => $o['dtype'] ?? '']);
+            if (preg_match('/🚚([a-z0-9_]+):([A-Za-z0-9._-]+)/u', (string)$o['note'], $m) && $m[2] === $t) {
+                $raw = (string)($o['ship_raw'] ?? ''); $stt = $o['status'];      // مرحلة 0-4 وحالة الطلب وآخر حالة من الشركة (تطابق دالة track_order في Supabase)
+                $stage = $stt === 'nouvelle' ? 0 : ($stt === 'confirmee' ? 1 : ($stt === 'livree' ? 4 : 2));
+                if ($stt === 'expediee' && preg_match('/(sorti en livraison|en livraison|en cours de livraison|pret pour livreur|out for delivery)/i', $raw)) $stage = 3;
+                out(200, ['found' => true, 'status' => $stt, 'date' => iso((int)$o['created_at']), 'wilaya' => $o['wilaya'] ?? '', 'commune' => $o['commune'] ?? '', 'dtype' => $o['dtype'] ?? '',
+                    'stage' => $stage, 'state' => ['annulee' => 'cancelled', 'livree' => 'delivered', 'echec' => 'returned'][$stt] ?? 'active', 'ret' => preg_match('/🔁(transit|ready|received)/u', (string)$o['note'], $mm) ? $mm[1] : '',
+                    'raw' => mb_substr($raw, 0, 120), 'at' => $o['ship_at'] ? iso((int)$o['ship_at']) : null, 'co' => $m[1]]);
+            }
         }
         out(200, ['found' => false]);
 
@@ -744,6 +751,7 @@ switch ($route) {
                 foreach ($q->fetchAll() as $r) if (preg_match('/🚚[a-z0-9_]+:([A-Za-z0-9._-]+)/u', (string)$r['note'], $m) && $m[1] === $trk) { $row = $r; break; }
             }
             if (!$row && $oid !== '') { $q = $d->prepare('SELECT id, status, note FROM orders WHERE id = ?'); $q->execute([$oid]); $row = $q->fetch() ?: null; }
+            if ($row && trim($rawSt) !== '' && $row['status'] !== 'annulee') $d->prepare('UPDATE orders SET ship_raw = ?, ship_at = ? WHERE id = ?')->execute([mb_substr(trim($rawSt), 0, 120), time(), $row['id']]);   // آخر حالة لتتبّع الزبون
             $new = ydMap($rawSt); $result = 'ignored';
             if ($row && $new) {
                 $cur = $row['status'];
@@ -814,6 +822,7 @@ switch ($route) {
         $oldRow = null; if ($id !== '') { $os = db()->prepare('SELECT status, note FROM orders WHERE id = ?'); $os->execute([$id]); $oldRow = $os->fetch() ?: null; }
         if (isset($b['status'])) { if (!in_array($b['status'], ['nouvelle', 'confirmee', 'expediee', 'livree', 'annulee', 'echec'], true)) out(422, ['error' => 'invalid_status']); $set[] = 'status = ?'; $args[] = $b['status']; }
         if (isset($b['note'])) { $set[] = 'note = ?'; $args[] = cut($b['note'], 500); }
+        if (isset($b['ship_raw'])) { $set[] = 'ship_raw = ?'; $args[] = cut((string)$b['ship_raw'], 120); $set[] = 'ship_at = ?'; $args[] = time(); }
         /* تعديل بيانات الطلب بعد التأكيد (v1.89.79): الاسم/الولاية/البلدية/طريقة التوصيل/المكتب/الرسم/الإجمالي */
         foreach (['name', 'wilaya', 'commune', 'desk'] as $f) { if (isset($b[$f])) { $set[] = "$f = ?"; $args[] = cut((string)$b[$f], 120); } }
         if (isset($b['dtype'])) { if (!in_array($b['dtype'], ['home', 'stop'], true)) out(422, ['error' => 'invalid_dtype']); $set[] = 'dtype = ?'; $args[] = $b['dtype']; }

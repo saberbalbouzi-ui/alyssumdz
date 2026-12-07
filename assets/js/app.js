@@ -23,14 +23,14 @@ function shipBlocked(w, commune, type){
    وللمنتج اختيار خاص: shipCo = مفتاح شركة | "zones" (أسعار المناطق) | "free" (سعر حر ثابت shipFreeHome/shipFreeStop) */
 /* __OCSC: تكاليف الشحن لنموذج الطلب المضمَّن في صفحة هبوط (oc.sc): "" = الشركة الافتراضية، "zones" = مناطق التوصيل؛ null = حسب إعداد المنتج */
 let __OCSC = null, __OCPF = null; const pshipCo = p => __OCSC !== null ? __OCSC : (p && p.shipCo);
-let __SHIPCO = null, __SHIPDEF = "", __SHIPSUP = {}, __SHIPCP = {}; let __SHIPNOSTOP = false;
+let __SHIPCO = null, __SHIPDEF = "", __SHIPSUP = {}, __SHIPCP = {}; let __SHIPNOSTOP = false; let __FLATSHIP = null;     /* «سعر التوصيل الموحّد» من إعدادات نموذج الطلب (checkout.json ⟵ flatShip) */
 /* مكاتب Stop Desk: تُعرض مكاتب شركة التوصيل الافتراضية (أو شركة المنتج) فقط؛ المكتب بلا وسم شركة (قديم) يبقى ظاهراً. وسم الشركة: d.co (يكتبه تحميل المراكز في اللوحة) أو «[Yalidine]/[EasyAndSpeed]» في اسم مراكز ياليدين */
 let __SHIPDK = "", __SHIPDP = [], __SHIPCD = {};
 const deskCo = d => (d && d.co) || (/\[(?:Yalidine|EasyAndSpeed)\]\s*$/i.test(String((d && d.name) || "")) ? "yalidine" : "");
 /* الاحتياط: إن لم تُحمَّل مراكز هذه الشركة في أي ولاية بعد (لا مكتب موسوم بها في كل الولايات) لا نُرشّح فتبقى كل المكاتب كما كانت ولا يتعطّل خيار المكتب؛ وبعد تحميلها يُعرض لكل ولاية مكاتب الشركة فقط */
 /* الأرخص أولاً: شركة تجمع مكاتب شركات عدة (WeCan): أول كلمة مفضّلة (dp من ship-co.json) تطابق مكتباً في هذه البلدية يُعرض ما يطابقها فقط، وإلا الكلمة التالية، وإلا الكل */
 const preferDesks = list => { if(!__SHIPDP.length) return list; const by = {}; list.forEach(d => { (by[(d && d.commune) || ""] = by[(d && d.commune) || ""] || []).push(d); });
-  return [].concat(...Object.keys(by).map(k => { const g = by[k]; for(const t of __SHIPDP){ const m = g.filter(d => String((d && d.name) || "").toLowerCase().includes(t)); if(m.length) return m; } return g; })); };      /* لكل بلدية على حدة */
+  return [].concat(...Object.keys(by).map(k => { const g = by[k]; for(const t of __SHIPDP){ const ng = t.charAt(0) === "!", w = ng ? t.slice(1) : t, m = g.filter(d => String((d && d.name) || "").toLowerCase().includes(w) !== ng); if(m.length) return m; }      /* «!كلمة» = كل المكاتب عدا ما يحوي الكلمة */ return g; })); };      /* لكل بلدية على حدة */
 /* الناقل الأرخص مكتباً في الولاية (يُنشره المدير في ship-co.json حين يفعّل «اعتماد الأرخص»): يُعرض للزبون مكاتبه وحده دون أي ذكر لكلمة «الأرخص»؛ ولا يُطبَّق إن حدّد المدير أولوية يدوية (dp) أو لم يوجد مكتب بهذا الناقل */
 const cheapDesks = (list, w) => { try{ const word = (!__SHIPDP.length && w) ? String(__SHIPCD[w.par || w.id] || "").toLowerCase() : ""; if(!word) return list; const m = (list || []).filter(d => String((d && d.name) || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(word)); return m.length ? m : list; }catch(e){ return list; } };
 /* عنوان المكتب المختار بالضبط وقت الطلب (يُحفظ في الطلب فلا يضيع بعد إرسال الطرد) */
@@ -87,6 +87,7 @@ function shipQuote(w, commune, type, sub, co, pf, pa){
   const msg = shipBlocked(w, commune, type); if(msg) return { fee:0, free:false, blocked:true, msg };
   let base = type === "stop" ? w.stop : w.home, flatFree = false, supAdd = 0, adjApplied = 0;
   let src = co || ""; if(src === "free" && !pf) src = "";
+  if(src !== "free" && __FLATSHIP && __FLATSHIP.on){ const fv = type === "stop" ? (__FLATSHIP.stop != null ? __FLATSHIP.stop : __FLATSHIP.home) : (__FLATSHIP.home != null ? __FLATSHIP.home : __FLATSHIP.stop); if(fv != null && fv >= 0){ base = Number(fv); src = "zones"; } }     /* سعر موحّد لكل الولايات: يحلّ محلّ أسعار الشركة/المناطق ولا إضافة بلدية؛ التوصيل المجاني بالولاية/الحدّ يبقى */
   if(src === "free"){
     const v = type === "stop" ? (pf.stop !== null ? pf.stop : pf.home) : (pf.home !== null ? pf.home : pf.stop);
     if(v !== null && v >= 0){ base = v; flatFree = v === 0; }
@@ -148,6 +149,8 @@ function lowStockNote(p){ const stock = Number(p && p.stock); return Number.isFi
 
 /* ── أنواع المنتجات: فردي (simple) | متغيّر (variable: سمات + تنويعات بسعر/مخزون/صورة لكل تنويع) | مجمّع (grouped: عدة منتجات فردية في صفحة واحدة) ── */
 function productType(p){ return (p && (p.type === "variable" || p.type === "grouped")) ? p.type : "simple"; }
+/* عرض «علبة واحدة» (الكمية 1) يتبع سعر المنتج دائماً (المنتج البسيط)؛ يُطبَّق عند التحميل على كل المنتجات حتى لو لم تُنشر بياناتها من اللوحة بعد */
+(function(){ try{ if(typeof PRODUCTS === "undefined") return; PRODUCTS.forEach(p=>{ if(!p || productType(p) !== "simple") return; const pr = Number(p.price); if(!(pr > 0) || !Array.isArray(p.offers)) return; p.offers.forEach(o=>{ if(o && (Number(o.qty) || 1) === 1 && !o.free) o.price = pr; }); }); }catch(e){} })();
 function activeVariations(p){ return ((p && p.variations) || []).filter(v=>v && v.active !== false); }
 function varOut(v){ return v.stock !== undefined && v.stock !== null && Number(v.stock) <= 0; }
 function variationLabel(p, v){ return ((p && p.attributes) || []).filter(a=>a.variation && v && v.attrs && v.attrs[a.name] != null).map(a=>a.name + ": " + v.attrs[a.name]).join(" / "); }
@@ -599,6 +602,7 @@ function applyCheckoutColors(colors){
 }
 function applyCheckout(cfg){
   if(!cfg || typeof cfg !== "object") return;
+  try{ const fs = cfg.flatShip, nn = v=>(v === undefined || v === null || v === "" || !isFinite(Number(v)) || Number(v) < 0) ? null : Number(v); __FLATSHIP = (fs && typeof fs === "object" && fs.on && (nn(fs.home) !== null || nn(fs.stop) !== null)) ? { on:true, home:nn(fs.home), stop:nn(fs.stop) } : null; }catch(e){ __FLATSHIP = null; }
   try{
     if(cfg.waNumber){
       const digits = String(cfg.waNumber).replace(/[^\d]/g,"");
@@ -1406,9 +1410,9 @@ function initProduct(slug){
     if(!deskSel) return;
     const commune = communeSel ? communeSel.value : "";
     const allDesks = shipDesks(w, typeof p !== "undefined" ? p : null);
-    const desks0 = commune ? allDesks.filter(d=>d.commune===commune) : allDesks, pk0 = typeof pshipCo === "function" ? pshipCo(typeof p !== "undefined" ? p : null) : "", desks = ((!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def") && /[?&]embed=1/.test(location.search)) ? preferDesks(desks0) : desks0;      /* «الأرخص أولاً» لنموذج صفحة الهبوط (الإطار المضمَّن embed=1) وللشركة الافتراضية فقط؛ صفحات المنتجات العادية واللوحة تعرض كل المكاتب */
+    const desks0 = commune ? allDesks.filter(d=>d.commune===commune) : allDesks, pk0 = typeof pshipCo === "function" ? pshipCo(typeof p !== "undefined" ? p : null) : "", desks = (!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def" || (__SHIPDK && pk0 === __SHIPDK)) ? preferDesks(desks0) : desks0;      /* «علامات المكاتب المفضّلة» (إعداد المدير، فارغ = كل المكاتب) تُطبَّق على نموذج الطلب في المتجر وصفحات الهبوط للشركة الافتراضية */
     deskSel.innerHTML = '<option value="">— اختر أقرب مكتب —</option>';
-    const deskList = (!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def") ? cheapDesks(desks, w) : desks;
+    const deskList = (!pk0 || pk0 === "zones" || pk0 === "free" || pk0 === "def" || (__SHIPDK && pk0 === __SHIPDK)) ? cheapDesks(desks, w) : desks;      /* صفحة هبوط حدّدت مفتاح الشركة الافتراضية نفسها (مثل wecan) تتبع الأرخص أيضاً */
     deskList.forEach(d=>{
       const o = document.createElement("option");
       o.value = d.name;
@@ -2074,7 +2078,7 @@ const Account = {
       return `<div class="acc-ord"><div class="ao-h"><b dir="ltr">${this.esc(o.id)}</b><span style="color:${s[1]}">${s[0]}</span></div>
         <div class="ao-i">${this.esc(o.items).replace(/\n/g, "<br>")}</div>
         <div class="ao-f"><span>${new Date(o.date).toLocaleDateString("ar-DZ")}</span><b>${fmt(Number(o.total) || 0)}</b></div>
-        ${o.tracking ? `<div class="ao-t">رقم التتبع: <b dir="ltr">${this.esc(o.tracking)}</b></div>` : ""}</div>`; }).join("");
+        ${o.tracking ? `<div class="ao-t">رقم التتبع: <a href="?t=${encodeURIComponent(o.tracking)}" style="text-decoration:underline" title="تتبّع الطلب"><b dir="ltr">${this.esc(o.tracking)}</b></a></div>` : ""}</div>`; }).join("");
     const wOpts = '<option value="">—</option>' + (typeof WILAYAS !== "undefined" ? WILAYAS.filter(w=>!w.hide).map(w=>`<option value="${this.esc(w.name)}"${w.name === pr.wilaya ? " selected" : ""}>${this.esc(w.name)}</option>`).join("") : "");
     const gifts = await Gifts.cardsHtml();
     const b = this.body(`
@@ -2232,8 +2236,13 @@ const Gifts = {
    الرابط ?t=TRACKING يفتح النافذة مباشرة (يرسله لك مركز إشعارات واتساب). يتطلب Supabase أو نسخة PHP. */
 const Track = {
   STEPS: [["confirmee", "تم تسجيل الطلب ✅"], ["expediee", "في الطريق إليك 🚚"], ["livree", "تم التسليم 🎉"]],
+  /* مراحل الطلب الخمس (الخادم يُرجع stage 0-4 وآخر حالة من شركة التوصيل raw)؛ الخادم القديم بلا stage يبقى على الثلاث مراحل */
+  STEPS5: ["تم استلام طلبك", "تم تأكيد طلبك وهو قيد التجهيز ✅", "في الطريق إليك 🚚", "خرج للتسليم", "تم التسليم 🎉"],
+  RAW: [[/(arriv[ée]e?|disponible|pr[eê]t(e)? (a|pour)).{0,24}(bureau|agence|stop ?desk|point relais|retrait)|retrait.{0,12}(bureau|agence)|ready (for|to) (pick|collect)|وصل.{0,16}(مكتب|المكتب|نقطة)|جاهز للاستلام/i, "وصل طردك إلى مكتب الاستلام وهو جاهز للاستلام"], [/ne r[ée]pond pas|sans r[ée]ponse|no answer/i, "حاول الموزّع الاتصال بك دون ردّ — يرجى إبقاء هاتفك مفتوحاً"], [/livr[ée]\b|delivered/i, "تم تسليم الطرد"], [/sorti en livraison|en cours de livraison|en livraison|out for delivery/i, "الطرد مع موزّع التوصيل اليوم"], [/tentative|echec livraison|injoignable/i, "تعذّر التسليم وسنعاود المحاولة"], [/en attente du client|pret pour livreur/i, "الطرد جاهز وبانتظار التسليم"], [/transfert|expedi|centre|vers wilaya|re[cç]u|ramass/i, "الطرد في طريقه بين مراكز التوزيع"], [/pr[eê]t [aà] exp[ée]dier|pr[eé]paration|pas encore/i, "الطرد قيد التجهيز للشحن"]],
+  rawText(raw){ raw = String(raw || "").trim(); if(!raw) return ""; for(const [re, t] of this.RAW) if(re.test(raw)) return t; return raw; },
   cur: "",
   fromUrl(){
+    if(document.getElementById("trk-page")) return;      /* صفحة /suivi/ تعرض النتيجة مضمَّنة بدل النافذة */
     try{ const t = new URLSearchParams(location.search).get("t"); if(t && /^[A-Za-z0-9._-]{4,40}$/.test(t)){ try{ localStorage.setItem("alyssum_pending_track", t); }catch(e){} this.open(t); } }catch(e){}
   },
   ensure(){
@@ -2250,10 +2259,18 @@ const Track = {
     const b = document.getElementById("trk-body");
     b.innerHTML = '<h3>📦 تتبّع طلبك</h3><p class="acc-sub">أدخل رقم التتبع الذي وصلك على واتساب.</p>' +
       '<form id="trk-form" class="acc-link"><input name="t" placeholder="مثال: yal-123456" dir="ltr" value="' + Account.esc(t || "") + '" required><button class="btn btn-gold" type="submit">تتبّع</button></form><div id="trk-res"></div>';
-    b.querySelector("#trk-form").onsubmit = ev=>{ ev.preventDefault(); this.lookup(ev.target.t.value.trim()); };
+    /* الزر والإدخال يعملان بأي وسيلة (نقر/لمس/Enter)؛ نُغلق لوحة المفاتيح كي لا تُخفي النتيجة، وننزل بالنافذة إلى النتيجة */
+    const f = b.querySelector("#trk-form"), go = ()=>{ const v = String(f.t.value || "").replace(/[\s\u200e\u200f\u200b-\u200d\ufeff]+/g, ""); try{ f.t.blur(); }catch(e){} this.lookup(v); };
+    f.onsubmit = ev=>{ ev.preventDefault(); go(); };
+    const gb = f.querySelector("button"); gb.type = "button"; gb.onclick = ev=>{ ev.preventDefault(); go(); };
+    f.t.addEventListener("keydown", ev=>{ if(String(ev.key || "") === "Enter"){ ev.preventDefault(); go(); } });
     if(t) this.lookup(t);
   },
   async lookup(t){
+    try{ await this.lookup0(t); }catch(e){ const bx = document.getElementById("trk-res"); if(bx) bx.innerHTML = '<div class="acc-msg bad">تعذّر عرض النتيجة — أعد المحاولة.</div>'; }
+    const bx = document.getElementById("trk-res"); if(bx && bx.scrollIntoView) setTimeout(()=>{ try{ bx.scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){} }, 60);
+  },
+  async lookup0(t){
     const box = document.getElementById("trk-res"); this.cur = t;
     if(!/^[A-Za-z0-9._-]{4,40}$/.test(t)){ box.innerHTML = '<div class="acc-msg bad">رقم التتبع غير صالح.</div>'; return; }
     box.innerHTML = '<p class="acc-sub">⏳ جارِ البحث…</p>';
@@ -2261,15 +2278,20 @@ const Track = {
     try{ r = await API.track(t); }catch(e){ box.innerHTML = '<div class="acc-msg bad">' + (e.message === "rate_limited" ? "محاولات كثيرة — انتظر دقيقة." : "تعذّر الاتصال — أعد المحاولة.") + '</div>'; return; }
     if(r === null){ box.innerHTML = '<div class="acc-msg bad">خدمة التتبع غير متاحة في هذا الموقع حالياً.</div>'; return; }
     if(!r.found){ box.innerHTML = '<div class="acc-msg bad">لم نجد طلباً بهذا الرقم. تأكد منه أو تواصل معنا على واتساب.</div>'; return; }
-    const idx = this.STEPS.findIndex(x=>x[0] === r.status), bad = r.status === "annulee" || r.status === "echec";
-    const steps = bad ? '<div class="trk-bad">' + (r.status === "annulee" ? "تم إلغاء هذا الطلب." : "تعذّر توصيل الطلب — سنتواصل معك.") + '</div>'
-      : '<ol class="trk-steps">' + this.STEPS.map((x, i)=>'<li class="' + (i <= idx ? "done" : "") + (i === idx ? " now" : "") + '">' + x[1] + '</li>').join("") + '</ol>';
-    box.innerHTML = steps + '<div class="trk-meta">رقم التتبع: <b dir="ltr">' + Account.esc(t) + '</b><br>الوجهة: ' + Account.esc((r.wilaya || "") + (r.commune ? " — " + r.commune : "")) +
+    const rich = typeof r.stage === "number", idx = rich ? Math.max(0, Math.min(4, r.stage)) : this.STEPS.findIndex(x=>x[0] === r.status), bad = r.status === "annulee" || r.status === "echec";
+    const lbl = rich ? this.STEPS5 : this.STEPS.map(x=>x[1]), done = r.state === "delivered" || r.status === "livree";
+    const badTxt = "لمعرفة آخر مستجدات طلبك، تواصل معنا عبر واتساب.";      // الملغى والمرتجع لا يُكشف سببهما للزبون: رسالة محايدة فقط
+    const steps = bad ? '<div class="trk-meta" style="border-top:0">' + badTxt + (typeof WA_NUMBER !== "undefined" && WA_NUMBER ? ' <a href="https://wa.me/' + WA_NUMBER + '" target="_blank" rel="noopener" style="font-weight:800;text-decoration:underline">واتساب</a>' : "") + '</div>'
+      : '<ol class="trk-steps">' + lbl.map((x, i)=>'<li class="' + (i <= idx ? "done" : "") + (i === idx && !done ? " now" : "") + '">' + x + '</li>').join("") + '</ol>';
+    const rt = rich ? this.rawText(r.raw) : "", at = rich && r.at ? new Date(r.at).toLocaleString("ar-DZ", { dateStyle:"medium", timeStyle:"short" }) : "";
+    const last = rt && !bad ? '<div class="trk-meta" style="border-top:0;padding-top:0"><b>آخر تحديث:</b> ' + Account.esc(rt) + (at ? " — " + Account.esc(at) : "") + "</div>" : "";
+    const dsk = rich && !bad && r.dtype === "stop" && /مكتب|bureau|agence|hub|desk|stop/i.test(String(r.raw || "")) && this.rawText(r.raw) !== String(r.raw).trim() ? '<div class="trk-meta" style="border-top:0;padding-top:0"><b>مكتب الاستلام:</b> <span dir="auto">' + Account.esc(String(r.raw).trim()) + "</span></div>" : "";      /* توصيل إلى مكتب: نعرض نصّ الشركة كما هو (اسم المكتب) تحت الحالة */
+    box.innerHTML = steps + last + dsk + '<div class="trk-meta">رقم التتبع: <b dir="ltr">' + Account.esc(t) + '</b><br>الوجهة: ' + Account.esc((r.wilaya || "") + (r.commune ? " — " + r.commune : "")) +
       (r.dtype === "stop" ? " (مكتب)" : "") + '<br>التاريخ: ' + new Date(r.date).toLocaleDateString("ar-DZ") + '</div>' +
       (API.cust.profile() && API.cust.mode() !== "local" ? '<button class="btn btn-ghost trk-link" type="button" style="width:100%;margin-top:.6rem">🔗 أضف هذا الطلب إلى حسابي</button>'
         : '<button class="btn btn-gold trk-reg" type="button" style="width:100%;margin-top:.6rem">👤 سجّل حسابك لتتابع كل طلباتك</button>');
     const lk = box.querySelector(".trk-link"); if(lk) lk.onclick = async ()=>{ lk.disabled = true; const ok = await this.link(t); lk.textContent = ok ? "✅ أُضيف إلى حسابي" : "لم نستطع ربطه (يلزم تطابق هاتف الحساب مع هاتف الطلب)"; };
-    const rg = box.querySelector(".trk-reg"); if(rg) rg.onclick = ()=>{ document.getElementById("trk-bg").classList.remove("open"); Account.open(); };
+    const rg = box.querySelector(".trk-reg"); if(rg) rg.onclick = ()=>{ const tb = document.getElementById("trk-bg"); if(tb) tb.classList.remove("open"); Account.open(); };
   },
   async link(t){
     try{ const r = await API.cust.call("link_order", { token: API.cust.token(), order_id: t }); localStorage.removeItem("alyssum_pending_track"); return r === true || !!(r && r.linked); }catch(e){ return false; }
@@ -2280,6 +2302,16 @@ const Track = {
     if(t && API.cust.token()) await this.link(t);
   },
 };
+
+/* صفحة التتبّع المستقلة /suivi/?t=رقم: نموذج + النتيجة مضمَّنة (نفس Track.lookup) */
+function initTrackPage(){
+  const box = document.getElementById("trk-page"); if(!box) return;
+  box.innerHTML = '<p class="acc-sub" style="text-align:center">أدخل رقم التتبع الذي وصلك على واتساب.</p><form id="trk-form" class="acc-link"><input name="t" placeholder="مثال: yal-123456" dir="ltr" required><button class="btn btn-gold" type="submit">تتبّع</button></form><div id="trk-res"></div>';
+  const f = box.querySelector("#trk-form"), run = v=>{ v = String(v || "").trim(); Track.lookup(v); try{ if(/^[A-Za-z0-9._-]{4,40}$/.test(v)){ const u = new URL(location.href); u.searchParams.set("t", v); history.replaceState(null, "", u); } }catch(e){} };
+  f.onsubmit = ev=>{ ev.preventDefault(); run(f.t.value); };
+  let q = ""; try{ q = new URLSearchParams(location.search).get("t") || ""; }catch(e){}
+  if(q){ f.t.value = q; run(q); }
+}
 
 PWA.init();
 (function(){ const go = ()=>{ try{ Account.init(); Gifts.checkInstall(); Track.fromUrl(); }catch(e){} }; document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go(); })();

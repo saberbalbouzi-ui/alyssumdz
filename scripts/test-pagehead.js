@@ -14,7 +14,14 @@ o.alerts=vis("alerts")&&vis("orders")===false;const h=document.querySelector("#t
 h.querySelector("[data-pgback]").click();await W(1500);
 o.back=vis("orders")&&!vis("alerts");o.y1=Math.round(scrollY);
 document.getElementById("bell-btn").click();await W(600);document.getElementById("bell-btn").click();await W(600);document.querySelector("#tab-alerts>.pghead [data-pgback]").click();await W(1200);o.back2=vis("orders");
+
+/* كل صفحة عادية لها «رجوع» في أعلاها، وسلسلة رجوع متعددة الخطوات، والرئيسية بلا زر */
+const go=t=>{document.dispatchEvent(new Event("pointerdown",{bubbles:true}));Admin.tab(t)};go("home");await W(300);o.homeNo=!document.querySelector("#tab-home>.pghead");
+go("orders");await W(300);go("finance");await W(500);go("products");await W(500);
+o.slim=!!document.querySelector("#tab-products>.pghead.slim [data-pgback]");o.slimFin=!!document.querySelector("#tab-finance>.pghead [data-pgback]");
+document.querySelector("#tab-products>.pghead [data-pgback]").click();await W(600);o.chain1=vis("finance");
+document.querySelector("#tab-finance>.pghead [data-pgback]").click();await W(600);o.chain2=vis("orders");
 return o});
 console.log(JSON.stringify(R));
-let bad=[];if(!R.alerts)bad.push("alerts not shown");if(R.title!=="التنبيهات"||!R.hasBack)bad.push("head");if(R.sec!=="التنبيهات")bad.push("sec-title");if(!R.back)bad.push("back not to orders");if(Math.abs(R.y1-R.y0)>60)bad.push("scroll not restored "+R.y0+"->"+R.y1);if(!R.back2)bad.push("second back");
+let bad=[];if(!R.homeNo)bad.push("home has back");if(!R.slim||!R.slimFin)bad.push("page lacks back");if(!R.chain1||!R.chain2)bad.push("back chain");if(!R.alerts)bad.push("alerts not shown");if(R.title!=="التنبيهات"||!R.hasBack)bad.push("head");if(R.sec!=="التنبيهات")bad.push("sec-title");if(!R.back)bad.push("back not to orders");if(Math.abs(R.y1-R.y0)>60)bad.push("scroll not restored "+R.y0+"->"+R.y1);if(!R.back2)bad.push("second back");
 await b.close();if(bad.length){console.log("FAIL",bad);process.exit(1)}console.log("OK pagehead");})();
