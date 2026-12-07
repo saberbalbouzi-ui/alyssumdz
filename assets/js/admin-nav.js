@@ -210,9 +210,24 @@ const AdminNav = (() => {
       libClose(); toast("⏳ جارِ تثبيت القالب…"); if (x.alyssum) { try { ALYD = await alyDeal(); } catch (_) { ALYD = null; } }
       let TP = null; if (!x.alyssum && !x.my && x.file) { try { TP = await tplProdLoad(x.file); } catch (_) { } }
       const page = alyLocalize(await tplPageOf(x), { id: x.alyssum ? "alyssum" : (x.file || "tpl"), txt: TP && TP.txt });
+      let prev = null, fromPrev = false; try { const f = await GH.getFile("assets/pages/_conv/home.json"); prev = JSON.parse(decodeURIComponent(escape(atob((f.content || "").replace(/\n/g, ""))))); } catch (_) { }      /* مصدر الرئيسية المحفوظ (يبقى حتى بعد «استرجاع الصفحة الأصلية») منه تُقرأ نسخ القوالب السابقة */
       await PBConvert.edit("home"); const P = PBApp.E && PBApp.E.page; if (!P) throw new Error("تعذّر فتح الرئيسية في المطوّر");
+      if (prev && !P.tplSaved && prev.tplSaved) P.tplSaved = prev.tplSaved;
+      if (prev && !P.tplSkin && prev.tplSkin && Array.isArray(prev.sections) && prev.sections.length) { P.tplSkin = prev.tplSkin; P.tplCss = prev.tplCss || ""; P.sections = prev.sections; fromPrev = true; }      /* الرئيسية المفتوحة أُعيدت إلى أصلها: نعتبر القالب السابق هو الحالي لنحفظه قبل التبديل */
       let shopCss = ""; if (!x.alyssum && !x.my) { try { shopCss = (await tplProdLoad(x.file)).shop || ""; } catch (_) { } }
-      P.sections = page.sections; P.tplCss = (page.css || "") + (shopCss ? "\n/* صفحة المتجر والفئات وحسابي لهذا القالب */\n" + shopCss : ""); P.tplSkin = x.alyssum ? "alyssum" : (x.file || ""); P.demo = !!page.demo; P.title = "الصفحة الرئيسية";
+      const newSkin = x.alyssum ? "alyssum" : (x.file || ""), oldSkin = P.tplSkin || "", clone = o => JSON.parse(JSON.stringify(o));
+      /* حفظ إعدادات القالب السابق (أقسامه بتعديلاتك وأنماطه) داخل مصدر الرئيسية نفسه، لتُستعاد عند العودة إليه دون المساس بأي بيانات متجر */
+      if (oldSkin && (oldSkin !== newSkin || fromPrev) && P.sections && P.sections.length) {
+        P.tplSaved = P.tplSaved || {}; P.tplSaved[oldSkin] = { sections: clone(P.sections), tplCss: P.tplCss || "", ff: P.ff || "", bg: P.bg || "", at: Date.now() };
+        Object.keys(P.tplSaved).sort((a, b) => P.tplSaved[b].at - P.tplSaved[a].at).slice(4).forEach(k => delete P.tplSaved[k]);
+      }
+      const sv = newSkin && (newSkin !== oldSkin || fromPrev) && P.tplSaved && P.tplSaved[newSkin];
+      if (sv && confirm(typeof AdminI18n !== "undefined" ? AdminI18n.t("لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.") : "لهذا القالب نسخة محفوظة بتعديلاتك السابقة. موافق = استعادة تعديلاتك عليه، إلغاء = تثبيت نسخة القالب الأصلية.")) {
+        P.sections = clone(sv.sections); P.tplCss = sv.tplCss || ""; if (sv.ff) P.ff = sv.ff; if (sv.bg) P.bg = sv.bg; delete P.tplSaved[newSkin]; P.tplSkin = newSkin; P.title = "الصفحة الرئيسية";
+        PBApp.E.nextLabel = "استعادة قالب " + x.n + " بتعديلاتك"; PBApp.E.dirty = true; PBApp.commitAfter(P.sections[0].id);
+        toast("✅ استُعيد القالب بتعديلاتك السابقة — راجعه ثم «حفظ ونشر»"); return;
+      }
+      P.sections = page.sections; P.tplCss = (page.css || "") + (shopCss ? "\n/* صفحة المتجر والفئات وحسابي لهذا القالب */\n" + shopCss : ""); P.tplSkin = newSkin; P.demo = !!page.demo; P.title = "الصفحة الرئيسية";
       PBApp.E.nextLabel = "تثبيت قالب " + x.n; PBApp.E.dirty = true; PBApp.commitAfter(P.sections[0].id);
       toast("✅ ثُبّت القالب — راجعه ثم «حفظ ونشر»");
     } catch (e) { toast("تعذّر التثبيت: " + e.message); }
