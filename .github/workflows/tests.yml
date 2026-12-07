@@ -76,6 +76,15 @@ jobs:
           node --no-warnings platform/gateway/test/carriers.parity.test.mjs
           node scripts/test-shipagg.js
           for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz; do node --no-warnings platform/api/test/$t.test.mjs; done
+      - name: حراسات البيئات وعزل الإنتاج (فشل مُغلَق، حارس الخروج، هوية القاعدة، هجرات، سياسة workflows) — تعمل على كل فرع ولا تحتاج Beta حيّة
+        run: |
+          node platform/env/sync.mjs --check
+          node --no-warnings platform/api/test/envguard.test.mjs
+          node --no-warnings platform/api/test/migrations.test.mjs
+          node --no-warnings platform/api/test/beta-isolation.test.mjs
+          node --no-warnings platform/gateway/test/beta-boot.test.mjs
+          python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
+          python3 scripts/test-workflow-policy.py
   ui:
     name: اختبار اللوحة في متصفح حقيقي
     # مثبَّت على 24.04: ubuntu-latest صار 26.04 وPlaywright 1.56.1 لا يدعم Chromium عليه (ERROR: Playwright does not support chromium on ubuntu26.04-x64)
