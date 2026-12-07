@@ -97,7 +97,7 @@ function oaErr(res, bodyText) {
 const fromOpenAI = (msg, usage) => {
   const text = typeof msg?.content === "string" ? msg.content.trim() : "", calls = [];
   for (const t of msg?.tool_calls ?? []) { let args = {}; try { args = JSON.parse(t.function?.arguments || "{}"); } catch { args = {}; } if (typeof t.function?.name === "string") calls.push({ name: t.function.name, args: args && typeof args === "object" ? args : {} }); }
-  return { text, calls, parts: [...(text ? [{ text }] : []), ...calls.map((c) => ({ functionCall: c }))], usage: usage ? { in: usage.prompt_tokens ?? 0, out: usage.completion_tokens ?? 0 } : null };
+  return { text, calls, parts: [...(text ? [{ text }] : []), ...calls.map((c) => ({ functionCall: c }))], usage: usage ? { in: usage.prompt_tokens ?? 0, out: usage.completion_tokens ?? 0, cached: usage.prompt_tokens_details?.cached_tokens ?? 0, reasoning: usage.completion_tokens_details?.reasoning_tokens ?? 0 } : null };
 };
 async function openaiGenerate(c, fetchFn, req) {
   if (!c.key) throw new LlmError(503, "llm_unconfigured", "نموذج LAURA غير مُهيّأ على الخادم");
