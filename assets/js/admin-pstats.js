@@ -23,8 +23,8 @@ const AdminPStats = (() => {
   const MON = ["يناير", "فبراير", "مارس", "أبريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const PERIODS = [[7, "آخر 7 أيام"], [30, "آخر 30 يوماً"], [90, "آخر 90 يوماً"], [0, "كل المدة"]];
   const SALES_LBL = { 7: "مبيعات آخر 7 أيام", 30: "مبيعات آخر 30 يوماً", 90: "مبيعات آخر 90 يوماً", 0: "مبيعات كل المدة" };
-  const TABS = [["sum", "الملخص", "bars"], ["del", "التوصيل", "truck"], ["vis", "الزيارات", "eye"], ["pag", "الصفحات", "layers"], ["best", "الأكثر مبيعاً", "trophy"], ["wil", "الولايات", "pin"]];
-  const SHOW = { sum: ["sum", "del", "vis", "cmp", "wil", "opp"], del: ["del"], vis: ["vis"], pag: ["pgs", "cmp"], best: ["best"], wil: ["wil", "opp"] };
+  const TABS = [["sum", "الملخص", "bars"], ["del", "التوصيل", "truck"], ["vis", "الزيارات", "eye"], ["best", "الأكثر مبيعاً", "trophy"], ["wil", "الولايات", "pin"]];
+  const SHOW = { sum: ["sum", "del", "vis", "cmp", "wil", "opp"], del: ["del"], vis: ["vis", "pgs"], best: ["best"], wil: ["wil", "opp"] };
 
   const T = o => new Date(o.date).getTime(), okSale = o => !["annulee", "echec"].includes(o.status), isConf = o => ["confirmee", "expediee", "livree"].includes(o.status);
   const SRC = o => { let ex = o.extra; if (typeof ex === "string") { try { ex = JSON.parse(ex); } catch (e) { ex = {}; } } const src = (ex && ex["📄 الصفحة"]) || "", al = (typeof Admin !== "undefined" && Admin._pageAliases) || {}; return al[src] || src; };
