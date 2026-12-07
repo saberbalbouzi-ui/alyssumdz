@@ -56,7 +56,7 @@ EN_PAT = [
     [r"^([\d\s.,]+)\s*دج\s*/\s*وحدة$", r"\1 DA / unit"],
     [r"^الرقم أطول من 10 أرقام \((\d+)\) — تأكد منه$", r"The number is longer than 10 digits (\1) — please check it"],
     [r"^شكراً لك (.+)، تم استلام طلبك$", r"Thank you \1, your order has been received"],
-    [r"^تمت إضافة «(.*)» إلى السلة( ✓)?$", r"“\1” added to cart\2"],
+    [r"^تمت إضافة «(.*)» إلى السلة( ✓)?$", r"“‹\1›” added to cart\2"],
     [r"^مزيج (.+)$", r"\1 blend"],
     [r"^© (\d{4}) (.+) — جميع الحقوق محفوظة$", r"© \1 \2 — All rights reserved"],
     [r"^✔ عسل (.+)$", r"✔ \1 honey"],

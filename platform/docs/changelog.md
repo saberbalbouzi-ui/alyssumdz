@@ -3539,3 +3539,4 @@
 - `site-i18n.js`: يدعم `en` بجانب `fr` (قاموس `assets/data/site-i18n-<lang>.json` يُحمَّل حسب اللغة، `<html lang dir=ltr>` + الصنفان `site-fr`/`site-en`)، وزر الزائر صار «ع | FR | EN»، والرابط `?lang=en`، و`store.json lang:"en"`؛ خيار English في «لغة الموقع» (لا يغيّر لغة اللوحة).
 - القاموس الإنجليزي: `scripts/site-i18n/pairs-en.json` (2810 عبارة تغطي كل نصوص القوالب وواجهة المتجر) + أنماط الأرقام والمبالغ؛ `gen-site-i18n-fr.py` يولّد `site-i18n-en.json` مع الفرنسية، و`--check` وCI يتحققان من تغطية اللغتين.
 - اختبارات: `tests/site-i18n-en.js` (جديد)، وتحديث `site-i18n-btn.js` لثلاثة أزرار، وقسم «اللغات الثلاث» في `template-lifecycle.js`.
+- `tests/site-i18n-flow.js` و`site-i18n-store.js` صارا بمعامل `SI_LANG=en|fr`؛ فُرض `body{direction:ltr}` في اللغات LTR (كان النص يبقى محاذياً لليمين والنقطة في أوله والترويسة غير معكوسة)، وأُصلح فيض حقلي الولاية/البلدية خارج درج السلة (`.frow>.field{min-width:0}`).
