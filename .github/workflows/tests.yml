@@ -76,13 +76,33 @@ jobs:
           node --no-warnings platform/gateway/test/carriers.parity.test.mjs
           node scripts/test-shipagg.js
           for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz; do node --no-warnings platform/api/test/$t.test.mjs; done
-      - name: حراسات البيئات وعزل الإنتاج (فشل مُغلَق، حارس الخروج، هوية القاعدة، هجرات، سياسة workflows) — تعمل على كل فرع ولا تحتاج Beta حيّة
+  isolation-guards:
+    # حراسات عزل البيئات: وظيفة مستقلة (لا تعتمد على نجاح domain/ui ولا يحجبها إخفاقهما) وكل حارس خطوة منفصلة تعمل ولو فشل سابقها.
+    name: حراسات عزل البيئات (مستقلة)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: سجل البيئات متزامن مع الملفات المولَّدة
+        run: node platform/env/sync.mjs --check
+      - name: حارس البيئات (فشل مُغلَق، حارس الخروج، تطابق نسختَي envguard)
+        if: ${{ !cancelled() }}
+        run: node --no-warnings platform/api/test/envguard.test.mjs
+      - name: الهجرات
+        if: ${{ !cancelled() }}
+        run: node --no-warnings platform/api/test/migrations.test.mjs
+      - name: عزل Worker المنصة (إقلاع محروس بقاعدتين وبيئتين)
+        if: ${{ !cancelled() }}
+        run: node --no-warnings platform/api/test/beta-isolation.test.mjs
+      - name: إقلاع بوابة الشحن المحروس
+        if: ${{ !cancelled() }}
+        run: node --no-warnings platform/gateway/test/beta-boot.test.mjs
+      - name: سياسة الـworkflows (بلا نشر تلقائي ولا تداخل Beta/Production)
+        if: ${{ !cancelled() }}
         run: |
-          node platform/env/sync.mjs --check
-          node --no-warnings platform/api/test/envguard.test.mjs
-          node --no-warnings platform/api/test/migrations.test.mjs
-          node --no-warnings platform/api/test/beta-isolation.test.mjs
-          node --no-warnings platform/gateway/test/beta-boot.test.mjs
           python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
           python3 scripts/test-workflow-policy.py
   ui:
