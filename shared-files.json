@@ -2,7 +2,6 @@
   "_doc": "المصدر الوحيد لما يُنشر للجميع (shared) وما يبقى خاصاً بكل موقع (local). التحديث لا يكتب إلا الملفات المشتركة؛ والمحدِّث على مواقع الزبائن يحمل القائمة نفسها ويرفض أي ملف خارجها.",
   "shared": [
     "admin.html",
-    "assets/css/admin-future.css",
     "assets/css/admin-glass-auto.css",
     "assets/css/admin-glass.css",
     "assets/css/admin-lime.css",
@@ -183,7 +182,6 @@
     "assets/js/admin-dispatch.js",
     "assets/js/admin-edition.js",
     "assets/js/admin-experts.js",
-    "assets/js/admin-future.js",
     "assets/js/admin-float.js",
     "assets/js/laura.js",
     "assets/js/laura-stats.js",

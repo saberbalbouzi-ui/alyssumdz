@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
     const mk = (id, st, slug, price) => ({ id, date: new Date(Date.now() - 864e5).toISOString(), name: "ز" + id, phone: "0550000" + id.slice(-3), wilaya: "Alger", commune: "x", dtype: "home", items: (slug === "pa" ? "منتج بسعر شراء" : "منتج بلا سعر شراء") + " ×1 = " + price + " DA", subtotal: price, fee: 400, total: price + 400, status: st, note: "" });
     Admin.orders = [mk("A1", "livree", "pa", 2000), mk("A2", "livree", "pa", 2000), mk("B1", "livree", "pb", 3000), mk("A3", "echec", "pa", 2000), mk("A4", "expediee", "pa", 2000), mk("B2", "confirmee", "pb", 3000)];
     Admin.shipRaw = {};
-    const grab = async () => { Admin.renderFinance(true); await wait(300); AdminHome.S.days = 30; AdminHome.render(); await wait(500); const card = [...document.querySelectorAll("#ahs3 .ah-card")].find(c => /الربح الصافي المحقق/.test(c.textContent));
+    const grab = async () => { Admin.renderFinance(true); await wait(300); AdminHome.S.days = 30; AdminHome.render(); await wait(500); const card = [...document.querySelectorAll("#ahs5 .ah-card")].find(c => /الربح الصافي المحقق/.test(c.textContent));
       return { home: nz(card ? card.textContent : ""), rel: card && card.querySelector(".ah-rel") ? card.querySelector(".ah-rel").textContent.trim() : "", heroReal: nz(document.querySelector("#fin-hero .fx-net").textContent), heroExp: nz(document.querySelector("#fin-hero .fx-exp").textContent), K: (({ real, exp, revenue, estN }) => ({ real, exp, revenue, estN }))(Admin.computeFinance(30).K) }; };
     const A = await grab();
     // الحالة 2: لكل المنتجات سعر شراء + أرقام الشركة الفعلية لكل طلب

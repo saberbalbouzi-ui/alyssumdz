@@ -1,0 +1,23 @@
+name: panel-freeze
+# تجميد لوحة الإدارة بقرار صاحب المتجر: أي تعديل على ملفات اللوحة يفشل ما لم تحمل الرسالة [panel-ok] (يضعها صاحب المتجر وحده).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: فحص تغييرات اللوحة
+        run: |
+          if [ ! -f PANEL_FREEZE ]; then echo "لا تجميد"; exit 0; fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="${{ github.event.pull_request.base.sha }}"; else BASE="${{ github.event.before }}"; fi
+          [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] && BASE="HEAD~1"
+          CH=$(git diff --name-only "$BASE" HEAD | grep -E '^(admin\.html|assets/js/admin-[^/]*\.js|assets/css/admin-[^/]*\.css|scripts/pagebuilder[^/]*\.js)$' || true)
+          [ -z "$CH" ] && { echo "لا تغيير في اللوحة"; exit 0; }
+          if git log --format=%B "$BASE"..HEAD | grep -q '\[panel-ok\]'; then echo "مسموح: [panel-ok]"; exit 0; fi
+          echo "::error::لوحة الإدارة مجمَّدة بقرار صاحب المتجر. الملفات المعدَّلة:"; echo "$CH"; exit 1
