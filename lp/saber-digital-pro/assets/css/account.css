@@ -216,3 +216,5 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 }
 @media (max-width:420px){.acct{padding-inline:14px}.acard{padding-inline:16px}.legal{gap:16px}}
 @media (prefers-reduced-motion:reduce){.acct-body *{transition:none!important}}
+/* مطابقة المرجع العربي: أيقونة Apple/Google على يسار النص (جهة النهاية) */
+html[dir=rtl] .social .btn.out{flex-direction:row-reverse}
