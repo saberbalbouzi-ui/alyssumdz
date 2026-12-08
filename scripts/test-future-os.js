@@ -40,7 +40,7 @@ const MAP = { orders: "orders", "orders-new": "orders", merge: "orders", neword:
         const homeGo = [...new Set([...document.querySelectorAll("#ahome [data-go]")].map(e => e.dataset.go))];
         const badGo = homeGo.filter(g => MAPX[g] && !AR.tabAllowed(me, MAPX[g]));
         const pins = [...document.querySelectorAll(".fo-pin")].filter(e => e.offsetParent !== null);
-        const badPin = pins.filter(e => { const k = tabOf(e); return k && !AR.tabAllowed(me, k); }).map(tabOf);
+        const badPin = pins.filter(e => { const k = tabOf(e); return k && k !== "help" && !AR.tabAllowed(me, k); }).map(tabOf);
         const txt = document.getElementById("ahome").textContent.replace(/\s+/g, " ");
         const finOk = AR.tabAllowed(me, "finance");
         out[role] = { badGo, badPin, pins: pins.length, kpis: document.querySelectorAll("#ahome .fo-kpis .kpi").length, profitKpi: /الأرباح الصافية/.test(txt) && !!document.querySelector("#ahome .fo-kpis .ic"), profitCard: /الربح الصافي المحقق/.test(txt), pay: /صافي شركات التوصيل/.test(txt) && !!document.querySelector("#ahome [data-go=payments]"), finOk };
@@ -61,7 +61,7 @@ const MAP = { orders: "orders", "orders-new": "orders", merge: "orders", neword:
     const R = await p.evaluate(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], o = { pins: {}, fin: {} };
       const shown = () => $$('[id^="tab-"]').filter(x => !x.classList.contains("hidden") && x.offsetParent !== null).map(x => x.id);
-      for (const el of $$(".fo-pin").filter(e => e.offsetParent !== null)) {
+      for (const el of $$(".fo-pin").filter(e => e.offsetParent !== null && !/fo-p-help/.test(e.className))) {   /* «مساعدة» تفتح لوحة اسألني لا قسماً */
         Admin.tab("home"); await wait(400); const k = (/fo-p-(\w+)/.exec(el.className) || [])[1]; el.click(); await wait(900);
         o.pins[k] = { open: shown().join("|"), active: el.classList.contains("on") || el.getAttribute("aria-current") === "page" || el.classList.contains("act") };
       }
@@ -74,7 +74,7 @@ const MAP = { orders: "orders", "orders-new": "orders", merge: "orders", neword:
       return o;
     });
     const keys = Object.keys(R.pins);
-    t("التنقل: كل زر مرئي في الغلاف يفتح صفحته فعلاً (" + keys.length + " زراً: " + keys.join(",") + ")", keys.length >= 7 && keys.every(k => new RegExp("tab-" + (k === "dispatch" ? "orders" : k)).test(R.pins[k].open)), R.pins);
+    t("التنقل: كل زر مرئي في الغلاف يفتح صفحته فعلاً (" + keys.length + " زراً: " + keys.join(",") + ")", keys.length >= 7 && keys.every(k => new RegExp("tab-" + k).test(R.pins[k].open)), R.pins);
     t("المالية: مؤشر الأرباح في الرئيسية = حساب الأرباح نفسه (computeFinance) بلا تقريب مختلف", R.fin.kpi !== "" && Math.abs(+R.fin.kpi - +R.fin.cf) <= 1, R.fin);
     t("المالية: بلا أخطاء JS أثناء التنقل", errs.length === 0, errs);
     await b.close();
@@ -119,12 +119,13 @@ const MAP = { orders: "orders", "orders-new": "orders", merge: "orders", neword:
       o.small = $$("#ahome *").filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1) && e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 12.49).map(e => e.tagName + "." + String(e.className).slice(0, 16) + ":" + getComputedStyle(e).fontSize).slice(0, 6);
       const tgt = $$("#fo-bar .fo-bt, .top button, #ahome .ah-btn, #ahome .ah-nc, #ahome .fo-pill, #ahome .fo-sel").filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent !== null && r.width > 0; });
       o.tiny = tgt.filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 36; }).map(e => (e.id || e.className.toString().slice(0, 18)) + ":" + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height)).slice(0, 8);
-      o.bar = !!$("#fo-bar") && $("#fo-bar").offsetParent !== null; const bts = $$("#fo-bar .fo-bt"); o.barN = bts.length;
+      o.bar = !!$("#fo-bar") && getComputedStyle($("#fo-bar")).display !== "none" && $("#fo-bar").getBoundingClientRect().height > 0; const bts = $$("#fo-bar .fo-bt"); o.barN = bts.length;
       o.bartab = {};
       for (const el of bts) { Admin.tab("home"); await wait(400); el.click(); await wait(800); o.bartab[(el.textContent || "").trim().slice(0, 12)] = shown().join("|"); }
       Admin.tab("home"); await wait(500);
       const pill = $("#ahome .fo-pill"); if (pill) { pill.click(); await wait(300); o.menuOpen = !!$("#ahome .fo-menu.on"); const it = $('#ahome .fo-menu [data-d="30"]'); if (it) { it.click(); await wait(500); } o.period30 = AdminHome.S.days === 30; AdminHome.S.days = 7; AdminHome.render(); await wait(400); }
-      const ham = $("#top-menu"); if (ham) { ham.click(); await wait(500); o.drawer = !!$(".side-nav") && $(".side-nav").getBoundingClientRect().right > 0 && $(".side-nav").getBoundingClientRect().left < innerWidth; ham.click(); await wait(300); }
+      const hm = $("#top-home"); if (hm) { hm.click(); await wait(600); const sr = $(".side-nav").getBoundingClientRect(); o.drawer = document.body.classList.contains("nav-open") && sr.right > 0 && sr.left < innerWidth; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(400); o.drawerClosed = !document.body.classList.contains("nav-open"); }
+      const ex = $("#top-menu"); if (ex) { ex.click(); await wait(600); o.extra = document.body.classList.contains("nx-open"); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(400); o.extraClosed = !document.body.classList.contains("nx-open"); }
       const row = $("#ahome tr[data-o]"); o.rows = $$("#ahome tr[data-o]").length;
       o.cardsFit = $$("#ahome .ah-card").every(c => { const r = c.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; });
       o.noHScroll2 = document.documentElement.scrollWidth <= innerWidth + 1; return o;
@@ -133,7 +134,7 @@ const MAP = { orders: "orders", "orders-new": "orders", merge: "orders", neword:
     t(tag + ": لا تمرير أفقي ولا بطاقة تتجاوز الشاشة ولا نص أصغر من 12.5px", R.noHScroll && R.noHScroll2 && R.cardsFit && R.small.length === 0, { h: R.noHScroll, h2: R.noHScroll2, fit: R.cardsFit, small: R.small });
     t(tag + ": أهداف اللمس (الشريط السفلي والأزرار وقائمة المقياس) ≥ 36px", R.tiny.length === 0, R.tiny);
     t(tag + ": الشريط السفلي بخمس خانات ويفتح كل منها صفحته", R.bar && R.barN === 5 && Object.values(R.bartab).every(v => /tab-/.test(v)) && new Set(Object.values(R.bartab)).size >= 4, { n: R.barN, tabs: R.bartab });
-    t(tag + ": قائمة الفترة تُفتح وتغيّر الفترة، والقائمة الجانبية تُفتح بالهمبرغر، وصفوف الطلبات موجودة", R.menuOpen && R.period30 && R.drawer && R.rows >= 1, { m: R.menuOpen, p: R.period30, d: R.drawer, rows: R.rows });
+    t(tag + ": قائمة الفترة تُفتح وتغيّر الفترة، والقائمة الجانبية ودرج الإعدادات يُفتحان ويُغلقان، وصفوف الطلبات موجودة", R.menuOpen && R.period30 && R.drawer && R.drawerClosed && R.extra && R.extraClosed && R.rows >= 1, { m: R.menuOpen, p: R.period30, d: R.drawer, dc: R.drawerClosed, x: R.extra, xc: R.extraClosed, rows: R.rows });
     t(tag + ": بلا أخطاء JS", errs.length === 0, errs);
     await b.close();
   }

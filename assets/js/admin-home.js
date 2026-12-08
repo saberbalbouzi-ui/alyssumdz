@@ -190,7 +190,8 @@ html.glass #ahome .ch .ln{filter:drop-shadow(0 0 6px rgba(var(--fo-acc-rgb),.55)
     });
     return `<svg viewBox="0 0 ${Z} ${Z}" role="img" aria-label="توزيع الطلبات حسب الحالة">${out}<text x="${C}" y="${C + 2}" text-anchor="middle" style="fill:var(--fo-txt);font-size:26px;font-weight:900">${num(total)}</text><text x="${C}" y="${C + 22}" text-anchor="middle" style="fill:var(--fo-mut);font-size:12.5px">طلب</text></svg>`;
   }
-  const hasTab = k => [...document.querySelectorAll(".nav-btn")].some(b => (b.getAttribute("onclick") || "").includes("'" + k + "'")), hasRuqya = () => typeof AdminRuqya !== "undefined" && hasTab("ruqya");   /* مواعيد الرقية خاصة بموقع البائع فقط */
+  const roleOk = k => { try { const R = window.AdminRoles; return !R || !R.state || !R.state.me || !R.TAB_PERM || !(k in R.TAB_PERM) || R.tabAllowed(R.state.me, k); } catch (e) { return true; } },   /* الدور المسجَّل لا يرى روابط أو أرقام قسم لا يملكه (المالية/المدفوعات…) */
+    hasTab = k => roleOk(k) && [...document.querySelectorAll(".nav-btn")].some(b => !b.classList.contains("rl-hid") && (b.getAttribute("onclick") || "").includes("'" + k + "'")), hasRuqya = () => typeof AdminRuqya !== "undefined" && hasTab("ruqya");   /* مواعيد الرقية خاصة بموقع البائع فقط */
   /* وصول سريع إلى ما يُستعمل كل يوم (يُخفى ما ليس له قسم في هذه النسخة/الصلاحية) */
   function quickBar(waiting) {
     let toPack = 0; try { if (typeof AdminPack !== "undefined" && AdminPack.count && hasTab("pack")) { toPack = S.packN || 0; AdminPack.count().then(n => { if (n !== null && n !== S.packN) { S.packN = n; refreshSoft(); } }); } } catch (e) { }   /* العدد من قائمة التجهيز نفسها (دالة الخادم) لا من حالة الطلبات */
@@ -463,6 +464,8 @@ ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph
     root.querySelectorAll(".ah-clk").forEach(c => c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } });
     try { if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) root.querySelectorAll(".ah-nc").forEach(x => x.classList.toggle("on", x.dataset.sec === en.target.id)); }); }, { rootMargin: "-30% 0px -60% 0px" }); root.querySelectorAll(".ah-sec").forEach(x => io.observe(x)); } } catch (e) { }
     root.querySelectorAll("[data-tb]").forEach(b => b.onclick = () => { S.table = !S.table; render(); });
+    /* الدور المسجَّل: لا زر ولا بطاقة قابلة للضغط تقود إلى قسم لا يملكه (يطابق إخفاء القائمة وحارس Admin.tab) */
+    root.querySelectorAll("[data-go]").forEach(b => { const k = b.dataset.go; if (goOk(k)) return; if (b.classList.contains("ah-clk") || !/^(BUTTON|A)$/.test(b.tagName)) { b.removeAttribute("data-go"); b.classList.remove("ah-clk"); b.removeAttribute("tabindex"); b.removeAttribute("role"); b.style.cursor = "default"; } else b.remove(); });
     root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
       /* «عرض الكل»: الطلبات المرسَلة للشركة تُخفى افتراضياً من جدول الطلبات (تنتقل لصفحة الشحن)، فكان الزر لا يعرض ما في البطاقة؛ يفتح الجدول بلا فلاتر وبإظهار المسجَّلة وتظهر حالة الشركة تحت كل طلب */
       go(b.dataset.go);
@@ -472,6 +475,8 @@ ${orph.length ? `<button type="button" class="w" data-go="orphans" title="${orph
     root.querySelectorAll("[data-adt]").forEach(b => b.onclick = async () => { b.disabled = true; try { await A().toggleAdSlug(b.dataset.adt); } catch (e) { console.warn("AdminHome", e); } render(); });
     root.querySelectorAll("tr[data-o]").forEach(tr => tr.onclick = () => { const o = tr._o, ix = (A().orders || []).indexOf(o); if (ix >= 0 && A().openOrderPreview) { try { A().openOrderPreview(ix); return; } catch (e) { } } go("orders"); const q = $("order-filter-q"); if (q) { q.value = o.phone || o.id || ""; try { A().applyOrderFilters(); } catch (e) { } } });
   }
+  const GO_TAB = { "orders-new": "orders", merge: "orders", neword: "orders", presend: "orders", sent: "orders" };
+  const goOk = k => { try { const R = window.AdminRoles; const me = R && R.state && R.state.me; return !me || R.tabAllowed(me, GO_TAB[k] || k); } catch (e) { return true; } };
   function go(w) {
     const a = A(), btn = k => [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'" + k + "'"));
     if (w === "presend") { try { AdminPreSend.open(); } catch (e) { } return; }
