@@ -51,7 +51,7 @@ SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "google,apple").split(",") if 
 TERMS_URL = os.environ.get("SDP_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SDP_PRIVACY_URL", "")
 PANEL_URL = os.environ.get("SDP_PANEL_URL", "/admin.html")   # لوحة تحكم المنصة (نفس الأصل)؛ تظهر لحساب المدير/الموظف فقط
-ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account")]
+ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "workspace")]
 _ACC = {}
 def account_content(lang):
     """نصوص صفحات الحساب من content/account.json (مفصولة عن content/<lang>.json كي لا تتغير مخرجات الصفحات العامة)."""

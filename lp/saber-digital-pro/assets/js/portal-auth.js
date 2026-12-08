@@ -129,12 +129,14 @@
     } catch (e) { return false; }
   }
   function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
+  /* وجهة التاجر بعد الدخول: «مساحة عملك» (account/workspace/)؛ تبقى «حسابي» احتياطاً إن لم تُبنَ صفحة المساحة */
+  function home() { return meta("sdp-url-workspace") ? "workspace" : "account"; }
   function afterLogin(delay) {
-    if (!panelHref()) { go("account", delay); return; }
+    if (!panelHref()) { go(home(), delay); return; }
     rpc("staff_me").then(function (me) {
-      if (me && me.role) { setTimeout(function () { if (!openPanel()) go("account"); }, delay || 0); return; }
-      go("account", delay);
-    }).catch(function () { go("account", delay); });
+      if (me && me.role) { setTimeout(function () { if (!openPanel()) go(home()); }, delay || 0); return; }
+      go(home(), delay);
+    }).catch(function () { go(home(), delay); });
   }
   function showMsg(form, text, kind) {
     var m = $(".msg", form); if (!m) return; m.textContent = text || ""; m.hidden = !text; m.className = "msg" + (kind ? " " + kind : "");

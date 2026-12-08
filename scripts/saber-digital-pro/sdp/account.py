@@ -16,6 +16,7 @@ ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التص
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"),
+          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-workspace.js": ("js", "portal-workspace.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
           "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg")}
 
 # رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
@@ -137,7 +138,7 @@ def _templates(lang, page):
         ac = a["account"]; rq = ac["request"]; sp = ac["support"]
         opts = lambda d: "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in d.items())
         t.append(f'<template id="t-account"><div class="ac-top"><p class="ac-who"><span>{esc(ac["hello"])}</span> <bdi dir="ltr" data-who></bdi></p>'
-                 f'<button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></div>'
+                 f'<span class="row"><a class="btn out sm" href="{U("workspace")}"><span>{esc(a["workspace"]["label"])}</span></a><button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></span></div>'
                  f'<h1 class="ac-h">{esc(a["title"]["account"])}</h1>'
                  f'<section class="staff" data-staff hidden><h2>{esc(ac["staff"]["title"])}</h2><p class="note">{esc(ac["staff"]["text"])}</p>'
                  f'<p class="row"><a class="btn primary" data-panel href="{esc(PANEL_URL)}"><span>{esc(ac["staff"]["open"])}</span>{ARROW}</a></p></section>'
@@ -181,6 +182,9 @@ def _hero(a, A):
             f'<ul class="feats">{feats}</ul>')
 
 def render_account_page(page, lang, ver_site, ver_acct):
+    if page["id"] == "workspace":                       # «مساحة عملك»: قالب مستقل (sdp/workspace.py) بدل بطاقة النموذج
+        from .workspace import render_workspace_page
+        return render_workspace_page(page, lang, ver_site, ver_acct)
     a = account_content(lang); c = content(lang); P = page["id"]
     A, L = rel(lang, page)
     import posixpath

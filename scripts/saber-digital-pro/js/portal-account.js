@@ -142,6 +142,8 @@
   }
 
   /* ───── الإقلاع ───── */
+  /* رابط عميق من «مساحة عملك»: account/#request أو #support أو #sites (تبويب فقط؛ لا بيانات في الرابط) */
+  function startTab() { var h = String(location.hash || "").replace(/^#/, ""); return h === "request" || h === "support" || h === "sites" ? h : "sites"; }
   A.session().then(function (s) {
     if (!s) { A.go("login"); return; }
     ROOT = A.mountTemplate("t-account"); if (!ROOT) return;
@@ -159,7 +161,7 @@
     /* حساب المدير/الموظف: بطاقة «افتح لوحة التحكم» بدل «مواقعي»؛ الدخول إلى اللوحة نفسها بحساب المدير داخلها (جلسة اللوحة منفصلة عن جلسة البوابة) */
     A.rpc("staff_me").then(function (me) {
       if (me && me.role) { $("[data-staff]", ROOT).hidden = false; $("[data-cust]", ROOT).hidden = true; var h = $(".ac-h", ROOT); if (h) h.hidden = true; return; }
-      setTab("sites");
-    }).catch(function (e) { if (e && e.code === "not_signed_in") { A.go("login"); return; } setTab("sites"); });
+      setTab(startTab());
+    }).catch(function (e) { if (e && e.code === "not_signed_in") { A.go("login"); return; } setTab(startTab()); });
   });
 })();
