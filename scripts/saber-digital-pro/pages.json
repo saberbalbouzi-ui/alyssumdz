@@ -1,0 +1,10 @@
+{
+  "pages": [
+    {
+      "id": "home",
+      "path": "",
+      "indexable": true,
+      "sections": ["hero", "services", "work", "approach", "why", "faq", "contact"]
+    }
+  ]
+}

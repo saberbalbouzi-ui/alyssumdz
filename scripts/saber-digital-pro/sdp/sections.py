@@ -1,0 +1,93 @@
+"""أقسام صفحة البوابة (كل قسم دالة (محتوى، جذر الأصول) → HTML) + سجلّ SECTIONS الذي تستعمله الصفحات في pages.json.
+نص الأقسام منقول حرفياً من build.py القديم (P0)؛ لإضافة قسم جديد: دالة + مدخل في SECTIONS (لا لمس لمنطق الكتابة)."""
+from .config import WA, WA_SHOW, EMAIL, NAME
+from .components import esc, em, plain, ic, pic, sh
+import json
+
+def hero(c, A):
+    h = c["hero"]; v = h["visual"]
+    tags = "".join(f"<li>{esc(t)}</li>" for t in h["tags"])
+    chips = "".join(f"<li>{esc(t)}</li>" for t in v["chips"])
+    return f'''<section class="hero" id="top" aria-labelledby="h-hero"><div class="wrap"><div class="grid">
+<div class="hl"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h1 class="h1 rv" id="h-hero" style="--d:.06s">{em(h["title"])}</h1><p class="lead rv" style="--d:.12s">{esc(h["lead"])}</p>
+<div class="cta-row rv" style="--d:.18s"><a class="btn primary" href="#contact">{esc(h["ctaPrimary"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#work">{esc(h["ctaSecondary"])}</a></div>
+<ul class="tags rv" style="--d:.24s">{tags}</ul></div>
+<div class="hr rv" style="--d:.16s"><figure class="hv2">{pic("hero", v["label"], "(min-width:981px) 46vw, 92vw", A, True, "hv-img")}<ul class="vchips" aria-hidden="true">{chips}</ul></figure></div>
+</div></div></section>'''
+
+def services(c, A):
+    s = c["services"]; lst = s["list"]; L = s["labels"]
+    groups = ""
+    for gi, g in enumerate(s["groups"], 1):
+        cards = ""
+        for k, x in enumerate([y for y in lst if y["group"] == g["id"]], 1):
+            checks = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["items"])
+            badge = f'<span class="bdg">{esc(L["badge"])}</span>' if x["priority"] else ""
+            cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{pic("svc-" + x["id"], x["alt"], ("(min-width:1100px) 620px, (min-width:700px) 48vw, 92vw" if len([y for y in lst if y["group"] == g["id"]]) == 2 else "(min-width:1100px) 360px, (min-width:700px) 45vw, 92vw"), A)}{badge}</div>
+<div class="cb"><h4 id="h-{x["id"]}">{esc(x["name"])}</h4><p class="sd">{esc(x["short"])}</p>
+<details class="dt"><summary><span>{esc(L["details"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="dd"><p class="lb">{esc(L["problem"])}</p><p>{esc(x["problem"])}</p><p class="lb">{esc(L["deliverables"])}</p><ul class="checks">{checks}</ul><p class="lb">{esc(L["bestFor"])}</p><p>{esc(x["bestFor"])}</p><p class="lb">{esc(L["provide"])}</p><p>{esc(x["provide"])}</p></div></details>
+<a class="btn primary sm" href="#contact" data-service="{esc(x["name"])}" aria-label="{esc(L["start"])}: {esc(x["name"])}">{esc(L["start"])}{ic("arrow","arr")}</a></div></article></li>'''
+        groups += f'<div class="grp" id="grp-{g["id"]}"><div class="gh rv"><span class="n" aria-hidden="true">{esc(g["n"])}</span><h3>{esc(g["t"])}</h3><p>{esc(g["d"])}</p></div><ul class="cards c{len([y for y in lst if y["group"] == g["id"]])}">{cards}</ul></div>'
+    return f'''<section class="sec" id="services" aria-labelledby="h-services"><div class="wrap">{sh(1, "h-services", s["eyebrow"], s["title"], s["lead"])}{groups}</div></section>'''
+
+def work(c, A):
+    w = c["work"]
+    items = ""
+    for k, x in enumerate(w["cases"]):
+        pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["points"])
+        items += f'''<li class="rv"><article class="show" aria-labelledby="h-show-{x["id"]}"><figure class="shot"><span class="demo-chip">{esc(c["ui"]["demoLabel"])}</span>{pic("case-" + x["id"], x["alt"], "(min-width:901px) 52vw, 92vw", A)}<figcaption class="cap"><b>{esc(x["mock"]["brand"])}</b><span class="ch">{esc(x["mock"]["head"])}</span><span class="cs">{esc(x["mock"]["sub"])}</span><span class="cb2">{esc(x["mock"]["cta"])}</span></figcaption></figure>
+<div class="sx"><span class="tg">{esc(x["tag"])}</span><h3 id="h-show-{x["id"]}">{esc(x["title"])}</h3><p>{esc(x["context"])}</p><ul class="pts">{pts}</ul></div></article></li>'''
+    return f'''<section class="sec band" id="work" aria-labelledby="h-work"><div class="wrap">{sh(2, "h-work", w["eyebrow"], w["title"], w["lead"])}<ul class="shows">{items}</ul></div></section>'''
+
+def approach(c, A):
+    a = c["approach"]; Lb = a["labels"]
+    steps = "".join(f'<li class="step rv" style="--d:{.07*k}s"><span class="dot" aria-hidden="true">{esc(x["n"])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p><div class="appr"><b>{esc(Lb["approve"])}</b><span>{esc(x["approve"])}</span></div></li>' for k, x in enumerate(a["steps"]))
+    fig = f'<figure class="proc-fig rv">{pic("process", a["visual"]["alt"], "(min-width:1200px) 1160px, 94vw", A)}' + "".join(f'<span class="pn" aria-hidden="true" style="--p:{[15.5, 38, 63, 87.5][k]}%">{esc(x["n"])}</span>' for k, x in enumerate(a["steps"])) + "</figure>"
+    return f'''<section class="sec" id="approach" aria-labelledby="h-approach"><div class="wrap">{sh(3, "h-approach", a["eyebrow"], a["title"], a["lead"])}{fig}<ol class="steps">{steps}</ol></div></section>'''
+
+WHY_ICONS = ["compass", "layers", "globe", "shield", "funnel", "team"]
+def why(c, A):
+    w = c["why"]; sp = w["specimen"]; se = w["sectors"]
+    items = "".join(f'<li class="rv" style="--d:{.05*k}s"><span class="ic">{ic(WHY_ICONS[k])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(w["items"]))
+    spec = "".join(f'<li><span class="lg" aria-hidden="true">{esc(x["lang"].upper())}</span><span lang="{x["lang"]}" dir="{x["dir"]}">{esc(x["text"])}</span></li>' for x in sp["items"])
+    sec = "".join(f"<li>{esc(t)}</li>" for t in se["items"])
+    return f'''<section class="sec band" id="why" aria-labelledby="h-why"><div class="wrap">{sh(4, "h-why", w["eyebrow"], w["title"], w["lead"])}<div class="why-wrap"><figure class="why-fig rv">{pic("why", w["visual"]["alt"], "(min-width:981px) 40vw, 92vw", A)}</figure><ul class="why-grid">{items}</ul></div>
+<div class="why-foot"><div class="spc rv"><p class="lb" id="sp-l">{esc(sp["label"])}</p><ul aria-labelledby="sp-l">{spec}</ul></div><div class="sec-l rv" style="--d:.08s"><p class="lb" id="se-l">{esc(se["label"])}</p><ul aria-labelledby="se-l">{sec}</ul></div></div></div></section>'''
+
+def faq(c):
+    f = c["faq"]
+    items = "".join(f'<details class="q"><summary><span>{esc(x["q"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="a"><p>{esc(x["a"])}</p></div></details>' for x in f["items"])
+    return f'''<section class="sec" id="faq" aria-labelledby="h-faq"><div class="wrap"><div class="faq-wrap"><div class="head rv"><p class="eyebrow"><span class="sn">05</span>{esc(f["eyebrow"])}</p><h2 class="h2" id="h-faq">{em(f["title"])}</h2></div><div class="rv" style="--d:.1s">{items}</div></div></div></section>'''
+
+def contact(c):
+    t, f = c["cta"], c["form"]; F = f["fields"]
+    opts = '<option value="" selected disabled>' + esc(F["service"]["placeholder"]) + '</option>' + "".join(f'<option value="{esc(s["name"])}">{esc(s["name"])}</option>' for s in c["services"]["list"]) + f'<option value="{esc(f["other"])}">{esc(f["other"])}</option>'
+    def fld(k, typ, ac, req=True, extra="", tag="input"):
+        e = f["errors"]["email" if k == "email" else ("website" if k == "website" else "required")]
+        mark = f'<small>{esc(c["ui"]["required"])}</small>' if req else ""
+        ctl = (f'<textarea id="f-{k}" name="{k}" rows="4" placeholder="{esc(F[k]["placeholder"])}" aria-describedby="err-{k}"' + (" required" if req else "") + '></textarea>') if tag == "textarea" else \
+              (f'<input id="f-{k}" name="{k}" type="{typ}" autocomplete="{ac}" placeholder="{esc(F[k]["placeholder"])}"' + (" required" if req else "") + f' aria-describedby="err-{k}" {extra}>')
+        return f'<div class="fld"><label for="f-{k}"><span>{esc(F[k]["label"])}</span>{mark}</label>{ctl}<span class="err" id="err-{k}" data-for="{k}">{esc(e)}</span></div>'
+    cfg = {"intro": f["msgIntro"], "labels": f["msgLabels"], "errors": f["errors"], "copied": f["ready"]["copied"], "subject": f["emailSubject"], "wa": WA, "email": EMAIL, "brand": NAME}
+    nxt = "".join(f"<li>{esc(x)}</li>" for x in t["next"]["steps"])
+    return f'''<section class="cta" id="contact" aria-labelledby="h-cta"><div class="wrap"><div class="shell">
+<div class="col"><p class="eyebrow rv">{esc(t["eyebrow"])}</p><h2 class="h2 rv" id="h-cta" style="--d:.06s">{em(t["title"])}</h2><p class="lead rv" style="--d:.12s">{esc(t["text"])}</p>
+<div class="chan rv" style="--d:.18s"><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span><b>{esc(t["whatsapp"])}</b><span>{WA_SHOW}</span></span></a><a href="mailto:{EMAIL}">{ic("mail")}<span><b>{esc(t["email"])}</b><span>{EMAIL}</span></span></a></div>
+<div class="next rv" style="--d:.24s"><p class="lb">{esc(t["next"]["title"])}</p><ol>{nxt}</ol></div></div>
+<div class="col rv" style="--d:.14s"><form class="f" id="contact-form" novalidate action="mailto:{EMAIL}" method="post" enctype="text/plain" aria-labelledby="h-form"><p class="stage">{esc(f["stage1"])}</p><h3 id="h-form">{esc(f["title"])}</h3><p class="intro-t">{esc(f["intro"])}</p>
+<div class="summary" id="form-summary" role="alert" tabindex="-1">{esc(f["errors"]["summary"])}</div>
+<div class="row2">{fld("name","text","name")}{fld("email","email","email",extra='inputmode="email"')}</div>
+<div class="fld"><label for="f-service"><span>{esc(F["service"]["label"])}</span><small>{esc(c["ui"]["required"])}</small></label><select id="f-service" name="service" required aria-describedby="err-service">{opts}</select><span class="err" id="err-service" data-for="service">{esc(f["errors"]["select"])}</span></div>
+{fld("message","text","off",tag="textarea")}
+<details class="more" id="more"><summary><span>{esc(f["more"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="row2">{fld("company","text","organization",req=False)}{fld("website","text","url",req=False,extra='inputmode="url"')}</div></details>
+<button class="btn primary" type="submit" aria-describedby="form-help">{esc(f["submit"])}{ic("arrow","arr")}</button><p class="help" id="form-help">{esc(f["helper"])}</p><p class="priv">{esc(f["privacy"])}</p></form>
+<div class="ok" id="form-ok" tabindex="-1" role="region" aria-labelledby="ok-h"><p class="stage">{esc(f["ready"]["stage"])}</p><h3 id="ok-h">{esc(f["ready"]["title"])}</h3><p>{esc(f["ready"]["text"])}</p><pre id="ok-msg"></pre>
+<div class="acts"><a class="btn primary sm" id="ok-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/{WA}">{ic("wa")}{esc(f["ready"]["whatsapp"])}</a><a class="btn sm" id="ok-mail" href="mailto:{EMAIL}">{ic("mail")}{esc(f["ready"]["email"])}</a><button class="btn ghost sm" type="button" id="ok-copy">{esc(f["ready"]["copy"])}</button><button class="btn ghost sm" type="button" id="ok-edit">{esc(f["ready"]["edit"])}</button></div><p class="live" id="ok-live" role="status"></p></div>
+<script type="application/json" id="form-cfg">{json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")}</script></div>
+</div></div></section>'''
+
+
+SECTIONS = {
+    "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
+    "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
+}
