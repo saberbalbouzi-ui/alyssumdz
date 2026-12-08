@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Sign-in code · رمز الدخول · Code de connexion</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;">
+<!--
+  قالب بريد «Magic Link» (دخول برمز يصل إلى البريد) لخدمة الحساب (Supabase Auth) — ثلاث لغات في رسالة واحدة (لا يدعم Auth قالباً لكل لغة).
+  يعرض رمز التأكيد {{ .Token }} بوضوح، ويُبقي الرابط {{ .ConfirmationURL }} احتياطاً:
+  هذا القالب نفسه يستعمله مرضى الرقية عند أول دخول برابط البريد (ruqya-patient/index.html:75 ‏`/auth/v1/otp` مع create_user) ويعتمدون على الرابط، فلا تُزِل الرابط.
+  نص محايد بلا اسم علامة لأن الرسالة مشتركة بين بوابة SDP وبوابة المرضى؛ اسم المرسل يضبطه SMTP (قرار D4).
+  لا JS ولا موارد خارجية ولا صور؛ أنماط مضمَّنة لتوافق عملاء البريد.
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e5ea;border-radius:14px;">
+<tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;color:#14161a;">
+
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">Your sign-in code</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#4b5563;">Enter this code on the page where you asked to sign in:</p>
+
+<p style="margin:0 0 6px;text-align:center;">
+<span style="display:inline-block;padding:14px 22px;border:1px solid #cfd5dc;border-radius:12px;background:#fafbfc;font-family:'Courier New',Courier,monospace;font-size:32px;letter-spacing:8px;font-weight:700;color:#14161a;">{{ .Token }}</span>
+</p>
+<p style="margin:0 0 20px;text-align:center;font-size:13px;color:#6b7280;">It expires soon. If you did not ask for it, ignore this message.</p>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:0 0 18px;">
+
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">Votre code de connexion</p>
+<p style="margin:0 0 6px;font-size:15px;line-height:1.55;color:#4b5563;">Saisissez le code ci-dessus sur la page où vous avez demandé à vous connecter. Il expire bientôt ; si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:18px 0;">
+
+<div dir="rtl" style="text-align:right;">
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">رمز دخولك</p>
+<p style="margin:0 0 6px;font-size:15px;line-height:1.7;color:#4b5563;">أدخل الرمز أعلاه في الصفحة التي طلبت منها الدخول. تنتهي صلاحيته قريباً، وإن لم تطلبه فتجاهل هذه الرسالة.</p>
+</div>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:18px 0;">
+
+<p style="margin:0 0 4px;font-size:13px;line-height:1.55;color:#6b7280;">If the code does not work, open this link / Si le code ne fonctionne pas, ouvrez ce lien / إن لم يعمل الرمز افتح هذا الرابط:</p>
+<p style="margin:0 0 22px;font-size:13px;line-height:1.55;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#2563eb;">{{ .ConfirmationURL }}</a></p>
+
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

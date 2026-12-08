@@ -45,8 +45,8 @@ ACCOUNT = os.environ.get("SDP_ACCOUNT", "1") == "1"
 # لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SDP_API_URL=http://127.0.0.1:PORT (محاكاة).
 API_URL = os.environ.get("SDP_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
 API_KEY = os.environ.get("SDP_API_KEY", "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h")
-# الدخول الاجتماعي مخفي افتراضياً (Google/Apple غير مفعَّلين في إعدادات Auth الحية): SDP_SOCIAL=google,apple. حتى مع العلم يتحقق الزر وقت التشغيل من /auth/v1/settings ولا يظهر إلا إن كان المزوّد مفعَّلاً فعلاً.
-SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "").split(",") if s in ("google", "apple")]
+# زرّا Google/Apple يظهران دائماً (قرار المالك) لكنهما معطَّلان حتى يؤكد الفحص وقت التشغيل (/auth/v1/settings ⇒ external.<مزوّد> === true) أن المزوّد مفعَّل فعلاً، فيُفعَّل كل زر بمفرده. SDP_SOCIAL= (فارغ) يُسقطهما من البناء.
+SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "google,apple").split(",") if s in ("google", "apple")]
 # روابط الشروط والخصوصية (قرارا المالك D6/D12 معلّقان): بلا رابط تُعرض نصاً غير قابل للنقر ولا نُنشئ رابطاً ميتاً.
 TERMS_URL = os.environ.get("SDP_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SDP_PRIVACY_URL", "")

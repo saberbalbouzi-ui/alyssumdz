@@ -115,6 +115,27 @@
     app.textContent = ""; app.appendChild(t.content.cloneNode(true)); return app;
   }
   function go(key, delay) { var u = meta("sdp-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
+  /* ───── بعد الدخول: نقطة واحدة. حساب المدير/الموظف ⇒ لوحة الإدارة مباشرة (جلسة اللوحة تُكتب بصيغتها)؛ غيره ⇒ «حسابي» ───── */
+  var PANEL_KEY = "alyssum_sb_session";
+  function panelHref() {
+    var p = meta("sdp-panel"); if (!p) return "";
+    try { var u = new URL(p, location.href); return u.origin === location.origin ? u.href : ""; } catch (e) { return ""; }
+  }
+  function writePanel(s) {
+    if (!s || !s.access_token) return false;
+    try {
+      win.localStorage.setItem(PANEL_KEY, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token || "", expires_at: Number(s.expires_at) * 1000 - 60000, email: s.email || "" }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
+  function afterLogin(delay) {
+    if (!panelHref()) { go("account", delay); return; }
+    rpc("staff_me").then(function (me) {
+      if (me && me.role) { setTimeout(function () { if (!openPanel()) go("account"); }, delay || 0); return; }
+      go("account", delay);
+    }).catch(function () { go("account", delay); });
+  }
   function showMsg(form, text, kind) {
     var m = $(".msg", form); if (!m) return; m.textContent = text || ""; m.hidden = !text; m.className = "msg" + (kind ? " " + kind : "");
   }
@@ -122,11 +143,12 @@
   function val(form, n) { var e = form.elements[n]; return e ? String(e.value || "") : ""; }
   function validEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
   function pwOk(s) { return s.length >= 8; }
-  function focusFirst(form) { var e = $("input", form); if (e) e.focus(); }
+  /* الهاتف: لا تركيز تلقائي على نموذج الدخول/التسجيل (يرفع لوحة المفاتيح ويقفز بالصفحة عن العنوان)؛ خطوة الرمز تُركَّز دائماً */
+  function focusFirst(form) { var e = $("input", form); if (!e) return; if (e.name === "code" || (win.matchMedia && win.matchMedia("(min-width:900px)").matches)) e.focus(); }
   function redirectTo(key) { try { return new URL(meta("sdp-url-" + key), location.href).href; } catch (e) { return ""; } }
 
   /* عين كلمة المرور + أزرار OTP/الاجتماعي (تفويض نقر واحد على الحاوية) */
-  var otpEmail = "", otpTimer = 0;
+  var otpEmail = "", otpTimer = 0, otpMode = "signup";   // signup = تأكيد التسجيل · email = دخول برمز يصل للبريد
   function onClick(ev) {
     var b = ev.target.closest ? ev.target.closest("[data-act]") : null; if (!b || !app.contains(b)) return;
     var act = b.getAttribute("data-act");
@@ -135,28 +157,35 @@
       var show = inp.type === "password"; inp.type = show ? "text" : "password";
       b.setAttribute("aria-pressed", show ? "true" : "false"); b.setAttribute("aria-label", b.getAttribute(show ? "data-hide" : "data-show") || "");
     } else if (act === "social") {
+      if (b.disabled || b.getAttribute("aria-disabled") === "true") return;   // معطَّل حتى يؤكد الفحص تفعيل المزوّد: لا طلب شبكة
       location.href = API + "/auth/v1/authorize?provider=" + encodeURIComponent(b.getAttribute("data-provider")) + "&redirect_to=" + encodeURIComponent(redirectTo("verify"));
     } else if (act === "enter-code") {
       var f = $("form", app), em = f ? val(f, "email").trim() : "";
       if (!validEmail(em)) { showMsg(f, errText("validation"), "bad"); return; }
       showOtp(em, false);
+    } else if (act === "login-otp") {
+      var lf = $("form", app); showLoginOtp(lf ? val(lf, "email").trim() : "");
+    } else if (act === "login-pw") {
+      var of = $("form", app); showLogin(of ? val(of, "email").trim() : "");
     } else if (act === "otp-change") {
       clearInterval(otpTimer);
-      if (PAGE === "register") showRegister(otpEmail); else showLogin(otpEmail);
+      if (PAGE === "register") showRegister(otpEmail); else if (otpMode === "email") showLoginOtp(otpEmail); else showLogin(otpEmail);
     } else if (act === "otp-resend") {
       resendOtp(b);
     }
   }
   if (app) app.addEventListener("click", onClick);
 
-  /* الدخول الاجتماعي: يظهر الزر فقط إن كان المزوّد مفعَّلاً فعلاً في إعدادات الخدمة (علم البناء وحده لا يكفي) */
+  /* الدخول الاجتماعي: الزران ظاهران دائماً لكنهما معطَّلان؛ يُفعَّل كل زر بمفرده فقط إن أكدت إعدادات الخدمة (/auth/v1/settings) أن مزوّده مفعَّل */
   function initSocial(root) {
     var box = $("[data-social]", root); if (!box || !SOCIAL.length) return;
     req("/auth/v1/settings").then(function (r) {
-      var ext = (r.ok && r.j && r.j.external) || {}, any = false;
-      SOCIAL.forEach(function (p) { var b = $('[data-provider="' + p + '"]', box); if (b && ext[p] === true) { b.hidden = false; any = true; } });
-      box.hidden = !any;
-    }).catch(function () { box.hidden = true; });
+      var ext = (r.ok && r.j && r.j.external) || {};
+      SOCIAL.forEach(function (p) {
+        var b = $('[data-provider="' + p + '"]', box); if (!b || ext[p] !== true) return;
+        b.disabled = false; b.removeAttribute("aria-disabled"); var s = $(".soon", b); if (s) s.hidden = true;
+      });
+    }).catch(function () { /* تبقى معطَّلة */ });
   }
 
   /* ───── OTP: تأكيد البريد برمز ───── */
@@ -172,15 +201,17 @@
   function resendOtp(btn) {
     var form = $("form", app); if (!form || !otpEmail) return;
     btn.disabled = true;
-    req("/auth/v1/resend", { method: "POST", body: { type: "signup", email: otpEmail } }).then(function (r) {
+    var again = otpMode === "email" ? req("/auth/v1/otp", { method: "POST", body: { email: otpEmail, create_user: false } }) : req("/auth/v1/resend", { method: "POST", body: { type: "signup", email: otpEmail } });
+    again.then(function (r) {
       if (!r.ok && codeOf(r) === "rate_limit") { showMsg(form, errText("rate_limit"), "bad"); btn.disabled = false; return; }
-      showMsg(form, tr("otp.resent"), "ok"); tick(btn, 60);
+      showMsg(form, tr(otpMode === "email" ? "otp.resentLogin" : "otp.resent"), "ok"); tick(btn, 60);
     }).catch(function (e) { showMsg(form, errText(e.code || "generic"), "bad"); btn.disabled = false; });
   }
-  function showOtp(email, justSent) {
-    otpEmail = email;
+  function showOtp(email, justSent, mode) {
+    otpEmail = email; otpMode = mode === "email" ? "email" : "signup";
     var root = mount("t-otp"); if (!root) return;
     var form = $("form", root), em = $("[data-email]", form); if (em) em.textContent = email;
+    if (otpMode === "email") { var h1 = $("h1", form); if (h1 && h1.getAttribute("data-t-login")) h1.textContent = h1.getAttribute("data-t-login"); }
     focusFirst(form);
     tick($('[data-act="otp-resend"]', form), justSent ? 60 : 0);
     form.addEventListener("submit", function (ev) {
@@ -188,9 +219,9 @@
       var code = val(form, "code").replace(/\D/g, "");
       if (!code) { showMsg(form, errText("otp_empty"), "bad"); return; }
       busy(form, true);
-      req("/auth/v1/verify", { method: "POST", body: { type: "signup", email: email, token: code } }).then(function (r) {
+      req("/auth/v1/verify", { method: "POST", body: { type: otpMode, email: email, token: code } }).then(function (r) {
         busy(form, false);
-        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), true); form.elements.code.value = ""; clearInterval(otpTimer); go("account"); return; }
+        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), true); form.elements.code.value = ""; clearInterval(otpTimer); afterLogin(); return; }
         var c = codeOf(r);
         showMsg(form, errText(c === "rate_limit" || c === "network" ? c : "otp_invalid"), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
@@ -210,14 +241,32 @@
       busy(form, true);
       req("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email, password: pw } }).then(function (r) {
         busy(form, false);
-        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), remember); form.elements.password.value = ""; go("account"); return; }
+        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), remember); form.elements.password.value = ""; afterLogin(); return; }
         var c = codeOf(r);
         if (c === "email_not_confirmed") { showMsg(form, tr("login.unconfirmed"), "bad"); $(".resend", form).hidden = false; return; }
         showMsg(form, errText(c), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
     });
   }
-  function pLogin() { if (current()) { go("account"); return; } showLogin(""); }
+  /* دخول برمز يصل إلى البريد: يطلب البريد فقط ثم شاشة الرمز نفسها. ردّ محايد دائماً (لا نكشف إن كان البريد مسجَّلاً)؛ لا ننشئ حساباً (create_user:false) */
+  function showLoginOtp(prefill) {
+    var root = mount("t-login-otp"); if (!root) return; var form = $("form", root);
+    if (prefill) form.elements.email.value = prefill;
+    focusFirst(form);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); showMsg(form, "");
+      var email = val(form, "email").trim();
+      if (!validEmail(email)) { showMsg(form, errText("validation"), "bad"); return; }
+      busy(form, true);
+      req("/auth/v1/otp", { method: "POST", body: { email: email, create_user: false } }).then(function (r) {
+        busy(form, false);
+        var c = codeOf(r);
+        if (c === "rate_limit" || r.status >= 500) { showMsg(form, errText(c === "rate_limit" ? c : "generic"), "bad"); return; }
+        showOtp(email, true, "email");
+      }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
+    });
+  }
+  function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
 
   function showRegister(prefill) {
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
@@ -241,7 +290,7 @@
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
     });
   }
-  function pRegister() { if (current()) { go("account"); return; } showRegister(""); }
+  function pRegister() { if (current()) { afterLogin(); return; } showRegister(""); }
 
   function pReset() {
     var fr = takeFragment();
@@ -282,13 +331,13 @@
     if (fr.access_token) {
       var s = fromToken({ access_token: fr.access_token, refresh_token: fr.refresh_token, expires_at: fr.expires_at, expires_in: fr.expires_in }, "");
       mount("t-verify-ok");
-      req("/auth/v1/user", { token: s.access_token }).then(function (r) { if (r.ok && r.j && r.j.email) s.email = r.j.email; save(s, true); go("account", 900); }).catch(function () { save(s, true); go("account", 900); });
+      req("/auth/v1/user", { token: s.access_token }).then(function (r) { if (r.ok && r.j && r.j.email) s.email = r.j.email; save(s, true); afterLogin(900); }).catch(function () { save(s, true); afterLogin(900); });
       return;
     }
     mount("t-verify-bad");
   }
 
-  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
+  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
   var routes = { login: pLogin, register: pRegister, reset: pReset, verify: pVerify };
   if (routes[PAGE]) routes[PAGE]();
 })();

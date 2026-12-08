@@ -19,7 +19,7 @@
    "password2": "Repeat the password",
    "newPassword": "New password",
    "forgot": "Forgot your password?",
-   "noAccount": "No account yet?",
+   "noAccount": "Don't have an account yet?",
    "haveAccount": "Already have an account?",
    "loading": "Loading…",
    "retry": "Try again",
@@ -32,12 +32,19 @@
    "or": "or",
    "google": "Continue with Google",
    "apple": "Continue with Apple",
-   "terms": "Terms",
-   "privacy": "Privacy",
-   "rights": "© 2026 SABER DIGITAL PRO. All rights reserved.",
+   "terms": "Terms & Conditions",
+   "privacy": "Privacy Policy",
+   "rights": "© 2026 SDP – SABER DIGITAL PRO",
    "showPw": "Show password",
    "hidePw": "Hide password",
-   "langLabel": "Language"
+   "langLabel": "Language",
+   "rightsMore": "All rights reserved.",
+   "emailPh": "Enter your email address",
+   "passwordPh": "Enter your password",
+   "newPasswordPh": "Choose a new password",
+   "password2Ph": "Re-enter your password",
+   "codePh": "000000",
+   "soon": "Not available yet"
   },
   "register": {
    "lead": "Create an account to request your store and follow it step by step.",
@@ -47,12 +54,17 @@
    "doneLogin": "Go to sign in"
   },
   "login": {
-   "lead": "Enter your email and password to sign in.",
+   "lead": "Sign in to your account on the SDP merchants platform.",
    "submit": "Sign in",
    "unconfirmed": "Please confirm your email first: open the link we sent you.",
    "resend": "Send the confirmation link again",
    "resent": "If this address is waiting for confirmation, a new link has been sent.",
-   "enterCode": "Enter the confirmation code"
+   "enterCode": "Enter the confirmation code",
+   "codeLink": "Sign in with a code sent to your email",
+   "codeTitle": "Sign in with a code",
+   "codeLead": "Enter your email address and we will send you a sign-in code.",
+   "codeSend": "Send the code",
+   "codeBack": "Sign in with a password"
   },
   "reset": {
    "lead": "Enter your email address and we will send you a link to choose a new password.",
@@ -203,7 +215,21 @@
    "resendIn": "Send a new code in {s}s",
    "change": "Change email",
    "resent": "If this address is waiting for confirmation, a new code has been sent.",
-   "hint": "Check your spam folder if you do not see it."
+   "hint": "Check your spam folder if you do not see it.",
+   "titleLogin": "Enter your sign-in code",
+   "resentLogin": "If this address has an account, a new code has been sent."
+  },
+  "hero": {
+   "a": "Your ready-made platform",
+   "b": "to launch",
+   "c": "your online store",
+   "sub": "Create your store in minutes, choose your template, and manage your sales and orders with ease.",
+   "f1": "Orders and sales management",
+   "f2": "Professional responsive templates",
+   "f3": "Fast launch, no coding",
+   "alt": "A laptop showing an online store with a product page and sales chart",
+   "lang": "Language",
+   "brand": "SABER DIGITAL PRO"
   }
  },
  "fr": {
@@ -217,7 +243,7 @@
   "desc": "Votre espace client SABER DIGITAL PRO.",
   "ui": {
    "backSite": "Retour au site",
-   "signin": "Connexion",
+   "signin": "Se connecter",
    "signup": "Créer un compte",
    "signout": "Se déconnecter",
    "myaccount": "Mon compte",
@@ -226,7 +252,7 @@
    "password2": "Répétez le mot de passe",
    "newPassword": "Nouveau mot de passe",
    "forgot": "Mot de passe oublié ?",
-   "noAccount": "Pas encore de compte ?",
+   "noAccount": "Vous n'avez pas encore de compte ?",
    "haveAccount": "Vous avez déjà un compte ?",
    "loading": "Chargement…",
    "retry": "Réessayer",
@@ -239,12 +265,19 @@
    "or": "ou",
    "google": "Continuer avec Google",
    "apple": "Continuer avec Apple",
-   "terms": "Conditions",
-   "privacy": "Confidentialité",
-   "rights": "© 2026 SABER DIGITAL PRO. Tous droits réservés.",
+   "terms": "Conditions générales",
+   "privacy": "Politique de confidentialité",
+   "rights": "© 2026 SDP – SABER DIGITAL PRO",
    "showPw": "Afficher le mot de passe",
    "hidePw": "Masquer le mot de passe",
-   "langLabel": "Langue"
+   "langLabel": "Langue",
+   "rightsMore": "Tous droits réservés.",
+   "emailPh": "Saisissez votre adresse e-mail",
+   "passwordPh": "Saisissez votre mot de passe",
+   "newPasswordPh": "Choisissez un nouveau mot de passe",
+   "password2Ph": "Saisissez-le à nouveau",
+   "codePh": "000000",
+   "soon": "Pas encore disponible"
   },
   "register": {
    "lead": "Créez un compte pour demander votre boutique et suivre sa mise en place étape par étape.",
@@ -254,12 +287,17 @@
    "doneLogin": "Aller à la connexion"
   },
   "login": {
-   "lead": "Saisissez votre e-mail et votre mot de passe pour vous connecter.",
+   "lead": "Connectez-vous à votre compte sur la plateforme SDP dédiée aux commerçants.",
    "submit": "Se connecter",
    "unconfirmed": "Confirmez d'abord votre e-mail : ouvrez le lien que nous vous avons envoyé.",
    "resend": "Renvoyer le lien de confirmation",
    "resent": "Si cette adresse attend une confirmation, un nouveau lien a été envoyé.",
-   "enterCode": "Saisir le code de confirmation"
+   "enterCode": "Saisir le code de confirmation",
+   "codeLink": "Se connecter avec un code reçu par e-mail",
+   "codeTitle": "Connexion par code",
+   "codeLead": "Saisissez votre adresse e-mail : nous vous enverrons un code de connexion.",
+   "codeSend": "Envoyer le code",
+   "codeBack": "Se connecter avec un mot de passe"
   },
   "reset": {
    "lead": "Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -410,7 +448,21 @@
    "resendIn": "Nouveau code dans {s} s",
    "change": "Changer d'e-mail",
    "resent": "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé.",
-   "hint": "Pensez à vérifier vos courriers indésirables."
+   "hint": "Pensez à vérifier vos courriers indésirables.",
+   "titleLogin": "Saisissez votre code de connexion",
+   "resentLogin": "Si cette adresse a un compte, un nouveau code vient d'être envoyé."
+  },
+  "hero": {
+   "a": "Votre plateforme prête",
+   "b": "pour lancer",
+   "c": "votre boutique en ligne",
+   "sub": "Créez votre boutique en quelques minutes, choisissez votre modèle et gérez vos ventes et vos commandes en toute simplicité.",
+   "f1": "Gestion des commandes et des ventes",
+   "f2": "Modèles professionnels adaptatifs",
+   "f3": "Lancement rapide, sans code",
+   "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
+   "lang": "Langue",
+   "brand": "SABER DIGITAL PRO"
   }
  },
  "ar": {
@@ -433,7 +485,7 @@
    "password2": "أعد كتابة كلمة المرور",
    "newPassword": "كلمة المرور الجديدة",
    "forgot": "نسيت كلمة المرور؟",
-   "noAccount": "ليس لديك حساب؟",
+   "noAccount": "ليس لديك حساب بعد؟",
    "haveAccount": "لديك حساب بالفعل؟",
    "loading": "جارٍ التحميل…",
    "retry": "حاول مجدداً",
@@ -444,14 +496,21 @@
    "close": "إغلاق",
    "remember": "تذكّرني",
    "or": "أو",
-   "google": "المتابعة بحساب Google",
-   "apple": "المتابعة بحساب Apple",
-   "terms": "الشروط",
-   "privacy": "الخصوصية",
-   "rights": "© 2026 SABER DIGITAL PRO — جميع الحقوق محفوظة",
+   "google": "المتابعة باستخدام Google",
+   "apple": "المتابعة باستخدام Apple",
+   "terms": "الشروط والأحكام",
+   "privacy": "سياسة الخصوصية",
+   "rights": "© 2026 SDP – SABER DIGITAL PRO",
    "showPw": "إظهار كلمة المرور",
    "hidePw": "إخفاء كلمة المرور",
-   "langLabel": "اللغة"
+   "langLabel": "اللغة",
+   "rightsMore": "جميع الحقوق محفوظة.",
+   "emailPh": "أدخل بريدك الإلكتروني",
+   "passwordPh": "أدخل كلمة المرور",
+   "newPasswordPh": "اختر كلمة مرور جديدة",
+   "password2Ph": "أعد إدخال كلمة المرور",
+   "codePh": "000000",
+   "soon": "غير متاح بعد"
   },
   "register": {
    "lead": "أنشئ حساباً لتطلب متجرك وتتابع تجهيزه خطوة بخطوة.",
@@ -461,12 +520,17 @@
    "doneLogin": "الانتقال إلى تسجيل الدخول"
   },
   "login": {
-   "lead": "أدخل بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول.",
-   "submit": "دخول",
+   "lead": "ادخل إلى حسابك في منصة SDP الخاصة بالتجار.",
+   "submit": "تسجيل الدخول",
    "unconfirmed": "أكّد بريدك أولاً: افتح الرابط الذي أرسلناه إليك.",
    "resend": "إعادة إرسال رابط التأكيد",
    "resent": "إن كان هذا العنوان بانتظار التأكيد فقد أُرسل إليه رابط جديد.",
-   "enterCode": "أدخل رمز التأكيد"
+   "enterCode": "أدخل رمز التأكيد",
+   "codeLink": "ادخل برمز يصل إلى بريدك",
+   "codeTitle": "الدخول برمز",
+   "codeLead": "أدخل بريدك الإلكتروني وسنرسل إليك رمز دخول.",
+   "codeSend": "إرسال الرمز",
+   "codeBack": "الدخول بكلمة المرور"
   },
   "reset": {
    "lead": "اكتب بريدك الإلكتروني وسنرسل إليك رابطاً لاختيار كلمة مرور جديدة.",
@@ -617,7 +681,21 @@
    "resendIn": "رمز جديد بعد {s} ث",
    "change": "تغيير البريد",
    "resent": "إن كان هذا البريد بانتظار التأكيد فقد أُرسل إليه رمز جديد.",
-   "hint": "تحقّق من مجلد الرسائل غير المرغوبة إن لم تجده."
+   "hint": "تحقّق من مجلد الرسائل غير المرغوبة إن لم تجده.",
+   "titleLogin": "أدخل رمز الدخول",
+   "resentLogin": "إن كان لهذا البريد حساب فقد أُرسل إليه رمز جديد."
+  },
+  "hero": {
+   "a": "منصتك الجاهزة",
+   "b": "لإطلاق",
+   "c": "متجرك الإلكتروني",
+   "sub": "أنشئ متجرك في دقائق، اختر قالبك، وأدر مبيعاتك وطلباتك بسهولة.",
+   "f1": "إدارة الطلبات والمبيعات",
+   "f2": "قوالب احترافية متجاوبة",
+   "f3": "إطلاق سريع وبدون برمجة",
+   "alt": "حاسوب محمول يعرض متجراً إلكترونياً مع صفحة منتج ومخطط مبيعات",
+   "lang": "اللغة",
+   "brand": "SABER DIGITAL PRO"
   }
  }
 }

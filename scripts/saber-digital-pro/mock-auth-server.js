@@ -9,9 +9,9 @@ const http = require("http"), fs = require("fs"), path = require("path"), crypto
 
 function start(opts) {
   const apiPort = opts.apiPort, webPort = opts.webPort, root = opts.root;
-  const S = { users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, log: [] };
+  const S = { users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, staffFail: false, log: [] };
   const uid = () => crypto.randomUUID();
-  const reset = () => { S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.log = []; };
+  const reset = () => { S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.log = []; };
   const json = (res, code, obj, extra) => { res.writeHead(code, Object.assign({ "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS" }, extra || {})); res.end(obj == null ? "" : JSON.stringify(obj)); };
   const issue = (u) => {
     const at = "mock." + u.id + "." + crypto.randomBytes(6).toString("hex"), rt = "rt." + crypto.randomBytes(8).toString("hex");
@@ -68,7 +68,7 @@ function start(opts) {
     if (req.method === "OPTIONS") return json(res, 204, null);
     S.log.push(req.method + " " + p);
     if (p === "/__mock/reset") { reset(); return json(res, 200, { ok: true }); }
-    if (p === "/__mock/set") { for (const k of ["google", "apple"]) if (url.searchParams.has(k)) S.settings[k] = url.searchParams.get(k) === "1"; return json(res, 200, S.settings); }
+    if (p === "/__mock/set") { if (url.searchParams.has("stafffail")) S.staffFail = url.searchParams.get("stafffail") === "1"; for (const k of ["google", "apple"]) if (url.searchParams.has(k)) S.settings[k] = url.searchParams.get(k) === "1"; return json(res, 200, S.settings); }
     if (p === "/__mock/otp") { const u = byEmail(url.searchParams.get("email")); return json(res, 200, { code: u ? u.otp : null }); }
     if (p === "/__mock/log") return json(res, 200, S.log);
     if (/^\/__mock\/(activate|provision|reject|reply)$/.test(p)) {
@@ -92,9 +92,16 @@ function start(opts) {
       return json(res, 200, { id: u.id, email: em, identities: u.confirmed ? [] : [{}], confirmation_sent_at: new Date().toISOString() });
     }
     if (p === "/auth/v1/resend" && req.method === "POST") { const b = await readBody(req), u = byEmail(b.email); if (u && !u.confirmed) u.otp = "654321"; if (req.headers["x-mock-limit"]) return json(res, 429, { error_code: "over_email_send_rate_limit" }); return json(res, 200, {}); }
+    if (p === "/auth/v1/otp" && req.method === "POST") {   /* دخول برمز: create_user=false ⇒ لا ينشئ حساباً (الخدمة الحقيقية ترفض بـotp_disabled فنُظهر ردّاً محايداً في الواجهة) */
+      const b = await readBody(req), u = byEmail(b.email);
+      if (req.headers["x-mock-limit"]) return json(res, 429, { error_code: "over_email_send_rate_limit" });
+      if (!u) return b.create_user === false ? json(res, 422, { error_code: "otp_disabled", msg: "Signups not allowed for otp" }) : json(res, 200, {});
+      if (u.confirmed) u.otp = "246810";
+      return json(res, 200, {});
+    }
     if (p === "/auth/v1/verify" && req.method === "POST") {
       const b = await readBody(req), u = byEmail(b.email);
-      if (!u || b.type !== "signup" || String(b.token) !== u.otp) return json(res, 403, { error_code: "otp_expired", msg: "Token has expired or is invalid" });
+      if (!u || !["signup", "email"].includes(b.type) || (b.type === "email" && !u.confirmed) || String(b.token) !== u.otp) return json(res, 403, { error_code: "otp_expired", msg: "Token has expired or is invalid" });
       u.confirmed = true; return json(res, 200, issue(u));
     }
     if (p === "/auth/v1/token" && req.method === "POST") {
@@ -112,7 +119,7 @@ function start(opts) {
     }
     /* ── PostgREST rpc ── */
     const m = /^\/rest\/v1\/rpc\/((?:portal_[a-z_]+)|staff_me)$/.exec(p);
-    if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
+    if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); if (m[1] === "staff_me" && S.staffFail) return json(res, 500, { code: "XX000", message: "boom" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
     json(res, 404, { error: "not_found" });
   });
 

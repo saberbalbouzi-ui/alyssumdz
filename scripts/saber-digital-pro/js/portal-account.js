@@ -148,6 +148,8 @@
     var who = $("[data-who]", ROOT); if (who) who.textContent = s.email || "";
     $$("[data-tab]", ROOT).forEach(function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
     ROOT.addEventListener("click", function (ev) {
+      var pn = ev.target.closest ? ev.target.closest("[data-panel]") : null;
+      if (pn && A.openPanel && A.openPanel()) { ev.preventDefault(); return; }
       var b = ev.target.closest ? ev.target.closest("[data-act]") : null; if (!b) return;
       var act = b.getAttribute("data-act");
       if (act === "signout") { b.disabled = true; A.signOut().then(function () { A.go("login"); }); }

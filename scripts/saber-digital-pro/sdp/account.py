@@ -12,10 +12,28 @@ from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, TERMS_URL, PRIV
 from .components import esc, LOGO, rel
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
-ORDER = ("en", "ar", "fr")      # ترتيب المبدّل كما في التصميم المرجعي
+ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التصميم المرجعي (EN FR AR)
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
-          "assets/js/portal-nav.js": ("js", "portal-nav.js")}
+          "assets/js/portal-nav.js": ("js", "portal-nav.js"),
+          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg")}
+
+# رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
+_ICO = {
+    "mk": ('0 0 48 48', '<path d="M24 3.5 42 14v20L24 44.5 6 34V14z" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/>'
+           '<path d="M14.5 19.5 24 25l9.5-5.5M24 25v10.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "mail": ('0 0 24 24', '<rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 7 8.5 6.2L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "lock": ('0 0 24 24', '<rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/>'),
+    "globe": ('0 0 24 24', '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.6 2.5 4 5.600 4 9s-1.400 6.500-4 9c-2.600-2.500-4-5.600-4-9s1.400-6.500 4-9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'),
+    "bars": ('0 0 24 24', '<path d="M5 20V12M12 20V5M19 20v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+    "layers": ('0 0 24 24', '<path d="m12 3 9 4.500-9 4.500L3 7.500z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "bolt": ('0 0 24 24', '<path d="M13.500 2.500 5 13.500h6l-1 8 8.500-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'),
+}
+SPRITE = '<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>' + "".join(f'<symbol id="a-{k}" viewBox="{vb}">{body}</symbol>' for k, (vb, body) in _ICO.items()) + '</defs></svg>'
+def _ic(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#a-{name}"/></svg>'
+def _brand(cls, href, label):
+    """شعار SDP: أيقونة سداسية + «SDP» + «SABER DIGITAL PRO» (لاتيني دائماً، LTR)."""
+    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SDP</b><i>SABER DIGITAL PRO</i></span></a>'
 
 def asset_files():
     return {out: (HERE / d / f).read_bytes() for out, (d, f) in ASSETS.items()}
@@ -44,25 +62,28 @@ G_LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path f
           '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>')
 A_LOGO = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.37 1.43c0 1.14-.46 2.23-1.2 3.03-.8.87-2.11 1.54-3.17 1.45-.14-1.1.41-2.25 1.13-3.01.8-.86 2.18-1.49 3.24-1.47zM20.5 17.2c-.56 1.29-.83 1.87-1.55 3.01-1.01 1.59-2.44 3.57-4.2 3.58-1.57.02-1.97-1.02-4.1-1-2.13.01-2.57 1.02-4.14 1-1.76-.02-3.11-1.8-4.12-3.39C-.34 16-.64 10.8 1.1 8.12c1.24-1.9 3.19-3.01 5.03-3.01 1.87 0 3.05 1.03 4.6 1.03 1.51 0 2.43-1.03 4.59-1.03 1.64 0 3.37.89 4.6 2.43-4.04 2.21-3.38 7.98.58 9.66z"/></svg>')
 
-def _fld(label, name, typ="text", ac="", extra="", eye=None):
-    ltr = ' dir="ltr"' if typ in ("email", "url", "password") or name in ("sub", "domain", "code") else ""
-    inp = f'<input name="{name}" type="{typ}"{(" autocomplete=" + chr(34) + ac + chr(34)) if ac else ""}{ltr} {extra}>'
+def _fld(label, name, typ="text", ac="", extra="", eye=None, icon=None, ph=None):
+    # email/password: الاتجاه يُضبط بـCSS (العنصر الفارغ يتبع الصفحة فيُحاذى النص البديل كالمرجع، وما يُكتب يبقى LTR)
+    ltr = ' dir="ltr"' if name in ("sub", "domain", "code") or typ == "url" else ""
+    pha = f' placeholder="{esc(ph)}"' if ph else ""
+    inp = f'<input name="{name}" type="{typ}"{(" autocomplete=" + chr(34) + ac + chr(34)) if ac else ""}{ltr}{pha} {extra}>'
     if eye:
         inp = (f'<span class="pw">{inp}<button class="eye" type="button" data-act="eye" aria-label="{esc(eye[0])}" data-show="{esc(eye[0])}" '
                f'data-hide="{esc(eye[1])}" aria-pressed="false">{EYE}</button></span>')
-    return f'<label class="fld"><span>{esc(label)}</span>{inp}</label>'
+    lbl = f'<span class="lbl">{_ic(icon)}<span>{esc(label)}</span></span>' if icon else f'<span class="lbl"><span>{esc(label)}</span></span>'
+    return f'<label class="fld">{lbl}{inp}</label>'
 
 def _msg(): return '<div class="msg" role="alert" aria-live="polite" hidden></div>'
 
 def _social(ui):
     """Google/Apple: لا يُرسَم شيء إلا إن فُعِّل SDP_SOCIAL عند البناء، ويبقى الزر مخفياً حتى يؤكد وقت التشغيل أن المزوّد مفعَّل فعلاً في إعدادات Auth."""
     if not SOCIAL: return ""
-    b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" hidden>{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span></button>' for p in SOCIAL)
-    return f'<div class="social" data-social hidden>{b}<p class="or"><span>{esc(ui["or"])}</span></p></div>'
+    b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" disabled aria-disabled="true">{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span><small class="soon">{esc(ui["soon"])}</small></button>' for p in sorted(SOCIAL, key=lambda x: 0 if x == "apple" else 1))
+    return f'<div class="social" data-social>{b}<p class="or"><span>{esc(ui["or"])}</span></p></div>'
 
 def _otp_tpl(a):
     o = a["otp"]
-    return (f'<template id="t-otp"><form class="af" novalidate><h1>{esc(o["title"])}</h1><p class="lead">{esc(o["lead"])} <bdi dir="ltr" data-email></bdi></p>{_msg()}'
+    return (f'<template id="t-otp"><form class="af" novalidate><h1 data-t-login="{esc(o["titleLogin"])}">{esc(o["title"])}</h1><p class="lead">{esc(o["lead"])} <bdi dir="ltr" data-email></bdi></p>{_msg()}'
             + _fld(o["code"], "code", "text", "one-time-code", 'required inputmode="numeric" maxlength="10" pattern="[0-9]*" autocapitalize="none" spellcheck="false" class="otp"')
             + f'<p class="hint">{esc(o["hint"])}</p><button class="btn primary" type="submit"><span>{esc(o["submit"])}</span>{ARROW}</button>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-resend" data-lbl="{esc(o["resend"])}" data-wait="{esc(o["resendIn"])}">{esc(o["resend"])}</button></p>'
@@ -75,27 +96,34 @@ def _templates(lang, page):
     t = []
     if P == "login":
         t.append(f'<template id="t-login"><form class="af" novalidate><h1>{esc(a["title"]["login"])}</h1><p class="lead">{esc(a["login"]["lead"])}</p>' + _social(ui) + _msg()
-                 + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"') + _fld(ui["password"], "password", "password", "current-password", "required", eye)
-                 + f'<label class="tg"><span>{esc(ui["remember"])}</span><input type="checkbox" name="remember" role="switch"><i class="knob" aria-hidden="true"></i></label>'
+                 + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
+                 + _fld(ui["password"], "password", "password", "current-password", "required", eye, icon="lock", ph=ui["passwordPh"])
+                 + f'<div class="opts"><label class="ck"><input type="checkbox" name="remember"><i class="box" aria-hidden="true"></i><span>{esc(ui["remember"])}</span></label>'
+                 f'<a class="forgot" href="{U("reset")}">{esc(ui["forgot"])}</a></div>'
                  f'<button class="btn primary" type="submit"><span>{esc(a["login"]["submit"])}</span>{ARROW}</button>'
+                 f'<p class="alt sm"><button class="link" type="button" data-act="login-otp">{esc(a["login"]["codeLink"])}</button></p>'
                  f'<p class="alt">{esc(ui["noAccount"])} <a class="red" href="{U("register")}">{esc(ui["signup"])}</a></p>'
-                 f'<p class="alt sm"><a href="{U("reset")}">{esc(ui["forgot"])}</a></p>'
                  f'<p class="alt sm resend" hidden><button class="link" type="button" data-act="enter-code">{esc(a["login"]["enterCode"])}</button></p></form></template>')
+        t.append(f'<template id="t-login-otp"><form class="af" novalidate><h1>{esc(a["login"]["codeTitle"])}</h1><p class="lead">{esc(a["login"]["codeLead"])}</p>{_msg()}'
+                 + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
+                 + f'<button class="btn primary" type="submit"><span>{esc(a["login"]["codeSend"])}</span>{ARROW}</button>'
+                 f'<p class="alt"><button class="link" type="button" data-act="login-pw">{esc(a["login"]["codeBack"])}</button></p></form></template>')
         t.append(_otp_tpl(a))
     elif P == "register":
         t.append(f'<template id="t-register"><form class="af" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(a["register"]["lead"])}</p>' + _social(ui) + _msg()
-                 + _fld(ui["email"], "email", "email", "email", 'required inputmode="email"') + _fld(ui["password"], "password", "password", "new-password", 'required minlength="8"', eye)
-                 + f'<p class="hint">{esc(ui["passwordHint"])}</p>' + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye)
+                 + _fld(ui["email"], "email", "email", "email", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
+                 + _fld(ui["password"], "password", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["passwordPh"])
+                 + f'<p class="hint">{esc(ui["passwordHint"])}</p>' + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["password2Ph"])
                  + f'<button class="btn primary" type="submit"><span>{esc(a["register"]["submit"])}</span>{ARROW}</button>'
                  f'<p class="alt">{esc(ui["haveAccount"])} <a class="red" href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
         t.append(_otp_tpl(a))
     elif P == "reset":
         t.append(f'<template id="t-reset-request"><form class="af" novalidate><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["lead"])}</p>{_msg()}'
-                 + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"')
+                 + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
                  + f'<button class="btn primary" type="submit"><span>{esc(a["reset"]["submit"])}</span>{ARROW}</button><p class="alt"><a class="red" href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
         t.append(f'<template id="t-reset-new"><form class="af" novalidate><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["newLead"])}</p>{_msg()}'
-                 + _fld(ui["newPassword"], "password", "password", "new-password", 'required minlength="8"', eye) + f'<p class="hint">{esc(ui["passwordHint"])}</p>'
-                 + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye)
+                 + _fld(ui["newPassword"], "password", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["newPasswordPh"]) + f'<p class="hint">{esc(ui["passwordHint"])}</p>'
+                 + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["password2Ph"])
                  + f'<button class="btn primary" type="submit"><span>{esc(a["reset"]["newSubmit"])}</span>{ARROW}</button></form></template>')
         t.append(f'<template id="t-reset-done"><div class="af done"><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["done"])}</p>'
                  f'<a class="btn primary" href="{U("login")}"><span>{esc(ui["signin"])}</span>{ARROW}</a></div></template>')
@@ -141,14 +169,23 @@ def _csp():
 def _legal(ui):
     def one(key, url):
         return f'<a href="{esc(url)}" rel="noopener">{esc(ui[key])}</a>' if url else f'<span>{esc(ui[key])}</span>'
-    return f'<p class="legal">{one("terms", TERMS_URL)}{one("privacy", PRIVACY_URL)}</p>'
+    return f'<p class="legal">{one("terms", TERMS_URL)}<i class="sep" aria-hidden="true"></i>{one("privacy", PRIVACY_URL)}</p>'
+
+def _hero(a, A):
+    """عمود الترحيب (الصفحات غير «حسابي»): العنوان بسطرين، النص الفرعي، الرسم الرئيسي، وصف الميزات الثلاث (للحاسوب فقط)."""
+    h = a["hero"]
+    feats = "".join(f'<li>{_ic(ic, "fi")}<span>{esc(h[k])}</span></li>' for ic, k in (("bars", "f1"), ("layers", "f2"), ("bolt", "f3")))
+    return (f'<div class="hcopy"><p class="hh" role="presentation"><span class="ha">{esc(h["a"])}</span> <span class="hb">{esc(h["b"])}</span> <em class="hc">{esc(h["c"])}</em></p>'
+            f'<p class="hs">{esc(h["sub"])}</p></div>'
+            f'<figure class="afig"><img src="{A}img/acct-hero.webp" width="550" height="396" alt="{esc(h["alt"])}" decoding="async"></figure>'
+            f'<ul class="feats">{feats}</ul>')
 
 def render_account_page(page, lang, ver_site, ver_acct):
     a = account_content(lang); c = content(lang); P = page["id"]
     A, L = rel(lang, page)
     import posixpath
     home_rel = posixpath.relpath(page_dir(lang, None) or ".", page_dir(lang, page)) + "/"
-    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL)}
+    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-panel": PANEL_URL}
     for pg in ACCOUNT_PAGES: metas["sdp-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
     sw = "".join(f'<a href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
@@ -165,18 +202,19 @@ def render_account_page(page, lang, ver_site, ver_acct):
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="{esc(_csp())}">
-<meta name="theme-color" content="#fafbfc">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#080e10">
+<meta name="color-scheme" content="dark">
 {mt}
 <link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A}css/account.css?v={ver_acct}">
 </head>
-<body class="acct-body{" is-account" if P == "account" else ""}">
-<header class="ahdr"><div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}">{sw}</div></header>
-<main id="main" class="acct"><a class="alogo" href="{home_rel}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b><i>DIGITAL PRO</i></span></a>
-<div id="app" class="acard" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></main>
-<footer class="afoot"><p>{esc(a["ui"]["rights"])}</p>{_legal(a["ui"])}</footer>
+<body class="acct-body{" is-account" if P == "account" else " is-auth"}">
+{SPRITE}
+<header class="atop">{_brand("abrand", home_rel, c["ui"]["home"])}<div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}" dir="ltr">{_ic("globe", "gl")}{sw}</div></header>
+<main id="main" class="acct"><section class="ahero">{_brand("alogo", home_rel, c["ui"]["home"])}{"" if P == "account" else _hero(a, A)}</section>
+<div class="acard">{_brand("clogo", home_rel, c["ui"]["home"])}<div id="app" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></div></main>
+<footer class="afoot"><p class="cp"><span>{esc(a["ui"]["rights"])}</span> <span class="rm">{esc(a["ui"]["rightsMore"])}</span></p>{_legal(a["ui"])}</footer>
 {_templates(lang, page)}
 <script type="application/json" id="sdp-i18n">{i18n}</script>
 <script src="{A}js/portal-auth.js?v={ver_acct}" defer></script>
