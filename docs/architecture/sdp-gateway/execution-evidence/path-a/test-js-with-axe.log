@@ -1,0 +1,159 @@
+PASS [parity] content/fr.json has exactly the same schema as content/en.json
+PASS [parity] content/ar.json has exactly the same schema as content/en.json
+PASS [parity] service ids, groups, priority flags, nav ids, the language specimen and the 4 solution ids are identical across languages
+PASS [parity] no empty strings and no leftover template markers in any language file
+PASS [en] no console errors/warnings, no failed or 4xx requests
+PASS [en] all requests same-origin (no third-party)
+PASS [en] html lang/dir correct
+PASS [en] localized title ≤ 65 chars and description 120–170 chars
+PASS [en] canonical is self (production URL) and 3 hreflang + x-default (reciprocal set)
+PASS [en] exactly one h1; og tags present (title, description, image, url, locale)
+PASS [en] JSON-LD valid: Organization (9 offers, contact), WebSite, WebPage, FAQPage (8 Q&A)
+PASS [en] no empty/dead links, every anchor target exists, every link/button has an accessible name
+PASS [en] external links are exactly WhatsApp (wa.me/213697236128) and mailto:saberdigitpro@gmail.com
+PASS [en] no lorem/TODO markers in the visible text
+PASS [en] trust: no fabricated proof (client counts, ratings, awards, testimonials, guarantees, years of experience) in the visible text
+PASS [en] redesign: section 03 (proof) is gone, no defensive copy about logos/certificates/results anywhere, and each of the 4 solution mocks carries the short sample tag
+PASS [en] images: 16 (hero + 9 services + 4 solutions + process + why) in <picture> with AVIF + WebP srcsets, explicit width/height, descriptive alt in the page language; only the hero is eager (fetchpriority high), every other image lazy
+PASS [en] geography: no country, city or region names anywhere (visible text, alt, meta, OG, JSON-LD areaServed, footer); the studio is positioned for all markets
+PASS [en] bdi wrappers: none outside the Arabic page
+PASS [en] schema matches the visible page: FAQ questions/answers, 9 offers = the 9 service names, WebPage and Organization descriptions come from the same source
+PASS [en] schema carries no unsupported claims (ratings, awards, counts, guarantees)
+PASS [en] semantic headings never skip a level and element ids are unique
+PASS [en] structure: hero > services (9 visual cards in 3 groups, 4 priority) > solutions (4 device scenes) > process (4) > why (6 + 7 sectors) > FAQ > contact
+PASS [en] performance (first load, phone): the hero is fetched at once and the other images stay lazy (≤ 6 of 16 near the fold, ≤ 120 KB of AVIF/WebP), ≤ 12 requests, ≤ 450 KB in total, layout shift ≈ 0
+PASS [en] no horizontal scroll at 320/360/390/430/768/820/1024/1280/1440/1920
+PASS [en] no Arabic text inside the EN interface (no mixed-language UI)
+PASS [en] typeface is Cairo everywhere (body + headings) and the variable font file actually loaded
+PASS [en] first Tab = skip link (visible on focus); Enter jumps to #main
+PASS [en] keyboard focus visible on every focused control (outline) and reaches nav, language switcher, CTA
+PASS [en] language switcher keeps the current section (#approach) in the target language
+PASS [en] contact: only name, business email, service and project summary are required; company and website are optional inside a collapsed disclosure
+PASS [en] contact: the page states exactly what 'Prepare' does (helper text bound to the button) and what happens next (3 steps), with a step-1-of-2 label
+PASS [en] empty submit: 4 required fields flagged (company/website optional), summary shown, focus on first invalid, nothing prepared
+PASS [en] bad email and bad website are caught with the localized messages (errors are linked with aria-describedby)
+PASS [en] valid submit: prepared (not 'sent') state shown, localized message built (name/email/company/website/service/project), focus moved to it
+PASS [en] honesty: the confirmation says the request is NOT sent yet, uses the step-2 label, has no success tick, and nothing was sent or opened automatically
+PASS [en] WhatsApp link targets +213697236128 with the message; email link targets saberdigitpro@gmail.com with subject/body
+PASS [en] copy button copies the message and announces it
+PASS [en] edit returns to the form with the data kept (optional fields re-opened)
+PASS [en] optional company/website left empty: omitted from the message, no dangling separator in the email subject
+PASS [en] every 'Start with this service' CTA (9) pre-selects exactly its service in the form
+PASS [en] mobile menu: every icon inside the open panel is a normal size (≤ 40px, never a giant arrow)
+PASS [en] mobile: hamburger shown, panel hidden; opens (aria-expanded, focus inside, scroll locked); Escape closes and returns focus
+PASS [en] mobile: tapping a panel link closes the menu and scrolls to the section
+PASS [en] mobile 390: headline and primary CTA are inside the first screen; no component overflows the viewport; touch targets ≥ 36px
+PASS [en] mobile 360px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 312px wide, one card column, buttons ≥ 44px
+PASS [en] mobile 390px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 342px wide, one card column, buttons ≥ 44px
+PASS [en] mobile 430px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 382px wide, one card column, buttons ≥ 44px
+PASS [en] mobile 320: no element sticks out of the viewport and the menu button is fully visible
+PASS [en] prefers-reduced-motion: content visible immediately, no running animations, no smooth scroll
+PASS [en] no-JS: everything visible and readable; contact form falls back to a mailto action
+PASS [en] axe (WCAG 2.2 AA + best practice) at 1440px: no violations
+PASS [en] axe (WCAG 2.2 AA + best practice) at 390px: no violations
+PASS [fr] no console errors/warnings, no failed or 4xx requests
+PASS [fr] all requests same-origin (no third-party)
+PASS [fr] html lang/dir correct
+PASS [fr] localized title ≤ 65 chars and description 120–170 chars
+PASS [fr] canonical is self (production URL) and 3 hreflang + x-default (reciprocal set)
+PASS [fr] exactly one h1; og tags present (title, description, image, url, locale)
+PASS [fr] JSON-LD valid: Organization (9 offers, contact), WebSite, WebPage, FAQPage (8 Q&A)
+PASS [fr] no empty/dead links, every anchor target exists, every link/button has an accessible name
+PASS [fr] external links are exactly WhatsApp (wa.me/213697236128) and mailto:saberdigitpro@gmail.com
+PASS [fr] no lorem/TODO markers in the visible text
+PASS [fr] trust: no fabricated proof (client counts, ratings, awards, testimonials, guarantees, years of experience) in the visible text
+PASS [fr] redesign: section 03 (proof) is gone, no defensive copy about logos/certificates/results anywhere, and each of the 4 solution mocks carries the short sample tag
+PASS [fr] images: 16 (hero + 9 services + 4 solutions + process + why) in <picture> with AVIF + WebP srcsets, explicit width/height, descriptive alt in the page language; only the hero is eager (fetchpriority high), every other image lazy
+PASS [fr] geography: no country, city or region names anywhere (visible text, alt, meta, OG, JSON-LD areaServed, footer); the studio is positioned for all markets
+PASS [fr] bdi wrappers: none outside the Arabic page
+PASS [fr] schema matches the visible page: FAQ questions/answers, 9 offers = the 9 service names, WebPage and Organization descriptions come from the same source
+PASS [fr] schema carries no unsupported claims (ratings, awards, counts, guarantees)
+PASS [fr] semantic headings never skip a level and element ids are unique
+PASS [fr] structure: hero > services (9 visual cards in 3 groups, 4 priority) > solutions (4 device scenes) > process (4) > why (6 + 7 sectors) > FAQ > contact
+PASS [fr] performance (first load, phone): the hero is fetched at once and the other images stay lazy (≤ 6 of 16 near the fold, ≤ 120 KB of AVIF/WebP), ≤ 12 requests, ≤ 450 KB in total, layout shift ≈ 0
+PASS [fr] no horizontal scroll at 320/360/390/430/768/820/1024/1280/1440/1920
+PASS [fr] no Arabic text inside the FR interface (no mixed-language UI)
+PASS [fr] typeface is Cairo everywhere (body + headings) and the variable font file actually loaded
+PASS [fr] first Tab = skip link (visible on focus); Enter jumps to #main
+PASS [fr] keyboard focus visible on every focused control (outline) and reaches nav, language switcher, CTA
+PASS [fr] language switcher keeps the current section (#approach) in the target language
+PASS [fr] contact: only name, business email, service and project summary are required; company and website are optional inside a collapsed disclosure
+PASS [fr] contact: the page states exactly what 'Prepare' does (helper text bound to the button) and what happens next (3 steps), with a step-1-of-2 label
+PASS [fr] empty submit: 4 required fields flagged (company/website optional), summary shown, focus on first invalid, nothing prepared
+PASS [fr] bad email and bad website are caught with the localized messages (errors are linked with aria-describedby)
+PASS [fr] valid submit: prepared (not 'sent') state shown, localized message built (name/email/company/website/service/project), focus moved to it
+PASS [fr] honesty: the confirmation says the request is NOT sent yet, uses the step-2 label, has no success tick, and nothing was sent or opened automatically
+PASS [fr] WhatsApp link targets +213697236128 with the message; email link targets saberdigitpro@gmail.com with subject/body
+PASS [fr] copy button copies the message and announces it
+PASS [fr] edit returns to the form with the data kept (optional fields re-opened)
+PASS [fr] optional company/website left empty: omitted from the message, no dangling separator in the email subject
+PASS [fr] every 'Start with this service' CTA (9) pre-selects exactly its service in the form
+PASS [fr] mobile menu: every icon inside the open panel is a normal size (≤ 40px, never a giant arrow)
+PASS [fr] mobile: hamburger shown, panel hidden; opens (aria-expanded, focus inside, scroll locked); Escape closes and returns focus
+PASS [fr] mobile: tapping a panel link closes the menu and scrolls to the section
+PASS [fr] mobile 390: headline and primary CTA are inside the first screen; no component overflows the viewport; touch targets ≥ 36px
+PASS [fr] mobile 360px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 312px wide, one card column, buttons ≥ 44px
+PASS [fr] mobile 390px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 342px wide, one card column, buttons ≥ 44px
+PASS [fr] mobile 430px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 382px wide, one card column, buttons ≥ 44px
+PASS [fr] mobile 320: no element sticks out of the viewport and the menu button is fully visible
+PASS [fr] prefers-reduced-motion: content visible immediately, no running animations, no smooth scroll
+PASS [fr] no-JS: everything visible and readable; contact form falls back to a mailto action
+PASS [fr] axe (WCAG 2.2 AA + best practice) at 1440px: no violations
+PASS [fr] axe (WCAG 2.2 AA + best practice) at 390px: no violations
+PASS [ar] no console errors/warnings, no failed or 4xx requests
+PASS [ar] all requests same-origin (no third-party)
+PASS [ar] html lang/dir correct
+PASS [ar] localized title ≤ 65 chars and description 120–170 chars
+PASS [ar] canonical is self (production URL) and 3 hreflang + x-default (reciprocal set)
+PASS [ar] exactly one h1; og tags present (title, description, image, url, locale)
+PASS [ar] JSON-LD valid: Organization (9 offers, contact), WebSite, WebPage, FAQPage (8 Q&A)
+PASS [ar] no empty/dead links, every anchor target exists, every link/button has an accessible name
+PASS [ar] external links are exactly WhatsApp (wa.me/213697236128) and mailto:saberdigitpro@gmail.com
+PASS [ar] no lorem/TODO markers in the visible text
+PASS [ar] trust: no fabricated proof (client counts, ratings, awards, testimonials, guarantees, years of experience) in the visible text
+PASS [ar] redesign: section 03 (proof) is gone, no defensive copy about logos/certificates/results anywhere, and each of the 4 solution mocks carries the short sample tag
+PASS [ar] images: 16 (hero + 9 services + 4 solutions + process + why) in <picture> with AVIF + WebP srcsets, explicit width/height, descriptive alt in the page language; only the hero is eager (fetchpriority high), every other image lazy
+PASS [ar] geography: no country, city or region names anywhere (visible text, alt, meta, OG, JSON-LD areaServed, footer); the studio is positioned for all markets
+PASS [ar] bdi wrappers: only LTR English terms in parentheses inside Arabic text (never in options, links, buttons, attributes or JSON-LD)
+PASS [ar] schema matches the visible page: FAQ questions/answers, 9 offers = the 9 service names, WebPage and Organization descriptions come from the same source
+PASS [ar] schema carries no unsupported claims (ratings, awards, counts, guarantees)
+PASS [ar-terms] official terminology: every dictionary term is used and no old/awkward wording survives
+PASS [ar-terms] first mention of the key technical terms carries the English term in parentheses (Topic Clusters, CRO, Core Web Vitals)
+PASS [ar] semantic headings never skip a level and element ids are unique
+PASS [ar] structure: hero > services (9 visual cards in 3 groups, 4 priority) > solutions (4 device scenes) > process (4) > why (6 + 7 sectors) > FAQ > contact
+PASS [ar] performance (first load, phone): the hero is fetched at once and the other images stay lazy (≤ 6 of 16 near the fold, ≤ 120 KB of AVIF/WebP), ≤ 12 requests, ≤ 450 KB in total, layout shift ≈ 0
+PASS [ar] no horizontal scroll at 320/360/390/430/768/820/1024/1280/1440/1920
+PASS [ar-rtl] logo at inline-start (right), actions at left, hero visual on the left, headings right-aligned
+PASS [ar-rtl] Arabic typography: no letter-spacing/uppercase on eyebrow, Cairo headline font, select chevron on the left
+PASS [ar-rtl] no stray English sentences in the Arabic interface (no mixed-language UI)
+PASS [ar] typeface is Cairo everywhere (body + headings) and the variable font file actually loaded
+PASS [ar] first Tab = skip link (visible on focus); Enter jumps to #main
+PASS [ar] keyboard focus visible on every focused control (outline) and reaches nav, language switcher, CTA
+PASS [ar] language switcher keeps the current section (#approach) in the target language
+PASS [ar] contact: only name, business email, service and project summary are required; company and website are optional inside a collapsed disclosure
+PASS [ar] contact: the page states exactly what 'Prepare' does (helper text bound to the button) and what happens next (3 steps), with a step-1-of-2 label
+PASS [ar] empty submit: 4 required fields flagged (company/website optional), summary shown, focus on first invalid, nothing prepared
+PASS [ar] bad email and bad website are caught with the localized messages (errors are linked with aria-describedby)
+PASS [ar] valid submit: prepared (not 'sent') state shown, localized message built (name/email/company/website/service/project), focus moved to it
+PASS [ar] honesty: the confirmation says the request is NOT sent yet, uses the step-2 label, has no success tick, and nothing was sent or opened automatically
+PASS [ar] WhatsApp link targets +213697236128 with the message; email link targets saberdigitpro@gmail.com with subject/body
+PASS [ar] copy button copies the message and announces it
+PASS [ar] edit returns to the form with the data kept (optional fields re-opened)
+PASS [ar] optional company/website left empty: omitted from the message, no dangling separator in the email subject
+PASS [ar] every 'Start with this service' CTA (9) pre-selects exactly its service in the form
+PASS [ar] mobile menu: every icon inside the open panel is a normal size (≤ 40px, never a giant arrow)
+PASS [ar] mobile: hamburger shown, panel hidden; opens (aria-expanded, focus inside, scroll locked); Escape closes and returns focus
+PASS [ar] mobile: tapping a panel link closes the menu and scrolls to the section
+PASS [ar] mobile 390: headline and primary CTA are inside the first screen; no component overflows the viewport; touch targets ≥ 36px
+PASS [ar] mobile 360px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 312px wide, one card column, buttons ≥ 44px
+PASS [ar] mobile 390px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 342px wide, one card column, buttons ≥ 44px
+PASS [ar] mobile 430px: body text ≥ 16px (no small paragraphs), no clipped headings/buttons/chips, text then hero image stacked without overlap, hero image ≥ 382px wide, one card column, buttons ≥ 44px
+PASS [ar] mobile 320: no element sticks out of the viewport and the menu button is fully visible
+PASS [ar] prefers-reduced-motion: content visible immediately, no running animations, no smooth scroll
+PASS [ar] no-JS: everything visible and readable; contact form falls back to a mailto action
+PASS [ar] axe (WCAG 2.2 AA + best practice) at 1440px: no violations
+PASS [ar] axe (WCAG 2.2 AA + best practice) at 390px: no violations
+PASS [structure] FR page keeps exactly the same ids, anchor links and element/class structure as EN
+PASS [structure] AR page keeps exactly the same ids, anchor links and element/class structure as EN
+
+✓ all passed (157 passed)

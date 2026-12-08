@@ -1,0 +1,28 @@
+== 1 default diff -r
+diff -r EMPTY
+113
+SHA256 LISTS IDENTICAL (113 files)
+0
+== 2 custom SDP_BASE
+ok b33d8f0a ['lp/saber-digital-pro/index.html', 'lp/saber-digital-pro/fr/index.html', 'lp/saber-digital-pro/ar/index.html']
+custom diff -r EMPTY
+custom SHA IDENTICAL
+ok b33d8f0a ['lp/saber-digital-pro/index.html', 'lp/saber-digital-pro/fr/index.html', 'lp/saber-digital-pro/ar/index.html']
+restored EMPTY
+0
+== 3 --check
+OK check b33d8f0a: 7 ملفاً مطابقاً بايتاً ببايت
+exit=0
+FAIL: المخرجات الملتزمة لا تطابق المصدر — أعد تشغيل build.py:
+  - fr/index.html يختلف
+exit(tampered)=1
+Updated 1 path from the index
+OK check b33d8f0a: 7 ملفاً مطابقاً بايتاً ببايت
+exit(restored)=0
+FAIL: المخرجات الملتزمة لا تطابق المصدر — أعد تشغيل build.py:
+  - index.html يختلف
+  - fr/index.html يختلف
+exit(custom base vs committed)=1
+== 4 determinism
+DETERMINISTIC
+0
