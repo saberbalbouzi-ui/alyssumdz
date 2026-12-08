@@ -1,7 +1,7 @@
 """بناء الموقع كقاموس {مسار نسبي من جذر المخرجات: بايتات} ثم الكتابة/المقارنة. لا I/O أثناء التوليد، لذا يُستعمل نفسه في --check."""
 import hashlib, re
 
-from .config import HERE, LANGS, content, page_url, page_dir, pages
+from .config import HERE, LANGS, ACCOUNT, ACCOUNT_PAGES, content, page_url, page_dir, pages
 from .components import head, header, footer, rel
 from .sections import SECTIONS
 
@@ -17,10 +17,13 @@ def rtl_fixups(page):
     body_ = re.sub(r"<option[^>]*>.*?</option>", lambda m: re.sub(r"</?bdi[^>]*>", "", m.group(0)), body_, flags=re.S)   # <option> لا يقبل وسوماً داخلية
     return head_ + "<body>" + body_
 
-def render_page(page, lang, ver):
+def render_page(page, lang, ver, aver=None):
     c = content(lang); A = rel(lang, page)[0]
     body = "".join(SECTIONS[s](c, A) for s in page["sections"])
     html_ = (head(c, lang, ver, page) + header(c, lang, page) + body + footer(c, lang, page)).replace("JSVER", ver)
+    if aver:                                                  # حساب التاجر مفعَّل: رابط دخول/حسابي (يُحقن قبل إصلاحات RTL كي يمرّ بها)
+        from .account import inject_public
+        html_ = inject_public(html_, lang, page, aver)
     return rtl_fixups(html_) if lang == "ar" else html_
 
 def build_site():
@@ -30,10 +33,18 @@ def build_site():
     ver = version(css, js)
     files = {"assets/css/site.css": css.encode("utf-8"), "assets/js/site.js": js.encode("utf-8")}
     reg = pages()
+    aver = None
+    if ACCOUNT:                                               # M2–M4: صفحات الحساب + أصولها (العلم معطَّل افتراضياً ⇒ المخرج الحالي لا يتغيّر)
+        from .account import asset_files, asset_version, render_account_page
+        aver = asset_version(); files.update(asset_files())
     for page in reg:
         for lang in LANGS:
             d = page_dir(lang, page)
-            files[(d + "/" if d else "") + "index.html"] = render_page(page, lang, ver).encode("utf-8")
+            files[(d + "/" if d else "") + "index.html"] = render_page(page, lang, ver, aver).encode("utf-8")
+    if ACCOUNT:
+        for page in ACCOUNT_PAGES:                            # noindex: لا تدخل seo-urls.txt
+            for lang in LANGS:
+                files[page_dir(lang, page) + "/index.html"] = render_account_page(page, lang, ver, aver).encode("utf-8")
     files["seo-urls.txt"] = ("\n".join(page_url(l, p) for p in reg if p.get("indexable") for l in LANGS) + "\n").encode("utf-8")
     files["assets/favicon.svg"] = FAVICON.encode("utf-8")
     return files, ver

@@ -37,3 +37,23 @@ def page_dir(lang, page=None):
 def page_url(lang, page=None):
     d = page_dir(lang, page)
     return BASE + "/" + (d + "/" if d else "")
+
+
+# ───────── حساب التاجر (M2–M4): خلف علم SDP_ACCOUNT — معطَّل افتراضياً ليبقى المخرج الحالي مطابقاً بايتاً ببايت ─────────
+ACCOUNT = os.environ.get("SDP_ACCOUNT", "0") == "1"
+# خدمة الحساب: مشروع المنصة نفسه (alyssumdz). الرابط والمفتاح العام (publishable) آمنان للنشر العلني، وهما نفسهما في assets/js/config.js.
+# لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SDP_API_URL=http://127.0.0.1:PORT (محاكاة).
+API_URL = os.environ.get("SDP_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
+API_KEY = os.environ.get("SDP_API_KEY", "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h")
+# الدخول الاجتماعي مخفي افتراضياً (Google/Apple غير مفعَّلين في إعدادات Auth الحية): SDP_SOCIAL=google,apple. حتى مع العلم يتحقق الزر وقت التشغيل من /auth/v1/settings ولا يظهر إلا إن كان المزوّد مفعَّلاً فعلاً.
+SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "").split(",") if s in ("google", "apple")]
+# روابط الشروط والخصوصية (قرارا المالك D6/D12 معلّقان): بلا رابط تُعرض نصاً غير قابل للنقر ولا نُنشئ رابطاً ميتاً.
+TERMS_URL = os.environ.get("SDP_TERMS_URL", "")
+PRIVACY_URL = os.environ.get("SDP_PRIVACY_URL", "")
+ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account")]
+_ACC = {}
+def account_content(lang):
+    """نصوص صفحات الحساب من content/account.json (مفصولة عن content/<lang>.json كي لا تتغير مخرجات الصفحات العامة)."""
+    if not _ACC:
+        _ACC.update(json.load(open(HERE / "content" / "account.json", encoding="utf-8")))
+    return _ACC[lang]

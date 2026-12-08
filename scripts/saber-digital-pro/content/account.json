@@ -1,0 +1,605 @@
+{
+ "en": {
+  "title": {
+   "login": "Sign in",
+   "register": "Create your account",
+   "reset": "Reset your password",
+   "verify": "Confirming your email",
+   "account": "My account"
+  },
+  "desc": "Your SABER DIGITAL PRO client area.",
+  "ui": {
+   "backSite": "Back to the website",
+   "signin": "Sign in",
+   "signup": "Create account",
+   "signout": "Sign out",
+   "myaccount": "My account",
+   "email": "Email address",
+   "password": "Password",
+   "password2": "Repeat the password",
+   "newPassword": "New password",
+   "forgot": "Forgot your password?",
+   "noAccount": "No account yet?",
+   "haveAccount": "Already have an account?",
+   "loading": "Loading…",
+   "retry": "Try again",
+   "language": "Language",
+   "passwordHint": "At least 8 characters.",
+   "show": "Show",
+   "hide": "Hide",
+   "close": "Close",
+   "remember": "Remember me",
+   "or": "or",
+   "google": "Continue with Google",
+   "apple": "Continue with Apple",
+   "terms": "Terms",
+   "privacy": "Privacy",
+   "rights": "© 2026 SABER DIGITAL PRO. All rights reserved.",
+   "showPw": "Show password",
+   "hidePw": "Hide password",
+   "langLabel": "Language"
+  },
+  "register": {
+   "lead": "Create an account to request your store and follow it step by step.",
+   "submit": "Create my account",
+   "doneTitle": "Check your email",
+   "doneBody": "If this address can be registered, we have sent a confirmation link to it. Open the link, then sign in. Nothing else is needed on your side.",
+   "doneLogin": "Go to sign in"
+  },
+  "login": {
+   "lead": "Enter your email and password to sign in.",
+   "submit": "Sign in",
+   "unconfirmed": "Please confirm your email first: open the link we sent you.",
+   "resend": "Send the confirmation link again",
+   "resent": "If this address is waiting for confirmation, a new link has been sent.",
+   "enterCode": "Enter the confirmation code"
+  },
+  "reset": {
+   "lead": "Enter your email address and we will send you a link to choose a new password.",
+   "submit": "Send the link",
+   "sent": "If an account exists for this address, a link has been sent.",
+   "newLead": "Choose a new password for your account.",
+   "newSubmit": "Save the new password",
+   "done": "Your password has been changed. You can sign in now.",
+   "expired": "This link is invalid or has expired. Request a new one."
+  },
+  "verify": {
+   "working": "Confirming your email…",
+   "ok": "Your email is confirmed. Taking you to your account…",
+   "expired": "This link is invalid or has expired. Sign in to request a new one.",
+   "toLogin": "Go to sign in"
+  },
+  "account": {
+   "tabs": {
+    "sites": "My sites",
+    "request": "Request a store",
+    "support": "Support"
+   },
+   "hello": "Signed in as",
+   "sites": {
+    "title": "My sites",
+    "empty": "You have no site yet.",
+    "emptyCta": "Request your first store",
+    "refresh": "Refresh",
+    "cancel": "Cancel the request",
+    "cancelAsk": "Cancel this request?",
+    "open": "Open the dashboard",
+    "ownerNote": "You sign in to the dashboard with the owner password you chose when your store was installed.",
+    "manual": "Your store is prepared by our team, step by step. You will see its status here as soon as it changes.",
+    "domain": "Domain",
+    "requestedOn": "Requested on"
+   },
+   "stage": {
+    "review": "Under review",
+    "received": "Received",
+    "waiting": "We need information from you",
+    "provisioning": "Being prepared",
+    "ready": "Ready",
+    "rejected": "Not accepted",
+    "cancelled": "Cancelled",
+    "suspended": "Suspended",
+    "deleting": "Being removed"
+   },
+   "stageText": {
+    "review": "We have your request and will review it shortly.",
+    "received": "Our team has opened your request.",
+    "waiting": "Open the support tab: we asked you for details.",
+    "provisioning": "Your store is being set up. This is done by hand, so it can take some time.",
+    "ready": "Your store is ready.",
+    "rejected": "This request was not accepted. Open the support tab if you want to know why.",
+    "cancelled": "You cancelled this request.",
+    "suspended": "This site is suspended. Contact support.",
+    "deleting": "This site is scheduled for removal."
+   },
+   "request": {
+    "title": "Request a store",
+    "lead": "Tell us what you need. Our team prepares your store by hand and answers on the request.",
+    "name": "Store name",
+    "sub": "Short name for the address",
+    "subHint": "Latin letters, digits and dashes, 3 to 40 characters.",
+    "kind": "Type of store",
+    "kinds": {
+     "ask": "I am not sure yet",
+     "physical": "Physical products (delivery)",
+     "digital": "Digital products"
+    },
+    "mode": "Address",
+    "modes": {
+     "platform": "An address provided with the service",
+     "own": "A domain I already own",
+     "request": "Help me get a domain"
+    },
+    "domain": "Your domain",
+    "submit": "Send the request",
+    "sent": "Your request was sent. It is under review.",
+    "seeSites": "See my sites"
+   },
+   "support": {
+    "title": "Support",
+    "empty": "No messages yet.",
+    "new": "New message",
+    "subject": "Subject",
+    "body": "Your message",
+    "kind": "Type",
+    "kinds": {
+     "support": "Question or problem",
+     "billing": "Billing"
+    },
+    "send": "Send",
+    "sent": "Your message was sent.",
+    "reply": "Your reply",
+    "replySend": "Send the reply",
+    "status": {
+     "new": "New",
+     "open": "In progress",
+     "waiting": "Waiting for you",
+     "resolved": "Closed",
+     "rejected": "Closed"
+    },
+    "you": "You",
+    "team": "Our team"
+   }
+  },
+  "err": {
+   "invalid_credentials": "Wrong email or password.",
+   "email_not_confirmed": "Please confirm your email first.",
+   "weak_password": "This password is too weak. Use at least 8 characters, with letters and digits.",
+   "rate_limit": "Too many attempts. Please wait a few minutes and try again.",
+   "signup_disabled": "Registration is closed at the moment.",
+   "validation": "Please check the information you entered.",
+   "generic": "Something went wrong. Please try again.",
+   "network": "Connection problem. Check your internet and try again.",
+   "not_signed_in": "Your session has ended. Please sign in again.",
+   "mismatch": "The two passwords are different.",
+   "required": "Please fill in this field.",
+   "bad_name": "Enter a store name (2 to 120 characters).",
+   "bad_sub": "The short name is not valid: use 3 to 40 Latin letters, digits or dashes.",
+   "sub_reserved": "This short name is reserved. Choose another one.",
+   "sub_taken": "This short name is already taken. Choose another one.",
+   "bad_domain": "The domain is not valid.",
+   "too_many_open": "You already have three open requests. Wait for them to be processed or cancel one.",
+   "rate_limited": "Too many requests in a short time. Please try again later.",
+   "not_found": "This item was not found.",
+   "bad_subject": "Enter a subject (2 to 200 characters).",
+   "bad_body": "The message is empty or too long.",
+   "too_long": "The message is too long.",
+   "bad_kind": "This choice is not valid.",
+   "bad_mode": "This choice is not valid.",
+   "otp_invalid": "This code is wrong or has expired. Check it or request a new one.",
+   "otp_empty": "Enter the code from your email."
+  },
+  "otp": {
+   "title": "Confirm your email",
+   "lead": "Enter the code we sent to",
+   "code": "Confirmation code",
+   "submit": "Confirm",
+   "resend": "Send a new code",
+   "resendIn": "Send a new code in {s}s",
+   "change": "Change email",
+   "resent": "If this address is waiting for confirmation, a new code has been sent.",
+   "hint": "Check your spam folder if you do not see it."
+  }
+ },
+ "fr": {
+  "title": {
+   "login": "Se connecter",
+   "register": "Créer votre compte",
+   "reset": "Réinitialiser le mot de passe",
+   "verify": "Confirmation de l'e-mail",
+   "account": "Mon compte"
+  },
+  "desc": "Votre espace client SABER DIGITAL PRO.",
+  "ui": {
+   "backSite": "Retour au site",
+   "signin": "Connexion",
+   "signup": "Créer un compte",
+   "signout": "Se déconnecter",
+   "myaccount": "Mon compte",
+   "email": "Adresse e-mail",
+   "password": "Mot de passe",
+   "password2": "Répétez le mot de passe",
+   "newPassword": "Nouveau mot de passe",
+   "forgot": "Mot de passe oublié ?",
+   "noAccount": "Pas encore de compte ?",
+   "haveAccount": "Vous avez déjà un compte ?",
+   "loading": "Chargement…",
+   "retry": "Réessayer",
+   "language": "Langue",
+   "passwordHint": "Au moins 8 caractères.",
+   "show": "Afficher",
+   "hide": "Masquer",
+   "close": "Fermer",
+   "remember": "Se souvenir de moi",
+   "or": "ou",
+   "google": "Continuer avec Google",
+   "apple": "Continuer avec Apple",
+   "terms": "Conditions",
+   "privacy": "Confidentialité",
+   "rights": "© 2026 SABER DIGITAL PRO. Tous droits réservés.",
+   "showPw": "Afficher le mot de passe",
+   "hidePw": "Masquer le mot de passe",
+   "langLabel": "Langue"
+  },
+  "register": {
+   "lead": "Créez un compte pour demander votre boutique et suivre sa mise en place étape par étape.",
+   "submit": "Créer mon compte",
+   "doneTitle": "Vérifiez votre e-mail",
+   "doneBody": "Si cette adresse peut être enregistrée, nous lui avons envoyé un lien de confirmation. Ouvrez le lien, puis connectez-vous. Rien d'autre n'est nécessaire de votre côté.",
+   "doneLogin": "Aller à la connexion"
+  },
+  "login": {
+   "lead": "Saisissez votre e-mail et votre mot de passe pour vous connecter.",
+   "submit": "Se connecter",
+   "unconfirmed": "Confirmez d'abord votre e-mail : ouvrez le lien que nous vous avons envoyé.",
+   "resend": "Renvoyer le lien de confirmation",
+   "resent": "Si cette adresse attend une confirmation, un nouveau lien a été envoyé.",
+   "enterCode": "Saisir le code de confirmation"
+  },
+  "reset": {
+   "lead": "Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+   "submit": "Envoyer le lien",
+   "sent": "Si un compte existe pour cette adresse, un lien a été envoyé.",
+   "newLead": "Choisissez un nouveau mot de passe pour votre compte.",
+   "newSubmit": "Enregistrer le nouveau mot de passe",
+   "done": "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
+   "expired": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
+  },
+  "verify": {
+   "working": "Confirmation de votre e-mail…",
+   "ok": "Votre e-mail est confirmé. Redirection vers votre compte…",
+   "expired": "Ce lien est invalide ou a expiré. Connectez-vous pour en demander un nouveau.",
+   "toLogin": "Aller à la connexion"
+  },
+  "account": {
+   "tabs": {
+    "sites": "Mes sites",
+    "request": "Demander une boutique",
+    "support": "Assistance"
+   },
+   "hello": "Connecté en tant que",
+   "sites": {
+    "title": "Mes sites",
+    "empty": "Vous n'avez pas encore de site.",
+    "emptyCta": "Demander votre première boutique",
+    "refresh": "Actualiser",
+    "cancel": "Annuler la demande",
+    "cancelAsk": "Annuler cette demande ?",
+    "open": "Ouvrir le tableau de bord",
+    "ownerNote": "Vous vous connectez au tableau de bord avec le mot de passe propriétaire choisi lors de l'installation de votre boutique.",
+    "manual": "Votre boutique est préparée par notre équipe, étape par étape. Son statut s'affichera ici dès qu'il change.",
+    "domain": "Domaine",
+    "requestedOn": "Demandé le"
+   },
+   "stage": {
+    "review": "En cours d'examen",
+    "received": "Reçue",
+    "waiting": "Nous avons besoin d'informations",
+    "provisioning": "En préparation",
+    "ready": "Prête",
+    "rejected": "Non acceptée",
+    "cancelled": "Annulée",
+    "suspended": "Suspendue",
+    "deleting": "En cours de suppression"
+   },
+   "stageText": {
+    "review": "Nous avons bien reçu votre demande et allons l'examiner rapidement.",
+    "received": "Notre équipe a ouvert votre demande.",
+    "waiting": "Ouvrez l'onglet Assistance : nous vous avons demandé des précisions.",
+    "provisioning": "Votre boutique est en cours de mise en place. C'est un travail manuel : cela peut prendre un peu de temps.",
+    "ready": "Votre boutique est prête.",
+    "rejected": "Cette demande n'a pas été acceptée. Ouvrez l'onglet Assistance pour en connaître la raison.",
+    "cancelled": "Vous avez annulé cette demande.",
+    "suspended": "Ce site est suspendu. Contactez l'assistance.",
+    "deleting": "La suppression de ce site est programmée."
+   },
+   "request": {
+    "title": "Demander une boutique",
+    "lead": "Dites-nous ce dont vous avez besoin. Notre équipe prépare votre boutique à la main et répond sur la demande.",
+    "name": "Nom de la boutique",
+    "sub": "Nom court pour l'adresse",
+    "subHint": "Lettres latines, chiffres et tirets, de 3 à 40 caractères.",
+    "kind": "Type de boutique",
+    "kinds": {
+     "ask": "Je ne sais pas encore",
+     "physical": "Produits physiques (livraison)",
+     "digital": "Produits numériques"
+    },
+    "mode": "Adresse",
+    "modes": {
+     "platform": "Une adresse fournie avec le service",
+     "own": "Un domaine que je possède déjà",
+     "request": "Aidez-moi à obtenir un domaine"
+    },
+    "domain": "Votre domaine",
+    "submit": "Envoyer la demande",
+    "sent": "Votre demande a été envoyée. Elle est en cours d'examen.",
+    "seeSites": "Voir mes sites"
+   },
+   "support": {
+    "title": "Assistance",
+    "empty": "Aucun message pour le moment.",
+    "new": "Nouveau message",
+    "subject": "Objet",
+    "body": "Votre message",
+    "kind": "Type",
+    "kinds": {
+     "support": "Question ou problème",
+     "billing": "Facturation"
+    },
+    "send": "Envoyer",
+    "sent": "Votre message a été envoyé.",
+    "reply": "Votre réponse",
+    "replySend": "Envoyer la réponse",
+    "status": {
+     "new": "Nouveau",
+     "open": "En cours",
+     "waiting": "En attente de votre réponse",
+     "resolved": "Clos",
+     "rejected": "Clos"
+    },
+    "you": "Vous",
+    "team": "Notre équipe"
+   }
+  },
+  "err": {
+   "invalid_credentials": "E-mail ou mot de passe incorrect.",
+   "email_not_confirmed": "Confirmez d'abord votre e-mail.",
+   "weak_password": "Ce mot de passe est trop faible. Utilisez au moins 8 caractères, avec des lettres et des chiffres.",
+   "rate_limit": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
+   "signup_disabled": "Les inscriptions sont fermées pour le moment.",
+   "validation": "Vérifiez les informations saisies.",
+   "generic": "Une erreur s'est produite. Veuillez réessayer.",
+   "network": "Problème de connexion. Vérifiez votre connexion internet et réessayez.",
+   "not_signed_in": "Votre session a expiré. Veuillez vous reconnecter.",
+   "mismatch": "Les deux mots de passe sont différents.",
+   "required": "Veuillez remplir ce champ.",
+   "bad_name": "Saisissez un nom de boutique (2 à 120 caractères).",
+   "bad_sub": "Le nom court n'est pas valide : 3 à 40 lettres latines, chiffres ou tirets.",
+   "sub_reserved": "Ce nom court est réservé. Choisissez-en un autre.",
+   "sub_taken": "Ce nom court est déjà pris. Choisissez-en un autre.",
+   "bad_domain": "Le domaine n'est pas valide.",
+   "too_many_open": "Vous avez déjà trois demandes ouvertes. Attendez leur traitement ou annulez-en une.",
+   "rate_limited": "Trop de demandes en peu de temps. Réessayez plus tard.",
+   "not_found": "Cet élément est introuvable.",
+   "bad_subject": "Saisissez un objet (2 à 200 caractères).",
+   "bad_body": "Le message est vide ou trop long.",
+   "too_long": "Le message est trop long.",
+   "bad_kind": "Ce choix n'est pas valide.",
+   "bad_mode": "Ce choix n'est pas valide.",
+   "otp_invalid": "Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.",
+   "otp_empty": "Saisissez le code reçu par e-mail."
+  },
+  "otp": {
+   "title": "Confirmez votre e-mail",
+   "lead": "Saisissez le code envoyé à",
+   "code": "Code de confirmation",
+   "submit": "Confirmer",
+   "resend": "Envoyer un nouveau code",
+   "resendIn": "Nouveau code dans {s} s",
+   "change": "Changer d'e-mail",
+   "resent": "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé.",
+   "hint": "Pensez à vérifier vos courriers indésirables."
+  }
+ },
+ "ar": {
+  "title": {
+   "login": "تسجيل الدخول",
+   "register": "إنشاء حسابك",
+   "reset": "استعادة كلمة المرور",
+   "verify": "تأكيد بريدك الإلكتروني",
+   "account": "حسابي"
+  },
+  "desc": "منطقة العميل في SABER DIGITAL PRO.",
+  "ui": {
+   "backSite": "العودة إلى الموقع",
+   "signin": "تسجيل الدخول",
+   "signup": "إنشاء حساب",
+   "signout": "تسجيل الخروج",
+   "myaccount": "حسابي",
+   "email": "البريد الإلكتروني",
+   "password": "كلمة المرور",
+   "password2": "أعد كتابة كلمة المرور",
+   "newPassword": "كلمة المرور الجديدة",
+   "forgot": "نسيت كلمة المرور؟",
+   "noAccount": "ليس لديك حساب؟",
+   "haveAccount": "لديك حساب بالفعل؟",
+   "loading": "جارٍ التحميل…",
+   "retry": "حاول مجدداً",
+   "language": "اللغة",
+   "passwordHint": "8 أحرف على الأقل.",
+   "show": "إظهار",
+   "hide": "إخفاء",
+   "close": "إغلاق",
+   "remember": "تذكّرني",
+   "or": "أو",
+   "google": "المتابعة بحساب Google",
+   "apple": "المتابعة بحساب Apple",
+   "terms": "الشروط",
+   "privacy": "الخصوصية",
+   "rights": "© 2026 SABER DIGITAL PRO — جميع الحقوق محفوظة",
+   "showPw": "إظهار كلمة المرور",
+   "hidePw": "إخفاء كلمة المرور",
+   "langLabel": "اللغة"
+  },
+  "register": {
+   "lead": "أنشئ حساباً لتطلب متجرك وتتابع تجهيزه خطوة بخطوة.",
+   "submit": "إنشاء حسابي",
+   "doneTitle": "تحقّق من بريدك",
+   "doneBody": "إن كان هذا العنوان قابلاً للتسجيل فقد أرسلنا إليه رابط تأكيد. افتح الرابط ثم سجّل الدخول. لا يلزمك شيء آخر.",
+   "doneLogin": "الانتقال إلى تسجيل الدخول"
+  },
+  "login": {
+   "lead": "أدخل بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول.",
+   "submit": "دخول",
+   "unconfirmed": "أكّد بريدك أولاً: افتح الرابط الذي أرسلناه إليك.",
+   "resend": "إعادة إرسال رابط التأكيد",
+   "resent": "إن كان هذا العنوان بانتظار التأكيد فقد أُرسل إليه رابط جديد.",
+   "enterCode": "أدخل رمز التأكيد"
+  },
+  "reset": {
+   "lead": "اكتب بريدك الإلكتروني وسنرسل إليك رابطاً لاختيار كلمة مرور جديدة.",
+   "submit": "إرسال الرابط",
+   "sent": "إن كان هناك حساب بهذا العنوان فقد أُرسل إليه رابط.",
+   "newLead": "اختر كلمة مرور جديدة لحسابك.",
+   "newSubmit": "حفظ كلمة المرور الجديدة",
+   "done": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+   "expired": "هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً."
+  },
+  "verify": {
+   "working": "جارٍ تأكيد بريدك…",
+   "ok": "تم تأكيد بريدك. ننقلك إلى حسابك…",
+   "expired": "هذا الرابط غير صالح أو انتهت صلاحيته. سجّل الدخول لتطلب رابطاً جديداً.",
+   "toLogin": "الانتقال إلى تسجيل الدخول"
+  },
+  "account": {
+   "tabs": {
+    "sites": "مواقعي",
+    "request": "اطلب متجراً",
+    "support": "الدعم"
+   },
+   "hello": "مسجَّل الدخول بـ",
+   "sites": {
+    "title": "مواقعي",
+    "empty": "ليس لديك موقع بعد.",
+    "emptyCta": "اطلب متجرك الأول",
+    "refresh": "تحديث",
+    "cancel": "إلغاء الطلب",
+    "cancelAsk": "هل تريد إلغاء هذا الطلب؟",
+    "open": "افتح لوحة التحكم",
+    "ownerNote": "تدخل إلى لوحة التحكم بكلمة مرور المالك التي اخترتها عند تثبيت متجرك.",
+    "manual": "يجهّز فريقنا متجرك يدوياً خطوة بخطوة. ستظهر حالته هنا فور تغيّرها.",
+    "domain": "النطاق",
+    "requestedOn": "تاريخ الطلب"
+   },
+   "stage": {
+    "review": "قيد المراجعة",
+    "received": "تم الاستلام",
+    "waiting": "نحتاج معلومات منك",
+    "provisioning": "قيد التجهيز",
+    "ready": "جاهز",
+    "rejected": "لم يُقبل",
+    "cancelled": "مُلغى",
+    "suspended": "موقوف",
+    "deleting": "قيد الحذف"
+   },
+   "stageText": {
+    "review": "استلمنا طلبك وسنراجعه قريباً.",
+    "received": "فتح فريقنا طلبك.",
+    "waiting": "افتح تبويب الدعم: طلبنا منك تفاصيل.",
+    "provisioning": "يجري تجهيز متجرك. التجهيز يدوي، لذا قد يستغرق بعض الوقت.",
+    "ready": "متجرك جاهز.",
+    "rejected": "لم يُقبل هذا الطلب. افتح تبويب الدعم إن أردت معرفة السبب.",
+    "cancelled": "ألغيتَ هذا الطلب.",
+    "suspended": "هذا الموقع موقوف. تواصل مع الدعم.",
+    "deleting": "حذف هذا الموقع مجدول."
+   },
+   "request": {
+    "title": "اطلب متجراً",
+    "lead": "أخبرنا بما تحتاجه. يجهّز فريقنا متجرك يدوياً ويردّ على الطلب.",
+    "name": "اسم المتجر",
+    "sub": "اسم قصير للعنوان",
+    "subHint": "أحرف لاتينية وأرقام وشرطات، من 3 إلى 40 خانة.",
+    "kind": "نوع المتجر",
+    "kinds": {
+     "ask": "لست متأكداً بعد",
+     "physical": "منتجات مادية (توصيل)",
+     "digital": "منتجات رقمية"
+    },
+    "mode": "العنوان",
+    "modes": {
+     "platform": "عنوان يأتي مع الخدمة",
+     "own": "نطاق أملكه",
+     "request": "ساعدوني في الحصول على نطاق"
+    },
+    "domain": "نطاقك",
+    "submit": "إرسال الطلب",
+    "sent": "أُرسل طلبك وهو قيد المراجعة.",
+    "seeSites": "عرض مواقعي"
+   },
+   "support": {
+    "title": "الدعم",
+    "empty": "لا رسائل بعد.",
+    "new": "رسالة جديدة",
+    "subject": "الموضوع",
+    "body": "رسالتك",
+    "kind": "النوع",
+    "kinds": {
+     "support": "سؤال أو مشكلة",
+     "billing": "الفوترة"
+    },
+    "send": "إرسال",
+    "sent": "أُرسلت رسالتك.",
+    "reply": "ردّك",
+    "replySend": "إرسال الردّ",
+    "status": {
+     "new": "جديدة",
+     "open": "قيد المعالجة",
+     "waiting": "بانتظار ردّك",
+     "resolved": "مغلقة",
+     "rejected": "مغلقة"
+    },
+    "you": "أنت",
+    "team": "فريقنا"
+   }
+  },
+  "err": {
+   "invalid_credentials": "البريد أو كلمة المرور غير صحيحين.",
+   "email_not_confirmed": "أكّد بريدك الإلكتروني أولاً.",
+   "weak_password": "كلمة المرور ضعيفة. استعمل 8 أحرف على الأقل مع حروف وأرقام.",
+   "rate_limit": "محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.",
+   "signup_disabled": "التسجيل مغلق حالياً.",
+   "validation": "تحقّق من المعلومات التي أدخلتها.",
+   "generic": "حدث خطأ. حاول مجدداً.",
+   "network": "مشكلة في الاتصال. تحقّق من الإنترنت ثم أعد المحاولة.",
+   "not_signed_in": "انتهت جلستك. سجّل الدخول من جديد.",
+   "mismatch": "كلمتا المرور مختلفتان.",
+   "required": "املأ هذا الحقل.",
+   "bad_name": "اكتب اسم المتجر (من 2 إلى 120 حرفاً).",
+   "bad_sub": "الاسم القصير غير صالح: من 3 إلى 40 حرفاً لاتينياً أو رقماً أو شرطة.",
+   "sub_reserved": "هذا الاسم القصير محجوز. اختر غيره.",
+   "sub_taken": "هذا الاسم القصير مستعمل. اختر غيره.",
+   "bad_domain": "النطاق غير صالح.",
+   "too_many_open": "لديك ثلاثة طلبات مفتوحة بالفعل. انتظر معالجتها أو ألغِ أحدها.",
+   "rate_limited": "طلبات كثيرة في وقت قصير. حاول لاحقاً.",
+   "not_found": "العنصر غير موجود.",
+   "bad_subject": "اكتب موضوعاً (من 2 إلى 200 حرف).",
+   "bad_body": "الرسالة فارغة أو طويلة جداً.",
+   "too_long": "الرسالة طويلة جداً.",
+   "bad_kind": "هذا الاختيار غير صالح.",
+   "bad_mode": "هذا الاختيار غير صالح.",
+   "otp_invalid": "الرمز غير صحيح أو انتهت صلاحيته. راجعه أو اطلب رمزاً جديداً.",
+   "otp_empty": "أدخل الرمز الوارد في بريدك."
+  },
+  "otp": {
+   "title": "أكّد بريدك الإلكتروني",
+   "lead": "أدخل الرمز المرسَل إلى",
+   "code": "رمز التأكيد",
+   "submit": "تأكيد",
+   "resend": "إرسال رمز جديد",
+   "resendIn": "رمز جديد بعد {s} ث",
+   "change": "تغيير البريد",
+   "resent": "إن كان هذا البريد بانتظار التأكيد فقد أُرسل إليه رمز جديد.",
+   "hint": "تحقّق من مجلد الرسائل غير المرغوبة إن لم تجده."
+  }
+ }
+}

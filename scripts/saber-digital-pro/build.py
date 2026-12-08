@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """SABER DIGITAL PRO — بوابة ثلاثية اللغة (EN/FR/AR): lp/saber-digital-pro/**
 التشغيل:  python3 scripts/saber-digital-pro/build.py            ← يبني ويكتب المخرجات
+          python3 scripts/saber-digital-pro/build.py --out DIR  ← يكتب في مجلد آخر (للاختبار؛ مع SDP_ACCOUNT=1 يشمل صفحات الحساب)
+          SDP_ACCOUNT=1 ...                                     ← يُفعِّل صفحات حساب التاجر (معطَّل افتراضياً: المخرج الملتزم لا يتغيّر)
           python3 scripts/saber-digital-pro/build.py --check    ← يبني في الذاكرة ويقارن مع الملتزم بايتاً ببايت (خروج 0/1)
 اختياري: SDP_BASE=https://نطاق/مسار لتغيير الروابط المطلقة (canonical/hreflang/OG/JSON-LD).
 المصدر: pages.json (سجلّ الصفحات) + content/{en,fr,ar}.json + css/site.css + js/site.js؛ المنطق في الحزمة sdp/ (config/components/sections/render).
@@ -20,9 +22,13 @@ def main(argv):
             return 1
         print(f"OK check {ver}: {len(files)} ملفاً مطابقاً بايتاً ببايت")
         return 0
-    write_site(files, OUT)
+    target = OUT
+    if "--out" in argv:
+        import pathlib
+        target = pathlib.Path(argv[argv.index("--out") + 1]).resolve()
+    write_site(files, target)
     outs = [(page_dir(l, p) + "/" if page_dir(l, p) else "") + "index.html" for p in pages() for l in LANGS]
-    print("ok", ver, [str((OUT / o).relative_to(ROOT)) for o in outs])
+    print("ok", ver, len(files), "ملفاً →", target)
     return 0
 
 if __name__ == "__main__":
