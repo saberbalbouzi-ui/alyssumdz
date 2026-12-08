@@ -1,0 +1,1 @@
+psql:/home/user/alyssumdz/.claude/worktrees/agent-a03128a59850c9b93/platform/supabase/hardening-v02.sql:96: NOTICE:  trigger "saas_sites_verify" for relation "public.saas_sites" does not exist, skipping

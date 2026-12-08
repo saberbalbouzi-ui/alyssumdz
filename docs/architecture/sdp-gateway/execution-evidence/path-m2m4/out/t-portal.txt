@@ -1,0 +1,131 @@
+Output format is unaligned.
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 3
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+RESULT|P1.anon-denied.public.portal_my_sites()::te|PASS|ERR[42501]:permission denied for function portal_my_sites
+RESULT|P1.anon-denied.public.portal_my_tickets()::|PASS|ERR[42501]:permission denied for function portal_my_tickets
+RESULT|P1.anon-denied.public.portal_request_site('|PASS|ERR[42501]:permission denied for function portal_request_site
+RESULT|P1.anon-denied.public.portal_cancel_request|PASS|ERR[42501]:permission denied for function portal_cancel_request
+RESULT|P1.anon-denied.public.portal_open_ticket('s|PASS|ERR[42501]:permission denied for function portal_open_ticket
+RESULT|P1.anon-denied.public.portal_ticket_reply('|PASS|ERR[42501]:permission denied for function portal_ticket_reply
+RESULT|P1.anon-denied.public.saas_admin_link_owner|PASS|ERR[42501]:permission denied for function saas_admin_link_owner
+RESULT|P2.unconfirmed-cannot-request|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|P2.ghost-uid-cannot-request|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|P2.unconfirmed-cannot-list|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|P2.no-rows-created|PASS|
+RESULT|P3.request-ok|PASS|{"ok": true, "stage": "review", "site_id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "ticket_num": 3}
+RESULT|P3.site-requested-and-owned|PASS|requested/myshop-a/-/true
+RESULT|P3.ticket-opened-by-and-payload|PASS|
+RESULT|P3.same-customer-reused|PASS|
+RESULT|P4.B-sees-no-sites|PASS|{"ok": true, "sites": []}
+RESULT|P4.A-sees-own-only|PASS|{"ok": true, "sites": [{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}]}
+RESULT|P4.B-cancel-A-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|P4.A-site-unchanged-after-B-cancel|PASS|
+RESULT|P4.B-reply-A-ticket-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|P4.B-sees-no-tickets|PASS|{"ok": true, "tickets": []}
+RESULT|P4.B-ticket-on-A-site-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|P4.A-ticket-on-B-site-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|P5.A-reads-0.saas_customers|PASS|0
+RESULT|P5.B-reads-0.saas_customers|PASS|
+RESULT|P5.anon-denied.saas_customers|PASS|ERR[42501]:permission denied for table saas_customers
+RESULT|P5.A-reads-0.saas_sites|PASS|0
+RESULT|P5.B-reads-0.saas_sites|PASS|
+RESULT|P5.anon-denied.saas_sites|PASS|ERR[42501]:permission denied for table saas_sites
+RESULT|P5.A-reads-0.saas_tickets|PASS|0
+RESULT|P5.B-reads-0.saas_tickets|PASS|
+RESULT|P5.anon-denied.saas_tickets|PASS|ERR[42501]:permission denied for table saas_tickets
+RESULT|P5.A-reads-0.saas_messages|PASS|0
+RESULT|P5.B-reads-0.saas_messages|PASS|
+RESULT|P5.anon-denied.saas_messages|PASS|ERR[42501]:permission denied for table saas_messages
+RESULT|P5.A-cannot-self-activate-direct|PASS|
+RESULT|P5.A-cannot-insert-site|PASS|ERR[42501]:new row violates row-level security policy for table "saas_sites"
+RESULT|P5.A-cannot-link-owner-direct|PASS|
+RESULT|P5.A-cannot-delete-B-site|PASS|
+RESULT|P5.A-site-still-requested-no-origin|PASS|
+RESULT|P6.sites-keys-whitelist|PASS|{"ok": true, "sites": [{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}]}
+RESULT|P6.sites-no-secret-words|PASS|
+RESULT|P6.tickets-keys-whitelist|PASS|{"ok": true, "tickets": [{"id": "eb8c7ec3-c172-42b3-9361-81398f206820", "num": 3, "kind": "site_create", "status": "new", "site_id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "subject": "طلب موقع
+RESULT|P7.reject.x:bad_name|PASS|{"ok": false, "error": "bad_name"}
+RESULT|P7.reject.Ab:bad_sub|PASS|{"ok": false, "error": "bad_sub"}
+RESULT|P7.reject.a_b:bad_sub|PASS|{"ok": false, "error": "bad_sub"}
+RESULT|P7.reject.-ab:bad_sub|PASS|{"ok": false, "error": "bad_sub"}
+RESULT|P7.reject.a--b:bad_sub|PASS|{"ok": false, "error": "bad_sub"}
+RESULT|P7.reject.admin:sub_reserved|PASS|{"ok": false, "error": "sub_reserved"}
+RESULT|P7.reject.www:sub_reserved|PASS|{"ok": false, "error": "sub_reserved"}
+RESULT|P7.reject.myshop-a:sub_taken|PASS|{"ok": false, "error": "sub_taken"}
+RESULT|P7.reject.site-a:sub_taken|PASS|{"ok": false, "error": "sub_taken"}
+RESULT|P7.reject.bad_kind|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P7.reject.bad_mode|PASS|{"ok": false, "error": "bad_mode"}
+RESULT|P7.reject.bad_domain|PASS|{"ok": false, "error": "bad_domain"}
+RESULT|P7.reject.bad_domain_xss|PASS|{"ok": false, "error": "bad_domain"}
+RESULT|P7.own-domain-ok-no-sub|PASS|{"ok": true, "stage": "review", "site_id": "f459cd5b-4ed3-4179-9591-d3084e73bf6f", "ticket_num": 4}
+RESULT|P8.stage.requested+new+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}
+RESULT|P8.stage.requested+open+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "received", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}
+RESULT|P8.stage.requested+waiting+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "waiting", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}
+RESULT|P8.stage.provisioning+open+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "domain_status": "none"}
+RESULT|P8.stage.active+resolved+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.active+resolved+http://shop.example|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.active+resolved+https://shop.example/x|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.active+resolved+https://shop.example|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "ready", "origin": "https://shop.example", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.suspended+resolved+https://shop.example|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "suspended", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.deleting+resolved+https://shop.example|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "deleting", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.deleted+rejected+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "rejected", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P8.stage.deleted+resolved+no-origin|PASS|{"id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "sub": "myshop-a", "name": "متجر أ", "stage": "cancelled", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.628672+00:00", "domain_status": "none"}
+RESULT|P9.c-request-1-ok|PASS|{"ok": true, "stage": "review", "site_id": "dc91d884-2e28-4af6-a8a4-55b435abd4c0", "ticket_num": 5}
+RESULT|P9.c-request-2-ok|PASS|{"ok": true, "stage": "review", "site_id": "5d0d0eac-232c-4336-bb42-76690c4c7891", "ticket_num": 6}
+RESULT|P9.c-request-3-ok|PASS|{"ok": true, "stage": "review", "site_id": "b9f8b155-b480-4f10-8684-554fa48c8e7e", "ticket_num": 7}
+RESULT|P9.fourth-open-rejected|PASS|{"ok": false, "error": "too_many_open"}
+RESULT|P9.cancel-own-ok|PASS|{"ok": true}
+RESULT|P9.hourly-limit-3|PASS|{"ok": false, "error": "rate_limited"}
+RESULT|P9.after-window-ok|PASS|{"ok": true, "stage": "review", "site_id": "5e636fa2-b947-49d7-9bb0-d460d80520a2", "ticket_num": 8}
+RESULT|P9.fifth-of-day-ok|PASS|{"ok": true, "stage": "review", "site_id": "319029b9-e185-4a03-92cb-8c08287ac0b9", "ticket_num": 9}
+RESULT|P9.daily-limit-5|PASS|{"ok": false, "error": "rate_limited"}
+RESULT|P9.global-bucket-not-consumed|PASS|سطل saas_submit (origin) لم يُستهلَك
+RESULT|P10.cancel-requested-ok|PASS|{"ok": true}
+RESULT|P10.cancel-effects|PASS|
+RESULT|P10.double-cancel-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|P10.cancelled-stage|PASS|{"id": "f459cd5b-4ed3-4179-9591-d3084e73bf6f", "name": "Own domain shop", "stage": "cancelled", "domain": "my-shop.example.com", "created_at": "2026-12-08T20:51:39.628672+00:00", "domain_mode": "own", "domain_status": "requested"}
+RESULT|P10.cannot-cancel-provisioning|PASS|{"ok": false, "error": "not_found"}
+RESULT|P11.open-support-ok|PASS|{"id": "476ad7cd-e3da-4506-be2c-68a08541cc02", "ok": true, "num": 10}
+RESULT|P11.billing-high-priority|PASS|{"id": "1933116d-e0b6-41fa-aa59-71dd065b2635", "ok": true, "num": 11}
+RESULT|P11.kind-blocked.site_delete|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P11.kind-blocked.domain_dns|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P11.kind-blocked.other|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P11.kind-blocked.site_create|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P11.kind-blocked.zzz|PASS|{"ok": false, "error": "bad_kind"}
+RESULT|P11.reply-ok-reopens-waiting|PASS|{"ok": true}
+RESULT|P11.internal-and-system-hidden|PASS|{"ok": true, "tickets": [{"id": "eb8c7ec3-c172-42b3-9361-81398f206820", "num": 3, "kind": "site_create", "status": "new", "site_id": "175faee7-07e2-4a4b-8d48-1679f1ec8b83", "subject": "طلب موقع جديد: متجر أ", "messages": [{"body": "طلب موقع جديد: متجر أ", "author": "c
+RESULT|P11.reply-too-long|PASS|{"ok": false, "error": "bad_body"}
+RESULT|P11.reply-rate-limited|PASS|{"ok": false, "error": "rate_limited"}
+RESULT|P12.non-admin-denied|PASS|{"_err": "42501", "_msg": "unauthorized"}
+RESULT|P12.unconfirmed-user-refused|PASS|{"ok": false, "error": "user_not_confirmed"}
+RESULT|P12.admin-links-B-to-MERCHANT-B|PASS|{"ok": true}
+RESULT|P12.already-linked-refused|PASS|{"ok": false, "error": "already_linked"}
+RESULT|P12.user-with-customer-refused|PASS|{"ok": false, "error": "user_has_customer"}
+RESULT|P12.B-now-sees-site-ready-with-https-origin|PASS|{"ok": true, "sites": [{"id": "e0000000-0000-0000-0000-00000000000b", "sub": "site-b", "name": "SITE-B", "stage": "ready", "origin": "https://site-b.example", "created_at": "2026-12-08T20:51:39.569289+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T20:51:39.587439+00:00", "domain_stat
+RESULT|P12.A-never-sees-B-site|PASS|
+RESULT|P13.response-shape|PASS|{"id": "0c4af7f7-1b8e-44c5-a7f3-9ffb576a6b57", "num": 12, "status": "new"}
+RESULT|P13.unknown-origin-is-requested-lead-unverified|PASS|requested/false/lead
+RESULT|P13.unverified-origin-cannot-create-sites|PASS|{"id": "ccb06a2f-973f-4a9a-aa02-b76743837dd0", "num": 13, "status": "new"}
+RESULT|P13.legacy-verified-unowned-site_create-still-works|PASS|{"id": "91580fe2-2140-4b10-b6ff-659f476e9a35", "num": 14, "status": "new"}
+RESULT|P13.owner-managed-site_create-blocked|PASS|{"id": "ebf91289-9a79-4ef9-ab22-e496475df711", "num": 15, "status": "new"}
+RESULT|P13.owner-managed-contact-untouched|PASS|/b@user.test
+RESULT|P13.anon-ticket-on-owned-site-invisible-in-portal|PASS|{"ok": true, "tickets": []}
+RESULT|P13.foreign-target_origin-not-linked|PASS|{"id": "17ea545f-c899-42bb-8102-262e96196386", "num": 17, "status": "new"}
+RESULT|P13.per-origin-limit-12|PASS|ok=12 errors={"53400:rate_limited": 2}
+RESULT|P14.F8-no-duplicate-emails|PASS|
+RESULT|P14.F8-fixture-admin-emails-have-user-rows|PASS|الحي: شغّل platform/supabase/scripts/check-privileged-emails.sql (قراءة فقط) — كل بريد مالك/مزوّد يجب أن يملك صفاً في auth.users
+
