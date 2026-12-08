@@ -20,12 +20,12 @@ function platformEmit(env) {
   return async (body) => (await env.PLATFORM.fetch((env.PLATFORM_URL || "https://api.alyssumhub.fyi") + "/admin/events", { method: "POST", headers: { Authorization: "Bearer " + env.PLATFORM_ADMIN_TOKEN, "Content-Type": "application/json", "X-Actor": "gateway" }, body: JSON.stringify(body) })).status;
 }
 function build(env, policy) {
-  /* بيئة غير الإنتاج: كل اتصال صادر (شركات التوصيل/المُرحِّل/DoH) عبر قائمة سماح صارمة — Beta لا تصل لأي شركة توصيل حقيقية؛ الإنتاج: policy=null بلا تغيير */
+  /* بيئة غير الإنتاج: كل اتصال صادر (شركات التوصيل/المُرحِّل/DoH) عبر قائمة سماح صارمة — غير الإنتاج لا تصل لأي شركة توصيل حقيقية؛ الإنتاج: policy=null بلا تغيير */
   const doh = policy ? guardFetch((...a) => fetch(...a), policy) : (...a) => fetch(...a), carrier = policy ? guardFetch(relayFetch(env) ?? ((...a) => fetch(...a)), policy) : relayFetch(env);
   return createApp({ dohFetch: doh, carrierFetch: carrier, platformEmit: platformEmit(env), d1: env.DB, vault: Vault.fromEnv(env), baseUrl: env.PUBLIC_URL || "", adminToken: env.ADMIN_TOKEN || "", docsHtml: DOCS });
 }
 
-/* إقلاع محروس (انظر platform/api/src/index.js): تحقق إعدادات البيئة + هوية القاعدة pf_meta('environment') (Beta تشترطها؛ الإنتاج يتسامح مع غيابها ويرفض المخالفة) */
+/* إقلاع محروس (انظر platform/api/src/index.js): تحقق إعدادات البيئة + هوية القاعدة pf_meta('environment') (غير الإنتاج تشترطها؛ الإنتاج يتسامح مع غيابها ويرفض المخالفة) */
 const identityOk = new WeakMap();
 async function boot(env) {
   const vars = {}; for (const [k, v] of Object.entries(env ?? {})) if (typeof v === "string") vars[k] = v;

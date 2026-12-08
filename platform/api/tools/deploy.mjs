@@ -1,6 +1,6 @@
-// نشر منصة API على Cloudflare بلا wrangler:  node tools/deploy.mjs --env <production|beta> [--dry-run] <خطوة> ...
+// نشر منصة API على Cloudflare بلا wrangler:  node tools/deploy.mjs --env production [--dry-run] <خطوة> ...
 // الخطوات: diff (قراءة فقط: يقارن المنشور بالمحلي) | db (إنشاء D1 + المخطط + هوية البيئة) | worker (رفع الكود + الربط + cron + بيانات الإصدار) | secrets | route | meta | status | rollback | all (= db worker secrets route)
-// --env إلزامي (لا افتراضي): أسماء الموارد والمضيف من platform/env/environments.json؛ Beta لا يُنشَر فوق Production ولا العكس (src/envguard.js:deployPlan).
+// --env إلزامي (لا افتراضي): أسماء الموارد والمضيف من platform/env/environments.json؛ الإنتاج وحده (src/envguard.js:deployPlan).
 // production يتطلب --production و ALLOW_PRODUCTION_DEPLOY=yes معاً (موافقة صريحة منفصلة). غير الإنتاج يتطلب CF_ACCOUNT_ID وCF_ZONE_ID صريحين (لا افتراضات إنتاجية).
 // --dry-run: لا اتصال بالشبكة إطلاقاً؛ يطبع الطلبات المخطَّطة (بلا أسرار) — وهكذا تُختبر الأداة في CI.
 // المصادقة: CF_API_TOKEN إن وُجد وإلا الوكيل الذي يحقن الرمز. لا تُطبع الأسرار أبداً (--save-secrets <مسار> يكتبها في ملف خارجي).
@@ -38,7 +38,7 @@ async function stepDb() {
   const stmts = schema.split(/;\s*(?:\n|$)/).map((s) => s.trim()).filter(Boolean);
   for (const s of stmts) await q(id, s);
   console.log("المخطط طُبِّق (" + stmts.length + " جملة)");
-  /* هوية القاعدة: تُسجَّل مرة، ولا تُستبدل بقيمة مخالفة (قاعدة Production لا تتحول إلى Beta ولا العكس). يرفض Worker الإقلاع على قاعدة بهوية مخالفة */
+  /* هوية القاعدة: تُسجَّل مرة، ولا تُستبدل بقيمة مخالفة (قاعدة Production لا تتحول إلى هوية أخرى). يرفض Worker الإقلاع على قاعدة بهوية مخالفة */
   await q(id, "INSERT OR IGNORE INTO pf_meta (k,v,at) VALUES ('environment',?,?)", [plan.env, new Date().toISOString()]);
   if (!DRY) { const r = await q(id, "SELECT v FROM pf_meta WHERE k='environment'"); const v = r?.[0]?.results?.[0]?.v; if (v !== plan.env) throw new Error(`هوية القاعدة '${v}' ≠ البيئة المطلوبة '${plan.env}' — أُوقف النشر (قاعدة مشتركة/مخطئة)`); }
   await q(id, "INSERT INTO pf_meta (k,v,at) VALUES ('schema_hash',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at", [SCHEMA_HASH, new Date().toISOString()]);
@@ -92,9 +92,8 @@ async function stepRoute() {
   if ((routes || []).some((r) => r.pattern === pattern)) { console.log("المسار موجود"); return; }
   await cf("POST", `/zones/${ZONE}/workers/routes`, { pattern, script: NAME }); console.log("المسار أُضيف:", pattern);
 }
-/** يضبط سرّي تطبيق Meta من META_APP_ID وMETA_APP_SECRET في البيئة — محظور في غير الإنتاج ما لم BETA_ALLOW_META=yes (تطبيق Meta له مسارات رجوع محددة) */
+/** يضبط سرّي تطبيق Meta من META_APP_ID وMETA_APP_SECRET في البيئة (تطبيق Meta له مسارات رجوع محددة) */
 async function stepMeta() {
-  if (plan.env !== "production" && process.env.BETA_ALLOW_META !== "yes") { console.error("✖ خطوة meta محظورة خارج الإنتاج (BETA_ALLOW_META=yes مع تطبيق Meta مستقل)"); process.exitCode = 2; return; }
   const id = (process.env.META_APP_ID || "").trim(), sec = (process.env.META_APP_SECRET || "").trim();
   if (!DRY && (!/^\d{8,20}$/.test(id) || sec.length < 16)) { console.log("ضع META_APP_ID (أرقام) وMETA_APP_SECRET في بيئة التنفيذ ثم أعد"); process.exitCode = 2; return; }
   for (const [k, v] of [["META_APP_ID", id], ["META_APP_SECRET", sec]]) { await cf("PUT", `/accounts/${ACCOUNT}/workers/scripts/${NAME}/secrets`, { name: k, text: DRY ? "<dry-run-redacted>" : v, type: "secret_text" }); console.log(k, "ضُبط"); }
@@ -117,4 +116,4 @@ const save = opt("--save-secrets"), STEPS = ["diff", "db", "worker", "secrets", 
 const run = steps.includes("all") ? ["db", "worker", "secrets", "route"] : steps;
 console.log(`[${plan.label}] worker=${NAME} d1=${DB_NAME} host=${HOST}${DRY ? "  (DRY-RUN: بلا شبكة)" : ""}`);
 for (const s of run) { if (s === "diff") await stepDiff(); else if (s === "db") await stepDb(); else if (s === "worker") await stepWorker(); else if (s === "secrets") await stepSecrets(save); else if (s === "route") await stepRoute(); else if (s === "meta") await stepMeta(); else if (s === "status") await stepStatus(); else if (s === "rollback") await stepRollback(); }
-if (!run.length) console.log("الخطوات: diff | db | worker [--keep-existing] | secrets [--save-secrets مسار] | route | meta | status | rollback | all   (مع --env <production|beta> [--dry-run])");
+if (!run.length) console.log("الخطوات: diff | db | worker [--keep-existing] | secrets [--save-secrets مسار] | route | meta | status | rollback | all   (مع --env production [--dry-run])");

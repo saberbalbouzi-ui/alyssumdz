@@ -23,41 +23,6 @@ export default {
       "supabase_project_name": "ALYSSUMDZ",
       "github_environment": null
     },
-    "beta": {
-      "label": "Beta",
-      "cf_worker": "alyssum-platform-api-beta",
-      "cf_d1": "alyssum-platform-api-beta",
-      "api_host": "alyssum-platform-api-beta.contact-alyssumbio.workers.dev",
-      "gateway_worker": "alyssum-shipping-gateway-beta",
-      "gateway_d1": "alyssum-shipping-gateway-beta",
-      "gateway_host": "alyssum-shipping-gateway-beta.contact-alyssumbio.workers.dev",
-      "app_host": "alyssum-beta-web.contact-alyssumbio.workers.dev",
-      "supabase_ref": "xhdnqnxmcmfhrgctlkzy",
-      "supabase_ref_note": "مشروع alyssum-beta (حساب Supabase مستقل). المرجع مثبَّت من لقطة لوحة المشروع؛ الأداة تعيد التحقق من الاسم عبر API قبل أي تطبيق SQL.",
-      "modes": {
-        "payments": "sandbox",
-        "sms": "sandbox",
-        "email": "sandbox",
-        "carriers": "sandbox"
-      },
-      "egress": {
-        "allow": [
-          "pay.chargily.net/test/",
-          "cloudflare-dns.com/dns-query"
-        ],
-        "note": "قائمة سماح صارمة؛ كل ما عداها محجوب. الدفع: واجهة Chargily التجريبية فقط؛ وDNS-over-HTTPS لاستعلامات التحقق العام (بلا بيانات مستأجر)"
-      },
-      "pages_project": "alyssum-beta-web",
-      "supabase_project_name": "alyssum-beta",
-      "github_environment": "alyssumdz-beta",
-      "chargily_api": "https://pay.chargily.net/test/api/v2",
-      "hosts_note": "Beta الليلة على workers.dev (الواجهة = Worker ساكن + KV لأن الرفع المباشر لـPages يتعارض مع وكيل الجلسة)، بلا أي سجل DNS ولا مسار في مناطق alyssumdz.com/alyssumhub.fyi الإنتاجية",
-      "static_worker": "alyssum-beta-web",
-      "static_kv": "alyssum-beta-web-files",
-      "sync_worker": "alyssum-beta-sync",
-      "sync_d1": "alyssum-beta-sync",
-      "sync_host": "alyssum-beta-sync.contact-alyssumbio.workers.dev"
-    },
     "local": {
       "label": "Local Development",
       "cf_worker": "alyssum-platform-api-local",

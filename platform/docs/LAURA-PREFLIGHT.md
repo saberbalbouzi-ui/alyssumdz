@@ -34,14 +34,14 @@ ADMIN_TOKEN="$ADMIN_TOKEN" node platform/api/tools/laura-issue-key.mjs --tenant 
 يُصدَر بعد نشر الـWorker (وإلا لا أثر له)، ثم يُوضع في سرّ الوسيط/الاختبار بيدك.
 
 ## 3) متطلبات تشغيل `laura-prod-verify.mjs` (الأسرار خارج المحادثة والمستودع)
-**قبل التشغيل يلزم:** (أ) نشر Worker فيه LAURA، (ب) `LAURA_ACTOR_SECRET` و`LAURA_LLM_KEY` كسرّين في الـWorker، (ج) هجرة `0002_laura.sql`، (د) مفتاح القراءة أعلاه. **اقتراح أسلم:** شغّله أولاً على بيئة **Beta** (`alyssum-platform-api-beta…workers.dev`) قبل الإنتاج.
+**قبل التشغيل يلزم:** (أ) نشر Worker فيه LAURA، (ب) `LAURA_ACTOR_SECRET` و`LAURA_LLM_KEY` كسرّين في الـWorker، (ج) هجرة `0002_laura.sql`، (د) مفتاح القراءة أعلاه. **اقتراح أسلم:** شغّله أولاً محلياً (`laura-local-e2e.mjs` / `laura-local-stack.mjs`) قبل الإنتاج. (بيئة Beta أُزيلت.)
 
 | متغيّر | مصدره | ملاحظة |
 |---|---|---|
-| `VERIFY_API` | `https://api.alyssumhub.fyi` (أو Beta) | |
+| `VERIFY_API` | `https://api.alyssumhub.fyi` | |
 | `VERIFY_KEY_A` | مفتاح القراءة الجديد | لا `pk_live_*` |
 | `VERIFY_ACTOR_SECRET` + `VERIFY_TID_A` | نفس `LAURA_ACTOR_SECRET` ورقم مستأجرك (1) | لا يُطبع |
-| `VERIFY_KEY_B` + `VERIFY_TID_B` | مفتاح/رقم **متجر آخر** | فحوص العزل D1–D4 (إلزامية). **لا يوجد في D1 الإنتاج إلا مستأجر واحد**؛ إنشاء مستأجر اختبار كتابة على الإنتاج — الأنسب تشغيل العزل على Beta |
+| `VERIFY_KEY_B` + `VERIFY_TID_B` | مفتاح/رقم **متجر آخر** | فحوص العزل D1–D4 (إلزامية). **لا يوجد في D1 الإنتاج إلا مستأجر واحد**؛ إنشاء مستأجر اختبار كتابة على الإنتاج — الأنسب تشغيل العزل محلياً (`laura-local-e2e.mjs`) |
 | `VERIFY_PROXY_URL` + `VERIFY_JWT_OWNER` (+`VERIFY_ANON_KEY`) | جلسة المالك الحقيقية عبر Supabase | فحص B1 (دخول المالك الفعلي) |
 | `VERIFY_JWT_STAFF` | جلسة موظف محدود | فحصا F1/F2 |
 | `VERIFY_EXPECT_WRITES=off`، `VERIFY_LLM=real` | | مرحلة القراءة |

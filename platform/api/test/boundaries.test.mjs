@@ -34,7 +34,7 @@ const OWN = {
   "ab.js": ["ab_"], "ads.js": ["ad_"], "adsoauth.js": ["ad_oauth", "ad_accounts"], "ai.js": ["ai_"], "antifraud.js": ["fr_"], "capi.js": ["cp_"],
   "carts.js": ["cr_"], "tryon.js": ["tr_"], "commerce.js": ["cm_"], "digital.js": ["dg_"], "hooks.js": ["hk_"], "payments.js": ["pay_"], "platform.js": ["pf_events", "pf_integrations"],
   "sheets.js": [], "sms.js": ["sms_"], "sources.js": ["src_"], "wallet.js": ["wl_"], "whatsapp.js": ["wa_"], "agency.js": ["marketing_services", "agency_"], "appstore.js": ["apps", "app_", "oauth_", "platform_revenues"], "marketplace.js": ["mk_"],
-  "beta.js": ["beta_"], "laura.js": ["lr_"],                                   // وحدة Beta (لا تُحمَّل في الإنتاج): دعوات/ملاحظات/استهلاك؛ وإعداداتها عبر ctx.meta وprovision.mergeSettings لا كتابة مباشرة في pf_*
+  "laura.js": ["lr_"],
 };
 /* قراءة جداول الآخرين المسموحة صراحةً (SELECT فقط) — أي إضافة هنا قرار معماري موثّق في ARCHITECTURE.md */
 const READ_OK = {
@@ -86,8 +86,10 @@ for (const [ev, who] of Object.entries(listened)) if (ev !== "*") t.ok(`حدث �
 t.ok("hooks يستمع إلى كل الأحداث", (listened["*"] ?? []).includes("hooks"));
 
 /* كل جدول في المخطط ينتمي لوحدة واحدة معروفة (لا جداول يتيمة) */
+/* جداول تاريخية: وردت في الهجرة الأساسية 0001 المطبَّقة (وحدة Beta أُزيلت، ولا وحدة تكتب فيها الآن). لا تُحذف إلا بهجرة مستقبلية بقرار صريح (لا نعدّل هجرة مطبَّقة ولا نمسّ قاعدة الإنتاج). */
+const LEGACY = ["beta_invites", "beta_feedback", "beta_usage"];
 const prefixes = [...new Set(Object.values(OWN).flat())], core = ["pf_"];
-for (const tb of known) t.ok(`جدول يتيم بلا مالك: ${tb}`, prefixes.some((p) => tb.startsWith(p)) || core.some((p) => tb.startsWith(p)) || tb.startsWith("pf_"));
+for (const tb of known) t.ok(`جدول يتيم بلا مالك: ${tb}`, LEGACY.includes(tb) || prefixes.some((p) => tb.startsWith(p)) || core.some((p) => tb.startsWith(p)) || tb.startsWith("pf_"));
 
 if (process.argv.includes("--catalog")) { console.log("مُصدَر:", [...emitted].sort().join(" ")); console.log("مستمَع:", JSON.stringify(listened)); }
 t.done();
