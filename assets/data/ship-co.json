@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T15:06:31.396Z",
+ "updated": "2026-12-08T23:23:30.128Z",
  "def": "wecan",
  "dk": "wecan",
  "dp": "Hub, ZR",
@@ -13693,6 +13693,12 @@
    "taguedit",
    "zbarbar"
   ],
+  "11": [
+   "abalessa",
+   "idles",
+   "inamguel",
+   "tazrouk"
+  ],
   "12": [
    "birelater"
   ],
@@ -13722,6 +13728,14 @@
    "boucifouledaskeur",
    "selmabenziada"
   ],
+  "20": [
+   "ainsekhouna",
+   "hounet"
+  ],
+  "26": [
+   "ainouksir",
+   "cheniguel"
+  ],
   "27": [
    "ouledmaallah",
    "sidibelattar"
@@ -13741,6 +13755,13 @@
    "oumeladhaim",
    "safelelouiden",
    "terraguelt"
+  ],
+  "44": [
+   "bathia",
+   "belaas",
+   "djemaaouledcheikh",
+   "elhassania",
+   "elmaine"
   ]
  }
 }
