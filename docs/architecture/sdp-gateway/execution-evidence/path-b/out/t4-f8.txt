@@ -1,0 +1,3 @@
+admins|f8-noacct@test.local|بلا حساب — قابل للتسجيل بهذا البريد
+saas_admins|saber.balbouzi@gmail.com|بلا حساب — قابل للتسجيل بهذا البريد
+staff|f8-unconf@test.local|حساب غير مؤكَّد — قابل للاستيلاء قبل التأكيد

@@ -51,15 +51,41 @@ const gh = (method, rest, tok, body) => req(method, "/gh/alyssum/" + rest, tok, 
   ok("المحرّر (editor) يستطيع النشر", (await gh("PUT", "contents/assets/data/x.json", "t_editor", { message: "m", content: "e30=", branch: "main" })).status === 200);
   calls.length = 0; await gh("PUT", "contents/assets/data/x.json", "t_owner", { message: "m", content: "e30=", branch: "main", sha: "abc" }); const put = calls.find(c => c.method === "PUT");
   ok("جسم الكتابة يُمرَّر كما هو", put && JSON.parse(put.body).content === "e30=");
-  ok("النشر الدفعي (blobs/trees/commits/refs) مسموح", (await gh("POST", "git/blobs", "t_owner", { content: "x", encoding: "base64" })).status === 200 && (await gh("POST", "git/trees", "t_owner", { tree: [{ path: "assets/img/a.webp", mode: "100644", type: "blob", sha: "1".repeat(40) }] })).status === 200 && (await gh("PATCH", "git/refs/heads/main", "t_owner", { sha: "1".repeat(40) })).status === 200);
+  ok("النشر الدفعي (blobs/trees/commits/refs) مسموح", (await gh("POST", "git/blobs", "t_owner", { content: "x", encoding: "base64" })).status === 200 && (await gh("POST", "git/trees", "t_owner", { base_tree: "2".repeat(40), tree: [{ path: "assets/img/a.webp", mode: "100644", type: "blob", sha: "1".repeat(40) }] })).status === 200 && (await gh("PATCH", "git/refs/heads/main", "t_owner", { sha: "1".repeat(40) })).status === 200);
   ok("تشغيل سير عمل للنسخ مسموح", (await gh("POST", "actions/workflows/clone-page.yml/dispatches", "t_owner", { ref: "main" })).status === 200);
 
   ok("محجوب: إعدادات المستودع/المتعاونون", (await gh("GET", "collaborators", "t_owner")).status === 403 && (await gh("GET", "keys", "t_owner")).status === 403 && (await gh("DELETE", "", "t_owner").catch(() => ({ status: 403 }))).status >= 400);
   ok("محجوب: الكتابة في .github/", (await gh("PUT", "contents/.github/workflows/x.yml", "t_owner", { message: "m", content: "e30=" })).status === 403);
   ok("محجوب: ../ في المسار", (await gh("PUT", "contents/a/../../b", "t_owner", { message: "m", content: "e30=" })).status === 403);
   ok("محجوب: شجرة تحوي .github/", (await gh("POST", "git/trees", "t_owner", { tree: [{ path: ".github/workflows/x.yml", mode: "100644", type: "blob", sha: "1".repeat(40) }] })).status === 403);
+  /* ── M0/F1: تطبيع المسارات ومداخل الشجرة (لا التفاف على القائمة المحجوبة) ── */
+  const BT = "2".repeat(40), SHA = "1".repeat(40), tr = (x) => gh("POST", "git/trees", "t_owner", { base_tree: BT, tree: [Object.assign({ mode: "100644", type: "blob", sha: SHA }, x)] });
+  const putp = (p) => gh("PUT", "contents/" + p, "t_owner", { message: "m", content: "e30=", branch: "main" });
+  for (const bad of [".github", ".github/", "./.github/workflows/x.yml", "a/../.github/x", "scripts", "scripts/x.js", "./scripts/x.js", "platform/supabase/x.sql", "supabase", "api/_data/x.json", "api/config.json", "CNAME", "cname", ".git/config", ".GITHUB/x", "assets//../scripts/x", "x\\..\\scripts\\y", "extension", "php-edition/a.php"]) {
+    const rr = await tr({ path: bad }); ok("F1 شجرة: مسار محجوب يُرفض «" + bad + "»", rr.status === 403, rr.status);
+  }
+  for (const bad of [".github/workflows/x.yml", "./.github/workflows/x.yml", "scripts/x.js", "%2Egithub/x", "%2e%2e/x", "a/%2e%2e/%2e%2e/scripts/x", "platform/x", "CNAME", "supabase/x.sql"]) {
+    const rr = await putp(bad); ok("F1 contents: مسار محجوب يُرفض «" + bad + "»", rr.status === 403, rr.status);
+  }
+  ok("F1 شجرة: مدخل من نوع tree/submodule/رابط رمزي يُرفض", (await tr({ path: "assets", type: "tree", mode: "040000" })).status === 403 && (await tr({ path: "assets/x", type: "commit", mode: "160000" })).status === 403 && (await tr({ path: "assets/x", mode: "120000" })).status === 403);
+  ok("F1 شجرة: بلا base_tree تُرفض (كانت تمسح بقية المستودع)", (await gh("POST", "git/trees", "t_owner", { tree: [{ path: "assets/a.json", mode: "100644", type: "blob", sha: SHA }] })).status === 403 && (await gh("POST", "git/trees", "t_owner", { base_tree: "zz", tree: [{ path: "assets/a.json", mode: "100644", type: "blob", sha: SHA }] })).status === 403);
+  ok("F1 شجرة: حذف ملف مسموح (sha:null داخل base_tree) ومسارات المتجر العادية تمرّ", (await gh("POST", "git/trees", "t_owner", { base_tree: BT, tree: [{ path: "assets/pages/a.json", mode: "100644", type: "blob", sha: null }, { path: "./assets/data/b.json", mode: "100644", type: "blob", sha: SHA }] })).status === 200 && (await putp("assets/pages/x.json")).status === 200 && (await putp("lp/saber-digital-pro/index.html")).status === 200 && (await putp("p/my-page/index.html")).status === 200 && (await putp("a.github/x")).status === 200);
+  ok("F1 شجرة: مسار بشرطة عكسية أو أحرف تحكم يُرفض", (await tr({ path: "assets\\..\\.github\\x" })).status === 403 && (await tr({ path: "assets/a\u0000b" })).status === 403);
   ok("محجوب: تحديث نسخة غير نسخة المتجر", (await gh("PATCH", "git/refs/heads/other", "t_owner", { sha: "1".repeat(40) })).status === 403);
   ok("محجوب: حذف مرجع (refs)", (await gh("DELETE", "git/refs/heads/main", "t_owner")).status === 405);
+
+  /* ── M0/F7-hub: aal2 لمن سجّل عاملاً ثانياً موثَّقاً (يتبع _aal_ok في قاعدة البيانات) ── */
+  const jwt = (aal) => "h." + Buffer.from(JSON.stringify({ aal })).toString("base64url") + ".s";
+  users[jwt("aal1")] = { email: "owner@x.com", email_confirmed_at: "1", factors: [{ status: "verified", factor_type: "totp" }] };
+  users[jwt("aal2")] = { email: "owner@x.com", email_confirmed_at: "1", factors: [{ status: "verified", factor_type: "totp" }] };
+  users["t_nofactor_aal1"] = { email: "owner@x.com", email_confirmed_at: "1", factors: [] };
+  users["t_unverified_factor"] = { email: "owner@x.com", email_confirmed_at: "1", factors: [{ status: "unverified" }] };
+  r = await gh("GET", "contents/x", jwt("aal1")); ok("MFA: مدير بعامل ثانٍ وجلسة aal1 → 403 mfa_required على /gh", r.status === 403 && (await r.json()).error === "mfa_required");
+  r = await req("POST", "/link", jwt("aal1"), { site: "alyssum", token: TK }); ok("MFA: /link بجلسة aal1 → 403 mfa_required ولا يُحفظ شيء", r.status === 403 && (await r.json()).error === "mfa_required");
+  ok("MFA: /unlink بجلسة aal1 → 403", (await req("POST", "/unlink", jwt("aal1"), { site: "alyssum" })).status === 403 && db.secret !== null);
+  ok("MFA: جلسة aal2 تعمل كالمعتاد", (await gh("GET", "contents/x", jwt("aal2"))).status === 200);
+  ok("MFA: من لا عامل له (أو عامل غير موثَّق) لا يتأثر بجلسة aal1 (توافق)", (await gh("GET", "contents/x", "t_nofactor_aal1")).status === 200 && (await gh("GET", "contents/x", "t_unverified_factor")).status === 200 && (await gh("GET", "contents/x", "t_owner")).status === 200);
+  ok("MFA: /sites (قراءة القائمة) لا يتطلب aal2", (await req("GET", "/sites", jwt("aal1"))).status === 200);
 
   r = await req("POST", "/unlink", "t_owner", { site: "alyssum" }); ok("إيقاف الربط يمسح الرمز", r.status === 200 && db.secret === null && (await gh("GET", "contents/x", "t_owner")).status === 409);
 

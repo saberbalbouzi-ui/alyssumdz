@@ -1,0 +1,6 @@
+794292c943fc67c3951fd71012a30409  public.is_saas_admin()
+cd0a79a4747f3a0b2b882524ba652c01  editor._auth(text)
+2a2af35935945e8540dd84a04dd75e03  public._ex_auth(uuid,text)
+c2680d418e73319b4321772ba8608ff3  public._ex_site(text)
+718b86c4f8342186e2260703b685cf3e  public.ruqya_portal_claim2(text,text)
+8c5ce49061719e0e52af4328a55d8d77  public.saas_submit(jsonb)

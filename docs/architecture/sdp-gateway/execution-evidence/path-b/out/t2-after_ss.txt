@@ -1,0 +1,43 @@
+Output format is unaligned.
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+G|00-initial|customers|MERCHANT-A/a@user.test/0661000001/active ; MERCHANT-B/b@user.test/0661000002/active ; أليسوم ALYSSUM/saber.balbouzi@gmail.com/-/active
+G|00-initial|sites|SITE-A/https://site-a.example/active/site-a/platform/MERCHANT-A ; SITE-B/https://site-b.example/active/site-b/platform/MERCHANT-B ; أليسوم ALYSSUM/https://alyssumdz.com/active/-/own/أليسوم ALYSSUM
+G|00-initial|tickets|
+G|g01-ping-existing|OK:new
+G|g02-contact-overwrite-existing|OK:new
+G|g04-first-store-no-contact|OK:new
+G|g05-fill-empty-contact|OK:new
+G|g06-second-contact-differs|OK:new
+G|g07-site_create|OK:new
+G|g08-site_create-dup-sub|OK:new
+G|g09-site_delete-own-other-site|OK:new
+G|g10-site_delete-foreign-target|OK:new
+G|g11-domain_link-self|OK:new
+G|g12-billing|OK:new
+G|g13a-bad_kind|ERR[22023]:bad_kind
+G|g13b-bad_origin|ERR[22023]:bad_origin
+G|g13c-bad_subject|ERR[22023]:bad_subject
+G|g13d-too_large|ERR[22023]:too_large
+G|g13e-per-origin-limit-12|ok=12 errors={"53400:rate_limited": 2}
+G|99-final|customers|MERCHANT-A/a@user.test/0661000001/active ; MERCHANT-B/b@user.test/0661000002/active ; NewStore/owner@new-store.example/0661222333/active ; https://attacker-origin.example/-/-/active ; https://limit-origin.example/-/-/active ; أليسوم ALYSSUM/saber.balbouzi@gmail.com/-/active
+G|99-final|sites|A2/https://a-two.example/requested/a-two/platform/MERCHANT-A ; NewStore/https://new-store.example/active/-/own/NewStore ; SITE-A/https://site-a.example/active/site-a/platform/MERCHANT-A ; SITE-B/https://site-b.example/active/site-b/platform/MERCHANT-B ; https://attacker-origin.example/https://attacker-origin.example/active/-/own/https://attacker-origin.example ; https://limit-origin.example/https://limit-origin.example/active/-/own/https://limit-origin.example ; أليسوم ALYSSUM/https://alyssumdz.com/active/-/own/أليسوم ALYSSUM
+G|99-final|tickets|support/normal/SITE-A/MERCHANT-A/https://site-a.example/tu=- ; support/normal/SITE-A/MERCHANT-A/https://site-a.example/tu=- ; support/normal/NewStore/NewStore/https://new-store.example/tu=- ; support/normal/NewStore/NewStore/https://new-store.example/tu=- ; support/normal/NewStore/NewStore/https://new-store.example/tu=- ; site_create/normal/A2/MERCHANT-A/https://site-a.example/tu=- ; site_create/normal/A2/MERCHANT-A/https://site-a.example/tu=- ; site_delete/high/A2/MERCHANT-A/https://site-a.example/tu=- ; site_delete/high/https://attacker-origin.example/https://attacker-origin.example/https://attacker-origin.example/tu=true ; domain_link/normal/SITE-B/MERCHANT-B/https://site-b.example/tu=- ; billing/high/SITE-B/MERCHANT-B/https://site-b.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=- ; support/normal/https://limit-origin.example/https://limit-origin.example/https://limit-origin.example/tu=-
+G|M0-1-contact-overwrite-20-combos-changed|0|MERCHANT-A=a@user.test/0661000001;MERCHANT-B=b@user.test/0661000002
+
+CREATE FUNCTION
+G|M0-1-flood130|ok=# errors={"#:rate_limited": #}
+INFO|M0-1-active-sites-from-unknown-origins|20
+INFO|M0-1-unknown-origin-sites-created|20
+G|M0-1-real-merchant-B-after-flood|OK:new
+G|M0-1-real-merchant-A-after-flood|OK:new
+

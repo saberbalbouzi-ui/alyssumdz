@@ -141,6 +141,7 @@ input[type=email]{width:100%;min-height:50px;border:1.5px solid var(--line);bord
         $("pgo").disabled = true;
         try{ var r = await rpc("ruqya_portal_claim2", { p_token: inv, p_pin: pin }, t);
           if(r && r.ok){ try{ sessionStorage.removeItem(IK); }catch(e){} $("pinbox").classList.add("hide"); msg("✅ تم ربط حسابك بملفك.", "ok"); await showMe(); return; }
+          if(r && r.error === "invalid_link"){ try{ sessionStorage.removeItem(IK); }catch(e){} $("pinbox").classList.add("hide"); msg(ERR.invalid_link, "err"); return; }
           if(r && r.left === 0){ try{ sessionStorage.removeItem(IK); }catch(e){} $("pinbox").classList.add("hide"); msg("أُبطل الرابط بعد محاولات خاطئة. اطلب رابطاً جديداً من العيادة.", "err"); return; }
           msg("الرمز غير صحيح. المحاولات المتبقية: " + (r ? r.left : ""), "err");
         }catch(e){ msg(errTxt(e), "err"); }

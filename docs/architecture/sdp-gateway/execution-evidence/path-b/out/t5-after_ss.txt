@@ -1,0 +1,656 @@
+F|editor._auth(k text)|49de97f59e06ae31661d3ec4e6c4f09d|{postgres=X/postgres}|secdef=true
+F|editor._nt_fail(p_kind text, p_win_secs integer)|2cb8a3a1529a479fe95029b5cbfcaa17|{postgres=X/postgres}|secdef=true
+F|editor.can_upload(n text)|31fde9490d63b336b4dc9672e8ecd0d1|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres}|secdef=true
+F|editor.set_key(k text)|65c860b2916ef69926a9ca1109199e63|{postgres=X/postgres}|secdef=true
+F|public._aal_ok()|f10f35123aa5a7998bb067c8da058b84|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._actor_role()|a1c7f0ab64186667b72e1fecf3f67843|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._audit(a text, r text, d jsonb)|a7a92739607cff8e4335cf5004be9868|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._call_marks(n text)|ddcf069bfd7baaf17e2c41e8daf1456e|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._client_ip()|0438abe62b9598b10fde1ba61f2cc808|{postgres=X/postgres,service_role=X/postgres}|secdef=false
+F|public._cust_from_token(t text)|c6689f50923e7dbe46aca37fa461285a|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._cust_new_session(cid uuid)|b61f8dd8d0b42c19f35d11c2b2685845|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._cust_phone(x text)|eddc0b06209554dc2664c2860b226b79|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._cust_profile(cid uuid)|56724aa4c71675815bed69fa4409cdcc|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ex_auth(eid uuid, k text)|3dbe60941ba4ad3eeb74350f53fb0079|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ex_card(e experts_profiles, fl boolean)|0ded8a78961b4faf996a5b14dc6efbe5|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ex_fields(p jsonb, OUT cat integer, OUT wa text, OUT soc jsonb, OUT port jsonb, OUT rt text, OUT rf integer, OUT rto integer)|039c99e185c6c52a196177960fbce737|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_hash(k text)|85e8c03a03e23c783b26ac2e8ee4aad0|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_langs(p jsonb)|55e07a6a71fd58d9647d016a1a6a9138|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_portfolio(a jsonb)|09cbbecfddb745287e3b2aa4b029ebec|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_recount(eid uuid)|f947a18e13e38b45f2d3d9a8812f8def|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ex_site(o text)|0d10c64eb46ff8dc368ecd7a52b9516e|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ex_socials(s jsonb)|1ff255d6bdab5fce5fef57995d4cdc4a|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_txt(x text, n integer)|15fc1833ca61e45ecd87b4fd0d97f7f6|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ex_wa(x text)|b54b1fa6b139371728c36b5924052675|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._guard_secret()|30362926c021e609eacb8bcddce7c77c|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._guard_sig(t text)|62bad825cb3f700b199fd1fc70787d1a|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ip_hash(ip text)|63a55421d550ca865df6750683085ab6|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._owner_inbox_guard()|5cdc3e71292ceeba285b18c9d7c1a85e|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._owner_inbox_import_core(p_batch text, p_rows jsonb, p_source text)|2b9c53007ff25ed8fe1c7dfbbe10a898|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._owner_inbox_log()|553aea0b4e7e2105cdae665f4f2b1220|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._rl_hit(p_kind text, p_max integer, p_win interval)|0dd87021fc8fe075887524d3124c101c|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._rq_live(s text, c timestamp with time zone)|b733f36d53d6ab97b05b7c0713e8a078|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._rq_pcap()|d4d2e1391a8aec75a7ab39103bb50edd|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public._rq_price(k text, d integer)|286109855c1642d23e10e50c3009fa5f|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public._ruqya_norm(t text)|13ab216576cf55209a71910c8e919a32|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._ruqya_slots()|007b3a2d7334e270493a38ac414c40e6|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_deadline(s saas_sites)|354b9ae3c08dd97cb99eea036cc686ed|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_fill(t text, s saas_sites, c saas_customers, v jsonb)|d452ec3d58713961ea3986f46f616cc5|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_origin(o text)|43c35f14603bd9b4b61e1e4bb5985002|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_queue(s saas_sites, k text, dd text, v jsonb)|6162c8a824af75282bf1af9956bbdda1|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._saas_site_bi()|9eb0b15cc846c4e30dcc2811d8622b76|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_site_bu()|24f832b91f2f22e8b6a14a0dc542d3da|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_site_notify()|95540ca00ec638724b7d602f21cd6e90|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._saas_site_verify()|6258a2780e97f84e0299f77ad58b4614|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._saas_ticket_au()|2e1ab6a6cc304b09a549d7dd71db8ea4|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public._saas_ticket_bu()|b7c839702597af431ca17867e87687f6|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._saas_touch()|d3385a3fd762e73d5deaaec6ed02c875|{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=false
+F|public._staff_row()|90507f965456a01e591d8301032a3b9c|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.admin_analytics()|70d13b2cad74bcb60123043d08dc2fda|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.admin_presence()|e4935efffe7bfdc639fdc88fe33a48ff|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ai_charge(p_token text, p_kind text)|f238282b191d21e5dfa87ee75a592cfa|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ai_new_site(p_site text, p_plan text)|93a7d2ea7c4da2414d5e3af5743dd1d5|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ai_refund(p_token text, p_kind text)|829bf203fd74d781fecc41970bdf83f7|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ai_topup(p_site text, p_text integer, p_image integer, p_days integer)|69292f1190aa95afa3f21e44ab63c578|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.audit_event(p_action text, p_ref text, p_detail jsonb)|3108e74ae1da4bb79e9de0e96f004f45|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.audit_perf(p_days integer)|99a94b59dc1158e82f6c28fa3f23ed24|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.audit_stats(p_days integer)|a9f5a78982f44949209231fe236bf8c8|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_claim_gift(p jsonb)|f60a755f12747dc6e2636c46445d9d56|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_link_order(p jsonb)|12230b14dc881378ed085082e94db31b|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_login(p jsonb)|f8d143f0af8248b25c7ac3fbc2b768ae|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_logout(p jsonb)|388d91502e3f931600d4f4a343fd4ba0|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_me(p jsonb)|851a21a48dd856769ae576fbfcd83594|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_my_gifts(p jsonb)|d0c01eb3e7adf3f24e6390a03b1fcc29|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_register(p jsonb)|5a1a3b13f897124ea2f6c68371cf0d92|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.customer_update(p jsonb)|9f32a10a45622dd4d7db1abdc24bd3b1|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_asset_grant(p jsonb)|eec955677ee0b2966422e62cac6ae2ab|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_design_load(p jsonb)|fa791b023dffd1bd7c6a0cfbf097c99a|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_design_save(p jsonb)|f7ad641b3aa3fb993199a32a5e95ae58|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_ping(p jsonb)|ae126819c2aa26a68c73790625f97215|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_project_create(p jsonb)|611f909fb1fea3f9337f716118ffaf98|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_project_delete(p jsonb)|6e40599aa14cf270a6411fe7e225ea7e|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_project_rename(p jsonb)|746d024e0718f3351e9f24d91661f71a|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_projects(p jsonb)|4788400dc78d877ab50669da1e228c04|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.editor_versions(p jsonb)|d59dde0cd207ae6796505068e89d02be|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_contact(p jsonb)|ae9bd010b928dc7972ae4ff082c68d2e|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_delete(p jsonb)|18fe7c06076c31c59e398843ffe50e02|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_get(p jsonb)|a8f58581483534120aa2b096789f157b|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_me(p jsonb)|c3358b0dfb1842fdb090da5161c71c98|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_pause(p jsonb)|f098bad49fe6687ec0bdadea429dc67a|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_register(p jsonb)|3d8a968b3f9768f2ed129342624bb029|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_report(p jsonb)|7f1d152e6ab5d28e7c6de5d658b8acea|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_review(p jsonb)|f13e668e63fef02b465840d07dcebdbf|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.expert_update(p jsonb)|f32620343e6f83acc879805131a34c28|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_admin_reset_key(p jsonb)|f1384d9535763a1a0900a96a7bb8f0a7|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_admin_review(p jsonb)|2a685d76817e398f8f0ca934c4cfaab7|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_admin_status(p jsonb)|ae251ca4158cffb3a08efb433d7241d1|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_admin_verify(p jsonb)|323216089aa9e52438bedc6b8801995b|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_categories()|4145504b204e8bc3e14b948033cfdadb|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.experts_search(p jsonb)|5689ccba8e83c8660d23e921f08d60e1|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.form_token()|67582c72a3f2beb22614d78e3fbf6d87|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.has_perm(p text)|55668cec20f12d5cede9fc66b536511a|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.hub_my_sites()|21b38452041d3a23590bb70bb2cdb10d|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.is_admin()|2ad62c00a451d6acefbb3191ef488b3d|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.is_saas_admin()|72ee734011bff442ecb90393636b6c29|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.log_question(p_q text, p_page text, p_lang text)|3cf217ac32185d92961e4e74f910d989|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.orders_guard()|4cb347cdd2ed2cdd1ad0cfd57d2f6625|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.owner_inbox_import(p_batch text, p_rows jsonb)|ba44c62d49d2971d192365e54dee1f86|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.owner_inbox_ingest(p_batch text, p_rows jsonb)|0e37814710510c3c851f5e70befa844d|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.owner_inbox_token_create(p_label text)|543fdc426829f9692b476d9056e42379|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.owner_inbox_token_revoke(p_id uuid)|5e3619bf919bea443a0638b3450e82ef|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.pack_mark(p_id text, p_undo boolean)|4e43e89fbc5863b4a8b2953ea61cee8e|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.pack_orders()|cb3e4b04d92cb78717aeef0943c83d26|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.public_viewers(p_page text)|b4e685d003b33430767226b1cb0c5616|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_book(p jsonb)|1e48d47c3d626cd9c50032cd8db316c3|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_config()|cc87a2ef3afc170565387b94685ae849|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_lookup(p_q text)|2529402acecc115bc5fd60328917784c|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_mark_noshow(p_booking_id bigint)|2df0153ea0c62bd96cdcb6055cd6e612|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_claim(p_token text)|25ca5766e728e360da192ab687668b39|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_claim2(p_token text, p_pin text)|bffb40e10b22965dd68ae41ec9df54eb|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_invite(p_booking_id bigint)|6d11fedd2ec957cada9612881618301e|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_invite2(p_booking_id bigint)|a9d7724d9be9bfb4ecbe1eb7ef889066|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_me()|18692a39862f3980fcb3c445049a33a2|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_portal_unlink(p_booking_id bigint)|02531b14d4f0e79f30334e37acf49b45|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_taken(p_day date)|bf43e064530d5019841fde00bd1f5c08|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.ruqya_wa_verify(p_id bigint)|aaa5f6bdf34b50256adff4f975f501ab|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_charge(p_token text, p_kind text)|df5276af60b8c23ae6e146e5f50e06dc|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_charge_n(p_token text, p_kind text, p_n integer)|ff547c03b16d1012b899a94e4000ee6f|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_refund(p_token text, p_kind text)|665ccb2f1fba90c04dca9cfe43e95007|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_refund_n(p_token text, p_kind text, p_n integer)|3a2597161a3c6c2b8abc45daa45afdf3|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_summary()|f29d8b9f55e9bb339e8bb86f419a1fad|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_topup(p_site uuid, p_text integer, p_image integer)|00f23e1376328892e6f276b5ea54b20f|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ai_topup_video(p_site uuid, p_video integer)|bdc08d2c1c810753b0936e326414d4c4|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_calib_issues(p_days integer)|0742daf80abb4aa00edb4ceaa7a0a06f|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_carrier_fixes()|86035a281c0e6d437250631efb4b6040|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_deadlines()|70ae70df5757ee48cb880198dc966534|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_fix_del(p_id bigint)|a5390328ca76b828d8c56c3cdf558c98|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_fix_set(p_carrier text, p_raw text, p_norm text, p_unified text, p_note text)|4ac4344db1b6e187cd7339cf68585e78|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_fixes_admin()|0dd7a4bc5a89dfddfc37d946373f8da8|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_lifecycle_run()|08b33b1ebe7cac569c03505c7702af15|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_reply(p_ticket uuid, p_body text, p_internal boolean, p_status text)|a8fa08578831c491b7e857ecdc0eaa4f|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_rotate_token(p_site uuid)|80a570135d381c7912f13d4b44d6060f|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_site_by_host(p_host text, p_sub text)|a6b198042e0481430f3cf8aef39b3291|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_site_ping(p jsonb)|aedbbccc001f53b7a7abc68c9703cc7e|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_site_status(p jsonb)|b14e319c92c4ea05cfb8b24525512026|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_stats(p_days integer)|3df31c76973e73f0ffce30d03153957c|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_stats2()|6dca4661f58c106cb1ebd3ee0aad7773|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_submit(p jsonb)|006933099103cfc64ef1b47a1206de2c|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ticket_reply(p jsonb)|e78984630a76f3649db46de2fb786ba2|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.saas_ticket_view(p jsonb)|df1d75e862482c5edc90a392f783221d|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.staff_me()|e752b3cf9b52c759eec2dfa6bd384edd|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.submit_order(p jsonb)|26f14e7a0da8cae51329d9dd9e45d446|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.track_hit(p_page text, p_vid text, p_new boolean)|848910f25717238d75ea05cfccb5a08b|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.track_order(p jsonb)|b49c4fd88122ca0e78c3bbff396e5199|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.track_ping(p_page text, p_vid text)|ebb3bf80c0b7a3e1be52f71edd000350|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+F|public.validate_promo(p jsonb)|bd4ef2f949bc6d31538a45a59731ee36|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+P|public.admin_kv|admin kv|ALL|{authenticated}|is_admin()|is_admin()
+P|public.admin_kv|staff finance read kv|SELECT|{authenticated}|((key = ANY (ARRAY['costs'::text, 'finset'::text, 'stockcfg'::text, 'stocklog'::text, 'ydfees'::text, 'ydactual'::text, 'stmts'::text, 'stmtmap'::text, 'adcfg'::text, 'costcalc'::text, 'costmats'::text, 'recipes'::text, 'offercosts'::text])) AND has_perm('finance'::text))|
+P|public.agent_questions|admin read questions|SELECT|{authenticated}|is_admin()|
+P|public.agent_questions|admin update questions|UPDATE|{authenticated}|is_admin()|is_admin()
+P|public.audit_log|owner read audit|SELECT|{authenticated}|is_admin()|
+P|public.customers|admin read customers|SELECT|{authenticated}|is_admin()|
+P|public.expert_categories|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.expert_contacts|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.expert_reports|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.expert_reviews|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.experts_profiles|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.orders|admin delete orders|DELETE|{authenticated}|is_admin()|
+P|public.orders|admin import orders|INSERT|{authenticated}||is_admin()
+P|public.orders|admin read orders|SELECT|{authenticated}|is_admin()|
+P|public.orders|admin update orders|UPDATE|{authenticated}|is_admin()|is_admin()
+P|public.orders|staff delete orders|DELETE|{authenticated}|has_perm('orders.delete'::text)|
+P|public.orders|staff insert orders|INSERT|{authenticated}||has_perm('orders.create'::text)
+P|public.orders|staff read orders|SELECT|{authenticated}|has_perm('orders'::text)|
+P|public.orders|staff update orders|UPDATE|{authenticated}|has_perm('orders.write'::text)|has_perm('orders.write'::text)
+P|public.owner_inbox_log|owner inbox log read|SELECT|{authenticated}|is_admin()|
+P|public.owner_inbox_tokens|owner inbox tokens read|SELECT|{authenticated}|is_admin()|
+P|public.owner_inbox|owner inbox all|ALL|{authenticated}|is_admin()|is_admin()
+P|public.presence|admin read presence|SELECT|{authenticated}|is_admin()|
+P|public.promo_codes|admin promo|ALL|{authenticated}|is_admin()|is_admin()
+P|public.ruqya_blocks|admin ruqya blocks|ALL|{authenticated}|is_admin()|is_admin()
+P|public.ruqya_bookings|admin ruqya|ALL|{authenticated}|is_admin()|is_admin()
+P|public.ruqya_portal_accounts|admin portal accounts|SELECT|{authenticated}|is_admin()|
+P|public.ruqya_portal_links|admin portal links|SELECT|{authenticated}|is_admin()|
+P|public.ruqya_visits|admin ruqya visits|ALL|{authenticated}|is_admin()|is_admin()
+P|public.ruqya_warnings|admin ruqya warnings|ALL|{authenticated}|is_admin()|is_admin()
+P|public.saas_ai_usage|saas admin read|SELECT|{authenticated}|is_saas_admin()|
+P|public.saas_carrier_fixes|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_customers|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_messages|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_outbox|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_plans|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_settings|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_sites|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.saas_tickets|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+P|public.visits|admin read visits|SELECT|{authenticated}|is_admin()|
+T|admin_kv|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arw/postgres}
+T|admins|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|agent_questions|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=rw/postgres}
+T|ai_plans|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|ai_sites|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|ai_usage|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|audit_log|rls=true|force=false|{postgres=arwdDxt/postgres,authenticated=r/postgres,service_role=arwdDxt/postgres}
+T|customer_fails|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|customer_sessions|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|customers|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|editor.assets|rls=true|force=false|default
+T|editor.designs|rls=true|force=false|default
+T|editor.fails|rls=true|force=false|default
+T|editor.keys|rls=true|force=false|default
+T|editor.projects|rls=true|force=false|default
+T|editor.upload_grants|rls=true|force=false|default
+T|expert_categories|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|expert_contacts|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|expert_reports|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|expert_reviews|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|experts_profiles|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|hub_members|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|hub_secrets|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|hub_sites|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|orders|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=ard/postgres}
+T|owner_inbox_log|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|owner_inbox_tokens|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|owner_inbox|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|pixabay_cache|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|presence|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|promo_codes|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|promo_fails|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|rate_hits|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|ruqya_blocks|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|ruqya_bookings|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|ruqya_portal_accounts|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|ruqya_portal_links|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|ruqya_visits|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|ruqya_warnings|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_admins|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|saas_ai_usage|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+T|saas_carrier_fixes|rls=true|force=false|{postgres=arwdDxt/postgres,authenticated=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|saas_customers|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_messages|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_outbox|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_plans|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_settings|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_sites|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|saas_tickets|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=arwd/postgres}
+T|staff|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|track_fails|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres}
+T|visits|rls=true|force=false|{postgres=arwdDxt/postgres,service_role=arwdDxt/postgres,authenticated=r/postgres}
+C|admin_kv|key|text||NO
+C|admin_kv|updated_at|timestamp with time zone|now()|NO
+C|admin_kv|value|jsonb|'{}'::jsonb|NO
+C|admins|email|text||NO
+C|agent_questions|count|integer|1|NO
+C|agent_questions|first_at|timestamp with time zone|now()|NO
+C|agent_questions|id|uuid|gen_random_uuid()|NO
+C|agent_questions|lang|text|'ar'::text|NO
+C|agent_questions|last_at|timestamp with time zone|now()|NO
+C|agent_questions|norm|text||NO
+C|agent_questions|pages|ARRAY|'{}'::text[]|NO
+C|agent_questions|question|text||NO
+C|agent_questions|status|text|'new'::text|NO
+C|ai_plans|days|integer||YES
+C|ai_plans|image_credits|integer||YES
+C|ai_plans|note|text||YES
+C|ai_plans|plan|text||NO
+C|ai_plans|text_credits|integer||YES
+C|ai_sites|created_at|timestamp with time zone|now()|NO
+C|ai_sites|expires_at|timestamp with time zone||YES
+C|ai_sites|image_left|integer||YES
+C|ai_sites|plan|text||YES
+C|ai_sites|site|text||NO
+C|ai_sites|status|text|'active'::text|NO
+C|ai_sites|text_left|integer||YES
+C|ai_sites|token|text|replace(((gen_random_uuid())::text || (gen_random_uuid())::text), '-'::text, ''::text)|NO
+C|ai_usage|at|timestamp with time zone|now()|NO
+C|ai_usage|id|bigint|nextval('ai_usage_id_seq'::regclass)|NO
+C|ai_usage|kind|text||NO
+C|ai_usage|ok|boolean|true|NO
+C|ai_usage|site|text||NO
+C|assets|created_at|timestamp with time zone|now()|NO
+C|assets|file_path|text||NO
+C|assets|height|integer||YES
+C|assets|id|uuid|gen_random_uuid()|NO
+C|assets|original_name|text||YES
+C|assets|project_id|uuid||NO
+C|assets|type|text|'image'::text|NO
+C|assets|width|integer||YES
+C|audit_log|action|text||NO
+C|audit_log|actor|text|''::text|NO
+C|audit_log|at|timestamp with time zone|now()|NO
+C|audit_log|detail|jsonb|'{}'::jsonb|NO
+C|audit_log|id|bigint||NO
+C|audit_log|ref|text|''::text|NO
+C|audit_log|role|text|''::text|NO
+C|customer_fails|at|timestamp with time zone|now()|NO
+C|customer_fails|phone|text||NO
+C|customer_sessions|created_at|timestamp with time zone|now()|NO
+C|customer_sessions|customer_id|uuid||NO
+C|customer_sessions|token_hash|text||NO
+C|customers|commune|text||YES
+C|customers|created_at|timestamp with time zone|now()|NO
+C|customers|id|uuid|gen_random_uuid()|NO
+C|customers|name|text||NO
+C|customers|pass_hash|text||NO
+C|customers|phone|text||NO
+C|customers|wilaya|text||YES
+C|designs|canvas_json|jsonb||NO
+C|designs|created_at|timestamp with time zone|now()|NO
+C|designs|id|uuid|gen_random_uuid()|NO
+C|designs|project_id|uuid||NO
+C|designs|thumbnail|text||YES
+C|designs|version|integer||NO
+C|expert_categories|icon|text|''::text|NO
+C|expert_categories|id|integer|nextval('expert_categories_id_seq'::regclass)|NO
+C|expert_categories|name_ar|text||NO
+C|expert_categories|name_en|text|''::text|NO
+C|expert_categories|name_fr|text||NO
+C|expert_categories|ord|integer|0|NO
+C|expert_categories|slug|text||NO
+C|expert_contacts|at|timestamp with time zone|now()|NO
+C|expert_contacts|expert_id|uuid||NO
+C|expert_contacts|id|bigint|nextval('expert_contacts_id_seq'::regclass)|NO
+C|expert_contacts|site_id|uuid||NO
+C|expert_reports|at|timestamp with time zone|now()|NO
+C|expert_reports|expert_id|uuid||NO
+C|expert_reports|id|bigint|nextval('expert_reports_id_seq'::regclass)|NO
+C|expert_reports|reason|text||NO
+C|expert_reports|site_id|uuid||YES
+C|expert_reports|status|text|'open'::text|NO
+C|expert_reviews|comment|text|''::text|NO
+C|expert_reviews|created_at|timestamp with time zone|now()|NO
+C|expert_reviews|expert_id|uuid||NO
+C|expert_reviews|id|uuid|gen_random_uuid()|NO
+C|expert_reviews|site_id|uuid||NO
+C|expert_reviews|stars|integer||NO
+C|expert_reviews|status|text|'visible'::text|NO
+C|expert_reviews|updated_at|timestamp with time zone|now()|NO
+C|experts_profiles|admin_note|text|''::text|NO
+C|experts_profiles|approved_at|timestamp with time zone||YES
+C|experts_profiles|bio|text|''::text|NO
+C|experts_profiles|category_id|integer||NO
+C|experts_profiles|city|text|''::text|NO
+C|experts_profiles|consent_at|timestamp with time zone|now()|NO
+C|experts_profiles|contacts_count|integer|0|NO
+C|experts_profiles|created_at|timestamp with time zone|now()|NO
+C|experts_profiles|currency|text|'DZD'::text|NO
+C|experts_profiles|display_name|text||NO
+C|experts_profiles|headline|text||NO
+C|experts_profiles|id|uuid|gen_random_uuid()|NO
+C|experts_profiles|key_hash|text||NO
+C|experts_profiles|languages|ARRAY|ARRAY['ar'::text]|NO
+C|experts_profiles|portfolio|jsonb|'[]'::jsonb|NO
+C|experts_profiles|rate_from|integer||YES
+C|experts_profiles|rate_to|integer||YES
+C|experts_profiles|rate_type|text|'quote'::text|NO
+C|experts_profiles|rating_avg|numeric|0|NO
+C|experts_profiles|rating_count|integer|0|NO
+C|experts_profiles|remote|boolean|true|NO
+C|experts_profiles|socials|jsonb|'{}'::jsonb|NO
+C|experts_profiles|status|text|'pending'::text|NO
+C|experts_profiles|thumb|text|''::text|NO
+C|experts_profiles|updated_at|timestamp with time zone|now()|NO
+C|experts_profiles|verified|boolean|false|NO
+C|experts_profiles|whatsapp|text||NO
+C|experts_profiles|wilaya|integer||YES
+C|fails|at|timestamp with time zone|now()|NO
+C|hub_members|email|text||NO
+C|hub_members|role|text|'owner'::text|NO
+C|hub_members|site_id|text||NO
+C|hub_secrets|gh_token_enc|text||YES
+C|hub_secrets|site_id|text||NO
+C|hub_secrets|updated_at|timestamp with time zone|now()|NO
+C|hub_sites|backend|text|'github'::text|NO
+C|hub_sites|created_at|timestamp with time zone|now()|NO
+C|hub_sites|gh_branch|text|'main'::text|YES
+C|hub_sites|gh_owner|text||YES
+C|hub_sites|gh_repo|text||YES
+C|hub_sites|id|text||NO
+C|hub_sites|name|text|''::text|NO
+C|keys|id|integer|1|NO
+C|keys|key_hash|text||NO
+C|keys|updated_at|timestamp with time zone|now()|NO
+C|orders|commune|text||YES
+C|orders|coupon|text||YES
+C|orders|created_at|timestamp with time zone|now()|NO
+C|orders|customer_id|uuid||YES
+C|orders|desk|text||YES
+C|orders|discount|numeric|0|NO
+C|orders|dtype|text||YES
+C|orders|extra|jsonb|'{}'::jsonb|NO
+C|orders|fee|numeric|0|NO
+C|orders|id|text||NO
+C|orders|ip_hash|text||YES
+C|orders|items_text|text|''::text|NO
+C|orders|items|jsonb|'[]'::jsonb|NO
+C|orders|name|text||NO
+C|orders|note|text|''::text|NO
+C|orders|phone|text||NO
+C|orders|ship_at|timestamp with time zone||YES
+C|orders|ship_raw|text||YES
+C|orders|source|text|'site'::text|NO
+C|orders|status|text|'nouvelle'::text|NO
+C|orders|subtotal|numeric|0|NO
+C|orders|total|numeric|0|NO
+C|orders|wilaya|text||YES
+C|owner_inbox_log|at|timestamp with time zone|now()|NO
+C|owner_inbox_log|from_status|text||YES
+C|owner_inbox_log|id|bigint||NO
+C|owner_inbox_log|message_id|uuid||NO
+C|owner_inbox_log|note|text|''::text|NO
+C|owner_inbox_log|to_status|text||NO
+C|owner_inbox_tokens|created_at|timestamp with time zone|now()|NO
+C|owner_inbox_tokens|id|uuid|gen_random_uuid()|NO
+C|owner_inbox_tokens|label|text||NO
+C|owner_inbox_tokens|last_used_at|timestamp with time zone||YES
+C|owner_inbox_tokens|revoked_at|timestamp with time zone||YES
+C|owner_inbox_tokens|token_hash|text||NO
+C|owner_inbox|batch|text|''::text|NO
+C|owner_inbox|body_hash|text||YES
+C|owner_inbox|body|text||NO
+C|owner_inbox|campaign|text|''::text|NO
+C|owner_inbox|company|text|''::text|NO
+C|owner_inbox|contact_name|text|''::text|NO
+C|owner_inbox|country|text|''::text|NO
+C|owner_inbox|created_at|timestamp with time zone|now()|NO
+C|owner_inbox|id|uuid|gen_random_uuid()|NO
+C|owner_inbox|kind|text|'first_contact'::text|NO
+C|owner_inbox|language|text||NO
+C|owner_inbox|notes|text|''::text|NO
+C|owner_inbox|opened_at|timestamp with time zone||YES
+C|owner_inbox|parent_id|uuid||YES
+C|owner_inbox|parent_ref|text|''::text|NO
+C|owner_inbox|phone|text||NO
+C|owner_inbox|prepared_at|timestamp with time zone|now()|NO
+C|owner_inbox|priority|smallint|0|NO
+C|owner_inbox|ref|text|''::text|NO
+C|owner_inbox|sent_at|timestamp with time zone||YES
+C|owner_inbox|sent_body|text||YES
+C|owner_inbox|source|text|'panel'::text|NO
+C|owner_inbox|status|text|'ready'::text|NO
+C|owner_inbox|subject|text|''::text|NO
+C|owner_inbox|updated_at|timestamp with time zone|now()|NO
+C|pixabay_cache|body|text||NO
+C|pixabay_cache|exp|timestamp with time zone||NO
+C|pixabay_cache|k|text||NO
+C|presence|page|text||NO
+C|presence|seen_at|timestamp with time zone|now()|NO
+C|presence|vid|text||NO
+C|projects|created_at|timestamp with time zone|now()|NO
+C|projects|height|integer|3000|NO
+C|projects|id|uuid|gen_random_uuid()|NO
+C|projects|name|text||NO
+C|projects|thumbnail|text||YES
+C|projects|updated_at|timestamp with time zone|now()|NO
+C|projects|width|integer|1080|NO
+C|promo_codes|code|text||NO
+C|promo_codes|created_at|timestamp with time zone|now()|NO
+C|promo_codes|expires_at|timestamp with time zone||NO
+C|promo_codes|kind|text||YES
+C|promo_codes|min_order|numeric|0|NO
+C|promo_codes|phone|text||NO
+C|promo_codes|product|text||YES
+C|promo_codes|type|text||NO
+C|promo_codes|used_at|timestamp with time zone||YES
+C|promo_codes|used_order|text||YES
+C|promo_codes|value|numeric|0|NO
+C|promo_fails|at|timestamp with time zone|now()|NO
+C|rate_hits|at|timestamp with time zone|now()|NO
+C|rate_hits|ip_h|text||NO
+C|rate_hits|kind|text||NO
+C|ruqya_blocks|created_at|timestamp with time zone|now()|NO
+C|ruqya_blocks|phone|text||NO
+C|ruqya_blocks|reason|text|''::text|NO
+C|ruqya_bookings|commune|text||YES
+C|ruqya_bookings|created_at|timestamp with time zone|now()|NO
+C|ruqya_bookings|day|date||NO
+C|ruqya_bookings|first_time|boolean|true|NO
+C|ruqya_bookings|id|bigint||NO
+C|ruqya_bookings|kind|text||NO
+C|ruqya_bookings|name|text||NO
+C|ruqya_bookings|note|text||YES
+C|ruqya_bookings|pack_price|integer|0|NO
+C|ruqya_bookings|persons|integer||NO
+C|ruqya_bookings|phone|text||NO
+C|ruqya_bookings|products_total|integer|0|NO
+C|ruqya_bookings|products|jsonb|'[]'::jsonb|NO
+C|ruqya_bookings|registered|boolean|false|NO
+C|ruqya_bookings|second_name|text||YES
+C|ruqya_bookings|second_phone|text||YES
+C|ruqya_bookings|session_price|integer||NO
+C|ruqya_bookings|sessions|integer||NO
+C|ruqya_bookings|slots|integer|1|NO
+C|ruqya_bookings|slot|text||NO
+C|ruqya_bookings|status|text|'pending'::text|NO
+C|ruqya_bookings|terms|boolean|false|NO
+C|ruqya_bookings|total|integer||NO
+C|ruqya_bookings|wa_code|text||YES
+C|ruqya_bookings|wa_verified_at|timestamp with time zone||YES
+C|ruqya_bookings|whatsapp|text||YES
+C|ruqya_bookings|wilaya|text||YES
+C|ruqya_portal_accounts|booking_id|bigint||NO
+C|ruqya_portal_accounts|linked_at|timestamp with time zone|now()|NO
+C|ruqya_portal_accounts|provider|text||YES
+C|ruqya_portal_accounts|user_id|uuid||NO
+C|ruqya_portal_links|attempts|integer|0|NO
+C|ruqya_portal_links|booking_id|bigint||NO
+C|ruqya_portal_links|created_at|timestamp with time zone|now()|NO
+C|ruqya_portal_links|expires_at|timestamp with time zone||NO
+C|ruqya_portal_links|id|bigint||NO
+C|ruqya_portal_links|pin_hash|text||YES
+C|ruqya_portal_links|token_hash|text||NO
+C|ruqya_portal_links|used_at|timestamp with time zone||YES
+C|ruqya_portal_links|used_by|uuid||YES
+C|ruqya_visits|booking_id|bigint||NO
+C|ruqya_visits|created_at|timestamp with time zone|now()|NO
+C|ruqya_visits|day|date||NO
+C|ruqya_visits|followup|text|''::text|NO
+C|ruqya_visits|id|bigint||NO
+C|ruqya_visits|note|text|''::text|NO
+C|ruqya_visits|progress|text|''::text|NO
+C|ruqya_visits|shared|boolean|false|NO
+C|ruqya_visits|slot|text||YES
+C|ruqya_warnings|booking_id|bigint||YES
+C|ruqya_warnings|created_at|timestamp with time zone|now()|NO
+C|ruqya_warnings|day|date||YES
+C|ruqya_warnings|id|bigint||NO
+C|ruqya_warnings|note|text|''::text|NO
+C|ruqya_warnings|phone|text||NO
+C|saas_admins|email|text||NO
+C|saas_admins|name|text||YES
+C|saas_admins|role|text|'owner'::text|NO
+C|saas_ai_usage|at|timestamp with time zone|now()|NO
+C|saas_ai_usage|id|bigint||NO
+C|saas_ai_usage|kind|text||NO
+C|saas_ai_usage|ok|boolean|true|NO
+C|saas_ai_usage|site_id|uuid||YES
+C|saas_ai_usage|units|integer|1|NO
+C|saas_carrier_fixes|carrier|text||NO
+C|saas_carrier_fixes|created_at|timestamp with time zone|now()|NO
+C|saas_carrier_fixes|created_by|text||YES
+C|saas_carrier_fixes|id|bigint||NO
+C|saas_carrier_fixes|norm|text||NO
+C|saas_carrier_fixes|note|text||YES
+C|saas_carrier_fixes|raw|text||NO
+C|saas_carrier_fixes|unified|text||NO
+C|saas_customers|created_at|timestamp with time zone|now()|NO
+C|saas_customers|email|text||YES
+C|saas_customers|id|uuid|gen_random_uuid()|NO
+C|saas_customers|name|text||NO
+C|saas_customers|notes|text|''::text|NO
+C|saas_customers|phone|text||YES
+C|saas_customers|plan|text|'free'::text|NO
+C|saas_customers|status|text|'active'::text|NO
+C|saas_customers|updated_at|timestamp with time zone|now()|NO
+C|saas_messages|author|text||NO
+C|saas_messages|body|text||NO
+C|saas_messages|created_at|timestamp with time zone|now()|NO
+C|saas_messages|id|bigint||NO
+C|saas_messages|internal|boolean|false|NO
+C|saas_messages|ticket_id|uuid||NO
+C|saas_outbox|attempts|integer|0|NO
+C|saas_outbox|body|text||NO
+C|saas_outbox|channel|text||NO
+C|saas_outbox|created_at|timestamp with time zone|now()|NO
+C|saas_outbox|customer_id|uuid||YES
+C|saas_outbox|dedupe|text||YES
+C|saas_outbox|error|text||YES
+C|saas_outbox|id|bigint||NO
+C|saas_outbox|kind|text||NO
+C|saas_outbox|sent_at|timestamp with time zone||YES
+C|saas_outbox|site_id|uuid||YES
+C|saas_outbox|status|text|'pending'::text|NO
+C|saas_outbox|subject|text|''::text|NO
+C|saas_outbox|to_addr|text||NO
+C|saas_plans|active|boolean|true|NO
+C|saas_plans|created_at|timestamp with time zone|now()|NO
+C|saas_plans|image_credits|integer||YES
+C|saas_plans|inactive_days|integer||YES
+C|saas_plans|label|text||NO
+C|saas_plans|note|text|''::text|NO
+C|saas_plans|period_days|integer||YES
+C|saas_plans|plan|text||NO
+C|saas_plans|price|numeric||YES
+C|saas_plans|sort|integer|0|NO
+C|saas_plans|text_credits|integer||YES
+C|saas_settings|key|text||NO
+C|saas_settings|updated_at|timestamp with time zone|now()|NO
+C|saas_settings|value|jsonb|'{}'::jsonb|NO
+C|saas_sites|activated_at|timestamp with time zone||YES
+C|saas_sites|ai_image_left|integer||YES
+C|saas_sites|ai_text_left|integer||YES
+C|saas_sites|ai_video_left|integer|0|YES
+C|saas_sites|api_mode|text|'shared'::text|NO
+C|saas_sites|api_token|text|replace(((gen_random_uuid())::text || (gen_random_uuid())::text), '-'::text, ''::text)|YES
+C|saas_sites|cf_checked_at|timestamp with time zone||YES
+C|saas_sites|cf_hostname_id|text||YES
+C|saas_sites|cf_status|text||YES
+C|saas_sites|closed_reason|text||YES
+C|saas_sites|created_at|timestamp with time zone|now()|NO
+C|saas_sites|customer_id|uuid||YES
+C|saas_sites|deletion_at|timestamp with time zone||YES
+C|saas_sites|dns|jsonb|'{}'::jsonb|NO
+C|saas_sites|domain_mode|text|'platform'::text|NO
+C|saas_sites|domain_status|text|'none'::text|NO
+C|saas_sites|domain|text||YES
+C|saas_sites|extended_until|timestamp with time zone||YES
+C|saas_sites|host|text||YES
+C|saas_sites|id|uuid|gen_random_uuid()|NO
+C|saas_sites|last_seen|timestamp with time zone||YES
+C|saas_sites|name|text||NO
+C|saas_sites|notes|text|''::text|NO
+C|saas_sites|origin|text||YES
+C|saas_sites|plan|text||YES
+C|saas_sites|services|jsonb|'{}'::jsonb|NO
+C|saas_sites|source|text||YES
+C|saas_sites|ssl_status|text||YES
+C|saas_sites|status|text|'requested'::text|NO
+C|saas_sites|sub_ends_at|timestamp with time zone||YES
+C|saas_sites|sub|text||YES
+C|saas_sites|updated_at|timestamp with time zone|now()|NO
+C|saas_sites|verified|boolean|false|NO
+C|saas_sites|version|text||YES
+C|saas_tickets|admin_read|boolean|false|NO
+C|saas_tickets|assignee|text||YES
+C|saas_tickets|body|text|''::text|NO
+C|saas_tickets|contact|jsonb|'{}'::jsonb|NO
+C|saas_tickets|created_at|timestamp with time zone|now()|NO
+C|saas_tickets|customer_id|uuid||YES
+C|saas_tickets|first_response_at|timestamp with time zone||YES
+C|saas_tickets|id|uuid|gen_random_uuid()|NO
+C|saas_tickets|kind|text||NO
+C|saas_tickets|last_customer_at|timestamp with time zone|now()|NO
+C|saas_tickets|num|bigint||NO
+C|saas_tickets|origin|text||YES
+C|saas_tickets|payload|jsonb|'{}'::jsonb|NO
+C|saas_tickets|priority|text|'normal'::text|NO
+C|saas_tickets|resolved_at|timestamp with time zone||YES
+C|saas_tickets|site_id|uuid||YES
+C|saas_tickets|status|text|'new'::text|NO
+C|saas_tickets|subject|text||NO
+C|saas_tickets|updated_at|timestamp with time zone|now()|NO
+C|staff|active|boolean|true|NO
+C|staff|created_at|timestamp with time zone|now()|NO
+C|staff|created_by|text|''::text|NO
+C|staff|email|text||NO
+C|staff|name|text|''::text|NO
+C|staff|perms|ARRAY|'{}'::text[]|NO
+C|staff|role|text|'agent'::text|NO
+C|track_fails|at|timestamp with time zone|now()|NO
+C|upload_grants|expires_at|timestamp with time zone||NO
+C|upload_grants|path|text||NO
+C|upload_grants|project_id|uuid||NO
+C|visits|created_at|timestamp with time zone|now()|NO
+C|visits|id|bigint||NO
+C|visits|is_new|boolean|false|NO
+C|visits|page|text||NO
+C|visits|vid|text||YES
+TR|orders|orders_guard
+TR|owner_inbox|owner_inbox_guard
+TR|owner_inbox|owner_inbox_log
+TR|saas_customers|saas_customers_touch
+TR|saas_sites|saas_sites_bi
+TR|saas_sites|saas_sites_bu
+TR|saas_sites|saas_sites_notify
+TR|saas_sites|saas_sites_verify
+TR|saas_tickets|saas_tickets_au
+TR|saas_tickets|saas_tickets_bu

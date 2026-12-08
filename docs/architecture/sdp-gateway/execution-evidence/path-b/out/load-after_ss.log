@@ -1,0 +1,6 @@
+NOTICE:  database "after_ss" does not exist, skipping
+psql:/home/user/alyssumdz/docs/architecture/sdp-gateway/evidence-security/00-setup.sql:8: NOTICE:  role "authenticator" has already been granted membership in role "anon" by role "postgres"
+psql:/home/user/alyssumdz/docs/architecture/sdp-gateway/evidence-security/00-setup.sql:8: NOTICE:  role "authenticator" has already been granted membership in role "authenticated" by role "postgres"
+psql:/home/user/alyssumdz/docs/architecture/sdp-gateway/evidence-security/00-setup.sql:8: NOTICE:  role "authenticator" has already been granted membership in role "service_role" by role "postgres"
+psql:/home/user/alyssumdz/docs/architecture/sdp-gateway/evidence-security/00-setup.sql:45: WARNING:  wal_level is insufficient to publish logical changes
+HINT:  Set wal_level to "logical" before creating subscriptions.

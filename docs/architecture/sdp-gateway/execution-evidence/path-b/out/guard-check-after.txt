@@ -1,0 +1,7 @@
+DRIFT    public.is_saas_admin()  حيّ=72ee734011bff442ecb90393636b6c29  مرجع=794292c943fc67c3951fd71012a30409
+DRIFT    editor._auth(text)  حيّ=49de97f59e06ae31661d3ec4e6c4f09d  مرجع=cd0a79a4747f3a0b2b882524ba652c01
+DRIFT    public._ex_auth(uuid,text)  حيّ=3dbe60941ba4ad3eeb74350f53fb0079  مرجع=2a2af35935945e8540dd84a04dd75e03
+DRIFT    public._ex_site(text)  حيّ=0d10c64eb46ff8dc368ecd7a52b9516e  مرجع=c2680d418e73319b4321772ba8608ff3
+DRIFT    public.ruqya_portal_claim2(text,text)  حيّ=bffb40e10b22965dd68ae41ec9df54eb  مرجع=718b86c4f8342186e2260703b685cf3e
+OK       public.saas_submit(jsonb)
+الحارس: انجراف — لا تطبّق hardening-v02 قبل مراجعة الفروق.

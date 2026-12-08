@@ -1,0 +1,3 @@
+NOTICE:  database "base" does not exist, skipping
+psql:/home/user/alyssumdz/docs/architecture/sdp-gateway/evidence-security/00-setup.sql:45: WARNING:  wal_level is insufficient to publish logical changes
+HINT:  Set wal_level to "logical" before creating subscriptions.

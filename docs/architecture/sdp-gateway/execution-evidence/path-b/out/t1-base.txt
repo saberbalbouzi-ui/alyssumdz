@@ -1,0 +1,55 @@
+Output format is unaligned.
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+RESULT|F7.mfa-aal1-denied|FAIL|OK:true
+RESULT|F7.mfa-aal2-allowed|PASS|OK:true
+RESULT|F7.no-mfa-allowed|PASS|OK:true
+RESULT|F7.ordinary-user-denied|PASS|OK:false / anon:ERR[42501]:permission denied for function is_saas_admin
+RESULT|F7.rls-mfa-aal1-reads-0-sites|FAIL|OK:3
+RESULT|F7.rls-mfa-aal2-reads-sites|PASS|
+RESULT|F7.rls-no-mfa-reads-sites|PASS|
+CREATE FUNCTION
+BEGIN
+INFO|editor-delays|0.30,0.30,0.30,0.30
+RESULT|F5.editor-escalation|FAIL|0.30,0.30,0.30,0.30
+RESULT|F5.editor-26th-delay>=1.2s|FAIL|0.30,0.30,0.30,0.30
+RESULT|F5.editor-fails-or-counter>=26|FAIL|editor.fails=0 nt_cnt=n/a
+RESULT|F5.editor-correct-key-still-works|PASS|OK:true
+RESULT|F5.editor-contract-forbidden|PASS|ERR[42501]:forbidden
+ROLLBACK
+BEGIN
+INFO|expert-delays|0.40,0.40,0.40
+RESULT|F5.expert-escalation|FAIL|0.40,0.40,0.40
+RESULT|F5.expert-correct-key-works|PASS|OK:Expert A
+RESULT|F5.expert-contract-bad_key|PASS|
+ROLLBACK
+BEGIN
+CREATE FUNCTION
+INFO|claim2-hammer|ok=0 errors={"P0001:invalid_link": 14}
+RESULT|F5.claim2-rate_hits-counted|FAIL|rate_hits=0
+RESULT|F5.claim2-rate-limited-after-10|FAIL|ok=0 errors={"P0001:invalid_link": 14}
+ROLLBACK
+BEGIN
+RESULT|F5.claim2-invalid-link-contract|PASS|ERR[P0001]:invalid_link
+ROLLBACK
+INFO|claim2-flow|  [admin]~  [B]~    select public.ruqya_portal_claim2('ee1466f84e1d452caf7730b7590bd587021ec08fdc3f4 => {"ok": false, "left": 4, "error": "bad_pin"}~    select public.ruqya_portal_claim2('ee1466f84e1d452caf7730b7590bd587021ec08fdc3f4 => {"ok": true}~    select (public.ruqya_portal_me())->>'linked' => true~
+RESULT|F5.claim2-badpin-and-success-unchanged|PASS|  [admin]~  [B]~    select public.ruqya_portal_claim2('ee1466f84e1d452caf7730b7590bd587021ec08fdc3f4 => {"ok": false, "left": 4, "error": "bad_pin"}~    select public.ruqya_portal_claim2('ee1466f84e1d452caf7730b7590bd587021ec08fdc3f4 => {"ok": true}~    select (public.ruqya_portal_me())->>'linked' => true~
+CREATE FUNCTION
+INFO|F4|  [anon]~    select pg_temp.ec('https://site-a.example') => https://site-a.example=213555000001~    select pg_temp.ec('https://site-a.example/admin') => https://site-a.example/admin=213555000001~    select pg_temp.ec('https://never-seen.example') => https://never-seen.example=ERR:unknown_site~    select public.saas_submit('{"kind":"support","subject":"x","origin":"https://att => new~    select pg_temp.ec('https://attacker-origin.example') => https://attacker-origin.example=213555000001~    select public.saas_submit('{"kind":"site_create","subject":"new","origin":"https => new~    select pg_temp.ec('https://evil-shop.example') => https://evil-shop.example=213555000001~  [saas]~    insert into public.saas_sites (name, origin, status) values ('PROV-MADE','https: => OK~  [anon]~    select pg_temp.ec('https://prov-made.example') => https://prov-made.example=213555000001~    select public.saas_submit('{"kind":"support","subject":"hi","origin":"https://au => new~  [saas]~    update public.saas_sites set notes='reviewed' where origin='https://auto2.exampl => OK~  [anon]~    select pg_temp.ec('https://auto2.example') => https://auto2.example=213555000001~
+RESULT|F4.registered-origin-works|PASS|
+RESULT|F4.registered-origin-with-path-works|PASS|
+RESULT|F4.never-seen-origin-denied|PASS|
+RESULT|F4.auto-created-by-saas_submit-denied|FAIL|attacker-origin.example=213555000001
+RESULT|F4.site_create-by-anon-denied|FAIL|evil-shop.example=213555000001
+RESULT|F4.provider-created-site-works|PASS|
+RESULT|F4.provider-reviewed-autosite-becomes-registered|PASS|auto2.example=213555000001

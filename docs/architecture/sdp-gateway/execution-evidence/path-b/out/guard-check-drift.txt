@@ -1,0 +1,7 @@
+OK       public.is_saas_admin()
+OK       editor._auth(text)
+OK       public._ex_auth(uuid,text)
+DRIFT    public._ex_site(text)  حيّ=6c1129a312c60e6580bf481a27a5f0b9  مرجع=c2680d418e73319b4321772ba8608ff3
+OK       public.ruqya_portal_claim2(text,text)
+OK       public.saas_submit(jsonb)
+الحارس: انجراف — لا تطبّق hardening-v02 قبل مراجعة الفروق.

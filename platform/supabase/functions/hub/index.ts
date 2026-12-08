@@ -27,8 +27,12 @@ const ALLOW = [
   /^actions\/runs(\/[0-9]+)?$/,
   /^(commits|branches)(\/[A-Za-z0-9._\/-]+)?$/,
 ];
-const BLOCKED_PATH = /^(\.github\/|\.git\/|api\/_data\/|api\/config|CNAME$|scripts\/|platform\/|saas\/|supabase\/|php-edition\/|extension\/)/i;     // لا كتابة في مسارات تتيح رفع صلاحيات أو تغيير النطاق
-const okPath = (p) => typeof p === "string" && !p.includes("..") && !p.startsWith("/") && !BLOCKED_PATH.test(p);
+const BLOCKED_PATH = /^((\.github|\.git|api\/_data|cname|scripts|platform|saas|supabase|php-edition|extension)(\/|$)|api\/config)/i;     // لا كتابة في مسارات تتيح رفع صلاحيات أو تغيير النط (بعد التطبيع: يشمل اسم المجلد نفسه ومدخل الشجرة بلا «/» ولا «./»)
+/* تطبيع المسار قبل الفحص: «\» ← «/»، حذف المقاطع الفارغة و«.»، ورفض «..» وأحرف التحكم (يمنع «./scripts/x» و«a//../» وما شابه) */
+const normPath = (p) => { if (typeof p !== "string" || /[\u0000-\u001f]/.test(p)) return null; const out = []; for (const sg of p.replace(/\\/g, "/").split("/")) { if (sg === "" || sg === ".") continue; if (sg === "..") return null; out.push(sg); } return out.length ? out.join("/") : null; };
+const okPath = (p) => { if (typeof p !== "string" || p.startsWith("/")) return false; const n = normPath(p); return n !== null && !BLOCKED_PATH.test(n); };
+/* مدخل شجرة مقبول: ملف عادي فقط (blob بنمط 100644/100755) — لا شجرة فرعية ولا submodule ولا رابط رمزي (قد تُخفي مساراً محجوباً خلف sha) */
+const okTreeEntry = (x) => !!x && typeof x === "object" && okPath(x.path) && (x.type === undefined || x.type === "blob") && (x.mode === undefined || x.mode === "100644" || x.mode === "100755");
 
 /* ── تشفير الرمز AES-GCM ── */
 const b64 = (u8) => btoa(String.fromCharCode(...u8));
@@ -42,7 +46,11 @@ const rest = (path, opt = {}) => fetch(`${URL_}/rest/v1/${path}`, { ...opt, head
 async function who(req) {
   const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim(); if (!t) return null;
   const r = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${t}` } }); if (!r.ok) return null;
-  const u = await r.json(); if (!u || !u.email || !(u.email_confirmed_at || u.confirmed_at)) return null; return { email: String(u.email).toLowerCase(), id: u.id };
+  const u = await r.json(); if (!u || !u.email || !(u.email_confirmed_at || u.confirmed_at)) return null;
+  /* MFA: من سجّل عاملاً ثانياً موثَّقاً يُشترط أن تكون جلسته aal2 (كما _aal_ok في قاعدة البيانات)؛ من لا عامل له لا يتأثر. الرمز تحقّق منه /auth/v1/user أعلاه، فقراءة حمولته آمنة */
+  let aal = ""; try { const pl = t.split(".")[1]; if (pl) aal = String(JSON.parse(atob(pl.replace(/-/g, "+").replace(/_/g, "/"))).aal || ""); } catch (e) { aal = ""; }
+  const mfa = Array.isArray(u.factors) && u.factors.some((f) => f && f.status === "verified");
+  return { email: String(u.email).toLowerCase(), id: u.id, mfaBlock: mfa && aal !== "aal2" };
 }
 async function member(site, email) {
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(site || "")) return null;
@@ -57,6 +65,7 @@ async function handle(req) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const u = new URL(req.url), path = u.pathname.replace(/^\/functions\/v1\/hub/, "").replace(/^\/hub/, "") || "/";
   const me = await who(req); if (!me) return json({ error: "unauthorized" }, 401);
+  const needMfa = () => (me.mfaBlock ? json({ error: "mfa_required" }, 403) : null);
 
   /* قائمة متاجري (للواجهة) */
   if (path === "/sites" && req.method === "GET") {
@@ -67,6 +76,7 @@ async function handle(req) {
 
   /* ربط الرمز مرة واحدة: يُتحقَّق منه عند GitHub ثم يُحفظ مشفَّراً */
   if (path === "/link" && req.method === "POST") {
+    { const e = needMfa(); if (e) return e; }
     let b; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
     const m = await member(b.site, me.email); if (!m || m.role !== "owner") return json({ error: "forbidden" }, 403);
     if (!HUB_KEY) return json({ error: "hub_not_configured" }, 503);
@@ -81,6 +91,7 @@ async function handle(req) {
     return json({ ok: true, owner, repo, branch });
   }
   if (path === "/unlink" && req.method === "POST") {
+    { const e = needMfa(); if (e) return e; }
     let b; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
     const m = await member(b.site, me.email); if (!m || m.role !== "owner") return json({ error: "forbidden" }, 403);
     await rest(`hub_secrets?site_id=eq.${m.site.id}`, { method: "DELETE" }); return json({ ok: true });
@@ -89,6 +100,7 @@ async function handle(req) {
   /* وسيط GitHub: /gh/<site>/<مسار داخل المستودع> */
   const g = /^\/gh\/([a-z0-9-]+)\/(.+)$/.exec(path);
   if (g) {
+    { const e = needMfa(); if (e) return e; }
     const m = await member(g[1], me.email); if (!m) return json({ error: "forbidden" }, 403);
     if (m.site.backend !== "github" || !m.site.gh_owner) return json({ error: "no_backend" }, 400);
     if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return json({ error: "method" }, 405);
@@ -100,7 +112,7 @@ async function handle(req) {
     if (req.method !== "GET") { body = await req.text(); }
     if (/^contents\//.test(rest_)) { if (!okPath(decodeURIComponent(rest_.slice(9)))) return json({ error: "path_blocked" }, 403); }
     if (rest_ === "git/trees" && req.method === "POST") {
-      try { const j = JSON.parse(body || "{}"); if (!Array.isArray(j.tree) || j.tree.some((x) => !okPath(x.path))) return json({ error: "path_blocked" }, 403); } catch { return json({ error: "bad_json" }, 400); }
+      try { const j = JSON.parse(body || "{}"); if (!Array.isArray(j.tree) || !/^[0-9a-f]{40}$/.test(String(j.base_tree || "")) || j.tree.some((x) => !okTreeEntry(x))) return json({ error: "path_blocked" }, 403); } catch { return json({ error: "bad_json" }, 400); }
     }
     const tk = await token(m.site.id); if (!tk) return json({ error: "not_linked" }, 409);
     const up = await fetch(`https://api.github.com/repos/${m.site.gh_owner}/${m.site.gh_repo}/${rest_}${u.search}`, {

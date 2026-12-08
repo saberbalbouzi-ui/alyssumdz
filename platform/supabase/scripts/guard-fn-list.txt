@@ -1,0 +1,8 @@
+# الدوال التي تمسّها hardening-v02.sql (وhardening-v02-saas-submit.sql للأخيرة): schema.name(identity args)
+# تُقارَن تعريفاتها (md5 لـpg_get_functiondef) قبل التطبيق بالنسخة المرجعية، فيُكشف الانجراف بين المستودع والبيئة قبل أن يكتب الملف فوق تعريف مختلف.
+public.is_saas_admin()
+editor._auth(text)
+public._ex_auth(uuid,text)
+public._ex_site(text)
+public.ruqya_portal_claim2(text,text)
+public.saas_submit(jsonb)

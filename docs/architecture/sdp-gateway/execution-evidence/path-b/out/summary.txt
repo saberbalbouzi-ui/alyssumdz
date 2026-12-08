@@ -1,0 +1,35 @@
+RESULT|APPLY-v02-after-run1|PASS|rc=0
+RESULT|APPLY-v02-after-run2|PASS|rc=0
+RESULT|APPLY-v02-after_ss-run1|PASS|rc=0
+RESULT|APPLY-v02-after_ss-run2|PASS|rc=0
+RESULT|APPLY-saas-submit-after_ss|PASS|rc=0
+RESULT|APPLY-saas-submit-idempotent|PASS|rc=0
+RESULT|T1-after-all-pass|PASS|pass=26 fail=0
+RESULT|T1-base-shows-vulnerabilities|PASS|base_fail=10 (المتوقَّع >0: الاختبار يكشف الثغرة قبل الإصلاح)
+RESULT|T2-golden-base==after|PASS|26 حالة متطابقة
+INFO|فروق saas_submit المعلَّقة عن الحالي: 10 سطراً (out/g-diff-base-vs-after_ss.txt) — قرار D19
+RESULT|T3-isolation-matrix-tables|PASS|52 جدولاً
+RESULT|T3-isolation-unchanged|PASS|فروق=0
+RESULT|T3-anon-reads-nothing|PASS|anon يقرأ: لا شيء
+RESULT|T3-regular-user-no-platform-access|PASS|A/B وصول: لا شيء
+RESULT|T5-functions-changed-exactly-expected|PASS|editor._auth(k text) editor._nt_fail(p_kind text, p_win_secs integer) public._ex_auth(eid uuid, k text) public._ex_site(o text) public._saas_site_verify() public.is_saas_admin() public.ruqya_portal_claim2(p_token text, p_pin text) 
+RESULT|T5-no-policy-change|PASS|policies diff=0
+RESULT|T5-no-table-acl-change|PASS|diff(other than saas_sites)=0
+RESULT|T5-only-new-column-verified|PASS|saas_sites|verified 
+RESULT|T5-only-new-trigger|PASS|> TR|saas_sites|saas_sites_verify 
+RESULT|T5-saas-submit-isolated|PASS|public.saas_submit(p jsonb) 
+RESULT|T5-saas-submit-acl-unchanged|PASS|diff=0
+RESULT|GUARD-base-matches-baseline|PASS|rc=0
+RESULT|GUARD-detects-drift-after|PASS|rc=1 drift=5 (المتوقَّع 5: is_saas_admin/_auth/_ex_auth/_ex_site/claim2)
+RESULT|GUARD-detects-injected-drift|PASS|rc=1
+RESULT|F8-flags-privileged-email-without-account|PASS|3 صفاً
+RESULT|F8-flags-unconfirmed-account|PASS|
+RESULT|F8-ignores-confirmed-and-inactive|PASS|
+RESULT|REVIEW-unverified-sites-runs|PASS|قراءة فقط
+INFO|experts-sql base: PASS=56 FAIL=0
+INFO|experts-sql after: PASS=56 FAIL=0
+RESULT|COMPAT-test-experts.sql-after==base|PASS|base pass=56 fail=0 · after pass=56 fail=0
+RESULT|REPO-test-hub.js|PASS|✓ نجح 68 من 68
+RESULT|REPO-test-roles.js|PASS|✓ 49 فحصاً ناجحاً
+RESULT|REPO-package-audit.py|PASS|25/25 PASS — 0 FAILURES
+════ الملخص: PASS=31 FAIL=0 ════

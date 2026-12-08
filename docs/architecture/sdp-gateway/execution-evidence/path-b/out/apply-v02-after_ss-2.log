@@ -1,0 +1,5 @@
+psql:/home/user/alyssumdz/platform/supabase/hardening-v02.sql:24: NOTICE:  relation "nt_editor_win" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/hardening-v02.sql:24: NOTICE:  relation "nt_editor_cnt" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/hardening-v02.sql:25: NOTICE:  relation "nt_expert_win" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/hardening-v02.sql:25: NOTICE:  relation "nt_expert_cnt" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/hardening-v02.sql:82: NOTICE:  column "verified" of relation "saas_sites" already exists, skipping

@@ -1,0 +1,27 @@
+1c1,2
+< F|editor._auth(k text)|cd0a79a4747f3a0b2b882524ba652c01|{postgres=X/postgres}|secdef=true
+---
+> F|editor._auth(k text)|49de97f59e06ae31661d3ec4e6c4f09d|{postgres=X/postgres}|secdef=true
+> F|editor._nt_fail(p_kind text, p_win_secs integer)|2cb8a3a1529a479fe95029b5cbfcaa17|{postgres=X/postgres}|secdef=true
+13c14
+< F|public._ex_auth(eid uuid, k text)|2a2af35935945e8540dd84a04dd75e03|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+---
+> F|public._ex_auth(eid uuid, k text)|3dbe60941ba4ad3eeb74350f53fb0079|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+20c21
+< F|public._ex_site(o text)|c2680d418e73319b4321772ba8608ff3|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+---
+> F|public._ex_site(o text)|0d10c64eb46ff8dc368ecd7a52b9516e|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+42a44
+> F|public._saas_site_verify()|6258a2780e97f84e0299f77ad58b4614|{postgres=X/postgres,service_role=X/postgres}|secdef=true
+92c94
+< F|public.is_saas_admin()|794292c943fc67c3951fd71012a30409|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+---
+> F|public.is_saas_admin()|72ee734011bff442ecb90393636b6c29|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+107c109
+< F|public.ruqya_portal_claim2(p_token text, p_pin text)|718b86c4f8342186e2260703b685cf3e|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+---
+> F|public.ruqya_portal_claim2(p_token text, p_pin text)|bffb40e10b22965dd68ae41ec9df54eb|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true
+607a610
+> C|saas_sites|verified|boolean|false|NO
+650a654
+> TR|saas_sites|saas_sites_verify

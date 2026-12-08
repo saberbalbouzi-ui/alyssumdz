@@ -1,0 +1,4 @@
+ id | origin | status | verified | created_at | last_seen | customer | customer_status | tickets | hint 
+----+--------+--------+----------+------------+-----------+----------+-----------------+---------+------
+(0 rows)
+
