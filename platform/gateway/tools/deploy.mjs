@@ -1,6 +1,6 @@
-// نشر بوابة الشحن على Cloudflare بلا wrangler:  node tools/deploy.mjs --env <production|beta> [--dry-run] <خطوة> ...
-// الخطوات: db | worker | secrets | route | status | rollback | all (= db worker secrets route). ربط الخدمة PLATFORM يشير إلى منصة نفس البيئة حصراً (Beta←Beta). PLATFORM_ADMIN_TOKEN سرّ يُضبط يدوياً بقيمة رمز إدارة منصة **نفس البيئة** (لا يُولَّد هنا).
-// --env إلزامي (لا افتراضي): أسماء الموارد والمضيف من platform/env/environments.json؛ Beta لا يُنشَر فوق Production ولا العكس (src/envguard.js:deployPlan).
+// نشر بوابة الشحن على Cloudflare بلا wrangler:  node tools/deploy.mjs --env production [--dry-run] <خطوة> ...
+// الخطوات: db | worker | secrets | route | status | rollback | all (= db worker secrets route). ربط الخدمة PLATFORM يشير إلى منصة نفس البيئة حصراً. PLATFORM_ADMIN_TOKEN سرّ يُضبط يدوياً بقيمة رمز إدارة منصة **نفس البيئة** (لا يُولَّد هنا).
+// --env إلزامي (لا افتراضي): أسماء الموارد والمضيف من platform/env/environments.json؛ الإنتاج وحده (src/envguard.js:deployPlan).
 // production يتطلب --production و ALLOW_PRODUCTION_DEPLOY=yes معاً (موافقة صريحة منفصلة). غير الإنتاج يتطلب CF_ACCOUNT_ID وCF_ZONE_ID صريحين (لا افتراضات إنتاجية).
 // --dry-run: لا اتصال بالشبكة إطلاقاً؛ يطبع الطلبات المخطَّطة (بلا أسرار) — وهكذا تُختبر الأداة في CI.
 // المصادقة: CF_API_TOKEN إن وُجد وإلا الوكيل الذي يحقن الرمز. لا تُطبع الأسرار أبداً (--save-secrets <مسار> يكتبها في ملف خارجي).
@@ -39,7 +39,7 @@ async function stepDb() {
   const stmts = schema.split(/;\s*(?:\n|$)/).map((s) => s.trim()).filter(Boolean);
   for (const s of stmts) await q(id, s);
   console.log("المخطط طُبِّق (" + stmts.length + " جملة)");
-  /* هوية القاعدة: تُسجَّل مرة، ولا تُستبدل بقيمة مخالفة (قاعدة Production لا تتحول إلى Beta ولا العكس). يرفض Worker الإقلاع على قاعدة بهوية مخالفة */
+  /* هوية القاعدة: تُسجَّل مرة، ولا تُستبدل بقيمة مخالفة (قاعدة Production لا تتحول إلى هوية أخرى). يرفض Worker الإقلاع على قاعدة بهوية مخالفة */
   await q(id, "INSERT OR IGNORE INTO pf_meta (k,v,at) VALUES ('environment',?,?)", [plan.env, new Date().toISOString()]);
   if (!DRY) { const r = await q(id, "SELECT v FROM pf_meta WHERE k='environment'"); const v = r?.[0]?.results?.[0]?.v; if (v !== plan.env) throw new Error(`هوية القاعدة '${v}' ≠ البيئة المطلوبة '${plan.env}' — أُوقف النشر (قاعدة مشتركة/مخطئة)`); }
   await q(id, "INSERT INTO pf_meta (k,v,at) VALUES ('schema_hash',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at", [SCHEMA_HASH, new Date().toISOString()]);
@@ -87,4 +87,4 @@ const save = opt("--save-secrets"), STEPS = ["db", "worker", "secrets", "route",
 const run = steps.includes("all") ? ["db", "worker", "secrets", "route"] : steps;
 console.log(`[${plan.label}] worker=${NAME} d1=${DB_NAME} host=${HOST}${DRY ? "  (DRY-RUN: بلا شبكة)" : ""}`);
 for (const s of run) { if (s === "db") await stepDb(); else if (s === "worker") await stepWorker(); else if (s === "secrets") await stepSecrets(save); else if (s === "route") await stepRoute(); else if (s === "status") await stepStatus(); else if (s === "rollback") await stepRollback(); }
-if (!run.length) console.log("الخطوات: db | worker | secrets [--save-secrets مسار] | route | status | rollback | all   (مع --env <production|beta> [--dry-run])");
+if (!run.length) console.log("الخطوات: db | worker | secrets [--save-secrets مسار] | route | status | rollback | all   (مع --env production [--dry-run])");

@@ -42,7 +42,7 @@ export const moduleOff = (settings, id) => !CORE_MODULES.includes(id) && Array.i
 
 export function createPlatform({ d1, modules = [], secret, adminToken = "", vault = null, files = null, baseUrl = "", config = {}, clock = () => Date.now(), fetchFn: rawFetch = (...a) => fetch(...a), environment = null }) {
   if (!secret || String(secret).length < 16) throw new Error("PLATFORM_SECRET مطلوب (16 حرفاً فأكثر)");
-  /* بيئة غير الإنتاج (Beta/Local): كل اتصال صادر يمرّ بقائمة سماح صارمة (envguard.guardFetch) فلا يصل Beta لمضيفي الإنتاج ولا لمزوّدي دفع/رسائل حيّين ولو أخطأ الإعداد. الإنتاج: environment=null ← بلا أي تغيير. */
+  /* بيئة غير الإنتاج (Local): كل اتصال صادر يمرّ بقائمة سماح صارمة (envguard.guardFetch) فلا تصل لمضيفي الإنتاج ولا لمزوّدي دفع/رسائل حيّين ولو أخطأ الإعداد. الإنتاج: environment=null ← بلا أي تغيير. */
   const egress = environment?.egressStats ?? { blocked: 0, last: null };                                           // العدّاد على مستوى الـisolate (يمرّره index.js) لأن كل طلب يبني نسخة منصة جديدة
   const fetchFn = environment?.egress ? guardFetch(rawFetch, environment.egress, (h) => { egress.blocked++; egress.last = h; if (egress.blocked <= 20) ctx.audit("system:egress", "egress.blocked", h, { env: environment.name }).catch(() => { }); }) : rawFetch;   // أول 20 حجباً تُدقَّق (كشف خطأ إعداد) دون إغراق
   const db = new DB(d1), routes = [];
@@ -74,7 +74,7 @@ export function createPlatform({ d1, modules = [], secret, adminToken = "", vaul
     async get(k, d = null) { return (await db.val("SELECT v FROM pf_meta WHERE k=?", k).catch(() => null)) ?? d; },
     async set(k, v) { await db.run("INSERT INTO pf_meta (k,v,at) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at", String(k), String(v), nowStr(clock())); },
   };
-  ctx.environment = environment; ctx.egressStats = egress; ctx.requestGate = null;                                   // requestGate: خطّاف اختياري (وحدة Beta) لحدود الاستخدام لكل مستأجر
+  ctx.environment = environment; ctx.egressStats = egress;
   ctx.provision = {
     async createTenant({ name, settings = {}, actor = "system" }) {
       const x = await db.run("INSERT INTO pf_tenants (name,site_ref,status,settings,created_at) VALUES (?,?,?,?,?)", String(name).slice(0, 120), null, "active", JSON.stringify(settings), ctx.now()); await ctx.audit(actor, "tenant.create", x.id, { via: "provision" }); return x.id;
@@ -86,7 +86,7 @@ export function createPlatform({ d1, modules = [], secret, adminToken = "", vaul
       const key = `pk_${mode}_${randHex(20)}`; await db.run("INSERT INTO pf_keys (tenant_id,prefix,key_hash,scopes,label,created_at) VALUES (?,?,?,?,?,?)", tenantId, key.slice(0, 12), await sha256Hex(key), scopes.join(","), String(label).slice(0, 60), ctx.now());
       await ctx.audit(actor, "key.issue", tenantId, { scopes, via: "provision" }); return key;
     },
-    /** دمج سطحي في settings المستأجر (للوحدات: حدود Beta مثلاً) — يُدقَّق؛ لا يمسّ status ولا المفاتيح */
+    /** دمج سطحي في settings المستأجر (للوحدات) — يُدقَّق؛ لا يمسّ status ولا المفاتيح */
     async mergeSettings(tenantId, patch, actor = "system") {
       const t = await db.one("SELECT settings FROM pf_tenants WHERE id=?", tenantId); if (!t) throw new HttpError(404, "not_found", "مستأجر غير موجود");
       const st = { ...JSON.parse(t.settings || "{}"), ...patch }; await db.run("UPDATE pf_tenants SET settings=? WHERE id=?", JSON.stringify(st), tenantId); await ctx.audit(actor, "tenant.settings", tenantId, { keys: Object.keys(patch) }); return st;
@@ -146,8 +146,6 @@ export function createPlatform({ d1, modules = [], secret, adminToken = "", vaul
       if (e instanceof HttpError) res = { status: e.status, headers: e.headers, body: JSON.stringify({ error: { code: e.code, message: e.message, ...(e.fields ? { fields: e.fields } : {}) } }) };
       else { console.error("platform:", e?.stack || e); res = { status: 500, headers: {}, body: '{"error":{"code":"server_error","message":"خطأ داخلي"}}' }; }
     }
-    /* CORS لمسارات /v1/beta/* العامة (حالة Beta + تسجيل) لأصل واجهة البيئة نفسها فقط — للنجاح والخطأ معاً (وإلا يُخفي المتصفح 4xx/429)؛ الإنتاج: environment=null فلا أثر */
-    { const og = String(headers?.origin ?? ""); if (og && environment?.publicOrigins?.includes(og) && /^\/?v1\/beta\//.test(path) && !res.headers?.["Access-Control-Allow-Origin"]) res = { ...res, headers: { ...res.headers, "Access-Control-Allow-Origin": og, Vary: "Origin" } }; }
     return { status: res.status, headers: { "Content-Type": "application/json; charset=utf-8", "X-Request-Id": rid, "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", ...res.headers }, body: res.body, ...(res.stream ? { stream: res.stream } : {}) };
   }
   /** OpenAPI تلقائي من سجلّ المسارات (الوصف من opts.summary) */
@@ -178,7 +176,6 @@ export function createPlatform({ d1, modules = [], secret, adminToken = "", vaul
       else if (rt.opts.auth === "tenant") {
         const a = await authTenant(hd, rt.opts.scope, ip); if (moduleOff(a.tenant.settings, rt.mod)) throw new HttpError(403, "module_disabled", `وحدة ${rt.mod} معطّلة لهذا المستأجر`); req.tenant = a.tenant; req.mode = a.mode; req.pub = a.pub; req.origin = a.origin; req.app = a.app ?? null; req.keyId = a.key?.id ?? 0; req.scopes = Array.isArray(a.scopes) ? a.scopes : String(a.key?.scopes ?? "").split(",").filter(Boolean);
         const lim = rt.opts.limit; if (lim) { const wt = await ctx.window(`t${a.tenant.id}:${lim.key}`, lim.max, lim.win); if (wt !== null) throw new HttpError(429, "rate_limited", "تجاوزت الحدّ المسموح", null, { "Retry-After": String(wt) }); }
-        if (ctx.requestGate) await ctx.requestGate(req, rt);
       }
       let res;
       if (rt.opts.idem && m !== "GET" && req.tenant && hd["idempotency-key"]) {

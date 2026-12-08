@@ -24,14 +24,13 @@ import { laura } from "./modules/laura.js";
 import { Vault } from "./crypto.js";
 import REGISTRY from "./env-registry.js";
 import { validateEnvironment, egressPolicy, guardFetch } from "./envguard.js";
-import { beta } from "./modules/beta.js";
 
 const MODULES = [adminModule, antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, ads, adsOauth, wallet, agency, appstore, marketplace, laura];
 const build0 = (env, extra) => createPlatform({ environment: extra.environment, d1: env.DB, secret: env.PLATFORM_SECRET, adminToken: env.ADMIN_TOKEN || "", vault: env.APP_ENCRYPTION_KEY || env.APP_ENCRYPTION_KEYS ? Vault.fromEnv(env) : null, files: env.FILES || null, baseUrl: env.PUBLIC_URL || "", config: { dohFetch: extra.environment?.egress ? guardFetch((...a) => fetch(...a), extra.environment.egress) : (...a) => fetch(...a), LAURA_LLM_KEY: env.LAURA_LLM_KEY || "", LAURA_LLM_ENDPOINT: env.LAURA_LLM_ENDPOINT || "", LAURA_MODEL: env.LAURA_MODEL || "", LAURA_TIMEOUT_MS: env.LAURA_TIMEOUT_MS || "", LAURA_WRITES: env.LAURA_WRITES || "", LAURA_ACTOR_SECRET: env.LAURA_ACTOR_SECRET || "", META_APP_ID: env.META_APP_ID || "", META_APP_SECRET: env.META_APP_SECRET || "", META_SCOPES: env.META_SCOPES || "", META_API_VERSION: env.META_API_VERSION || "", CHARGILY_SECRET_KEY: env.CHARGILY_SECRET_KEY || "", CHARGILY_WEBHOOK_SECRET: env.CHARGILY_WEBHOOK_SECRET || "", CHARGILY_MODE: env.CHARGILY_MODE || "test" },
   modules: [platformModule([...new Set(extra.modules.flatMap((m) => m.providers ?? []))]), ...extra.modules] });
 
-/* إقلاع محروس: (1) تحقق إعدادات البيئة (فشل مُغلَق، بلا قيم في الرسائل) (2) بيئة غير الإنتاج: حارس الخروج + وحدة Beta + بيانات الإصدار (3) هوية القاعدة: pf_meta.environment يجب أن تطابق ENVIRONMENT
-   (Beta تشترطها؛ الإنتاج يتسامح مع غيابها توافقاً ويرفض عند وجودها بقيمة مخالفة). الإنتاج بلا ENVIRONMENT = سلوكه القائم تماماً. */
+/* إقلاع محروس: (1) تحقق إعدادات البيئة (فشل مُغلَق، بلا قيم في الرسائل) (2) بيئة غير الإنتاج (local): حارس الخروج + بيانات الإصدار (3) هوية القاعدة: pf_meta.environment يجب أن تطابق ENVIRONMENT
+   (local تشترطها؛ الإنتاج يتسامح مع غيابها توافقاً ويرفض عند وجودها بقيمة مخالفة). الإنتاج بلا ENVIRONMENT = سلوكه القائم تماماً. */
 const egressStats = { blocked: 0, last: null };                                                                  // عدّاد الحجب على مستوى الـisolate
 const identityOk = new WeakMap();                                                                             // مفتاح الذاكرة = ربط القاعدة نفسه (ربط جديد/مختلف ← فحص جديد)
 async function checkIdentity(db, name, required) {
@@ -43,8 +42,8 @@ async function boot(env) {
   const vars = {}; for (const [k, v] of Object.entries(env ?? {})) if (typeof v === "string") vars[k] = v;
   const g = validateEnvironment(REGISTRY, vars); if (g.errors.length) throw new Error("env_guard:" + g.errors.map((x) => x.code + (x.var ? "@" + x.var : "")).join(","));
   const nonProd = g.name !== "production";
-  const environment = nonProd ? { name: g.name, egressStats, egress: egressPolicy(REGISTRY, vars), livePrefixes: REGISTRY.never_outside_production?.live_credential_prefixes ?? [], publicOrigins: REGISTRY.environments?.[g.name]?.app_host ? ["https://" + REGISTRY.environments[g.name].app_host] : [], allowProviders: ["chargily", ...String(vars.BETA_ALLOW_PROVIDERS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)], version: vars.APP_VERSION || null, sha: vars.GIT_SHA || null, schemaHash: vars.SCHEMA_HASH || null } : null;
-  const app = build0(env, { environment, modules: nonProd ? [...MODULES, beta] : MODULES });
+  const environment = nonProd ? { name: g.name, egressStats, egress: egressPolicy(REGISTRY, vars), livePrefixes: REGISTRY.never_outside_production?.live_credential_prefixes ?? [], allowProviders: ["chargily", ...String(vars.NONPROD_ALLOW_PROVIDERS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)], version: vars.APP_VERSION || null, sha: vars.GIT_SHA || null, schemaHash: vars.SCHEMA_HASH || null } : null;
+  const app = build0(env, { environment, modules: MODULES });
   const dbKey = env?.DB && typeof env.DB === "object" ? env.DB : null;
   if (!dbKey || identityOk.get(dbKey) !== g.name) { await checkIdentity(app.db, g.name, nonProd); if (dbKey) identityOk.set(dbKey, g.name); }
   return app;

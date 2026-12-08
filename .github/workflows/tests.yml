@@ -77,8 +77,8 @@ jobs:
           node scripts/test-shipagg.js
           for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz; do node --no-warnings platform/api/test/$t.test.mjs; done
   isolation-guards:
-    # حراسات عزل البيئات: وظيفة مستقلة (لا تعتمد على نجاح domain/ui ولا يحجبها إخفاقهما) وكل حارس خطوة منفصلة تعمل ولو فشل سابقها.
-    name: حراسات عزل البيئات (مستقلة)
+    # حراسات المنصة (Production/Local): وظيفة مستقلة لا تعتمد على نجاح domain/ui ولا يحجبها إخفاقهما؛ كل حارس خطوة منفصلة تعمل ولو فشل سابقها. بلا Beta ولا شبكة ولا أسرار.
+    name: حراسات المنصة والبيئات (مستقلة)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -91,16 +91,19 @@ jobs:
       - name: حارس البيئات (فشل مُغلَق، حارس الخروج، تطابق نسختَي envguard)
         if: ${{ !cancelled() }}
         run: node --no-warnings platform/api/test/envguard.test.mjs
-      - name: الهجرات
+      - name: الهجرات (هوية القاعدة، checksum، عدم انجراف المخطط)
         if: ${{ !cancelled() }}
         run: node --no-warnings platform/api/test/migrations.test.mjs
-      - name: عزل Worker المنصة (إقلاع محروس بقاعدتين وبيئتين)
+      - name: عزل بيئة غير إنتاجية عن Production على كود Worker الفعلي (قاعدتان وبيئتان)
         if: ${{ !cancelled() }}
-        run: node --no-warnings platform/api/test/beta-isolation.test.mjs
+        run: node --no-warnings platform/api/test/env-isolation.test.mjs
       - name: إقلاع بوابة الشحن المحروس
         if: ${{ !cancelled() }}
-        run: node --no-warnings platform/gateway/test/beta-boot.test.mjs
-      - name: سياسة الـworkflows (بلا نشر تلقائي ولا تداخل Beta/Production)
+        run: node --no-warnings platform/gateway/test/env-boot.test.mjs
+      - name: حارس أدوات النشر (production فقط، تأكيدان، --keep-existing)
+        if: ${{ !cancelled() }}
+        run: node scripts/test-deploy-guard.js
+      - name: سياسة الـworkflows (بلا نشر تلقائي، بلا أثر لـBeta)
         if: ${{ !cancelled() }}
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml

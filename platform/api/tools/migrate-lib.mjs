@@ -9,7 +9,7 @@ export function loadMigrations(dir) {
   return readdirSync(dir).filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f)).sort().map((f) => { const text = readFileSync(new URL(f, dir), "utf8"); return { name: f, sha: sha(text), statements: splitStatements(text) }; });
 }
 export async function migrate({ exec, env, migrations, dryRun = false, log = () => { } }) {
-  if (!["beta", "local"].includes(env)) throw new Error("migrate_guard:هذه الأداة لا تعمل على " + env + " (beta|local فقط)");
+  if (env !== "local") throw new Error("migrate_guard:هذه الأداة لا تعمل على " + env + " (local فقط)");
   await exec("CREATE TABLE IF NOT EXISTS pf_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL, at TEXT NOT NULL)"); await exec("CREATE TABLE IF NOT EXISTS pf_migrations (name TEXT PRIMARY KEY, sha TEXT NOT NULL, applied_at TEXT NOT NULL)");
   const id = (await exec("SELECT v FROM pf_meta WHERE k='environment'")).results[0]?.v;
   if (id == null) { if (dryRun) log("dry: ستُكتب هوية القاعدة =", env); else await exec("INSERT OR IGNORE INTO pf_meta (k,v,at) VALUES ('environment',?,?)", [env, new Date().toISOString()]); }
