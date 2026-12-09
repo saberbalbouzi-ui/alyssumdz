@@ -63,12 +63,7 @@
       "Optimisation & IA"
     ],
     "visual": {
-      "label": "Un ordinateur portable et un smartphone sur un bureau de studio sombre, affichant un tableau de bord abstrait avec une courbe vert citron.",
-      "chips": [
-        "Contenu & recherche",
-        "Sites & boutiques",
-        "Tableaux de bord & IA"
-      ]
+      "label": "Un ordinateur portable et un smartphone sur un bureau de studio sombre, affichant un tableau de bord abstrait avec une courbe vert citron."
     }
   },
   "services": {
@@ -595,9 +590,12 @@
       "items": [
         "Immobilier",
         "Santé & cliniques",
-        "Hôtellerie & restauration",
+        "Hôtellerie",
+        "Tourisme",
         "Marques e-commerce",
         "Services professionnels",
+        "Éducation & formation",
+        "Restauration & alimentation",
         "Marques émergentes et établies",
         "Entreprises internationales"
       ]

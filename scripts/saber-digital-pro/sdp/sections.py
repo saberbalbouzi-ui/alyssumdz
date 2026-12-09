@@ -7,13 +7,15 @@ import json
 
 def hero(c, A):
     h = c["hero"]; v = h["visual"]
-    tags = "".join(f"<li>{esc(t)}</li>" for t in h["tags"])
-    chips = "".join(f"<li>{esc(t)}</li>" for t in v["chips"])
+    gids = [g["id"] for g in c["services"]["groups"]]
+    # الوسوم الثلاثة تقابل مجموعات الخدمات بالترتيب: روابط حقيقية إلى المجموعة المقابلة (كانت نصاً يشبه الأزرار بلا وظيفة)
+    assert len(h["tags"]) == len(gids), "hero.tags يجب أن تقابل مجموعات الخدمات"
+    tags = "".join(f'<li><a href="#grp-{gid}">{esc(t)}</a></li>' for t, gid in zip(h["tags"], gids))
     return f'''<section class="hero" id="top" aria-labelledby="h-hero"><div class="wrap"><div class="grid">
 <div class="hl"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h1 class="h1 rv" id="h-hero" style="--d:.06s">{em(h["title"])}</h1><p class="lead rv" style="--d:.12s">{esc(h["lead"])}</p>
 <div class="cta-row rv" style="--d:.18s"><a class="btn primary" href="#contact">{esc(h["ctaPrimary"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#work">{esc(h["ctaSecondary"])}</a></div>
 <ul class="tags rv" style="--d:.24s">{tags}</ul></div>
-<div class="hr rv" style="--d:.16s"><figure class="hv2">{pic("hero", v["label"], "(min-width:981px) 46vw, 92vw", A, True, "hv-img")}<ul class="vchips" aria-hidden="true">{chips}</ul></figure></div>
+<div class="hr rv" style="--d:.16s"><figure class="hv2">{pic("hero", v["label"], "(min-width:981px) 46vw, 92vw", A, True, "hv-img")}</figure></div>
 </div></div></section>'''
 
 def services(c, A):

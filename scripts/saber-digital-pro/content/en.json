@@ -63,12 +63,7 @@
       "Optimization & AI"
     ],
     "visual": {
-      "label": "A laptop and a smartphone on a dark studio desk, showing an abstract analytics dashboard with a lime-green data curve.",
-      "chips": [
-        "Content & search",
-        "Sites & stores",
-        "Dashboards & AI"
-      ]
+      "label": "A laptop and a smartphone on a dark studio desk, showing an abstract analytics dashboard with a lime-green data curve."
     }
   },
   "services": {
@@ -595,9 +590,12 @@
       "items": [
         "Real estate",
         "Healthcare & clinics",
-        "Hospitality",
+        "Hotels",
+        "Tourism",
         "E-commerce brands",
         "Professional services",
+        "Education & training",
+        "Restaurants & food",
         "Emerging and established brands",
         "International businesses"
       ]

@@ -113,12 +113,11 @@ section{position:relative}
 .cta-row{display:flex;flex-wrap:wrap;gap:.9rem;margin-block-start:2rem}
 .tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-block-start:2rem}
 .tags li{padding:.45rem .95rem;border:1px solid var(--line2);border-radius:999px;font-size:.88rem;color:var(--muted);background:var(--glass)}
+.tags li a{display:block;padding:.45rem .95rem;margin:-.45rem -.95rem;border-radius:999px;color:inherit;transition:color .25s,background .25s}
+.tags li:hover{border-color:var(--lime)}.tags li a:hover,.tags li a:focus-visible{color:var(--lime)}
 .hv2{position:relative;width:100%;max-width:640px;margin-inline:auto}
 .hv2::before{content:"";position:absolute;inset:-9% -4%;background:radial-gradient(closest-side,rgba(201,255,47,.2),transparent 72%);filter:blur(14px);z-index:-1;pointer-events:none}
 .hv-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:26px;border:1px solid var(--line2);box-shadow:0 44px 90px -44px #000,0 0 0 1px rgba(201,255,47,.08)}
-.vchips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-block-start:1.1rem}
-.vchips li{padding:.4rem .9rem;border-radius:999px;border:1px solid rgba(201,255,47,.35);background:rgba(201,255,47,.07);font-size:.84rem;color:var(--text)}
-@media(min-width:981px){.vchips{position:absolute;inset-inline:1rem;inset-block-end:1rem;justify-content:flex-start;margin:0}.vchips li{background:rgba(9,11,10,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}}
 @media(max-width:980px){.hero .grid{grid-template-columns:1fr}.hv2{max-width:560px}}
 /* services: بطاقات مرئية */
 .grp{margin-block-start:clamp(44px,6vw,84px)}
