@@ -32,7 +32,6 @@ _W = {
     "bell": '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21a2.200 2.200 0 0 0 4 0"/>',
     "user": '<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.6-4 3.800-6 7.500-6s6.900 2 7.500 6"/>',
     "help": '<circle cx="12" cy="12" r="9"/><path d="M9.600 9.400a2.500 2.500 0 1 1 3.600 2.200c-.8.500-1.200 1-1.200 2M12 17v.1"/>',
-    "book": '<path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500z"/><path d="M12 6.500v13"/>',
     "logout": '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
     "chev": '<path d="m6 9 6 6 6-6"/>',
     "dots": '<circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/>',
@@ -75,7 +74,6 @@ def _chrome(page, lang, current):
     other = ("workspace", w["menu"]["workspace"]) if current == "sites" else ("sites", ui["mysites"])
     bar = (f'<a class="bi" href="{account}">{_w("user")}<span>{esc(w["bar"]["account"])}</span></a>'
            f'<a class="bi" href="{account}#support">{_w("help")}<span>{esc(w["bar"]["help"])}</span></a>'
-           f'<button class="bi" type="button" disabled aria-disabled="true" title="{esc(w["bar"]["guideSoon"])}" aria-label="{esc(w["bar"]["guide"] + " — " + w["bar"]["guideSoon"])}">{_w("book")}<span>{esc(w["bar"]["guide"])}</span></button>'
            f'<button class="bi out" type="button" data-act="signout">{_w("logout")}<span>{esc(ui["signout"])}</span></button>')
     return dict(a=a, c=c, w=w, ui=ui, P=P, A=A, L=L, home_rel=home_rel, account=account, mt=mt, i18n=i18n, langs=langs, themes=themes, other=other, bar=bar)
 

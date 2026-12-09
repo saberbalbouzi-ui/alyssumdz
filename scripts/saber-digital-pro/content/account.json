@@ -55,7 +55,11 @@
    "submit": "Create my account",
    "doneTitle": "Check your email",
    "doneBody": "If this address can be registered, we have sent a confirmation link to it. Open the link, then sign in. Nothing else is needed on your side.",
-   "doneLogin": "Go to sign in"
+   "doneLogin": "Go to sign in",
+   "closed": {
+    "title": "New accounts are opening soon",
+    "text": "We are getting ready to welcome new merchants. If you already have an account, sign in below to open your workspace."
+   }
   },
   "login": {
    "lead": "Sign in to your account on the SDP merchants platform.",
@@ -68,7 +72,9 @@
    "codeTitle": "Sign in with a code",
    "codeLead": "Enter your email address and we will send you a sign-in code.",
    "codeSend": "Send the code",
-   "codeBack": "Sign in with a password"
+   "codeBack": "Sign in with a password",
+   "sitesNote": "Sign in to create and manage your store.",
+   "confirmedNote": "Your email is confirmed. Sign in to continue."
   },
   "reset": {
    "lead": "Enter your email address and we will send you a link to choose a new password.",
@@ -306,9 +312,7 @@
    "setupNote": "Our team prepares your store by hand. Nothing is lost if you leave: you will find its status here.",
    "bar": {
     "account": "Account",
-    "help": "Help & support",
-    "guide": "Guide",
-    "guideSoon": "The guide is not available yet"
+    "help": "Help & support"
    },
    "menu": {
     "label": "Account menu",
@@ -418,7 +422,11 @@
    "submit": "Créer mon compte",
    "doneTitle": "Vérifiez votre e-mail",
    "doneBody": "Si cette adresse peut être enregistrée, nous lui avons envoyé un lien de confirmation. Ouvrez le lien, puis connectez-vous. Rien d'autre n'est nécessaire de votre côté.",
-   "doneLogin": "Aller à la connexion"
+   "doneLogin": "Aller à la connexion",
+   "closed": {
+    "title": "L'ouverture des comptes approche",
+    "text": "Nous préparons l'accueil des nouveaux commerçants. Si vous avez déjà un compte, connectez-vous ci-dessous pour ouvrir votre espace."
+   }
   },
   "login": {
    "lead": "Connectez-vous à votre compte sur la plateforme SDP dédiée aux commerçants.",
@@ -431,7 +439,9 @@
    "codeTitle": "Connexion par code",
    "codeLead": "Saisissez votre adresse e-mail : nous vous enverrons un code de connexion.",
    "codeSend": "Envoyer le code",
-   "codeBack": "Se connecter avec un mot de passe"
+   "codeBack": "Se connecter avec un mot de passe",
+   "sitesNote": "Connectez-vous pour créer et gérer votre boutique.",
+   "confirmedNote": "Votre e-mail est confirmé. Connectez-vous pour continuer."
   },
   "reset": {
    "lead": "Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -669,9 +679,7 @@
    "setupNote": "Notre équipe prépare votre boutique à la main. Rien n'est perdu si vous partez : vous retrouverez son état ici.",
    "bar": {
     "account": "Compte",
-    "help": "Aide et support",
-    "guide": "Guide",
-    "guideSoon": "Le guide n'est pas encore disponible"
+    "help": "Aide et support"
    },
    "menu": {
     "label": "Menu du compte",
@@ -781,7 +789,11 @@
    "submit": "إنشاء حسابي",
    "doneTitle": "تحقّق من بريدك",
    "doneBody": "إن كان هذا العنوان قابلاً للتسجيل فقد أرسلنا إليه رابط تأكيد. افتح الرابط ثم سجّل الدخول. لا يلزمك شيء آخر.",
-   "doneLogin": "الانتقال إلى تسجيل الدخول"
+   "doneLogin": "الانتقال إلى تسجيل الدخول",
+   "closed": {
+    "title": "فتح الحسابات الجديدة قريباً",
+    "text": "نُجهّز استقبال التجّار الجدد. إن كان لديك حساب، سجّل الدخول من الزر أدناه لتفتح مساحتك."
+   }
   },
   "login": {
    "lead": "ادخل إلى حسابك في منصة SDP الخاصة بالتجار.",
@@ -794,7 +806,9 @@
    "codeTitle": "الدخول برمز",
    "codeLead": "أدخل بريدك الإلكتروني وسنرسل إليك رمز دخول.",
    "codeSend": "إرسال الرمز",
-   "codeBack": "الدخول بكلمة المرور"
+   "codeBack": "الدخول بكلمة المرور",
+   "sitesNote": "سجّل الدخول لإنشاء متجرك وإدارته.",
+   "confirmedNote": "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة."
   },
   "reset": {
    "lead": "اكتب بريدك الإلكتروني وسنرسل إليك رابطاً لاختيار كلمة مرور جديدة.",
@@ -1032,9 +1046,7 @@
    "setupNote": "يُعدّ فريقنا متجرك يدوياً. لا يضيع شيء إن غادرت الصفحة: ستجد حالته هنا.",
    "bar": {
     "account": "الحساب",
-    "help": "المساعدة والدعم",
-    "guide": "الدليل",
-    "guideSoon": "الدليل غير متاح بعد"
+    "help": "المساعدة والدعم"
    },
    "menu": {
     "label": "قائمة الحساب",

@@ -67,8 +67,12 @@ html[data-theme=light] .ws-brand .mk{color:#6b7f00;filter:none}
 @media (prefers-color-scheme:light){html:not([data-theme=dark]):not([data-theme=light]) .ws-brand .mk{color:#6b7f00;filter:none}}
 .ws-tools{display:flex;align-items:center;gap:10px}
 .ws-bell,.ws-me{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:999px;background:var(--card);backdrop-filter:blur(6px);color:var(--tx)}
+.ws-bell:hover,.ws-me:hover{border-color:var(--lime-line);background:var(--btn2)}
+.ws-bell:focus-visible,.ws-me:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.ws-bell:active,.ws-me:active{transform:translateY(1px)}
 .ws-bell .wi{width:24px;height:24px}
 .ws-bell .dot{position:absolute;inset-block-start:9px;inset-inline-end:11px;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid var(--solid)}
+.ws-bell .dot[hidden]{display:none}   /* لا نقطة إلا مع ردّ حقيقي ينتظر (portal_workspace.waiting > 0) */
 .ws-me{gap:6px;padding:4px 12px 4px 4px;min-width:84px}
 .ws-me .av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--lime-b);background:var(--solid);color:var(--tx);font-size:.9375rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 html[data-theme=light] .ws-me .av{border-color:#6b7f00}
@@ -212,13 +216,12 @@ html[data-theme=light] .ws-search input:focus{border-color:#6b7f00;box-shadow:0 
 @keyframes wsk{to{background-position:-200% 0}}
 .ws-ns{padding:16px;color:var(--mute)}
 
-/* الشريط السفلي: أربعة عناصر بأيقونات خطية */
-.ws-bar{width:calc(100% - 32px);max-width:1148px;margin:14px auto calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:26px;background:var(--card);backdrop-filter:blur(8px);overflow:hidden}
+/* الشريط السفلي: ثلاثة عناصر (مواقعي) أو عنصران (مساحة عملي) بأيقونات خطية */
+.ws-bar{width:calc(100% - 32px);max-width:1148px;margin:14px auto calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:26px;background:var(--card);backdrop-filter:blur(8px);overflow:hidden}
 .ws-bar .bi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border:0;background:none;color:var(--tx);font-size:.8125rem;font-weight:700;line-height:1.3;text-align:center}
 .ws-bar .bi+.bi{border-inline-start:1px solid var(--line2)}
 .ws-bar .bi .wi{width:28px;height:28px}
-.ws-bar .bi:hover:not(:disabled){background:var(--btn2)}
-.ws-bar .bi:disabled{opacity:.55;cursor:not-allowed}
+.ws-bar .bi:hover{background:var(--btn2)}
 .ws-bar .bi.out{color:var(--bad-tx)}.ws-bar .bi.out .wi{color:var(--bad-ic)}
 .ws-bar .bi span{overflow-wrap:anywhere}
 
@@ -260,7 +263,15 @@ html[dir=rtl] .hub-page .ws-top{direction:rtl}
 .hub-badge .wi{width:15px;height:15px}
 .hub-plat h2{font-size:clamp(1.2rem,5.4vw,1.6rem);font-weight:800;line-height:1.25}
 .hp-t{color:var(--mute);font-size:.9375rem;line-height:1.55}
-.hub-plat .btn{align-self:stretch;min-height:48px;padding:0 10px;gap:6px;font-size:.875rem;white-space:normal}
+.hub-plat .btn{align-self:stretch;min-height:48px;padding:0 14px;gap:8px;font-size:.9375rem;white-space:nowrap;justify-content:center}
+/* الهاتف: العمود الضيّق كان يلفّ الزر على سطرين؛ نُسقط غلاف النص ليمتدّ الزر على عرض البطاقة كاملاً تحت النص والرسم */
+@media (max-width:699.98px){
+  .hp-copy{display:contents}
+  .hub-badge{grid-column:1;justify-self:start}
+  .hub-plat h2,.hp-t{grid-column:1}
+  .hp-fig{grid-column:2;grid-row:1 / span 3}
+  .hub-plat .btn{grid-column:1 / -1;grid-row:4}
+}
 .hp-fig{margin:0;pointer-events:none;border-radius:16px;overflow:hidden;background:#07100e;align-self:stretch;display:flex;align-items:center}
 .hp-fig img{display:block;width:100%;height:auto}
 .hub-svc{display:flex;flex-direction:column;gap:12px;margin-block-start:4px}

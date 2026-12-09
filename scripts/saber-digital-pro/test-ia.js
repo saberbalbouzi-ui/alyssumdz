@@ -38,7 +38,7 @@ const SMALL_FONT_FN = () => {
 };
 
 (async () => {
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_API_URL: MOCK }), stdio: "pipe" });
+  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_SIGNUP_OPEN: "1", SDP_API_URL: MOCK }), stdio: "pipe" });
   for (const d of ["assets/fonts", "assets/img"]) fs.cpSync(path.join(ROOT, "lp/saber-digital-pro", d), path.join(OUT, d), { recursive: true });
   fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
   const srv = await start({ apiPort: API, webPort: WEB, root: OUT });
@@ -99,6 +99,8 @@ const SMALL_FONT_FN = () => {
     if (lang === "en") await shot(page, "ecommerce-en-phone", true);
     await Promise.all([page.waitForURL(/account\/login\/\?returnTo=sites$/), page.locator(".ecom-hero [data-gate]").first().click()]);
     ok(path_(page) === (lang === "en" ? "" : "/" + lang) + "/account/login/" && new URL(page.url()).searchParams.get("returnTo") === "sites", `[${lang}] بلا جلسة ⇒ صفحة الدخول بلغتها مع returnTo=sites`, page.url());
+    await page.waitForSelector("#app form");
+    ok(await page.$eval("[data-sites-note]", (n) => !n.hidden && n.textContent.trim().length > 10 && n.getBoundingClientRect().height > 20), `[${lang}] صفحة الدخول تعرض رسالة واضحة: سجّل الدخول لإنشاء متجرك`);
     await fillLogin(page, "visitor-" + lang + "@test.local");
     await Promise.all([page.waitForURL(/account\/sites\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
     ok(path_(page) === (lang === "en" ? "" : "/" + lang) + "/account/sites/", `[${lang}] بعد المصادقة ⇒ «مواقعي» مباشرة (لا مساحة عملي بينهما)`, page.url());
@@ -118,9 +120,18 @@ const SMALL_FONT_FN = () => {
     await page.waitForSelector("input[name=code]");
     const code = (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code;
     await page.fill("input[name=code]", code);
+    await Promise.all([page.waitForURL(/account\/login\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector("#app form");
+    ok(await page.isVisible("[data-confirmed-note]"), `[${lang}] تسجيل + رمز البريد ⇒ العودة إلى صفحة الدخول برسالة «تم تأكيد بريدك»`);
+    await page.fill("input[name=email]", email); await page.fill("input[name=password]", PW);
     await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
-    ok(path_(page) === (lang === "en" ? "" : "/" + lang) + "/account/workspace/", `[${lang}] تسجيل + رمز البريد ⇒ «مساحة عملي» (الوجهة الافتراضية)`, page.url());
+    ok(path_(page) === (lang === "en" ? "" : "/" + lang) + "/account/workspace/", `[${lang}] تسجيل + رمز البريد + دخول ⇒ «مساحة عملي» (الوجهة الافتراضية)`, page.url());
     await page.waitForSelector(".hub-plat");
+    for (const w of [360, 390]) {   // زر «الدخول إلى مواقعي» لا يلتفّ على سطرين على الهاتف
+      await page.setViewportSize({ width: w, height: 800 });
+      const cta = await page.evaluate(() => { const b = document.querySelector(".hub-plat .btn"), s = b.querySelector("span"), cs = getComputedStyle(b), card = document.querySelector(".hub-plat").getBoundingClientRect(), r = b.getBoundingClientRect(), lh = parseFloat(getComputedStyle(s).lineHeight) || parseFloat(getComputedStyle(s).fontSize) * 1.5; return { lines: Math.round(s.getBoundingClientRect().height / lh), h: r.height, w: r.width, card: card.width, ws: cs.whiteSpace, fs: parseFloat(getComputedStyle(s).fontSize), fits: s.scrollWidth <= s.clientWidth + 1 && r.right <= card.right + 1 && r.left >= card.left - 1 }; });
+      ok(cta.lines === 1 && cta.h >= 44 && cta.h <= 64 && cta.w >= cta.card * 0.8 && cta.fs >= 12.5 && cta.fits, `[${lang}] ${w}px: زر «الدخول إلى مواقعي» سطر واحد وبعرض البطاقة (≥12.5px)`, JSON.stringify(cta));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     const hub = await page.evaluate(() => ({ cards: document.querySelectorAll(".ws-card").length, grp: [...document.querySelectorAll("[data-grp]")].map((a) => a.href), sites: document.querySelector("[data-to-sites]").href, home: document.querySelector("[data-to-home]").href, proj: document.querySelector("[data-to-projects]").href, h1: document.querySelector("h1").textContent.trim() }));
     ok(hub.cards === 0 && hub.grp.length === 3 && /account\/sites\/$/.test(hub.sites) && /\/$|index/.test(hub.home) && /account\/account\/#support$/.test(hub.proj), `[${lang}] المساحة: 3 مجموعات خدمات + رابط «مواقعي» + رابط الصفحة العامة + «مشاريعي وطلباتي»، بلا بطاقات متاجر`, JSON.stringify(hub));
     ok(hub.grp.every((h) => /#grp-(content|web|optimize)$/.test(h)), `[${lang}] أزرار «استعراض الخدمات» تقود إلى أقسام المجموعات في الصفحة العامة (مرساة حقيقية)`, hub.grp.join(","));
@@ -254,8 +265,11 @@ const SMALL_FONT_FN = () => {
         ok(new URL(page.url()).searchParams.get("returnTo") === "sites", `[${lang}] رابط «إنشاء حساب» يحمل returnTo=sites`, page.url());
         await page.fill("input[name=email]", email); await page.fill("input[name=password]", PW); await page.fill("input[name=password2]", PW); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
         await page.fill("input[name=code]", (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code);
+        await Promise.all([page.waitForURL(/account\/login\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector("#app form");
+        ok(await page.isVisible("[data-confirmed-note]"), `[${lang}] تأكيد البريد ⇒ العودة إلى صفحة الدخول برسالة نجاح`);
+        await page.fill("input[name=email]", email); await page.fill("input[name=password]", PW);
         await Promise.all([page.waitForURL(/account\/sites\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
-        ok(path_(page).endsWith("/account/sites/"), `[${lang}] المنصة ← تسجيل ← رمز البريد ⇒ «مواقعي» (الوجهة صمدت عبر الخطوات)`, page.url());
+        ok(path_(page).endsWith("/account/sites/"), `[${lang}] المنصة ← تسجيل ← رمز البريد ← الدخول ⇒ «مواقعي» (الوجهة صمدت عبر الخطوات)`, page.url());
         await ctx.close();
       }
     }
@@ -294,6 +308,60 @@ const SMALL_FONT_FN = () => {
       ok(errs.length === 0, `[${lang}/${scheme}] لا أخطاء JS`, errs.join("|"));
       await ctx.close();
     }
+  }
+
+  /* ───── 11) الإعداد الافتراضي: التسجيل محجوب فعلياً وGoogle ظاهر ومعطَّل وApple مخفي (بناء بلا SDP_SIGNUP_OPEN ولا SDP_SOCIAL) ───── */
+  T(11);
+  {
+    const API2 = 8903, WEB2 = 8904, BASE2 = "http://127.0.0.1:" + WEB2, MOCK2 = "http://127.0.0.1:" + API2;
+    const U2 = (lang, p) => BASE2 + (lang === "en" ? "" : "/" + lang) + p;
+    const OUT2 = fs.mkdtempSync(path.join(os.tmpdir(), "sdp-ia-closed-"));
+    const env2 = Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_API_URL: MOCK2 }); delete env2.SDP_SOCIAL; delete env2.SDP_SIGNUP_OPEN;
+    cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT2], { cwd: ROOT, env: env2, stdio: "pipe" });
+    for (const d of ["assets/fonts", "assets/img"]) fs.cpSync(path.join(ROOT, "lp/saber-digital-pro", d), path.join(OUT2, d), { recursive: true });
+    fs.writeFileSync(path.join(OUT2, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
+    const srv2 = await start({ apiPort: API2, webPort: WEB2, root: OUT2 });
+    const m2 = (p) => fetch(MOCK2 + p).then((r) => r.json());
+    const CLOSED = { en: "New accounts are opening soon", fr: "L'ouverture des comptes approche", ar: "فتح الحسابات الجديدة قريباً" };
+    const NOTE = { en: "Sign in to create and manage your store.", fr: "Connectez-vous pour créer et gérer votre boutique.", ar: "سجّل الدخول لإنشاء متجرك وإدارته." };
+    const BAD = /\/auth\/v1\/(signup|otp|resend|authorize)/;
+    for (const lang of ["en", "fr", "ar"]) {
+      await m2("/__mock/reset"); await fetch(MOCK2 + "/__mock/seed?email=" + encodeURIComponent("old-" + lang + "@test.local") + "&data=" + encodeURIComponent("[]"));
+      /* HTML الخام: لا أزرار اجتماعية ولا روابط «إنشاء حساب» ولا قوالب تسجيل */
+      for (const p of ["/", "/ecommerce/", "/account/login/", "/account/register/", "/account/workspace/", "/account/sites/", "/account/account/"]) {
+        const html = await (await fetch(U2(lang, p))).text();
+        const prov = (html.match(/data-provider="([a-z]+)"/g) || []).join(","); ok((p === "/account/login/" ? prov === 'data-provider="google"' : prov === "") && !/apple/i.test(prov) && (p === "/account/register/" || !/href="[^"]*account\/register\/?[^"]*"/.test(html)) && !/id="t-register"|id="t-otp".*name="password2"/.test(html), `[${lang}] ${p}: ${p === "/account/login/" ? "Google وحده في الدخول (لا Apple)" : "بلا أزرار اجتماعية"}، ولا رابط «إنشاء حساب» ولا نموذج تسجيل في HTML`, prov);
+      }
+      const reg = await (await fetch(U2(lang, "/account/register/"))).text();
+      ok(/id="t-register-closed"/.test(reg) && !/name="password2"|type="password"|id="t-otp"/.test(reg) && /content="0"[^>]*>|name="sdp-signup" content="0"/.test(reg), `[${lang}] صفحة التسجيل: قالب «غير متاح» فقط، لا حقول ولا قالب رمز، وعلم sdp-signup=0`);
+      /* المتصفح: زائر ← منصة التجارة ← «إنشاء متجر» ⇒ الدخول (لا التسجيل) برسالة واضحة */
+      const { ctx, page, errs } = await newPage(PHONE); const api = []; ctx.on("request", (r) => { if (r.url().startsWith(MOCK2)) api.push(r.method() + " " + new URL(r.url()).pathname); });
+      await page.goto(U2(lang, "/")); await page.evaluate(() => document.querySelectorAll(".rv").forEach((n) => n.classList.add("in")));
+      ok(await page.$('a[href*="register"]') === null && await page.$$eval("a[data-gate]", (a) => a.length) >= 1, `[${lang}] الصفحة العامة: لا رابط تسجيل، وأزرار «إنشاء متجر» تقود إلى الدخول`);
+      await page.goto(U2(lang, "/ecommerce/"));
+      ok(await page.$$eval("[data-gate]", (a) => a.every((x) => /account\/login\/\?returnTo=sites$/.test(x.href))), `[${lang}] صفحة المنصة: كل زر «إنشاء متجر» ⇒ الدخول مع returnTo=sites (لا register)`);
+      await Promise.all([page.waitForURL(/account\/login\/\?returnTo=sites$/), page.locator(".ecom-hero [data-gate]").first().click()]); await page.waitForSelector("#app form");
+      ok(await page.$eval("[data-sites-note]", (n, want) => !n.hidden && n.textContent.trim() === want, NOTE[lang]), `[${lang}] رسالة الدخول لإنشاء المتجر ظاهرة بنصها: «${NOTE[lang]}»`);
+      const gst = await page.evaluate(() => { const b = document.querySelector('[data-provider="google"]'); return { n: document.querySelectorAll("[data-provider]").length, dis: !!(b && b.disabled), aria: b && b.getAttribute("aria-disabled"), apple: !!document.querySelector('[data-provider="apple"]') }; });
+      ok(gst.n === 1 && gst.dis && gst.aria === "true" && !gst.apple && await page.$('#app a[href*="register"]') !== null, `[${lang}] الدخول: زر Google ظاهر ومعطَّل (المزوّد غير مفعَّل في المحاكاة)، لا Apple، ورابط «إنشاء حساب» ظاهر`, JSON.stringify(gst));
+      /* صفحة التسجيل المباشرة: رسالة فقط */
+      await page.goto(U2(lang, "/account/register/?returnTo=sites")); await page.waitForSelector("#app .done");
+      const rg = await page.evaluate(() => ({ h1: document.querySelector("#app h1").textContent.trim(), forms: document.querySelectorAll("#app form,#app input,#app textarea").length, link: document.querySelector("#app a.btn") ? document.querySelector("#app a.btn").getAttribute("href") : "" }));
+      ok(rg.h1 === CLOSED[lang] && rg.forms === 0 && /login\/\?returnTo=sites$/.test(rg.link), `[${lang}] التسجيل محجوب فعلياً: «${CLOSED[lang]}» بلا نموذج ولا حقول، ورابط الدخول يحمل returnTo`, JSON.stringify(rg));
+      ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) && (await page.evaluate(SMALL_FONT_FN)).length === 0, `[${lang}] صفحة «غير متاح»: لا تمرير أفقي ولا خط < 12.5px`);
+      if (lang !== "fr") await shot(page, `register-closed-${lang}-phone`);
+      /* الدخول لحساب قائم يعمل في الإعداد المغلق ⇒ «مواقعي» (الوجهة المحفوظة) */
+      await Promise.all([page.waitForURL(/account\/login\/\?returnTo=sites$/), page.click("#app a.btn")]); await fillLogin(page, "old-" + lang + "@test.local");
+      await Promise.all([page.waitForURL(/account\/sites\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
+      ok(true, `[${lang}] دخول حساب قائم بالبريد وكلمة المرور ما زال يعمل ⇒ «مواقعي»`);
+      /* لا signUp ولا OTP ولا settings ولا authorize أبداً من أي صفحة */
+      const bad = api.filter((x) => BAD.test(x)), srvLog = (await m2("/__mock/log")).filter((x) => BAD.test(x));
+      ok(bad.length === 0 && srvLog.length === 0, `[${lang}] لم يُرسَل أي signUp/OTP/resend/settings/authorize (رصد الشبكة في المتصفح + سجل الخادم)`, bad.concat(srvLog).join(","));
+      ok(api.some((x) => /\/auth\/v1\/token/.test(x)), `[${lang}] (تحقق من فعالية الرصد) طلب الدخول رُصد`);
+      ok(errs.length === 0, `[${lang}] لا أخطاء JS`, errs.join("|"));
+      await ctx.close();
+    }
+    srv2.close(); fs.rmSync(OUT2, { recursive: true, force: true });
   }
 
   await br.close(); srv.close(); fs.rmSync(OUT, { recursive: true, force: true });

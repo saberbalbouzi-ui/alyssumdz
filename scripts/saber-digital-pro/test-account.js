@@ -19,7 +19,7 @@ const HOME = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/";
 const mock = (p) => fetch(MOCK + p).then((r) => r.json());
 
 (async () => {
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_API_URL: MOCK }), stdio: "pipe" });
+  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_SIGNUP_OPEN: "1", SDP_API_URL: MOCK }), stdio: "pipe" });
   for (const d of ["assets/fonts", "assets/img"]) fs.cpSync(path.join(ROOT, "lp/saber-digital-pro", d), path.join(OUT, d), { recursive: true });
   fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");   // بديل اللوحة في الاختبار فقط (ملف مؤقت خارج المستودع)
   const srv = await start({ apiPort: API, webPort: WEB, root: OUT });
@@ -50,6 +50,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
 
     /* ───── 2) صفحة الدخول: عناصر المرجع بالترتيب ───── */
     await page.goto(P(lang, "login")); await page.waitForSelector("#app form");
+    ok(await page.$('#app a[href*="register"]') !== null && await page.$('meta[name="sdp-signup"][content="1"]') !== null, `${tag} بناء التسجيل المفتوح (SDP_SIGNUP_OPEN=1، للاختبار): رابط «إنشاء حساب» ظاهر. الحالة المحجوبة الافتراضية يفحصها test-ia.js (#11)`);
     ok(await page.evaluate(() => document.documentElement.dir) === (lang === "ar" ? "rtl" : "ltr"), `${tag} الاتجاه`);
     const sw = await page.$$eval(".alang a", (a) => a.map((x) => x.textContent + (x.getAttribute("aria-current") ? "*" : "")));
     ok(sw.join("|") === ["EN", "FR", "AR"].map((x) => x + (x.toLowerCase() === lang ? "*" : "")).join("|"), `${tag} مبدّل اللغة EN|FR|AR والفعّال مميَّز`, sw.join("|"));
@@ -127,7 +128,9 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     ok(await page.$eval("input[name=email]", (i) => i.value) === email, `${tag} تغيير البريد يعيد النموذج ببريده`);
     await page.fill("input[name=password]", pw); await page.fill("input[name=password2]", pw); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
     const code = (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code;
-    await page.fill("input[name=code]", code); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]);
+    await page.fill("input[name=code]", code); await Promise.all([page.waitForURL(/account\/login\/$/), page.click("button[type=submit]")]);
+    await page.waitForSelector("#app form"); ok(await page.isVisible("[data-confirmed-note]") && await page.evaluate(() => !localStorage.getItem("sdp_session") && !sessionStorage.getItem("sdp_session")), `${tag} تأكيد البريد ⇒ العودة إلى صفحة الدخول برسالة «تم تأكيد بريدك» وبلا جلسة محفوظة`);
+    await page.fill("input[name=email]", email); await page.fill("input[name=password]", pw); await page.evaluate(() => { document.querySelector("input[name=remember]").checked = true; }); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]);
     await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate(() => !!localStorage.getItem("sdp_session")), `${tag} بعد التأكيد: جلسة sdp_session`);
     ok(await page.evaluate(() => Object.keys(localStorage).every((k) => !/^alyssum_|^store_/.test(k))), `${tag} لا مفاتيح alyssum_*/store_*`);
@@ -185,7 +188,10 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     const navLink = async () => { if (vname === "phone") await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor({ timeout: 5000 }); return a; };
     await page.goto(HOME(lang)); let nl = await navLink();
     ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/sites"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «مواقعي» بعد الدخول`);
+    { const me = page.locator("[data-acct-me]:visible").first(); await me.waitFor({ timeout: 5000 });
+      ok((await me.getAttribute("href")).includes("account/workspace") && (await me.textContent()).trim().length > 1, `${tag} الترويسة: «حسابي» ظاهر بعد الدخول ويقود إلى «مساحة خدماتك»`); }
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); }); await page.reload(); nl = await navLink();
+    ok(await page.locator("[data-acct-me]:visible").count() === 0, `${tag} الترويسة: «حسابي» مخفي بلا جلسة`);
     ok((await nl.getAttribute("href")).includes("account/login"), `${tag} الصفحة العامة: رابط «دخول» بلا جلسة`);
     await shot(page, `home-${lang}-${vname}`); await noOverflow("home");
 
@@ -200,6 +206,14 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });   // يمسح returnTo=account المحفوظ من الخطوة 8 (يُستهلك مرة واحدة عند الدخول)
     await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + ver.access_token + "&refresh_token=" + ver.refresh_token + "&expires_in=3600");
     await page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} verify: الرابط الاحتياطي ينجح والرمز يُمسح من الرابط`);
+    /* رابط تأكيد التسجيل في البريد (type=signup) ⇒ العودة إلى صفحة الدخول بلا جلسة */
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+    await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + ver.access_token + "&refresh_token=" + ver.refresh_token + "&expires_in=3600&type=signup");
+    await page.waitForURL(/account\/login\/$/, { timeout: 8000 }); await page.waitForSelector("#app form");
+    ok(await page.isVisible("[data-confirmed-note]") && await page.evaluate(() => !localStorage.getItem("sdp_session") && !sessionStorage.getItem("sdp_session")) && !/access_token/.test(page.url()), `${tag} رابط تأكيد التسجيل في البريد (type=signup) ⇒ صفحة الدخول برسالة النجاح وبلا جلسة`);
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+    await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + ver.access_token + "&refresh_token=" + ver.refresh_token + "&expires_in=3600");
+    await page.waitForURL(/account\/workspace\/$/, { timeout: 8000 });
     await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty, [data-staff]:not([hidden])', { timeout: 8000 });   // انتظر اكتمال تحميل الصفحة قبل مسح الجلسة (وإلا يحوّل استدعاء متأخر إلى الدخول)
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     await page.goto(P(lang, "reset")); await page.waitForSelector("input[name=email]");
@@ -229,7 +243,8 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await page.click('[data-act="enter-code"]'); await page.waitForSelector("input[name=code]");
     await page.click('[data-act="otp-resend"]'); await page.waitForFunction(() => document.querySelector(".msg.ok:not([hidden])"));
     const c = (await mock("/__mock/otp?email=unconf@test.local")).code; ok(c === "654321", "[en] إعادة الإرسال تغيّر الرمز (محاكاة)");
-    await page.fill("input[name=code]", c); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]); ok(true, "[en] الرمز المعاد إرساله يؤكّد الحساب");
+    await page.fill("input[name=code]", c); await page.click("button[type=submit]"); await page.waitForSelector("[data-confirmed-note]:not([hidden])", { timeout: 8000 }); ok(await page.isVisible("[data-confirmed-note]"), "[en] الرمز المعاد إرساله يؤكّد الحساب ⇒ العودة إلى صفحة الدخول");
+    await page.fill("input[name=email]", "unconf@test.local"); await page.fill("input[name=password]", "Passw0rd!x"); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]); ok(true, "[en] بعد التأكيد يدخل الحساب بالبريد وكلمة المرور ⇒ مساحة خدماتك");
     await ctx.close();
   }
 

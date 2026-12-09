@@ -63,8 +63,13 @@ ACCOUNT = os.environ.get("SDP_ACCOUNT", "1") == "1"
 # لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SDP_API_URL=http://127.0.0.1:PORT (محاكاة).
 API_URL = os.environ.get("SDP_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
 API_KEY = os.environ.get("SDP_API_KEY", "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h")
-# زرّا Google/Apple يظهران دائماً (قرار المالك) لكنهما معطَّلان حتى يؤكد الفحص وقت التشغيل (/auth/v1/settings ⇒ external.<مزوّد> === true) أن المزوّد مفعَّل فعلاً، فيُفعَّل كل زر بمفرده. SDP_SOCIAL= (فارغ) يُسقطهما من البناء.
-SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "google,apple").split(",") if s in ("google", "apple")]
+# Google: الزر ظاهر افتراضياً في صفحة الدخول (قرار المالك) لكنه يبقى معطَّلاً ومعتَّماً بلا أي طلب شبكة لمزوّد غير مفعَّل: وقت التشغيل يقرأ
+# /auth/v1/settings ولا يُفعِّل الزر إلا إذا كان external.google === true. Apple مخفي إلى أن يُضاف صراحةً: SDP_SOCIAL=google,apple (يلزمه حساب مطوّر).
+# SDP_SOCIAL= (فارغ) يُخفي كل الأزرار والفاصل «أو».
+SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "google").split(",") if s in ("google", "apple")]
+# التسجيل العام: محجوب افتراضياً (قرار المالك) إلى أن تُطبَّق قوالب البريد ويُضبط SMTP وتُفعَّل حماية كلمات المرور المسرَّبة ويُختبر التسجيل الحقيقي.
+# SDP_SIGNUP_OPEN=1 يفتحه عند البناء (للاختبار أو بعد استيفاء الشروط). مغلقاً: صفحة التسجيل بلا نموذج ولا استدعاء signUp، وتُحذف روابط «إنشاء حساب».
+SIGNUP_OPEN = os.environ.get("SDP_SIGNUP_OPEN", "0") == "1"
 # روابط الشروط والخصوصية (قرارا المالك D6/D12 معلّقان): بلا رابط تُعرض نصاً غير قابل للنقر ولا نُنشئ رابطاً ميتاً.
 TERMS_URL = os.environ.get("SDP_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SDP_PRIVACY_URL", "")

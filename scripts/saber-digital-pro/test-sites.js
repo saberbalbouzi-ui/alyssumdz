@@ -81,7 +81,7 @@ const SMALL_TARGETS_FN = () => {
 };
 
 (async () => {
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_API_URL: MOCK }), stdio: "pipe" });
+  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_SIGNUP_OPEN: "1", SDP_API_URL: MOCK }), stdio: "pipe" });
   for (const d of ["assets/fonts", "assets/img"]) fs.cpSync(path.join(ROOT, "lp/saber-digital-pro", d), path.join(OUT, d), { recursive: true });
   fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
   const srv = await start({ apiPort: API, webPort: WEB, root: OUT });
@@ -307,7 +307,8 @@ const SMALL_TARGETS_FN = () => {
     await page.goto(WS("en")); await page.waitForSelector(".ws-card");
     await page.locator(".ws-card").nth(0).locator("a.btn.line").click(); await page.waitForURL(/account\/account\/#sites$/); ok(true, "«متابعة إعداد المتجر» ← «حسابي» (حالة الطلب)");
     await page.goto(WS("en")); await page.waitForSelector(".ws-card");
-    ok(await page.$eval('.ws-bar button[disabled]', (b) => b.textContent.trim() === "Guide" && !!b.title), "«الدليل» معطَّل بتلميح (لا صفحة دليل في SDP)");
+    ok(await page.$$eval(".ws-bar .bi", (a) => a.length) === 3 && await page.$(".ws-bar button[disabled]") === null && !/Guide|الدليل/.test(await page.$eval(".ws-bar", (n) => n.textContent)), "الشريط السفلي ثلاثة عناصر فقط (حسابي/المساعدة/خروج): لا زر «الدليل» ولا أي زر معطَّل");
+    ok(await page.$eval(".ws-bar", (n) => getComputedStyle(n).gridTemplateColumns.split(" ").length) === 3, "الشبكة ثلاثة أعمدة بلا فراغ");
     /* إلغاء طلب بتأكيد */
     page.once("dialog", (d) => d.accept());
     await page.locator('.ws-card[data-stage="waiting"] .ws-more > button').click(); await page.locator('.ws-card[data-stage="waiting"] .ws-pop button.warn').click();

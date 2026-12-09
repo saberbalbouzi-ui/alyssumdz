@@ -8,6 +8,7 @@
   var meta = function (n) { var e = doc.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute("content") || "" : ""; };
   var API = meta("sdp-api").replace(/\/+$/, ""), KEY = meta("sdp-key"), PAGE = meta("sdp-page");
   var SOCIAL = meta("sdp-social").split(",").filter(Boolean);
+  var SIGNUP = meta("sdp-signup") === "1";   // التسجيل العام: محجوب ما لم يُبنَ بـSDP_SIGNUP_OPEN=1؛ مغلقاً لا يوجد نموذج ولا استدعاء signUp
   var T = {};
   try { T = JSON.parse(doc.getElementById("sdp-i18n").textContent); } catch (e) { T = {}; }
   var SK = "sdp_session";
@@ -257,7 +258,11 @@
       busy(form, true);
       req("/auth/v1/verify", { method: "POST", body: { type: otpMode, email: email, token: code } }).then(function (r) {
         busy(form, false);
-        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), true); form.elements.code.value = ""; clearInterval(otpTimer); afterLogin(); return; }
+        if (r.ok && r.j && r.j.access_token) {
+          clearInterval(otpTimer); form.elements.code.value = "";
+          if (otpMode === "signup") { toLoginConfirmed(); return; }   // تأكيد تسجيل جديد ⇒ العودة إلى صفحة الدخول (لا جلسة محفوظة)
+          save(fromToken(r.j, email), true); afterLogin(); return;
+        }
         var c = codeOf(r);
         showMsg(form, errText(c === "rate_limit" || c === "network" ? c : "otp_invalid"), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
@@ -265,8 +270,14 @@
   }
 
   /* ───── الصفحات ───── */
+  /* بعد تأكيد بريد تسجيل جديد: لا دخول تلقائي، بل العودة إلى صفحة الدخول برسالة نجاح (الوجهة المطلوبة محفوظة في RTK) */
+  function toLoginConfirmed() { var u = meta("sdp-url-login"); if (u) location.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "confirmed=1"; }
+  var CONFIRMED = false; try { CONFIRMED = new URLSearchParams(location.search).get("confirmed") === "1"; } catch (e) { CONFIRMED = false; }
   function showLogin(prefill) {
     var root = mount("t-login"); if (!root) return; var form = $("form", root);
+    var cn = $("[data-confirmed-note]", root); if (cn) cn.hidden = !CONFIRMED;
+    if (CONFIRMED) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* لا شيء */ } }
+    var sn = $("[data-sites-note]", root); if (sn) sn.hidden = RT !== "sites";   // جاء من «إنشاء متجر»: رسالة واضحة بأن الدخول أولاً
     initSocial(root);
     if (prefill) form.elements.email.value = prefill;
     focusFirst(form);
@@ -305,6 +316,7 @@
   function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
 
   function showRegister(prefill) {
+    if (!SIGNUP) { mount("t-register-closed"); return; }   // محجوب: رسالة فقط، لا نموذج ولا طلب شبكة
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
     initSocial(root);
     if (prefill) form.elements.email.value = prefill;
@@ -364,6 +376,7 @@
   /* صفحة التأكيد: تستقبل الرابط الاحتياطي في البريد وعودة الدخول الاجتماعي (رموز في الـfragment) */
   function pVerify() {
     var fr = takeFragment();
+    if (fr.access_token && fr.type === "signup") { toLoginConfirmed(); return; }   // رابط التأكيد في البريد (الاحتياطي) ⇒ صفحة الدخول أيضاً
     if (fr.access_token) {
       var s = fromToken({ access_token: fr.access_token, refresh_token: fr.refresh_token, expires_at: fr.expires_at, expires_in: fr.expires_in }, "");
       mount("t-verify-ok");

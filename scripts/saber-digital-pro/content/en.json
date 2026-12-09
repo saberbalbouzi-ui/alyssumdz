@@ -607,7 +607,7 @@
     ],
     "cta": "Create a store",
     "more": "Discover the platform",
-    "note": "You will be asked to sign in or create an account first.",
+    "note": "You will be asked to sign in first.",
     "alt": "A laptop showing an online store with a product page and sales chart"
   },
   "ecom": {
@@ -623,7 +623,7 @@
       "lead": "Choose a template, add your products and run orders and delivery from your own dashboard. Our team prepares each store with you, so you are never left alone with the setup.",
       "cta": "Create a store",
       "cta2": "See how it works",
-      "note": "You will sign in or create an account first, then land directly in My sites."
+      "note": "Sign in first, then land directly in My sites."
     },
     "features": {
       "eyebrow": "What you get",

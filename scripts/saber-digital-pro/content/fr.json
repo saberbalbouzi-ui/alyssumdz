@@ -607,7 +607,7 @@
     ],
     "cta": "Créer une boutique",
     "more": "Découvrir la plateforme",
-    "note": "On vous demandera d'abord de vous connecter ou de créer un compte.",
+    "note": "On vous demandera d'abord de vous connecter.",
     "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes"
   },
   "ecom": {
@@ -623,7 +623,7 @@
       "lead": "Choisissez un modèle, ajoutez vos produits et gérez commandes et livraison depuis votre propre tableau de bord. Notre équipe prépare chaque boutique avec vous : vous n'êtes jamais seul face à la configuration.",
       "cta": "Créer une boutique",
       "cta2": "Voir comment ça marche",
-      "note": "Vous vous connecterez ou créerez un compte d'abord, puis arriverez directement dans Mes sites."
+      "note": "Connectez-vous d'abord, puis arrivez directement dans Mes sites."
     },
     "features": {
       "eyebrow": "Ce que vous obtenez",

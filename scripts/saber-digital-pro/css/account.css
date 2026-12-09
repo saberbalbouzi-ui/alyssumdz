@@ -136,6 +136,8 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 /* رسائل */
 .msg{padding:12px 14px;border-radius:12px;font-size:.95rem;line-height:1.5;border:1px solid var(--line2)}
 .msg[hidden]{display:none}
+.af .note{padding:12px 14px;border-radius:12px;border:1px solid var(--lime-line);background:rgba(226,254,23,.07);color:var(--tx);font-size:.9375rem;line-height:1.5}
+.af .note[hidden]{display:none}
 .msg.bad{background:var(--badbg);border-color:var(--badbd);color:var(--bad)}
 .msg.ok{background:var(--okbg);border-color:var(--okbd);color:var(--ok)}
 

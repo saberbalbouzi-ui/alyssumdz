@@ -1,3 +1,5 @@
 /* رابط «دخول/حسابي» في ترويسة الصفحات العامة — يُحمَّل فقط حين يُفعَّل SDP_ACCOUNT. الأنماط الأساسية (.btn.ghost.sm) من site.css. */
 .acct-link{white-space:nowrap}
 @media (max-width:560px){.acct-link{padding-inline:.7rem;font-size:.79rem}}
+
+.acct-me[hidden]{display:none!important}

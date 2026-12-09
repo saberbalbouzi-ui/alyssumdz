@@ -17,5 +17,6 @@
     a.textContent = a.getAttribute(has ? "data-l-my" : "data-l-in") || a.textContent;
     a.setAttribute("href", a.getAttribute(has ? "data-account" : "data-login") || a.getAttribute("href"));
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-acct-me]"), function (a) { a.hidden = !has; });
   if (has) Array.prototype.forEach.call(gates, function (a) { var u = a.getAttribute("data-sites"); if (u) a.setAttribute("href", u); });
 })();

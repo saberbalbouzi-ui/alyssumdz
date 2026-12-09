@@ -8,7 +8,7 @@
 import json, hashlib, re
 from urllib.parse import urlparse
 
-from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
+from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
 from .components import esc, LOGO, rel
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
@@ -96,20 +96,25 @@ def _templates(lang, page):
     eye = (ui["showPw"], ui["hidePw"])
     t = []
     if P == "login":
-        t.append(f'<template id="t-login"><form class="af" novalidate><h1>{esc(a["title"]["login"])}</h1><p class="lead">{esc(a["login"]["lead"])}</p>' + _social(ui) + _msg()
+        t.append(f'<template id="t-login"><form class="af" novalidate><h1>{esc(a["title"]["login"])}</h1><p class="lead">{esc(a["login"]["lead"])}</p><p class="note" data-sites-note hidden>{esc(a["login"]["sitesNote"])}</p><p class="note" data-confirmed-note role="status" hidden>{esc(a["login"]["confirmedNote"])}</p>' + _social(ui) + _msg()
                  + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
                  + _fld(ui["password"], "password", "password", "current-password", "required", eye, icon="lock", ph=ui["passwordPh"])
                  + f'<div class="opts"><label class="ck"><input type="checkbox" name="remember"><i class="box" aria-hidden="true"></i><span>{esc(ui["remember"])}</span></label>'
                  f'<a class="forgot" data-rt href="{U("reset")}">{esc(ui["forgot"])}</a></div>'
                  f'<button class="btn primary" type="submit"><span>{esc(a["login"]["submit"])}</span>{ARROW}</button>'
                  f'<p class="alt sm"><button class="link" type="button" data-act="login-otp">{esc(a["login"]["codeLink"])}</button></p>'
-                 f'<p class="alt">{esc(ui["noAccount"])} <a class="red" data-rt href="{U("register")}">{esc(ui["signup"])}</a></p>'
-                 f'<p class="alt sm resend" hidden><button class="link" type="button" data-act="enter-code">{esc(a["login"]["enterCode"])}</button></p></form></template>')
+                 + (f'<p class="alt">{esc(ui["noAccount"])} <a class="red" data-rt href="{U("register")}">{esc(ui["signup"])}</a></p>')
+                 + f'<p class="alt sm resend" hidden><button class="link" type="button" data-act="enter-code">{esc(a["login"]["enterCode"])}</button></p></form></template>')
         t.append(f'<template id="t-login-otp"><form class="af" novalidate><h1>{esc(a["login"]["codeTitle"])}</h1><p class="lead">{esc(a["login"]["codeLead"])}</p>{_msg()}'
                  + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
                  + f'<button class="btn primary" type="submit"><span>{esc(a["login"]["codeSend"])}</span>{ARROW}</button>'
                  f'<p class="alt"><button class="link" type="button" data-act="login-pw">{esc(a["login"]["codeBack"])}</button></p></form></template>')
         t.append(_otp_tpl(a))
+    elif P == "register" and not SIGNUP_OPEN:
+        # التسجيل محجوب: لا نموذج ولا قالب رمز تسجيل في الصفحة أصلاً، فلا يوجد ما يستدعي signUp
+        cl = a["register"]["closed"]
+        t.append(f'<template id="t-register-closed"><div class="af done"><h1>{esc(cl["title"])}</h1><p class="lead">{esc(cl["text"])}</p>'
+                 f'<a class="btn primary" data-rt href="{U("login")}"><span>{esc(ui["signin"])}</span>{ARROW}</a></div></template>')
     elif P == "register":
         t.append(f'<template id="t-register"><form class="af" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(a["register"]["lead"])}</p>' + _social(ui) + _msg()
                  + _fld(ui["email"], "email", "email", "email", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
@@ -192,7 +197,7 @@ def render_account_page(page, lang, ver_site, ver_acct):
     A, L = rel(lang, page)
     import posixpath
     home_rel = posixpath.relpath(page_dir(lang, None) or ".", page_dir(lang, page)) + "/"
-    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-panel": PANEL_URL}
+    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-signup": "1" if SIGNUP_OPEN else "0", "sdp-panel": PANEL_URL}
     for pg in ACCOUNT_PAGES: metas["sdp-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
     metas["sdp-url-ecommerce"] = rel_to(lang, "ecommerce", page)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
@@ -236,13 +241,17 @@ def inject_public(html_, lang, page, ver_acct):
     A, _ = rel(lang, page)
     url = acct_url(lang, "login", page); acc = acct_url(lang, "sites", page)
     link = f'<a class="btn ghost sm acct-link" data-acct data-login="{url}" data-account="{acc}" data-l-in="{esc(a["signin"])}" data-l-my="{esc(a["mysites"])}" href="{url}">{esc(a["signin"])}</a>'
+    ws = acct_url(lang, "workspace", page)
+    # «حسابي» ⇒ مساحة خدماتك (بوابة SDP): مخفي بلا جلسة، ويظهر مع جلسة صالحة بجانب «مواقعي» (يقرر portal-nav.js)
+    me = f'<a class="btn ghost sm acct-link acct-me" data-acct-me hidden href="{ws}">{esc(a["myaccount"])}</a>'
+    link = link + me
     n = html_.count('<div class="actions"><div class="lang"')
     assert n == 1, "inject_public: الترويسة لا تطابق القالب المتوقَّع"
     html_ = html_.replace('<div class="actions"><div class="lang"', '<div class="actions">' + link + '<div class="lang"', 1)
     # على الهاتف تُخفى أزرار الترويسة وتبقى قائمة الهاتف: نكرّر الرابط فيها (قبل زر الدعوة الرئيسي)
     hp = home_prefix(lang, page)
     assert html_.count('</nav><a class="btn primary" href="' + hp + '#contact">') == 1, "inject_public: قائمة الهاتف لا تطابق القالب المتوقَّع"
-    html_ = html_.replace('</nav><a class="btn primary" href="' + hp + '#contact">', '</nav>' + link.replace("btn ghost sm", "btn ghost", 1) + '<a class="btn primary" href="' + hp + '#contact">', 1)
+    html_ = html_.replace('</nav><a class="btn primary" href="' + hp + '#contact">', '</nav>' + link.replace("btn ghost sm", "btn ghost").replace("btn ghost sm", "btn ghost") + '<a class="btn primary" href="' + hp + '#contact">', 1)
     html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
     html_ = html_.replace("</body>", f'<script src="{A}js/portal-nav.js?v={ver_acct}" defer></script>\n</body>', 1)
     return html_
