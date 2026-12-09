@@ -1,0 +1,84 @@
+RESULT|P0 تحكّم: زناد الحي الأصلي يُصدر إشعار deleted عند إلغاء requested (يثبت وجود المشكلة)|PASS|rows=1
+RESULT|P1 تطبيق portal-core.sql (المرة 1)|PASS|rc=0
+RESULT|P2 تطبيق portal-core.sql (المرة 2)|PASS|rc=0
+RESULT|P3 تطبيق portal-core.sql (المرة 3)|PASS|rc=0
+RESULT|P4 بصمة الدوال بعد المرة 3 = بعد المرة 1 (لا انجراف)|PASS|78c3cda28701805fa2a4ab51032139f5
+RESULT|P5 صفوف الحي القائمة (أليسوم) لم تتغير بعد 3 تطبيقات|PASS|cust=1 site=1 tk=1 md5=281997a997024b5ffc322dcb83ee841e
+RESULT|P6 زناد الإشعار تغيّر (الإصلاح مطبَّق)|PASS|
+RESULT|P7 الزناد ما زال مربوطاً وsecurity definer|PASS|
+RESULT|P8 saas_submit لم يُمَسّ (غير موجود في الملف)|PASS|
+RESULT|A1 anon ممنوع من portal_workspace|PASS|permission denied
+RESULT|A10 اسم فرعي مكرر يُرفض|PASS|{"ok": false, "error": "sub_taken"}
+RESULT|A11 B يطلب موقعاً|PASS|{"ok": true, "stage": "review", "site_id": "02db317f-2fc5-4074-bee4-2814503f7261", "ticket_num": 4}
+RESULT|A12 بريد غير مؤكَّد يُرفض|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|A13 A يرى متجريه فقط (2)|PASS|2
+RESULT|A14 portal_workspace لا تُرجع origin/api_token/notes|PASS|{"ok": true, "sites": [{"id": "8b545bf6-777c-4622-8241-9bad6759596a", "kind": "digital", "name": "م
+RESULT|A15 B يرى متجره فقط (1)|PASS|{"ok": true, "sites": [{"id": "02db317f-2fc5-4074-bee4-2814503f7261", "kind": "physical", "name": "متجر B1", "stage"
+RESULT|A16 B يفتح متجره الجاهز ويحصل على الأصل|PASS|{"ok": true, "origin": "https://shop-b1.example.org"}
+RESULT|A17 B يفتح متجر A ⇒ not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|A18 معرّف غير موجود ⇒ not_found (نفس الرد)|PASS|{"ok": false, "error": "not_found"}
+RESULT|A19 فتح متجر أليسوم ⇒ not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|A2 anon ممنوع من portal_request_site|PASS|permission denied
+RESULT|A20 A يفتح متجره الموقوف ⇒ suspended|PASS|{"ok": false, "error": "suspended"}
+RESULT|A21 A يفتح متجره قيد المراجعة ⇒ not_ready|PASS|{"ok": false, "error": "not_ready"}
+RESULT|A22 A لا يقرأ saas_sites مباشرة|PASS|0
+RESULT|A23 A لا يقرأ saas_customers مباشرة|PASS|0
+RESULT|A24 A لا يقرأ saas_tickets مباشرة|PASS|0
+RESULT|A25 A لا يقرأ saas_outbox مباشرة|PASS|0
+RESULT|A26 A لا يدرج في saas_sites مباشرة|PASS|new row violates row-level security policy for table "saas_sites"
+RESULT|A27 A لا يعدّل حالة موقعه مباشرة|PASS|0
+RESULT|A28 A لا يرفع رصيد الذكاء مباشرة|PASS|0
+RESULT|A29 A لا يستولي على عميل أليسوم|PASS|0
+RESULT|A3 الدوال الداخلية مغلقة على anon|PASS|permission denied
+RESULT|A30 A يفتح تذكرة دعم|PASS|{"id": "ba87db01-67fa-4807-a8e8-6c150ad275f3", "ok": true, "num": 5}
+RESULT|A31 B لا يرى تذاكر A|PASS|1
+RESULT|A32 B يرد على تذكرة A ⇒ not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|A33 B يربط تذكرة بموقع A ⇒ not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|A34 B يلغي طلب A ⇒ not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|A35 رسائل system لا تظهر للتاجر|PASS|0
+RESULT|A36 غير المزوّد لا يربط عميلاً|PASS|unauthorized
+RESULT|A37 غير المزوّد لا يشغّل lifecycle|PASS|unauthorized
+RESULT|A38 المزوّد ما زال يرى كل المواقع|PASS|4
+RESULT|A4 anon ممنوع من saas_ai_charge|PASS|permission denied
+RESULT|A5 الدوال الداخلية مغلقة على authenticated|PASS|permission denied
+RESULT|A6 authenticated ممنوع من saas_ai_charge|PASS|permission denied
+RESULT|A7 A يطلب موقعاً|PASS|{"ok": true, "stage": "review", "site_id": "af045749-4741-41a4-bad7-8219bd47f768", "ticket_num": 2}
+RESULT|A8 A يطلب موقعاً ثانياً (عدة متاجر لحساب واحد)|PASS|{"ok": true, "stage": "review", "site_id": "8b545bf6-777c-4622-8241-9bad6759596a", "ticket_num": 3}
+RESULT|A9 اسم فرعي محجوز يُرفض|PASS|{"ok": false, "error": "sub_reserved"}
+RESULT|B1 D يطلب موقعاً (بريد التاجر موجود في العميل)|PASS|{"ok": true, "stage": "review", "site_id": "d5d6c3f4-8e30-4186-9376-241c803c81fb", "ticket_num": 6}
+RESULT|B10 active→deleting يصدر deleting|PASS|
+RESULT|B11 deleting→deleted يصدر deleted (إشعار حذف حقيقي باقٍ)|PASS|
+RESULT|B12 provisioning→deleted يصدر deleted (يبقى)|PASS|
+RESULT|B13 requested→suspended يصدر suspended (يبقى)|PASS|
+RESULT|B14 رفض المزوّد لطلب requested (→deleted) بلا إشعار حذف|PASS|
+RESULT|B2 قبل الإلغاء: لا صفوف outbox للموقع|PASS|
+RESULT|B3 D يلغي طلبه (requested)|PASS|{"ok": true}
+RESULT|B4 حالة الموقع بعد الإلغاء = deleted|PASS|
+RESULT|B5 **لا إشعار «deleted»** في outbox بعد الإلغاء|PASS|0
+RESULT|B6 لا أي صف outbox للموقع الملغى|PASS|
+RESULT|B7 التذكرة المرتبطة resolved|PASS|
+RESULT|B8 active→suspended يصدر إشعار suspended|PASS|
+RESULT|B9 suspended→active يصدر reactivated|PASS|
+RESULT|C1 الموقع requested يحمل رصيد خطة public (30/3) ورمز api (افتراضي الجدول)|PASS|30/3
+RESULT|C10 الإيقاف يمنع الاستهلاك مجدداً|PASS|
+RESULT|C2 requested: saas_ai_charge مرفوض (suspended)|PASS|{"ok": false, "reason": "suspended"}
+RESULT|C3 الرصيد لم يُمَسّ بعد المحاولة|PASS|
+RESULT|C4 لا صف استعمال saas_ai_usage|PASS|
+RESULT|C5 provisioning: مرفوض أيضاً|PASS|
+RESULT|C6 رمز غير معروف ⇒ unknown_token|PASS|
+RESULT|C7 رمز api لا يظهر في أي مخرج للبوابة|PASS|
+RESULT|C8 التاجر لا يقرأ رموز api عبر الجدول|PASS|0
+RESULT|C9 بعد اعتماد المزوّد (active): يعمل ويخصم|PASS|{"ok": true, "left": 29}
+RESULT|D1 lifecycle: طلب requested عمره 60 يوماً لا يُمَسّ|PASS|
+RESULT|D2 ولا إشعار له|PASS|
+RESULT|D3 كل مواقع requested كما هي بعد التشغيل|PASS|
+RESULT|D4 (سلوك قائم) provisioning عمره 60 يوماً بلا استعمال ⇒ suspended/inactive|PASS|suspended/inactive
+RESULT|D5 (سلوك قائم) provisioning عمره 25 يوماً ⇒ تحذير warn قبل الإغلاق|PASS|
+RESULT|D6 إعادة تشغيل lifecycle لا تكرّر الإشعارات (dedupe)|PASS|
+RESULT|R1 تنفيذ portal-core-rollback.sql|PASS|rc=0
+RESULT|R2 بعد التراجع: زناد الإشعار مطابق للأصل بصمةً|PASS|
+RESULT|R3 بعد التراجع: لا دوال portal*/_portal* ولا saas_admin_link_owner|PASS|
+RESULT|R4 بعد التراجع: صفوف أليسوم كما كانت|PASS|
+RESULT|R5 بعد التراجع: العمودان باقيان (owner_uid, opened_by) وبياناتهما سليمة|PASS|
+RESULT|R6 إعادة التطبيق بعد التراجع تنجح|PASS|
+الخلاصة: PASS=83 FAIL=0
