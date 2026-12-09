@@ -8,7 +8,7 @@
 import json, hashlib, re
 from urllib.parse import urlparse
 
-from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir
+from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
 from .components import esc, LOGO, rel
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
@@ -16,7 +16,8 @@ ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التص
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"),
-          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg")}
+          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
+          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.webp": ("img", "hub-platform.webp")}
 
 # رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
 _ICO = {
@@ -99,10 +100,10 @@ def _templates(lang, page):
                  + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
                  + _fld(ui["password"], "password", "password", "current-password", "required", eye, icon="lock", ph=ui["passwordPh"])
                  + f'<div class="opts"><label class="ck"><input type="checkbox" name="remember"><i class="box" aria-hidden="true"></i><span>{esc(ui["remember"])}</span></label>'
-                 f'<a class="forgot" href="{U("reset")}">{esc(ui["forgot"])}</a></div>'
+                 f'<a class="forgot" data-rt href="{U("reset")}">{esc(ui["forgot"])}</a></div>'
                  f'<button class="btn primary" type="submit"><span>{esc(a["login"]["submit"])}</span>{ARROW}</button>'
                  f'<p class="alt sm"><button class="link" type="button" data-act="login-otp">{esc(a["login"]["codeLink"])}</button></p>'
-                 f'<p class="alt">{esc(ui["noAccount"])} <a class="red" href="{U("register")}">{esc(ui["signup"])}</a></p>'
+                 f'<p class="alt">{esc(ui["noAccount"])} <a class="red" data-rt href="{U("register")}">{esc(ui["signup"])}</a></p>'
                  f'<p class="alt sm resend" hidden><button class="link" type="button" data-act="enter-code">{esc(a["login"]["enterCode"])}</button></p></form></template>')
         t.append(f'<template id="t-login-otp"><form class="af" novalidate><h1>{esc(a["login"]["codeTitle"])}</h1><p class="lead">{esc(a["login"]["codeLead"])}</p>{_msg()}'
                  + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
@@ -115,12 +116,12 @@ def _templates(lang, page):
                  + _fld(ui["password"], "password", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["passwordPh"])
                  + f'<p class="hint">{esc(ui["passwordHint"])}</p>' + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["password2Ph"])
                  + f'<button class="btn primary" type="submit"><span>{esc(a["register"]["submit"])}</span>{ARROW}</button>'
-                 f'<p class="alt">{esc(ui["haveAccount"])} <a class="red" href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
+                 f'<p class="alt">{esc(ui["haveAccount"])} <a class="red" data-rt href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
         t.append(_otp_tpl(a))
     elif P == "reset":
         t.append(f'<template id="t-reset-request"><form class="af" novalidate><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["lead"])}</p>{_msg()}'
                  + _fld(ui["email"], "email", "email", "username", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
-                 + f'<button class="btn primary" type="submit"><span>{esc(a["reset"]["submit"])}</span>{ARROW}</button><p class="alt"><a class="red" href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
+                 + f'<button class="btn primary" type="submit"><span>{esc(a["reset"]["submit"])}</span>{ARROW}</button><p class="alt"><a class="red" data-rt href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
         t.append(f'<template id="t-reset-new"><form class="af" novalidate><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["newLead"])}</p>{_msg()}'
                  + _fld(ui["newPassword"], "password", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["newPasswordPh"]) + f'<p class="hint">{esc(ui["passwordHint"])}</p>'
                  + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["password2Ph"])
@@ -137,7 +138,7 @@ def _templates(lang, page):
         ac = a["account"]; rq = ac["request"]; sp = ac["support"]
         opts = lambda d: "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in d.items())
         t.append(f'<template id="t-account"><div class="ac-top"><p class="ac-who"><span>{esc(ac["hello"])}</span> <bdi dir="ltr" data-who></bdi></p>'
-                 f'<button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></div>'
+                 f'<span class="row"><a class="btn out sm" href="{U("sites")}"><span>{esc(a["sites"]["label"])}</span></a><a class="btn out sm" href="{U("workspace")}"><span>{esc(a["workspace"]["label"])}</span></a><button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></span></div>'
                  f'<h1 class="ac-h">{esc(a["title"]["account"])}</h1>'
                  f'<section class="staff" data-staff hidden><h2>{esc(ac["staff"]["title"])}</h2><p class="note">{esc(ac["staff"]["text"])}</p>'
                  f'<p class="row"><a class="btn primary" data-panel href="{esc(PANEL_URL)}"><span>{esc(ac["staff"]["open"])}</span>{ARROW}</a></p></section>'
@@ -181,12 +182,19 @@ def _hero(a, A):
             f'<ul class="feats">{feats}</ul>')
 
 def render_account_page(page, lang, ver_site, ver_acct):
+    if page["id"] == "sites":                           # «مواقعي»: وجهة منصة التجارة (sdp/sites.py)
+        from .sites import render_sites_page
+        return render_sites_page(page, lang, ver_site, ver_acct)
+    if page["id"] == "workspace":                       # «مساحة عملي»: بوابة خدمات SDP (sdp/hub.py)
+        from .hub import render_workspace_page
+        return render_workspace_page(page, lang, ver_site, ver_acct)
     a = account_content(lang); c = content(lang); P = page["id"]
     A, L = rel(lang, page)
     import posixpath
     home_rel = posixpath.relpath(page_dir(lang, None) or ".", page_dir(lang, page)) + "/"
     metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-panel": PANEL_URL}
     for pg in ACCOUNT_PAGES: metas["sdp-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
+    metas["sdp-url-ecommerce"] = rel_to(lang, "ecommerce", page)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
     sw = "".join(f'<a href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
     i18n = json.dumps(a, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -226,14 +234,15 @@ def inject_public(html_, lang, page, ver_acct):
     """يضيف إلى الصفحات العامة (حين يُفعَّل العلم فقط): رابط «دخول/حسابي» + portal-nav.css + portal-nav.js. لا يمسّ الصفحة حين يكون العلم معطّلاً."""
     a = account_content(lang)["ui"]
     A, _ = rel(lang, page)
-    url = acct_url(lang, "login", page); acc = acct_url(lang, "account", page)
-    link = f'<a class="btn ghost sm acct-link" data-acct data-login="{url}" data-account="{acc}" data-l-in="{esc(a["signin"])}" data-l-my="{esc(a["myaccount"])}" href="{url}">{esc(a["signin"])}</a>'
+    url = acct_url(lang, "login", page); acc = acct_url(lang, "sites", page)
+    link = f'<a class="btn ghost sm acct-link" data-acct data-login="{url}" data-account="{acc}" data-l-in="{esc(a["signin"])}" data-l-my="{esc(a["mysites"])}" href="{url}">{esc(a["signin"])}</a>'
     n = html_.count('<div class="actions"><div class="lang"')
     assert n == 1, "inject_public: الترويسة لا تطابق القالب المتوقَّع"
     html_ = html_.replace('<div class="actions"><div class="lang"', '<div class="actions">' + link + '<div class="lang"', 1)
     # على الهاتف تُخفى أزرار الترويسة وتبقى قائمة الهاتف: نكرّر الرابط فيها (قبل زر الدعوة الرئيسي)
-    assert html_.count('</nav><a class="btn primary" href="#contact">') == 1, "inject_public: قائمة الهاتف لا تطابق القالب المتوقَّع"
-    html_ = html_.replace('</nav><a class="btn primary" href="#contact">', '</nav>' + link.replace("btn ghost sm", "btn ghost", 1) + '<a class="btn primary" href="#contact">', 1)
+    hp = home_prefix(lang, page)
+    assert html_.count('</nav><a class="btn primary" href="' + hp + '#contact">') == 1, "inject_public: قائمة الهاتف لا تطابق القالب المتوقَّع"
+    html_ = html_.replace('</nav><a class="btn primary" href="' + hp + '#contact">', '</nav>' + link.replace("btn ghost sm", "btn ghost", 1) + '<a class="btn primary" href="' + hp + '#contact">', 1)
     html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
     html_ = html_.replace("</body>", f'<script src="{A}js/portal-nav.js?v={ver_acct}" defer></script>\n</body>', 1)
     return html_

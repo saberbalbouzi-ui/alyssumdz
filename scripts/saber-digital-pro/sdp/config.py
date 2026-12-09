@@ -34,6 +34,24 @@ def page_dir(lang, page=None):
     parts = ([] if lang == "en" else [lang]) + ([page["path"].strip("/")] if page and page["path"].strip("/") else [])
     return "/".join(parts)
 
+def find_page(pid):
+    """مدخل صفحة بمعرّفه: صفحات الحساب أولاً ثم سجلّ pages.json (للروابط النسبية بين الصفحات العامة وصفحات الحساب)."""
+    for p in ACCOUNT_PAGES:
+        if p["id"] == pid: return p
+    for p in pages():
+        if p["id"] == pid: return p
+    raise KeyError(pid)
+
+def rel_to(lang, pid, from_page=None):
+    """رابط نسبي (ينتهي بشرطة مائلة) من صفحة (أو None للرئيسية) إلى صفحة أخرى بمعرّفها وبنفس اللغة."""
+    import posixpath
+    cur = page_dir(lang, from_page) if from_page else page_dir(lang, None)
+    return posixpath.relpath(page_dir(lang, find_page(pid)) or ".", cur or ".") + "/"
+
+def home_prefix(lang, page=None):
+    """بادئة روابط المراسي (#services…) في الصفحات غير الرئيسية: رابط الرئيسية النسبي؛ فارغة في الرئيسية نفسها."""
+    return rel_to(lang, "home", page) if page and page.get("path", "").strip("/") else ""
+
 def page_url(lang, page=None):
     d = page_dir(lang, page)
     return BASE + "/" + (d + "/" if d else "")
@@ -51,7 +69,7 @@ SOCIAL = [s for s in os.environ.get("SDP_SOCIAL", "google,apple").split(",") if 
 TERMS_URL = os.environ.get("SDP_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SDP_PRIVACY_URL", "")
 PANEL_URL = os.environ.get("SDP_PANEL_URL", "/admin.html")   # لوحة تحكم المنصة (نفس الأصل)؛ تظهر لحساب المدير/الموظف فقط
-ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account")]
+ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "sites", "workspace")]
 _ACC = {}
 def account_content(lang):
     """نصوص صفحات الحساب من content/account.json (مفصولة عن content/<lang>.json كي لا تتغير مخرجات الصفحات العامة)."""

@@ -3,7 +3,7 @@ import hashlib, re
 
 from .config import HERE, LANGS, ACCOUNT, ACCOUNT_PAGES, content, page_url, page_dir, pages
 from .components import head, header, footer, rel
-from .sections import SECTIONS
+from .sections import SECTIONS, CTX_SECTIONS
 
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#090b0a"/><path d="M23.2 11.2c-1.9-2.1-7.7-2.2-9.4.9-1.5 2.8 1 4.300 4 5 3.200.8 5.800 2.200 4.400 5.200-1.800 3.300-7.800 3-10 .6" fill="none" stroke="#c9ff2f" stroke-width="2.600" stroke-linecap="round"/><circle cx="26" cy="8" r="2" fill="#c9ff2f"/></svg>'
 
@@ -19,7 +19,7 @@ def rtl_fixups(page):
 
 def render_page(page, lang, ver, aver=None):
     c = content(lang); A = rel(lang, page)[0]
-    body = "".join(SECTIONS[s](c, A) for s in page["sections"])
+    body = "".join(SECTIONS[s](c, A, (page, lang)) if s in CTX_SECTIONS else SECTIONS[s](c, A) for s in page["sections"])
     html_ = (head(c, lang, ver, page) + header(c, lang, page) + body + footer(c, lang, page)).replace("JSVER", ver)
     if aver:                                                  # حساب التاجر مفعَّل: رابط دخول/حسابي (يُحقن قبل إصلاحات RTL كي يمرّ بها)
         from .account import inject_public

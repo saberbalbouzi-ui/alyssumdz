@@ -25,6 +25,10 @@
   "nav": {
     "items": [
       {
+        "id": "platform",
+        "label": "Plateforme e-commerce"
+      },
+      {
         "id": "services",
         "label": "Services"
       },
@@ -78,7 +82,9 @@
       "provide": "Ce que vous fournissez",
       "start": "Démarrer avec ce service",
       "badge": "Très demandé",
-      "details": "Détails du service"
+      "details": "Détails du service",
+      "startWa": "Demander sur WhatsApp",
+      "waMsg": "Bonjour SABER DIGITAL PRO, je souhaite démarrer le service : {service}."
     },
     "groups": [
       {
@@ -586,6 +592,101 @@
     },
     "visual": {
       "alt": "Vue de dessus d'un bureau de designer : une tablette affichant deux mises en page en miroir, de gauche à droite et de droite à gauche, près d'un carnet."
+    }
+  },
+  "platform": {
+    "badge": "Produit principal",
+    "eyebrow": "Plateforme e-commerce",
+    "title": "Créez et gérez votre propre *boutique en ligne*.",
+    "lead": "La plateforme e-commerce de SDP vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
+    "points": [
+      "Modèles de boutique complets et modifiables",
+      "Produits, stock et commandes dans un seul tableau de bord",
+      "Intégration des sociétés de livraison pour vos commandes",
+      "Votre propre domaine ou un sous-domaine de la plateforme"
+    ],
+    "cta": "Créer une boutique",
+    "more": "Découvrir la plateforme",
+    "note": "On vous demandera d'abord de vous connecter ou de créer un compte.",
+    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes"
+  },
+  "ecom": {
+    "meta": {
+      "title": "Plateforme e-commerce : créez votre boutique en ligne | SABER DIGITAL PRO",
+      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de SDP : modèles prêts à l'emploi, créateur de pages, produits, commandes et livraison dans un seul tableau de bord.",
+      "ogTitle": "Plateforme e-commerce SDP : créez votre boutique en ligne",
+      "ogDescription": "Modèles de boutique prêts à l'emploi, créateur de pages, produits, commandes et livraison dans un seul tableau de bord."
+    },
+    "hero": {
+      "eyebrow": "Plateforme e-commerce",
+      "title": "Votre boutique en ligne, *créée et gérée* au même endroit.",
+      "lead": "Choisissez un modèle, ajoutez vos produits et gérez commandes et livraison depuis votre propre tableau de bord. Notre équipe prépare chaque boutique avec vous : vous n'êtes jamais seul face à la configuration.",
+      "cta": "Créer une boutique",
+      "cta2": "Voir comment ça marche",
+      "note": "Vous vous connecterez ou créerez un compte d'abord, puis arriverez directement dans Mes sites."
+    },
+    "features": {
+      "eyebrow": "Ce que vous obtenez",
+      "title": "Tout pour gérer une boutique, dans un seul tableau de bord.",
+      "lead": "Voici les outils disponibles aujourd'hui dans la plateforme.",
+      "items": [
+        {
+          "t": "Modèles de boutique prêts à l'emploi",
+          "d": "Partez d'un modèle de boutique complet et modifiez-le à l'image de votre marque."
+        },
+        {
+          "t": "Créateur de pages visuel",
+          "d": "Modifiez pages et sections visuellement, prévisualisez-les et publiez quand vous êtes prêt."
+        },
+        {
+          "t": "Produits et stock",
+          "d": "Gérez produits, catégories, stock et coûts depuis un seul tableau de bord."
+        },
+        {
+          "t": "Commandes et livraison",
+          "d": "Suivez les commandes de la confirmation à l'expédition, avec l'intégration des sociétés de livraison."
+        },
+        {
+          "t": "Clients et codes de réduction",
+          "d": "Gardez vos fiches clients et créez des codes de réduction pour vos campagnes."
+        },
+        {
+          "t": "Votre propre tableau de bord",
+          "d": "Chaque boutique a son tableau de bord en arabe et en français, sur votre propre domaine ou un sous-domaine de la plateforme."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title": "Du compte au tableau de bord en quatre étapes.",
+      "lead": "Chaque boutique est préparée avec notre équipe : la mise en place est accompagnée, pas instantanée.",
+      "steps": [
+        {
+          "t": "Créez votre compte",
+          "d": "Inscrivez-vous avec votre e-mail et confirmez-le avec un code."
+        },
+        {
+          "t": "Demandez votre boutique",
+          "d": "Donnez-lui un nom, choisissez produits physiques ou numériques et votre option de domaine."
+        },
+        {
+          "t": "Nous la préparons avec vous",
+          "d": "Notre équipe configure votre boutique et vous tient informé. Suivez son état dans Mes sites."
+        },
+        {
+          "t": "Ouvrez votre tableau de bord",
+          "d": "Choisissez un modèle, ajoutez vos produits et publiez votre boutique."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Prêt à créer votre boutique ?",
+      "text": "Créez votre compte, envoyez votre demande de boutique et suivez son avancement dans Mes sites.",
+      "button": "Créer une boutique",
+      "otherText": "Vous cherchez plutôt du contenu, du SEO ou un site sur mesure ? Ces services ne demandent aucun compte.",
+      "otherWa": "Demander sur WhatsApp",
+      "otherAll": "Voir tous les services",
+      "waMsg": "Bonjour SABER DIGITAL PRO, j'ai une question sur vos services."
     }
   }
 }

@@ -127,14 +127,14 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     ok(await page.$eval("input[name=email]", (i) => i.value) === email, `${tag} تغيير البريد يعيد النموذج ببريده`);
     await page.fill("input[name=password]", pw); await page.fill("input[name=password2]", pw); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
     const code = (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code;
-    await page.fill("input[name=code]", code); await Promise.all([page.waitForURL(/account\/account\/$/), page.click("button[type=submit]")]);
-    await page.waitForSelector(".tabs");
+    await page.fill("input[name=code]", code); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]);
+    await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate(() => !!localStorage.getItem("sdp_session")), `${tag} بعد التأكيد: جلسة sdp_session`);
     ok(await page.evaluate(() => Object.keys(localStorage).every((k) => !/^alyssum_|^store_/.test(k))), `${tag} لا مفاتيح alyssum_*/store_*`);
     ok((await txt()).includes(email), `${tag} حسابي يعرض البريد`);
 
     /* ───── 5) مواقعي: فارغ ثم طلب ثم مراحل ───── */
-    await page.waitForSelector('[data-list="sites"] .empty');
+    await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty');
     ok(await page.$('[data-list="sites"] a[href*="admin"]') === null, `${tag} لا زر لوحة بلا موقع`);
     await shot(page, `account-empty-${lang}-${vname}`);
     await page.click('[data-tab="request"]');
@@ -174,32 +174,33 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await page.fill("input[name=email]", email); await page.fill("input[name=password]", "wrong-password"); await page.click("button[type=submit]");
     await page.waitForSelector(".msg.bad"); ok(true, `${tag} كلمة خاطئة ⇒ رسالة`);
     await page.fill("input[name=password]", pw); await page.click("input[name=remember]"); ok(await page.$eval("input[name=remember]", (i) => i.checked), `${tag} مفتاح التذكّر يعمل`);
-    await Promise.all([page.waitForURL(/account\/account\/$/), page.click("button[type=submit]")]); await page.waitForSelector(".tabs");
+    await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate(() => !!localStorage.getItem("sdp_session")), `${tag} تذكّرني مفعَّل ⇒ localStorage`);
     await Promise.all([page.waitForURL(/account\/login\/$/), page.click('[data-act="signout"]')]); await page.waitForSelector("#app form");
     await page.fill("input[name=email]", email); await page.fill("input[name=password]", pw);
-    await Promise.all([page.waitForURL(/account\/account\/$/), page.click("button[type=submit]")]); await page.waitForSelector(".tabs");
+    await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate(() => !localStorage.getItem("sdp_session") && !!sessionStorage.getItem("sdp_session")), `${tag} تذكّرني مطفأ ⇒ sessionStorage فقط`);
 
     /* الرابط في الصفحة العامة */
     const navLink = async () => { if (vname === "phone") await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor({ timeout: 5000 }); return a; };
     await page.goto(HOME(lang)); let nl = await navLink();
-    ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/account"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «حسابي» بعد الدخول`);
+    ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/sites"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «مواقعي» بعد الدخول`);
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); }); await page.reload(); nl = await navLink();
     ok((await nl.getAttribute("href")).includes("account/login"), `${tag} الصفحة العامة: رابط «دخول» بلا جلسة`);
     await shot(page, `home-${lang}-${vname}`); await noOverflow("home");
 
     /* ───── 8) بلا جلسة ⇒ إعادة إلى الدخول ───── */
-    await page.goto(P(lang, "account")); await page.waitForURL(/account\/login\/$/); ok(true, `${tag} حسابي بلا جلسة ⇒ الدخول`);
+    await page.goto(P(lang, "account")); await page.waitForURL(/account\/login\/\?returnTo=account$/); ok(true, `${tag} حسابي بلا جلسة ⇒ الدخول مع returnTo=account`);
 
     /* ───── 9) تأكيد/استعادة بالـfragment: يُمسح ═ */
     await page.goto(P(lang, "verify")); await page.waitForSelector("#app .done");
     ok(/./.test(await page.$eval("#app .lead", (e) => e.textContent)) && await page.$('#app a[href*="login"]') !== null, `${tag} verify بلا رموز ⇒ رسالة + رابط الدخول`);
     await mock("/__mock/reset"); const su = await (await fetch(MOCK + "/auth/v1/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "frag-" + lang + vname + "@test.local", password: pw }) })).json();
     const ver = await (await fetch(MOCK + "/auth/v1/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: su.email, type: "signup", token: "123456" }) })).json();
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });   // يمسح returnTo=account المحفوظ من الخطوة 8 (يُستهلك مرة واحدة عند الدخول)
     await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + ver.access_token + "&refresh_token=" + ver.refresh_token + "&expires_in=3600");
-    await page.waitForURL(/account\/account\/$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} verify: الرابط الاحتياطي ينجح والرمز يُمسح من الرابط`);
-    await page.waitForSelector('[data-list="sites"] .empty, [data-staff]:not([hidden])', { timeout: 8000 });   // انتظر اكتمال تحميل الصفحة قبل مسح الجلسة (وإلا يحوّل استدعاء متأخر إلى الدخول)
+    await page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} verify: الرابط الاحتياطي ينجح والرمز يُمسح من الرابط`);
+    await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty, [data-staff]:not([hidden])', { timeout: 8000 });   // انتظر اكتمال تحميل الصفحة قبل مسح الجلسة (وإلا يحوّل استدعاء متأخر إلى الدخول)
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     await page.goto(P(lang, "reset")); await page.waitForSelector("input[name=email]");
     await page.fill("input[name=email]", "nobody@test.local"); await page.click("button[type=submit]"); await page.waitForSelector("#app .done");
@@ -212,7 +213,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
 
     /* ───── 10) الدخول الاجتماعي (محاكاة) ───── */
     await mock("/__mock/set?google=1"); await page.goto(P(lang, "login")); await page.waitForSelector('[data-provider="google"]:not([disabled])');
-    await Promise.all([page.waitForURL(/account\/account\/$/, { timeout: 8000 }), page.click('[data-provider="google"]')]); await page.waitForSelector(".tabs");
+    await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click('[data-provider="google"]')]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate(() => !!localStorage.getItem("sdp_session")), `${tag} الدخول بـGoogle (محاكاة) ⇒ حسابي`);
 
     ok(errs.length === 0, `${tag} لا أخطاء JS/CSP في المتصفح`, errs.slice(0, 2).join(" | "));
@@ -228,7 +229,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await page.click('[data-act="enter-code"]'); await page.waitForSelector("input[name=code]");
     await page.click('[data-act="otp-resend"]'); await page.waitForFunction(() => document.querySelector(".msg.ok:not([hidden])"));
     const c = (await mock("/__mock/otp?email=unconf@test.local")).code; ok(c === "654321", "[en] إعادة الإرسال تغيّر الرمز (محاكاة)");
-    await page.fill("input[name=code]", c); await Promise.all([page.waitForURL(/account\/account\/$/), page.click("button[type=submit]")]); ok(true, "[en] الرمز المعاد إرساله يؤكّد الحساب");
+    await page.fill("input[name=code]", c); await Promise.all([page.waitForURL(/account\/workspace\/$/), page.click("button[type=submit]")]); ok(true, "[en] الرمز المعاد إرساله يؤكّد الحساب");
     await ctx.close();
   }
 
@@ -257,7 +258,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     /* بطاقة المدير (احتياطية): عند فشل staff_me بعد الدخول ⇒ «حسابي»، ثم النقر على البطاقة يكتب الجلسة ويفتح اللوحة */
     await freshLogin(page, lang); await mock("/__mock/set?stafffail=1");
     await page.fill("input[name=email]", "admin@test.local"); await page.fill("input[name=password]", "Passw0rd!x");
-    await Promise.all([page.waitForURL(/account\/account\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector(".tabs");
+    await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector(".tabs");
     ok(await page.evaluate((k) => localStorage.getItem(k) === null, PK), `${tag} فشل staff_me ⇒ حسابي ولا يُكتب مفتاح اللوحة`);
     await mock("/__mock/set?stafffail=0"); await page.reload(); await page.waitForSelector("[data-staff]:not([hidden])", { timeout: 8000 });
     const st = await page.evaluate(() => { const a = document.querySelector("[data-panel]"); return { href: a ? a.getAttribute("href") : "", text: a ? a.textContent.trim() : "", cust: !document.querySelector("[data-cust]").hidden }; });
@@ -269,6 +270,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     /* رمز في الـfragment (تأكيد/اجتماعي) يمرّ بالمسار نفسه */
     await page.goto(P(lang, "verify")); await page.waitForSelector("#app .done"); await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* لا شيء */ } });
     const tk = await (await fetch(MOCK + "/auth/v1/token?grant_type=password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@test.local", password: "Passw0rd!x" }) })).json();
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });   // يمسح returnTo=account المحفوظ من الخطوة 8 (يُستهلك مرة واحدة عند الدخول)
     await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + tk.access_token + "&refresh_token=" + tk.refresh_token + "&expires_in=3600");
     await page.waitForURL(/\/admin\.html$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} رمز التأكيد/الاجتماعي للمدير ⇒ اللوحة والرابط نظيف`);
 
@@ -291,7 +293,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await page.click('[data-act="login-pw"]'); await page.waitForSelector("input[name=password]"); ok(true, `${tag} الرجوع إلى الدخول بكلمة المرور`);
     /* التاجر العادي برمز */
     await otpLogin("merchant@test.local"); const codeM = (await mock("/__mock/otp?email=merchant%40test.local")).code;
-    await page.fill("input[name=code]", codeM); await Promise.all([page.waitForURL(/account\/account\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector('[data-list="sites"] .empty', { timeout: 8000 });
+    await page.fill("input[name=code]", codeM); await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty', { timeout: 8000 });
     ok(await page.evaluate((k) => localStorage.getItem(k) === null, PK), `${tag} التاجر العادي برمز البريد ⇒ حسابي ولا مفتاح للوحة`);
     /* بريد غير مسجَّل: رد محايد (شاشة الرمز نفسها) ولا ينشأ حساب */
     await otpLogin("nobody@test.local");
@@ -301,7 +303,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     /* التاجر العادي: حسابي، لا مفتاح للوحة؛ والخروج لا يلمس جلسة اللوحة */
     await freshLogin(page, lang);
     await page.fill("input[name=email]", "merchant@test.local"); await page.fill("input[name=password]", "Passw0rd!x");
-    await Promise.all([page.waitForURL(/account\/account\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector('[data-list="sites"] .empty', { timeout: 8000 });
+    await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty', { timeout: 8000 });
     ok(await page.evaluate((k) => localStorage.getItem(k) === null, PK), `${tag} التاجر العادي: لا يُكتب مفتاح اللوحة`);
     ok(await page.evaluate(() => { const s = document.querySelector("[data-staff]"), cu = document.querySelector("[data-cust]"); return !!s && s.hidden && !!cu && !cu.hidden; }), `${tag} التاجر: «مواقعي» ظاهرة وبطاقة المدير مخفية`);
     await page.evaluate((k) => localStorage.setItem(k, "KEEP"), PK);

@@ -1,6 +1,7 @@
 """أقسام صفحة البوابة (كل قسم دالة (محتوى، جذر الأصول) → HTML) + سجلّ SECTIONS الذي تستعمله الصفحات في pages.json.
 نص الأقسام منقول حرفياً من build.py القديم (P0)؛ لإضافة قسم جديد: دالة + مدخل في SECTIONS (لا لمس لمنطق الكتابة)."""
-from .config import WA, WA_SHOW, EMAIL, NAME
+from urllib.parse import quote
+from .config import WA, WA_SHOW, EMAIL, NAME, ACCOUNT, rel_to
 from .components import esc, em, plain, ic, pic, sh
 import json
 
@@ -26,7 +27,7 @@ def services(c, A):
             cards += f'''<li class="rv" style="--d:{.05*k}s"><article class="card{" pr" if x["priority"] else ""}" id="svc-{x["id"]}" aria-labelledby="h-{x["id"]}"><div class="ill-w">{pic("svc-" + x["id"], x["alt"], ("(min-width:1100px) 620px, (min-width:700px) 48vw, 92vw" if len([y for y in lst if y["group"] == g["id"]]) == 2 else "(min-width:1100px) 360px, (min-width:700px) 45vw, 92vw"), A)}{badge}</div>
 <div class="cb"><h4 id="h-{x["id"]}">{esc(x["name"])}</h4><p class="sd">{esc(x["short"])}</p>
 <details class="dt"><summary><span>{esc(L["details"])}</span><span class="pl" aria-hidden="true">{ic("plus")}</span></summary><div class="dd"><p class="lb">{esc(L["problem"])}</p><p>{esc(x["problem"])}</p><p class="lb">{esc(L["deliverables"])}</p><ul class="checks">{checks}</ul><p class="lb">{esc(L["bestFor"])}</p><p>{esc(x["bestFor"])}</p><p class="lb">{esc(L["provide"])}</p><p>{esc(x["provide"])}</p></div></details>
-<a class="btn primary sm" href="#contact" data-service="{esc(x["name"])}" aria-label="{esc(L["start"])}: {esc(x["name"])}">{esc(L["start"])}{ic("arrow","arr")}</a></div></article></li>'''
+<a class="btn primary sm" href="{wa_url(c, x["name"])}" target="_blank" rel="noopener noreferrer" data-wa="{x["id"]}" aria-label="{esc(L["startWa"])}: {esc(x["name"])}">{esc(L["startWa"])}{ic("wa","arr")}</a></div></article></li>'''
         groups += f'<div class="grp" id="grp-{g["id"]}"><div class="gh rv"><span class="n" aria-hidden="true">{esc(g["n"])}</span><h3>{esc(g["t"])}</h3><p>{esc(g["d"])}</p></div><ul class="cards c{len([y for y in lst if y["group"] == g["id"]])}">{cards}</ul></div>'
     return f'''<section class="sec" id="services" aria-labelledby="h-services"><div class="wrap">{sh(1, "h-services", s["eyebrow"], s["title"], s["lead"])}{groups}</div></section>'''
 
@@ -87,7 +88,57 @@ def contact(c):
 </div></div></section>'''
 
 
+def wa_url(c, service):
+    """رابط واتساب برسالة محدَّدة مسبقاً بلغة الصفحة تذكر اسم الخدمة (النص من services.labels.waMsg)."""
+    return f"https://wa.me/{WA}?text=" + quote(c["services"]["labels"]["waMsg"].replace("{service}", service), safe="")
+
+def _gate(lang, page):
+    """وجهة «إنشاء متجر»: بلا جلسة ⇒ الدخول مع returnTo=sites (المفتاح من قائمة بيضاء، لا مسار حرّ)؛ portal-nav.js يبدّله إلى «مواقعي» مباشرةً إن وُجدت جلسة."""
+    return rel_to(lang, "login", page) + "?returnTo=sites", rel_to(lang, "sites", page)
+
+def platform(c, A, ctx):
+    """بطاقة منصة التجارة الإلكترونية الرئيسية في الصفحة العامة (تُعرض فقط حين تكون صفحات الحساب مبنيّة، فهي تحتاج إليها)."""
+    if not ACCOUNT: return ""
+    page, lang = ctx; p = c["platform"]
+    login, sites = _gate(lang, page); more = rel_to(lang, "ecommerce", page)
+    pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in p["points"])
+    return f'''<section class="sec band plat" id="platform" aria-labelledby="h-platform"><div class="wrap"><div class="plat-card rv">
+<div class="pl-copy"><span class="plat-badge">{esc(p["badge"])}</span><p class="eyebrow">{esc(p["eyebrow"])}</p><h2 class="h2" id="h-platform">{em(p["title"])}</h2><p class="lead">{esc(p["lead"])}</p><ul class="checks">{pts}</ul>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
+<figure class="pl-fig"><img src="{A}img/acct-hero.webp" width="550" height="396" alt="{esc(p["alt"])}" loading="lazy" decoding="async"></figure></div></div></section>'''
+
+def ecom_hero(c, A, ctx):
+    page, lang = ctx; h = c["ecom"]["hero"]; p = c["platform"]
+    login, sites = _gate(lang, page)
+    return f'''<section class="hero ecom-hero" id="top" aria-labelledby="h-ecom"><div class="wrap"><div class="grid">
+<div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-ecom">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div><p class="pl-note">{esc(h["note"])}</p></div>
+<div class="hr"><figure class="pl-fig"><img src="{A}img/acct-hero.webp" width="550" height="396" alt="{esc(p["alt"])}" decoding="async" fetchpriority="high"></figure></div>
+</div></div></section>'''
+
+def ecom_features(c, A, ctx):
+    f = c["ecom"]["features"]
+    items = "".join(f'<li class="rv" style="--d:{.05*k}s"><span class="en" aria-hidden="true">{k + 1:02d}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(f["items"]))
+    return f'''<section class="sec band" id="features" aria-labelledby="h-features"><div class="wrap">{sh(1, "h-features", f["eyebrow"], f["title"], f["lead"])}<ul class="efeat">{items}</ul></div></section>'''
+
+def ecom_how(c, A, ctx):
+    h = c["ecom"]["how"]
+    steps = "".join(f'<li class="rv" style="--d:{.06*k}s"><span class="dot" aria-hidden="true">{k + 1}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(h["steps"]))
+    return f'''<section class="sec" id="how" aria-labelledby="h-how"><div class="wrap">{sh(2, "h-how", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
+
+def ecom_cta(c, A, ctx):
+    page, lang = ctx; t = c["ecom"]["cta"]
+    login, sites = _gate(lang, page); hp = rel_to(lang, "home", page)
+    wa = f"https://wa.me/{WA}?text=" + quote(t["waMsg"], safe="")
+    return f'''<section class="sec band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
+<p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
+
+# أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
+CTX_SECTIONS = {"platform", "ecom_hero", "ecom_features", "ecom_how", "ecom_cta"}
+
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
+    "platform": platform, "ecom_hero": ecom_hero, "ecom_features": ecom_features, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
 }
