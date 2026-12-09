@@ -1,0 +1,26 @@
+{
+ "products": [
+  ":— بلا (رابط أو وصف يدوي) —",
+  "demo:منتج تجريبي"
+ ],
+ "name": "منتج تجريبي",
+ "pagesBefore": 20,
+ "ppStatus": [
+  "pp-bg-css: html body #pp-bg :is(h3,label,p,b,small,summary):not(#_){color:#e6f2ea!important;opacity:1}html body #pp-bg :is(input:not([type=checkbox]),select,textarea):not(",
+  "pp-title: معاينة الصفحة",
+  "pp-badge: وضع التعديل",
+  "pp-edit-btn: تعديل",
+  "pp-confirm-btn: تحقق ونشر",
+  "pp-cancel-btn: ↩ إلغاء التعديلات",
+  "pp-kind: صفحة هبوط ويب صفحة جاهزة بأقسام ونصوص حيّة وصور (الخيار الحالي) صفحة هبوط صورة ثم أقسام تولّد صورة صفحة طويلة ثم تُقطَّع إلى أقسام قابلة للتعديل",
+  "pp-dt: الموقع يحجب الجلب (AliExpress وأمثاله)؟ استورد المنتج من متصفحك بنقرة",
+  "pp-fbtn: اختر صورة…",
+  "pp-fname: لم تُختر صورة",
+  "pp-themes: أخضر وبرتقالي كحلي وذهبي تركوازي ومرجاني وردي وذهبي أسود وذهبي",
+  "pp-cols: تلقائي استخرج ألوان المنتج لون حرّ الدرجة داكنة متوسطة فاتحة"
+ ],
+ "afterClick": "الخدمة غير مفعّلة لموقعك — تواصل مع الدعم",
+ "repText": " الخدمة غير مفعّلة لموقعك — تواصل مع الدعم",
+ "pagesAfter": "{\"ok\":true,\"v\":null}",
+ "externalCalls": []
+}

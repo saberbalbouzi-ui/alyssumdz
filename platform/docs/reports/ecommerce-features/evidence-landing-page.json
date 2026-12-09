@@ -1,0 +1,39 @@
+{
+ "title": "منتج تجريبي — صفحة هبوط — Boutique Test",
+ "iframe": "/order-embed.html?p=demo&embed=1&src=lp%2Fdemo-lp",
+ "embedForm": {
+  "offers": [
+   "قطعة واحدة 2 000 دج 2 000 دج للقطعة",
+   "قطعتان 3 600 دج 1 800 دج للقطعة · وفر 10%",
+   "الأكثر طلباً قطعتان + الثالثة 4 800 دج 2 400 دج للقطعة مجاناً داخل العرض"
+  ],
+  "btn": "4 800 دج",
+  "fields": [
+   "name",
+   "phone",
+   "wilaya",
+   "commune",
+   "desk",
+   "dtype",
+   "dtype",
+   "prod-coupon-input"
+  ]
+ },
+ "totalBeforeSubmit": {
+  "btn": "5 650 دج",
+  "box": "رسوم التوصيل 850 دج الإجمالي 5 650 دج"
+ },
+ "afterSubmit": "قطعة واحدة 2 000 دج 2 000 دج للقطعة قطعتان 3 600 دج 1 800 دج للقطعة · وفر 10% الأكثر طلباً قطعتان + الثالثة 4 800 دج 2 400 دج للقطعة مجاناً داخل العرض املأ معلوماتك — الدفع عند الاستلام الاسم الكامل * رقم الهاتف * الولاية * — اختر ولايتك — 01 - Adrar 02 - Chlef 03 - Laghouat 04 - Oum El Bouaghi 05 -",
+ "posts": [
+  {
+   "u": "/api/index.php?r=order",
+   "body": "{\"order\":{\"name\":\"Client Landing\",\"phone\":\"0661234567\",\"wilaya\":\"Oran\",\"commune\":\"Aïn El Bia\",\"dtype\":\"home\",\"desk\":\"\",\"items\":[{\"slug\":\"demo\",\"title\":\"منتج تجريبي\",\"qty\":3,\"price\":1600}],\"subtotal\":4800,\"fee\":850,\"total\":5650,\"coupon\":\"\",\"discount\":0,\"extra\":{\"🎁 العرض\":\"عرض 3 قطع (2 + 1 مجاناً) بسعر 4 800 دج\",\"📄 الصفحة\":\"lp/demo-lp\"}}}"
+  }
+ ],
+ "resps": [
+  {
+   "s": 200,
+   "t": "{\"ok\":true,\"id\":\"S261209-7F69C\"}"
+  }
+ ]
+}
