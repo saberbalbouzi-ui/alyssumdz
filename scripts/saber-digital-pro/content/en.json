@@ -91,19 +91,22 @@
         "id": "content",
         "n": "01",
         "t": "Content & SEO",
-        "d": "Words that get found, answer questions and persuade."
+        "d": "Words that get found, answer questions and persuade.",
+        "ft": "Content & SEO"
       },
       {
         "id": "web",
         "n": "02",
         "t": "Website & E-commerce",
-        "d": "Pages and journeys designed so visitors act."
+        "d": "Pages and journeys designed so visitors act.",
+        "ft": "Website & E-commerce"
       },
       {
         "id": "optimize",
         "n": "03",
         "t": "Optimization & AI",
-        "d": "Find what holds the site back, then keep improving."
+        "d": "Find what holds the site back, then keep improving.",
+        "ft": "Optimization & AI"
       }
     ],
     "list": [
@@ -122,7 +125,8 @@
         ],
         "bestFor": "Brands that want a lasting organic channel rather than paying for every visit.",
         "provide": "A short interview or briefing, plus subject-matter review where accuracy matters.",
-        "alt": "A writer's desk with a notebook, a keyboard, a tablet showing an article layout and a magnifying glass."
+        "alt": "A writer's desk with a notebook, a keyboard, a tablet showing an article layout and a magnifying glass.",
+        "ft": "SEO blog writing"
       },
       {
         "id": "refresh",
@@ -139,7 +143,8 @@
         ],
         "bestFor": "Websites with a library of articles that has stopped performing.",
         "provide": "Read access to your analytics and content, and a current list of services and facts.",
-        "alt": "A stack of older articles beside a laptop showing a rising lime-green performance chart."
+        "alt": "A stack of older articles beside a laptop showing a rising lime-green performance chart.",
+        "ft": "Article refresh"
       },
       {
         "id": "landing",
@@ -156,7 +161,8 @@
         ],
         "bestFor": "Service businesses and clinics that need pages their ideal client responds to.",
         "provide": "Service details, credentials you can document, and approval of every claim.",
-        "alt": "A wide monitor showing a landing-page layout with a bold headline and a lime call-to-action button."
+        "alt": "A wide monitor showing a landing-page layout with a bold headline and a lime call-to-action button.",
+        "ft": "SEO landing pages"
       },
       {
         "id": "product",
@@ -173,7 +179,8 @@
         ],
         "bestFor": "E-commerce brands with growing catalogues and thin or duplicated copy.",
         "provide": "A product data sheet or spreadsheet, and approval of specifications.",
-        "alt": "Matte-black product bottles on a stone plinth in front of a tablet showing a product grid."
+        "alt": "Matte-black product bottles on a stone plinth in front of a tablet showing a product grid.",
+        "ft": "Product descriptions"
       },
       {
         "id": "guides",
@@ -190,7 +197,8 @@
         ],
         "bestFor": "Considered purchases where trust and clarity decide the sale.",
         "provide": "Access to the people who answer customers' questions today.",
-        "alt": "A wall planner of editorial cards above a tablet showing an expandable FAQ list."
+        "alt": "A wall planner of editorial cards above a tablet showing an expandable FAQ list.",
+        "ft": "Buyer guides & FAQs"
       },
       {
         "id": "website",
@@ -207,7 +215,8 @@
         ],
         "bestFor": "Businesses relaunching a site or launching one focused campaign page.",
         "provide": "Brand assets, hosting access and a named approver for each review.",
-        "alt": "A laptop, a tablet and a phone showing the same responsive website layout."
+        "alt": "A laptop, a tablet and a phone showing the same responsive website layout.",
+        "ft": "Website design"
       },
       {
         "id": "ecommerce",
@@ -224,7 +233,8 @@
         ],
         "bestFor": "Online stores with traffic that is not turning into orders.",
         "provide": "Analytics access and a view of the store's cart and checkout.",
-        "alt": "A phone showing a checkout screen beside a shopping bag and a parcel."
+        "alt": "A phone showing a checkout screen beside a shopping bag and a parcel.",
+        "ft": "E-commerce CRO"
       },
       {
         "id": "audit",
@@ -241,7 +251,8 @@
         ],
         "bestFor": "Teams who need a clear starting point before investing further.",
         "provide": "Site access or a staging link, and analytics access where available.",
-        "alt": "A curved monitor showing a performance gauge and a checklist, with a magnifying glass on the desk."
+        "alt": "A curved monitor showing a performance gauge and a checklist, with a magnifying glass on the desk.",
+        "ft": "Technical audits"
       },
       {
         "id": "ai",
@@ -258,7 +269,8 @@
         ],
         "bestFor": "Businesses with repetitive enquiries that want faster first responses.",
         "provide": "Approved answers, escalation rules and a named owner for the assistant's content.",
-        "alt": "A laptop and a phone showing a chat assistant, with a glowing network of connected nodes."
+        "alt": "A laptop and a phone showing a chat assistant, with a glowing network of connected nodes.",
+        "ft": "AI assistants & automation"
       }
     ]
   },

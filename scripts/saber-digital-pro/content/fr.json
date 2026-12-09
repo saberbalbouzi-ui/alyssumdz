@@ -91,19 +91,22 @@
         "id": "content",
         "n": "01",
         "t": "Contenu & SEO",
-        "d": "Des mots qui se font trouver, répondent aux questions et convainquent."
+        "d": "Des mots qui se font trouver, répondent aux questions et convainquent.",
+        "ft": "Contenu & SEO"
       },
       {
         "id": "web",
         "n": "02",
         "t": "Site web & E-commerce",
-        "d": "Des pages et des parcours conçus pour que le visiteur passe à l'action."
+        "d": "Des pages et des parcours conçus pour que le visiteur passe à l'action.",
+        "ft": "Site web & E-commerce"
       },
       {
         "id": "optimize",
         "n": "03",
         "t": "Optimisation & IA",
-        "d": "Repérer ce qui freine le site, puis continuer à l'améliorer."
+        "d": "Repérer ce qui freine le site, puis continuer à l'améliorer.",
+        "ft": "Optimisation & IA"
       }
     ],
     "list": [
@@ -122,7 +125,8 @@
         ],
         "bestFor": "Les marques qui veulent un canal organique durable plutôt que de payer chaque visite.",
         "provide": "Un court entretien ou briefing, et une relecture par un expert métier lorsque l'exactitude compte.",
-        "alt": "Un bureau de rédacteur avec un carnet, un clavier, une tablette affichant la mise en page d'un article et une loupe."
+        "alt": "Un bureau de rédacteur avec un carnet, un clavier, une tablette affichant la mise en page d'un article et une loupe.",
+        "ft": "Articles SEO"
       },
       {
         "id": "refresh",
@@ -139,7 +143,8 @@
         ],
         "bestFor": "Les sites dont les articles ne produisent plus de résultats.",
         "provide": "Un accès en lecture à vos statistiques et contenus, et la liste à jour de vos services et informations.",
-        "alt": "Une pile d'anciens articles à côté d'un ordinateur affichant un graphique de performance vert citron en hausse."
+        "alt": "Une pile d'anciens articles à côté d'un ordinateur affichant un graphique de performance vert citron en hausse.",
+        "ft": "Actualisation d'articles"
       },
       {
         "id": "landing",
@@ -156,7 +161,8 @@
         ],
         "bestFor": "Les sociétés de services et cliniques qui ont besoin de pages qui parlent à leur client idéal.",
         "provide": "Les détails des services, des références que vous pouvez documenter et la validation de chaque affirmation.",
-        "alt": "Un grand écran affichant une page d'atterrissage avec un titre fort et un bouton d'action vert citron."
+        "alt": "Un grand écran affichant une page d'atterrissage avec un titre fort et un bouton d'action vert citron.",
+        "ft": "Pages d'atterrissage SEO"
       },
       {
         "id": "product",
@@ -173,7 +179,8 @@
         ],
         "bestFor": "Les marques e-commerce dont le catalogue grandit avec des textes pauvres ou dupliqués.",
         "provide": "Une fiche technique ou un tableur produits, et la validation des caractéristiques.",
-        "alt": "Des flacons noir mat sur un socle en pierre devant une tablette affichant une grille de produits."
+        "alt": "Des flacons noir mat sur un socle en pierre devant une tablette affichant une grille de produits.",
+        "ft": "Fiches produits"
       },
       {
         "id": "guides",
@@ -190,7 +197,8 @@
         ],
         "bestFor": "Les achats réfléchis où la confiance et la clarté font la vente.",
         "provide": "L'accès aux personnes qui répondent aujourd'hui aux questions de vos clients.",
-        "alt": "Un planning mural de cartes éditoriales au-dessus d'une tablette affichant une FAQ déroulante."
+        "alt": "Un planning mural de cartes éditoriales au-dessus d'une tablette affichant une FAQ déroulante.",
+        "ft": "Guides d'achat & FAQ"
       },
       {
         "id": "website",
@@ -207,7 +215,8 @@
         ],
         "bestFor": "Les entreprises qui relancent leur site ou lancent une page de campagne ciblée.",
         "provide": "Vos éléments de marque, l'accès à l'hébergement et un validateur désigné à chaque revue.",
-        "alt": "Un ordinateur, une tablette et un téléphone affichant la même mise en page de site adaptative."
+        "alt": "Un ordinateur, une tablette et un téléphone affichant la même mise en page de site adaptative.",
+        "ft": "Conception de site"
       },
       {
         "id": "ecommerce",
@@ -224,7 +233,8 @@
         ],
         "bestFor": "Les boutiques en ligne dont le trafic ne se transforme pas en commandes.",
         "provide": "L'accès aux statistiques et une vue sur le panier et le paiement de la boutique.",
-        "alt": "Un téléphone affichant un écran de paiement à côté d'un sac de courses et d'un colis."
+        "alt": "Un téléphone affichant un écran de paiement à côté d'un sac de courses et d'un colis.",
+        "ft": "CRO e-commerce"
       },
       {
         "id": "audit",
@@ -241,7 +251,8 @@
         ],
         "bestFor": "Les équipes qui ont besoin d'un point de départ clair avant d'investir davantage.",
         "provide": "Un accès au site ou à un lien de préproduction, et aux statistiques lorsque c'est possible.",
-        "alt": "Un écran incurvé affichant une jauge de performance et une liste de contrôle, avec une loupe sur le bureau."
+        "alt": "Un écran incurvé affichant une jauge de performance et une liste de contrôle, avec une loupe sur le bureau.",
+        "ft": "Audits techniques"
       },
       {
         "id": "ai",
@@ -258,7 +269,8 @@
         ],
         "bestFor": "Les entreprises qui reçoivent des demandes répétitives et veulent répondre plus vite.",
         "provide": "Des réponses validées, des règles d'escalade et un responsable désigné pour le contenu de l'assistant.",
-        "alt": "Un ordinateur et un téléphone affichant un assistant de conversation, avec un réseau lumineux de nœuds reliés."
+        "alt": "Un ordinateur et un téléphone affichant un assistant de conversation, avec un réseau lumineux de nœuds reliés.",
+        "ft": "Assistants IA & automatisation"
       }
     ]
   },

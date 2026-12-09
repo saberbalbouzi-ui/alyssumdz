@@ -127,13 +127,15 @@ def footer(c, lang, page=None):
     A, L = rel(lang, page); f = c["footer"]; hp = home_prefix(lang, page); logo_href = hp or L[lang]
     soc = _json_if_exists(HERE / "social.json")
     social_html = ("<ul class=\"soc\" aria-label=\"" + esc(f["social"]) + "\">" + "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener noreferrer me">{esc(n)}</a></li>' for n, u in soc.items()) + "</ul>") if soc else ""
-    svc = "".join(f'<li><a href="{hp}#svc-{s["id"]}">{esc(s["name"])}</a></li>' for s in c["services"]["list"])
+    # الخدمات في الذيل: مجموعات بعناوين قصيرة وروابط على شكل أزرار صغيرة (بدل قائمة جمل طويلة)
+    svc = "".join(f'<div class="fg"><h5>{esc(g["ft"])}</h5><ul class="chips">' + "".join(f'<li><a href="{hp}#svc-{s["id"]}">{esc(s["ft"])}</a></li>' for s in c["services"]["list"] if s["group"] == g["id"]) + '</ul></div>' for g in c["services"]["groups"])
     nav = "".join(f'<li><a href="{hp}#{i["id"]}">{esc(i["label"])}</a></li>' for i in c["nav"]["items"])
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
 <footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b> <i>DIGITAL PRO</i></span></a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
-<nav aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><ul>{svc}</ul></nav><nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
+<nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
 <div class="ct"><h4>{esc(f["colContact"])}</h4><ul><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span>{esc(f["whatsapp"])} · <bdi dir="ltr">{WA_SHOW}</bdi></span></a></li><li><a href="mailto:{EMAIL}">{ic("mail")}<span><bdi dir="ltr">{EMAIL}</bdi></span></a></li></ul>{social_html}<p class="avail">{esc(f["availability"])}</p></div></div>
+<nav class="fsvc" aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><div class="fgs">{svc}</div></nav>
 <div class="bot"><span>{esc(f["legal"])}</span><a href="#top">{esc(c["ui"]["backToTop"])} ↑</a></div></div></footer>
 <script src="{A}js/site.js?v=JSVER" defer></script>
 </body></html>'''

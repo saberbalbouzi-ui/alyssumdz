@@ -299,7 +299,7 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .next li::before{content:counter(nx);flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(201,255,47,.55);color:var(--lime);display:grid;place-items:center;font:600 .79rem/1 var(--ff-mono);transform:translateY(.1rem)}
 /* footer */
 .ft{border-block-start:1px solid var(--line);padding-block:clamp(56px,7vw,96px) 36px;background:linear-gradient(var(--bg),#060807)}
-.ft .top{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,64px)}
+.ft .top{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,64px)}
 .ft .about{display:grid;gap:1.3rem;align-content:start;max-width:32rem}
 .ft .about p{color:var(--muted);font-size:.98rem}
 .ft h4{font:600 .79rem/1 var(--ff-body);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-block-end:1.1rem}
@@ -314,7 +314,14 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .ft .bot a:hover{color:var(--lime)}
 .ft .soc{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-block-start:1.1rem}.ft .soc a{color:var(--muted);font-size:.92rem;border-block-end:1px solid var(--line2)}.ft .soc a:hover{color:var(--lime)}
 .ft .avail{margin-block-start:.2rem;color:var(--faint);font-size:.88rem}
-@media(max-width:900px){.ft .top{grid-template-columns:1fr 1fr}.ft .about{grid-column:1/-1;max-width:none}}
+/* الخدمات في الذيل: ثلاث مجموعات، كل رابط زرّ صغير */
+.ft .fsvc{margin-block-start:clamp(32px,4vw,52px);padding-block-start:clamp(24px,3vw,36px);border-block-start:1px solid var(--line)}
+.ft .fgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.ft .fg h5{font:600 .92rem/1.3 var(--ff-body);color:var(--lime);margin-block-end:.8rem}
+.ft .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.ft .chips a{display:inline-flex;align-items:center;min-height:38px;padding:.35rem .9rem;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-size:.9rem;line-height:1.3;transition:color .25s,border-color .25s,background .25s}
+.ft .chips a:hover{color:var(--lime);border-color:var(--lime);background:rgba(226,254,23,.06)}
+@media(max-width:900px){.ft .top{grid-template-columns:1fr 1fr}.ft .about{grid-column:1/-1;max-width:none}.ft .fgs{grid-template-columns:1fr;gap:22px}}
 @media(max-width:520px){.ft .top{grid-template-columns:1fr}}
 /* motion */
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
