@@ -27,7 +27,7 @@ def render_workspace_page(page, lang, ver_site, ver_acct):
 <section class="hub-plat" aria-labelledby="hub-pn"><div class="hp-copy"><p class="hub-badge">{_w("star", "wi")}<span>{esc(pl["badge"])}</span></p>
 <h2 id="hub-pn">{esc(pl["name"])}</h2><p class="hp-t">{esc(pl["text"])}</p>
 <a class="btn primary" href="{sites}" data-to-sites><span>{esc(pl["cta"])}</span>{_w("arrow", "wi go")}</a></div>
-<figure class="hp-fig"><img src="{A}img/hub-platform.webp" width="836" height="500" alt="" decoding="async"></figure></section>
+<figure class="hp-fig"><img src="{A}img/hub-platform.svg" width="388" height="280" alt="" decoding="async"></figure></section>
 <section class="hub-svc" aria-labelledby="hub-h2"><div class="hub-sh"><h2 id="hub-h2">{_w("grid", "wi hi")}<span>{esc(sv["title"])}</span></h2><p>{esc(sv["lead"])}</p></div>
 <ul class="hub-cards">{cards}</ul></section>
 <a class="hub-proj" href="{account}#support" data-to-projects><span class="hub-ic">{_w("clip")}</span><span class="hub-tx"><b>{esc(pj["title"])}</b><span>{esc(pj["sub"])}</span></span>{_w("chevi", "wi go")}</a>

@@ -253,15 +253,15 @@ html[dir=rtl] .hub-page .ws-top{direction:rtl}
 .hub-head .sub{color:var(--mute);font-size:1rem;line-height:1.6;max-width:62ch}
 .hub-ic{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--accent)}
 .hub-ic .wi{width:30px;height:30px}
-.hub-plat{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:12px;padding:16px 14px;border:1px solid var(--lime-line);border-radius:26px;background:var(--card);backdrop-filter:blur(8px);
+.hub-plat{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:16px 12px;border:1px solid var(--lime-line);border-radius:26px;background:var(--card);backdrop-filter:blur(8px);
   box-shadow:0 0 0 1px rgba(226,254,23,.05),0 0 44px -16px var(--glow),inset 0 0 44px -30px var(--glow);overflow:hidden}
-.hp-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding-inline-end:12px;border-inline-end:1px solid var(--line2)}
+.hp-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding-inline-end:8px;border-inline-end:1px solid var(--line2)}
 .hub-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 10px;border-radius:999px;background:linear-gradient(var(--lime-a),var(--lime-b));color:var(--ink);font-weight:800;font-size:.8125rem;line-height:1.5}
 .hub-badge .wi{width:15px;height:15px}
 .hub-plat h2{font-size:clamp(1.2rem,5.4vw,1.6rem);font-weight:800;line-height:1.25}
 .hp-t{color:var(--mute);font-size:.9375rem;line-height:1.55}
 .hub-plat .btn{align-self:stretch;min-height:48px;padding:0 10px;gap:6px;font-size:.875rem;white-space:normal}
-.hp-fig{margin:0;pointer-events:none;border-radius:16px;overflow:hidden;background:#07100e}
+.hp-fig{margin:0;pointer-events:none;border-radius:16px;overflow:hidden;background:#07100e;align-self:stretch;display:flex;align-items:center}
 .hp-fig img{display:block;width:100%;height:auto}
 .hub-svc{display:flex;flex-direction:column;gap:12px;margin-block-start:4px}
 .hub-sh h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,6.6vw,2rem);font-weight:800;line-height:1.2}
