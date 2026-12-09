@@ -1,4 +1,5 @@
-/* SABER DIGITAL PRO — «مساحة عملك»: كل متاجر الحساب في مكان واحد.
+/* SABER DIGITAL PRO — «مواقعي» (account/sites/) وقشرة «مساحة عملي» (account/workspace/): السمة والقوائم والخروج مشتركة؛ قائمة المتاجر في «مواقعي» فقط.
+   «مواقعي»: كل متاجر الحساب في مكان واحد.
    - البيانات من portal_workspace (لا origin فيها). فتح لوحة متجر = portal_site_open(id): الخادم يتحقق من الملكية وجاهزية المتجر ثم يعيد الأصل، والمتصفح يتنقل إليه فقط بعد تحقق https.
    - DOM يُبنى بـtextContent فقط (لا innerHTML ببيانات المستخدم). إخفاء زر في الواجهة ليس حماية: كل قرار نهائي عند الخادم.
    - الحالات: تحميل / خطأ (مع إعادة المحاولة) / لا متاجر / متجر واحد / عدة متاجر (بحث + فرز). السمة (تلقائي/فاتح/داكن) تُحفظ في sdp_theme. */
@@ -76,11 +77,11 @@
   }
   function openErr(code) {
     var m = { not_found: "notFound", not_ready: "notReady", suspended: "suspended" }[code];
-    return m ? tr("workspace.openErr." + m) : A.errText(code);
+    return m ? tr("sites.openErr." + m) : A.errText(code);
   }
   function openStore(s, btn, card) {
     var span = $("span", btn), keep = span ? span.textContent : "";
-    btn.disabled = true; if (span) span.textContent = tr("workspace.act.opening");
+    btn.disabled = true; if (span) span.textContent = tr("sites.act.opening");
     A.rpc("portal_site_open", { p_site: s.id }).then(function (r) {
       if (!r || !okOrigin(r.origin)) { var e = new Error("bad_origin"); e.code = "generic"; throw e; }
       store("set", LAST, s.id);
@@ -88,16 +89,16 @@
     }).catch(function (e) {
       btn.disabled = false; if (span) span.textContent = keep;
       var code = e && e.code ? e.code : "generic";
-      if (code === "not_signed_in") { A.go("login"); return; }
+      if (code === "not_signed_in") { A.goLogin(); return; }
       showMsg(card, openErr(code));
       if (code === "not_found" || code === "not_ready" || code === "suspended") { notice = { id: s.id, text: openErr(code) }; load(true); }
     });
   }
   function cancelReq(s, card) {
-    var ok = false; try { ok = window.confirm(tr("workspace.act.cancelAsk")); } catch (e) { ok = false; }
+    var ok = false; try { ok = window.confirm(tr("sites.act.cancelAsk")); } catch (e) { ok = false; }
     if (!ok) return;
     A.rpc("portal_cancel_request", { p_site: s.id }).then(function () { load(true); }).catch(function (e) {
-      if (e && e.code === "not_signed_in") { A.go("login"); return; }
+      if (e && e.code === "not_signed_in") { A.goLogin(); return; }
       showMsg(card, A.errText(e && e.code ? e.code : "generic")); load(true);
     });
   }
@@ -106,12 +107,12 @@
   }
   function moreMenu(s, card) {
     var box = el("div", "ws-more"), btn = el("button"), pop = el("div", "ws-pop");
-    btn.type = "button"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-label", tr("workspace.act.more") + " — " + (s.name || "")); btn.appendChild(ic("dots"));
+    btn.type = "button"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-label", tr("sites.act.more") + " — " + (s.name || "")); btn.appendChild(ic("dots"));
     pop.hidden = true;
-    pop.appendChild(link("mi", acct("support"), "help", tr("workspace.act.support")));
-    if (s.stage === "ready" && okHost(s.domain)) { var v = link("mi", "https://" + s.domain, "ext", tr("workspace.act.visit")); v.target = "_blank"; v.rel = "noopener noreferrer"; pop.appendChild(v); }
+    pop.appendChild(link("mi", acct("support"), "help", tr("sites.act.support")));
+    if (s.stage === "ready" && okHost(s.domain)) { var v = link("mi", "https://" + s.domain, "ext", tr("sites.act.visit")); v.target = "_blank"; v.rel = "noopener noreferrer"; pop.appendChild(v); }
     if (s.stage === "review" || s.stage === "received" || s.stage === "waiting") {
-      var x = el("button", "mi warn"); x.type = "button"; x.appendChild(ic("cross")); x.appendChild(el("span", "", tr("workspace.act.cancel")));
+      var x = el("button", "mi warn"); x.type = "button"; x.appendChild(ic("cross")); x.appendChild(el("span", "", tr("sites.act.cancel")));
       x.addEventListener("click", function () { closePop(false); cancelReq(s, card); }); pop.appendChild(x);
     }
     btn.addEventListener("click", function (ev) { togglePop(btn, pop); btn.setAttribute("data-kb", ev.detail === 0 ? "1" : "0"); });
@@ -129,44 +130,44 @@
     if (s.domain) {
       var dm = el("p", "ws-dom"), bd = doc.createElement("bdi"); bd.setAttribute("dir", "ltr"); bd.textContent = s.domain;
       if (s.stage === "ready" && okHost(s.domain)) {
-        var a = el("a"); a.href = "https://" + s.domain; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", tr("workspace.act.visit") + " — " + s.domain);
+        var a = el("a"); a.href = "https://" + s.domain; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", tr("sites.act.visit") + " — " + s.domain);
         a.appendChild(bd); a.appendChild(ic("ext")); dm.appendChild(a);
       } else dm.appendChild(bd);
       id.appendChild(dm);
     }
-    var pill = el("span", "ws-pill t-" + st.t); pill.appendChild(ic(st.i)); pill.appendChild(el("span", "", tr("workspace.status." + st.k)));
+    var pill = el("span", "ws-pill t-" + st.t); pill.appendChild(ic(st.i)); pill.appendChild(el("span", "", tr("sites.status." + st.k)));
     head.appendChild(logo); head.appendChild(id); head.appendChild(pill); card.appendChild(head);
 
-    if (s.stage === "waiting" && s.reason) { var rs = el("div", "ws-reason"); rs.appendChild(el("b", "", tr("workspace.reason.label"))); rs.appendChild(el("p", "", s.reason)); card.appendChild(rs); }
-    else if (s.stage === "suspended") { var r2 = el("div", "ws-reason bad"); r2.appendChild(el("p", "", tr("workspace.reason.suspended"))); card.appendChild(r2); }
-    else if (s.stage === "rejected") { var r3 = el("div", "ws-reason bad"); r3.appendChild(el("p", "", tr("workspace.reason.rejected"))); card.appendChild(r3); }
+    if (s.stage === "waiting" && s.reason) { var rs = el("div", "ws-reason"); rs.appendChild(el("b", "", tr("sites.reason.label"))); rs.appendChild(el("p", "", s.reason)); card.appendChild(rs); }
+    else if (s.stage === "suspended") { var r2 = el("div", "ws-reason bad"); r2.appendChild(el("p", "", tr("sites.reason.suspended"))); card.appendChild(r2); }
+    else if (s.stage === "rejected") { var r3 = el("div", "ws-reason bad"); r3.appendChild(el("p", "", tr("sites.reason.rejected"))); card.appendChild(r3); }
 
     /* شريط المعلومات: حالة الموقع | الدومين | نوع المتجر | ⋯ */
     var info = el("div", "ws-info"); info.setAttribute("role", "group"); info.setAttribute("aria-label", name);
     var dot = el("i", "stdot" + (s.stage === "ready" ? " on" : s.stage === "suspended" ? " bad" : "")); dot.setAttribute("aria-hidden", "true");
     var siteTxt = s.stage === "ready" ? "online" : s.stage === "suspended" ? "suspended" : "offline";
-    var c1 = cell(tr("workspace.info.site"), null, el("span", "", tr("workspace.site." + siteTxt)), dot);
+    var c1 = cell(tr("sites.info.site"), null, el("span", "", tr("sites.site." + siteTxt)), dot);
     var ds = domState(s), dIc = ds === "linked" ? ic("check", "ok") : ds === "pending" ? ic("clock", "wait") : ic("cross", "no");
-    var c2 = cell(tr("workspace.info.domain"), "link", el("span", "", tr("workspace.dom." + ds)), dIc);
+    var c2 = cell(tr("sites.info.domain"), "link", el("span", "", tr("sites.dom." + ds)), dIc);
     var kd = s.kind === "physical" || s.kind === "digital" ? s.kind : "unknown";
-    var c3 = cell(tr("workspace.info.kind"), kd === "digital" ? "file" : "box", el("span", "", tr("workspace.kind." + kd)));
+    var c3 = cell(tr("sites.info.kind"), kd === "digital" ? "file" : "box", el("span", "", tr("sites.kind." + kd)));
     info.appendChild(c1); info.appendChild(c2); info.appendChild(c3); info.appendChild(moreMenu(s, card)); card.appendChild(info);
-    if (st.k === "setup") card.appendChild(el("p", "ws-note", tr("workspace.setupNote")));
+    if (st.k === "setup") card.appendChild(el("p", "ws-note", tr("sites.setupNote")));
 
     /* الأزرار: الرئيسي + الثانوي حسب المرحلة */
     var acts = el("div", "ws-acts");
     if (s.stage === "ready") {
-      var ob = el("button", "btn primary"); ob.type = "button"; ob.appendChild(el("span", "", tr("workspace.act.open"))); ob.appendChild(ic("arrow", "go"));
+      var ob = el("button", "btn primary"); ob.type = "button"; ob.appendChild(el("span", "", tr("sites.act.open"))); ob.appendChild(ic("arrow", "go"));
       ob.addEventListener("click", function () { openStore(s, ob, card); }); acts.appendChild(ob);
-      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("workspace.act.settings")));
+      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("sites.act.settings")));
     } else if (s.stage === "review" || s.stage === "received" || s.stage === "provisioning") {
-      acts.appendChild(link("btn line", acct("sites"), null, tr("workspace.act.cont"), true));
-      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("workspace.act.settingsSetup")));
+      acts.appendChild(link("btn line", acct("sites"), null, tr("sites.act.cont"), true));
+      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("sites.act.settingsSetup")));
     } else if (s.stage === "waiting") {
-      acts.appendChild(link("btn primary", acct("support"), null, tr("workspace.act.reply"), true));
-      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("workspace.act.settingsSetup")));
-    } else if (s.stage === "suspended") acts.appendChild(link("btn line", acct("support"), null, tr("workspace.act.support"), true));
-    else if (s.stage === "rejected") acts.appendChild(link("btn line", acct("support"), null, tr("workspace.act.why"), true));
+      acts.appendChild(link("btn primary", acct("support"), null, tr("sites.act.reply"), true));
+      acts.appendChild(link("btn sec", acct("sites"), "gear", tr("sites.act.settingsSetup")));
+    } else if (s.stage === "suspended") acts.appendChild(link("btn line", acct("support"), null, tr("sites.act.support"), true));
+    else if (s.stage === "rejected") acts.appendChild(link("btn line", acct("support"), null, tr("sites.act.why"), true));
     if (acts.childNodes.length) card.appendChild(acts);
     return card;
   }
@@ -188,23 +189,23 @@
     list.setAttribute("aria-busy", "false"); list.textContent = "";
     var bell = $("[data-bell]"), dot = $("[data-bell-dot]");
     if (dot) dot.hidden = !(waiting > 0);
-    if (bell) bell.setAttribute("aria-label", waiting > 0 ? fmt(tr("workspace.bell.count"), waiting) : tr("workspace.bell.none"));
+    if (bell) bell.setAttribute("aria-label", waiting > 0 ? fmt(tr("sites.bell.count"), waiting) : tr("sites.bell.none"));
     if (failed) {
       var rb = el("button", "btn primary"); rb.type = "button"; rb.appendChild(el("span", "", A.tr("ui.retry"))); rb.addEventListener("click", function () { load(false); });
-      var st = state("bad", "alert", tr("workspace.error.title"), tr("workspace.error.text") + (failed !== "generic" && failed !== "network" ? " (" + A.errText(failed) + ")" : ""), rb);
+      var st = state("bad", "alert", tr("sites.error.title"), tr("sites.error.text") + (failed !== "generic" && failed !== "network" ? " (" + A.errText(failed) + ")" : ""), rb);
       st.setAttribute("role", "alert");
-      var ac = link("btn sec", acct(""), "user", tr("workspace.menu.account")); st.appendChild(ac);
+      var ac = link("btn sec", acct(""), "user", tr("sites.menu.account")); st.appendChild(ac);
       list.appendChild(st); find.hidden = true; countEl.textContent = ""; if (createBtn) createBtn.hidden = false; return;
     }
     countEl.textContent = sites.length ? "(" + sites.length + ")" : "";
     find.hidden = sites.length < 2;
     if (createBtn) createBtn.hidden = !sites.length;
     if (!sites.length) {
-      var cb = link("btn primary", acct("request"), "plus", tr("workspace.createFirst")); cb.setAttribute("data-create-first", "");
-      list.appendChild(state("", "store", tr("workspace.empty.title"), tr("workspace.empty.text"), cb)); return;
+      var cb = link("btn primary", acct("request"), "plus", tr("sites.createFirst")); cb.setAttribute("data-create-first", "");
+      list.appendChild(state("", "store", tr("sites.empty.title"), tr("sites.empty.text"), cb)); return;
     }
     var v = view();
-    if (!v.length) { list.appendChild(el("p", "ws-state", tr("workspace.noMatch"))); return; }
+    if (!v.length) { list.appendChild(el("p", "ws-state", tr("sites.noMatch"))); return; }
     v.forEach(function (s) { list.appendChild(storeCard(s)); });
     if (notice) { var nc = $('.ws-card[data-id="' + notice.id + '"]', list); if (nc) showMsg(nc, notice.text); notice = null; }
   }
@@ -213,7 +214,7 @@
     return A.rpc("portal_workspace").then(function (r) {
       sites = (r && r.sites) || []; waiting = Number(r && r.waiting) || 0; failed = null; paint();
     }).catch(function (e) {
-      if (e && e.code === "not_signed_in") { A.go("login"); return; }
+      if (e && e.code === "not_signed_in") { A.goLogin(); return; }
       failed = (e && e.code) || "generic"; paint();
     });
   }
@@ -228,15 +229,15 @@
     var me = $("#ws-me"), menu = $("#ws-menu");
     me.addEventListener("click", function (ev) { me.setAttribute("data-kb", ev.detail === 0 ? "1" : "0"); togglePop(me, menu); });
     var sb = $("[data-sort-btn]"), sm = $("[data-sort-menu]");
-    sb.addEventListener("click", function (ev) { sb.setAttribute("data-kb", ev.detail === 0 ? "1" : "0"); togglePop(sb, sm); });
-    $$("[data-sort]", sm).forEach(function (b) {
+    if (sb && sm) sb.addEventListener("click", function (ev) { sb.setAttribute("data-kb", ev.detail === 0 ? "1" : "0"); togglePop(sb, sm); });
+    if (sm) $$("[data-sort]", sm).forEach(function (b) {
       b.addEventListener("click", function () {
         sortBy = b.getAttribute("data-sort");
         $$("[data-sort]", sm).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         closePop(true); paint();
       });
     });
-    var si = $("[data-search]"); si.addEventListener("input", function () { q = String(si.value || "").trim().toLowerCase(); paint(); });
+    var si = $("[data-search]"); if (si) si.addEventListener("input", function () { q = String(si.value || "").trim().toLowerCase(); paint(); });
     doc.addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target.closest("[data-act],[data-panel]") : null; if (!t) return;
       if (t.hasAttribute("data-panel")) { if (A.openPanel && A.openPanel()) ev.preventDefault(); return; }
@@ -244,8 +245,9 @@
     });
     /* حساب المدير/الموظف: رابط لوحة المنصة في القائمة فقط (دخوله إلى اللوحة يتحقق منه الخادم هناك) */
     A.rpc("staff_me").then(function (m) { if (m && m.role) { staff = true; var p = $("[data-panel]"); if (p) p.hidden = false; } }).catch(function () { /* غير موظف */ });
+    if (!list) return;                                                    /* «مساحة عملي»: لا قائمة متاجر */
     window.addEventListener("pageshow", function (ev) { if (ev.persisted) load(true); });
     load(false);
   }
-  A.session().then(function (s) { if (!s) { A.go("login"); return; } init(s); });
+  A.session().then(function (s) { if (!s) { A.goLogin(); return; } init(s); });
 })();

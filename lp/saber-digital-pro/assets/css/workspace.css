@@ -243,3 +243,58 @@ html[data-theme=light] .ws-search input:focus{border-color:#6b7f00;box-shadow:0 
   .ws-cell{padding-inline:6px}
 }
 @media (prefers-reduced-motion:reduce){.ws-body *{transition:none!important;animation:none!important}}
+
+/* ───────── «مساحة عملي» = «مساحة خدماتك» (البوابة account/workspace/): بوابة ما بعد التسجيل؛ التصميم ملزِم من لقطة المالك ───────── */
+html[dir=rtl] .hub-page .ws-top{direction:rtl}
+.hub{gap:16px}
+.hub-head{display:flex;flex-direction:column;gap:6px}
+.hub-head h1{display:flex;align-items:center;gap:12px;font-size:clamp(1.65rem,7.4vw,2.3rem);font-weight:800;line-height:1.2}
+.hub-head h1 .hi{width:34px;height:34px;flex:none;color:var(--accent)}
+.hub-head .sub{color:var(--mute);font-size:1rem;line-height:1.6;max-width:62ch}
+.hub-ic{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--accent)}
+.hub-ic .wi{width:30px;height:30px}
+.hub-plat{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:12px;padding:16px 14px;border:1px solid var(--lime-line);border-radius:26px;background:var(--card);backdrop-filter:blur(8px);
+  box-shadow:0 0 0 1px rgba(226,254,23,.05),0 0 44px -16px var(--glow),inset 0 0 44px -30px var(--glow);overflow:hidden}
+.hp-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding-inline-end:12px;border-inline-end:1px solid var(--line2)}
+.hub-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 10px;border-radius:999px;background:linear-gradient(var(--lime-a),var(--lime-b));color:var(--ink);font-weight:800;font-size:.8125rem;line-height:1.5}
+.hub-badge .wi{width:15px;height:15px}
+.hub-plat h2{font-size:clamp(1.2rem,5.4vw,1.6rem);font-weight:800;line-height:1.25}
+.hp-t{color:var(--mute);font-size:.9375rem;line-height:1.55}
+.hub-plat .btn{align-self:stretch;min-height:48px;padding:0 10px;gap:6px;font-size:.875rem;white-space:normal}
+.hp-fig{margin:0;pointer-events:none;border-radius:16px;overflow:hidden;background:#07100e}
+.hp-fig img{display:block;width:100%;height:auto}
+.hub-svc{display:flex;flex-direction:column;gap:12px;margin-block-start:4px}
+.hub-sh h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,6.6vw,2rem);font-weight:800;line-height:1.2}
+.hub-sh h2 .hi{width:30px;height:30px;flex:none;color:var(--accent)}
+.hub-sh p{margin-block-start:4px;color:var(--mute);font-size:.9375rem;line-height:1.55}
+.hub-cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hub-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;padding:14px;border:1px solid var(--lime-line2);border-radius:22px;background:var(--card);backdrop-filter:blur(6px);box-shadow:inset 0 0 36px -30px var(--glow)}
+.hub-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hub-tx h3{font-size:1.0625rem;font-weight:800;line-height:1.35}
+.hub-tx p{color:var(--mute);font-size:.875rem;line-height:1.5}
+.hub-card .btn{grid-column:1/-1;justify-self:start;min-height:46px;padding:0 16px;font-size:.9375rem;white-space:normal}
+.hub-proj{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(6px);color:var(--tx)}
+.hub-proj:hover{border-color:var(--lime-line)}
+.hub-proj .hub-tx b{font-size:1.1875rem;font-weight:800;line-height:1.3}
+.hub-proj .hub-tx span{color:var(--mute);font-size:.9375rem;line-height:1.5}
+.hub-proj .hub-tx{flex:1}
+.hub-proj>.go{width:24px;height:24px;flex:none;color:var(--faint)}
+html:not([dir=rtl]) .hub-proj>.go{transform:scaleX(-1)}
+.ws-bar.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ws-bar .bi.hot{color:var(--accent)}
+.ws-bar .bi.hot .wi{color:var(--accent)}
+@media (min-width:700px){
+  .hub{gap:20px}
+  .hub-plat{padding:26px 30px;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .hp-copy{gap:12px;padding-inline-end:28px}
+  .hub-plat .btn{align-self:flex-start;min-width:260px;min-height:54px;font-size:1.0625rem}
+  .hp-t{font-size:1.0625rem}
+  .hub-ic{width:62px;height:62px}
+}
+@media (min-width:900px){
+  .hub-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hub-card{grid-template-columns:1fr;align-items:start;gap:14px;padding:20px}
+  .hub-tx h3{font-size:1.1875rem}
+  .hub-tx p{font-size:.9375rem}
+}
+.hub-page.ws-body::before{background-size:100% min(100vw,140px)}

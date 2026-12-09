@@ -1,13 +1,14 @@
-"""صفحة «مساحة عملك» (My Workspace) لبوابة SABER DIGITAL PRO: الوجهة الافتراضية للتاجر بعد الدخول (account/workspace/ × EN/FR/AR).
-تُبنى مع صفحات الحساب (SDP_ACCOUNT=1) ويستدعيها render_account_page حين يكون معرّف الصفحة «workspace».
+"""صفحة «مواقعي» (My sites) لبوابة SABER DIGITAL PRO: وجهة منصة التجارة الإلكترونية — كل متاجر الحساب (account/sites/ × EN/FR/AR).
+القشرة (الشريط العلوي والقائمة والشريط السفلي) مشتركة مع صفحة «مساحة عملي» (sdp/hub.py) عبر document().
+تُبنى مع صفحات الحساب (SDP_ACCOUNT=1) ويستدعيها render_account_page حين يكون معرّف الصفحة «sites».
  - هيكل ثابت فقط: الشريط العلوي، بطاقة الترحيب، رأس «متاجري» (بحث/فرز)، الشريط السفلي. بطاقات المتاجر وحالاتها يرسمها portal-workspace.js من portal_workspace (DOM بـtextContent).
  - لا JS ولا style مضمَّن (CSP: script/style 'self')؛ سمة الألوان تُحدَّد بـportal-theme.js المتزامن في head كي لا يومض (تلقائي/فاتح/داكن).
- - لا نصوص في الشيفرة: كل نص من content/account.json (workspace.*). الروابط نسبية من الصفحة نفسها.
+ - لا نصوص في الشيفرة: كل نص من content/account.json (sites.*). الروابط نسبية من الصفحة نفسها.
 التصميم: المرجع الملزِم من المالك (داكن بليموني SDP؛ الفاتح بالهيكل نفسه)."""
 import json
 import posixpath
 
-from .config import API_URL, API_KEY, NAME, SOCIAL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir
+from .config import API_URL, API_KEY, NAME, SOCIAL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to
 from .components import esc, rel
 from .account import SPRITE, _ic, _csp, ORDER, NOSCRIPT, acct_url
 
@@ -36,7 +37,16 @@ _W = {
     "chev": '<path d="m6 9 6 6 6-6"/>',
     "dots": '<circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.600 2.500 4 5.600 4 9s-1.400 6.500-4 9c-2.600-2.500-4-5.600-4-9s1.400-6.500 4-9z"/>',
+    "wa": '<path d="M12 3.5a8.5 8.5 0 0 0-7.300 12.800L3.500 20.500l4.300-1.100A8.500 8.500 0 1 0 12 3.500z"/><path d="M8.800 9.300c.5 3 2.300 4.700 5.400 5.800"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
+    "doc": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3l5 5v3"/><path d="M14 3v5h5M8.500 12h5M8.500 15.500h2.500"/><circle cx="16" cy="17" r="2.800"/><path d="m18 19 2.500 2.500"/>',
+    "browser": '<rect x="3" y="4.500" width="18" height="15" rx="2.200"/><path d="M3 9h18M6.500 6.800h.1M9 6.800h.1M11.500 6.800h.1"/><path d="m12.500 12.500 6 2.600-2.600 1-1 2.600z"/>',
+    "chip": '<rect x="6.500" y="6.500" width="11" height="11" rx="2"/><path d="M9.500 3.500v3M14.500 3.500v3M9.500 17.500v3M14.500 17.500v3M3.500 9.500h3M3.500 14.500h3M17.500 9.500h3M17.500 14.500h3"/><path d="m9.500 14.500 1.500-5 1.500 5M9.900 13h2.200M14 9.500v5"/>',
+    "grid": '<rect x="4" y="4" width="6.500" height="6.500" rx="1.600"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.600"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.600"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.600"/>',
+    "clip": '<rect x="5" y="4.500" width="14" height="16.500" rx="2.200"/><path d="M9 4.500V3.500h6v1M8.500 10h7M8.500 13.500h7M8.500 17h4"/>',
+    "home": '<path d="m3.500 11 8.500-7.500 8.500 7.500"/><path d="M5.500 9.500V20h4.500v-5.500h4V20h4.500V9.500"/>',
+    "star": '<path d="m12 3.200 2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 17l-5.400 2.900 1.100-6.100L3.200 9.600l6.100-.8z" fill="currentColor"/>',
+    "chevi": '<path d="m15 6-6 6 6 6"/>',
 }
 W_SPRITE = ('<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>'
             + "".join(f'<symbol id="w-{k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{v}</symbol>' for k, v in _W.items())
@@ -49,58 +59,79 @@ def _brand(href, label):
     """شعار SDP: سداسي + «SDP» + «SABER DIGITAL PRO» (لاتيني دائماً، LTR)."""
     return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SDP</b><i>SABER DIGITAL PRO</i></span></a>'
 
-def render_workspace_page(page, lang, ver_site, ver_acct):
-    a = account_content(lang); c = content(lang); w = a["workspace"]; ui = a["ui"]; P = page["id"]
+def _chrome(page, lang, current):
+    """مكوّنات القشرة المشتركة: (A, L, home_rel, account, menu قائمة الحساب، bar الشريط السفلي، metas، i18n، lang-chips، theme-chips)."""
+    a = account_content(lang); c = content(lang); w = a["sites"]; ui = a["ui"]; P = page["id"]
     A, L = rel(lang, page)
     home_rel = posixpath.relpath(page_dir(lang, None) or ".", page_dir(lang, page)) + "/"
     account = acct_url(lang, "account", page)
-    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-panel": PANEL_URL}
+    metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-panel": PANEL_URL,
+             "sdp-url-ecommerce": rel_to(lang, "ecommerce", page)}
     for pg in ACCOUNT_PAGES: metas["sdp-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
-    font = "cairo-arabic-wght-normal.woff2" if lang == "ar" else "cairo-latin-wght-normal.woff2"
     i18n = json.dumps(a, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     langs = "".join(f'<a class="chip" href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
     themes = "".join(f'<button class="chip" type="button" data-theme-set="{k}" aria-pressed="false">{esc(w["menu"][k])}</button>' for k in ("auto", "light", "dark"))
-    sorts = "".join(f'<button class="mi" type="button" data-sort="{k}" aria-pressed="{"true" if k == "recent" else "false"}"><span>{esc(v)}</span>{_w("check", "wi tick")}</button>' for k, v in w["sort"].items())
+    other = ("workspace", w["menu"]["workspace"]) if current == "sites" else ("sites", ui["mysites"])
     bar = (f'<a class="bi" href="{account}">{_w("user")}<span>{esc(w["bar"]["account"])}</span></a>'
            f'<a class="bi" href="{account}#support">{_w("help")}<span>{esc(w["bar"]["help"])}</span></a>'
            f'<button class="bi" type="button" disabled aria-disabled="true" title="{esc(w["bar"]["guideSoon"])}" aria-label="{esc(w["bar"]["guide"] + " — " + w["bar"]["guideSoon"])}">{_w("book")}<span>{esc(w["bar"]["guide"])}</span></button>'
            f'<button class="bi out" type="button" data-act="signout">{_w("logout")}<span>{esc(ui["signout"])}</span></button>')
+    return dict(a=a, c=c, w=w, ui=ui, P=P, A=A, L=L, home_rel=home_rel, account=account, mt=mt, i18n=i18n, langs=langs, themes=themes, other=other, bar=bar)
+
+def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="", bar_html=None):
+    """الوثيقة الكاملة (head + شريط علوي + main + شريط سفلي + نصوص) — مشتركة بين «مواقعي» و«مساحة عملي»."""
+    k = _chrome(page, lang, current); a, c, w, ui, A = k["a"], k["c"], k["w"], k["ui"], k["A"]
+    ou, ol = k["other"]; account = k["account"]
+    font = "cairo-arabic-wght-normal.woff2" if lang == "ar" else "cairo-latin-wght-normal.woff2"
+    bell_html = (f'<a class="ws-bell" href="{account}#support" data-bell aria-label="{esc(w["bell"]["label"])}" title="{esc(w["bell"]["label"])}">{_w("bell")}<i class="dot" data-bell-dot hidden></i></a>' if bell else "")
     return f'''<!doctype html>
 <html lang="{lang}" dir="{c["dir"]}" data-theme="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(a["title"][P])} · {NAME}</title>
-<meta name="description" content="{esc(w["sub"])}">
+<title>{esc(a["title"][k["P"]])} · {NAME}</title>
+<meta name="description" content="{esc(desc)}">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="{esc(_csp())}">
 <meta name="theme-color" content="#060b0c">
 <meta name="color-scheme" content="dark light">
-{mt}
+{k["mt"]}
 <link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <script src="{A}js/portal-theme.js?v={ver_acct}"></script>
 <link rel="stylesheet" href="{A}css/workspace.css?v={ver_acct}">
 </head>
-<body class="ws-body">
+<body class="ws-body{(" " + body_cls) if body_cls else ""}">
 {SPRITE}{W_SPRITE}
-<header class="ws-top">{_brand(home_rel, c["ui"]["home"])}
+<header class="ws-top">{_brand(k["home_rel"], c["ui"]["home"])}
 <div class="ws-tools">
-<a class="ws-bell" href="{account}#support" data-bell aria-label="{esc(w["bell"]["label"])}" title="{esc(w["bell"]["label"])}">{_w("bell")}<i class="dot" data-bell-dot hidden></i></a>
+{bell_html}
 <div class="ws-acct"><button class="ws-me" type="button" id="ws-me" aria-haspopup="true" aria-expanded="false" aria-controls="ws-menu" aria-label="{esc(w["menu"]["label"])}"><span class="av" data-av aria-hidden="true"></span>{_w("chev", "wi ch")}</button>
 <div class="ws-pop ws-menu" id="ws-menu" hidden>
 <p class="who"><bdi dir="ltr" data-who></bdi></p>
+<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>
 <a class="mi" href="{account}">{_w("user")}<span>{esc(w["menu"]["account"])}</span></a>
 <a class="mi" data-panel href="{esc(PANEL_URL)}" hidden>{_w("gear")}<span>{esc(w["menu"]["panel"])}</span></a>
-<p class="gl">{_w("globe")}<span>{esc(w["menu"]["language"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["language"])}">{langs}</div>
-<p class="gl">{_w("sun")}<span>{esc(w["menu"]["theme"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["theme"])}">{themes}</div>
+<p class="gl">{_w("globe")}<span>{esc(w["menu"]["language"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["language"])}">{k["langs"]}</div>
+<p class="gl">{_w("sun")}<span>{esc(w["menu"]["theme"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["theme"])}">{k["themes"]}</div>
 <button class="mi out" type="button" data-act="signout">{_w("logout")}<span>{esc(ui["signout"])}</span></button>
 </div></div>
 </div>
 </header>
-<main id="main" class="ws">
+{main}
+<nav class="ws-bar{" two" if bar_html else ""}" aria-label="{esc(w["menu"]["label"])}">{bar_html or k["bar"]}</nav>
+<script type="application/json" id="sdp-i18n">{k["i18n"]}</script>
+<script src="{A}js/portal-auth.js?v={ver_acct}" defer></script>
+<script src="{A}js/portal-sites.js?v={ver_acct}" defer></script>
+</body></html>
+'''
+
+def render_sites_page(page, lang, ver_site, ver_acct):
+    k = _chrome(page, lang, "sites"); w, A, account = k["w"], k["A"], k["account"]
+    sorts = "".join(f'<button class="mi" type="button" data-sort="{key}" aria-pressed="{"true" if key == "recent" else "false"}"><span>{esc(v)}</span>{_w("check", "wi tick")}</button>' for key, v in w["sort"].items())
+    main = f'''<main id="main" class="ws">
 <section class="ws-hero" aria-labelledby="ws-title"><div class="copy"><p class="kick">{_ic("layers", "wi")}<span>{esc(w["label"])}</span></p>
 <h1 id="ws-title">{esc(w["title"])}</h1><p class="sub">{esc(w["sub"])}</p>
 <a class="btn primary" href="{account}#request" data-create>{_w("plus")}<span>{esc(w["create"])}</span></a></div>
@@ -114,10 +145,5 @@ def render_workspace_page(page, lang, ver_site, ver_acct):
 <div id="ws-list" class="ws-list" aria-live="polite" aria-busy="true"><div class="ws-skel" role="status"><span class="sr">{esc(w["loading"])}</span><i></i><i></i></div></div>
 <noscript><p class="ws-ns">{esc(NOSCRIPT[lang])}</p></noscript>
 </section>
-</main>
-<nav class="ws-bar" aria-label="{esc(w["menu"]["label"])}">{bar}</nav>
-<script type="application/json" id="sdp-i18n">{i18n}</script>
-<script src="{A}js/portal-auth.js?v={ver_acct}" defer></script>
-<script src="{A}js/portal-workspace.js?v={ver_acct}" defer></script>
-</body></html>
-'''
+</main>'''
+    return document(page, lang, ver_acct, main, "sites", True, w["sub"])

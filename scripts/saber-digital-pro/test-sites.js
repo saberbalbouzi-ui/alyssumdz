@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/* اختبار «مساحة عملك» (account/workspace/) في متصفح حقيقي (Playwright) — على **محاكاة** للخدمة (mock-auth-server.js)، لا على الخدمة الحية.
+/* اختبار «مواقعي» (account/sites/ — صفحة متاجر الحساب) في متصفح حقيقي (Playwright) — على **محاكاة** للخدمة (mock-auth-server.js)، لا على الخدمة الحية.
    لا يُثبت سلوك الخادم الحقيقي: دوال portal_workspace/portal_site_open تُختبر على PostgreSQL محلي في execution-evidence/workspace/run.sh.
-   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/saber-digital-pro/test-workspace.js [مجلد_لقطات]
+   «مساحة عملي» (البوابة account/workspace/) والمسار الكامل يُختبران في test-ia.js.
+   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/saber-digital-pro/test-sites.js [مجلد_لقطات]
    يغطّي: بلا متاجر / متجر واحد / عدة متاجر / قيد الإعداد / متوقف / يحتاج تدخلاً / لا وصول لمتجر غيره / بقاء الدخول بعد إعادة التحميل /
    الانتقال إلى المتجر والعودة / فاتح وداكن / هاتف ولوحي وحاسوب / عدم وجود خط أقل من 12.5px على الهاتف / التباين / لوحة المفاتيح / RTL. */
 "use strict";
@@ -15,7 +16,8 @@ const SHOTS = process.argv[2] ? path.resolve(process.argv[2]) : "";
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), "sdp-ws-"));
 let pass = 0, fail = 0; const failures = [];
 function ok(c, name, extra) { if (c) { pass++; } else { fail++; failures.push(name + (extra ? " — " + extra : "")); console.log("  ✗ " + name + (extra ? " — " + extra : "")); } }
-const WS = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/workspace/";
+const WS = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/sites/";
+const HUB = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/workspace/";
 const ACC = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/account/";
 const LOGIN = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/login/";
 const mock = (p) => fetch(MOCK + p).then((r) => r.json());
@@ -108,11 +110,11 @@ const SMALL_TARGETS_FN = () => {
     ok(!/style="|<script>[^<]|onclick=|\?next=/.test(html), `[${lang}] لا style/JS مضمَّن ولا ?next`);
     ok(!/GitHub|Supabase|PHP|service_role|Alyssum/i.test(html.replace(/<meta[^>]*sdp-[^>]*>/g, "").replace(/<script[^>]*sdp-i18n[^>]*>[\s\S]*?<\/script>/, "")), `[${lang}] لا أسماء تقنية/أليسوم في النص`);
     ok(/<html lang="(en|fr|ar)" dir="(ltr|rtl)" data-theme="auto">/.test(html) && html.includes('/portal-theme.js'), `[${lang}] السمة تُحدَّد بملف خارجي متزامن`);
-    ok(/id="sdp-i18n"/.test(html) && /"workspace":\{/.test(html), `[${lang}] قاموس الصفحة مضمَّن`);
+    ok(/id="sdp-i18n"/.test(html) && /"sites":\{/.test(html), `[${lang}] قاموس الصفحة مضمَّن`);
   }
   ok(!/workspace/.test(await (await fetch(BASE + "/seo-urls.txt")).text()), "الصفحة خارج seo-urls");
-  const nonText = fs.readFileSync(path.join(OUT, "assets/js/portal-workspace.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\[[^\]\n]*[\u0600-\u06FF][^\]\n]*\]/g, "").replace(/\u2022/g, "");
-  ok(!/[\u0600-\u06FF]/.test(nonText) && !/innerHTML|insertAdjacentHTML|document\.write/.test(nonText), "portal-workspace.js: لا نص عربي مضمَّن ولا innerHTML");
+  const nonText = fs.readFileSync(path.join(OUT, "assets/js/portal-sites.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\[[^\]\n]*[\u0600-\u06FF][^\]\n]*\]/g, "").replace(/\u2022/g, "");
+  ok(!/[\u0600-\u06FF]/.test(nonText) && !/innerHTML|insertAdjacentHTML|document\.write/.test(nonText), "portal-sites.js: لا نص عربي مضمَّن ولا innerHTML");
 
   /* ───── 1) الدخول بالواجهة: التاجر ⇒ مساحة عملك؛ الموظف ⇒ اللوحة؛ «تذكّرني» ───── */
   {
@@ -121,14 +123,14 @@ const SMALL_TARGETS_FN = () => {
     await page.goto(LOGIN("en")); await page.waitForSelector("#app form");
     await page.fill("input[name=email]", "merchant@test.local"); await page.fill("input[name=password]", PW);
     await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
-    ok(new URL(page.url()).pathname === "/account/workspace/", "الدخول الناجح للتاجر ⇒ /account/workspace/ ", page.url());
-    await page.waitForSelector(".ws-state");
+    ok(new URL(page.url()).pathname === "/account/workspace/", "الدخول الناجح للتاجر ⇒ /account/workspace/ (مساحة عملي، الوجهة الافتراضية)", page.url());
+    await page.waitForSelector(".hub-plat");
     ok(await page.evaluate(() => !localStorage.getItem("sdp_session") && !!sessionStorage.getItem("sdp_session")), "بلا «تذكّرني»: الجلسة في sessionStorage فقط");
     ok(await page.evaluate(() => localStorage.getItem("alyssum_sb_session") === null), "التاجر: لا يُكتب مفتاح اللوحة");
-    await page.reload(); await page.waitForSelector(".ws-state");
+    await page.reload(); await page.waitForSelector(".hub-plat");
     ok(new URL(page.url()).pathname === "/account/workspace/" && await page.$("[data-who]") !== null, "إعادة التحميل تُبقي الدخول (sessionStorage)");
     await page.goto(LOGIN("en")); await page.waitForURL(/account\/workspace\/$/, { timeout: 8000 });
-    ok(true, "صفحة الدخول مع جلسة قائمة ⇒ مساحة عملك");
+    ok(true, "صفحة الدخول مع جلسة قائمة ⇒ مساحة عملي");
     ok(errs.length === 0, "[دخول] لا أخطاء JS", errs.join("|"));
     await ctx.close();
   }
@@ -146,7 +148,7 @@ const SMALL_TARGETS_FN = () => {
     await page.goto(LOGIN("en")); await page.waitForSelector("#app form");
     await page.fill("input[name=email]", "merchant@test.local"); await page.fill("input[name=password]", PW); await page.click("input[name=remember]");
     await Promise.all([page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }), page.click("button[type=submit]")]);
-    await page.waitForSelector(".ws-state");
+    await page.waitForSelector(".hub-plat");
     ok(await page.evaluate(() => !!localStorage.getItem("sdp_session")), "«تذكّرني» ⇒ localStorage");
     await ctx.close();
   }
@@ -154,9 +156,9 @@ const SMALL_TARGETS_FN = () => {
   /* ───── 2) بلا جلسة ⇒ الدخول ───── */
   {
     const { ctx, page } = await newPage();
-    await page.goto(WS("ar")); await page.waitForURL(/account\/login\/$/, { timeout: 8000 });
-    ok(true, "مساحة عملك بلا جلسة ⇒ صفحة الدخول (بلغة الصفحة)");
-    ok(new URL(page.url()).pathname === "/ar/account/login/", "التحويل يحفظ اللغة", page.url());
+    await page.goto(WS("ar")); await page.waitForURL(/account\/login\/\?returnTo=sites$/, { timeout: 8000 });
+    ok(true, "«مواقعي» بلا جلسة ⇒ صفحة الدخول (بلغة الصفحة)");
+    ok(new URL(page.url()).pathname === "/ar/account/login/" && new URL(page.url()).searchParams.get("returnTo") === "sites", "التحويل يحفظ اللغة والوجهة (returnTo=sites)", page.url());
     await ctx.close();
   }
 
@@ -180,7 +182,7 @@ const SMALL_TARGETS_FN = () => {
     ok(await page.$eval("[data-count]", (e) => e.textContent.trim() === ""), `${tag} بلا متاجر: لا عدّاد`);
     ok((await page.$$eval('a[href*="#request"]', (a) => a.filter((x) => x.getClientRects().length).length)) === 1, `${tag} بلا متاجر: زر إنشاء واحد ظاهر فقط`);
     ok(await page.$eval("[data-bell-dot]", (e) => e.hidden), `${tag} لا نقطة إشعار بلا بيانات حقيقية`);
-    await shot(page, `workspace-none-${lang}-phone`);
+    await shot(page, `sites-none-${lang}-phone`);
     ok((await page.evaluate(SMALL_FONT_FN)).length === 0, `${tag} بلا متاجر: لا خط < 12.5px`, JSON.stringify(await page.evaluate(SMALL_FONT_FN)));
     ok(errs.length === 0, `${tag} بلا متاجر: لا أخطاء JS`, errs.join("|"));
     await ctx.close();
@@ -194,7 +196,7 @@ const SMALL_TARGETS_FN = () => {
     ok(await page.$eval("[data-create]", (e) => !e.hidden && e.getClientRects().length > 0), `${tag} متجر واحد: «${T.create}» يبقى ظاهراً`);
     ok(await page.$eval("[data-find]", (e) => e.hidden), `${tag} متجر واحد: لا بحث/فرز (لا إزدحام)`);
     ok(await page.$eval(".ws-card", (c) => c.textContent.includes("alyssumdz.com") || c.textContent.includes("demo-shop.example")), `${tag} الدومين يظهر`);
-    await shot(page, `workspace-one-${lang}-phone`);
+    await shot(page, `sites-one-${lang}-phone`);
     ok((await page.evaluate(SMALL_FONT_FN)).length === 0, `${tag} متجر واحد: لا خط < 12.5px`);
     ok(errs.length === 0, `${tag} متجر واحد: لا أخطاء JS`, errs.join("|"));
     await ctx.close();
@@ -239,7 +241,7 @@ const SMALL_TARGETS_FN = () => {
     ok(await card(0).locator(".ws-pop button.warn").count() === 0 && await card(0).locator('.ws-pop a[target=_blank]').count() === 1, `${tag} الجاهز: لا إلغاء، ورابط فتح موقع المتجر (https)`);
     await page.keyboard.press("Escape");
     ok(await page.$eval("a.ws-dom, .ws-dom a", (a) => a.href === "https://alyssumdz.com/" && a.rel.includes("noopener")) , `${tag} الدومين رابط للمتجر العام فقط للجاهز`);
-    await shot(page, `workspace-many-${lang}-phone`);
+    await shot(page, `sites-many-${lang}-phone`);
     ok(errs.length === 0, `${tag} عدة متاجر: لا أخطاء JS`, errs.join("|"));
     await ctx.close();
   }
@@ -274,13 +276,13 @@ const SMALL_TARGETS_FN = () => {
     ok(new URL(page.url()).href === "https://demo-shop.example/admin.html", "الضغط على «الدخول إلى لوحة المتجر» ⇒ origin/admin.html بعد تحقق الخادم", page.url());
     const opens = await mock("/__mock/opens"); ok(opens.length === 1 && opens[0] === a.ids[0], "استُدعي portal_site_open بمعرّف المتجر المختار", JSON.stringify(opens));
     await page.goBack(); await page.waitForSelector(".ws-card");
-    ok(new URL(page.url()).pathname === "/ar/account/workspace/" && await page.$eval(".ws-card.is-last", (c) => c.getAttribute("data-id")) === a.ids[0], "العودة (رجوع المتصفح) ⇒ مساحة عملك والمتجر المفتوح أخيراً مميَّز");
+    ok(new URL(page.url()).pathname === "/ar/account/sites/" && await page.$eval(".ws-card.is-last", (c) => c.getAttribute("data-id")) === a.ids[0], "العودة (رجوع المتصفح) ⇒ «مواقعي» والمتجر المفتوح أخيراً مميَّز");
     ok(await page.evaluate(() => !!(localStorage.getItem("sdp_session") || sessionStorage.getItem("sdp_session"))), "الدخول محفوظ بعد العودة");
     /* متجر تغيّرت حالته بعد تحميل القائمة: الخادم يرفض والواجهة لا تنتقل */
     await mock("/__mock/setstatus?id=" + a.ids[0] + "&status=suspended");
     await page.locator(".ws-card").nth(0).locator("button.btn.primary").click();
     await page.waitForSelector(".ws-msg", { timeout: 8000 });
-    ok(new URL(page.url()).pathname === "/ar/account/workspace/", "متجر أُوقف بعد التحميل: لا انتقال (الخادم يرفض)");
+    ok(new URL(page.url()).pathname === "/ar/account/sites/", "متجر أُوقف بعد التحميل: لا انتقال (الخادم يرفض)");
     ok((await page.locator(".ws-msg").first().textContent()).includes("متوقف"), "رسالة الرفض بلغة الصفحة");
     await page.waitForFunction(() => document.querySelector('.ws-card[data-stage="suspended"]'), null, { timeout: 8000 }); ok(true, "القائمة تُحدَّث بالحالة الحقيقية بعد الرفض");
     ok(errs.length === 0, "[فتح] لا أخطاء JS", errs.join("|"));
@@ -296,8 +298,8 @@ const SMALL_TARGETS_FN = () => {
     ok(await page.$eval("[data-create]", (a) => new URL(a.href).hash === "#request"), "«إنشاء متجر جديد» ← مسار الإنشاء القائم (تبويب الطلب)");
     await Promise.all([page.waitForURL(/account\/account\/#request$/), page.click("[data-create]")]); await page.waitForSelector(".tabs");
     ok(await page.$eval('[data-tab="request"]', (b) => b.getAttribute("aria-selected")) === "true", "حسابي يفتح تبويب «اطلب متجراً» من الرابط العميق");
-    await page.click('.ac-top a[href*="workspace"]'); await page.waitForURL(/account\/workspace\/$/); await page.waitForSelector(".ws-card");
-    ok(true, "حسابي ← زر العودة إلى مساحة عملك");
+    await page.click('.ac-top a[href*="/sites/"]'); await page.waitForURL(/account\/sites\/$/); await page.waitForSelector(".ws-card");
+    ok(true, "حسابي ← زر العودة إلى «مواقعي»");
     await page.click("[data-bell]"); await page.waitForURL(/account\/account\/#support$/); await page.waitForSelector(".tabs");
     ok(await page.$eval('[data-tab="support"]', (b) => b.getAttribute("aria-selected")) === "true", "الجرس ← تبويب الدعم");
     await page.goto(WS("en")); await page.waitForSelector(".ws-card");
@@ -332,7 +334,7 @@ const SMALL_TARGETS_FN = () => {
     await mock("/__mock/set?wsfail=1"); await open(page, "fr");
     ok(await page.$(".ws-state.bad[role=alert]") !== null && (await page.innerText("#ws-list")).includes("Impossible de charger vos boutiques"), "خطأ الخدمة (الدالة غير مطبَّقة بعد): حالة خطأ واضحة بلغة الصفحة");
     ok(await page.$(".ws-state.bad a[href*=account]") !== null, "حالة الخطأ تترك طريقاً إلى «حسابي» القائمة");
-    await shot(page, "workspace-error-fr-phone");
+    await shot(page, "sites-error-fr-phone");
     await mock("/__mock/set?wsfail=0"); await page.click(".ws-state.bad button.btn.primary"); await page.waitForSelector(".ws-card"); ok(true, "«إعادة المحاولة» تنجح بعد عودة الخدمة");
     await ctx.close();
   }
@@ -354,12 +356,12 @@ const SMALL_TARGETS_FN = () => {
     ok(await page.evaluate(() => document.documentElement.dataset.theme) === other && await page.evaluate(() => getComputedStyle(document.body).colorScheme) === other, `${tag} تبديل يدوي إلى ${other}`);
     ok(await page.evaluate(() => localStorage.getItem("sdp_theme")) === other, `${tag} الاختيار محفوظ في sdp_theme`);
     const bad2 = await page.evaluate(CONTRAST_FN); ok(bad2.length === 0, `${tag}→${other} تباين النص بعد التبديل`, bad2.slice(0, 5).join(" | "));
-    await shot(page, `workspace-menu-${lang}-${other}-phone`);
+    await shot(page, `sites-menu-${lang}-${other}-phone`);
     await page.keyboard.press("Escape"); ok(await page.$eval("#ws-menu", (m) => m.hidden), `${tag} Esc يغلق القائمة`);
     await page.reload(); await page.waitForSelector(".ws-card");
     ok(await page.evaluate(() => document.documentElement.dataset.theme) === other, `${tag} السمة تبقى بعد إعادة التحميل`);
     ok(errs.length === 0, `${tag} لا أخطاء JS`, errs.join("|"));
-    if (lang === "ar" || lang === "en") { await page.evaluate(() => { localStorage.setItem("sdp_theme", "dark"); }); await page.reload(); await page.waitForSelector(".ws-card"); await shot(page, `workspace-many-${lang}-dark-phone`); await page.evaluate(() => { localStorage.setItem("sdp_theme", "light"); }); await page.reload(); await page.waitForSelector(".ws-card"); await shot(page, `workspace-many-${lang}-light-phone`); }
+    if (lang === "ar" || lang === "en") { await page.evaluate(() => { localStorage.setItem("sdp_theme", "dark"); }); await page.reload(); await page.waitForSelector(".ws-card"); await shot(page, `sites-many-${lang}-dark-phone`); await page.evaluate(() => { localStorage.setItem("sdp_theme", "light"); }); await page.reload(); await page.waitForSelector(".ws-card"); await shot(page, `sites-many-${lang}-light-phone`); }
     await ctx.close();
   }
 
@@ -379,7 +381,7 @@ const SMALL_TARGETS_FN = () => {
     ok(rtl ? g.icon.left > g.search.left + g.search.width / 2 : g.icon.left < g.search.left + g.search.width / 2, `${tag} أيقونة البحث في جهة البداية`);
     ok(rtl ? g.h2.left + g.h2.width >= g.search.left + g.search.width - 1 : g.h2.left <= g.search.left, `${tag} عنوان «متاجري» في جهة البداية والبحث بعده`);
     if (vp.viewport.width < 700) { ok((await page.evaluate(SMALL_FONT_FN)).length === 0, `${tag} لا خط < 12.5px`, (await page.evaluate(SMALL_FONT_FN)).join("|")); ok((await page.evaluate(SMALL_TARGETS_FN)).length === 0, `${tag} أهداف اللمس ≥ 44px`, (await page.evaluate(SMALL_TARGETS_FN)).join("|")); }
-    if (lang === "ar") await shot(page, `workspace-many-ar-dark-${name}`);
+    if (lang === "ar") await shot(page, `sites-many-ar-dark-${name}`);
     ok(errs.length === 0, `${tag} لا أخطاء JS`, errs.join("|"));
     await ctx.close();
   }
@@ -399,12 +401,12 @@ const SMALL_TARGETS_FN = () => {
   /* ───── 10) تبديل اللغة من القائمة ───── */
   {
     const { ctx, page } = await newPage(); await signIn(page, "theme@test.local", "dark"); await open(page, "ar");
-    await page.click("#ws-me"); await Promise.all([page.waitForURL(/\/fr\/account\/workspace\/$/), page.click('#ws-menu a[hreflang="fr"]')]);
+    await page.click("#ws-me"); await Promise.all([page.waitForURL(/\/fr\/account\/sites\/$/), page.click('#ws-menu a[hreflang="fr"]')]);
     await page.waitForSelector(".ws-card"); ok((await page.innerText("h1")).includes("Toutes vos boutiques") && await page.evaluate(() => document.documentElement.dir) === "ltr", "اللغة من القائمة ← الفرنسية والجلسة محفوظة");
     await ctx.close();
   }
 
   await br.close(); srv.close(); fs.rmSync(OUT, { recursive: true, force: true });
-  console.log(`\nSDP workspace (على محاكاة): PASS=${pass} FAIL=${fail}`);
+  console.log(`\nSDP sites (على محاكاة): PASS=${pass} FAIL=${fail}`);
   if (fail) { console.log(failures.join("\n")); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(2); });

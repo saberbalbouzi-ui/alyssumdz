@@ -4,7 +4,13 @@
       "id": "home",
       "path": "",
       "indexable": true,
-      "sections": ["hero", "services", "work", "approach", "why", "faq", "contact"]
+      "sections": ["hero", "platform", "services", "work", "approach", "why", "faq", "contact"]
+    },
+    {
+      "id": "ecommerce",
+      "path": "ecommerce",
+      "indexable": true,
+      "sections": ["ecom_hero", "ecom_features", "ecom_how", "ecom_cta"]
     }
   ]
 }

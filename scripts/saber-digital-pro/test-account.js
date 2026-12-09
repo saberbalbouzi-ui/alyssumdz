@@ -184,19 +184,20 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     /* الرابط في الصفحة العامة */
     const navLink = async () => { if (vname === "phone") await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor({ timeout: 5000 }); return a; };
     await page.goto(HOME(lang)); let nl = await navLink();
-    ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/account"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «حسابي» بعد الدخول`);
+    ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/sites"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «مواقعي» بعد الدخول`);
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); }); await page.reload(); nl = await navLink();
     ok((await nl.getAttribute("href")).includes("account/login"), `${tag} الصفحة العامة: رابط «دخول» بلا جلسة`);
     await shot(page, `home-${lang}-${vname}`); await noOverflow("home");
 
     /* ───── 8) بلا جلسة ⇒ إعادة إلى الدخول ───── */
-    await page.goto(P(lang, "account")); await page.waitForURL(/account\/login\/$/); ok(true, `${tag} حسابي بلا جلسة ⇒ الدخول`);
+    await page.goto(P(lang, "account")); await page.waitForURL(/account\/login\/\?returnTo=account$/); ok(true, `${tag} حسابي بلا جلسة ⇒ الدخول مع returnTo=account`);
 
     /* ───── 9) تأكيد/استعادة بالـfragment: يُمسح ═ */
     await page.goto(P(lang, "verify")); await page.waitForSelector("#app .done");
     ok(/./.test(await page.$eval("#app .lead", (e) => e.textContent)) && await page.$('#app a[href*="login"]') !== null, `${tag} verify بلا رموز ⇒ رسالة + رابط الدخول`);
     await mock("/__mock/reset"); const su = await (await fetch(MOCK + "/auth/v1/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "frag-" + lang + vname + "@test.local", password: pw }) })).json();
     const ver = await (await fetch(MOCK + "/auth/v1/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: su.email, type: "signup", token: "123456" }) })).json();
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });   // يمسح returnTo=account المحفوظ من الخطوة 8 (يُستهلك مرة واحدة عند الدخول)
     await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + ver.access_token + "&refresh_token=" + ver.refresh_token + "&expires_in=3600");
     await page.waitForURL(/account\/workspace\/$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} verify: الرابط الاحتياطي ينجح والرمز يُمسح من الرابط`);
     await page.waitForSelector(".ws-top"); await page.goto(P(typeof lang === "undefined" ? "en" : lang, "account")); await page.waitForSelector('[data-list="sites"] .empty, [data-staff]:not([hidden])', { timeout: 8000 });   // انتظر اكتمال تحميل الصفحة قبل مسح الجلسة (وإلا يحوّل استدعاء متأخر إلى الدخول)
@@ -269,6 +270,7 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     /* رمز في الـfragment (تأكيد/اجتماعي) يمرّ بالمسار نفسه */
     await page.goto(P(lang, "verify")); await page.waitForSelector("#app .done"); await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* لا شيء */ } });
     const tk = await (await fetch(MOCK + "/auth/v1/token?grant_type=password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@test.local", password: "Passw0rd!x" }) })).json();
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });   // يمسح returnTo=account المحفوظ من الخطوة 8 (يُستهلك مرة واحدة عند الدخول)
     await page.goto("about:blank"); await page.goto(P(lang, "verify") + "#access_token=" + tk.access_token + "&refresh_token=" + tk.refresh_token + "&expires_in=3600");
     await page.waitForURL(/\/admin\.html$/, { timeout: 8000 }); ok(!/access_token/.test(page.url()), `${tag} رمز التأكيد/الاجتماعي للمدير ⇒ اللوحة والرابط نظيف`);
 

@@ -6,7 +6,8 @@
    "reset": "Reset your password",
    "verify": "Confirming your email",
    "account": "My account",
-   "workspace": "My workspace"
+   "workspace": "My workspace",
+   "sites": "My sites"
   },
   "desc": "Your SABER DIGITAL PRO client area.",
   "ui": {
@@ -45,7 +46,9 @@
    "newPasswordPh": "Choose a new password",
    "password2Ph": "Re-enter your password",
    "codePh": "000000",
-   "soon": "Not available yet"
+   "soon": "Not available yet",
+   "mysites": "My sites",
+   "backHome": "Back to the public website"
   },
   "register": {
    "lead": "Create an account to request your store and follow it step by step.",
@@ -232,8 +235,8 @@
    "lang": "Language",
    "brand": "SABER DIGITAL PRO"
   },
-  "workspace": {
-   "label": "Your workspace",
+  "sites": {
+   "label": "My sites",
    "title": "All your stores in one place.",
    "sub": "Create your stores, manage your sites and switch between them easily.",
    "create": "Create a new store",
@@ -315,7 +318,8 @@
     "auto": "Auto",
     "light": "Light",
     "dark": "Dark",
-    "panel": "Platform dashboard"
+    "panel": "Platform dashboard",
+    "workspace": "My workspace"
    },
    "bell": {
     "label": "Notifications",
@@ -332,6 +336,30 @@
     "notReady": "This store is not ready yet.",
     "suspended": "This store is suspended. Contact support."
    }
+  },
+  "workspace": {
+   "label": "My workspace",
+   "title": "Your services space",
+   "sub": "Welcome to SABER DIGITAL PRO. Choose the service you want to work on, and follow all your projects and requests from one place.",
+   "platform": {
+    "badge": "Main product",
+    "name": "E-commerce platform",
+    "text": "Create your store, manage your products, orders and shipping from a single dashboard.",
+    "cta": "Go to My sites"
+   },
+   "svc": {
+    "title": "Our services",
+    "lead": "Integrated digital solutions to support your business growth online."
+   },
+   "explore": "Explore services",
+   "projects": {
+    "title": "My projects & requests",
+    "sub": "Track your service requests and your own projects."
+   },
+   "bar": {
+    "account": "My account",
+    "home": "Public page"
+   }
   }
  },
  "fr": {
@@ -341,7 +369,8 @@
    "reset": "Réinitialiser le mot de passe",
    "verify": "Confirmation de l'e-mail",
    "account": "Mon compte",
-   "workspace": "Mon espace de travail"
+   "workspace": "Mon espace de travail",
+   "sites": "Mes sites"
   },
   "desc": "Votre espace client SABER DIGITAL PRO.",
   "ui": {
@@ -380,7 +409,9 @@
    "newPasswordPh": "Choisissez un nouveau mot de passe",
    "password2Ph": "Saisissez-le à nouveau",
    "codePh": "000000",
-   "soon": "Pas encore disponible"
+   "soon": "Pas encore disponible",
+   "mysites": "Mes sites",
+   "backHome": "Retour au site public"
   },
   "register": {
    "lead": "Créez un compte pour demander votre boutique et suivre sa mise en place étape par étape.",
@@ -567,8 +598,8 @@
    "lang": "Langue",
    "brand": "SABER DIGITAL PRO"
   },
-  "workspace": {
-   "label": "Votre espace de travail",
+  "sites": {
+   "label": "Mes sites",
    "title": "Toutes vos boutiques au même endroit.",
    "sub": "Créez vos boutiques, gérez vos sites et passez de l'une à l'autre facilement.",
    "create": "Créer une nouvelle boutique",
@@ -650,7 +681,8 @@
     "auto": "Auto",
     "light": "Clair",
     "dark": "Sombre",
-    "panel": "Tableau de bord de la plateforme"
+    "panel": "Tableau de bord de la plateforme",
+    "workspace": "Mon espace de travail"
    },
    "bell": {
     "label": "Notifications",
@@ -667,6 +699,30 @@
     "notReady": "Cette boutique n'est pas encore prête.",
     "suspended": "Cette boutique est suspendue. Contactez le support."
    }
+  },
+  "workspace": {
+   "label": "Mon espace de travail",
+   "title": "Votre espace de services",
+   "sub": "Bienvenue sur SABER DIGITAL PRO. Choisissez le service sur lequel vous souhaitez travailler et suivez tous vos projets et demandes depuis un seul endroit.",
+   "platform": {
+    "badge": "Produit principal",
+    "name": "Plateforme e-commerce",
+    "text": "Créez votre boutique, gérez vos produits, vos commandes et vos expéditions depuis un seul tableau de bord.",
+    "cta": "Accéder à Mes sites"
+   },
+   "svc": {
+    "title": "Nos services",
+    "lead": "Des solutions numériques intégrées pour soutenir la croissance de votre activité en ligne."
+   },
+   "explore": "Découvrir les services",
+   "projects": {
+    "title": "Mes projets et demandes",
+    "sub": "Suivez vos demandes de services et vos projets."
+   },
+   "bar": {
+    "account": "Mon compte",
+    "home": "Page publique"
+   }
   }
  },
  "ar": {
@@ -676,7 +732,8 @@
    "reset": "استعادة كلمة المرور",
    "verify": "تأكيد بريدك الإلكتروني",
    "account": "حسابي",
-   "workspace": "مساحة عملك"
+   "workspace": "مساحة عملي",
+   "sites": "مواقعي"
   },
   "desc": "منطقة العميل في SABER DIGITAL PRO.",
   "ui": {
@@ -715,7 +772,9 @@
    "newPasswordPh": "اختر كلمة مرور جديدة",
    "password2Ph": "أعد إدخال كلمة المرور",
    "codePh": "000000",
-   "soon": "غير متاح بعد"
+   "soon": "غير متاح بعد",
+   "mysites": "مواقعي",
+   "backHome": "العودة إلى الصفحة العامة"
   },
   "register": {
    "lead": "أنشئ حساباً لتطلب متجرك وتتابع تجهيزه خطوة بخطوة.",
@@ -768,7 +827,7 @@
     "cancelAsk": "هل تريد إلغاء هذا الطلب؟",
     "open": "افتح لوحة التحكم",
     "ownerNote": "تدخل إلى لوحة التحكم بكلمة مرور المالك التي اخترتها عند تثبيت متجرك.",
-    "manual": "يجهّز فريقنا متجرك يدوياً خطوة بخطوة. ستظهر حالته هنا فور تغيّرها.",
+    "manual": "يُعدّ فريقنا متجرك يدوياً خطوة بخطوة. ستظهر حالته هنا فور تغيّرها.",
     "domain": "النطاق",
     "requestedOn": "تاريخ الطلب"
    },
@@ -796,7 +855,7 @@
    },
    "request": {
     "title": "اطلب متجراً",
-    "lead": "أخبرنا بما تحتاجه. يجهّز فريقنا متجرك يدوياً ويردّ على الطلب.",
+    "lead": "أخبرنا بما تحتاجه. يُعدّ فريقنا متجرك يدوياً ويردّ على الطلب.",
     "name": "اسم المتجر",
     "sub": "اسم قصير للعنوان",
     "subHint": "أحرف لاتينية وأرقام وشرطات، من 3 إلى 40 خانة.",
@@ -902,8 +961,8 @@
    "lang": "اللغة",
    "brand": "SABER DIGITAL PRO"
   },
-  "workspace": {
-   "label": "مساحة عملك",
+  "sites": {
+   "label": "مواقعي",
    "title": "كل متاجرك في مكان واحد.",
    "sub": "أنشئ متاجرك، أدر مواقعك، وانتقل بينها بسهولة.",
    "create": "إنشاء متجر جديد",
@@ -970,7 +1029,7 @@
     "visit": "فتح موقع المتجر",
     "opening": "جارٍ الفتح…"
    },
-   "setupNote": "يجهّز فريقنا متجرك يدوياً. لا يضيع شيء إن غادرت الصفحة: ستجد حالته هنا.",
+   "setupNote": "يُعدّ فريقنا متجرك يدوياً. لا يضيع شيء إن غادرت الصفحة: ستجد حالته هنا.",
    "bar": {
     "account": "الحساب",
     "help": "المساعدة والدعم",
@@ -985,7 +1044,8 @@
     "auto": "تلقائي",
     "light": "فاتح",
     "dark": "داكن",
-    "panel": "لوحة المنصة"
+    "panel": "لوحة المنصة",
+    "workspace": "مساحة عملي"
    },
    "bell": {
     "label": "الإشعارات",
@@ -1001,6 +1061,30 @@
     "notFound": "لم يعد هذا المتجر متاحاً في حسابك.",
     "notReady": "هذا المتجر ليس جاهزاً بعد.",
     "suspended": "هذا المتجر متوقف. تواصل مع الدعم."
+   }
+  },
+  "workspace": {
+   "label": "مساحة عملي",
+   "title": "مساحة خدماتك",
+   "sub": "مرحباً بك في SABER DIGITAL PRO. اختر الخدمة التي تريد العمل عليها، وتابع جميع مشاريعك وطلباتك من مكان واحد.",
+   "platform": {
+    "badge": "المنتج الرئيسي",
+    "name": "منصة التجارة الإلكترونية",
+    "text": "أنشئ متجرك، أدر منتجاتك وطلباتك وشحنك من لوحة تحكم واحدة.",
+    "cta": "الدخول إلى مواقعي"
+   },
+   "svc": {
+    "title": "خدماتنا",
+    "lead": "حلول رقمية متكاملة لدعم نمو أعمالك على الإنترنت."
+   },
+   "explore": "استعراض الخدمات",
+   "projects": {
+    "title": "مشاريعي وطلباتي",
+    "sub": "متابعة طلبات الخدمات والمشاريع الخاصة بك."
+   },
+   "bar": {
+    "account": "حسابي",
+    "home": "الصفحة العامة"
    }
   }
  }

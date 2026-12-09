@@ -17,7 +17,7 @@
   function okOrigin(o) { return typeof o === "string" && /^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(o) && o.length < 200; }
   function fail(root, e) {
     var code = e && e.code ? e.code : "generic";
-    if (code === "not_signed_in") { A.go("login"); return; }
+    if (code === "not_signed_in") { A.goLogin(); return; }
     var m = $(".msg", root); if (m) { m.textContent = A.errText(code); m.hidden = false; m.className = "msg bad"; }
   }
   function clearMsg(root) { var m = $(".msg", root); if (m) { m.textContent = ""; m.hidden = true; } }
@@ -145,7 +145,7 @@
   /* رابط عميق من «مساحة عملك»: account/#request أو #support أو #sites (تبويب فقط؛ لا بيانات في الرابط) */
   function startTab() { var h = String(location.hash || "").replace(/^#/, ""); return h === "request" || h === "support" || h === "sites" ? h : "sites"; }
   A.session().then(function (s) {
-    if (!s) { A.go("login"); return; }
+    if (!s) { A.goLogin(); return; }
     ROOT = A.mountTemplate("t-account"); if (!ROOT) return;
     var who = $("[data-who]", ROOT); if (who) who.textContent = s.email || "";
     $$("[data-tab]", ROOT).forEach(function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
@@ -162,6 +162,6 @@
     A.rpc("staff_me").then(function (me) {
       if (me && me.role) { $("[data-staff]", ROOT).hidden = false; $("[data-cust]", ROOT).hidden = true; var h = $(".ac-h", ROOT); if (h) h.hidden = true; return; }
       setTab(startTab());
-    }).catch(function (e) { if (e && e.code === "not_signed_in") { A.go("login"); return; } setTab(startTab()); });
+    }).catch(function (e) { if (e && e.code === "not_signed_in") { A.goLogin(); return; } setTab(startTab()); });
   });
 })();
