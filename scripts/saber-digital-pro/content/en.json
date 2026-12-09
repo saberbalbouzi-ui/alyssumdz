@@ -25,6 +25,10 @@
   "nav": {
     "items": [
       {
+        "id": "platform",
+        "label": "E-commerce platform"
+      },
+      {
         "id": "services",
         "label": "Services"
       },
@@ -78,7 +82,9 @@
       "provide": "You provide",
       "start": "Start with this service",
       "badge": "Most requested",
-      "details": "Service details"
+      "details": "Service details",
+      "startWa": "Request on WhatsApp",
+      "waMsg": "Hello SABER DIGITAL PRO, I would like to start the service: {service}."
     },
     "groups": [
       {
@@ -586,6 +592,101 @@
     },
     "visual": {
       "alt": "A top-down view of a designer's desk: a tablet showing two mirrored page layouts, left-to-right and right-to-left, beside a notebook."
+    }
+  },
+  "platform": {
+    "badge": "Main product",
+    "eyebrow": "E-commerce platform",
+    "title": "Create and run your own *online store*.",
+    "lead": "SDP's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
+    "points": [
+      "Complete store templates you can edit",
+      "Products, stock and orders in one dashboard",
+      "Delivery-company integration for your orders",
+      "Your own domain or a platform subdomain"
+    ],
+    "cta": "Create a store",
+    "more": "Discover the platform",
+    "note": "You will be asked to sign in first.",
+    "alt": "A laptop showing an online store with a product page and sales chart"
+  },
+  "ecom": {
+    "meta": {
+      "title": "E-commerce platform: create your online store | SABER DIGITAL PRO",
+      "description": "Create and run your online store with SDP's e-commerce platform: ready-made templates, page builder, products, orders and delivery in one dashboard.",
+      "ogTitle": "SDP e-commerce platform: create your online store",
+      "ogDescription": "Ready-made store templates, a page builder, products, orders and delivery in one dashboard."
+    },
+    "hero": {
+      "eyebrow": "E-commerce platform",
+      "title": "Your online store, *created and managed* in one place.",
+      "lead": "Choose a template, add your products and run orders and delivery from your own dashboard. Our team prepares each store with you, so you are never left alone with the setup.",
+      "cta": "Create a store",
+      "cta2": "See how it works",
+      "note": "Sign in first, then land directly in My sites."
+    },
+    "features": {
+      "eyebrow": "What you get",
+      "title": "Everything to run a store, in one dashboard.",
+      "lead": "These are the tools available in the platform today.",
+      "items": [
+        {
+          "t": "Ready-made store templates",
+          "d": "Start from a complete store template and edit it to match your brand."
+        },
+        {
+          "t": "Visual page builder",
+          "d": "Edit pages and sections visually, preview them and publish when you are ready."
+        },
+        {
+          "t": "Products and stock",
+          "d": "Manage products, categories, stock and costs from one dashboard."
+        },
+        {
+          "t": "Orders and delivery",
+          "d": "Follow orders from confirmation to shipping, with delivery-company integration."
+        },
+        {
+          "t": "Customers and discount codes",
+          "d": "Keep customer records and create discount codes for your campaigns."
+        },
+        {
+          "t": "Your own dashboard",
+          "d": "Each store has its own dashboard in Arabic and French, on your own domain or a platform subdomain."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From account to dashboard in four steps.",
+      "lead": "Each store is prepared with our team, so setup is guided rather than instant.",
+      "steps": [
+        {
+          "t": "Create your account",
+          "d": "Sign up with your email and confirm it with a code."
+        },
+        {
+          "t": "Request your store",
+          "d": "Give it a name, choose physical or digital products and your domain option."
+        },
+        {
+          "t": "We prepare it with you",
+          "d": "Our team sets up your store and keeps you informed. Follow its status in My sites."
+        },
+        {
+          "t": "Open your dashboard",
+          "d": "Choose a template, add your products and publish your store."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to create your store?",
+      "text": "Create your account, send your store request and follow its progress in My sites.",
+      "button": "Create a store",
+      "otherText": "Looking for content, SEO or a custom website instead? Those services need no account.",
+      "otherWa": "Ask on WhatsApp",
+      "otherAll": "See all services",
+      "waMsg": "Hello SABER DIGITAL PRO, I have a question about your services."
     }
   }
 }

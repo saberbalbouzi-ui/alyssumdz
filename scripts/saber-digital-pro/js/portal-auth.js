@@ -8,11 +8,44 @@
   var meta = function (n) { var e = doc.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute("content") || "" : ""; };
   var API = meta("sdp-api").replace(/\/+$/, ""), KEY = meta("sdp-key"), PAGE = meta("sdp-page");
   var SOCIAL = meta("sdp-social").split(",").filter(Boolean);
+  var SIGNUP = meta("sdp-signup") === "1";   // التسجيل العام: محجوب ما لم يُبنَ بـSDP_SIGNUP_OPEN=1؛ مغلقاً لا يوجد نموذج ولا استدعاء signUp
   var T = {};
   try { T = JSON.parse(doc.getElementById("sdp-i18n").textContent); } catch (e) { T = {}; }
   var SK = "sdp_session";
   var now = function () { return Math.floor(Date.now() / 1000); };
   var $ = function (s, r) { return (r || doc).querySelector(s); };
+
+  /* ───── returnTo: وجهة العودة بعد المصادقة ─────
+     مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
+     وتُمسح معها أي وجهة محفوظة. تُحفظ 30 دقيقة (مع الجلسة/المتصفح) كي تصمد عبر register ← تأكيد البريد (رابط قد يُفتح في تبويب آخر)، وتُستهلك مرة واحدة عند النجاح. */
+  var RT_KEYS = ["workspace", "sites", "account", "ecommerce"], RTK = "sdp_rt", RT_TTL = 1800, RT = "";
+  function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sdp-url-" + v); }
+  function rtWrite(v) { var o = JSON.stringify({ k: v, t: now() }); stores().forEach(function (st) { try { if (st) st.setItem(RTK, o); } catch (e) { /* لا شيء */ } }); }
+  function rtRead() {
+    var best = "";
+    stores().forEach(function (st) { try { var o = st && JSON.parse(st.getItem(RTK) || "null"); if (o && rtValid(o.k) && now() - Number(o.t) < RT_TTL) best = o.k; } catch (e) { /* لا شيء */ } });
+    return best;
+  }
+  function rtClear() { RT = ""; stores().forEach(function (st) { try { if (st) st.removeItem(RTK); } catch (e) { /* لا شيء */ } }); }
+  (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get("returnTo"); } catch (e) { q = null; }
+    if (q !== null) { if (rtValid(q)) { RT = q; rtWrite(q); } else rtClear(); }
+    else RT = rtRead();
+  })();
+  /* روابط الصفحات الشقيقة (دخول/تسجيل/استعادة) تحمل الوجهة المطلوبة */
+  function carryRT(root) {
+    if (!RT || !root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("a[data-rt]"), function (a) {
+      var h = a.getAttribute("href") || ""; if (h.indexOf("returnTo=") >= 0) return;
+      a.setAttribute("href", h + (h.indexOf("?") < 0 ? "?" : "&") + "returnTo=" + RT);
+    });
+  }
+  /* بلا جلسة في صفحة محمية: الدخول ثم العودة إلى هذه الصفحة بالذات */
+  function goLogin(delay) {
+    var u = meta("sdp-url-login"); if (!u) return;
+    var k = RT_KEYS.indexOf(PAGE) >= 0 ? PAGE : "";
+    setTimeout(function () { location.href = u + (k ? "?returnTo=" + k : ""); }, delay || 0);
+  }
 
   /* ───── نصوص ───── */
   function tr(path) { var o = T, p = String(path).split("."); for (var i = 0; i < p.length; i++) { if (o == null) return ""; o = o[p[i]]; } return typeof o === "string" ? o : ""; }
@@ -112,7 +145,7 @@
   var app = $("#app");
   function mount(id) {
     var t = doc.getElementById(id); if (!t || !app) return null;
-    app.textContent = ""; app.appendChild(t.content.cloneNode(true)); return app;
+    app.textContent = ""; app.appendChild(t.content.cloneNode(true)); carryRT(app); return app;
   }
   function go(key, delay) { var u = meta("sdp-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
   /* ───── بعد الدخول: نقطة واحدة. حساب المدير/الموظف ⇒ لوحة الإدارة مباشرة (جلسة اللوحة تُكتب بصيغتها)؛ غيره ⇒ «حسابي» ───── */
@@ -129,12 +162,16 @@
     } catch (e) { return false; }
   }
   function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
+  /* وجهة الدخول الافتراضية بلا returnTo: «مساحة عملي» (account/workspace/)؛ الموظف/المدير ⇒ لوحة الإدارة. «حسابي» احتياطاً إن لم تُبنَ صفحة المساحة */
+  function home() { return meta("sdp-url-workspace") ? "workspace" : "account"; }
   function afterLogin(delay) {
-    if (!panelHref()) { go("account", delay); return; }
+    var rt = RT || rtRead(); rtClear();                                       // الوجهة المطلوبة تُستهلك مرة واحدة
+    var dest = rt || home();
+    if (!panelHref() || rt) { go(dest, delay); return; }                      // returnTo صريح يُحترم حتى لحساب المدير/الموظف
     rpc("staff_me").then(function (me) {
-      if (me && me.role) { setTimeout(function () { if (!openPanel()) go("account"); }, delay || 0); return; }
-      go("account", delay);
-    }).catch(function () { go("account", delay); });
+      if (me && me.role) { setTimeout(function () { if (!openPanel()) go(home()); }, delay || 0); return; }
+      go(home(), delay);
+    }).catch(function () { go(home(), delay); });
   }
   function showMsg(form, text, kind) {
     var m = $(".msg", form); if (!m) return; m.textContent = text || ""; m.hidden = !text; m.className = "msg" + (kind ? " " + kind : "");
@@ -221,7 +258,11 @@
       busy(form, true);
       req("/auth/v1/verify", { method: "POST", body: { type: otpMode, email: email, token: code } }).then(function (r) {
         busy(form, false);
-        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), true); form.elements.code.value = ""; clearInterval(otpTimer); afterLogin(); return; }
+        if (r.ok && r.j && r.j.access_token) {
+          clearInterval(otpTimer); form.elements.code.value = "";
+          if (otpMode === "signup") { toLoginConfirmed(); return; }   // تأكيد تسجيل جديد ⇒ العودة إلى صفحة الدخول (لا جلسة محفوظة)
+          save(fromToken(r.j, email), true); afterLogin(); return;
+        }
         var c = codeOf(r);
         showMsg(form, errText(c === "rate_limit" || c === "network" ? c : "otp_invalid"), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
@@ -229,8 +270,14 @@
   }
 
   /* ───── الصفحات ───── */
+  /* بعد تأكيد بريد تسجيل جديد: لا دخول تلقائي، بل العودة إلى صفحة الدخول برسالة نجاح (الوجهة المطلوبة محفوظة في RTK) */
+  function toLoginConfirmed() { var u = meta("sdp-url-login"); if (u) location.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "confirmed=1"; }
+  var CONFIRMED = false; try { CONFIRMED = new URLSearchParams(location.search).get("confirmed") === "1"; } catch (e) { CONFIRMED = false; }
   function showLogin(prefill) {
     var root = mount("t-login"); if (!root) return; var form = $("form", root);
+    var cn = $("[data-confirmed-note]", root); if (cn) cn.hidden = !CONFIRMED;
+    if (CONFIRMED) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* لا شيء */ } }
+    var sn = $("[data-sites-note]", root); if (sn) sn.hidden = RT !== "sites";   // جاء من «إنشاء متجر»: رسالة واضحة بأن الدخول أولاً
     initSocial(root);
     if (prefill) form.elements.email.value = prefill;
     focusFirst(form);
@@ -269,6 +316,7 @@
   function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
 
   function showRegister(prefill) {
+    if (!SIGNUP) { mount("t-register-closed"); return; }   // محجوب: رسالة فقط، لا نموذج ولا طلب شبكة
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
     initSocial(root);
     if (prefill) form.elements.email.value = prefill;
@@ -328,6 +376,7 @@
   /* صفحة التأكيد: تستقبل الرابط الاحتياطي في البريد وعودة الدخول الاجتماعي (رموز في الـfragment) */
   function pVerify() {
     var fr = takeFragment();
+    if (fr.access_token && fr.type === "signup") { toLoginConfirmed(); return; }   // رابط التأكيد في البريد (الاحتياطي) ⇒ صفحة الدخول أيضاً
     if (fr.access_token) {
       var s = fromToken({ access_token: fr.access_token, refresh_token: fr.refresh_token, expires_at: fr.expires_at, expires_in: fr.expires_in }, "");
       mount("t-verify-ok");
@@ -337,7 +386,7 @@
     mount("t-verify-bad");
   }
 
-  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
+  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, goLogin: goLogin, rt: function () { return RT; }, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
   var routes = { login: pLogin, register: pRegister, reset: pReset, verify: pVerify };
   if (routes[PAGE]) routes[PAGE]();
 })();

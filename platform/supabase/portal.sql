@@ -12,6 +12,7 @@
 --  2) دوال البوابة للمستخدم المسجَّل (SECURITY DEFINER، authenticated فقط، بريد مؤكَّد، حدود لكل uid، قيمة مرجَعة لا استثناء: F5):
 --       portal_request_site · portal_my_sites · portal_cancel_request · portal_my_tickets · portal_open_ticket · portal_ticket_reply
 --     وللمزوّد: saas_admin_link_owner (ربط عميل قائم بمستخدم Auth يدوياً).
+--     + «مساحة عملي»: portal_workspace · portal_site_open (القسم 8 أدناه؛ لا origin في القائمة، والأصل يخرج من portal_site_open بعد تحقق الملكية)
 --     portal_my_sites لا تُرجع origin إلا حين status='active' وorigin https؛ ولا تُرجع api_token/notes/dns/services/ai_*/cf_*/host/source/plan.
 --  3) saas_submit (المجهول) مُحصَّن: لا ينشئ موقعاً «active» من أصل مجهول؛ لا يكتب فوق بيانات عميل؛ لا ينشئ مواقع فرعية من أصل غير موثَّق أو
 --     لعميل له owner_uid؛ لا يربط التذكرة بموقع عميل آخر؛ سقوف معدّل بفئات؛ يبقى عقد الاستجابة {id,num,status} وأنواع التذاكر كما هي.
@@ -327,10 +328,64 @@ begin
   return jsonb_build_object('id', tid, 'num', tnum, 'status', 'new');
 end $$;
 
+-- 8) «مساحة عملي» (My Workspace): قائمة متاجر الحساب بحالتها الفعلية + فتح لوحة متجر بعد تحقق الخادم من الملكية. لا جداول جديدة ولا تغيير لما سبق.
+--    portal_workspace: لا تُرجع origin أبداً (الأصل لا يخرج إلا من portal_site_open عند الضغط)، ولا api_token/notes/dns/plan/host/source/ai_*/cf_*.
+--       حقل reason لا يظهر إلا لمرحلة «waiting» وهو آخر رسالة ظاهرة للتاجر من الفريق (ليست داخلية ولا نظامية) — نفس ما يراه في «حسابي».
+--       kind (physical|digital) من حمولة آخر تذكرة site_create (ما اختاره التاجر وقت الطلب)؛ قيمة «ask» لا تُرجَع. waiting = عدد تذاكر التاجر التي تنتظر ردّه (للجرس).
+--    portal_site_open: الملكية من auth.uid() ← saas_customers.owner_uid؛ موقع غيري أو غير موجود ⇒ not_found بلا فرق (لا كشف وجود)؛ مرحلة غير «ready» ⇒ suspended/not_ready.
+create or replace function public.portal_workspace() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := public._portal_uid(); r jsonb; n int;
+begin
+  if auth.uid() is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if u is null then return jsonb_build_object('ok', false, 'error', 'email_not_confirmed'); end if;
+  select coalesce(jsonb_agg(q.x order by q.created desc), '[]'::jsonb) into r from (
+    select s.created_at as created,
+           jsonb_strip_nulls(jsonb_build_object(
+             'id', s.id, 'name', s.name, 'stage', st.stage,
+             'kind', case when tk.skind in ('physical', 'digital') then tk.skind end,
+             'domain_mode', s.domain_mode,
+             'domain', coalesce(nullif(s.domain, ''), case when st.stage = 'ready' then substring(s.origin from '^https://([^/:]+)') end),
+             'domain_status', s.domain_status,
+             'created_at', s.created_at, 'activated_at', s.activated_at,
+             'reason', case when st.stage = 'waiting' then msg.body end)) as x
+      from public.saas_sites s
+      join public.saas_customers c on c.id = s.customer_id
+      left join lateral (select t.id, t.status, t.payload -> 'new' ->> 'kind' as skind
+                           from public.saas_tickets t where t.site_id = s.id and t.kind = 'site_create' order by t.created_at desc limit 1) tk on true
+      cross join lateral (select public._portal_stage(s.status, tk.status, s.origin) as stage) st
+      left join lateral (select left(m.body, 400) as body from public.saas_messages m
+                          where m.ticket_id = tk.id and not m.internal and m.author not in ('customer', 'system') order by m.created_at desc limit 1) msg on true
+     where c.owner_uid = u and st.stage <> 'cancelled'
+     order by s.created_at desc limit 50) q;
+  select count(*) into n from public.saas_tickets t where t.opened_by = u and t.status = 'waiting';
+  return jsonb_build_object('ok', true, 'sites', r, 'waiting', n);
+end $$;
+
+create or replace function public.portal_site_open(p_site uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := public._portal_uid(); r record; st text;
+begin
+  if auth.uid() is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if u is null then return jsonb_build_object('ok', false, 'error', 'email_not_confirmed'); end if;
+  select s.status as sstatus, s.origin as sorigin, tk.status as tstatus into r
+    from public.saas_sites s
+    join public.saas_customers c on c.id = s.customer_id and c.owner_uid = u
+    left join lateral (select t.status from public.saas_tickets t where t.site_id = s.id and t.kind = 'site_create' order by t.created_at desc limit 1) tk on true
+   where s.id = p_site;
+  if not found then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  st := public._portal_stage(r.sstatus, r.tstatus, r.sorigin);
+  if st = 'suspended' then return jsonb_build_object('ok', false, 'error', 'suspended'); end if;
+  if st <> 'ready' then return jsonb_build_object('ok', false, 'error', 'not_ready'); end if;
+  return jsonb_build_object('ok', true, 'origin', r.sorigin);
+end $$;
+revoke all on function public.portal_workspace(), public.portal_site_open(uuid) from public, anon;
+grant execute on function public.portal_workspace(), public.portal_site_open(uuid) to authenticated;
+
 -- ════════════════════════════════════════════════════════════════════
 -- ROLLBACK (يدوي، عند الحاجة فقط): احذف دوال البوابة، وأعد saas_submit من hardening-v02-saas-submit.sql أو platform/sql/schema.sql (169-230)،
 -- ثم (اختياري) احذف العمودين: لا يحتاجان حذفاً لأن لا شيء يقرؤهما غير دوال البوابة.
 --   drop function if exists public.portal_request_site(text,text,text,text,text), public.portal_my_sites(), public.portal_cancel_request(uuid),
---     public.portal_my_tickets(), public.portal_open_ticket(text,text,text,uuid), public.portal_ticket_reply(uuid,text),
+--     public.portal_my_tickets(), public.portal_open_ticket(text,text,text,uuid), public.portal_ticket_reply(uuid,text), public.portal_workspace(), public.portal_site_open(uuid),
 --     public.saas_admin_link_owner(uuid,uuid), public._portal_stage(text,text,text), public._portal_customer(boolean), public._portal_uid();
 -- ════════════════════════════════════════════════════════════════════

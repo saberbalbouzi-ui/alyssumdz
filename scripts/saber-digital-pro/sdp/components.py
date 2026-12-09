@@ -2,7 +2,7 @@
 منطق مُنتَقَل حرفياً من build.py القديم (P0)؛ الوحيد الجديد: معاملات `page` (مدخل السجل) لبناء المسارات/الروابط بدل ثوابت الصفحة الرئيسية — وتُنتج للصفحة home البايتات نفسها."""
 import html, json, posixpath, re
 
-from .config import HERE, BASE, LANGS, NAME, WA, WA_SHOW, EMAIL, content, page_dir, page_url, _json_if_exists
+from .config import HERE, BASE, LANGS, NAME, WA, WA_SHOW, EMAIL, content, page_dir, page_url, home_prefix, _json_if_exists
 
 def esc(s): return html.escape(str(s), quote=True)
 def em(s):  return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", esc(s))
@@ -36,6 +36,14 @@ def rel(lang, page=None):
     r = lambda target: (posixpath.relpath(target or ".", cur or ".") + "/")
     return r("assets"), {l: r(page_dir(l, page)) for l in LANGS}
 
+def _own_meta(c, page):
+    """بيانات SEO الخاصة بصفحة غير الرئيسية (content[<id>].meta)، وإلا بيانات الرئيسية."""
+    if page and page.get("path", "").strip("/"):
+        k = {"ecommerce": "ecom"}.get(page["id"], page["id"])
+        if k in c and "meta" in c[k]:
+            m = dict(c["meta"]); m.update(c[k]["meta"]); return m
+    return c["meta"]
+
 def jld(c, lang, page=None):
     url = page_url(lang, page)
     svcs = c["services"]["list"]
@@ -43,14 +51,17 @@ def jld(c, lang, page=None):
            "description": c["ld"]["orgDescription"], "areaServed": c["ld"]["areaServed"], "knowsLanguage": ["en", "fr", "ar"],
            "contactPoint": [{"@type": "ContactPoint", "contactType": "sales", "email": EMAIL, "telephone": "+" + WA, "availableLanguage": ["English", "French", "Arabic"]}],
            "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"], "description": s["short"], "provider": {"@id": BASE + "/#org"}, "serviceType": c["ld"]["serviceType"]}} for s in svcs]}
-    page = {"@type": "WebPage", "@id": url + "#page", "url": url, "name": c["meta"]["title"], "description": c["meta"]["description"], "inLanguage": lang, "isPartOf": {"@id": BASE + "/#site"}, "about": {"@id": BASE + "/#org"}}
+    own = _own_meta(c, page)
+    webpage = {"@type": "WebPage", "@id": url + "#page", "url": url, "name": own["title"], "description": own["description"], "inLanguage": lang, "isPartOf": {"@id": BASE + "/#site"}, "about": {"@id": BASE + "/#org"}}
     site = {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": NAME, "inLanguage": ["en", "fr", "ar"], "publisher": {"@id": BASE + "/#org"}}
     faq = {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": lang, "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in c["faq"]["items"]]}
-    return json.dumps({"@context": "https://schema.org", "@graph": [org, site, page, faq]}, ensure_ascii=False, separators=(",", ":"))
+    graph = [org, site, webpage] + ([faq] if not (page and page.get("path", "").strip("/")) else [])   # الأسئلة الشائعة في الرئيسية فقط
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
 
 def head(c, lang, ver, page=None):
     A, L = rel(lang, page)
-    t, d = c["meta"]["title"], c["meta"]["description"]
+    m = _own_meta(c, page)
+    t, d = m["title"], m["description"]
     og = f"{BASE}/assets/og-{lang}.jpg"
     pre = ['cairo-latin-wght-normal.woff2'] if lang != "ar" else ['cairo-arabic-wght-normal.woff2', 'cairo-latin-wght-normal.woff2']
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{page_url(l, page)}">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{page_url("en", page)}">'
@@ -68,9 +79,9 @@ def head(c, lang, ver, page=None):
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="{c["locale"]}">
 {"".join(f'<meta property="og:locale:alternate" content="{content(l)["locale"]}">' for l in LANGS if l != lang)}
-<meta property="og:title" content="{esc(c["meta"]["ogTitle"])}"><meta property="og:description" content="{esc(c["meta"]["ogDescription"])}">
+<meta property="og:title" content="{esc(m["ogTitle"])}"><meta property="og:description" content="{esc(m["ogDescription"])}">
 <meta property="og:url" content="{page_url(lang, page)}"><meta property="og:image" content="{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(plain(c["hero"]["title"]))}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(c["meta"]["ogTitle"])}"><meta name="twitter:description" content="{esc(c["meta"]["ogDescription"])}"><meta name="twitter:image" content="{og}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(m["ogTitle"])}"><meta name="twitter:description" content="{esc(m["ogDescription"])}"><meta name="twitter:image" content="{og}">
 <link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
 {"".join(f'<link rel="preload" href="{A}fonts/{f}" as="font" type="font/woff2" crossorigin>' for f in pre)}
 <link rel="stylesheet" href="{A}css/site.css?v={ver}">
@@ -80,18 +91,19 @@ def head(c, lang, ver, page=None):
 
 def header(c, lang, page=None):
     A, L = rel(lang, page)
-    nav = "".join(f'<a href="#{i["id"]}" data-spy="{i["id"]}">{esc(i["label"])}</a>' for i in c["nav"]["items"])
+    hp = home_prefix(lang, page); logo_href = hp or L[lang]
+    nav = "".join(f'<a href="{hp}#{i["id"]}" data-spy="{i["id"]}">{esc(i["label"])}</a>' for i in c["nav"]["items"])
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''<body>
 {SPRITE}
 <a class="skip" href="#main">{esc(c["ui"]["skip"])}</a>
 <header class="hdr" id="hdr"><div class="wrap in">
-<a class="logo" href="{L[lang]}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b> <i>DIGITAL PRO</i></span></a>
+<a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b> <i>DIGITAL PRO</i></span></a>
 <nav class="nav" aria-label="{esc(c["ui"]["mainNav"])}">{nav}</nav>
-<div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
+<div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
 </div></header>
-<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="#{i["id"]}">{esc(i["label"])}{ic("arrow","arr")}</a>' for i in c["nav"]["items"])}</nav><a class="btn primary" href="#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
+<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{hp}#{i["id"]}">{esc(i["label"])}{ic("arrow","arr")}</a>' for i in c["nav"]["items"])}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
 <main id="main">'''
 
 def sh(n, hid, eyebrow, title, lead=""):
@@ -112,15 +124,15 @@ def pic(name, alt, sizes, A, eager=False, cls=""):
 
 
 def footer(c, lang, page=None):
-    A, L = rel(lang, page); f = c["footer"]
+    A, L = rel(lang, page); f = c["footer"]; hp = home_prefix(lang, page); logo_href = hp or L[lang]
     soc = _json_if_exists(HERE / "social.json")
     social_html = ("<ul class=\"soc\" aria-label=\"" + esc(f["social"]) + "\">" + "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener noreferrer me">{esc(n)}</a></li>' for n, u in soc.items()) + "</ul>") if soc else ""
-    svc = "".join(f'<li><a href="#svc-{s["id"]}">{esc(s["name"])}</a></li>' for s in c["services"]["list"])
-    nav = "".join(f'<li><a href="#{i["id"]}">{esc(i["label"])}</a></li>' for i in c["nav"]["items"])
+    svc = "".join(f'<li><a href="{hp}#svc-{s["id"]}">{esc(s["name"])}</a></li>' for s in c["services"]["list"])
+    nav = "".join(f'<li><a href="{hp}#{i["id"]}">{esc(i["label"])}</a></li>' for i in c["nav"]["items"])
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
-<footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{L[lang]}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b> <i>DIGITAL PRO</i></span></a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
-<nav aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><ul>{svc}</ul></nav><nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
+<footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABER</b> <i>DIGITAL PRO</i></span></a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
+<nav aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><ul>{svc}</ul></nav><nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
 <div class="ct"><h4>{esc(f["colContact"])}</h4><ul><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span>{esc(f["whatsapp"])} · <bdi dir="ltr">{WA_SHOW}</bdi></span></a></li><li><a href="mailto:{EMAIL}">{ic("mail")}<span><bdi dir="ltr">{EMAIL}</bdi></span></a></li></ul>{social_html}<p class="avail">{esc(f["availability"])}</p></div></div>
 <div class="bot"><span>{esc(f["legal"])}</span><a href="#top">{esc(c["ui"]["backToTop"])} ↑</a></div></div></footer>
 <script src="{A}js/site.js?v=JSVER" defer></script>

@@ -5,7 +5,9 @@
    "register": "Create your account",
    "reset": "Reset your password",
    "verify": "Confirming your email",
-   "account": "My account"
+   "account": "My account",
+   "workspace": "My workspace",
+   "sites": "My sites"
   },
   "desc": "Your SABER DIGITAL PRO client area.",
   "ui": {
@@ -44,14 +46,20 @@
    "newPasswordPh": "Choose a new password",
    "password2Ph": "Re-enter your password",
    "codePh": "000000",
-   "soon": "Not available yet"
+   "soon": "Not available yet",
+   "mysites": "My sites",
+   "backHome": "Back to the public website"
   },
   "register": {
    "lead": "Create an account to request your store and follow it step by step.",
    "submit": "Create my account",
    "doneTitle": "Check your email",
    "doneBody": "If this address can be registered, we have sent a confirmation link to it. Open the link, then sign in. Nothing else is needed on your side.",
-   "doneLogin": "Go to sign in"
+   "doneLogin": "Go to sign in",
+   "closed": {
+    "title": "New accounts are opening soon",
+    "text": "We are getting ready to welcome new merchants. If you already have an account, sign in below to open your workspace."
+   }
   },
   "login": {
    "lead": "Sign in to your account on the SDP merchants platform.",
@@ -64,7 +72,9 @@
    "codeTitle": "Sign in with a code",
    "codeLead": "Enter your email address and we will send you a sign-in code.",
    "codeSend": "Send the code",
-   "codeBack": "Sign in with a password"
+   "codeBack": "Sign in with a password",
+   "sitesNote": "Sign in to create and manage your store.",
+   "confirmedNote": "Your email is confirmed. Sign in to continue."
   },
   "reset": {
    "lead": "Enter your email address and we will send you a link to choose a new password.",
@@ -230,6 +240,130 @@
    "alt": "A laptop showing an online store with a product page and sales chart",
    "lang": "Language",
    "brand": "SABER DIGITAL PRO"
+  },
+  "sites": {
+   "label": "My sites",
+   "title": "All your stores in one place.",
+   "sub": "Create your stores, manage your sites and switch between them easily.",
+   "create": "Create a new store",
+   "createFirst": "Create my first store",
+   "stores": "My stores",
+   "searchPh": "Search my stores...",
+   "searchLabel": "Search my stores",
+   "sortLabel": "Sort stores",
+   "sort": {
+    "recent": "Newest",
+    "name": "Name",
+    "status": "Status"
+   },
+   "noMatch": "No store matches your search.",
+   "empty": {
+    "title": "Welcome to SDP",
+    "text": "You haven't created your first store yet. Start now and build your commerce space."
+   },
+   "status": {
+    "active": "Active",
+    "setup": "Being set up",
+    "attention": "Needs attention",
+    "suspended": "Suspended",
+    "rejected": "Not accepted",
+    "deleting": "Being removed"
+   },
+   "info": {
+    "site": "Site status",
+    "domain": "Domain",
+    "kind": "Store type"
+   },
+   "site": {
+    "online": "Online",
+    "offline": "Not published",
+    "suspended": "Suspended"
+   },
+   "dom": {
+    "linked": "Connected",
+    "pending": "Connecting",
+    "rejected": "Refused",
+    "none": "Not connected"
+   },
+   "kind": {
+    "physical": "Physical products",
+    "digital": "Digital products",
+    "unknown": "Not specified"
+   },
+   "reason": {
+    "label": "Message from our team",
+    "suspended": "This store is suspended. Contact support to learn why and have it reactivated.",
+    "rejected": "This request was not accepted. Open support to find out why."
+   },
+   "act": {
+    "open": "Open the store dashboard",
+    "cont": "Continue store setup",
+    "settings": "Site settings",
+    "settingsSetup": "Store settings",
+    "reply": "Reply to our team",
+    "support": "Contact support",
+    "why": "Find out why",
+    "more": "Store actions",
+    "cancel": "Cancel the request",
+    "cancelAsk": "Cancel this request?",
+    "visit": "Open the store website",
+    "opening": "Opening…"
+   },
+   "setupNote": "Our team prepares your store by hand. Nothing is lost if you leave: you will find its status here.",
+   "bar": {
+    "account": "Account",
+    "help": "Help & support"
+   },
+   "menu": {
+    "label": "Account menu",
+    "account": "Account settings",
+    "language": "Language",
+    "theme": "Appearance",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "panel": "Platform dashboard",
+    "workspace": "My workspace"
+   },
+   "bell": {
+    "label": "Notifications",
+    "none": "No new notifications",
+    "count": "%n message(s) waiting for your reply"
+   },
+   "loading": "Loading your stores…",
+   "error": {
+    "title": "We could not load your stores",
+    "text": "Something went wrong while loading your workspace. Please try again."
+   },
+   "openErr": {
+    "notFound": "This store is no longer available on your account.",
+    "notReady": "This store is not ready yet.",
+    "suspended": "This store is suspended. Contact support."
+   }
+  },
+  "workspace": {
+   "label": "My workspace",
+   "title": "Your services space",
+   "sub": "Welcome to SABER DIGITAL PRO. Choose the service you want to work on, and follow all your projects and requests from one place.",
+   "platform": {
+    "badge": "Main product",
+    "name": "E-commerce platform",
+    "text": "Create your store, manage your products, orders and shipping from a single dashboard.",
+    "cta": "Go to My sites"
+   },
+   "svc": {
+    "title": "Our services",
+    "lead": "Integrated digital solutions to support your business growth online."
+   },
+   "explore": "Explore services",
+   "projects": {
+    "title": "My projects & requests",
+    "sub": "Track your service requests and your own projects."
+   },
+   "bar": {
+    "account": "My account",
+    "home": "Public page"
+   }
   }
  },
  "fr": {
@@ -238,7 +372,9 @@
    "register": "Créer votre compte",
    "reset": "Réinitialiser le mot de passe",
    "verify": "Confirmation de l'e-mail",
-   "account": "Mon compte"
+   "account": "Mon compte",
+   "workspace": "Mon espace de travail",
+   "sites": "Mes sites"
   },
   "desc": "Votre espace client SABER DIGITAL PRO.",
   "ui": {
@@ -277,14 +413,20 @@
    "newPasswordPh": "Choisissez un nouveau mot de passe",
    "password2Ph": "Saisissez-le à nouveau",
    "codePh": "000000",
-   "soon": "Pas encore disponible"
+   "soon": "Pas encore disponible",
+   "mysites": "Mes sites",
+   "backHome": "Retour au site public"
   },
   "register": {
    "lead": "Créez un compte pour demander votre boutique et suivre sa mise en place étape par étape.",
    "submit": "Créer mon compte",
    "doneTitle": "Vérifiez votre e-mail",
    "doneBody": "Si cette adresse peut être enregistrée, nous lui avons envoyé un lien de confirmation. Ouvrez le lien, puis connectez-vous. Rien d'autre n'est nécessaire de votre côté.",
-   "doneLogin": "Aller à la connexion"
+   "doneLogin": "Aller à la connexion",
+   "closed": {
+    "title": "L'ouverture des comptes approche",
+    "text": "Nous préparons l'accueil des nouveaux commerçants. Si vous avez déjà un compte, connectez-vous ci-dessous pour ouvrir votre espace."
+   }
   },
   "login": {
    "lead": "Connectez-vous à votre compte sur la plateforme SDP dédiée aux commerçants.",
@@ -297,7 +439,9 @@
    "codeTitle": "Connexion par code",
    "codeLead": "Saisissez votre adresse e-mail : nous vous enverrons un code de connexion.",
    "codeSend": "Envoyer le code",
-   "codeBack": "Se connecter avec un mot de passe"
+   "codeBack": "Se connecter avec un mot de passe",
+   "sitesNote": "Connectez-vous pour créer et gérer votre boutique.",
+   "confirmedNote": "Votre e-mail est confirmé. Connectez-vous pour continuer."
   },
   "reset": {
    "lead": "Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -463,6 +607,130 @@
    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
    "lang": "Langue",
    "brand": "SABER DIGITAL PRO"
+  },
+  "sites": {
+   "label": "Mes sites",
+   "title": "Toutes vos boutiques au même endroit.",
+   "sub": "Créez vos boutiques, gérez vos sites et passez de l'une à l'autre facilement.",
+   "create": "Créer une nouvelle boutique",
+   "createFirst": "Créer ma première boutique",
+   "stores": "Mes boutiques",
+   "searchPh": "Rechercher dans mes boutiques...",
+   "searchLabel": "Rechercher dans mes boutiques",
+   "sortLabel": "Trier les boutiques",
+   "sort": {
+    "recent": "Plus récentes",
+    "name": "Nom",
+    "status": "Statut"
+   },
+   "noMatch": "Aucune boutique ne correspond à votre recherche.",
+   "empty": {
+    "title": "Bienvenue sur SDP",
+    "text": "Vous n'avez pas encore créé votre première boutique. Lancez-vous et créez votre espace de commerce."
+   },
+   "status": {
+    "active": "Active",
+    "setup": "En préparation",
+    "attention": "Action requise",
+    "suspended": "Suspendue",
+    "rejected": "Non acceptée",
+    "deleting": "En suppression"
+   },
+   "info": {
+    "site": "État du site",
+    "domain": "Domaine",
+    "kind": "Type de boutique"
+   },
+   "site": {
+    "online": "En ligne",
+    "offline": "Non publié",
+    "suspended": "Suspendu"
+   },
+   "dom": {
+    "linked": "Connecté",
+    "pending": "Connexion en cours",
+    "rejected": "Refusé",
+    "none": "Non connecté"
+   },
+   "kind": {
+    "physical": "Produits physiques",
+    "digital": "Produits numériques",
+    "unknown": "Non précisé"
+   },
+   "reason": {
+    "label": "Message de notre équipe",
+    "suspended": "Cette boutique est suspendue. Contactez le support pour en connaître la raison et la réactiver.",
+    "rejected": "Cette demande n'a pas été acceptée. Ouvrez le support pour en connaître la raison."
+   },
+   "act": {
+    "open": "Accéder au tableau de bord",
+    "cont": "Poursuivre la préparation",
+    "settings": "Réglages du site",
+    "settingsSetup": "Réglages de la boutique",
+    "reply": "Répondre à l'équipe",
+    "support": "Contacter le support",
+    "why": "Connaître la raison",
+    "more": "Actions de la boutique",
+    "cancel": "Annuler la demande",
+    "cancelAsk": "Annuler cette demande ?",
+    "visit": "Ouvrir le site de la boutique",
+    "opening": "Ouverture…"
+   },
+   "setupNote": "Notre équipe prépare votre boutique à la main. Rien n'est perdu si vous partez : vous retrouverez son état ici.",
+   "bar": {
+    "account": "Compte",
+    "help": "Aide et support"
+   },
+   "menu": {
+    "label": "Menu du compte",
+    "account": "Réglages du compte",
+    "language": "Langue",
+    "theme": "Apparence",
+    "auto": "Auto",
+    "light": "Clair",
+    "dark": "Sombre",
+    "panel": "Tableau de bord de la plateforme",
+    "workspace": "Mon espace de travail"
+   },
+   "bell": {
+    "label": "Notifications",
+    "none": "Aucune nouvelle notification",
+    "count": "%n message(s) en attente de votre réponse"
+   },
+   "loading": "Chargement de vos boutiques…",
+   "error": {
+    "title": "Impossible de charger vos boutiques",
+    "text": "Un problème est survenu lors du chargement de votre espace. Veuillez réessayer."
+   },
+   "openErr": {
+    "notFound": "Cette boutique n'est plus disponible sur votre compte.",
+    "notReady": "Cette boutique n'est pas encore prête.",
+    "suspended": "Cette boutique est suspendue. Contactez le support."
+   }
+  },
+  "workspace": {
+   "label": "Mon espace de travail",
+   "title": "Votre espace de services",
+   "sub": "Bienvenue sur SABER DIGITAL PRO. Choisissez le service sur lequel vous souhaitez travailler et suivez tous vos projets et demandes depuis un seul endroit.",
+   "platform": {
+    "badge": "Produit principal",
+    "name": "Plateforme e-commerce",
+    "text": "Créez votre boutique, gérez vos produits, vos commandes et vos expéditions depuis un seul tableau de bord.",
+    "cta": "Accéder à Mes sites"
+   },
+   "svc": {
+    "title": "Nos services",
+    "lead": "Des solutions numériques intégrées pour soutenir la croissance de votre activité en ligne."
+   },
+   "explore": "Découvrir les services",
+   "projects": {
+    "title": "Mes projets et demandes",
+    "sub": "Suivez vos demandes de services et vos projets."
+   },
+   "bar": {
+    "account": "Mon compte",
+    "home": "Page publique"
+   }
   }
  },
  "ar": {
@@ -471,7 +739,9 @@
    "register": "إنشاء حسابك",
    "reset": "استعادة كلمة المرور",
    "verify": "تأكيد بريدك الإلكتروني",
-   "account": "حسابي"
+   "account": "حسابي",
+   "workspace": "مساحة عملي",
+   "sites": "مواقعي"
   },
   "desc": "منطقة العميل في SABER DIGITAL PRO.",
   "ui": {
@@ -510,14 +780,20 @@
    "newPasswordPh": "اختر كلمة مرور جديدة",
    "password2Ph": "أعد إدخال كلمة المرور",
    "codePh": "000000",
-   "soon": "غير متاح بعد"
+   "soon": "غير متاح بعد",
+   "mysites": "مواقعي",
+   "backHome": "العودة إلى الصفحة العامة"
   },
   "register": {
    "lead": "أنشئ حساباً لتطلب متجرك وتتابع تجهيزه خطوة بخطوة.",
    "submit": "إنشاء حسابي",
    "doneTitle": "تحقّق من بريدك",
    "doneBody": "إن كان هذا العنوان قابلاً للتسجيل فقد أرسلنا إليه رابط تأكيد. افتح الرابط ثم سجّل الدخول. لا يلزمك شيء آخر.",
-   "doneLogin": "الانتقال إلى تسجيل الدخول"
+   "doneLogin": "الانتقال إلى تسجيل الدخول",
+   "closed": {
+    "title": "فتح الحسابات الجديدة قريباً",
+    "text": "نُجهّز استقبال التجّار الجدد. إن كان لديك حساب، سجّل الدخول من الزر أدناه لتفتح مساحتك."
+   }
   },
   "login": {
    "lead": "ادخل إلى حسابك في منصة SDP الخاصة بالتجار.",
@@ -530,7 +806,9 @@
    "codeTitle": "الدخول برمز",
    "codeLead": "أدخل بريدك الإلكتروني وسنرسل إليك رمز دخول.",
    "codeSend": "إرسال الرمز",
-   "codeBack": "الدخول بكلمة المرور"
+   "codeBack": "الدخول بكلمة المرور",
+   "sitesNote": "سجّل الدخول لإنشاء متجرك وإدارته.",
+   "confirmedNote": "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة."
   },
   "reset": {
    "lead": "اكتب بريدك الإلكتروني وسنرسل إليك رابطاً لاختيار كلمة مرور جديدة.",
@@ -563,7 +841,7 @@
     "cancelAsk": "هل تريد إلغاء هذا الطلب؟",
     "open": "افتح لوحة التحكم",
     "ownerNote": "تدخل إلى لوحة التحكم بكلمة مرور المالك التي اخترتها عند تثبيت متجرك.",
-    "manual": "يجهّز فريقنا متجرك يدوياً خطوة بخطوة. ستظهر حالته هنا فور تغيّرها.",
+    "manual": "يُعدّ فريقنا متجرك يدوياً خطوة بخطوة. ستظهر حالته هنا فور تغيّرها.",
     "domain": "النطاق",
     "requestedOn": "تاريخ الطلب"
    },
@@ -591,7 +869,7 @@
    },
    "request": {
     "title": "اطلب متجراً",
-    "lead": "أخبرنا بما تحتاجه. يجهّز فريقنا متجرك يدوياً ويردّ على الطلب.",
+    "lead": "أخبرنا بما تحتاجه. يُعدّ فريقنا متجرك يدوياً ويردّ على الطلب.",
     "name": "اسم المتجر",
     "sub": "اسم قصير للعنوان",
     "subHint": "أحرف لاتينية وأرقام وشرطات، من 3 إلى 40 خانة.",
@@ -696,6 +974,130 @@
    "alt": "حاسوب محمول يعرض متجراً إلكترونياً مع صفحة منتج ومخطط مبيعات",
    "lang": "اللغة",
    "brand": "SABER DIGITAL PRO"
+  },
+  "sites": {
+   "label": "مواقعي",
+   "title": "كل متاجرك في مكان واحد.",
+   "sub": "أنشئ متاجرك، أدر مواقعك، وانتقل بينها بسهولة.",
+   "create": "إنشاء متجر جديد",
+   "createFirst": "إنشاء متجري الأول",
+   "stores": "متاجري",
+   "searchPh": "بحث في متاجري...",
+   "searchLabel": "بحث في متاجري",
+   "sortLabel": "فرز المتاجر",
+   "sort": {
+    "recent": "الأحدث",
+    "name": "الاسم",
+    "status": "الحالة"
+   },
+   "noMatch": "لا يوجد متجر يطابق بحثك.",
+   "empty": {
+    "title": "مرحباً بك في SDP",
+    "text": "لم تنشئ متجرك الأول بعد. ابدأ الآن وأنشئ مساحة تجارتك."
+   },
+   "status": {
+    "active": "نشط",
+    "setup": "قيد الإعداد",
+    "attention": "يحتاج تدخلاً",
+    "suspended": "متوقف",
+    "rejected": "غير مقبول",
+    "deleting": "قيد الحذف"
+   },
+   "info": {
+    "site": "حالة الموقع",
+    "domain": "الدومين",
+    "kind": "نوع المتجر"
+   },
+   "site": {
+    "online": "متصل",
+    "offline": "غير منشور",
+    "suspended": "موقوف"
+   },
+   "dom": {
+    "linked": "مربوط",
+    "pending": "قيد الربط",
+    "rejected": "مرفوض",
+    "none": "غير مربوط"
+   },
+   "kind": {
+    "physical": "منتجات مادية",
+    "digital": "منتجات رقمية",
+    "unknown": "غير محدد"
+   },
+   "reason": {
+    "label": "رسالة من فريقنا",
+    "suspended": "هذا المتجر متوقف. تواصل مع الدعم لمعرفة السبب وإعادة تفعيله.",
+    "rejected": "لم يُقبل هذا الطلب. افتح الدعم لمعرفة السبب."
+   },
+   "act": {
+    "open": "الدخول إلى لوحة المتجر",
+    "cont": "متابعة إعداد المتجر",
+    "settings": "إعدادات الموقع",
+    "settingsSetup": "إعدادات المتجر",
+    "reply": "الرد على الفريق",
+    "support": "التواصل مع الدعم",
+    "why": "معرفة السبب",
+    "more": "إجراءات المتجر",
+    "cancel": "إلغاء الطلب",
+    "cancelAsk": "إلغاء هذا الطلب؟",
+    "visit": "فتح موقع المتجر",
+    "opening": "جارٍ الفتح…"
+   },
+   "setupNote": "يُعدّ فريقنا متجرك يدوياً. لا يضيع شيء إن غادرت الصفحة: ستجد حالته هنا.",
+   "bar": {
+    "account": "الحساب",
+    "help": "المساعدة والدعم"
+   },
+   "menu": {
+    "label": "قائمة الحساب",
+    "account": "إعدادات الحساب",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "auto": "تلقائي",
+    "light": "فاتح",
+    "dark": "داكن",
+    "panel": "لوحة المنصة",
+    "workspace": "مساحة عملي"
+   },
+   "bell": {
+    "label": "الإشعارات",
+    "none": "لا توجد إشعارات جديدة",
+    "count": "%n رسالة بانتظار ردّك"
+   },
+   "loading": "جارٍ تحميل متاجرك…",
+   "error": {
+    "title": "تعذّر تحميل متاجرك",
+    "text": "حدثت مشكلة أثناء تحميل مساحة عملك. حاول مرة أخرى."
+   },
+   "openErr": {
+    "notFound": "لم يعد هذا المتجر متاحاً في حسابك.",
+    "notReady": "هذا المتجر ليس جاهزاً بعد.",
+    "suspended": "هذا المتجر متوقف. تواصل مع الدعم."
+   }
+  },
+  "workspace": {
+   "label": "مساحة عملي",
+   "title": "مساحة خدماتك",
+   "sub": "مرحباً بك في SABER DIGITAL PRO. اختر الخدمة التي تريد العمل عليها، وتابع جميع مشاريعك وطلباتك من مكان واحد.",
+   "platform": {
+    "badge": "المنتج الرئيسي",
+    "name": "منصة التجارة الإلكترونية",
+    "text": "أنشئ متجرك، أدر منتجاتك وطلباتك وشحنك من لوحة تحكم واحدة.",
+    "cta": "الدخول إلى مواقعي"
+   },
+   "svc": {
+    "title": "خدماتنا",
+    "lead": "حلول رقمية متكاملة لدعم نمو أعمالك على الإنترنت."
+   },
+   "explore": "استعراض الخدمات",
+   "projects": {
+    "title": "مشاريعي وطلباتي",
+    "sub": "متابعة طلبات الخدمات والمشاريع الخاصة بك."
+   },
+   "bar": {
+    "account": "حسابي",
+    "home": "الصفحة العامة"
+   }
   }
  }
 }

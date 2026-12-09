@@ -11,7 +11,7 @@ function start(opts) {
   const apiPort = opts.apiPort, webPort = opts.webPort, root = opts.root;
   const S = { users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, staffFail: false, log: [] };
   const uid = () => crypto.randomUUID();
-  const reset = () => { S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.log = []; };
+  const reset = () => { S.opens = []; S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.wsFail = false; S.log = []; };
   const json = (res, code, obj, extra) => { res.writeHead(code, Object.assign({ "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS" }, extra || {})); res.end(obj == null ? "" : JSON.stringify(obj)); };
   const issue = (u) => {
     const at = "mock." + u.id + "." + crypto.randomBytes(6).toString("hex"), rt = "rt." + crypto.randomBytes(8).toString("hex");
@@ -25,6 +25,8 @@ function start(opts) {
     if (s.status === "requested") return s.ticket === "open" ? "received" : s.ticket === "waiting" ? "waiting" : "review";
     if (s.status === "provisioning") return "provisioning";
     if (s.status === "active") return /^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(s.origin || "") ? "ready" : "provisioning";
+    if (s.status === "suspended") return "suspended";
+    if (s.status === "deleting") return "deleting";
     if (s.status === "deleted") return s.ticket === "rejected" ? "rejected" : "cancelled";
     return "review";
   };
@@ -45,9 +47,25 @@ function start(opts) {
       if (md !== "platform") { if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(dm)) return err("bad_domain"); } else dm = "";
       if (sb && S.sites.some((s) => s.sub === sb && s.status !== "deleted")) return err("sub_taken");
       if (mine.filter((s) => ["requested", "provisioning"].includes(s.status)).length >= 3) return err("too_many_open");
-      const s = { id: uid(), owner: u.id, name: nm, sub: sb || null, domain: dm || null, mode: md, status: "requested", ticket: "new", origin: null, created_at: new Date().toISOString() };
+      const s = { id: uid(), owner: u.id, name: nm, sub: sb || null, domain: dm || null, mode: md, kind: kd, dstatus: md === "platform" ? "none" : "requested", status: "requested", ticket: "new", origin: null, created_at: new Date().toISOString() };
       S.sites.push(s); S.tickets.push({ id: uid(), owner: u.id, site: s.id, num: S.tickets.length + 1, kind: "site_create", subject: "طلب موقع: " + nm, status: "new", created_at: s.created_at, messages: [{ author: "customer", body: nm, created_at: s.created_at }] });
       return { ok: true, site_id: s.id, ticket_num: S.tickets.length, stage: "review" };
+    }
+    if (name === "portal_workspace") {   /* محاكاة portal.sql §8: لا origin في القائمة؛ reason لمرحلة waiting فقط؛ kind=ask لا يُرجَع */
+      const sites = mine.filter((s) => stageOf(s) !== "cancelled").slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map((s) => {
+        const st = stageOf(s), o = { id: s.id, name: s.name, stage: st, domain_mode: s.mode, domain_status: s.dstatus || "none", created_at: s.created_at };
+        if (s.kind === "physical" || s.kind === "digital") o.kind = s.kind;
+        const dm = s.domain || (st === "ready" ? new URL(s.origin).hostname : null); if (dm) o.domain = dm;
+        if (st === "waiting") { const t = S.tickets.find((x) => x.site === s.id); const m = t && t.messages.filter((x) => x.author === "admin").pop(); if (m) o.reason = m.body; }
+        return o;
+      });
+      return { ok: true, sites, waiting: S.tickets.filter((t) => t.owner === u.id && t.status === "waiting").length };
+    }
+    if (name === "portal_site_open") {
+      S.opens = (S.opens || []).concat([String(a.p_site)]);
+      const s = mine.find((x) => x.id === a.p_site); if (!s) return err("not_found");
+      const st = stageOf(s); if (st === "suspended") return err("suspended"); if (st !== "ready") return err("not_ready");
+      return { ok: true, origin: s.origin };
     }
     if (name === "portal_cancel_request") { const s = mine.find((x) => x.id === a.p_site && x.status === "requested"); if (!s) return err("not_found"); s.status = "deleted"; s.ticket = "resolved"; return { ok: true }; }
     if (name === "portal_my_tickets") return { ok: true, tickets: S.tickets.filter((t) => t.owner === u.id).slice().reverse().map((t) => ({ id: t.id, num: t.num, kind: t.kind, subject: t.subject, status: t.status, site_id: t.site, created_at: t.created_at, updated_at: t.created_at, messages: t.messages })) };
@@ -68,7 +86,22 @@ function start(opts) {
     if (req.method === "OPTIONS") return json(res, 204, null);
     S.log.push(req.method + " " + p);
     if (p === "/__mock/reset") { reset(); return json(res, 200, { ok: true }); }
-    if (p === "/__mock/set") { if (url.searchParams.has("stafffail")) S.staffFail = url.searchParams.get("stafffail") === "1"; for (const k of ["google", "apple"]) if (url.searchParams.has(k)) S.settings[k] = url.searchParams.get(k) === "1"; return json(res, 200, S.settings); }
+    if (p === "/__mock/set") { if (url.searchParams.has("stafffail")) S.staffFail = url.searchParams.get("stafffail") === "1"; if (url.searchParams.has("wsfail")) S.wsFail = url.searchParams.get("wsfail") === "1"; for (const k of ["google", "apple"]) if (url.searchParams.has(k)) S.settings[k] = url.searchParams.get(k) === "1"; return json(res, 200, S.settings); }
+    if (p === "/__mock/seed") {   /* ينشئ مستخدماً مؤكَّداً (إن لم يوجد) ومتاجره مباشرةً: ?email=..&data=[{name,status,ticket,origin,domain,mode,dstatus,kind,created_at,reason,pw}] */
+      const em = String(url.searchParams.get("email") || "").toLowerCase(); let u = byEmail(em);
+      if (!u) { u = { id: uid(), email: em, password: "Passw0rd!x", confirmed: true, otp: "246810" }; S.users[u.id] = u; }
+      let arr = []; try { arr = JSON.parse(url.searchParams.get("data") || "[]"); } catch (e) { arr = []; }
+      arr.forEach((d, i) => {
+        const s = { id: uid(), owner: u.id, name: d.name || "Store " + i, sub: null, domain: d.domain || null, mode: d.mode || "platform", kind: d.kind || "ask", dstatus: d.dstatus || "none", status: d.status || "requested", ticket: d.ticket || "new", origin: d.origin || null, created_at: d.created_at || new Date(Date.now() - i * 60000).toISOString() };
+        S.sites.push(s);
+        const t = { id: uid(), owner: u.id, site: s.id, num: S.tickets.length + 1, kind: "site_create", subject: "طلب موقع: " + s.name, status: s.ticket === "waiting" ? "waiting" : s.ticket === "open" ? "open" : "new", created_at: s.created_at, messages: [{ author: "customer", body: s.name, created_at: s.created_at }] };
+        if (d.reason) t.messages.push({ author: "admin", body: d.reason, created_at: s.created_at });
+        S.tickets.push(t);
+      });
+      return json(res, 200, { ok: true, ids: S.sites.filter((x) => x.owner === u.id).map((x) => x.id) });
+    }
+    if (p === "/__mock/setstatus") { const s = S.sites.find((x) => x.id === url.searchParams.get("id")); if (!s) return json(res, 404, { ok: false }); for (const k of ["status", "ticket", "origin"]) if (url.searchParams.has(k)) s[k] = url.searchParams.get(k); return json(res, 200, { ok: true, stage: stageOf(s) }); }
+    if (p === "/__mock/opens") return json(res, 200, S.opens || []);
     if (p === "/__mock/otp") { const u = byEmail(url.searchParams.get("email")); return json(res, 200, { code: u ? u.otp : null }); }
     if (p === "/__mock/log") return json(res, 200, S.log);
     if (/^\/__mock\/(activate|provision|reject|reply)$/.test(p)) {
@@ -119,7 +152,7 @@ function start(opts) {
     }
     /* ── PostgREST rpc ── */
     const m = /^\/rest\/v1\/rpc\/((?:portal_[a-z_]+)|staff_me)$/.exec(p);
-    if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); if (m[1] === "staff_me" && S.staffFail) return json(res, 500, { code: "XX000", message: "boom" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
+    if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); if (m[1] === "staff_me" && S.staffFail) return json(res, 500, { code: "XX000", message: "boom" }); if (m[1] === "portal_workspace" && S.wsFail) return json(res, 404, { code: "PGRST202", message: "Could not find the function" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
     json(res, 404, { error: "not_found" });
   });
 

@@ -1,0 +1,70 @@
+Output format is unaligned.
+CREATE TABLE
+INSERT 0 13
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 3
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+RESULT|W1.anon-denied.portal_workspace|PASS|ERR[42501]:permission denied for function portal_workspace
+RESULT|W1.anon-denied.portal_site_open|PASS|ERR[42501]:permission denied for function portal_site_open
+RESULT|W1.privileges|PASS|
+RESULT|W2.workspace-needs-confirmed.1|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|W2.open-needs-confirmed.1|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|W2.workspace-needs-confirmed.2|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|W2.open-needs-confirmed.2|PASS|{"ok": false, "error": "email_not_confirmed"}
+RESULT|W3.new-user-empty|PASS|{"ok": true, "sites": [], "waiting": 0}
+RESULT|W3.read-creates-no-customer|PASS|
+RESULT|W4.one-store-review-physical|PASS|{"ok": true, "sites": [{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"}], "waiting": 0}
+RESULT|W4.keys-whitelist|PASS|{"ok": true, "sites": [{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"}], "waiting": 0}
+RESULT|W4.no-secret-or-origin-words|PASS|{"ok": true, "sites": [{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"}], "waiting": 0}
+RESULT|W4.top-level-keys|PASS|{"ok": true, "sites": [{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"}], "waiting": 0}
+RESULT|W5.B-sees-nothing-of-A|PASS|{"ok": true, "sites": [], "waiting": 0}
+RESULT|W5.B-open-A-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|W5.A-open-own-not-ready|PASS|{"ok": false, "error": "not_ready"}
+RESULT|W5.unknown-and-foreign-look-identical|PASS|
+RESULT|W5.null-site-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|W5.A-open-unowned-seed-site-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|W5.B-open-unowned-seed-site-not_found|PASS|{"ok": false, "error": "not_found"}
+RESULT|W5.malformed-id-rejected-by-type|PASS|ERR[22P02]:invalid input syntax for type uuid: "x' or '1'='1"
+RESULT|W5.direct-table-read-still-closed|PASS|
+RESULT|W6.stage.requested+new+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "review", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"} | {"ok": false, "error": "not_ready"}
+RESULT|W6.stage.requested+open+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "received", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"} | {"ok": false, "error": "not_ready"}
+RESULT|W6.stage.requested+waiting+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "waiting", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"} | {"ok": false, "error": "not_ready"}
+RESULT|W6.stage.provisioning+open+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"} | {"ok": false, "error": "not_ready"}
+RESULT|W6.stage.active+resolved+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "not_r
+RESULT|W6.stage.active+resolved+http://shop.example|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "not_r
+RESULT|W6.stage.active+resolved+https://shop.example/x|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "not_r
+RESULT|W6.stage.active+resolved+https://shop.example|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "ready", "domain": "shop.example", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": tru
+RESULT|W6.stage.suspended+resolved+https://shop.example|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "suspended", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "suspende
+RESULT|W6.stage.deleting+resolved+https://shop.example|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "deleting", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "not_ready
+RESULT|W6.stage.deleted+rejected+no-origin|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "rejected", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"} | {"ok": false, "error": "not_ready
+RESULT|W6.stage.deleted+resolved+no-origin|PASS|absent | {"ok": false, "error": "not_ready"}
+RESULT|W7.ready-shows-host-only|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "ready", "domain": "shop.example", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"}
+RESULT|W7.own-domain-and-status|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "ready", "domain": "my-brand.example.com", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "own", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "connected"}
+RESULT|W7.not-ready-no-domain-key|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "provisioning", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"}
+RESULT|W8.reason-last-visible-team-message|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "waiting", "reason": "الرد الظاهر الأول", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status"
+RESULT|W8.internal-never-leaks|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "waiting", "reason": "الرد الظاهر الأول", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status"
+RESULT|W8.no-reason-outside-waiting|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "received", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"}
+RESULT|W8.suspended-has-no-reason-text|PASS|{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "suspended", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+00:00", "domain_status": "none"}
+RESULT|W9.waiting-count-A|PASS|{"ok": true, "sites": [{"id": "3e3e45da-8a25-4d49-a2f1-bb2ebef78e05", "kind": "physical", "name": "متجر أ", "stage": "waiting", "reason": "الرد الظاهر الأول", "created_at": "2026-12-08T23:08:41.338246+00:00", "domain_mode": "platform", "activated_at": "2026-12-08T23:08:41.338246+
+RESULT|W9.waiting-count-B-zero|PASS|{"ok": true, "sites": [], "waiting": 0}
+RESULT|W10.three-stores-newest-first|PASS|{"ok": true, "sites": [{"id": "2b5e3ff4-c660-4188-8f0a-319109625ea3", "name": "متجر غير محدد", "stage": "review", "created_at": "2026-12-08T23:10:41.338246+00:00", "domain_mode": "platform", "domain_status": "none"}, {"id": "5c65f5a8-7f34-4276-a76a-46cb38aad8dc", "kind": "digital", "name"
+RESULT|W10.kind-digital|PASS|
+RESULT|W10.kind-ask-not-returned|PASS|
+RESULT|W10.tampered-kind-dropped|PASS|
+RESULT|W11.no-writes|PASS|4/6/5/19 -> 4/6/5/19
+RESULT|W12.B-sees-linked-site|PASS|{"ok": true, "sites": [{"id": "e0000000-0000-0000-0000-00000000000b", "name": "SITE-B", "stage": "ready", "domain": "site-b.example", "created_at": "2026-12-08T23:08:41.272079+00:00", "domain_mode": "
+RESULT|W12.B-opens-own-ready-site|PASS|{"ok": true, "origin": "https://site-b.example"}
+RESULT|W12.A-still-cannot-open-B-site|PASS|{"ok": false, "error": "not_found"}
+
