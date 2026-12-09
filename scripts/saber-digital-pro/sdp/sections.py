@@ -99,13 +99,15 @@ def _gate(lang, page):
 def platform(c, A, ctx):
     """بطاقة منصة التجارة الإلكترونية الرئيسية في الصفحة العامة (تُعرض فقط حين تكون صفحات الحساب مبنيّة، فهي تحتاج إليها)."""
     if not ACCOUNT: return ""
-    page, lang = ctx; p = c["platform"]
+    page, lang = ctx; p = c["platform"]; h = p["hl"]
     login, sites = _gate(lang, page); more = rel_to(lang, "ecommerce", page)
     pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in p["points"])
     return f'''<section class="sec band plat" id="platform" aria-labelledby="h-platform"><div class="wrap"><div class="plat-card rv">
-<div class="pl-copy"><span class="plat-badge">{esc(p["badge"])}</span><p class="eyebrow">{esc(p["eyebrow"])}</p><h2 class="h2" id="h-platform">{em(p["title"])}</h2><p class="lead">{esc(p["lead"])}</p><ul class="checks">{pts}</ul>
+<div class="pl-copy"><span class="plat-badge">{esc(p["badge"])}</span><p class="eyebrow">{esc(p["eyebrow"])}</p><h2 class="h2" id="h-platform">{em(p["title"])}</h2><p class="lead">{esc(p["lead"])}</p>
+<div class="pl-hl rv"><span class="hl-badge">{esc(h["badge"])}</span><h3>{esc(h["t"])}</h3><p>{esc(h["d"])}</p></div>
+<ul class="checks">{pts}</ul>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
-<figure class="pl-fig"><img src="{A}img/acct-hero.webp" width="550" height="396" alt="{esc(p["alt"])}" loading="lazy" decoding="async"></figure></div></div></section>'''
+<figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
 
 def ecom_hero(c, A, ctx):
     page, lang = ctx; h = c["ecom"]["hero"]; p = c["platform"]

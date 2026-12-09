@@ -618,9 +618,15 @@
       "Your own domain or a platform subdomain"
     ],
     "cta": "Create a store",
-    "more": "Discover the platform",
+    "more": "Discover everything the platform offers",
     "note": "You will be asked to sign in first.",
-    "alt": "A laptop showing an online store with a product page and sales chart"
+    "alt": "A laptop showing an online store with a product page and sales chart",
+    "hl": {
+      "badge": "Key feature",
+      "t": "Advanced order form",
+      "d": "A smart order form built into order management, with colors and look you can customize to match your store's design."
+    },
+    "altCard": "The order form on a phone: name, phone, province, commune, order total and the order button"
   },
   "ecom": {
     "meta": {

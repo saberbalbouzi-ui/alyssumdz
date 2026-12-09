@@ -17,7 +17,7 @@ ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-n
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"),
           "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
-          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg")}
+          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-order.webp": ("img", "plat-order.webp")}
 
 # رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
 _ICO = {

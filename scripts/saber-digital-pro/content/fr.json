@@ -618,9 +618,15 @@
       "Votre propre domaine ou un sous-domaine de la plateforme"
     ],
     "cta": "Créer une boutique",
-    "more": "Découvrir la plateforme",
+    "more": "Découvrir toutes les possibilités de la plateforme",
     "note": "On vous demandera d'abord de vous connecter.",
-    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes"
+    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
+    "hl": {
+      "badge": "Fonction clé",
+      "t": "Formulaire de commande avancé",
+      "d": "Un formulaire de commande intelligent, intégré à la gestion des commandes, dont les couleurs et l'apparence se personnalisent pour s'accorder au design de votre boutique."
+    },
+    "altCard": "Le formulaire de commande sur mobile : nom, téléphone, wilaya, commune, total de la commande et bouton de commande"
   },
   "ecom": {
     "meta": {
