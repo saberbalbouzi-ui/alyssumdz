@@ -45,6 +45,10 @@ def build_site():
         for page in ACCOUNT_PAGES:                            # noindex: لا تدخل seo-urls.txt
             for lang in LANGS:
                 files[page_dir(lang, page) + "/index.html"] = render_account_page(page, lang, ver, aver).encode("utf-8")
+    demo = HERE / "demo"                                       # معاينتان حيّتان ثابتتان لصفحة /ecommerce/ (تُجمَّعان بـmake-demo.py): تُنسخ كما هي ويفحصها --check
+    if demo.is_dir():
+        for p in sorted(demo.rglob("*")):
+            if p.is_file(): files["demo/" + p.relative_to(demo).as_posix()] = p.read_bytes()
     files["seo-urls.txt"] = ("\n".join(page_url(l, p) for p in reg if p.get("indexable") for l in LANGS) + "\n").encode("utf-8")
     files["assets/favicon.svg"] = FAVICON.encode("utf-8")
     return files, ver

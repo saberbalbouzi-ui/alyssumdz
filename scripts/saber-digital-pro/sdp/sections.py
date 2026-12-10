@@ -114,7 +114,7 @@ def platform(c, A, ctx):
 <figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
 
 SHOT_SIZE = {"dash": (1100, 814), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
-             "landing": (600, 1298), "form": (600, 1743)}
+             "landing": (600, 1577), "form": (600, 1743)}
 # أبعاد لقطة النموذج الفرنسية (بطاقات العرض بثلاثة أسطر فتطول قليلاً)
 SHOT_SIZE_FR = {"form": (600, 1775)}
 # مصدر مقرّب للهاتف (التخطيط الطبيعي للوحة على الشاشة الصغيرة، نص مقروء عند عرض 390): <picture> بمصدر ≤700px
@@ -164,12 +164,29 @@ def ecom_hero(c, A, ctx):
 <div class="hr"><div class="estage s-hero">{_bf(c, A, "dash", True, lang)}<div class="eov o1">{_ph(c, A, "form", lang=lang)}</div></div></div>
 </div></div></section>'''
 
+def _demo(A, kind, lang):
+    """رابط صفحة المعاينة التجريبية الثابتة (demo/form-*.html أو demo/tpl-*.html): العربية للعربية، والفرنسية للفرنسية والإنجليزية."""
+    return f'{A[:-len("assets/")]}demo/{kind}-{"ar" if lang == "ar" else "fr"}.html'
+
 def ecom_landing(c, A, ctx):
-    p = c["ecom"]["landing"]; lang = ctx[1]
+    p = c["ecom"]["landing"]; lang = ctx[1]; d = p["dlg"]
+    img, _ = _shot(c, A, "landing", False, lang)
+    btn = (f'<a class="btn primary demo-open" href="{_demo(A, "tpl", lang)}" target="_blank" rel="noopener" data-demo-open="tpl" id="ecom-preview-tpl" data-title="{esc(d["title"])}" data-phone="{esc(d["phone"])}" '
+           f'data-desktop="{esc(d["desktop"])}" data-close="{esc(d["close"])}" data-newtab="{esc(d["newtab"])}" data-frame="{esc(d["frame"])}">{esc(p["preview"])}{ic("arrow","arr")}</a>')
+    phone = f'<figure class="ph"><div class="ph-s">{img}</div><figcaption>{esc(p["sample"])}</figcaption>{btn}<p class="pv-note">{esc(p["previewNote"])}</p></figure>'
     return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
 <div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
-<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{_ph(c, A, "landing", False, p["sample"], lang)}</div></div></div>
+<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{phone}</div></div></div>
 </div></div></section>'''
+
+def _live(c, A, lang):
+    """معاينة حيّة لنموذج الطلب الحقيقي داخل إطار هاتف: اللقطة تظهر أولاً (وتبقى إن تعذّر التحميل)، والإطار كسول من الأصل نفسه، وsite.js يكشفه بعد جاهزيته."""
+    o = c["ecom"]["order"]; page = _demo(A, "form", lang)
+    img, _ = _shot(c, A, "form", False, lang)
+    img = img.replace("<img ", '<img class="live-poster" ', 1)
+    return (f'<figure class="ph live" data-live><div class="ph-s live-s">{img}'
+            f'<iframe class="live-frame" src="{page}?p=leather-bag&amp;embed=1" title="{esc(o["liveTitle"])}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>'
+            f'<figcaption>{esc(o["liveCap"])} <span class="live-note">{esc(o["liveNote"])}</span> <a href="{page}" target="_blank" rel="noopener">{esc(o["liveOpen"])}</a></figcaption></figure>')
 
 def ecom_order(c, A, ctx):
     page, lang = ctx; p = c["ecom"]["order"]
@@ -177,7 +194,7 @@ def ecom_order(c, A, ctx):
     return f'''<section class="sec ecs esh band" id="order" aria-labelledby="h-order"><div class="wrap"><div class="sg rev">
 <div class="stx">{_txt("h-order", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}
 <div class="cta-row rv"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-mid">{esc(p["cta"])}{ic("arrow","arr")}</a></div></div>
-<div class="svis"><div class="duo">{_ph(c, A, "form", lang=lang)}<div class="duo-b">{_bf(c, A, "orders", False, lang)}</div></div></div>
+<div class="svis"><div class="duo">{_live(c, A, lang)}<div class="duo-b">{_bf(c, A, "orders", False, lang)}</div></div></div>
 </div></div></section>'''
 
 def ecom_builder(c, A, ctx):

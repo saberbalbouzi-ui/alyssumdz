@@ -671,14 +671,24 @@
         },
         {
           "t": "Un design qui met le produit en valeur",
-          "d": "Une seule couleur, de grands titres et une photo de produit détourée, ou partez d'un modèle prêt de la plateforme et remplacez les textes d'exemple par vos mots et vos photos."
+          "d": "Partez d'un modèle prêt de la plateforme, ou composez une page d'une seule couleur avec de grands titres et une photo de produit détourée, puis remplacez les textes d'exemple par vos mots et vos photos."
         },
         {
           "t": "Des commandes avec leur source",
           "d": "Chaque commande venue d'une page de vente apparaît dans la liste des commandes avec le nom de la page d'origine."
         }
       ],
-      "sample": "Démonstration avec contenu d'exemple"
+      "sample": "Modèle prêt de la plateforme",
+      "preview": "Aperçu en direct du modèle",
+      "previewNote": "Parcourez le modèle comme le verra votre visiteur. Le contenu est un exemple, et les boutons et liens sont désactivés dans l'aperçu.",
+      "dlg": {
+        "title": "Aperçu du modèle",
+        "phone": "Mobile",
+        "desktop": "Ordinateur",
+        "close": "Fermer",
+        "newtab": "Ouvrir en pleine page",
+        "frame": "Aperçu en direct d'un modèle de page de vente prêt de la plateforme"
+      }
     },
     "order": {
       "eyebrow": "Formulaire de commande",
@@ -706,7 +716,11 @@
           "d": "Personnalisez les couleurs et l'apparence du formulaire depuis les réglages du tableau de bord."
         }
       ],
-      "cta": "Créer une boutique"
+      "cta": "Créer une boutique",
+      "liveCap": "Essayez le formulaire vous-même : choisissez l'offre et la livraison, et regardez le total changer.",
+      "liveNote": "Aperçu de démonstration : aucune commande n'est envoyée.",
+      "liveOpen": "Ouvrir en pleine page",
+      "liveTitle": "Aperçu en direct du formulaire de commande : essayez-le"
     },
     "builder": {
       "eyebrow": "Créateur de pages",
@@ -841,8 +855,8 @@
         "cap": "Tableau de bord · Extensions"
       },
       "landing": {
-        "alt": "Page de vente sur mobile en une seule couleur : grand titre, casque détouré avec ombre légère, prix, bouton « Commander » et trois atouts",
-        "cap": "Page de vente sur mobile"
+        "alt": "Modèle prêt de la plateforme sur mobile : bandeau promo, en-tête avec logo et panier, grand titre et bouton « Découvrir la collection », montre dans une arche dorée",
+        "cap": "Modèle prêt de la plateforme"
       },
       "form": {
         "alt": "Le formulaire de commande sur téléphone : deux cartes d'offres (1 pièce, 2 pièces avec 10 % d'économie), puis nom, téléphone, wilaya, commune et choix de livraison (à domicile ou au bureau de la société de livraison) avec les frais et le total",

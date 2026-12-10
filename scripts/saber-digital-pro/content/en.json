@@ -671,14 +671,24 @@
         },
         {
           "t": "A design that showcases your product",
-          "d": "One color, big headlines and a cut-out product photo, or start from a ready-made platform template and replace the sample text with your own words and photos."
+          "d": "Start from a ready-made platform template, or build a page in a single color with big headlines and a cut-out product photo, then replace the sample text with your own words and photos."
         },
         {
           "t": "Orders arrive with their source",
           "d": "Every order coming from a landing page shows in the orders list with the name of the page it came from."
         }
       ],
-      "sample": "Demo with sample content"
+      "sample": "Ready-made platform template",
+      "preview": "Live template preview",
+      "previewNote": "Browse the template the way your visitor sees it. The content is sample content, and buttons and links are disabled in the preview.",
+      "dlg": {
+        "title": "Template preview",
+        "phone": "Phone",
+        "desktop": "Desktop",
+        "close": "Close",
+        "newtab": "Open full page",
+        "frame": "Live preview of a ready-made platform landing template (the interface is shown in French)"
+      }
     },
     "order": {
       "eyebrow": "Order form",
@@ -706,7 +716,11 @@
           "d": "Customize the form's colors and look from the dashboard settings to match your design."
         }
       ],
-      "cta": "Create a store"
+      "cta": "Create a store",
+      "liveCap": "Try the form yourself: pick the offer and the delivery, and watch the total change (the interface is shown in French).",
+      "liveNote": "Demo preview: no order is sent.",
+      "liveOpen": "Open full page",
+      "liveTitle": "Live preview of the order form: try it yourself (the interface is shown in French)"
     },
     "builder": {
       "eyebrow": "Page builder",
@@ -841,8 +855,8 @@
         "cap": "Dashboard · Add-ons"
       },
       "landing": {
-        "alt": "Landing page on mobile in a single color: big headline, cut-out headphones with a soft shadow, price, an order button and three benefits (the interface is shown in French)",
-        "cap": "Landing page on mobile"
+        "alt": "Ready-made platform template on mobile: promo bar, header with logo and cart, big headline and a \"Discover the collection\" button, a watch inside a golden arch (the interface is shown in French)",
+        "cap": "Ready-made platform template"
       },
       "form": {
         "alt": "The order form on a phone: two offer cards (1 piece, 2 pieces saving 10%), then name, phone, province, commune and the delivery choice (home or the delivery company's desk) with the delivery fee and total (the interface is shown in French)",

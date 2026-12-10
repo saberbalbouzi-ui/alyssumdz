@@ -1,0 +1,33 @@
+{
+  "name": "Boutique Nova",
+  "tagline": "",
+  "email": "",
+  "phone": "",
+  "wa": "",
+  "instagram": "",
+  "social": {},
+  "address": "",
+  "country": "DZ",
+  "lang": "fr",
+  "langSwitch": false,
+  "tz": "Africa/Algiers",
+  "dateFmt": "DD/MM/YYYY",
+  "timeFmt": "24",
+  "weekStart": "sat",
+  "currency": "دج",
+  "currencyCode": "DZD",
+  "maintenance": false,
+  "maintMsg": "",
+  "kind": "physical",
+  "kindAsk": false,
+  "deletion": null,
+  "domain": {
+    "mode": "own",
+    "value": "",
+    "status": "",
+    "at": "",
+    "requests": []
+  },
+  "edition": "pro",
+  "updatedAt": "2026-12-10T12:35:24.993Z"
+}

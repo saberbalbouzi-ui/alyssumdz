@@ -401,6 +401,54 @@ const SMALL_FONT_FN = () => {
       ok(["ecom-create", "ecom-create-mid", "ecom-create-2"].every((g) => gates.includes(g)), `[${lang}] ecommerce: زر «إنشاء متجر» في البطل ومنتصف الصفحة والختام`, gates.join(","));
       const tags = await page.$$eval(".ecom-hero a[href^='#']", (a) => a.map((x) => x.getAttribute("href").slice(1)).filter((h) => h && h !== "how"));
       ok(tags.length >= 4 && (await Promise.all(tags.map((t) => page.$("#" + t)))).every(Boolean), `[${lang}] ecommerce: روابط وسوم البطل تصل إلى أقسام موجودة`, tags.join(","));
+      { /* معاينتان حيّتان: نموذج الطلب الحقيقي داخل إطار هاتف (iframe كسول من الأصل نفسه) + زر معاينة القالب (نافذة) */
+        const base = new URL(page.url()).origin, reqs = [];
+        page.on("request", (r) => reqs.push({ m: r.method(), u: r.url() }));
+        const csp = await page.$eval("meta[http-equiv='Content-Security-Policy']", (m) => m.content).catch(() => "");
+        ok(/frame-src 'self'/.test(csp) && !/frame-src[^;]*(https?:|\*)/.test(csp), `[${lang}] ecommerce: CSP تسمح بالإطار من الأصل نفسه فقط (frame-src 'self')`, csp);
+        const fr = await page.$$eval("iframe", (a) => a.map((f) => ({ s: f.getAttribute("src"), t: (f.title || "").trim(), lz: f.getAttribute("loading"), rp: f.getAttribute("referrerpolicy"), c: f.className })));
+        const want = lang === "ar" ? "form-ar" : "form-fr";
+        ok(fr.length === 1 && fr[0].c.includes("live-frame") && fr[0].t.length > 8 && fr[0].lz === "lazy" && fr[0].rp === "no-referrer" && new RegExp("^(\\.\\./)+demo/" + want + "\\.html\\?p=leather-bag&embed=1$").test(fr[0].s), `[${lang}] ecommerce: إطار واحد كسول بعنوان title ومن مجلد demo في الأصل نفسه (${want})`, JSON.stringify(fr));
+        await page.$eval("#order .live", (e) => e.scrollIntoView({ block: "center" }));
+        let live = false; for (let k = 0; k < 80 && !live; k++) { live = await page.$eval("[data-live]", (e) => e.classList.contains("is-live")); if (!live) await page.waitForTimeout(250); }
+        const pst = await page.$eval(".live .live-poster", (i) => ({ nw: i.naturalWidth, lz: i.getAttribute("loading"), alt: i.alt.length }));
+        ok(pst.nw > 0 && pst.lz === "lazy" && pst.alt > 20, `[${lang}] ecommerce: لقطة بديلة (poster) للنموذج الحيّ بـ alt وloading=lazy`, JSON.stringify(pst));
+        ok(live, `[${lang}] ecommerce: النموذج الحيّ يجهز داخل الإطار (is-live)`);
+        const f = page.frames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()));
+        ok(!!f && f.url().startsWith(base + "/demo/"), `[${lang}] ecommerce: إطار المعاينة من الأصل نفسه`, f && f.url());
+        if (f) {
+          const tn = async () => +(await f.$eval("#btn-total", (e) => e.textContent)).replace(/\D/g, "");
+          const n = await f.$$eval("#offers .offer", (a) => a.length), t1 = await tn();
+          await f.fill("#name", "Sara Mansouri"); await f.fill("#phone", "0550123456");
+          await f.selectOption("#wilaya", "25"); await page.waitForTimeout(900); await f.selectOption("#commune", { index: 4 }); await page.waitForTimeout(800);
+          await f.locator("#offers .offer").nth(1).click(); await page.waitForTimeout(900);
+          const dt = f.locator(".dtype:visible > *");
+          await dt.nth(0).click(); await page.waitForTimeout(900); const home = await tn(), feeH = await f.$eval("#fee", (e) => +e.textContent.replace(/\D/g, ""));
+          await dt.nth(1).click(); await page.waitForTimeout(900); const desk = await tn(), feeD = await f.$eval("#fee", (e) => +e.textContent.replace(/\D/g, ""));
+          ok(n === 2 && t1 === 6800 && home === 13090 && desk === 12840 && feeH === 850 && feeD === 600, `[${lang}] ecommerce: النموذج الحيّ: عرضان، والمجموع يتغيّر بالعرض والتوصيل (منزل 13 090 بتوصيل 850، مكتب 12 840 بتوصيل 600)`, JSON.stringify({ n, t1, home, desk, feeH, feeD }));
+          await dt.nth(0).click(); await page.waitForTimeout(500);
+          await f.locator("button:has(#btn-total)").first().click();
+          let sub = false; try { await f.waitForFunction(() => window.__DEMO && window.__DEMO.submitted, null, { timeout: 8000 }); sub = true; } catch (e) { }
+          const pill = sub ? await f.$eval("#demo-pill", (e) => e.textContent) : "";
+          const blk = sub ? await f.evaluate(() => window.__DEMO.blocked.filter((x) => /^POST .*r=order/.test(x)).length) : 0;
+          ok(sub && /(لم يُرسَل|aucune commande)/.test(pill) && blk === 1, `[${lang}] ecommerce: الإرسال يُعترَض ويظهر شريط «معاينة تجريبية: لم يُرسَل أي طلب» (طلب الإرسال استُبدل برد وهمي)`, pill + "|" + blk);
+          const cross = reqs.filter((r) => !r.u.startsWith(base) && !r.u.startsWith("data:")), nong = reqs.filter((r) => r.m !== "GET" && !r.u.startsWith("data:"));
+          ok(cross.length === 0 && nong.length === 0, `[${lang}] ecommerce: كل الطلبات الشبكية (الصفحة والإطار والإرسال) من الأصل نفسه وGET فقط؛ لا شيء خرج`, cross.concat(nong).map((r) => r.m + " " + r.u).slice(0, 3).join(" | "));
+        }
+        const pb = await page.$eval("#ecom-preview-tpl", (a) => ({ h: a.getAttribute("href"), t: a.target, r: a.rel, d: a.getAttribute("data-title") }));
+        ok(new RegExp("^(\\.\\./)+demo/tpl-" + (lang === "ar" ? "ar" : "fr") + "\\.html$").test(pb.h) && pb.t === "_blank" && /noopener/.test(pb.r) && pb.d.length > 3, `[${lang}] ecommerce: زر معاينة القالب رابط حقيقي إلى demo/tpl (يعمل بلا JS في تبويب)`, JSON.stringify(pb));
+        await page.$eval("#ecom-preview-tpl", (e) => e.scrollIntoView({ block: "center" })); await page.click("#ecom-preview-tpl");
+        await page.waitForSelector("dialog.demo-dlg[open]", { timeout: 5000 }).catch(() => { });
+        const dopen = await page.$eval("dialog.demo-dlg", (d) => d.open).catch(() => false);
+        let tf = null; for (let k = 0; k < 40 && !tf; k++) { tf = page.frames().find((x) => /\/demo\/tpl-(ar|fr)\.html/.test(x.url())); if (!tf) await page.waitForTimeout(250); }
+        let tok = false; if (tf) { try { await tf.waitForSelector("img", { state: "attached", timeout: 8000 }); await page.waitForTimeout(2500); tok = await tf.evaluate(() => window.__DEMO && document.title.length > 3 && [...document.images].filter((i) => { const r = i.getBoundingClientRect(); return r.top < innerHeight * 1.5 && r.bottom > 0 && r.width > 0 && i.complete && !i.naturalWidth; }).length === 0 && document.images.length > 2); } catch (e) { } }
+        ok(dopen && !!tf && tf.url().startsWith(base + "/demo/") && tok, `[${lang}] ecommerce: زر المعاينة يفتح نافذة بالقالب الحقيقي حيّاً (صوره تحمّلت) من الأصل نفسه`, String(tf && tf.url()));
+        const ftitle = await page.$eval("dialog.demo-dlg .demo-frame", (i) => i.title.length).catch(() => 0);
+        await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+        ok(ftitle > 8 && !(await page.$eval("dialog.demo-dlg", (d) => d.open)) && (await page.evaluate(() => document.activeElement && document.activeElement.id)) === "ecom-preview-tpl", `[${lang}] ecommerce: نافذة المعاينة بعنوان للإطار، تُغلق بـ Esc وتعيد التركيز إلى الزر`);
+        const cross2 = reqs.filter((r) => !r.u.startsWith(base) && !r.u.startsWith("data:"));
+        ok(cross2.length === 0, `[${lang}] ecommerce: معاينة القالب أيضاً بلا أي طلب خارج الأصل`, cross2.slice(0, 3).map((r) => r.u).join(" | "));
+      }
       const txt = await page.evaluate(() => document.body.innerText + " " + [...document.images].map((i) => i.alt).join(" ") + " " + document.querySelector("meta[name=description]").content);
       ok(!/(?<![0-9])44(?![0-9])/.test(txt) && !/٤٤/.test(txt), `[${lang}] ecommerce: لا ذكر للرقم 44`);
       ok(!/github|supabase|php|openai|gemini|photoroom|anthropic|alyssumdz|أليسوم|عسل|honey/i.test(txt.replace(/Alyssum API/g, "")), `[${lang}] ecommerce: لا مصطلحات تقنية/مزوّدين ولا أثر لهوية أليسوم في النص`);
@@ -408,6 +456,15 @@ const SMALL_FONT_FN = () => {
       ok(errs.length === 0, `[${lang}] ecommerce: لا أخطاء JS`, errs.join("|"));
       await ctx.close();
     }
+    for (const pg of ["form-ar", "form-fr", "tpl-ar", "tpl-fr"]) {
+      const r = await fetch(BASE + "/demo/" + pg + ".html"), h = await r.text();
+      ok(r.ok && /Content-Security-Policy" content="default-src 'none'[^"]*connect-src 'self' data:[^"]*frame-src 'none'[^"]*form-action 'none'/.test(h) && /noindex/.test(h) && /<script src="shim\.js">/.test(h), `demo/${pg}: CSP صارمة (بلا اتصال خارجي ولا إطار ولا إرسال نماذج) + noindex + shim قبل أي سكربت`);
+      ok(!/alyssum|أليسوم|supabase\.co|googleapis|gstatic|https?:\/\/wa\.me|213550000000/i.test(h), `demo/${pg}: بلا أثر لأليسوم ولا خدمة خارجية ولا رقم تواصل`);
+    }
+    { const pth = require("path"), root = pth.join(__dirname, "demo"), all = []; (function w(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = pth.join(d, e.name); e.isDirectory() ? w(p) : all.push(p); } })(root);
+      const tot = all.reduce((a, f) => a + fs.statSync(f).size, 0), txt = all.filter((f) => /\.(js|json|html|css)$/.test(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+      ok(tot < 3 * 1024 * 1024, `demo: الحجم الكلي لمجلد المعاينات (${all.length} ملفاً) < 3MB`, Math.round(tot / 1024) + "KB");
+      ok(!/alyssum|أليسوم|supabase\.co|googleapis|gstatic|213550000000/i.test(txt) && all.every((f) => !/alyssum/i.test(pth.basename(f))), "demo: لا أثر لأليسوم ولا لخدمة خارجية ولا رقم تواصل في أي ملف"); }
     { const pth = require("path"), dir = pth.join(__dirname, "img", "ecom"), files = fs.readdirSync(dir).filter((f) => f.endsWith(".webp")), tot = files.reduce((a, f) => a + fs.statSync(pth.join(dir, f)).size, 0);
       ok(tot < 2 * 1024 * 1024, `ecommerce: الحجم الكلي لصور اللقطات (${files.length} ملفاً) < 2MB`, Math.round(tot / 1024) + "KB");
       ok(files.every((f) => fs.statSync(pth.join(dir, f)).size < 100 * 1024), "ecommerce: كل لقطة < 100KB", files.filter((f) => fs.statSync(pth.join(dir, f)).size >= 100 * 1024).join(",")); }

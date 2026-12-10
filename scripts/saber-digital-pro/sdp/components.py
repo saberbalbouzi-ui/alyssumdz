@@ -58,6 +58,9 @@ def jld(c, lang, page=None):
     graph = [org, site, webpage] + ([faq] if not (page and page.get("path", "").strip("/")) else [])   # الأسئلة الشائعة في الرئيسية فقط
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
 
+# صفحة منصة التجارة تضمّ معاينتين حيّتين (iframe) من مجلد demo/ في الأصل نفسه: لا إطار من أي أصل آخر
+FRAME_CSP = '<meta http-equiv="Content-Security-Policy" content="frame-src \'self\'">\n'
+
 def head(c, lang, ver, page=None):
     A, L = rel(lang, page)
     m = _own_meta(c, page)
@@ -75,7 +78,7 @@ def head(c, lang, ver, page=None):
 <link rel="canonical" href="{page_url(lang, page)}">
 {alts}
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#090b0a">
+{FRAME_CSP if page and page.get("id") == "ecommerce" else ""}<meta name="theme-color" content="#090b0a">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="{c["locale"]}">
 {"".join(f'<meta property="og:locale:alternate" content="{content(l)["locale"]}">' for l in LANGS if l != lang)}
