@@ -1,0 +1,69 @@
+/* مولّد الأسماء الصوتية (admin-naht.js): المحرّك النقي + الواجهة (توليد، معاينة، مفضّلة، تصدير، فرنسية، مظهران، هاتف). تشغيل: python3 -m http.server 8765 & NODE_PATH=/opt/node-tools/node_modules node scripts/test-naht.js */
+const { chromium } = require("playwright");
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1300, height: 900 }, acceptDownloads: true }), p = await ctx.newPage(); let bad = 0;
+  const t = (n, c, x) => { console.log((c ? "✓ " : "✗ ") + n + (c ? "" : " " + JSON.stringify(x))); if (!c) bad++; };
+  const errs = []; p.on("pageerror", e => errs.push(String(e).slice(0, 200)));
+  await p.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, r => r.abort());
+  await p.route(/supabase\.co|generativelanguage/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "[]" }));
+  await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); localStorage.removeItem("alyssum_lang"); localStorage.removeItem("alyssum_naht_shortlist"); } catch (e) { } });
+  await p.goto("http://localhost:8765/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(6500);
+  const W = ms => p.waitForTimeout(ms);
+  // 1) المحرّك النقي
+  const E = await p.evaluate(() => {
+    const T = AdminNaht._t, S = AdminNaht.S, o = {}; const st = Object.assign({}, S, { pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
+    const b = T.batch(16, st); o.n = b.length; o.uniq = new Set(b.map(x => x.name)).size; o.latin = b.every(x => /^[A-Z][a-z]{2,6}$/.test(x.name)); o.valid = b.every(x => T.valid(x.name, st));
+    const L = len => T.batch(16, Object.assign({}, st, { length: String(len) })).every(x => x.name.length === len); o.len = [3, 4, 5, 6].map(L);
+    o.start = T.batch(16, Object.assign({}, st, { startLetter: "v" })).every(x => x.name[0] === "V");
+    o.endC = T.batch(16, Object.assign({}, st, { ending: "consonant", pattern: "balanced" })).every(x => !/[aeiou]$/.test(x.name.toLowerCase()));
+    const sc = T.batch(16, Object.assign({}, st, { seedText: "kz", seedMode: "strict" })); o.strictN = sc.length;
+    o.noCliche = T.batch(60, st).every(x => !/(ify|ly|io|ix|hub|app|tech)$/i.test(x.name) || x.name.length <= 3); o.bd = T.breakdown("Vesk");
+    return o;
+  });
+  t("المحرّك: 16 اسماً فريداً لاتينياً صالحاً", E.n === 16 && E.uniq === 16 && E.latin && E.valid, E);
+  t("المحرّك: احترام الأطوال 3/4/5/6", E.len.every(Boolean), E.len); t("المحرّك: حرف البداية", E.start); t("المحرّك: النهاية بحرف ساكن", E.endC);
+  t("المحرّك: بذرة صارمة ضيّقة لا تتعطّل", E.strictN >= 1, E.strictN); t("المحرّك: مرشّح الابتذال", E.noCliche); t("تفصيل C/V", E.bd === "C-V-C-C", E.bd);
+  // 2) فتح التبويب
+  await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);       // الرئيسية تفتح نفسها عند ظهور التطبيق؛ ننتظرها قبل فتح التبويب
+  await p.evaluate(() => { AdminNav.group("apps"); const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(900);
+  const U = await p.evaluate(() => ({ vis: !document.getElementById("tab-naht").classList.contains("hidden"), cards: document.querySelectorAll("#nh-grid .nh-c").length, h: document.querySelector("#nh-app .nh-h").textContent, fav: document.getElementById("nh-favn").textContent }));
+  t("التبويب يظهر بـ16 بطاقة وعنوان ثنائي اللغة", U.vis && U.cards === 16 && /NAHT/.test(U.h) && /مولّد/.test(U.h), U);
+  const reg = await p.evaluate(() => ({ app: !!AdminNav.apps().naht || !!(AdminNav.apps().find && AdminNav.apps().find(a => a.id === "naht")), btn: !!document.querySelector('.nav-btn[data-app="naht"]'), search: !!document.querySelector('.nav-btn[data-work="naht"]') }));
+  t("مسجَّلة كإضافة (APPS + زر الإعداد + زر العمل)", reg.app && reg.btn && reg.search, reg);
+  // 3) تفاعل
+  await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
+  t("تغيير الطول يعيد التوليد", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].every(x => x.textContent.length === 4)));
+  await p.fill("#nh-st", "k"); await p.click('#nh-app [data-a="gen"] >> nth=0'); await W(150);
+  t("حرف البداية K", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].every(x => x.textContent[0] === "K")));
+  const first = await p.evaluate(() => document.querySelector("#nh-grid .nh-c").dataset.n);
+  await p.click("#nh-grid .nh-c"); await W(200);
+  const pv = await p.evaluate(() => ({ b: document.querySelector(".nh-bn").textContent, tiles: document.querySelectorAll("#nh-pvbox .nh-tile").length, doms: [...document.querySelectorAll("#nh-pvbox button.nh-tile")].map(x => x.textContent.trim()) }));
+  t("المعاينة: الاسم + 5 منتجات + 4 نطاقات", pv.b === first && pv.tiles === 9 && pv.doms.every(d => d.startsWith(first.toLowerCase())), pv);
+  await p.click('#nh-grid .nh-c [data-a="fav"]'); await W(150);
+  t("حفظ في المفضّلة (عدّاد + تخزين)", await p.evaluate(f => document.getElementById("nh-favn").textContent === "1" && JSON.parse(localStorage.getItem("alyssum_naht_shortlist")).includes(f), first));
+  t("النقر على زر البطاقة لا يفتح المعاينة لاسم آخر", await p.evaluate(f => document.querySelector(".nh-bn").textContent === f, first));
+  await p.click("#nh-favbtn"); await W(150);
+  t("القائمة المختصرة تظهر", await p.evaluate(f => !document.getElementById("nh-favs").classList.contains("hidden") && document.querySelector("#nh-favs .nh-fav b").textContent === f, first));
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click('#nh-favs [data-a="export"]')]);
+  const txt = require("fs").readFileSync(await dl.path(), "utf8"); t("تصدير .txt يحوي الاسم", dl.suggestedFilename() === "naht-shortlist.txt" && txt.includes(first), txt);
+  p.on("dialog", d => d.accept()); await p.click('#nh-favs [data-a="clear"]'); await W(150);
+  t("مسح القائمة", await p.evaluate(() => document.getElementById("nh-favn").textContent === "0"));
+  await p.evaluate(() => { const g = localStorage; g.setItem("alyssum_naht_shortlist", '["Zorv","<img src=x onerror=alert(1)>"]'); AdminNaht.render(); });
+  t("مفتاح مفضّلة ملوَّث يُرشَّح (XSS)", await p.evaluate(() => document.getElementById("nh-favn").textContent === "1" && !document.querySelector("#nh-app img")));
+  // 4) فرنسي: لا عربي متبقٍّ في الواجهة (عدا العناوين الإنجليزية)
+  await p.evaluate(async () => { await AdminI18n.set("fr", true); }); await W(900);
+  const fr = await p.evaluate(() => { const r = document.getElementById("nh-app"), out = []; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/[؀-ۿ]/.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 50)); r.querySelectorAll("[placeholder],[aria-label],[title]").forEach(e => ["placeholder", "aria-label", "title"].forEach(a => { const v = e.getAttribute(a); if (v && /[؀-ۿ]/.test(v)) out.push(a + ":" + v.slice(0, 40)); })); return { out, h: r.querySelector(".nh-h").textContent, names: [...r.querySelectorAll("#nh-grid .nh-nm")].every(x => /^[A-Za-z]+$/.test(x.textContent)) }; });
+  t("الفرنسية: لا عربي متبقٍّ في الإضافة", fr.out.length === 0, fr.out); t("الفرنسية: العنوان فرنسي والأسماء لاتينية", /Générateur/.test(fr.h) && fr.names, fr);
+  await p.evaluate(async () => { await AdminI18n.set("ar", true); }); await W(500);
+  // 5) مظهران + هاتف + تباين
+  for (const th of ["glass", "white"]) {
+    await p.evaluate(x => AdminTheme.set(x), th); await W(500);
+    const m = await p.evaluate(() => { const r = document.getElementById("nh-app").getBoundingClientRect(), c = document.querySelector("#nh-grid .nh-c"), cs = getComputedStyle(c), sb = document.querySelector(".nh-seg button.on"); return { w: Math.round(r.width), bg: cs.backgroundColor, on: sb ? getComputedStyle(sb).backgroundColor : null, sc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    t("مظهر " + th + ": عرض معقول وبلا تمرير أفقي", m.w > 300 && m.sc, m); await p.screenshot({ path: "/tmp/naht-" + th + ".png" });
+  }
+  await p.setViewportSize({ width: 390, height: 800 }); await W(500);
+  const ph = await p.evaluate(() => { const bad = []; document.querySelectorAll("#nh-app button, #nh-app select, #nh-app input[type=text]").forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.height < 36 || r.right > innerWidth + 1 || r.left < -1)) bad.push((e.dataset.a || e.id || e.tagName) + ":" + Math.round(r.width) + "x" + Math.round(r.height)); }); return { bad, sw: document.documentElement.scrollWidth, iw: innerWidth }; });
+  t("هاتف 390: لا تجاوز أفقي والأهداف ≥36px", ph.sw <= ph.iw + 1 && ph.bad.length === 0, ph); await p.screenshot({ path: "/tmp/naht-phone.png" });
+  t("لا أخطاء JS في الصفحة", errs.length === 0, errs);
+  await b.close(); console.log(bad ? "FAIL " + bad : "ALL PASS"); process.exit(bad ? 1 : 0);
+})();
