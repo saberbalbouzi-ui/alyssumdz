@@ -364,6 +364,46 @@ const SMALL_FONT_FN = () => {
     srv2.close(); fs.rmSync(OUT2, { recursive: true, force: true });
   }
 
+  /* ───── E) صفحة عرض منصة التجارة: ترتيب الأقسام، اللقطات الحقيقية (تحميل فعلي)، أزرار «إنشاء متجر» المتكررة، أرقام غير مؤكدة، تمرير أفقي، خط ≥ 12.5px ───── */
+  T("E");
+  {
+    const ORDER = ["top", "landing", "order", "builder", "studio", "addons", "more", "how", "start"];
+    const SHOTS_N = ["dash", "orders", "pages", "builder", "studio", "addons", "landing-1", "landing-2", "form"];
+    for (const lang of ["ar", "fr", "en"]) {
+      const { ctx, page, errs } = await newPage(PHONE);
+      await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load");
+      const ids = await page.$$eval("section[id]", (s) => s.map((x) => x.id).filter(Boolean));
+      const idx = ORDER.map((i) => ids.indexOf(i));
+      ok(idx.every((v, k) => v >= 0 && (k === 0 || v > idx[k - 1])), `[${lang}] ecommerce: ترتيب الأقسام (بطل ← هبوط ← نموذج الطلب ← محرر ← Design ← إضافات ← المزيد ← كيف ← ختام)`, ids.join(","));
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); });
+      await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } window.scrollTo(0, 0); });
+      const imgs = await page.$$eval("main img[src*='ecom-']", (a) => a.map((i) => ({ s: i.getAttribute("src"), w: i.getAttribute("width"), h: i.getAttribute("height"), alt: (i.getAttribute("alt") || "").trim(), lz: i.getAttribute("loading") || (i.getAttribute("fetchpriority") === "high" ? "hero" : ""), nw: i.naturalWidth })));
+      ok(SHOTS_N.every((k) => imgs.some((i) => i.s.includes("ecom-" + k + ".webp"))), `[${lang}] ecommerce: اللقطات التسع حاضرة`, imgs.map((i) => i.s).join(","));
+      ok(imgs.length >= 9 && imgs.every((i) => i.nw > 0), `[${lang}] ecommerce: كل صورة تحمّلت فعلاً (naturalWidth>0)`, imgs.filter((i) => !i.nw).map((i) => i.s).join(","));
+      ok(imgs.every((i) => +i.w > 0 && +i.h > 0 && i.alt.length > 5 && (i.lz === "lazy" || i.lz === "hero")), `[${lang}] ecommerce: width/height/alt/loading=lazy على كل لقطة`);
+      const gates = await page.$$eval("main [data-gate]", (a) => a.map((x) => x.id));
+      ok(["ecom-create", "ecom-create-mid", "ecom-create-2"].every((g) => gates.includes(g)), `[${lang}] ecommerce: زر «إنشاء متجر» في البطل ومنتصف الصفحة والختام`, gates.join(","));
+      const tags = await page.$$eval(".ecom-hero a[href^='#']", (a) => a.map((x) => x.getAttribute("href").slice(1)).filter((h) => h && h !== "how"));
+      ok(tags.length >= 4 && (await Promise.all(tags.map((t) => page.$("#" + t)))).every(Boolean), `[${lang}] ecommerce: روابط وسوم البطل تصل إلى أقسام موجودة`, tags.join(","));
+      const txt = await page.evaluate(() => document.body.innerText + " " + [...document.images].map((i) => i.alt).join(" ") + " " + document.querySelector("meta[name=description]").content);
+      ok(!/(?<![0-9])44(?![0-9])/.test(txt) && !/٤٤/.test(txt), `[${lang}] ecommerce: لا ذكر للرقم 44`);
+      ok(!/github|supabase|php|openai|gemini|photoroom|anthropic|alyssumdz|أليسوم|عسل|honey/i.test(txt.replace(/Alyssum API/g, "")), `[${lang}] ecommerce: لا مصطلحات تقنية/مزوّدين ولا أثر لهوية أليسوم في النص`);
+      const sf = await page.evaluate(SMALL_FONT_FN); ok(sf.length === 0, `[${lang}] ecommerce: لا خط < 12.5px على الهاتف`, sf.slice(0, 4).join("|"));
+      ok(errs.length === 0, `[${lang}] ecommerce: لا أخطاء JS`, errs.join("|"));
+      await ctx.close();
+    }
+    for (const w of [320, 360, 390, 768, 1280]) {
+      for (const lang of ["ar", "fr", "en"]) {
+        const { ctx, page } = await newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
+        await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load");
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `[${lang}] ecommerce @${w}px: لا تمرير أفقي`);
+        await ctx.close();
+      }
+    }
+    { const { ctx, page } = await newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }); await page.goto(U("en", "/ecommerce/")); await page.waitForTimeout(400);
+      ok(await page.$$eval("main .rv", (a) => a.every((x) => getComputedStyle(x).opacity === "1")), "[en] ecommerce: مع prefers-reduced-motion كل العناصر ظاهرة"); await ctx.close(); }
+  }
+
   await br.close(); srv.close(); fs.rmSync(OUT, { recursive: true, force: true });
   const fail = rows.filter((r) => !r.pass), by = {};
   rows.forEach((r) => { by[r.t] = by[r.t] || { pass: 0, fail: 0 }; by[r.t][r.pass ? "pass" : "fail"]++; });

@@ -627,31 +627,148 @@
   "ecom": {
     "meta": {
       "title": "Plateforme e-commerce : créez votre boutique en ligne | SABER DIGITAL PRO",
-      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de SDP : modèles prêts à l'emploi, créateur de pages, produits, commandes et livraison dans un seul tableau de bord.",
+      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de SDP : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
       "ogTitle": "Plateforme e-commerce SDP : créez votre boutique en ligne",
-      "ogDescription": "Modèles de boutique prêts à l'emploi, créateur de pages, produits, commandes et livraison dans un seul tableau de bord."
+      "ogDescription": "Pages de vente, formulaire de commande avancé, créateur de pages, studio Design et extensions dans un seul tableau de bord."
     },
     "hero": {
       "eyebrow": "Plateforme e-commerce",
-      "title": "Votre boutique en ligne, *créée et gérée* au même endroit.",
-      "lead": "Choisissez un modèle, ajoutez vos produits et gérez commandes et livraison depuis votre propre tableau de bord. Notre équipe prépare chaque boutique avec vous : vous n'êtes jamais seul face à la configuration.",
+      "title": "Votre boutique en ligne, *créée et gérée* depuis un seul tableau de bord.",
+      "lead": "Des pages de vente qui attirent les clients, un formulaire de commande avancé qui les transforme en commandes, et un tableau de bord qui gère le tout. Notre équipe prépare votre boutique avec vous : vous n'êtes jamais seul face à la configuration.",
       "cta": "Créer une boutique",
       "cta2": "Voir comment ça marche",
-      "note": "Connectez-vous d'abord, puis arrivez directement dans Mes sites."
+      "note": "La mise en place se fait avec l'équipe SDP et n'est pas instantanée. Connectez-vous d'abord, puis arrivez directement dans Mes sites.",
+      "tags": [
+        [
+          "Pages de vente",
+          "landing"
+        ],
+        [
+          "Formulaire de commande",
+          "order"
+        ],
+        [
+          "Créateur de pages",
+          "builder"
+        ],
+        [
+          "Studio Design",
+          "studio"
+        ],
+        [
+          "Extensions",
+          "addons"
+        ]
+      ]
     },
-    "features": {
-      "eyebrow": "Ce que vous obtenez",
-      "title": "Tout pour gérer une boutique, dans un seul tableau de bord.",
-      "lead": "Voici les outils disponibles aujourd'hui dans la plateforme.",
+    "landing": {
+      "eyebrow": "Pages de vente",
+      "title": "Des pages de vente qui attirent les clients *et les mènent à la commande*.",
+      "lead": "Créez une page de vente pour votre produit depuis le tableau de bord, modifiez-la et publiez-la sur son propre lien. Le formulaire de commande en fait partie.",
+      "points": [
+        {
+          "t": "Partez de votre produit",
+          "d": "Choisissez un produit de votre boutique : une page est créée avec sa photo et le formulaire de commande. Modifiez ce que vous voulez dans le créateur, puis publiez."
+        },
+        {
+          "t": "Modèles au design complet",
+          "d": "Appliquez un modèle de la plateforme à la page produit : en-tête, pied de page, couleurs, badges de confiance et sections. Vous remplacez les textes d'exemple par vos mots et vos photos."
+        },
+        {
+          "t": "Des commandes avec leur source",
+          "d": "Chaque commande venue d'une page de vente apparaît dans la liste des commandes avec le nom de la page d'origine."
+        }
+      ],
+      "smart": "Le générateur intelligent, qui conçoit une page entière à partir de la photo de votre produit, repose sur le service Alyssum API. Il s'active sur votre site avec l'équipe SDP et n'est pas prêt dès l'installation.",
+      "sample": "Démonstration avec contenu d'exemple"
+    },
+    "order": {
+      "eyebrow": "Formulaire de commande",
+      "title": "Un formulaire de commande *avancé* qui travaille devant votre client.",
+      "lead": "Le formulaire est intégré à votre boutique et à vos pages de vente : il vérifie les informations, affiche le total au client et envoie la commande à votre tableau de bord.",
+      "points": [
+        {
+          "t": "Vérification immédiate des champs",
+          "d": "Nom, téléphone, wilaya et commune sont obligatoires, et le numéro de téléphone est vérifié avant l'envoi."
+        },
+        {
+          "t": "Offres et quantités",
+          "d": "Une pièce, deux pièces ou une offre « la troisième offerte », avec un prix qui change dès le choix du client."
+        },
+        {
+          "t": "Livraison selon la wilaya",
+          "d": "Les frais de livraison suivent la wilaya et le type de livraison (domicile ou bureau), et le total s'affiche avant la confirmation."
+        },
+        {
+          "t": "La commande dans votre tableau de bord aussitôt",
+          "d": "La commande apparaît dans le tableau de bord du marchand avec le statut « Nouvelle », prête à confirmer et à suivre."
+        },
+        {
+          "t": "Aux couleurs de votre boutique",
+          "d": "Personnalisez les couleurs et l'apparence du formulaire depuis les réglages du tableau de bord."
+        }
+      ],
+      "cta": "Créer une boutique"
+    },
+    "builder": {
+      "eyebrow": "Créateur de pages",
+      "title": "Un créateur de pages *avancé*, en glisser-déposer.",
+      "lead": "Concevez visuellement votre page d'accueil, vos pages produit et vos pages de vente, prévisualisez-les sur ordinateur, tablette et téléphone, puis publiez depuis le créateur lui-même.",
+      "points": [
+        {
+          "t": "Éléments prêts à l'emploi",
+          "d": "Titres, textes, images, galeries, sliders, vidéo, questions fréquentes, compte à rebours, badges de confiance et formulaire de commande."
+        },
+        {
+          "t": "Une bibliothèque de modèles",
+          "d": "Des modèles de boutique complets, des pages et des formulaires que vous ouvrez et modifiez à votre guise."
+        },
+        {
+          "t": "Aperçu, puis publication",
+          "d": "Vérifiez la page sur tous les écrans, puis enregistrez et publiez sans quitter le créateur."
+        }
+      ]
+    },
+    "studio": {
+      "eyebrow": "Studio Design",
+      "title": "Un studio *Design* et des outils créatifs pour vos images produit.",
+      "lead": "Plus de 40 outils d'image et de design au même endroit, chacun avec sa page et son explication.",
+      "points": [
+        {
+          "t": "Des images produit plus propres",
+          "d": "Suppression du fond, studio produit avec décor et ombre, recoloration de vêtements et essayage virtuel."
+        },
+        {
+          "t": "Du contenu pour vos publicités",
+          "d": "Vue 360° du produit, publicité vidéo et images aux formats de chaque plateforme."
+        },
+        {
+          "t": "Des outils gratuits aussi",
+          "d": "Un studio 3D pour boîtes et emballages, et un générateur de codes-barres et de QR prêt à imprimer."
+        }
+      ],
+      "note": "Les outils marqués PRO reposent sur le service Alyssum API et s'activent sur votre site avec l'équipe SDP."
+    },
+    "addons": {
+      "eyebrow": "Extensions",
+      "title": "Des dizaines d'extensions et d'outils, *activez seulement ce qu'il vous faut*.",
+      "lead": "Depuis l'onglet Extensions, vous activez ou désactivez chaque extension, ou ouvrez ses réglages.",
+      "chips": [
+        "Créateur de pages",
+        "Générateur d'images",
+        "Agent intelligent pour vos clients",
+        "Agent parlant",
+        "Protection du site",
+        "Icônes flottantes",
+        "Formulaire de commande",
+        "Vitesse du site"
+      ],
+      "note": "Certaines extensions nécessitent l'activation du service Alyssum API sur votre site, ce qui se fait avec l'équipe SDP."
+    },
+    "more": {
+      "eyebrow": "Et ce n'est pas tout",
+      "title": "Et en coulisses, tout ce dont une boutique a besoin.",
       "items": [
-        {
-          "t": "Modèles de boutique prêts à l'emploi",
-          "d": "Partez d'un modèle de boutique complet et modifiez-le à l'image de votre marque."
-        },
-        {
-          "t": "Créateur de pages visuel",
-          "d": "Modifiez pages et sections visuellement, prévisualisez-les et publiez quand vous êtes prêt."
-        },
         {
           "t": "Produits et stock",
           "d": "Gérez produits, catégories, stock et coûts depuis un seul tableau de bord."
@@ -665,7 +782,7 @@
           "d": "Gardez vos fiches clients et créez des codes de réduction pour vos campagnes."
         },
         {
-          "t": "Votre propre tableau de bord",
+          "t": "Un tableau de bord par boutique",
           "d": "Chaque boutique a son tableau de bord en arabe et en français, sur votre propre domaine ou un sous-domaine de la plateforme."
         }
       ]
@@ -701,6 +818,44 @@
       "otherWa": "Demander sur WhatsApp",
       "otherAll": "Voir tous les services",
       "waMsg": "Bonjour SABER DIGITAL PRO, j'ai une question sur vos services."
+    },
+    "shots": {
+      "dash": {
+        "alt": "L'écran de gestion des commandes du tableau de bord avec les compteurs et le bouton d'ajout de commande",
+        "cap": "Tableau de bord · Commandes"
+      },
+      "orders": {
+        "alt": "La liste des commandes du marchand avec noms des clients, wilayas, produits, montants et statut de chaque commande",
+        "cap": "Une nouvelle commande dans le tableau de bord du marchand"
+      },
+      "pages": {
+        "alt": "La section Pages du tableau de bord : bouton nouvelle page, bouton d'ouverture du générateur et liste des pages produit",
+        "cap": "Tableau de bord · Pages"
+      },
+      "builder": {
+        "alt": "Le créateur de pages affichant une page produit sur ordinateur avec le panneau des éléments et sections",
+        "cap": "Créateur de pages"
+      },
+      "studio": {
+        "alt": "Studio Design : outils d'image et de design comme la suppression du fond, le studio produit et la vue 360 degrés",
+        "cap": "Studio Design"
+      },
+      "addons": {
+        "alt": "L'onglet Extensions : cartes d'extensions avec interrupteur d'activation et boutons d'ouverture et de réglages",
+        "cap": "Tableau de bord · Extensions"
+      },
+      "landing-1": {
+        "alt": "Une page de vente sur téléphone avec un modèle sombre : titre du produit avec ancien et nouveau prix",
+        "cap": "Haut de la page"
+      },
+      "landing-2": {
+        "alt": "La page de vente sur téléphone : photo du produit, offres et principaux avantages",
+        "cap": "Photo et offres"
+      },
+      "form": {
+        "alt": "Le formulaire de commande sur téléphone : nom, téléphone, wilaya, commune, type de livraison et total",
+        "cap": "Le formulaire de commande sur téléphone"
+      }
     }
   }
 }

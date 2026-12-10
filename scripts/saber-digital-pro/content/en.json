@@ -627,31 +627,148 @@
   "ecom": {
     "meta": {
       "title": "E-commerce platform: create your online store | SABER DIGITAL PRO",
-      "description": "Create and run your online store with SDP's e-commerce platform: ready-made templates, page builder, products, orders and delivery in one dashboard.",
+      "description": "Create and run your online store with SDP's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
       "ogTitle": "SDP e-commerce platform: create your online store",
-      "ogDescription": "Ready-made store templates, a page builder, products, orders and delivery in one dashboard."
+      "ogDescription": "Landing pages, an advanced order form, a page builder, a Design studio and add-ons in one dashboard."
     },
     "hero": {
       "eyebrow": "E-commerce platform",
-      "title": "Your online store, *created and managed* in one place.",
-      "lead": "Choose a template, add your products and run orders and delivery from your own dashboard. Our team prepares each store with you, so you are never left alone with the setup.",
+      "title": "Your online store, *created and managed* from one dashboard.",
+      "lead": "Landing pages that bring in customers, an advanced order form that turns them into orders, and a dashboard that runs everything. Our team prepares your store with you, so you are never left alone with the setup.",
       "cta": "Create a store",
       "cta2": "See how it works",
-      "note": "Sign in first, then land directly in My sites."
+      "note": "Setup is done with the SDP team and is not instant. Sign in first, then land directly in My sites.",
+      "tags": [
+        [
+          "Landing pages",
+          "landing"
+        ],
+        [
+          "Order form",
+          "order"
+        ],
+        [
+          "Page builder",
+          "builder"
+        ],
+        [
+          "Design studio",
+          "studio"
+        ],
+        [
+          "Add-ons",
+          "addons"
+        ]
+      ]
     },
-    "features": {
-      "eyebrow": "What you get",
-      "title": "Everything to run a store, in one dashboard.",
-      "lead": "These are the tools available in the platform today.",
+    "landing": {
+      "eyebrow": "Landing pages",
+      "title": "Sales pages that bring in customers *and lead them to order*.",
+      "lead": "Create a sales page for your product from the dashboard, edit it and publish it on its own link. The order form is part of it.",
+      "points": [
+        {
+          "t": "Start from your product",
+          "d": "Pick a product from your store and a page is created with its photo and the order form. Edit what you like in the builder, then publish."
+        },
+        {
+          "t": "Full-design templates",
+          "d": "Apply a platform template to the product page: header, footer, colors, trust badges and sections. You replace the sample text with your own words and photos."
+        },
+        {
+          "t": "Orders arrive with their source",
+          "d": "Every order coming from a landing page shows in the orders list with the name of the page it came from."
+        }
+      ],
+      "smart": "The smart generator that designs a whole page from your product photo relies on the Alyssum API service. It is activated on your site with the SDP team and is not ready right after installation.",
+      "sample": "Demo with sample content"
+    },
+    "order": {
+      "eyebrow": "Order form",
+      "title": "An *advanced* order form that works in front of your customer.",
+      "lead": "The form is built into your store and your landing pages: it checks the details, shows the total to the customer and sends the order to your dashboard.",
+      "points": [
+        {
+          "t": "Instant field checks",
+          "d": "Name, phone, province and commune are required, and the phone number is checked before sending."
+        },
+        {
+          "t": "Offers and quantities",
+          "d": "One piece, two pieces or a \"third one free\" offer, with the price changing as soon as the customer chooses."
+        },
+        {
+          "t": "Delivery by province",
+          "d": "The delivery fee follows the province and the delivery type (home or desk), and the total shows before confirming."
+        },
+        {
+          "t": "The order in your dashboard at once",
+          "d": "The order appears in the merchant dashboard as \"New\", ready to confirm and follow."
+        },
+        {
+          "t": "In your store's look",
+          "d": "Customize the form's colors and look from the dashboard settings to match your design."
+        }
+      ],
+      "cta": "Create a store"
+    },
+    "builder": {
+      "eyebrow": "Page builder",
+      "title": "An *advanced* page builder, drag and drop.",
+      "lead": "Design your home page, product pages and landing pages visually, preview them on desktop, tablet and phone, then publish from the builder itself.",
+      "points": [
+        {
+          "t": "Ready-made elements",
+          "d": "Headings, text, images, galleries, sliders, video, FAQ, countdown, trust badges and the order form."
+        },
+        {
+          "t": "A template library",
+          "d": "Complete store templates, pages and forms that you open and edit as you wish."
+        },
+        {
+          "t": "Preview, then publish",
+          "d": "Review the page on every screen, then save and publish without leaving the builder."
+        }
+      ]
+    },
+    "studio": {
+      "eyebrow": "Design studio",
+      "title": "A *Design* studio and creative tools for your product images.",
+      "lead": "More than 40 image and design tools in one place, each with its own page and explanation.",
+      "points": [
+        {
+          "t": "Cleaner product images",
+          "d": "Background removal, a product studio with a scene and shadow, clothing recoloring and a virtual try-on."
+        },
+        {
+          "t": "Content for ads",
+          "d": "A 360° product view, a video ad and images sized for each platform."
+        },
+        {
+          "t": "Free tools too",
+          "d": "A 3D studio for boxes and packs, and a barcode and QR generator ready to print."
+        }
+      ],
+      "note": "Tools marked PRO rely on the Alyssum API service and are activated on your site with the SDP team."
+    },
+    "addons": {
+      "eyebrow": "Add-ons",
+      "title": "Dozens of add-ons and tools, *turn on only what you need*.",
+      "lead": "From the Add-ons tab you turn each add-on on or off, or open its settings.",
+      "chips": [
+        "Page builder",
+        "Image generator",
+        "Smart agent for your customers",
+        "Talking agent",
+        "Site protection",
+        "Floating icons",
+        "Order form",
+        "Site speed"
+      ],
+      "note": "Some add-ons need the Alyssum API service activated on your site, which is done with the SDP team."
+    },
+    "more": {
+      "eyebrow": "And more",
+      "title": "And behind the scenes, everything a store needs.",
       "items": [
-        {
-          "t": "Ready-made store templates",
-          "d": "Start from a complete store template and edit it to match your brand."
-        },
-        {
-          "t": "Visual page builder",
-          "d": "Edit pages and sections visually, preview them and publish when you are ready."
-        },
         {
           "t": "Products and stock",
           "d": "Manage products, categories, stock and costs from one dashboard."
@@ -665,7 +782,7 @@
           "d": "Keep customer records and create discount codes for your campaigns."
         },
         {
-          "t": "Your own dashboard",
+          "t": "A dashboard for each store",
           "d": "Each store has its own dashboard in Arabic and French, on your own domain or a platform subdomain."
         }
       ]
@@ -701,6 +818,44 @@
       "otherWa": "Ask on WhatsApp",
       "otherAll": "See all services",
       "waMsg": "Hello SABER DIGITAL PRO, I have a question about your services."
+    },
+    "shots": {
+      "dash": {
+        "alt": "The dashboard order management screen with the order counters and an add-order button",
+        "cap": "Dashboard · Orders"
+      },
+      "orders": {
+        "alt": "The merchant's order list with customer names, provinces, products, amounts and each order's status",
+        "cap": "A new order in the merchant dashboard"
+      },
+      "pages": {
+        "alt": "The Pages section of the dashboard: new page button, open generator button and the list of product pages",
+        "cap": "Dashboard · Pages"
+      },
+      "builder": {
+        "alt": "The page builder showing a product page on desktop with the elements and sections panel",
+        "cap": "Page builder"
+      },
+      "studio": {
+        "alt": "Design studio: image and design tools such as background removal, product studio and 360-degree view",
+        "cap": "Design studio"
+      },
+      "addons": {
+        "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons",
+        "cap": "Dashboard · Add-ons"
+      },
+      "landing-1": {
+        "alt": "A sales page on a phone with a dark template: product title with old and new price",
+        "cap": "Top of the page"
+      },
+      "landing-2": {
+        "alt": "The sales page on a phone: product photo, offers and key benefits",
+        "cap": "Photo and offers"
+      },
+      "form": {
+        "alt": "The order form on a phone: name, phone, province, commune, delivery type and total",
+        "cap": "The order form on a phone"
+      }
     }
   }
 }
