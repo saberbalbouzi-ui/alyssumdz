@@ -378,9 +378,17 @@ const SMALL_FONT_FN = () => {
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); });
       await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } window.scrollTo(0, 0); });
       const imgs = await page.$$eval("main img[src*='ecom-']", (a) => a.map((i) => ({ s: i.getAttribute("src"), w: i.getAttribute("width"), h: i.getAttribute("height"), alt: (i.getAttribute("alt") || "").trim(), lz: i.getAttribute("loading") || (i.getAttribute("fetchpriority") === "high" ? "hero" : ""), nw: i.naturalWidth })));
-      ok(SHOTS_N.every((k) => imgs.some((i) => i.s.includes("ecom-" + k + ".webp"))), `[${lang}] ecommerce: اللقطات التسع حاضرة`, imgs.map((i) => i.s).join(","));
+      const SFX = (k) => (lang === "ar" || k === "builder" ? "" : "-fr");   /* لقطات اللغة: عربية للعربية، فرنسية للفرنسية والإنجليزية (لا واجهة إنجليزية)؛ المحرر عربي دائماً */
+      ok(SHOTS_N.every((k) => imgs.some((i) => i.s.endsWith("ecom-" + k + SFX(k) + ".webp"))), `[${lang}] ecommerce: اللقطات التسع حاضرة بملفات لغة الصفحة (${lang === "ar" ? "ar" : "fr"})`, imgs.map((i) => i.s.split("/").pop()).join(","));
+      ok(lang === "ar" ? imgs.every((i) => !/-fr\.webp$/.test(i.s)) : imgs.filter((i) => !i.s.includes("ecom-builder")).every((i) => /-fr\.webp$/.test(i.s)), `[${lang}] ecommerce: ${lang === "ar" ? "الصفحة العربية بلا لقطة فرنسية" : "كل لقطة (عدا المحرر) فرنسية الملف"}`);
+      { const bld = imgs.find((i) => i.s.includes("ecom-builder")), oth = imgs.filter((i) => !i.s.includes("ecom-builder"));
+        ok(lang === "ar" || (lang === "en" ? oth.every((i) => i.alt.endsWith("(the interface is shown in French)")) && bld.alt.endsWith("(the editor interface is shown in Arabic)") : bld.alt.endsWith("(interface de l'éditeur en arabe)")), `[${lang}] ecommerce: alt اللقطات يذكر لغة الواجهة المعروضة (en: فرنسية والمحرر عربي، fr: المحرر عربي)`); }
       ok(imgs.length >= 9 && imgs.every((i) => i.nw > 0), `[${lang}] ecommerce: كل صورة تحمّلت فعلاً (naturalWidth>0)`, imgs.filter((i) => !i.nw).map((i) => i.s).join(","));
       ok(imgs.every((i) => +i.w > 0 && +i.h > 0 && i.alt.length > 5 && (i.lz === "lazy" || i.lz === "hero")), `[${lang}] ecommerce: width/height/alt/loading=lazy على كل لقطة`);
+      const pics = await page.$$eval("main picture", (a) => a.map((p) => ({ s: p.querySelector("source").getAttribute("srcset"), cur: p.querySelector("img").currentSrc, nw: p.querySelector("img").naturalWidth })));
+      ok(["dash", "orders", "pages", "builder", "studio", "addons"].every((k) => pics.some((x) => x.s.endsWith("ecom-" + k + "-m" + SFX(k) + ".webp") && x.cur.endsWith("ecom-" + k + "-m" + SFX(k) + ".webp") && x.nw === 700)), `[${lang}] ecommerce: لقطات اللوحة على الهاتف تُحمَّل بالمصدر المقرّب (-m، عرض 700) عبر picture`, pics.map((x) => x.cur.split("/").pop() + ":" + x.nw).join(","));
+      ok(!(await page.$("#landing .enote")) && !(await page.$(".ecom-hero .pl-note, .ecom-hero .hero-note")), `[${lang}] ecommerce: لا ملاحظة مؤطّرة في قسم صفحات الهبوط ولا سطر ملاحظة تحت أزرار البطل`);
+      ok(await page.$eval(".ecom-hero .cta-row", (e) => !!e.nextElementSibling && e.nextElementSibling.classList.contains("tags")), `[${lang}] ecommerce: الوسوم تلي أزرار البطل مباشرة`);
       const gates = await page.$$eval("main [data-gate]", (a) => a.map((x) => x.id));
       ok(["ecom-create", "ecom-create-mid", "ecom-create-2"].every((g) => gates.includes(g)), `[${lang}] ecommerce: زر «إنشاء متجر» في البطل ومنتصف الصفحة والختام`, gates.join(","));
       const tags = await page.$$eval(".ecom-hero a[href^='#']", (a) => a.map((x) => x.getAttribute("href").slice(1)).filter((h) => h && h !== "how"));
@@ -392,11 +400,36 @@ const SMALL_FONT_FN = () => {
       ok(errs.length === 0, `[${lang}] ecommerce: لا أخطاء JS`, errs.join("|"));
       await ctx.close();
     }
+    { const pth = require("path"), dir = pth.join(__dirname, "img", "ecom"), files = fs.readdirSync(dir).filter((f) => f.endsWith(".webp")), tot = files.reduce((a, f) => a + fs.statSync(pth.join(dir, f)).size, 0);
+      ok(tot < 2 * 1024 * 1024, `ecommerce: الحجم الكلي لصور اللقطات (${files.length} ملفاً) < 2MB`, Math.round(tot / 1024) + "KB");
+      ok(files.every((f) => fs.statSync(pth.join(dir, f)).size < 100 * 1024), "ecommerce: كل لقطة < 100KB", files.filter((f) => fs.statSync(pth.join(dir, f)).size >= 100 * 1024).join(",")); }
     for (const w of [320, 360, 390, 768, 1280]) {
       for (const lang of ["ar", "fr", "en"]) {
         const { ctx, page } = await newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
         await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load");
         ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `[${lang}] ecommerce @${w}px: لا تمرير أفقي`);
+        await ctx.close();
+      }
+    }
+    for (const w of [768, 1280]) {
+      for (const lang of ["ar", "fr", "en"]) {
+        const { ctx, page } = await newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
+        await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load"); await page.waitForTimeout(300);
+        await page.addStyleTag({ content: ".rv{transform:none!important;opacity:1!important;transition:none!important}" }); /* قياس التخطيط بلا إزاحة حركة الظهور */
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const g = await page.evaluate(() => {
+          const r = (e) => e.getBoundingClientRect(); const st = document.querySelector(".ecom-hero .estage");
+          const endHero = [...st.querySelectorAll("figcaption")].reduce((m, c) => Math.max(m, r(c).bottom), r(st).bottom);
+          const ids = ["landing", "order", "builder", "studio", "addons", "more", "how", "start"];
+          const wrapEnd = (id) => { const k = document.querySelector("#" + id + " > .wrap").lastElementChild; return r(k).bottom; };
+          const wrapTop = (id) => r(document.querySelector("#" + id + " > .wrap").firstElementChild).top;
+          return { hero: wrapTop("landing") - endHero, secs: ids.slice(1).map((id, k) => wrapTop(id) - wrapEnd(ids[k])) };
+        });
+        ok(g.hero <= 96, `[${lang}] ecommerce @${w}px: الفراغ بين إطارات البطل وبداية صفحات الهبوط ≤ 96px`, Math.round(g.hero) + "px");
+        ok(g.secs.every((x) => x <= 135), `[${lang}] ecommerce @${w}px: الفراغ بين الأقسام ≤ 135px`, g.secs.map(Math.round).join(","));
+        await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } });
+        const dimg = await page.$$eval("main img[src*='ecom-']", (a) => a.map((i) => ({ cur: i.currentSrc.split("/").pop(), nw: i.naturalWidth })));
+        ok(dimg.length >= 9 && dimg.every((i) => i.nw > 0 && !/-m(-fr)?\.webp$/.test(i.cur)) && dimg.every((i) => lang === "ar" ? !/-fr\.webp$/.test(i.cur) : (i.cur.includes("builder") || /-fr\.webp$/.test(i.cur))), `[${lang}] ecommerce @${w}px: لقطات الحاسوب (المصدر الواسع) بلغة الصفحة وتُحمَّل فعلاً`, dimg.map((i) => i.cur + ":" + i.nw).join(","));
         await ctx.close();
       }
     }

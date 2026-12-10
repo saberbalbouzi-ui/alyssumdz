@@ -66,6 +66,8 @@ def _css(P, landing=True):
     btnex = {"grad": "box-shadow:0 12px 28px %s55;" % a, "flat": "box-shadow:none;", "hard": "border:3px solid #111!important;box-shadow:5px 5px 0 #111;"}[P["btn"]]
     o = []
     o.append(".pb-page{background:%s;color:%s}" % (P["bg"], t))
+    # صفحة المنتج المنشورة ليست داخل .pb-page فتبقى خلفية المتجر الفاتحة خلف بطاقات القالب الداكن الزجاجية والنص الفاتح؛ نطبّق خلفية القالب على الصفحة نفسها
+    if P["dark"]: o.append("html body{background:%s!important}" % P["bg"])
     o.append("%s{background:transparent!important;background-image:none!important;color:%s}" % (SC, t))
     o.append(sel(["h1", "h2", "h3", "h4", ".pb-t", ".pb-t *", "label", "b", "strong"]) + "{color:%s!important}" % t)
     o.append(sel(["p", ".pb-t p", "li", "small", "em", ".lead", ".sec-sub"]) + "{color:%s!important}" % m)
@@ -84,6 +86,9 @@ def _css(P, landing=True):
     o.append("%s input:focus,%s select:focus,%s textarea:focus{border-color:%s!important;box-shadow:0 0 0 3px %s33!important;outline:0}%s option{background:%s;color:%s}" % (SC, SC, SC, a, a, SC, P["opt"], P["fldtxt"]))
     o.append(".btn-cart2,.btn-order,%s .lp-btn,%s .pb-btn{background:%s!important;color:%s!important;border:0!important;border-radius:%spx!important;font-weight:900;%s}.btn-cart2 *,.btn-order *,%s .lp-btn *{color:%s!important}.btn-cart2:hover,.btn-order:hover{transform:translateY(-3px);filter:brightness(1.06)}" % (SC, SC, btn, on, max(r - 4, 0) if r else 0, btnex, SC, on))
     if landing: o.append("%s .pb-ofraw,%s .pb-ofm{--o-ac:%s;--o-bt:%s;--gold:%s}" % (SC, SC, ba, on, ba))      # نموذج الطلب الأصلي (orderorig) يأخذ لون زر القالب ونصه المقروء بدل الأخضر الافتراضي
+    # القوالب الداكنة: المُصيِّر يفرض خلفية النموذج الأصلي بـ `html .pb-ofraw #order-form{background:var(--o-bg)!important}` وافتراضيه الأبيض
+    # (مواصفته أعلى من قاعدة `#order-form{background:transparent}` أدناه) بينما يبقى نص الحقول أبيض ⇒ أبيض على أبيض على الهاتف؛ نضبط متغيّرات النموذج نفسها لا المُصيِّر.
+    if P["dark"]: o.append("%s .pb-ofraw,%s .pb-ofm{--o-bg:transparent;--o-tc:%s;--o-bd:%s;--o-fb:%s;--o-cb:%s;--o-tb:%s}" % (SC, SC, t, P["line"], P["fld"], P["fld"], P["line"]))
     o.append("%s .lp-btn-gold{background:transparent!important;color:%s!important;border:1px solid %s!important;box-shadow:none!important}%s .lp-btn-gold *{color:%s!important}" % (SC, t, a, SC, t))
     o.append(".total-box,.total-box *,.q,.p,.u,.deal-bar,.deal-bar *{color:%s!important}" % t)
     o.append("%s .pb-acc,%s .pb-acc-i,%s details{background:%s!important;border:1px solid %s!important;border-radius:%spx}%s hr,%s .pb-div{border-color:%s!important}" % (SC, SC, SC, P["cardbg"], P["line"], max(r - 4, 0), SC, SC, P["line"]))

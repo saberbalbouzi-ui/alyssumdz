@@ -637,7 +637,6 @@
       "lead": "Des pages de vente qui attirent les clients, un formulaire de commande avancé qui les transforme en commandes, et un tableau de bord qui gère le tout. Notre équipe prépare votre boutique avec vous : vous n'êtes jamais seul face à la configuration.",
       "cta": "Créer une boutique",
       "cta2": "Voir comment ça marche",
-      "note": "La mise en place se fait avec l'équipe SDP et n'est pas instantanée. Connectez-vous d'abord, puis arrivez directement dans Mes sites.",
       "tags": [
         [
           "Pages de vente",
@@ -679,7 +678,6 @@
           "d": "Chaque commande venue d'une page de vente apparaît dans la liste des commandes avec le nom de la page d'origine."
         }
       ],
-      "smart": "Le générateur intelligent, qui conçoit une page entière à partir de la photo de votre produit, repose sur le service Alyssum API. Il s'active sur votre site avec l'équipe SDP et n'est pas prêt dès l'installation.",
       "sample": "Démonstration avec contenu d'exemple"
     },
     "order": {
@@ -833,7 +831,7 @@
         "cap": "Tableau de bord · Pages"
       },
       "builder": {
-        "alt": "Le créateur de pages affichant une page produit sur ordinateur avec le panneau des éléments et sections",
+        "alt": "Le créateur de pages affichant une page produit sur ordinateur avec le panneau des éléments et sections (interface de l'éditeur en arabe)",
         "cap": "Créateur de pages"
       },
       "studio": {

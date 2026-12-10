@@ -113,23 +113,33 @@ def platform(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
 <figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
 
-SHOT_SIZE = {"dash": (1045, 708), "orders": (1045, 800), "pages": (1360, 800), "builder": (1360, 800), "studio": (1360, 800), "addons": (1360, 800),
+SHOT_SIZE = {"dash": (1100, 864), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
              "landing-1": (600, 1298), "landing-2": (600, 1298), "form": (600, 1298)}
+# مصدر مقرّب للهاتف (التخطيط الطبيعي للوحة على الشاشة الصغيرة، نص مقروء عند عرض 390): <picture> بمصدر ≤700px
+SHOT_SIZE_M = {"dash": (700, 449), "orders": (700, 978), "pages": (700, 781), "builder": (700, 895), "studio": (700, 915), "addons": (700, 844)}
 
-def _shot(c, A, key, eager=False):
-    """لقطة حقيقية من متجر تجريبي محايد: width/height صريحة وalt بلغة الصفحة؛ الأولى eager والباقي lazy."""
+# لقطات الواجهة الفرنسية (-fr) تُستعمل في صفحتي fr وen (لا واجهة إنجليزية للوحة ولا للمتجر)؛ لقطة المحرر عربية فقط (واجهته غير مترجمة)
+AR_ONLY_SHOTS = {"builder"}
+
+def _shot(c, A, key, eager=False, lang="ar"):
+    """لقطة حقيقية من متجر تجريبي محايد: width/height صريحة وalt بلغة الصفحة؛ الأولى eager والباقي lazy؛ لقطات اللوحة <picture> بمصدر مقرّب للهاتف؛ اللقطة بلغة الصفحة (ar أو fr؛ الإنجليزية تأخذ الفرنسية)."""
     w, h = SHOT_SIZE[key]; s = c["ecom"]["shots"][key]
+    sfx = "" if lang == "ar" or key in AR_ONLY_SHOTS else "-fr"
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
-    return f'<img src="{A}img/ecom-{key}.webp" width="{w}" height="{h}" alt="{esc(s["alt"])}" {load}>', s["cap"]
+    img = f'<img src="{A}img/ecom-{key}{sfx}.webp" width="{w}" height="{h}" alt="{esc(s["alt"])}" {load}>'
+    if key in SHOT_SIZE_M:
+        mw, mh = SHOT_SIZE_M[key]
+        img = f'<picture><source media="(max-width:700px)" srcset="{A}img/ecom-{key}-m{sfx}.webp" width="{mw}" height="{mh}">{img}</picture>'
+    return img, s["cap"]
 
-def _bf(c, A, key, eager=False):
+def _bf(c, A, key, eager=False, lang="ar"):
     """إطار متصفح بسيط (CSS) حول لقطة اللوحة؛ شريط العنوان يحمل اسم الشاشة."""
-    img, cap = _shot(c, A, key, eager)
+    img, cap = _shot(c, A, key, eager, lang)
     return f'<figure class="bf"><div class="bf-bar" aria-hidden="true"><i></i><i></i><i></i><span>{esc(cap)}</span></div>{img}</figure>'
 
-def _ph(c, A, key, eager=False, tag=""):
+def _ph(c, A, key, eager=False, tag="", lang="ar"):
     """إطار هاتف بسيط (CSS) حول لقطة صفحة المتجر على الهاتف."""
-    img, cap = _shot(c, A, key, eager)
+    img, cap = _shot(c, A, key, eager, lang)
     return f'<figure class="ph"><div class="ph-s">{img}</div><figcaption>{esc(tag or cap)}</figcaption></figure>'
 
 def _txt(hid, eyebrow, title, lead="", rv=True):
@@ -146,63 +156,63 @@ def ecom_hero(c, A, ctx):
     tags = "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for t, a in h["tags"])
     return f'''<section class="hero ecom-hero" id="top" aria-labelledby="h-ecom"><div class="wrap"><div class="grid">
 <div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-ecom">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
-<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div><p class="pl-note">{esc(h["note"])}</p>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div>
 <ul class="tags">{tags}</ul></div>
-<div class="hr"><div class="estage s-hero">{_bf(c, A, "dash", True)}<div class="eov o1">{_ph(c, A, "form")}</div></div></div>
+<div class="hr"><div class="estage s-hero">{_bf(c, A, "dash", True, lang)}<div class="eov o1">{_ph(c, A, "form", lang=lang)}</div></div></div>
 </div></div></section>'''
 
 def ecom_landing(c, A, ctx):
-    p = c["ecom"]["landing"]
-    return f'''<section class="sec esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
-<div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}<p class="enote rv">{esc(p["smart"])}</p></div>
-<div class="svis"><div class="estage s-land">{_bf(c, A, "pages")}<div class="eov o2">{_ph(c, A, "landing-1", False, p["sample"])}</div><div class="eov o3">{_ph(c, A, "landing-2", False, p["sample"])}</div></div></div>
+    p = c["ecom"]["landing"]; lang = ctx[1]
+    return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
+<div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
+<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{_ph(c, A, "landing-1", False, p["sample"], lang)}</div><div class="eov o3">{_ph(c, A, "landing-2", False, p["sample"], lang)}</div></div></div>
 </div></div></section>'''
 
 def ecom_order(c, A, ctx):
     page, lang = ctx; p = c["ecom"]["order"]
     login, sites = _gate(lang, page)
-    return f'''<section class="sec esh band" id="order" aria-labelledby="h-order"><div class="wrap"><div class="sg rev">
+    return f'''<section class="sec ecs esh band" id="order" aria-labelledby="h-order"><div class="wrap"><div class="sg rev">
 <div class="stx">{_txt("h-order", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}
 <div class="cta-row rv"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-mid">{esc(p["cta"])}{ic("arrow","arr")}</a></div></div>
-<div class="svis"><div class="duo">{_ph(c, A, "form")}<div class="duo-b">{_bf(c, A, "orders")}</div></div></div>
+<div class="svis"><div class="duo">{_ph(c, A, "form", lang=lang)}<div class="duo-b">{_bf(c, A, "orders", False, lang)}</div></div></div>
 </div></div></section>'''
 
 def ecom_builder(c, A, ctx):
-    p = c["ecom"]["builder"]
+    p = c["ecom"]["builder"]; lang = ctx[1]
     trio = "".join(f'<div class="rv" style="--d:{.06 * k}s"><b>{esc(x["t"])}</b><span>{esc(x["d"])}</span></div>' for k, x in enumerate(p["points"]))
-    return f'''<section class="sec esh" id="builder" aria-labelledby="h-builder"><div class="wrap"><div class="center-h">{_txt("h-builder", p["eyebrow"], p["title"], p["lead"])}</div>
-<div class="wide rv">{_bf(c, A, "builder")}</div><div class="trio">{trio}</div></div></section>'''
+    return f'''<section class="sec ecs esh" id="builder" aria-labelledby="h-builder"><div class="wrap"><div class="center-h">{_txt("h-builder", p["eyebrow"], p["title"], p["lead"])}</div>
+<div class="wide rv">{_bf(c, A, "builder", False, lang)}</div><div class="trio">{trio}</div></div></section>'''
 
 def ecom_studio(c, A, ctx):
-    p = c["ecom"]["studio"]
-    return f'''<section class="sec esh band" id="studio" aria-labelledby="h-studio"><div class="wrap"><div class="sg">
+    p = c["ecom"]["studio"]; lang = ctx[1]
+    return f'''<section class="sec ecs esh band" id="studio" aria-labelledby="h-studio"><div class="wrap"><div class="sg">
 <div class="stx">{_txt("h-studio", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}<p class="enote rv">{esc(p["note"])}</p></div>
-<div class="svis rv">{_bf(c, A, "studio")}</div>
+<div class="svis rv">{_bf(c, A, "studio", False, lang)}</div>
 </div></div></section>'''
 
 def ecom_addons(c, A, ctx):
-    p = c["ecom"]["addons"]
+    p = c["ecom"]["addons"]; lang = ctx[1]
     chips = "".join(f"<li>{esc(x)}</li>" for x in p["chips"])
-    return f'''<section class="sec esh" id="addons" aria-labelledby="h-addons"><div class="wrap"><div class="sg rev">
+    return f'''<section class="sec ecs esh" id="addons" aria-labelledby="h-addons"><div class="wrap"><div class="sg rev">
 <div class="stx">{_txt("h-addons", p["eyebrow"], p["title"], p["lead"])}<ul class="chips2 rv">{chips}</ul><p class="enote rv">{esc(p["note"])}</p></div>
-<div class="svis rv">{_bf(c, A, "addons")}</div>
+<div class="svis rv">{_bf(c, A, "addons", False, lang)}</div>
 </div></div></section>'''
 
 def ecom_more(c, A, ctx):
     p = c["ecom"]["more"]
     rows = "".join(f'<li class="rv" style="--d:{.05 * k}s"><span class="mn" aria-hidden="true">{k + 1:02d}</span><div><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for k, x in enumerate(p["items"]))
-    return f'''<section class="sec band" id="more" aria-labelledby="h-more"><div class="wrap">{sh(7, "h-more", p["eyebrow"], p["title"])}<ul class="mlist">{rows}</ul></div></section>'''
+    return f'''<section class="sec ecs band" id="more" aria-labelledby="h-more"><div class="wrap">{sh(7, "h-more", p["eyebrow"], p["title"])}<ul class="mlist">{rows}</ul></div></section>'''
 
 def ecom_how(c, A, ctx):
     h = c["ecom"]["how"]
     steps = "".join(f'<li class="rv" style="--d:{.06*k}s"><span class="dot" aria-hidden="true">{k + 1}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(h["steps"]))
-    return f'''<section class="sec" id="how" aria-labelledby="h-how"><div class="wrap">{sh(8, "h-how", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
+    return f'''<section class="sec ecs" id="how" aria-labelledby="h-how"><div class="wrap">{sh(8, "h-how", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
 
 def ecom_cta(c, A, ctx):
     page, lang = ctx; t = c["ecom"]["cta"]
     login, sites = _gate(lang, page); hp = rel_to(lang, "home", page)
     wa = f"https://wa.me/{WA}?text=" + quote(t["waMsg"], safe="")
-    return f'''<section class="sec band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
+    return f'''<section class="sec ecs band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 

@@ -637,7 +637,6 @@
       "lead": "Landing pages that bring in customers, an advanced order form that turns them into orders, and a dashboard that runs everything. Our team prepares your store with you, so you are never left alone with the setup.",
       "cta": "Create a store",
       "cta2": "See how it works",
-      "note": "Setup is done with the SDP team and is not instant. Sign in first, then land directly in My sites.",
       "tags": [
         [
           "Landing pages",
@@ -679,7 +678,6 @@
           "d": "Every order coming from a landing page shows in the orders list with the name of the page it came from."
         }
       ],
-      "smart": "The smart generator that designs a whole page from your product photo relies on the Alyssum API service. It is activated on your site with the SDP team and is not ready right after installation.",
       "sample": "Demo with sample content"
     },
     "order": {
@@ -821,39 +819,39 @@
     },
     "shots": {
       "dash": {
-        "alt": "The dashboard order management screen with the order counters and an add-order button",
+        "alt": "The dashboard order management screen with the order counters and an add-order button (the interface is shown in French)",
         "cap": "Dashboard · Orders"
       },
       "orders": {
-        "alt": "The merchant's order list with customer names, provinces, products, amounts and each order's status",
+        "alt": "The merchant's order list with customer names, provinces, products, amounts and each order's status (the interface is shown in French)",
         "cap": "A new order in the merchant dashboard"
       },
       "pages": {
-        "alt": "The Pages section of the dashboard: new page button, open generator button and the list of product pages",
+        "alt": "The Pages section of the dashboard: new page button, open generator button and the list of product pages (the interface is shown in French)",
         "cap": "Dashboard · Pages"
       },
       "builder": {
-        "alt": "The page builder showing a product page on desktop with the elements and sections panel",
+        "alt": "The page builder showing a product page on desktop with the elements and sections panel (the editor interface is shown in Arabic)",
         "cap": "Page builder"
       },
       "studio": {
-        "alt": "Design studio: image and design tools such as background removal, product studio and 360-degree view",
+        "alt": "Design studio: image and design tools such as background removal, product studio and 360-degree view (the interface is shown in French)",
         "cap": "Design studio"
       },
       "addons": {
-        "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons",
+        "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons (the interface is shown in French)",
         "cap": "Dashboard · Add-ons"
       },
       "landing-1": {
-        "alt": "A sales page on a phone with a dark template: product title with old and new price",
+        "alt": "A sales page on a phone with a dark template: product title with old and new price (the interface is shown in French)",
         "cap": "Top of the page"
       },
       "landing-2": {
-        "alt": "The sales page on a phone: product photo, offers and key benefits",
+        "alt": "The sales page on a phone: product photo, offers and key benefits (the interface is shown in French)",
         "cap": "Photo and offers"
       },
       "form": {
-        "alt": "The order form on a phone: name, phone, province, commune, delivery type and total",
+        "alt": "The order form on a phone: name, phone, province, commune, delivery type and total (the interface is shown in French)",
         "cap": "The order form on a phone"
       }
     }
