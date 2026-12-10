@@ -2969,5 +2969,14 @@
  "لا أسماء بهذه الحروف": "Aucun nom avec ces lettres",
  "خفّف القيد أو غيّر الطول أو حرف البداية.": "Assouplissez la contrainte ou changez la longueur ou la lettre initiale.",
  "وُلِّد": "Généré :",
- "اسماً فقط ضمن قيد الحروف.": "nom(s) seulement dans la contrainte de lettres."
+ "اسماً فقط ضمن قيد الحروف.": "nom(s) seulement dans la contrainte de lettres.",
+ "فلتر الجودة": "Filtre de qualité",
+ "يستبعد الأسماء الثقيلة: بداية بعلّة، ثلاثة سواكن متتالية، مقطع مكرَّر، نهايات عنيفة.": "Écarte les noms lourds : début par une voyelle, trois consonnes de suite, syllabe répétée, finales dures.",
+ "فحص توفر النطاقات": "Vérifier la disponibilité des domaines",
+ "فحص نطاق .com للدفعة": "Vérifier le .com du lot",
+ "يبدو متاحاً": "Semble disponible",
+ "مسجَّل": "Enregistré",
+ "تعذّر الفحص": "Vérification impossible",
+ "جارٍ الفحص": "Vérification…",
+ "نتيجة إرشادية من سجلّ الأسماء العام، وليست حجزاً: أكّد التوفر عند مسجِّل النطاقات وافحص العلامات التجارية قبل الاعتماد.": "Résultat indicatif issu du registre public des noms, pas une réservation : confirmez la disponibilité chez un registraire et vérifiez les marques avant de valider."
 }
