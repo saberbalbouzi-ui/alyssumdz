@@ -104,6 +104,18 @@ const { chromium } = require("playwright");
   await p.click("#nh-grid .nh-c"); await W(200);
   t("معاينة المجال: شارة المجال ومنتجاته", await p.evaluate(() => /أغذية ومطاعم/.test(document.getElementById("nh-pvbox").textContent) && /Delivery/.test(document.getElementById("nh-pvbox").textContent)));
   await p.selectOption("#nh-field", "any"); await W(200);
+  // 1هـ) فلتر الجودة
+  t("فلتر الجودة: لا بداية بعلّة ولا 3 سواكن ولا مقطع مكرَّر ولا نهاية عنيفة", await p.evaluate(() => {
+    const T = AdminNaht._t, base = { field: "ecom", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true, words: "", letters: "", letterMode: "has", quality: true }, bad = [];
+    for (let k = 0; k < 30; k++) T.batch(16, base).forEach(x => { const w = x.name.toLowerCase(); if (/^[aeiou]/.test(w) || /[^aeiou]{3}/.test(w) || /(..).*\1/.test(w) || (/[^aeiou]{2}$/.test(w) && !["st", "nt", "nd", "rn", "rt", "lt", "rs", "ns", "ls", "rm", "lm", "nk", "ld", "rd", "sm"].includes(w.slice(-2)))) bad.push(w); });
+    return bad.length === 0 || bad.slice(0, 5);
+  }));
+  t("فلتر الجودة: يُستثنى نمط «معماري» وحرف البداية العلّة", await p.evaluate(() => {
+    const T = AdminNaht._t, base = { field: "any", length: "any", ending: "consonant", seedText: "", seedMode: "blend", antiCliche: true, words: "", letters: "", letterMode: "has", quality: true };
+    let a = 0; for (let k = 0; k < 10; k++) { T.batch(16, Object.assign({}, base, { pattern: "vowelStart", startLetter: "" })).forEach(x => { if (/^[aeiou]/i.test(x.name)) a++; }); }
+    const b = T.batch(16, Object.assign({}, base, { pattern: "mixed", startLetter: "a" }));
+    return a > 0 && b.length === 16 && b.every(x => /^a/i.test(x.name));
+  }));
   // 3) تفاعل
   await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
   t("تغيير الطول يعيد التوليد", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].every(x => x.textContent.length === 4)));
@@ -112,7 +124,17 @@ const { chromium } = require("playwright");
   const first = await p.evaluate(() => document.querySelector("#nh-grid .nh-c").dataset.n);
   await p.click("#nh-grid .nh-c"); await W(200);
   const pv = await p.evaluate(() => ({ b: document.querySelector(".nh-bn").textContent, tiles: document.querySelectorAll("#nh-pvbox .nh-tile").length, doms: [...document.querySelectorAll("#nh-pvbox button.nh-tile")].map(x => x.textContent.trim()) }));
-  t("المعاينة: الاسم + 5 منتجات + 4 نطاقات", pv.b === first && pv.tiles === 9 && pv.doms.every(d => d.startsWith(first.toLowerCase())), pv);
+  t("المعاينة: الاسم + 5 منتجات + 6 نطاقات", pv.b === first && pv.tiles === 11 && pv.doms.every(d => d.startsWith(first.toLowerCase())), pv);
+  // فحص النطاقات (مع محاكاة سجلّ DNS: .com مسجَّل، .dz غير مسجَّل، .net يفشل)
+  await p.route("https://cloudflare-dns.com/**", r => { const u = new URL(r.request().url()), n = u.searchParams.get("name") || "";
+    if (n.endsWith(".net")) return r.abort();
+    return r.fulfill({ status: 200, contentType: "application/dns-json", body: JSON.stringify({ Status: n.endsWith(".dz") ? 3 : 0 }) }); });
+  await p.click('#nh-pv [data-a="dnsp"]'); await W(700);
+  const ds = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#nh-pvbox .nh-ds")].map(e => [e.dataset.ds.split(".").pop(), e.dataset.st + "|" + e.textContent])));
+  t("فحص النطاقات في المعاينة: .com مسجَّل و.dz يبدو متاحاً و.net تعذّر", ds.com === "taken|مسجَّل" && ds.dz === "free|يبدو متاحاً" && ds.net === "err|تعذّر الفحص", ds);
+  await p.click('#nh-main [data-a="dnsall"]'); await W(900);
+  t("فحص .com للدفعة يلوّن كل البطاقات", await p.evaluate(() => { const e = [...document.querySelectorAll("#nh-grid .nh-ds")]; return e.length === document.querySelectorAll("#nh-grid .nh-c").length && e.every(x => x.dataset.st === "taken"); }));
+  await p.unroute("https://cloudflare-dns.com/**");
   await p.click('#nh-grid .nh-c [data-a="fav"]'); await W(150);
   t("حفظ في المفضّلة (عدّاد + تخزين)", await p.evaluate(f => document.getElementById("nh-favn").textContent === "1" && JSON.parse(localStorage.getItem("alyssum_naht_shortlist")).includes(f), first));
   t("النقر على زر البطاقة لا يفتح المعاينة لاسم آخر", await p.evaluate(f => document.querySelector(".nh-bn").textContent === f, first));

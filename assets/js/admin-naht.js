@@ -21,10 +21,10 @@ const AdminNaht = (() => {
     "pb", "pd", "pf", "pg", "pk", "pv", "pz", "tb", "td", "tf", "tg", "tk", "tp", "tv", "tz", "vb", "vd", "vf", "vg", "vk", "vp", "vt", "vz",
     "wb", "wd", "wf", "wg", "wk", "wp", "wt", "wv", "wz", "zb", "zd", "zf", "zg", "zk", "zp", "zt", "zv", "xq", "qx", "qj", "jq"];
   const PAT_AR = { sharp: "حاد وقصير", balanced: "متوازن", vowelStart: "معماري", smooth: "ناعم وبسيط" };
-  const SUBS = ["Store", "Pay", "AI", "Cloud", "Ship"], EXTS = [".com", ".io", ".app", ".co"];
+  const SUBS = ["Store", "Pay", "AI", "Cloud", "Ship"], EXTS = [".com", ".net", ".io", ".app", ".co", ".dz"];
   const PRESET = "nova, sage, kiran, orion, lumen";
 
-  const DEF = () => ({ letters: "", letterMode: "has", desc: "", words: "", field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
+  const DEF = () => ({ letters: "", letterMode: "has", desc: "", words: "", field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true, quality: true });
   const S = Object.assign(DEF(), { favs: [], items: [], active: null, fav: false });
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const isV = c => VOWELS.includes(String(c).toLowerCase());
@@ -188,7 +188,19 @@ const AdminNaht = (() => {
     if (/(.)\1\1/.test(w) || w[0] === w[1] || w[w.length - 1] === w[w.length - 2]) return false;
     for (let i = 0; i < w.length - 1; i++) if (FORBID.includes(w[i] + w[i + 1])) return false;
     if (st.antiCliche) for (const sf of CLICHE) if (w.endsWith(sf) && w.length > sf.length + 1) return false;
+    if (st.quality && !goodShape(w, st)) return false;
     return /[aeiou]/.test(w) && /[^aeiou]/.test(w);
+  }
+  /* فلتر الجودة: يستبعد الأشكال الثقيلة أو المتكرِّرة: بداية بعلّة (إلا بنمط «معماري» أو حرف بداية علّة)، ثلاثة سواكن متتالية،
+     مقطع من حرفين يتكرّر (Mamam, Karvav)، ونهايات عنيفة (rk, lf, kt, sk, lk, ...). */
+  const SOFT_END = ["st", "nt", "nd", "rn", "rt", "lt", "rs", "ns", "ls", "rm", "lm", "nk", "ld", "rd", "sm"];
+  function goodShape(w, st) {
+    const vs = /[aeiou]/, startsV = vs.test(w[0]), wantV = st.pattern === "vowelStart" || vs.test(String(st.startLetter || "").toLowerCase().slice(0, 1));
+    if (startsV && !wantV) return false;
+    if (/[^aeiou]{3}/.test(w)) return false;
+    if (/(..).*\1/.test(w)) return false;
+    const e = w.slice(-2); if (!vs.test(e[1]) && !vs.test(e[0]) && !SOFT_END.includes(e)) return false;
+    return true;
   }
   /* تركيب جذع المجال + لاحقة (مع حذف حرف علّة مكرَّر عند الوصل)؛ يحترم الطول وحرف البداية والنهاية، وإلا null فيعود one() للتوليد الصوتي */
   function fieldWord(st, D) {
@@ -251,7 +263,7 @@ const AdminNaht = (() => {
   const IC = {
     shuf: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', spk: '<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>',
     cp: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>', hrt: '<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/>',
-    x: '<path d="M18 6L6 18M6 6l12 12"/>', dl: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>'
+    x: '<path d="M18 6L6 18M6 6l12 12"/>', srch: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', dl: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>'
   };
   const ico = (k, fill) => `<svg class="nh-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
   const H = (ar, en, tag) => `<${tag || "h3"} class="nh-h"><span>${ar}</span><small lang="en" dir="ltr">${en}</small></${tag || "h3"}>`;
@@ -288,6 +300,7 @@ const AdminNaht = (() => {
 .nh-sec{font-size:.72rem;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.06em;margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.1rem .5rem;align-items:baseline}.nh-sec small{font-weight:600}
 .nh-fav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .6rem;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);margin-bottom:.45rem;background:color-mix(in srgb,currentColor 4%,transparent)}
 .nh-fav .o{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:start;min-height:44px}.nh-fav .o b{direction:ltr;unicode-bidi:isolate}.nh-fav .o small{font-family:ui-monospace,monospace;opacity:.6;direction:ltr}
+.nh-ds{font-size:.68rem;font-weight:800;margin-inline-start:auto;white-space:nowrap}.nh-ds[data-st=free]{color:var(--green,#15803d)}.nh-ds[data-st=taken]{color:var(--red,#dc2626)}.nh-ds[data-st=err],.nh-ds[data-st=wait]{opacity:.65}.nh-dsr{display:flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;opacity:.9;direction:ltr}.nh-dsr .nh-ds{margin-inline-start:auto}.nh-c:has(.nh-ds[data-st=taken]){opacity:.62}
 .nh-empty{text-align:center;padding:1.5rem 1rem;opacity:.7;font-size:.9rem}
 @media(min-width:980px){#nh-app{grid-template-columns:minmax(300px,370px) minmax(0,1fr);align-items:start}#nh-app>.nh-top,#nh-app>.nh-wide{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.nh-c{transition:none}.nh-c:hover{transform:none}}`;
@@ -320,8 +333,9 @@ const AdminNaht = (() => {
 <div class="hint" style="margin:0">اختياري، بأحرف لاتينية: يلتزم كل اسم بهذا القيد.</div></div>
 <div class="nh-fld"><div class="nh-row sp"><div><label for="nh-st" style="display:flex;flex-wrap:wrap;gap:.15rem .5rem">حرف البداية <small lang="en" dir="ltr">Starting Letter</small></label><div class="hint" style="margin:0">اختياري: حرف واحد</div></div><input type="text" id="nh-st" data-k="startLetter" maxlength="1" placeholder="V" autocomplete="off" style="width:84px;text-align:center;text-transform:uppercase"></div></div>
 <div class="nh-note"><div><b>مرشّح الأسماء المبتذلة <span lang="en" dir="ltr" style="font-weight:600;opacity:.65;font-size:.72rem">Anti-Cliché Filter</span></b><small>-ify -ly -io -ix -ora -tra -hub -ai -oo</small></div><label class="sw" aria-label="مرشّح الأسماء المبتذلة"><input type="checkbox" id="nh-ac" data-k="antiCliche"><i></i></label></div>
+<div class="nh-note"><div><b>فلتر الجودة <span lang="en" dir="ltr" style="font-weight:600;opacity:.65;font-size:.72rem">Quality Filter</span></b><small>يستبعد الأسماء الثقيلة: بداية بعلّة، ثلاثة سواكن متتالية، مقطع مكرَّر، نهايات عنيفة.</small></div><label class="sw" aria-label="فلتر الجودة"><input type="checkbox" id="nh-q" data-k="quality"><i></i></label></div>
 <div class="nh-row"><button class="small nh-cta" type="button" data-a="gen" style="flex:1">${ico("shuf")} <span>توليد 16 اسماً جديداً</span></button><button class="small gray" type="button" data-a="reset">إعادة ضبط</button></div></aside>
-<section id="nh-main" style="display:grid;gap:1rem;min-width:0"><div class="nh-box"><div class="nh-row sp">${H("أسماء العلامات المقترحة", "Invented Brand Candidates")}<button class="small" type="button" data-a="gen">${ico("shuf")} <span>إعادة توليد الدفعة</span></button></div>
+<section id="nh-main" style="display:grid;gap:1rem;min-width:0"><div class="nh-box"><div class="nh-row sp">${H("أسماء العلامات المقترحة", "Invented Brand Candidates")}<span class="nh-row" style="gap:.5rem"><button class="small gray" type="button" data-a="dnsall">${ico("srch")} <span>فحص نطاق .com للدفعة</span></button><button class="small" type="button" data-a="gen">${ico("shuf")} <span>إعادة توليد الدفعة</span></button></span></div>
 <div class="hint" style="margin:0 0 .7rem">اضغط أي بطاقة لعرض معاينة المنصّة الأم أسفل النتائج.</div><div class="nh-grid" id="nh-grid" role="list"></div></div>
 <div id="nh-pv"></div></section>
 <div class="nh-box nh-wide hidden" id="nh-favs"></div>`;
@@ -333,7 +347,7 @@ const AdminNaht = (() => {
     const p = $("nh-pat"); if (p) p.value = S.pattern; const fl = $("nh-field"); if (fl) fl.value = S.field; const ds = $("nh-desc"); if (ds && ds.value !== S.desc) ds.value = S.desc; const wd = $("nh-words"); if (wd && wd.value !== S.words) wd.value = S.words;
     const sd = $("nh-seed"); if (sd && sd.value !== S.seedText) sd.value = S.seedText;
     const st = $("nh-st"); if (st && st.value !== S.startLetter) st.value = S.startLetter; const lt = $("nh-letters"); if (lt && lt.value !== S.letters) lt.value = S.letters;
-    const ac = $("nh-ac"); if (ac) ac.checked = S.antiCliche;
+    const ac = $("nh-ac"); if (ac) ac.checked = S.antiCliche; const qf = $("nh-q"); if (qf) qf.checked = S.quality;
     r.querySelectorAll('input[name="nh-sm"]').forEach(x => { x.checked = x.value === S.seedMode; });
   }
   function cardHtml(it, i) {
@@ -341,7 +355,8 @@ const AdminNaht = (() => {
     return `<div class="nh-c${S.active && S.active.name === name ? " on" : ""}" role="listitem" tabindex="0" data-a="open" data-n="${esc(name)}" data-p="${esc(pattern)}" style="animation-delay:${i * 18}ms">
 <div class="nh-c-t"><div class="nh-c-n"><div class="nh-ini" lang="en">${esc(name[0])}</div><div style="min-width:0"><div class="nh-nm" lang="en">${esc(name)}</div><div class="nh-meta"><span>${name.length} <span>أحرف</span></span><span class="nh-tag">${esc(PAT_AR[pattern] || "صوتي")}</span></div></div></div>
 <div class="nh-acts"><button class="nh-ib" type="button" data-a="speak" data-n="${esc(name)}" aria-label="اختبار النطق" title="اختبار النطق">${ico("spk")}</button><button class="nh-ib" type="button" data-a="copy" data-n="${esc(name)}" aria-label="نسخ الاسم" title="نسخ الاسم">${ico("cp")}</button><button class="nh-ib${f ? " on" : ""}" type="button" data-a="fav" data-n="${esc(name)}" aria-pressed="${f}" aria-label="حفظ في القائمة المختصرة" title="حفظ في القائمة المختصرة">${ico("hrt", f)}</button></div></div>
-<div class="nh-sub" lang="en">${subsOf().slice(0, 3).map(x => esc(name) + " " + esc(x)).join(" · ")}</div></div>`;
+<div class="nh-sub" lang="en">${subsOf().slice(0, 3).map(x => esc(name) + " " + esc(x)).join(" · ")}</div>
+<div class="nh-dsr" lang="en" dir="ltr"><span>${esc(name.toLowerCase())}.com</span><small class="nh-ds" data-ds="${esc(name.toLowerCase())}.com"${DNS[name.toLowerCase() + ".com"] ? ` data-st="${DNS[name.toLowerCase() + ".com"]}">${esc(tr(DS_TXT[DNS[name.toLowerCase() + ".com"]]))}` : ">"}</small></div></div>`;
   }
   const subsOf = () => { const D = domOf(S); return D ? D.subs : SUBS; };
   function renderResults() {
@@ -358,7 +373,8 @@ const AdminNaht = (() => {
 <div class="nh-pvh"><div class="nh-big" lang="en">${esc(name[0])}</div><div><div class="nh-row" style="gap:.6rem"><div class="nh-bn" lang="en">${esc(name)}</div><span class="nh-code">${esc(breakdown(name))}</span></div>
 <div class="nh-row" style="margin-top:.5rem"><button class="small gray" type="button" data-a="speak" data-n="${esc(name)}">${ico("spk")} <span>اختبار الراديو</span></button><span class="nh-tag">${esc(PAT_AR[pattern] || "صوتي")}</span>${domOf(S) ? `<span class="nh-tag">${esc(domOf(S).ar)}</span>` : ""}</div></div></div>
 <div><div class="nh-sec"><span>منظومة العلامة</span><small lang="en" dir="ltr">Branded House Ecosystem</small></div><div class="nh-tiles">${subsOf().map(s => `<div class="nh-tile" lang="en"><i></i><span>${esc(name)} ${esc(s)}</span></div>`).join("")}</div></div>
-<div><div class="nh-sec"><span>تركيبات النطاق</span><small lang="en" dir="ltr">Domain Combinations</small></div><div class="nh-tiles">${EXTS.map(x => `<button class="nh-tile" type="button" data-a="copy" data-n="${esc(low + x)}" lang="en" aria-label="${esc(low + x)}"><span>${esc(low + x)}</span>${ico("cp")}</button>`).join("")}</div></div>
+<div><div class="nh-sec"><span>تركيبات النطاق</span><small lang="en" dir="ltr">Domain Combinations</small></div><div class="nh-tiles">${EXTS.map(x => `<button class="nh-tile" type="button" data-a="copy" data-n="${esc(low + x)}" lang="en" aria-label="${esc(low + x)}"><span>${esc(low + x)}</span><small class="nh-ds" data-ds="${esc(low + x)}"${DNS[low + x] ? ` data-st="${DNS[low + x]}">${esc(tr(DS_TXT[DNS[low + x]]))}` : ">"}</small>${ico("cp")}</button>`).join("")}</div>
+<div class="nh-row" style="margin-top:.6rem"><button class="small gray" type="button" data-a="dnsp">${ico("srch")} <span>فحص توفر النطاقات</span></button><span class="hint" style="margin:0;flex:1;min-width:12rem">نتيجة إرشادية من سجلّ الأسماء العام، وليست حجزاً: أكّد التوفر عند مسجِّل النطاقات وافحص العلامات التجارية قبل الاعتماد.</span></div></div>
 <div class="nh-row"><button class="small" type="button" data-a="copy" data-n="${esc(name)}" style="flex:1">${ico("cp")} <span>نسخ الاسم</span></button><button class="small gray" type="button" data-a="fav" data-n="${esc(name)}" aria-pressed="${f}">${ico("hrt", f)} <span>${f ? "محفوظ" : "حفظ"}</span></button></div></div>`;
   }
   function renderFavs() {
@@ -384,6 +400,36 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     S.field = r.id; S.active = null; syncControls(); renderPreview(); generate();
   }
   const gkey = () => S.letters + "|" + S.letterMode + "|" + S.words;
+  /* فحص النطاقات: استعلام DNS عام من المتصفح (NS). NXDOMAIN = غير مسجَّل غالباً؛ أي رد آخر ناجح = موجود؛ الخطأ = تعذّر الفحص.
+     نتيجة إرشادية فقط: نطاق مسجَّل بلا خوادم أسماء يظهر «متاح» خطأً، فيجب تأكيد التوفر عند المسجِّل. */
+  const DNS = {};
+  async function dnsState(host) {
+    if (DNS[host]) return DNS[host];
+    let st = "err";
+    try {
+      const ac = typeof AbortController !== "undefined" ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 7000) : 0;
+      const r = await fetch("https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(host) + "&type=NS", { headers: { accept: "application/dns-json" }, signal: ac ? ac.signal : undefined });
+      if (tm) clearTimeout(tm);
+      const j = await r.json(); st = j.Status === 3 ? "free" : j.Status === 0 ? "taken" : "err";
+    } catch (e) { st = "err"; }
+    if (st !== "err") DNS[host] = st; return st;
+  }
+  const DS_TXT = { free: "يبدو متاحاً", taken: "مسجَّل", err: "تعذّر الفحص", wait: "جارٍ الفحص" };
+  function paintDs(host, st) {
+    document.querySelectorAll('#nh-app [data-ds="' + host + '"]').forEach(el => { el.dataset.st = st; el.textContent = tr(DS_TXT[st] || ""); });
+  }
+  async function checkPreview() {
+    if (!S.active) return; const low = S.active.name.toLowerCase(), hs = EXTS.map(x => low + x);
+    hs.forEach(h => paintDs(h, "wait")); const b = document.querySelector('#nh-pv [data-a="dnsp"]'); if (b) b.disabled = true;
+    await Promise.all(hs.map(async h => paintDs(h, await dnsState(h))));
+    if (b) b.disabled = false;
+  }
+  async function checkCards() {
+    const items = S.items.slice(); const b = document.querySelector('#nh-main [data-a="dnsall"]'); if (b) b.disabled = true;
+    items.forEach(it => paintDs(it.name.toLowerCase() + ".com", "wait"));
+    await Promise.all(items.map(async it => { const h = it.name.toLowerCase() + ".com"; paintDs(h, await dnsState(h)); }));
+    if (b) b.disabled = false;
+  }
   function generate() { S._gk = gkey(); S.items = batch(16, S); renderResults(); }
   function toggleFav(name) {
     const i = S.favs.indexOf(name);
@@ -411,6 +457,8 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     else if (a === "preset") { S.seedText = PRESET; syncControls(); generate(); toast(tr("تم تطبيق البذور المقترحة")); }
     else if (a === "open") openName(n, el.dataset.p);
     else if (a === "close") { S.active = null; renderResults(); renderPreview(); }
+    else if (a === "dnsp") checkPreview();
+    else if (a === "dnsall") checkCards();
     else if (a === "speak") speak(n);
     else if (a === "copy") copy(n, quoted("تم نسخ", n));
     else if (a === "fav") toggleFav(n);
@@ -422,7 +470,7 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
   }
   function onChange(e) {
     const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
-    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); renderDet(null); } else if (k === "words" || k === "letters") { S[k] = t.value; if (gkey() === S._gk) return; } else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
+    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "quality") S.quality = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); renderDet(null); } else if (k === "words" || k === "letters") { S[k] = t.value; if (gkey() === S._gk) return; } else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
     generate();
   }
   function onInput(e) {
