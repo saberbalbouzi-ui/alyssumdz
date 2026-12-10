@@ -30,6 +30,12 @@ const { chromium } = require("playwright");
   t("التبويب يظهر بـ16 بطاقة وعنوان ثنائي اللغة", U.vis && U.cards === 16 && /NAHT/.test(U.h) && /مولّد/.test(U.h), U);
   const reg = await p.evaluate(() => ({ app: !!AdminNav.apps().naht || !!(AdminNav.apps().find && AdminNav.apps().find(a => a.id === "naht")), btn: !!document.querySelector('.nav-btn[data-app="naht"]'), search: !!document.querySelector('.nav-btn[data-work="naht"]') }));
   t("مسجَّلة كإضافة (APPS + زر الإعداد + زر العمل)", reg.app && reg.btn && reg.search, reg);
+  // 2ب) متجر الإضافات + الصلاحيات: للمنصة كلها لا للمالك فقط
+  t("الصلاحية: naht ضمن «site» (ليست للمالك فقط)", await p.evaluate(() => AdminRoles.TAB_PERM && AdminRoles.TAB_PERM.naht === "site"));
+  await p.evaluate(() => { const sb = [...document.querySelectorAll(".nav-btn")].find(x => /'appstore'/.test(x.getAttribute("onclick") || "")); Admin.tab("appstore", sb); }); await W(1800);
+  const st = await p.evaluate(() => { const c = document.querySelector('#ao-store .ao-card[data-aid="naht"]'); return c ? { txt: c.textContent.replace(/\s+/g, " ").slice(0, 120), owner: /مالك|owner/i.test(c.textContent) } : null; });
+  t("متجر الإضافات يعرض «مولّد الأسماء الصوتية» ضمن إضافات المنصّة", !!st && /مولّد الأسماء/.test(st.txt) && !st.owner, st);
+  await p.evaluate(() => { const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(700);
   // 3) تفاعل
   await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
   t("تغيير الطول يعيد التوليد", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].every(x => x.textContent.length === 4)));
