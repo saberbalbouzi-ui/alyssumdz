@@ -114,7 +114,9 @@ def platform(c, A, ctx):
 <figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
 
 SHOT_SIZE = {"dash": (1100, 814), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
-             "landing": (600, 1298), "form": (600, 1286)}
+             "landing": (600, 1298), "form": (600, 1743)}
+# أبعاد لقطة النموذج الفرنسية (بطاقات العرض بثلاثة أسطر فتطول قليلاً)
+SHOT_SIZE_FR = {"form": (600, 1775)}
 # مصدر مقرّب للهاتف (التخطيط الطبيعي للوحة على الشاشة الصغيرة، نص مقروء عند عرض 390): <picture> بمصدر ≤700px
 SHOT_SIZE_M = {"dash": (700, 449), "orders": (700, 978), "pages": (700, 781), "builder": (700, 895), "studio": (700, 915), "addons": (700, 844)}
 
@@ -123,8 +125,9 @@ AR_ONLY_SHOTS = {"builder"}
 
 def _shot(c, A, key, eager=False, lang="ar"):
     """لقطة حقيقية من متجر تجريبي محايد: width/height صريحة وalt بلغة الصفحة؛ الأولى eager والباقي lazy؛ لقطات اللوحة <picture> بمصدر مقرّب للهاتف؛ اللقطة بلغة الصفحة (ar أو fr؛ الإنجليزية تأخذ الفرنسية)."""
-    w, h = SHOT_SIZE[key]; s = c["ecom"]["shots"][key]
+    s = c["ecom"]["shots"][key]
     sfx = "" if lang == "ar" or key in AR_ONLY_SHOTS else "-fr"
+    w, h = SHOT_SIZE_FR.get(key, SHOT_SIZE[key]) if sfx else SHOT_SIZE[key]
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
     img = f'<img src="{A}img/ecom-{key}{sfx}.webp" width="{w}" height="{h}" alt="{esc(s["alt"])}" {load}>'
     if key in SHOT_SIZE_M:

@@ -691,11 +691,11 @@
         },
         {
           "t": "Offers and quantities",
-          "d": "Offer cards at the top of the form: one piece, two pieces at a discount or a \"third one free\" deal, and the total changes as soon as the customer picks one."
+          "d": "Offer cards at the top of the form: one piece or two pieces at a better price, and the total changes as soon as the customer picks one."
         },
         {
           "t": "Delivery by province",
-          "d": "The delivery fee follows the province and the delivery type (home or desk), and the total shows before confirming."
+          "d": "The delivery fee follows the province; the customer picks home delivery or the delivery company's desk, and the fee and total update before confirming."
         },
         {
           "t": "The order in your dashboard at once",
@@ -845,7 +845,7 @@
         "cap": "Landing page on mobile"
       },
       "form": {
-        "alt": "The order form on a phone: offer and quantity cards (1 piece, 2 pieces saving 10%, 2 pieces + the 3rd free \"most requested\"), then name, phone, province and commune (the interface is shown in French)",
+        "alt": "The order form on a phone: two offer cards (1 piece, 2 pieces saving 10%), then name, phone, province, commune and the delivery choice (home or the delivery company's desk) with the delivery fee and total (the interface is shown in French)",
         "cap": "The order form on a phone"
       }
     }

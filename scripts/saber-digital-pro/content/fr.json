@@ -691,11 +691,11 @@
         },
         {
           "t": "Offres et quantités",
-          "d": "Des cartes d'offres en haut du formulaire : une pièce, deux pièces avec une remise ou une offre « la troisième offerte », et le total change dès que le client choisit."
+          "d": "Des cartes d'offres en haut du formulaire : une pièce ou deux pièces à meilleur prix, et le total change dès que le client choisit."
         },
         {
           "t": "Livraison selon la wilaya",
-          "d": "Les frais de livraison suivent la wilaya et le type de livraison (domicile ou bureau), et le total s'affiche avant la confirmation."
+          "d": "Les frais de livraison suivent la wilaya ; le client choisit la livraison à domicile ou au bureau de la société de livraison, et les frais et le total se mettent à jour avant la confirmation."
         },
         {
           "t": "La commande dans votre tableau de bord aussitôt",
@@ -845,7 +845,7 @@
         "cap": "Page de vente sur mobile"
       },
       "form": {
-        "alt": "Le formulaire de commande sur téléphone : cartes d'offres et de quantités (1 pièce, 2 pièces avec 10 % d'économie, 2 pièces + la 3e offerte « le plus demandé »), puis nom, téléphone, wilaya et commune",
+        "alt": "Le formulaire de commande sur téléphone : deux cartes d'offres (1 pièce, 2 pièces avec 10 % d'économie), puis nom, téléphone, wilaya, commune et choix de livraison (à domicile ou au bureau de la société de livraison) avec les frais et le total",
         "cap": "Le formulaire de commande sur téléphone"
       }
     }
