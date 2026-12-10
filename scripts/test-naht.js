@@ -34,6 +34,19 @@ const { chromium } = require("playwright");
   t("المجالات: 34 مجالاً، كل مجال ≥16 اسماً صالحاً لاتينياً", DM.n >= 34 && DM.bad.length === 0, DM);
   t("المجالات: أسماء كل مجال تحمل جذوعه أكثر من «عام»", DM.weak.length === 0, DM.weak);
   t("المجالات: الطول وحرف البداية والنهاية تُحترم مع المجال", DM.ln && DM.sl && DM.en, DM);
+  // 1ج) التعرّف على المجال من وصف حر + كلمات المستخدم
+  const DT = await p.evaluate(() => {
+    const T = AdminNaht._t, d = x => T.detectField(x).id, o = {};
+    o.cases = [["متجر عسل طبيعي", "herbal"], ["boutique de chaussures", "fashion"], ["مكتب محاماة", "legal"], ["تطبيق ذكاء اصطناعي", "ai"], ["مطعم وجبات سريعة", "food"], ["agence immobilière location appartement", "realty"], ["online pet shop for dogs", "pets"], ["مقهى وحلويات", "coffee"], ["xyz123", null]].map(([q, e]) => [q, d(q), e]);
+    o.ur = T.userRoots({ words: "Honey, bee; أشجار olive" }); o.eff = !!T.effDom({ field: "any", words: "honey" }) && T.effDom({ field: "any", words: "" }) === null;
+    const base = { field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true, words: "honey" };
+    const b = T.batch(40, base).map(x => x.name.toLowerCase()); o.hit = b.filter(x => /^(hone|hon|bee|oliv|oli)/.test(x)).length; o.n = b.length;
+    o.latin = b.every(x => /^[a-z]{3,8}$/.test(x)); return o;
+  });
+  const wrong = DT.cases.filter(([q, g, e]) => g !== e);
+  t("وصف المشروع: يتعرّف على المجال بالعربية والفرنسية والإنجليزية ويرفض الغامض", wrong.length === 0, wrong);
+  t("كلمات المستخدم: جذوع لاتينية فقط (العربية تُهمل)", JSON.stringify(DT.ur) === '["hone","hon","bee","oliv","oli"]' && DT.eff, DT);
+  t("كلمات المستخدم: تدخل في الأسماء مع بقاء الأسماء لاتينية", DT.hit >= 8 && DT.latin && DT.n === 40, DT);
   // 2) فتح التبويب
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);       // الرئيسية تفتح نفسها عند ظهور التطبيق؛ ننتظرها قبل فتح التبويب
   await p.evaluate(() => { AdminNav.group("apps"); const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(900);
@@ -47,6 +60,17 @@ const { chromium } = require("playwright");
   const st = await p.evaluate(() => { const c = document.querySelector('#ao-store .ao-card[data-aid="naht"]'); return c ? { txt: c.textContent.replace(/\s+/g, " ").slice(0, 120), owner: /مالك|owner/i.test(c.textContent) } : null; });
   t("متجر الإضافات يعرض «مولّد أسماء العلامات التجارية» ضمن إضافات المنصّة", !!st && /مولّد أسماء العلامات/.test(st.txt) && !st.owner, st);
   await p.evaluate(() => { const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(700);
+  // 3ب) صندوق الوصف في الواجهة
+  await p.fill("#nh-desc", "متجر عسل طبيعي"); await p.click('#nh-app [data-a="detect"]'); await W(250);
+  const DU = await p.evaluate(() => ({ f: document.getElementById("nh-field").value, det: document.getElementById("nh-det").textContent, alts: document.querySelectorAll("#nh-det [data-a=pickdom]").length }));
+  t("الواجهة: «تحديد المجال» يضبط القائمة ويعرض الرسالة والبدائل", DU.f === "herbal" && /أعشاب ومنتجات طبيعية/.test(DU.det) && DU.alts >= 1, DU);
+  await p.click("#nh-det [data-a=pickdom]"); await W(200);
+  t("الواجهة: اختيار مجال بديل", await p.evaluate(() => document.getElementById("nh-field").value !== "herbal"));
+  await p.fill("#nh-desc", "qwertyzzz"); await p.click('#nh-app [data-a="detect"]'); await W(150);
+  t("الواجهة: وصف غير معروف يعرض رسالة ولا يغيّر القائمة", await p.evaluate(() => /لم أتعرّف/.test(document.getElementById("nh-det").textContent)));
+  await p.fill("#nh-words", "honey, bee"); await p.press("#nh-words", "Enter"); await W(200);
+  t("الواجهة: كلمات المستخدم تغيّر الدفعة", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].some(x => /^(Hone|Hon|Bee)/.test(x.textContent))));
+  await p.fill("#nh-words", ""); await p.press("#nh-words", "Enter"); await p.fill("#nh-desc", "");
   // 3أ) قائمة المجال في الواجهة
   await p.selectOption("#nh-field", "food"); await W(250);
   const FU = await p.evaluate(() => ({ opts: document.querySelectorAll("#nh-field option").length, cards: document.querySelectorAll("#nh-grid .nh-c").length, sub: document.querySelector("#nh-grid .nh-sub").textContent }));

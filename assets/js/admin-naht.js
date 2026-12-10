@@ -24,7 +24,7 @@ const AdminNaht = (() => {
   const SUBS = ["Store", "Pay", "AI", "Cloud", "Ship"], EXTS = [".com", ".io", ".app", ".co"];
   const PRESET = "nova, sage, kiran, orion, lumen";
 
-  const DEF = () => ({ field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
+  const DEF = () => ({ desc: "", words: "", field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
   const S = Object.assign(DEF(), { favs: [], items: [], active: null, fav: false });
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const isV = c => VOWELS.includes(String(c).toLowerCase());
@@ -73,6 +73,63 @@ const AdminNaht = (() => {
   const domOf = st => (st && st.field && st.field !== "any") ? DOM[st.field] || null : null;
   const patOf = w => w.length <= 4 ? "sharp" : isV(w[0]) ? "vowelStart" : isV(w[w.length - 1]) ? "smooth" : "balanced";
 
+  /* التعرّف على المجال من وصف حر (عربي/فرنسي/إنجليزي) بكلمات مفتاحية؛ محلي بلا ذكاء اصطناعي. الكلمات العربية مكتوبة مُطبَّعة (ة←ه، أإآ←ا، ى←ي) */
+  const KW = {
+    ecom: "تجار متجر متاجر بيع بايع تسوق منتجات دروبشيبينغ ecommerce shop store boutique vente commerce dropshipping retail",
+    fashion: "ازياء ملابس لباس فستان حذاء احذيه جزم قميص حقايب حقائب موضه عبايه حجاب mode vetement habille chaussure fashion clothing shoes dress sac apparel",
+    beauty: "تجميل مكياج بشره عنايه شعر كريم صالون ماسك beaute maquillage peau soin cheveux cosmetique beauty skincare makeup salon cosmetics",
+    perfume: "عطر عطور بخور عود مسك parfum encens oud perfume fragrance",
+    health: "صحه عافيه تغذيه حميه مكملات فيتامين رجيم sante bien-etre nutrition complement vitamine health wellness diet supplement",
+    medical: "طب طبي طبيب صيدليه دواء عياده مستشفي اسنان medecin pharmacie clinique dentiste medical doctor pharmacy clinic dental",
+    herbal: "اعشاب عشب طبيعي عسل زيوت زيت نباتات عضوي herbe plante naturel miel huile bio organique herbal honey natural oil",
+    food: "اغذيه طعام مطعم وجبات اكل مخبز حلويات cuisine restaurant repas nourriture alimentation boulangerie food meal bakery catering",
+    coffee: "قهوه مقهي حلويات شاي مشروبات عصير كافيه cafe the boisson jus patisserie coffee tea drinks juice dessert",
+    agri: "زراعه مزرعه فلاحه بذور محاصيل ثمار تمور فلاح agriculture ferme semence recolte dattes farm crops seeds",
+    tech: "تقنيه برمجه برمجيات موقع تطبيق تطبيقات سحابه ويب تكنولوجيا logiciel application informatique developpement site web software app saas cloud tech code developer",
+    ai: "ذكاء اصطناعي بيانات روبوت ia intelligence artificielle donnee machine learning ai data robot chatbot",
+    fintech: "ماليه مال بنك بنوك دفع محفظه تمويل استثمار تامين قرض عمله رقميه finance banque paiement investissement assurance credit fintech payment bank wallet insurance loan crypto",
+    edu: "تعليم تدريب دورات مدرسه جامعه تكوين دروس اكاديميه كورس education formation ecole universite cours apprentissage training school course academy learning tutor",
+    travel: "سفر سياحه رحلات فندق حجز عمره حج سفريات voyage tourisme hotel vol reservation travel tourism trip flight booking",
+    realty: "عقار عقارات بناء مقاول شقق ايجار اراضي immobilier construction appartement location terrain real estate property building",
+    auto: "سيارات سياره مركبات قطع غيار ورشه تاجير voiture automobile garage piece detachee moto car auto vehicle parts",
+    sport: "رياضه لياقه جيم تمارين كمال اجسام sport fitness musculation gym coaching workout",
+    kids: "اطفال طفل العاب رضع حضانه bebe enfant jouet jouets puericulture kids baby toys children",
+    home: "اثاث ديكور منزل مطبخ غرف اواني ستاير ستائر مفروشات meuble decor decoration maison furniture home interior",
+    jewel: "مجوهرات ذهب فضه خواتم اكسسوارات ساعات سلاسل bijou bijoux argent bague accessoire montre jewelry gold silver watch ring",
+    electro: "الكترونيات اجهزه هواتف هاتف حاسوب كمبيوتر شاحن سماعات electronique telephone ordinateur appareil chargeur electronics phone computer gadget",
+    media: "تصوير تصميم اعلام فيديو مونتاج استوديو جرافيك هويه photo photographie design graphisme video montage studio media photography graphic",
+    gaming: "العاب فيديو ترفيه بلايستيشن جيمنج جيمر jeu jeux gaming game gamer esport console",
+    marketing: "تسويق اعلان اعلانات حمله سوشيال ميديا marketing publicite campagne reseaux sociaux ads advertising seo agency agence",
+    logistics: "لوجستيات توصيل شحن نقل بريد شحنات توزيع livraison logistique transport expedition colis delivery shipping logistics courier cargo",
+    industry: "صناعه مصنع معدات الات تصنيع مواد industrie usine equipement machine fabrication manufacturing factory equipment tools",
+    energy: "طاقه شمسيه كهرباء بيئه تدوير energie solaire electricite environnement recyclage energy solar power green environment",
+    legal: "قانون قانونيه محام محاماه استشارات استشاره محاسبه ضرائب avocat juridique conseil consulting comptabilite fiscalite legal lawyer consultant accounting tax",
+    events: "مناسبات هدايا حفلات اعراس تنظيم زفاف تغليف evenement cadeau cadeaux mariage fete organisation event gift wedding party planner",
+    pets: "حيوانات اليفه قطط كلاب طيور بيطري animaux chien chat veterinaire pet pets dog cat vet",
+    services: "خدمات منزليه صيانه تنظيف سباكه كهربايي اصلاح نجار entretien nettoyage plomberie reparation menage maintenance cleaning repair plumber",
+    books: "كتب كتاب نشر مكتبه ثقافه قصص مجلات livre edition librairie culture book books publishing library magazine",
+    wellbeing: "تنميه بشريه نفسيه نفسي تطوير الذات كوتش يوغا تامل developpement personnel coaching psychologie mental yoga meditation mindfulness therapy coach wellbeing",
+  };
+  const norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[^a-z\u0600-\u06ff0-9\s-]/g, " ");
+  const KWN = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, [...new Set(norm(v).split(/\s+/).filter(w => w.length >= 3))]]));
+  /* يُرجع {id, alts:[id…]}: الأعلى نقاطاً (التجارة العامة أخفّ وزناً كي يغلب المجال المتخصّص)، أو {id:null} */
+  function detectField(text) {
+    const toks = norm(text).split(/\s+/).map(w => w.replace(/^ال/, "")).filter(w => w.length >= 3), sc = [];
+    DOMS.forEach((D, ix) => { let n = 0; toks.forEach(t => { if (KWN[D.id].some(k => t === k || t.startsWith(k) || (t.length >= 4 && k.startsWith(t)) || (k.length >= 5 && t.includes(k)))) n++; }); if (n) sc.push({ id: D.id, n: D.id === "ecom" ? n * .9 : n, ix }); });
+    sc.sort((a, b) => b.n - a.n || a.ix - b.ix);
+    return sc.length ? { id: sc[0].id, alts: sc.slice(1, 4).map(x => x.id) } : { id: null, alts: [] };
+  }
+  /* كلمات المستخدم اللاتينية ← جذوع (3–4 أحرف) تدخل في الأسماء بوزن أعلى من جذوع المجال */
+  const GEN_TAILS = ["ra", "vo", "ta", "lo", "na", "mi", "sa", "ro", "vi", "el", "ko", "ni"];
+  function userRoots(st) {
+    const out = []; String(st.words || "").toLowerCase().replace(/[^a-z]+/g, " ").split(" ").filter(w => w.length >= 2).slice(0, 8).forEach(w => { out.push(w.slice(0, Math.min(w.length, 4))); if (w.length >= 5) out.push(w.slice(0, 3)); });
+    return [...new Set(out)];
+  }
+  function effDom(st) {
+    const D = domOf(st), UR = userRoots(st); if (!D && !UR.length) return null;
+    return { roots: [...(D ? D.roots : []), ...UR, ...UR, ...UR], tails: D ? D.tails : GEN_TAILS };
+  }
+
   /* ───────── 2) محرّك التوليد (نقي: يقرأ الحالة S فقط) ───────── */
   function parseSeed(st) {
     const u = [...new Set(String(st.seedText || "").toLowerCase().replace(/[^a-z]/g, "").split(""))];
@@ -81,7 +138,7 @@ const AdminNaht = (() => {
   function pools(pattern, st) {
     const { has, sc, sv } = parseSeed(st), base = pattern === "smooth" ? SOFT_C : [...PRIMARY_C, ...PRIMARY_C, ...SECOND_C];
     let c = [...base], v = [...W_VOWELS];
-    const D = domOf(st);
+    const D = effDom(st);
     if (D && !has) { const L = D.roots.join("").split(""); c = [...c, ...L.filter(x => !isV(x) && /[a-z]/.test(x)), ...L.filter(x => !isV(x))]; v = [...v, ...L.filter(isV)]; }       // بلا بذرة: حروف المجال تُرجّح التوليد الصوتي
     if (has) {
       if (st.seedMode === "strict") { c = sc.length ? sc : base; v = sv.length ? sv : W_VOWELS; }
@@ -129,7 +186,7 @@ const AdminNaht = (() => {
     return null;
   }
   function one(st) {
-    const D = domOf(st);
+    const D = effDom(st);
     if (D && !(parseSeed(st).has && st.seedMode === "strict") && Math.random() < .7) { const f = fieldWord(st, D); if (f) return f; }
     const pattern = st.pattern === "mixed" ? rnd(["sharp", "balanced", "vowelStart", "smooth"]) : st.pattern;
     const P = pools(pattern, st), len = resolveLen(pattern, st), start = String(st.startLetter || "").toLowerCase().replace(/[^a-z]/g, "");
@@ -221,8 +278,14 @@ const AdminNaht = (() => {
 <div class="hint" style="margin:0;max-width:62ch">اخترع أسماء علامات تجارية جديدة سهلة النطق وغير مبتذلة. الأسماء المولَّدة تبقى بالحروف اللاتينية، وتعمل الإضافة داخل متصفحك بلا اتصال ولا مفاتيح.</div>
 <button class="small gray" type="button" data-a="fav-open" id="nh-favbtn">${ico("hrt", 1)} <span>القائمة المختصرة</span> <b id="nh-favn">0</b></button></div>
 <aside class="nh-box" id="nh-side">${H("التحكّم الصوتي", "Phonetic Controls")}
+<div class="nh-fld"><label for="nh-desc">صف مشروعك بكلمات <small lang="en" dir="ltr">Describe Your Project</small></label>
+<div class="nh-row" style="flex-wrap:nowrap"><input type="text" id="nh-desc" data-k="desc" placeholder="مثال: متجر عسل طبيعي" autocomplete="off" maxlength="120" style="direction:rtl;flex:1;min-width:0"><button class="small" type="button" data-a="detect">تحديد المجال</button></div>
+<div class="hint" style="margin:0">بالعربية أو الفرنسية أو الإنجليزية، فيُختار المجال المناسب لك تلقائياً.</div><div id="nh-det" aria-live="polite"></div></div>
 <div class="nh-fld"><label for="nh-field">مجال العلامة <small lang="en" dir="ltr">Brand Field</small></label>
 <select id="nh-field" data-k="field"><option value="any">كل المجالات (عام)</option>${DOMS.map(d => `<option value="${d.id}">${esc(d.ar)}</option>`).join("")}</select></div>
+<div class="nh-fld"><label for="nh-words">كلمات من مشروعك <small lang="en" dir="ltr">Your Own Words</small></label>
+<input type="text" id="nh-words" data-k="words" placeholder="honey, bee, olive" autocomplete="off" spellcheck="false" maxlength="80">
+<div class="hint" style="margin:0">اختياري، بأحرف لاتينية: تُشتق منها جذوع تدخل في الأسماء.</div></div>
 <div class="nh-fld"><label for="nh-pat">النمط البنيوي <small lang="en" dir="ltr">Structural Pattern</small></label>
 <select id="nh-pat" data-k="pattern"><option value="mixed">كل الأنماط (مختلط)</option><option value="sharp">حاد وقصير (مثل Vesk, Kelm, Olt)</option><option value="balanced">متوازن ينتهي بحرف ساكن (مثل Sovem, Noliv)</option><option value="vowelStart">معماري يبدأ بحرف علّة (مثل Obrek, Oriv)</option><option value="smooth">ناعم وبسيط (حروف l, m, n, r, s, v)</option></select></div>
 <div class="nh-fld"><span class="nh-l">الطول <small lang="en" dir="ltr">Length</small></span><div class="nh-seg" role="group" aria-label="الطول" data-g="length"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="any">أي طول</button></div></div>
@@ -242,7 +305,7 @@ const AdminNaht = (() => {
   function syncControls() {
     const r = $("nh-app"); if (!r) return;
     r.querySelectorAll("[data-g]").forEach(g => g.querySelectorAll("button").forEach(b => { const on = b.dataset.v === S[g.dataset.g]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }));
-    const p = $("nh-pat"); if (p) p.value = S.pattern; const fl = $("nh-field"); if (fl) fl.value = S.field;
+    const p = $("nh-pat"); if (p) p.value = S.pattern; const fl = $("nh-field"); if (fl) fl.value = S.field; const ds = $("nh-desc"); if (ds && ds.value !== S.desc) ds.value = S.desc; const wd = $("nh-words"); if (wd && wd.value !== S.words) wd.value = S.words;
     const sd = $("nh-seed"); if (sd && sd.value !== S.seedText) sd.value = S.seedText;
     const st = $("nh-st"); if (st && st.value !== S.startLetter) st.value = S.startLetter;
     const ac = $("nh-ac"); if (ac) ac.checked = S.antiCliche;
@@ -281,6 +344,16 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
   }
 
   /* ───────── 5) الأحداث ───────── */
+  function renderDet(id, alts) {
+    const b = $("nh-det"); if (!b) return; if (id === null) { b.innerHTML = ""; return; }
+    if (!id) { b.innerHTML = `<div class="hint" style="margin:.3rem 0 0"><span>لم أتعرّف على المجال — اختره من القائمة أو أضف كلمات من مشروعك.</span></div>`; return; }
+    b.innerHTML = `<div class="nh-row" style="margin-top:.4rem;gap:.35rem"><span class="hint" style="margin:0">تم تحديد المجال:</span><b class="nh-tag">${esc(DOM[id].ar)}</b></div>` + ((alts && alts.length) ? `<div class="nh-row" style="margin-top:.35rem;gap:.35rem"><span class="hint" style="margin:0">قد يناسبك أيضاً:</span>${alts.map(x => `<button class="small gray" type="button" data-a="pickdom" data-v="${esc(x)}">${esc(DOM[x].ar)}</button>`).join("")}</div>` : "");
+  }
+  function detect() {
+    const txt = String(S.desc || "").trim(); if (!txt) return toast(tr("اكتب وصفاً لمشروعك أولاً"));
+    const r = detectField(txt); renderDet(r.id || "", r.alts); if (!r.id) return;
+    S.field = r.id; S.active = null; syncControls(); renderPreview(); generate();
+  }
   function generate() { S.items = batch(16, S); renderResults(); }
   function toggleFav(name) {
     const i = S.favs.indexOf(name);
@@ -302,7 +375,9 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     const el = e.target.closest("[data-a]"); if (!el) return; const a = el.dataset.a, n = el.dataset.n;
     if (el.classList.contains("nh-c") && e.target.closest(".nh-acts")) return;       // أزرار البطاقة الداخلية لها أحداثها
     if (a === "gen") generate();
-    else if (a === "reset") { Object.assign(S, DEF()); syncControls(); generate(); toast(tr("أُعيد ضبط الخيارات")); }
+    else if (a === "reset") { Object.assign(S, DEF()); renderDet(null); syncControls(); generate(); toast(tr("أُعيد ضبط الخيارات")); }
+    else if (a === "detect") detect();
+    else if (a === "pickdom") { S.field = el.dataset.v; S.active = null; syncControls(); renderPreview(); generate(); renderDet(S.field, []); }
     else if (a === "preset") { S.seedText = PRESET; syncControls(); generate(); toast(tr("تم تطبيق البذور المقترحة")); }
     else if (a === "open") openName(n, el.dataset.p);
     else if (a === "close") { S.active = null; renderResults(); renderPreview(); }
@@ -317,17 +392,19 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
   }
   function onChange(e) {
     const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
-    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); } else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
+    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); renderDet(null); } else if (k === "words") S.words = t.value; else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
     generate();
   }
   function onInput(e) {
     const t = e.target, k = t.dataset && t.dataset.k;
-    if (k === "seedText") S.seedText = t.value;
+    if (k === "seedText") S.seedText = t.value; else if (k === "desc") S.desc = t.value; else if (k === "words") S.words = t.value;
     else if (k === "startLetter") { S.startLetter = t.value.replace(/[^a-zA-Z]/g, "").slice(0, 1); t.value = S.startLetter; }
   }
   function onKey(e) {
     const k = String(e.key || "");
     if ((k === "Enter" || k === " ") && e.target.classList && e.target.classList.contains("nh-c")) { e.preventDefault(); openName(e.target.dataset.n, e.target.dataset.p); }
+    else if (k === "Enter" && e.target.id === "nh-desc") { e.preventDefault(); detect(); }
+    else if (k === "Enter" && e.target.id === "nh-words") { e.preventDefault(); S.words = e.target.value; generate(); }
     else if (k === "Enter" && e.target.id === "nh-seed") { e.preventDefault(); generate(); }
     else if (k === "Escape" && S.active) { S.active = null; renderResults(); renderPreview(); }
   }
@@ -346,6 +423,6 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     w(); setTimeout(w, 500); setTimeout(w, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  return { render, S, _t: { DOMS, domOf, one, batch, valid, breakdown, parseSeed, template } };
+  return { render, S, _t: { DOMS, domOf, detectField, userRoots, effDom, one, batch, valid, breakdown, parseSeed, template } };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AdminNaht;

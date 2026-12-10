@@ -2958,5 +2958,15 @@
  "حيوانات أليفة": "Animaux de compagnie",
  "خدمات منزلية وصيانة": "Services à domicile et maintenance",
  "كتب ونشر وثقافة": "Livres, édition et culture",
- "تنمية بشرية وصحة نفسية": "Développement personnel et santé mentale"
+ "تنمية بشرية وصحة نفسية": "Développement personnel et santé mentale",
+ "صف مشروعك بكلمات": "Décrivez votre projet en quelques mots",
+ "تحديد المجال": "Détecter le secteur",
+ "مثال: متجر عسل طبيعي": "Exemple : boutique de miel naturel",
+ "بالعربية أو الفرنسية أو الإنجليزية، فيُختار المجال المناسب لك تلقائياً.": "En arabe, en français ou en anglais : le secteur adapté est choisi automatiquement.",
+ "كلمات من مشروعك": "Mots de votre projet",
+ "اختياري، بأحرف لاتينية: تُشتق منها جذوع تدخل في الأسماء.": "Facultatif, en lettres latines : des racines en sont tirées pour composer les noms.",
+ "تم تحديد المجال:": "Secteur détecté :",
+ "قد يناسبك أيضاً:": "Pourrait aussi vous convenir :",
+ "لم أتعرّف على المجال — اختره من القائمة أو أضف كلمات من مشروعك.": "Secteur non reconnu — choisissez-le dans la liste ou ajoutez des mots de votre projet.",
+ "اكتب وصفاً لمشروعك أولاً": "Écrivez d'abord une description de votre projet"
 }
