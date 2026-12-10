@@ -51,8 +51,68 @@
    "backHome": "Back to the public website"
   },
   "register": {
-   "lead": "Create an account to request your store and follow it step by step.",
-   "submit": "Create my account",
+   "lead": "Your store is reviewed with our team before it opens.",
+   "submit": "Sign up",
+   "have": "Already have an account?",
+   "signinLink": "Sign in",
+   "f": {
+    "name": {
+     "label": "Name",
+     "ph": "e.g. Sara Benali"
+    },
+    "phone": {
+     "label": "Phone",
+     "ph": "0550 12 34 56"
+    },
+    "shop": {
+     "label": "Store name",
+     "ph": "e.g. My Store"
+    },
+    "email": {
+     "ph": "name@example.com"
+    },
+    "wilaya": {
+     "label": "Wilaya",
+     "ph": "Choose a wilaya"
+    },
+    "commune": {
+     "label": "Commune",
+     "ph": "Choose a commune",
+     "hint": "Choose a wilaya first."
+    },
+    "password": {
+     "ph": "Enter your password"
+    },
+    "geoErr": "The list of wilayas could not be loaded."
+   },
+   "v": {
+    "name": {
+     "req": "Enter your name.",
+     "bad": "Enter your name (2 to 120 characters)."
+    },
+    "phone": {
+     "req": "Enter your phone number.",
+     "bad": "Enter a valid Algerian mobile number: 05, 06 or 07 followed by 8 digits."
+    },
+    "shop": {
+     "req": "Enter your store name.",
+     "bad": "Enter your store name (2 to 120 characters)."
+    },
+    "email": {
+     "req": "Enter your email address.",
+     "bad": "Enter a valid email address, like name@example.com."
+    },
+    "wilaya": {
+     "req": "Choose a wilaya."
+    },
+    "commune": {
+     "req": "Choose a commune."
+    },
+    "password": {
+     "req": "Enter a password.",
+     "bad": "Use at least 8 characters."
+    }
+   },
    "doneTitle": "Check your email",
    "doneBody": "If this address can be registered, we have sent a confirmation link to it. Open the link, then sign in. Nothing else is needed on your side.",
    "doneLogin": "Go to sign in",
@@ -369,7 +429,7 @@
  "fr": {
   "title": {
    "login": "Se connecter",
-   "register": "Créer votre compte",
+   "register": "Créez votre compte",
    "reset": "Réinitialiser le mot de passe",
    "verify": "Confirmation de l'e-mail",
    "account": "Mon compte",
@@ -418,8 +478,68 @@
    "backHome": "Retour au site public"
   },
   "register": {
-   "lead": "Créez un compte pour demander votre boutique et suivre sa mise en place étape par étape.",
-   "submit": "Créer mon compte",
+   "lead": "Votre boutique est vérifiée avant son ouverture.",
+   "submit": "S'inscrire",
+   "have": "Vous avez déjà un compte ?",
+   "signinLink": "Connectez-vous",
+   "f": {
+    "name": {
+     "label": "Nom",
+     "ph": "Ex. : Sara Benali"
+    },
+    "phone": {
+     "label": "Téléphone",
+     "ph": "0550 12 34 56"
+    },
+    "shop": {
+     "label": "Nom de la boutique",
+     "ph": "Ex. : Ma Boutique"
+    },
+    "email": {
+     "ph": "nom@exemple.com"
+    },
+    "wilaya": {
+     "label": "Wilaya",
+     "ph": "Choisir une wilaya"
+    },
+    "commune": {
+     "label": "Commune",
+     "ph": "Choisir une commune",
+     "hint": "Choisissez d'abord une wilaya."
+    },
+    "password": {
+     "ph": "Saisissez votre mot de passe"
+    },
+    "geoErr": "La liste des wilayas n'a pas pu être chargée."
+   },
+   "v": {
+    "name": {
+     "req": "Saisissez votre nom.",
+     "bad": "Saisissez votre nom (2 à 120 caractères)."
+    },
+    "phone": {
+     "req": "Saisissez votre numéro de téléphone.",
+     "bad": "Saisissez un numéro mobile algérien valide : 05, 06 ou 07 suivi de 8 chiffres."
+    },
+    "shop": {
+     "req": "Saisissez le nom de votre boutique.",
+     "bad": "Saisissez le nom de votre boutique (2 à 120 caractères)."
+    },
+    "email": {
+     "req": "Saisissez votre adresse e-mail.",
+     "bad": "Saisissez une adresse e-mail valide, par exemple nom@exemple.com."
+    },
+    "wilaya": {
+     "req": "Choisissez une wilaya."
+    },
+    "commune": {
+     "req": "Choisissez une commune."
+    },
+    "password": {
+     "req": "Saisissez un mot de passe.",
+     "bad": "Utilisez au moins 8 caractères."
+    }
+   },
    "doneTitle": "Vérifiez votre e-mail",
    "doneBody": "Si cette adresse peut être enregistrée, nous lui avons envoyé un lien de confirmation. Ouvrez le lien, puis connectez-vous. Rien d'autre n'est nécessaire de votre côté.",
    "doneLogin": "Aller à la connexion",
@@ -736,7 +856,7 @@
  "ar": {
   "title": {
    "login": "تسجيل الدخول",
-   "register": "إنشاء حسابك",
+   "register": "أنشئ حسابك",
    "reset": "استعادة كلمة المرور",
    "verify": "تأكيد بريدك الإلكتروني",
    "account": "حسابي",
@@ -785,8 +905,68 @@
    "backHome": "العودة إلى الصفحة العامة"
   },
   "register": {
-   "lead": "أنشئ حساباً لتطلب متجرك وتتابع تجهيزه خطوة بخطوة.",
-   "submit": "إنشاء حسابي",
+   "lead": "يُراجَع متجرك مع فريقنا قبل افتتاحه.",
+   "submit": "إنشاء الحساب",
+   "have": "هل لديك حساب؟",
+   "signinLink": "سجّل دخولك",
+   "f": {
+    "name": {
+     "label": "الاسم",
+     "ph": "مثال: سارة بن علي"
+    },
+    "phone": {
+     "label": "الهاتف",
+     "ph": "0550 12 34 56"
+    },
+    "shop": {
+     "label": "اسم المتجر",
+     "ph": "مثال: متجري"
+    },
+    "email": {
+     "ph": "name@example.com"
+    },
+    "wilaya": {
+     "label": "الولاية",
+     "ph": "اختر الولاية"
+    },
+    "commune": {
+     "label": "البلدية",
+     "ph": "اختر البلدية",
+     "hint": "اختر الولاية أولاً."
+    },
+    "password": {
+     "ph": "أدخل كلمة المرور"
+    },
+    "geoErr": "تعذّر تحميل قائمة الولايات."
+   },
+   "v": {
+    "name": {
+     "req": "اكتب اسمك.",
+     "bad": "اكتب اسمك (من 2 إلى 120 حرفاً)."
+    },
+    "phone": {
+     "req": "اكتب رقم هاتفك.",
+     "bad": "اكتب رقم هاتف جزائرياً صحيحاً: يبدأ بـ 05 أو 06 أو 07 ويليه 8 أرقام."
+    },
+    "shop": {
+     "req": "اكتب اسم متجرك.",
+     "bad": "اكتب اسم متجرك (من 2 إلى 120 حرفاً)."
+    },
+    "email": {
+     "req": "اكتب بريدك الإلكتروني.",
+     "bad": "اكتب بريداً إلكترونياً صحيحاً مثل name@example.com."
+    },
+    "wilaya": {
+     "req": "اختر الولاية."
+    },
+    "commune": {
+     "req": "اختر البلدية."
+    },
+    "password": {
+     "req": "اكتب كلمة المرور.",
+     "bad": "استعمل 8 أحرف على الأقل."
+    }
+   },
    "doneTitle": "تحقّق من بريدك",
    "doneBody": "إن كان هذا العنوان قابلاً للتسجيل فقد أرسلنا إليه رابط تأكيد. افتح الرابط ثم سجّل الدخول. لا يلزمك شيء آخر.",
    "doneLogin": "الانتقال إلى تسجيل الدخول",

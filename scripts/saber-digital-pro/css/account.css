@@ -151,6 +151,27 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 .cp{position:relative}
 .cp>span:first-child{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
+/* ───────── التسجيل (مرجع المالك): تسمية فوق كل حقل، قائمتان منسدلتان، سطر مساعد وسطر خطأ تحت الحقل ───────── */
+.reg{gap:14px}
+.reg .fld{gap:7px}
+.reg .fld input,.reg .fld select{min-height:52px}
+.reg .lbl{font-size:.98rem}
+.fld .hint{margin:0}
+.fld select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:46px;background-repeat:no-repeat;background-size:18px;background-position:right 16px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23b9c3bb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[dir=rtl] .fld select{background-position:left 16px center}
+.fld select:disabled{opacity:.5;cursor:not-allowed}
+.ferr{color:var(--bad);font-size:.9rem;line-height:1.45}
+.ferr[hidden]{display:none}
+.fld input[aria-invalid=true],.fld select[aria-invalid=true]{border-color:var(--bad)}
+.fld input[aria-invalid=true]:focus,.fld select[aria-invalid=true]:focus{box-shadow:0 0 0 3px rgba(255,95,82,.2)}
+.geo-err{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid var(--badbd);border-radius:12px;background:var(--badbg)}
+.geo-err[hidden]{display:none}
+.reg .fld input[type=tel]{direction:ltr}
+.reg .pw input:not(:placeholder-shown){direction:ltr}
+html[dir=rtl] .reg .fld input[type=tel],html[dir=rtl] .reg .fld input[type=email]:not(:placeholder-shown),html[dir=rtl] .reg .pw input:not(:placeholder-shown){text-align:right}
+html[dir=rtl] .reg .pw input:not(:placeholder-shown){padding-left:54px;padding-right:16px}
+
 /* ───────── صفحة «حسابي» ───────── */
 .ac-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-block-end:8px}
 .ac-who{color:var(--mute);font-size:.95rem}

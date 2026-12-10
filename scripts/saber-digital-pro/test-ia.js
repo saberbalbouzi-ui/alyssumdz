@@ -26,6 +26,12 @@ const MANY = [
   { name: "Boutique Atlas", status: "requested", ticket: "waiting", kind: "digital", reason: "Merci d'envoyer le nom de domaine souhaité." },
   { name: "Digital Hub", status: "suspended", ticket: "resolved", origin: "https://dh.example", kind: "digital" },
 ];
+/* نموذج التسجيل الكامل (الاسم/الهاتف/المتجر/البريد/الولاية/البلدية/كلمة المرور) بقيم صحيحة */
+async function fillReg(page, email, pw) {
+  await page.waitForFunction(() => document.querySelector("#r-wilaya") && document.querySelector("#r-wilaya").options.length > 60);
+  await page.fill("#r-name", "Test User"); await page.fill("#r-phone", "0550 12 34 56"); await page.fill("#r-shop", "Test Shop"); await page.fill("#r-email", email);
+  await page.selectOption("#r-wilaya", "16"); await page.selectOption("#r-commune", { index: 1 }); await page.fill("#r-password", pw);
+}
 const SMALL_FONT_FN = () => {
   const bad = [];
   document.querySelectorAll("body *").forEach((el) => {
@@ -116,7 +122,7 @@ const SMALL_FONT_FN = () => {
     const { ctx, page, errs } = await newPage(PHONE); const email = "newbie-" + lang + "@test.local";
     await page.goto(U(lang, "/account/login/")); await page.waitForSelector("#app form");
     await Promise.all([page.waitForURL(/account\/register\/$/), page.click('a[href*="register"]')]);
-    await page.fill("input[name=email]", email); await page.fill("input[name=password]", PW); await page.fill("input[name=password2]", PW); await page.click("button[type=submit]");
+    await fillReg(page, email, PW); await page.click("button[type=submit]");
     await page.waitForSelector("input[name=code]");
     const code = (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code;
     await page.fill("input[name=code]", code);
@@ -263,7 +269,7 @@ const SMALL_FONT_FN = () => {
         await page.goto(U(lang, "/ecommerce/")); await Promise.all([page.waitForURL(/account\/login\/\?returnTo=sites$/), page.locator(".ecom-hero [data-gate]").first().click()]);
         await Promise.all([page.waitForURL(/account\/register\//), page.click('a[href*="register"]')]);
         ok(new URL(page.url()).searchParams.get("returnTo") === "sites", `[${lang}] رابط «إنشاء حساب» يحمل returnTo=sites`, page.url());
-        await page.fill("input[name=email]", email); await page.fill("input[name=password]", PW); await page.fill("input[name=password2]", PW); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
+        await fillReg(page, email, PW); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
         await page.fill("input[name=code]", (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code);
         await Promise.all([page.waitForURL(/account\/login\/$/, { timeout: 8000 }), page.click("button[type=submit]")]); await page.waitForSelector("#app form");
         ok(await page.isVisible("[data-confirmed-note]"), `[${lang}] تأكيد البريد ⇒ العودة إلى صفحة الدخول برسالة نجاح`);

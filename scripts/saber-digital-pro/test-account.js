@@ -17,6 +17,24 @@ const ARABIC = /[؀-ۿ]/;
 const P = (lang, page) => BASE + (lang === "en" ? "" : "/" + lang) + "/account/" + page + "/";
 const HOME = (lang) => BASE + (lang === "en" ? "" : "/" + lang) + "/";
 const mock = (p) => fetch(MOCK + p).then((r) => r.json());
+/* نصوص المرجع بكل لغة (حرفية، لا تُقرأ من account.json كي يكشف الاختبار أي انحراف عن المرجع) */
+const EXP = {
+  en: { h1: "Create your account", lead: "Your store is reviewed with our team before it opens.", google: "Continue with Google", soon: "Not available yet", or: "or", name: "Name", phone: "Phone", shop: "Store name", email: "Email address", wilaya: "Wilaya", wilayaPh: "Choose a wilaya", commune: "Commune", communePh: "Choose a commune", cHint: "Choose a wilaya first.", pw: "Password", pHint: "At least 8 characters.", submit: "Sign up", have: "Already have an account?", link: "Sign in" },
+  fr: { h1: "Créez votre compte", lead: "Votre boutique est vérifiée avant son ouverture.", google: "Continuer avec Google", soon: "Pas encore disponible", or: "ou", name: "Nom", phone: "Téléphone", shop: "Nom de la boutique", email: "Adresse e-mail", wilaya: "Wilaya", wilayaPh: "Choisir une wilaya", commune: "Commune", communePh: "Choisir une commune", cHint: "Choisissez d'abord une wilaya.", pw: "Mot de passe", pHint: "Au moins 8 caractères.", submit: "S'inscrire", have: "Vous avez déjà un compte ?", link: "Connectez-vous" },
+  ar: { h1: "أنشئ حسابك", lead: "يُراجَع متجرك مع فريقنا قبل افتتاحه.", google: "المتابعة باستخدام Google", soon: "غير متاح بعد", or: "أو", name: "الاسم", phone: "الهاتف", shop: "اسم المتجر", email: "البريد الإلكتروني", wilaya: "الولاية", wilayaPh: "اختر الولاية", commune: "البلدية", communePh: "اختر البلدية", cHint: "اختر الولاية أولاً.", pw: "كلمة المرور", pHint: "8 أحرف على الأقل.", submit: "إنشاء الحساب", have: "هل لديك حساب؟", link: "سجّل دخولك" },
+};
+const ACC = JSON.parse(fs.readFileSync(path.join(__dirname, "content/account.json"), "utf8"));
+const GEO = JSON.parse(fs.readFileSync(path.join(__dirname, "data/geo-dz.json"), "utf8"));
+const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أصغر من 12.5px */
+  const bad = [];
+  document.querySelectorAll("body *").forEach((el) => {
+    if (!el.checkVisibility || !el.checkVisibility() || el.closest("svg,script,style,noscript,.sr")) return;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()), isIn = (el.tagName === "INPUT" && !["checkbox", "radio", "hidden"].includes(el.type)) || el.tagName === "SELECT";
+    if (!own && !isIn) return;
+    const px = parseFloat(getComputedStyle(el).fontSize); if (px < 12.5) bad.push((el.className || el.tagName) + ":" + px + ":" + (el.textContent || "").trim().slice(0, 14));
+  });
+  return bad;
+};
 
 (async () => {
   cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google,apple", SDP_SIGNUP_OPEN: "1", SDP_API_URL: MOCK }), stdio: "pipe" });
@@ -108,25 +126,106 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     await mock("/__mock/set?apple=0");
     await mock("/__mock/set?google=0");
 
-    /* ───── 4) تسجيل: تحقق عميل → OTP → حسابي ───── */
-    await page.goto(P(lang, "register")); await page.waitForSelector("#app form");
-    await page.fill("input[name=email]", email); await page.fill("input[name=password]", pw); await page.fill("input[name=password2]", pw + "x"); await page.click("button[type=submit]");
-    ok(await page.isVisible(".msg.bad"), `${tag} كلمتا المرور مختلفتان ⇒ خطأ`);
-    await page.fill("input[name=password]", "short"); await page.fill("input[name=password2]", "short"); await page.click("button[type=submit]");
-    ok(await page.isVisible(".msg.bad"), `${tag} كلمة قصيرة ⇒ خطأ`);
-    await page.fill("input[name=password]", pw); await page.fill("input[name=password2]", pw); await page.click("button[type=submit]");
-    await page.waitForSelector("input[name=code]");
-    ok((await txt()).includes(email), `${tag} خطوة الرمز تعرض البريد`);
+    /* ───── 4) تسجيل (مرجع المالك): عناصر بالترتيب ← قوائم الولاية/البلدية ← تحقق كل حقل ← signUp مع data ← OTP ← الدخول ───── */
+    const X = EXP[lang], AC = ACC[lang], regUrl = P(lang, "register");
+    const geoReady = () => page.waitForFunction(() => { const s = document.querySelector("#r-wilaya"); return s && s.options.length > 60; });
+    const invalid = () => page.$$eval("#app [aria-invalid=true]", (a) => a.map((x) => x.name));
+    const errTxt = (n) => page.$eval("#e-" + n, (e) => (e.hidden ? "" : e.textContent.trim()));
+    const T1 = (sel) => page.$eval(sel, (e) => e.textContent.replace(/\s+/g, " ").trim());
+    const submit = () => page.click("#app button[type=submit]");
+    await mock("/__mock/set?google=0&apple=0");
+    await page.goto(regUrl); await page.waitForSelector("#app form"); await geoReady();
+
+    /* (أ) عناصر المرجع بترتيبها: عنوان، نص فرعي، Google، «أو»، 7 حقول، زر، رابط الدخول */
+    const order = await page.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + window.scrollY : -1; }; return ["#app h1", "#app .lead", "[data-provider=google]", "#app .or", "#r-name", "#r-phone", "#r-shop", "#r-email", "#r-wilaya", "#r-commune", "#r-password", "#app button[type=submit]", "#app a.red"].map(q); });
+    ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), `${tag} التسجيل: ترتيب العناصر كما في المرجع (عنوان ← نص فرعي ← Google ← أو ← الاسم ← الهاتف ← المتجر ← البريد ← الولاية ← البلدية ← كلمة المرور ← زر ← رابط الدخول)`, order.map(Math.round).join(","));
+    ok(await T1("#app h1") === X.h1 && await T1("#app .lead") === X.lead, `${tag} التسجيل: العنوان والنص الفرعي «${X.h1}» / «${X.lead}»`);
+    ok((await page.$$eval("#app [data-provider]", (a) => a.map((b) => b.getAttribute("data-provider")))).join() === "google" && await T1("[data-provider=google] > span") === X.google, `${tag} التسجيل: Google وحده (لا Apple) بنص «${X.google}»`);
+    const gd = await page.$eval("[data-provider=google]", (b) => ({ d: b.disabled, a: b.getAttribute("aria-disabled"), op: parseFloat(getComputedStyle(b).opacity), soon: b.querySelector(".soon").textContent.trim(), vis: b.querySelector(".soon").getBoundingClientRect().height > 0, svg: !!b.querySelector("svg path[fill='#4285F4']") }));
+    ok(gd.d && gd.a === "true" && gd.op < 1 && gd.soon === X.soon && gd.vis && gd.svg, `${tag} التسجيل: Google معطَّل ومعتَّم و«${X.soon}» (المزوّد غير مفعَّل) وشعاره الملوّن`, JSON.stringify(gd));
+    ok(await T1("#app .or") === X.or && await page.$eval("#app .or", (e) => getComputedStyle(e, "::before").height === "1px" && getComputedStyle(e, "::after").height === "1px"), `${tag} التسجيل: فاصل «${X.or}» بخطين`);
+    for (const [id, k] of [["name", "name"], ["phone", "phone"], ["shop", "shop"], ["email", "email"], ["wilaya", "wilaya"], ["commune", "commune"], ["password", "pw"]]) ok(await T1(`label[for=r-${id}]`) === X[k], `${tag} التسجيل: تسمية «${X[k]}» فوق الحقل`);
+    const at = await page.evaluate(() => { const g = (i, a) => document.getElementById(i).getAttribute(a); return { n: g("r-name", "autocomplete"), t: g("r-phone", "autocomplete"), tt: g("r-phone", "type"), im: g("r-phone", "inputmode"), s: g("r-shop", "autocomplete"), e: g("r-email", "autocomplete"), et: g("r-email", "type"), p: g("r-password", "autocomplete"), pt: g("r-password", "type"), p2: !!document.querySelector("[name=password2]"), ph: ["r-name", "r-phone", "r-shop", "r-email"].map((i) => g(i, "placeholder")) }; });
+    ok(at.n === "name" && at.t === "tel" && at.tt === "tel" && at.im === "tel" && at.s === "organization" && at.e === "email" && at.et === "email" && at.p === "new-password" && at.pt === "password" && !at.p2 && at.ph.every((x) => x && x.length > 2), `${tag} التسجيل: autocomplete (name/tel/organization/email/new-password) وinputmode=tel وبلا تأكيد كلمة المرور وبنصوص إرشادية`, JSON.stringify(at));
+    ok(at.ph[1] === "0550 12 34 56", `${tag} التسجيل: مثال الهاتف 0550 12 34 56`);
+    ok((await page.$eval("#r-wilaya", (s) => s.options[0].textContent.trim())) === X.wilayaPh, `${tag} التسجيل: قائمة الولاية بنص «${X.wilayaPh}»`);
+    const cm = await page.$eval("#r-commune", (s) => ({ d: s.disabled, op: parseFloat(getComputedStyle(s).opacity), ph: s.options[0].textContent.trim(), n: s.options.length, h: document.getElementById("h-commune").textContent.trim(), hv: !document.getElementById("h-commune").hidden }));
+    ok(cm.d && cm.op < 1 && cm.n === 1 && cm.ph === X.communePh && cm.h === X.cHint && cm.hv, `${tag} التسجيل: البلدية معطَّلة وباهتة بسطر «${X.cHint}»`, JSON.stringify(cm));
+    ok(await T1("#h-password") === X.pHint, `${tag} التسجيل: سطر «${X.pHint}» تحت كلمة المرور`);
+    ok(await page.$("#app .pw .eye svg") !== null && await page.$eval(".eye", (b) => b.getAttribute("aria-pressed") === "false"), `${tag} التسجيل: أيقونة عين في حقل كلمة المرور`);
+    await page.fill("#r-password", "abc"); await page.click(".eye"); const ty1 = await page.$eval("#r-password", (i) => i.type); await page.click(".eye"); const ty2 = await page.$eval("#r-password", (i) => i.type); await page.fill("#r-password", "");
+    ok(ty1 === "text" && ty2 === "password", `${tag} التسجيل: العين تُظهر كلمة المرور وتُخفيها`);
+    const sb = await page.$eval("#app button[type=submit]", (b) => ({ t: b.textContent.replace(/\s+/g, " ").trim(), arr: !!b.querySelector("svg.arr"), bg: getComputedStyle(b).backgroundImage, c: getComputedStyle(b).color, h: b.getBoundingClientRect().height }));
+    ok(sb.t === X.submit && sb.arr && /239, 254, 23/.test(sb.bg) && /226, 254, 23/.test(sb.bg) && sb.c === "rgb(31, 33, 35)", `${tag} التسجيل: زر «${X.submit}» بسهم وليموني SDP (#effe17→#e2fe17، نص #1f2123)`, JSON.stringify(sb));
+    const lk = await page.$eval("#app a.red", (a) => ({ p: a.parentElement.textContent.replace(/\s+/g, " ").trim(), t: a.textContent.trim(), h: a.getAttribute("href") }));
+    ok(lk.p === X.have + " " + X.link && lk.t === X.link && /\/?login\/$/.test(lk.h), `${tag} التسجيل: «${X.have} ${X.link}» برابط حقيقي إلى الدخول`, JSON.stringify(lk));
+    const hs = await page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [b.width, b.height]; }; return { ctl: ["#r-name", "#r-phone", "#r-shop", "#r-email", "#r-wilaya", "#r-commune", "#r-password", "#app button[type=submit]", "[data-provider=google]"].map((s) => r(s)[1]), eye: r(".eye") }; });
+    ok(hs.ctl.every((h) => h >= 44) && hs.eye[0] >= 44 && hs.eye[1] >= 44, `${tag} التسجيل: أهداف اللمس ≥ 44px`, JSON.stringify(hs));
+    ok((await page.evaluate(SMALL_FONT_FN)).length === 0, `${tag} التسجيل: لا نص أصغر من 12.5px`, (await page.evaluate(SMALL_FONT_FN)).slice(0, 3).join("|"));
+    ok(await page.evaluate(() => { const lbls = [...document.querySelectorAll("#app label[for]")]; return lbls.every((l) => document.getElementById(l.getAttribute("for"))) && [...document.querySelectorAll("#app [aria-describedby]")].every((e) => e.getAttribute("aria-describedby").split(" ").every((i) => document.getElementById(i))); }), `${tag} التسجيل: كل تسمية مربوطة بحقلها وكل aria-describedby يشير إلى عنصر موجود`);
+    await shot(page, `register-${lang}-${vname}`); await noOverflow("register");
+
+    /* (ب) الولاية ← البلدية: تُفعَّل وتُصفّى وتُصفَّر عند تغيير الولاية، بأسماء بلغة الصفحة */
+    const wl = await page.$$eval("#r-wilaya option", (o) => o.map((x) => ({ v: x.value, t: x.textContent.trim() })));
+    ok(wl.length === 70 && wl[1].v === "1" && wl[1].t === (lang === "ar" ? "أدرار" : "Adrar") && wl[16].v === "16" && wl[16].t === (lang === "ar" ? "الجزائر" : "Alger") && wl[69].v === "69", `${tag} الولايات: 69 بأسماء ${lang === "ar" ? "عربية" : "فرنسية"} مرتَّبة برمز الولاية`, JSON.stringify([wl.length, wl[1], wl[16]]));
+    ok(wl.slice(1).every((w) => (lang === "ar") === /[؀-ۿ]/.test(w.t)), `${tag} الولايات: كل الأسماء بلغة الصفحة (${lang === "ar" ? "عربية" : "لاتينية"})`);
+    await page.selectOption("#r-wilaya", "16");
+    const cl = await page.$$eval("#r-commune option", (o) => o.map((x) => ({ v: x.value, t: x.textContent.trim() })));
+    const cdis = await page.$eval("#r-commune", (s) => ({ d: s.disabled, op: parseFloat(getComputedStyle(s).opacity), hh: document.getElementById("h-commune").hidden }));
+    ok(!cdis.d && cdis.op === 1 && cdis.hh && cl.length === 1 + GEO.w.find((w) => w[0] === 16)[3].length, `${tag} البلدية: تُفعَّل بعد اختيار الولاية (${cl.length - 1} بلدية للجزائر) ويختفي السطر المساعد`, JSON.stringify([cdis, cl.length]));
+    const coll = new Intl.Collator(lang === "ar" ? "ar" : "fr");
+    ok(cl.slice(1).every((c) => (lang === "ar") === /[؀-ۿ]/.test(c.t)) && cl.slice(2).every((c, i) => coll.compare(cl[i + 1].t, c.t) <= 0), `${tag} البلدية: بلغة الصفحة ومرتَّبة أبجدياً`);
+    await page.selectOption("#r-commune", { index: 2 }); await page.selectOption("#r-wilaya", "1");
+    const cl2 = await page.$$eval("#r-commune option", (o) => o.length), cv2 = await page.$eval("#r-commune", (s) => s.value);
+    ok(cl2 === 1 + GEO.w.find((w) => w[0] === 1)[3].length && cv2 === "", `${tag} البلدية: تتصفّى بالولاية الجديدة ويُصفَّر اختيارها (${cl2 - 1} لأدرار)`);
+    await page.selectOption("#r-wilaya", ""); ok(await page.$eval("#r-commune", (s) => s.disabled && s.options.length === 1), `${tag} البلدية: ترجع معطَّلة عند إلغاء الولاية`);
+
+    /* (ج) التحقق قبل الإرسال: كل حقل (فارغ/خاطئ/صحيح) برسائل بلغة الصفحة وaria-invalid وتركيز على الأول، بلا طلب شبكة */
+    await page.goto(regUrl); await page.waitForSelector("#app form"); await geoReady();
+    const n0 = (await mock("/__mock/signups")).length;
+    await submit();
+    ok((await invalid()).join() === "name,phone,shop,email,wilaya,password", `${tag} تحقق: نموذج فارغ ⇒ 6 أخطاء (البلدية معطَّلة فلا خطأ عليها)`, (await invalid()).join());
+    ok(await errTxt("name") === AC.register.v.name.req && await errTxt("phone") === AC.register.v.phone.req && await errTxt("shop") === AC.register.v.shop.req && await errTxt("email") === AC.register.v.email.req && await errTxt("wilaya") === AC.register.v.wilaya.req && await errTxt("password") === AC.register.v.password.req, `${tag} تحقق: رسائل «مطلوب» بلغة الصفحة تحت كل حقل`);
+    ok(await page.evaluate(() => document.activeElement.id) === "r-name", `${tag} تحقق: التركيز على أول حقل خاطئ`);
+    ok((await mock("/__mock/signups")).length === n0, `${tag} تحقق: لا signUp مع بيانات ناقصة`);
+    const phoneErr = async (v) => { await page.fill("#r-phone", v); await submit(); return (await invalid()).includes("phone"); };
+    const badPh = ["0450123456", "055012345", "05501234567", "0550 12 34 5a", "+213 450 12 34 56", "12345", "0550-12-34-5"], goodPh = ["0550 12 34 56", "0550123456", "0660 12 34 56", "07 70 12 34 56", "+213 550 12 34 56", "00213550123456", "٠٥٥٠١٢٣٤٥٦", "0550.12.34.56"];
+    const rb = []; for (const v of badPh) if (!(await phoneErr(v))) rb.push("قُبِل: " + v); for (const v of goodPh) if (await phoneErr(v)) rb.push("رُفض: " + v);
+    ok(rb.length === 0, `${tag} تحقق الهاتف: يرفض ${badPh.length} صيغاً خاطئة ويقبل ${goodPh.length} صحيحة (05/06/07 + 8 أرقام، مسافات، +213)`, rb.join(" ; "));
+    await phoneErr("1234"); ok(await errTxt("phone") === AC.register.v.phone.bad, `${tag} تحقق الهاتف: رسالة «غير صالح» بلغة الصفحة`);
+    await page.fill("#r-phone", "0550 12 34 56"); ok(!(await invalid()).includes("phone") && await errTxt("phone") === "", `${tag} تحقق: الخطأ يزول بمجرد التصحيح`);
+    await page.fill("#r-email", "a@b"); await submit(); ok((await invalid()).includes("email") && await errTxt("email") === AC.register.v.email.bad, `${tag} تحقق البريد: «a@b» خاطئ برسالة بلغة الصفحة`);
+    await page.fill("#r-email", "x@y.com"); await submit(); ok(!(await invalid()).includes("email"), `${tag} تحقق البريد: x@y.com صحيح`);
+    await page.fill("#r-password", "short"); await submit(); ok((await invalid()).includes("password") && await errTxt("password") === AC.register.v.password.bad, `${tag} تحقق كلمة المرور: أقل من 8 أحرف خاطئة`);
+    await page.fill("#r-password", "12345678"); await submit(); ok(!(await invalid()).includes("password"), `${tag} تحقق كلمة المرور: 8 أحرف صحيحة`);
+    await page.fill("#r-name", "a"); await page.fill("#r-shop", "a"); await submit(); ok((await invalid()).includes("name") && (await invalid()).includes("shop") && await errTxt("name") === AC.register.v.name.bad, `${tag} تحقق الاسم/المتجر: حرف واحد خاطئ`);
+    await page.fill("#r-name", "Sara"); await page.fill("#r-shop", "Ma Boutique"); await page.selectOption("#r-wilaya", "16"); await submit();
+    ok((await invalid()).join() === "commune" && await errTxt("commune") === AC.register.v.commune.req && await page.evaluate(() => document.activeElement.id) === "r-commune" && (await mock("/__mock/signups")).length === n0, `${tag} تحقق: بلدية غير مختارة بعد اختيار الولاية ⇒ خطأ عليها وتركيز، ولا signUp`);
+
+    /* (د) إرسال صحيح: بيانات الحقول الجديدة ضمن data فقط، بلا شيء في الرابط ولا في التخزين، ونص الزبون لا يُحقَن */
+    await page.goto(regUrl); await page.waitForSelector("#app form"); await geoReady();
+    const NM = "Sara <b>Benali</b>";
+    await page.fill("#r-name", NM); await page.fill("#r-phone", "+213 550 12 34 56"); await page.fill("#r-shop", "Ma Boutique & Co"); await page.fill("#r-email", email);
+    await page.selectOption("#r-wilaya", "16"); await page.selectOption("#r-commune", { index: 3 });
+    const cIdx = await page.$eval("#r-commune", (s) => s.value), cFr = GEO.w.find((w) => w[0] === 16)[3][Number(cIdx)][0];
+    await page.fill("#r-password", pw); await submit(); await page.waitForSelector("input[name=code]");
+    const sg = (await mock("/__mock/signups")).slice(n0); const sj = sg[0] && sg[0].body;
+    ok(sg.length === 1 && sj && sj.email === email && sj.password === pw && !("phone" in sj) && !("password2" in sj) && Object.keys(sj).sort().join() === "data,email,password", `${tag} signUp: طلب واحد بالبريد وكلمة المرور وdata فقط (بلا phone على مستوى الحساب)`, JSON.stringify(sj && Object.keys(sj)));
+    ok(sj && JSON.stringify(sj.data) === JSON.stringify({ full_name: NM, contact_phone: "0550123456", store_name: "Ma Boutique & Co", wilaya_code: 16, wilaya: "Alger", commune: cFr }), `${tag} signUp: data = الاسم والهاتف (10 أرقام) والمتجر ورمز الولاية واسمها الفرنسي وبلديتها الفرنسية`, JSON.stringify(sj && sj.data));
+    ok(/redirect_to=/.test(sg[0].url) && !sg[0].url.includes(encodeURIComponent(email)) && !/0550|Boutique|Sara/.test(sg[0].url) && page.url() === regUrl, `${tag} signUp/الصفحة: لا بيانات في الرابط`, sg[0].url + " | " + page.url());
+    ok(await page.$("#app b") === null && (await txt()).includes(email), `${tag} نص الزبون لا يُحقَن كـHTML وخطوة الرمز تعرض البريد`);
+    ok(await page.evaluate((p) => [localStorage, sessionStorage].every((s) => { let all = ""; for (let i = 0; i < s.length; i++) all += s.key(i) + "=" + s.getItem(s.key(i)) + ";"; return !all.includes(p) && !/sdp_session/.test(all); }), pw), `${tag} كلمة المرور لا تُحفَظ في أي تخزين ولا جلسة قبل التأكيد`);
     ok(await page.$("input[name=code]") !== null && await page.$eval("input[name=code]", (i) => i.autocomplete) === "one-time-code", `${tag} حقل رمز بـone-time-code`);
     const resendTxt = await page.$eval('[data-act="otp-resend"]', (b) => b.textContent); ok(/\d/.test(resendTxt) || lang === "ar", `${tag} إعادة الإرسال بعدّاد`, resendTxt);
     ok(await page.$eval('[data-act="otp-resend"]', (b) => b.disabled), `${tag} الإرسال معطَّل أثناء العدّاد`);
     await shot(page, `otp-${lang}-${vname}`); await noOverflow("otp");
-    await page.fill("input[name=code]", "000000"); await page.click("button[type=submit]");
+    await page.fill("input[name=code]", "000000"); await submit();
     await page.waitForSelector(".msg.bad"); ok(true, `${tag} رمز خاطئ ⇒ رسالة`);
     ok(await page.evaluate(() => !localStorage.getItem("sdp_session")), `${tag} لا جلسة بعد رمز خاطئ`);
-    await page.click('[data-act="otp-change"]'); await page.waitForSelector("input[name=password2]");
-    ok(await page.$eval("input[name=email]", (i) => i.value) === email, `${tag} تغيير البريد يعيد النموذج ببريده`);
-    await page.fill("input[name=password]", pw); await page.fill("input[name=password2]", pw); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]");
+    await page.click('[data-act="otp-change"]'); await page.waitForSelector("#r-wilaya"); await geoReady();
+    const dr = await page.evaluate(() => { const r = (n) => document.getElementById("r-" + n).value; return { n: r("name"), p: r("phone"), s: r("shop"), e: r("email"), w: r("wilaya"), c: r("commune"), pw: r("password") }; });
+    ok(dr.n === NM && dr.p === "+213 550 12 34 56" && dr.s === "Ma Boutique & Co" && dr.e === email && dr.w === "16" && dr.c === cIdx && dr.pw === "", `${tag} «تغيير البريد»: يعود النموذج بكل ما أُدخل (الولاية والبلدية أيضاً) وبلا كلمة المرور`, JSON.stringify(dr));
+    await page.fill("#r-password", pw); await submit(); await page.waitForSelector("input[name=code]");
     const code = (await mock("/__mock/otp?email=" + encodeURIComponent(email))).code;
     await page.fill("input[name=code]", code); await Promise.all([page.waitForURL(/account\/login\/$/), page.click("button[type=submit]")]);
     await page.waitForSelector("#app form"); ok(await page.isVisible("[data-confirmed-note]") && await page.evaluate(() => !localStorage.getItem("sdp_session") && !sessionStorage.getItem("sdp_session")), `${tag} تأكيد البريد ⇒ العودة إلى صفحة الدخول برسالة «تم تأكيد بريدك» وبلا جلسة محفوظة`);
@@ -326,6 +425,64 @@ const mock = (p) => fetch(MOCK + p).then((r) => r.json());
     ok(await page.evaluate((k) => localStorage.getItem(k) === "KEEP", PK), `${tag} خروج البوابة لا يمسّ جلسة اللوحة`);
     ok(errs.length === 0, `${tag} لا أخطاء JS`, errs.slice(0, 2).join(" | "));
     await ctx.close();
+  }
+
+  /* ───── 4ب) التسجيل: Google حين يؤكد الفحص تفعيله + رابط «سجّل دخولك» يحمل returnTo (سياق نظيف) ───── */
+  for (const lang of ["fr", "ar", "en"]) {
+    const tag = `[${lang}/register-extra]`;
+    await mock("/__mock/reset"); await mock("/__mock/set?google=1");
+    const ctx = await br.newContext({ locale: lang, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e))); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    await page.goto(P(lang, "register") + "?returnTo=sites"); await page.waitForSelector("#app form");
+    await page.waitForSelector('[data-provider="google"]:not([disabled])', { timeout: 4000 }).catch(() => {});
+    const g = await page.$eval("[data-provider=google]", (b) => ({ d: b.disabled, ad: b.getAttribute("aria-disabled"), sh: b.querySelector(".soon").hidden, n: document.querySelectorAll("#app [data-provider]").length, op: parseFloat(getComputedStyle(b).opacity), cur: getComputedStyle(b).cursor }));
+    ok(!g.d && g.ad === null && g.sh && g.n === 1 && g.op === 1 && g.cur === "pointer", `${tag} Google: يُفعَّل حين يؤكد /auth/v1/settings أن external.google=true (ولا Apple)`, JSON.stringify(g));
+    const href = await page.$eval("#app a.red", (a) => a.getAttribute("href"));
+    ok(/login\/\?returnTo=sites$/.test(href), `${tag} رابط الدخول السفلي يحمل returnTo`, href);
+    await Promise.all([page.waitForURL(/account\/login\/\?returnTo=sites$/), page.click("#app a.red")]); await page.waitForSelector("#app form");
+    ok(await page.$("#app input[name=password]") !== null, `${tag} النقر على «${EXP[lang].link}» يفتح صفحة الدخول مع returnTo=sites`);
+    ok(errs.length === 0, `${tag} لا أخطاء JS/CSP (يشمل جلب قائمة الولايات من أصل الصفحة)`, errs.slice(0, 2).join(" | "));
+    await ctx.close(); await mock("/__mock/set?google=0");
+  }
+
+  /* ───── 4ج) عروض 320/360/390/768/1280 × 3 لغات: لا تمرير أفقي ولا خط < 12.5px ولا هدف لمس < 44px، فارغاً وبالأخطاء وبولاية مختارة ───── */
+  for (const lang of ["fr", "ar", "en"]) for (const w of [320, 360, 390, 768, 1280]) {
+    const tag = `[${lang}/register/${w}]`;
+    const ctx = await br.newContext({ locale: lang, viewport: { width: w, height: 800 } }); const page = await ctx.newPage();
+    await page.goto(P(lang, "register")); await page.waitForSelector("#app form"); await page.waitForFunction(() => document.querySelector("#r-wilaya").options.length > 60);
+    const chk = async (st) => {
+      const o = await page.evaluate(() => ({ ov: document.documentElement.scrollWidth - window.innerWidth, h: [...document.querySelectorAll("#app input,#app select,#app button.btn")].filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().height)), eye: Math.round(document.querySelector(".eye").getBoundingClientRect().width) }));
+      ok(o.ov <= 1, `${tag} ${st}: لا تمرير أفقي`, String(o.ov)); ok(Math.min(...o.h) >= 44 && o.eye >= 44, `${tag} ${st}: أهداف اللمس ≥ 44px`, o.h.join(",") + "|" + o.eye);
+      const sf = await page.evaluate(SMALL_FONT_FN); ok(sf.length === 0, `${tag} ${st}: لا نص < 12.5px`, sf.slice(0, 3).join("|"));
+    };
+    await chk("فارغ"); await page.click("#app button[type=submit]"); await chk("أخطاء");
+    await page.selectOption("#r-wilaya", "16"); await page.selectOption("#r-commune", { index: 5 }); await page.fill("#r-email", "very.long.email.address.for.overflow.testing@subdomain.example-company.com"); await chk("ولاية وبلدية وبريد طويل");
+    await ctx.close();
+  }
+
+  /* ───── 4د) البناء المنشور الافتراضي (علم SDP_SIGNUP_OPEN غير مفعَّل): الصفحة مغلقة فعلاً ───── */
+  {
+    const API2 = 8894, WEB2 = 8893, MOCK2 = "http://127.0.0.1:" + API2, OUT2 = fs.mkdtempSync(path.join(os.tmpdir(), "sdp-acct-closed-"));
+    const env2 = Object.assign({}, process.env, { SDP_ACCOUNT: "1", SDP_SOCIAL: "google", SDP_API_URL: MOCK2 }); delete env2.SDP_SIGNUP_OPEN;
+    cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT2], { cwd: ROOT, env: env2, stdio: "pipe" });
+    for (const d of ["assets/fonts", "assets/img"]) fs.cpSync(path.join(ROOT, "lp/saber-digital-pro", d), path.join(OUT2, d), { recursive: true });
+    const srv2 = await start({ apiPort: API2, webPort: WEB2, root: OUT2 }); const B2 = "http://127.0.0.1:" + WEB2;
+    ok(!fs.existsSync(path.join(OUT2, "assets/data/geo-dz.json")), "المغلق: قائمة الولايات لا تُشحن أصلاً في البناء الافتراضي");
+    for (const lang of ["en", "fr", "ar"]) {
+      const tag = `[${lang}/register-closed]`, u = B2 + (lang === "en" ? "" : "/" + lang) + "/account/register/";
+      const html = await (await fetch(u)).text();
+      ok(/id="t-register-closed"/.test(html) && !/id="t-register"|id="t-otp"|<form|name="(name|phone|shop|wilaya|commune|password)"|type="password"|sdp-geo|geo-dz/.test(html) && /name="sdp-signup" content="0"/.test(html), `${tag} HTML: قالب «غير متاح» فقط، بلا نموذج ولا حقول ولا قالب رمز ولا مرجع لقائمة الولايات، وsdp-signup=0`);
+      ok(!/connect-src[^;]*&#x27;self&#x27;|connect-src[^;]*'self'/.test(html), `${tag} CSP: connect-src بلا 'self' في الصفحة المغلقة`);
+      ok((await fetch(B2 + "/assets/data/geo-dz.json")).status === 404, `${tag} ملف الولايات غير موجود (404)`);
+      const ctx = await br.newContext({ locale: lang, viewport: { width: 390, height: 844 }, isMobile: true }); const page = await ctx.newPage(); const reqs = [];
+      page.on("request", (r) => reqs.push(r.url()));
+      await page.goto(u); await page.waitForSelector("#app .done"); await page.waitForTimeout(400);
+      ok(await page.evaluate(() => document.querySelectorAll("#app form,#app input,#app select,#app textarea").length === 0), `${tag} المتصفح: لا نموذج ولا حقول`);
+      ok(!reqs.some((r) => /geo-dz|\/auth\/v1\/|127\.0\.0\.1:8894/.test(r)), `${tag} لا طلب لقائمة الولايات ولا لخدمة الحساب إطلاقاً`, reqs.filter((r) => /geo-dz|\/auth\/v1\//.test(r)).join(","));
+      ok(!(await (await fetch(MOCK2 + "/__mock/log")).json()).some((l) => /signup|otp|resend|authorize|settings/.test(l)), `${tag} سجل الخادم: لا signUp ولا OTP ولا settings`);
+      await shot(page, `register-closed-${lang}-phone`); await ctx.close();
+    }
+    srv2.close(); fs.rmSync(OUT2, { recursive: true, force: true });
   }
 
   await br.close(); srv.close(); fs.rmSync(OUT, { recursive: true, force: true });
