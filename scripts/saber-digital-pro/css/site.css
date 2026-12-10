@@ -219,6 +219,7 @@ details.dt[open] .pl svg{transform:rotate(45deg)}
 .spc li>span:last-child{font:600 1.05rem/1.35 var(--ff-body)}
 .sec-l ul{display:flex;flex-wrap:wrap;gap:.45rem}
 .sec-l li{padding:.4rem .9rem;border:1px solid var(--line2);border-radius:999px;font-size:.92rem;color:var(--text);background:var(--bg2)}
+.sec-l li.more{padding:0;border-style:dashed;border-color:rgba(201,255,47,.45);background:transparent}.sec-l li.more a{display:block;padding:.4rem .9rem;color:var(--lime);border-radius:999px}.sec-l li.more a:hover,.sec-l li.more a:focus-visible{background:rgba(201,255,47,.1)}
 @media(max-width:900px){.why-foot{grid-template-columns:1fr}}
 @media(max-width:520px){.spc ul{grid-template-columns:1fr}}
 /* faq */

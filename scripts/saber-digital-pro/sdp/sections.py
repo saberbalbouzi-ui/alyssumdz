@@ -54,6 +54,8 @@ def why(c, A):
     items = "".join(f'<li class="rv" style="--d:{.05*k}s"><span class="ic">{ic(WHY_ICONS[k])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(w["items"]))
     spec = "".join(f'<li><span class="lg" aria-hidden="true">{esc(x["lang"].upper())}</span><span lang="{x["lang"]}" dir="{x["dir"]}">{esc(x["text"])}</span></li>' for x in sp["items"])
     sec = "".join(f"<li>{esc(t)}</li>" for t in se["items"])
+    # آخر عنصر رابط حقيقي إلى نموذج التواصل لمن لا يجد قطاعه في القائمة
+    sec += f'<li class="more"><a href="#contact">{esc(se["more"])}</a></li>'
     return f'''<section class="sec band" id="why" aria-labelledby="h-why"><div class="wrap">{sh(4, "h-why", w["eyebrow"], w["title"], w["lead"])}<div class="why-wrap"><figure class="why-fig rv">{pic("why", w["visual"]["alt"], "(min-width:981px) 40vw, 92vw", A)}</figure><ul class="why-grid">{items}</ul></div>
 <div class="why-foot"><div class="spc rv"><p class="lb" id="sp-l">{esc(sp["label"])}</p><ul aria-labelledby="sp-l">{spec}</ul></div><div class="sec-l rv" style="--d:.08s"><p class="lb" id="se-l">{esc(se["label"])}</p><ul aria-labelledby="se-l">{sec}</ul></div></div></div></section>'''
 

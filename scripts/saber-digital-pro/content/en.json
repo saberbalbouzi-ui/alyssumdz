@@ -594,11 +594,9 @@
         "Tourism",
         "E-commerce brands",
         "Professional services",
-        "Education & training",
-        "Restaurants & food",
-        "Emerging and established brands",
-        "International businesses"
-      ]
+        "Emerging and established brands"
+      ],
+      "more": "…and your own field"
     },
     "visual": {
       "alt": "A top-down view of a designer's desk: a tablet showing two mirrored page layouts, left-to-right and right-to-left, beside a notebook."

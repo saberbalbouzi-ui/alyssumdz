@@ -594,11 +594,9 @@
         "Tourisme",
         "Marques e-commerce",
         "Services professionnels",
-        "Éducation & formation",
-        "Restauration & alimentation",
-        "Marques émergentes et établies",
-        "Entreprises internationales"
-      ]
+        "Marques émergentes et établies"
+      ],
+      "more": "…et selon votre secteur"
     },
     "visual": {
       "alt": "Vue de dessus d'un bureau de designer : une tablette affichant deux mises en page en miroir, de gauche à droite et de droite à gauche, près d'un carnet."
