@@ -23,6 +23,17 @@ const { chromium } = require("playwright");
   t("المحرّك: 16 اسماً فريداً لاتينياً صالحاً", E.n === 16 && E.uniq === 16 && E.latin && E.valid, E);
   t("المحرّك: احترام الأطوال 3/4/5/6", E.len.every(Boolean), E.len); t("المحرّك: حرف البداية", E.start); t("المحرّك: النهاية بحرف ساكن", E.endC);
   t("المحرّك: بذرة صارمة ضيّقة لا تتعطّل", E.strictN >= 1, E.strictN); t("المحرّك: مرشّح الابتذال", E.noCliche); t("تفصيل C/V", E.bd === "C-V-C-C", E.bd);
+  // 1ب) المجالات: لكل مجال 16 اسماً صالحاً لاتينياً وتظهر جذوعه، ويختلف التوزيع عن «عام»
+  const DM = await p.evaluate(() => {
+    const T = AdminNaht._t, o = { n: T.DOMS.length, bad: [], weak: [] }, base = { pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true };
+    const cnt = (D, names) => names.filter(x => D.roots.some(r => x.toLowerCase().startsWith(r.slice(0, 3)))).length;
+    T.DOMS.forEach(D => { const b = T.batch(40, Object.assign({}, base, { field: D.id })); const nm = b.map(x => x.name); if (nm.length < 16 || !nm.every(x => /^[A-Z][a-z]{2,8}$/.test(x))) o.bad.push(D.id); const g = T.batch(40, Object.assign({}, base, { field: "any" })).map(x => x.name); if (cnt(D, nm) < cnt(D, g) + 5) o.weak.push(D.id + ":" + cnt(D, nm) + "/" + cnt(D, g)); });
+    const ln = T.batch(30, Object.assign({}, base, { field: "food", length: "5" })).every(x => x.name.length === 5), sl = T.batch(30, Object.assign({}, base, { field: "food", startLetter: "g" })).every(x => x.name[0] === "G"), en = T.batch(30, Object.assign({}, base, { field: "food", ending: "vowel" })).every(x => /[aeiou]$/i.test(x.name));
+    o.ln = ln; o.sl = sl; o.en = en; return o;
+  });
+  t("المجالات: 34 مجالاً، كل مجال ≥16 اسماً صالحاً لاتينياً", DM.n >= 34 && DM.bad.length === 0, DM);
+  t("المجالات: أسماء كل مجال تحمل جذوعه أكثر من «عام»", DM.weak.length === 0, DM.weak);
+  t("المجالات: الطول وحرف البداية والنهاية تُحترم مع المجال", DM.ln && DM.sl && DM.en, DM);
   // 2) فتح التبويب
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);       // الرئيسية تفتح نفسها عند ظهور التطبيق؛ ننتظرها قبل فتح التبويب
   await p.evaluate(() => { AdminNav.group("apps"); const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(900);
@@ -36,6 +47,13 @@ const { chromium } = require("playwright");
   const st = await p.evaluate(() => { const c = document.querySelector('#ao-store .ao-card[data-aid="naht"]'); return c ? { txt: c.textContent.replace(/\s+/g, " ").slice(0, 120), owner: /مالك|owner/i.test(c.textContent) } : null; });
   t("متجر الإضافات يعرض «مولّد أسماء العلامات التجارية» ضمن إضافات المنصّة", !!st && /مولّد أسماء العلامات/.test(st.txt) && !st.owner, st);
   await p.evaluate(() => { const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(700);
+  // 3أ) قائمة المجال في الواجهة
+  await p.selectOption("#nh-field", "food"); await W(250);
+  const FU = await p.evaluate(() => ({ opts: document.querySelectorAll("#nh-field option").length, cards: document.querySelectorAll("#nh-grid .nh-c").length, sub: document.querySelector("#nh-grid .nh-sub").textContent }));
+  t("قائمة المجال: كل المجالات + 16 بطاقة ومنتجات المجال (Kitchen…)", FU.opts >= 35 && FU.cards === 16 && /Kitchen/.test(FU.sub), FU);
+  await p.click("#nh-grid .nh-c"); await W(200);
+  t("معاينة المجال: شارة المجال ومنتجاته", await p.evaluate(() => /أغذية ومطاعم/.test(document.getElementById("nh-pvbox").textContent) && /Delivery/.test(document.getElementById("nh-pvbox").textContent)));
+  await p.selectOption("#nh-field", "any"); await W(200);
   // 3) تفاعل
   await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
   t("تغيير الطول يعيد التوليد", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].every(x => x.textContent.length === 4)));

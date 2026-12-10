@@ -24,12 +24,54 @@ const AdminNaht = (() => {
   const SUBS = ["Store", "Pay", "AI", "Cloud", "Ship"], EXTS = [".com", ".io", ".app", ".co"];
   const PRESET = "nova, sage, kiran, orion, lumen";
 
-  const DEF = () => ({ pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
+  const DEF = () => ({ field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
   const S = Object.assign(DEF(), { favs: [], items: [], active: null, fav: false });
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const isV = c => VOWELS.includes(String(c).toLowerCase());
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
   const breakdown = w => w.toLowerCase().split("").map(c => isV(c) ? "V" : "C").join("-");
+
+  /* مجالات العلامة: كل مجال جذوع لاتينية موحية (roots) ولواحق (tails) ومنتجات فرعية (subs) تُستعمل في تركيب الأسماء؛ وما لا يتّسع منها يعود للتوليد الصوتي المنحاز لحروف المجال */
+  const DOM_RAW = [
+    ["ecom", "تجارة إلكترونية ومتاجر", "mer,vend,mark,kar,trad,bas,kom,ofer", "va,lo,to,ro,ka,vi,na,zo,mo", "Shop,Pay,Ship,Deals,Club"],
+    ["fashion", "أزياء وملابس", "mod,ves,tex,sty,fas,lin,sil,kut", "ra,ne,vi,la,mo,ta,sa,el", "Wear,Studio,Atelier,Collection,Club"],
+    ["beauty", "تجميل وعناية بالبشرة", "bel,glo,lum,ros,ner,sel,ven,ama", "ra,na,la,ne,mi,se,lle,vi", "Skin,Glow,Care,Studio,Club"],
+    ["perfume", "عطور وبخور", "amb,ess,aro,ner,mir,sand,flor,vel", "ra,na,vi,la,ne,mo,sa,el", "Parfums,Atelier,Oud,Essence,Club"],
+    ["health", "صحة وعافية", "vit,sal,cur,vig,san,ner,hel,vita", "va,na,ra,ta,vi,mo,sa,len", "Care,Clinic,Plus,Life,Lab"],
+    ["medical", "طب وصيدلة", "far,med,kur,sal,vit,ner,pax,sana", "ma,ra,ta,vi,no,la,sen,vo", "Pharma,Clinic,Care,Labs,Plus"],
+    ["herbal", "أعشاب ومنتجات طبيعية", "her,flor,bot,ter,nat,sev,ver,rad", "ra,na,vi,la,mo,sa,den,ni", "Naturals,Garden,Roots,Pure,Market"],
+    ["food", "أغذية ومطاعم", "gus,sav,nom,cib,pan,sal,mel,bon", "to,ra,lo,na,vi,mo,ro,ni", "Kitchen,Menu,Fresh,Delivery,Club"],
+    ["coffee", "قهوة وحلويات ومشروبات", "caf,kaf,mok,bru,tas,dol,cre,arom", "ra,to,ni,lo,mi,va,ro,sa", "Roast,Bar,Beans,Cup,Club"],
+    ["agri", "زراعة وإنتاج خام", "agr,ter,sem,flor,rad,ver,kol,bru", "ra,na,vo,la,sa,mo,den,ta", "Farm,Harvest,Fields,Seeds,Market"],
+    ["tech", "تقنية وبرمجيات", "dat,nex,byt,kod,log,sin,vek,ner", "vo,ta,ro,ka,ron,sa,mo,ni", "Cloud,Core,Labs,Pro,API"],
+    ["ai", "ذكاء اصطناعي وبيانات", "cog,neu,syn,min,sen,log,nov,ori", "ta,ra,vo,mo,ni,sa,len,ro", "Mind,Labs,Core,Agent,API"],
+    ["fintech", "مال وبنوك ودفع", "fin,kap,nom,ban,aur,zen,ver,sol", "ta,ro,va,ni,ko,mo,ren,la", "Pay,Wallet,Capital,Credit,Pro"],
+    ["edu", "تعليم وتدريب", "sap,doc,lur,lex,sko,ment,edu,sag", "ra,ni,ta,vi,lo,ma,ren,to", "Academy,Learn,Campus,Course,Club"],
+    ["travel", "سفر وسياحة", "vor,via,nav,ter,tur,mar,ori,kel", "ra,vo,ta,lo,na,mi,ven,sa", "Trips,Stays,Tours,Guide,Go"],
+    ["realty", "عقارات وبناء", "dom,kas,ter,urb,lot,mur,bas,ped", "ra,vo,ta,lan,mor,vi,den,na", "Homes,Estate,Realty,Build,Living"],
+    ["auto", "سيارات ونقل", "vel,mot,kin,aut,ron,tor,vek,dri", "ra,vo,ta,no,mak,ro,ven,sa", "Motors,Drive,Garage,Parts,Rent"],
+    ["sport", "رياضة ولياقة", "vig,ener,kin,for,pul,tor,ath,ren", "ra,vo,ta,ko,no,sa,mo,len", "Fit,Gym,Active,Club,Gear"],
+    ["kids", "أطفال وألعاب", "bam,lil,pip,tin,nin,mim,kub,zip", "bo,mi,lo,ni,to,pa,ku,mo", "Kids,Toys,Play,Learn,Club"],
+    ["home", "أثاث وديكور ومنزل", "dom,kas,nid,tek,mur,lin,sol,loft", "ra,vo,na,la,ro,ma,vi,so", "Home,Decor,Living,Studio,Market"],
+    ["jewel", "مجوهرات وإكسسوارات", "aur,gem,lux,ori,sol,ner,bril,kor", "ra,na,vi,la,ne,ta,ren,mo", "Jewels,Atelier,Gold,Collection,Club"],
+    ["electro", "إلكترونيات وأجهزة", "vol,amp,kir,ele,mik,tek,oma,nex", "ro,vo,ta,ka,ron,sa,mo,ni", "Tech,Store,Gear,Smart,Service"],
+    ["media", "تصوير وتصميم وإعلام", "lum,kad,pix,vis,ima,sin,kro,len", "ra,vo,ta,lo,na,mi,sa,ro", "Studio,Media,Films,Creative,Labs"],
+    ["gaming", "ألعاب فيديو وترفيه", "ark,nex,vor,kra,zen,bol,rex,tur", "ra,vo,ta,ko,no,sa,mo,len", "Games,Play,Arena,Studio,Club"],
+    ["marketing", "تسويق وإعلان", "vir,buz,kam,pro,mark,sig,nov,kli", "ra,vo,ta,lo,na,mi,sa,ro", "Ads,Media,Growth,Studio,Agency"],
+    ["logistics", "لوجستيات وتوصيل", "vek,mov,rut,kar,nav,tran,expe,ven", "ra,vo,ta,lo,no,mi,sa,ro", "Ship,Fleet,Express,Track,Cargo"],
+    ["industry", "صناعة ومعدات", "fer,ind,for,tek,mak,kon,tor,vol", "ra,vo,ta,lo,no,mi,sa,ron", "Industries,Works,Tools,Systems,Supply"],
+    ["energy", "طاقة وبيئة", "sol,ene,vol,eko,lum,ter,gre,ner", "ra,vo,ta,lo,na,mi,sa,ron", "Energy,Solar,Power,Green,Grid"],
+    ["legal", "خدمات قانونية واستشارات", "lex,jus,kon,sap,ver,nor,bal,fid", "ra,vo,ta,lo,na,mi,sa,ren", "Advisors,Legal,Partners,Consulting,Group"],
+    ["events", "مناسبات وهدايا", "fes,gal,ven,don,lum,bel,kel,ami", "ra,vo,ta,lo,na,mi,sa,ro", "Events,Gifts,Studio,Planner,Club"],
+    ["pets", "حيوانات أليفة", "pet,kan,fel,nik,lup,pal,bru,mio", "ra,vo,ta,lo,na,mi,sa,ro", "Pets,Care,Food,Vet,Club"],
+    ["services", "خدمات منزلية وصيانة", "ser,kas,pul,kle,ren,nid,bri,tek", "ra,vo,ta,lo,na,mi,sa,ro", "Care,Pro,Repair,Clean,Go"],
+    ["books", "كتب ونشر وثقافة", "lib,lex,nar,ver,sag,pag,sko,min", "ra,vo,ta,lo,na,mi,sa,ro", "Books,Press,Studio,Library,Club"],
+    ["wellbeing", "تنمية بشرية وصحة نفسية", "ment,ani,sere,kal,pax,sen,lum,vit", "ra,vo,ta,lo,na,mi,sa,ro", "Mind,Coach,Care,Space,Club"],
+  ];
+  const DOMS = DOM_RAW.map(([id, ar, roots, tails, subs]) => ({ id, ar, roots: roots.split(","), tails: tails.split(","), subs: subs.split(",") }));
+  const DOM = Object.fromEntries(DOMS.map(d => [d.id, d]));
+  const domOf = st => (st && st.field && st.field !== "any") ? DOM[st.field] || null : null;
+  const patOf = w => w.length <= 4 ? "sharp" : isV(w[0]) ? "vowelStart" : isV(w[w.length - 1]) ? "smooth" : "balanced";
 
   /* ───────── 2) محرّك التوليد (نقي: يقرأ الحالة S فقط) ───────── */
   function parseSeed(st) {
@@ -39,6 +81,8 @@ const AdminNaht = (() => {
   function pools(pattern, st) {
     const { has, sc, sv } = parseSeed(st), base = pattern === "smooth" ? SOFT_C : [...PRIMARY_C, ...PRIMARY_C, ...SECOND_C];
     let c = [...base], v = [...W_VOWELS];
+    const D = domOf(st);
+    if (D && !has) { const L = D.roots.join("").split(""); c = [...c, ...L.filter(x => !isV(x) && /[a-z]/.test(x)), ...L.filter(x => !isV(x))]; v = [...v, ...L.filter(isV)]; }       // بلا بذرة: حروف المجال تُرجّح التوليد الصوتي
     if (has) {
       if (st.seedMode === "strict") { c = sc.length ? sc : base; v = sv.length ? sv : W_VOWELS; }
       else { c = [...sc, ...sc, ...sc, ...base]; v = [...sv, ...sv, ...W_VOWELS]; }
@@ -70,7 +114,23 @@ const AdminNaht = (() => {
     if (st.antiCliche) for (const sf of CLICHE) if (w.endsWith(sf) && w.length > sf.length + 1) return false;
     return /[aeiou]/.test(w) && /[^aeiou]/.test(w);
   }
+  /* تركيب جذع المجال + لاحقة (مع حذف حرف علّة مكرَّر عند الوصل)؛ يحترم الطول وحرف البداية والنهاية، وإلا null فيعود one() للتوليد الصوتي */
+  function fieldWord(st, D) {
+    const start = String(st.startLetter || "").toLowerCase().replace(/[^a-z]/g, ""), target = st.length === "any" ? 0 : parseInt(st.length, 10);
+    for (let i = 0; i < 30; i++) {
+      const r = rnd(D.roots); let t = rnd(D.tails); if (isV(t.slice(-1)) && (st.ending === "consonant" || (st.ending === "any" && Math.random() < .5))) t += rnd(["n", "r", "l", "s", "m", "k", "t", "v"]); let w = (isV(r.slice(-1)) && isV(t[0])) ? r.slice(0, -1) + t : r + t;
+      if (!isV(r.slice(-1)) && !isV(t[0]) && !MED_CL.includes(r.slice(-1) + t[0])) continue;      // تقاطع ساكنين غير منطوق
+      if (/(.{2,3})\1/.test(w)) continue;      // لا مقطع مكرَّر (mimmim)
+      if (target ? w.length !== target : (w.length < 4 || w.length > 7)) continue;
+      if (start && w[0] !== start) continue;
+      const lastV = isV(w.slice(-1)); if ((st.ending === "consonant" && lastV) || (st.ending === "vowel" && !lastV)) continue;
+      return { name: cap(w), pattern: patOf(w) };
+    }
+    return null;
+  }
   function one(st) {
+    const D = domOf(st);
+    if (D && !(parseSeed(st).has && st.seedMode === "strict") && Math.random() < .7) { const f = fieldWord(st, D); if (f) return f; }
     const pattern = st.pattern === "mixed" ? rnd(["sharp", "balanced", "vowelStart", "smooth"]) : st.pattern;
     const P = pools(pattern, st), len = resolveLen(pattern, st), start = String(st.startLetter || "").toLowerCase().replace(/[^a-z]/g, "");
     const tpl = template(len, pattern, st.ending, start), ch = new Array(len);
@@ -161,6 +221,8 @@ const AdminNaht = (() => {
 <div class="hint" style="margin:0;max-width:62ch">اخترع أسماء علامات تجارية جديدة سهلة النطق وغير مبتذلة. الأسماء المولَّدة تبقى بالحروف اللاتينية، وتعمل الإضافة داخل متصفحك بلا اتصال ولا مفاتيح.</div>
 <button class="small gray" type="button" data-a="fav-open" id="nh-favbtn">${ico("hrt", 1)} <span>القائمة المختصرة</span> <b id="nh-favn">0</b></button></div>
 <aside class="nh-box" id="nh-side">${H("التحكّم الصوتي", "Phonetic Controls")}
+<div class="nh-fld"><label for="nh-field">مجال العلامة <small lang="en" dir="ltr">Brand Field</small></label>
+<select id="nh-field" data-k="field"><option value="any">كل المجالات (عام)</option>${DOMS.map(d => `<option value="${d.id}">${esc(d.ar)}</option>`).join("")}</select></div>
 <div class="nh-fld"><label for="nh-pat">النمط البنيوي <small lang="en" dir="ltr">Structural Pattern</small></label>
 <select id="nh-pat" data-k="pattern"><option value="mixed">كل الأنماط (مختلط)</option><option value="sharp">حاد وقصير (مثل Vesk, Kelm, Olt)</option><option value="balanced">متوازن ينتهي بحرف ساكن (مثل Sovem, Noliv)</option><option value="vowelStart">معماري يبدأ بحرف علّة (مثل Obrek, Oriv)</option><option value="smooth">ناعم وبسيط (حروف l, m, n, r, s, v)</option></select></div>
 <div class="nh-fld"><span class="nh-l">الطول <small lang="en" dir="ltr">Length</small></span><div class="nh-seg" role="group" aria-label="الطول" data-g="length"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="any">أي طول</button></div></div>
@@ -180,7 +242,7 @@ const AdminNaht = (() => {
   function syncControls() {
     const r = $("nh-app"); if (!r) return;
     r.querySelectorAll("[data-g]").forEach(g => g.querySelectorAll("button").forEach(b => { const on = b.dataset.v === S[g.dataset.g]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }));
-    const p = $("nh-pat"); if (p) p.value = S.pattern;
+    const p = $("nh-pat"); if (p) p.value = S.pattern; const fl = $("nh-field"); if (fl) fl.value = S.field;
     const sd = $("nh-seed"); if (sd && sd.value !== S.seedText) sd.value = S.seedText;
     const st = $("nh-st"); if (st && st.value !== S.startLetter) st.value = S.startLetter;
     const ac = $("nh-ac"); if (ac) ac.checked = S.antiCliche;
@@ -191,8 +253,9 @@ const AdminNaht = (() => {
     return `<div class="nh-c${S.active && S.active.name === name ? " on" : ""}" role="listitem" tabindex="0" data-a="open" data-n="${esc(name)}" data-p="${esc(pattern)}" style="animation-delay:${i * 18}ms">
 <div class="nh-c-t"><div class="nh-c-n"><div class="nh-ini" lang="en">${esc(name[0])}</div><div style="min-width:0"><div class="nh-nm" lang="en">${esc(name)}</div><div class="nh-meta"><span>${name.length} <span>أحرف</span></span><span class="nh-tag">${esc(PAT_AR[pattern] || "صوتي")}</span></div></div></div>
 <div class="nh-acts"><button class="nh-ib" type="button" data-a="speak" data-n="${esc(name)}" aria-label="اختبار النطق" title="اختبار النطق">${ico("spk")}</button><button class="nh-ib" type="button" data-a="copy" data-n="${esc(name)}" aria-label="نسخ الاسم" title="نسخ الاسم">${ico("cp")}</button><button class="nh-ib${f ? " on" : ""}" type="button" data-a="fav" data-n="${esc(name)}" aria-pressed="${f}" aria-label="حفظ في القائمة المختصرة" title="حفظ في القائمة المختصرة">${ico("hrt", f)}</button></div></div>
-<div class="nh-sub" lang="en">${esc(name)} Store · ${esc(name)} Pay · ${esc(name)} AI</div></div>`;
+<div class="nh-sub" lang="en">${subsOf().slice(0, 3).map(x => esc(name) + " " + esc(x)).join(" · ")}</div></div>`;
   }
+  const subsOf = () => { const D = domOf(S); return D ? D.subs : SUBS; };
   function renderResults() { const g = $("nh-grid"); if (g) g.innerHTML = S.items.map(cardHtml).join(""); }
   function renderPreview() {
     const box = $("nh-pv"); if (!box) return; const a = S.active;
@@ -201,8 +264,8 @@ const AdminNaht = (() => {
     box.innerHTML = `<div class="nh-box nh-pv" id="nh-pvbox">
 <div class="nh-row sp">${H("معاينة المنصّة الأم", "Parent Platform Live Preview")}<button class="nh-ib" type="button" data-a="close" aria-label="إغلاق المعاينة" title="إغلاق">${ico("x")}</button></div>
 <div class="nh-pvh"><div class="nh-big" lang="en">${esc(name[0])}</div><div><div class="nh-row" style="gap:.6rem"><div class="nh-bn" lang="en">${esc(name)}</div><span class="nh-code">${esc(breakdown(name))}</span></div>
-<div class="nh-row" style="margin-top:.5rem"><button class="small gray" type="button" data-a="speak" data-n="${esc(name)}">${ico("spk")} <span>اختبار الراديو</span></button><span class="nh-tag">${esc(PAT_AR[pattern] || "صوتي")}</span></div></div></div>
-<div><div class="nh-sec"><span>منظومة العلامة</span><small lang="en" dir="ltr">Branded House Ecosystem</small></div><div class="nh-tiles">${SUBS.map(s => `<div class="nh-tile" lang="en"><i></i><span>${esc(name)} ${s}</span></div>`).join("")}</div></div>
+<div class="nh-row" style="margin-top:.5rem"><button class="small gray" type="button" data-a="speak" data-n="${esc(name)}">${ico("spk")} <span>اختبار الراديو</span></button><span class="nh-tag">${esc(PAT_AR[pattern] || "صوتي")}</span>${domOf(S) ? `<span class="nh-tag">${esc(domOf(S).ar)}</span>` : ""}</div></div></div>
+<div><div class="nh-sec"><span>منظومة العلامة</span><small lang="en" dir="ltr">Branded House Ecosystem</small></div><div class="nh-tiles">${subsOf().map(s => `<div class="nh-tile" lang="en"><i></i><span>${esc(name)} ${esc(s)}</span></div>`).join("")}</div></div>
 <div><div class="nh-sec"><span>تركيبات النطاق</span><small lang="en" dir="ltr">Domain Combinations</small></div><div class="nh-tiles">${EXTS.map(x => `<button class="nh-tile" type="button" data-a="copy" data-n="${esc(low + x)}" lang="en" aria-label="${esc(low + x)}"><span>${esc(low + x)}</span>${ico("cp")}</button>`).join("")}</div></div>
 <div class="nh-row"><button class="small" type="button" data-a="copy" data-n="${esc(name)}" style="flex:1">${ico("cp")} <span>نسخ الاسم</span></button><button class="small gray" type="button" data-a="fav" data-n="${esc(name)}" aria-pressed="${f}">${ico("hrt", f)} <span>${f ? "محفوظ" : "حفظ"}</span></button></div></div>`;
   }
@@ -254,7 +317,7 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
   }
   function onChange(e) {
     const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
-    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
+    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); } else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
     generate();
   }
   function onInput(e) {
@@ -283,6 +346,6 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     w(); setTimeout(w, 500); setTimeout(w, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  return { render, S, _t: { one, batch, valid, breakdown, parseSeed, template } };
+  return { render, S, _t: { DOMS, domOf, one, batch, valid, breakdown, parseSeed, template } };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AdminNaht;
