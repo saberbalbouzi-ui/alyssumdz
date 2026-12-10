@@ -370,16 +370,18 @@ details.more .row2{padding:.2rem 1rem 1rem}
 /* البطل: الهاتف يتراكب فقط على هامش اللوحة الفارغ (لا نص تحته فلا تظهر كلمات مبتورة) */
 .s-hero .bf{margin-inline-start:22%;width:auto}
 .s-hero .o1{width:30%;inset-inline-start:-4%;bottom:0}
-.s-land{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px clamp(14px,3vw,34px)}
-.s-land .bf{flex:0 0 100%}
-.s-land .eov{position:static;width:min(36%,210px)}
+.s-land{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px clamp(14px,2.4vw,30px)}
+.s-land .bf{flex:1 1 0;min-width:0}
+.s-land .eov{position:static;flex:0 0 clamp(210px,46%,300px)}
+@media(max-width:700px){.s-land .bf{flex:0 0 100%}.s-land .eov{flex:0 0 min(78%,270px)}}
 .esh{overflow-x:clip}
 .ecs{padding-block:clamp(40px,5vw,64px)}
 .ecom-hero{padding-block-end:clamp(16px,2vw,24px)}
 @media(min-width:981px){.ecom-hero .hr{align-self:end}}
 .sg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,84px);align-items:center}
 .sg.rev .svis{order:-1}
-#landing .sg{align-items:start}
+#landing .sg{align-items:center}
+@media(min-width:981px){#landing .sg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 .sg.rev{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 .stx{display:flex;flex-direction:column;gap:1.15rem;min-width:0}
 .stx .h2{font-size:clamp(1.85rem,3.3vw,3rem)}
@@ -391,7 +393,6 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .epts svg{width:19px;height:19px;flex:none;margin-block-start:.3rem;color:var(--lime)}
 .epts b{display:block;font:700 1.08rem/1.35 var(--ff-body);color:var(--text)}
 .epts span{display:block;margin-block-start:.2rem;color:var(--muted);font-size:1rem;line-height:1.6}
-.enote{padding:.9rem 1.1rem;border:1px dashed rgba(201,255,47,.45);border-radius:var(--r2);background:rgba(201,255,47,.05);color:var(--muted);font-size:.95rem;line-height:1.6}
 .duo{display:grid;grid-template-columns:minmax(0,.38fr) minmax(0,.62fr);gap:clamp(14px,2.4vw,30px);align-items:center}
 .duo .ph{align-self:center}
 @media(min-width:701px){

@@ -670,8 +670,8 @@
           "d": "Choisissez un produit de votre boutique : une page est créée avec sa photo et le formulaire de commande. Modifiez ce que vous voulez dans le créateur, puis publiez."
         },
         {
-          "t": "Modèles au design complet",
-          "d": "Appliquez un modèle de la plateforme à la page produit : en-tête, pied de page, couleurs, badges de confiance et sections. Vous remplacez les textes d'exemple par vos mots et vos photos."
+          "t": "Un design qui met le produit en valeur",
+          "d": "Une seule couleur, de grands titres et une photo de produit détourée, ou partez d'un modèle prêt de la plateforme et remplacez les textes d'exemple par vos mots et vos photos."
         },
         {
           "t": "Des commandes avec leur source",
@@ -744,8 +744,7 @@
           "t": "Des outils gratuits aussi",
           "d": "Un studio 3D pour boîtes et emballages, et un générateur de codes-barres et de QR prêt à imprimer."
         }
-      ],
-      "note": "Les outils marqués PRO reposent sur le service Alyssum API et s'activent sur votre site avec l'équipe SDP."
+      ]
     },
     "addons": {
       "eyebrow": "Extensions",
@@ -760,8 +759,7 @@
         "Icônes flottantes",
         "Formulaire de commande",
         "Vitesse du site"
-      ],
-      "note": "Certaines extensions nécessitent l'activation du service Alyssum API sur votre site, ce qui se fait avec l'équipe SDP."
+      ]
     },
     "more": {
       "eyebrow": "Et ce n'est pas tout",
@@ -842,13 +840,9 @@
         "alt": "L'onglet Extensions : cartes d'extensions avec interrupteur d'activation et boutons d'ouverture et de réglages",
         "cap": "Tableau de bord · Extensions"
       },
-      "landing-1": {
-        "alt": "Une page de vente sur téléphone avec un modèle sombre : titre du produit avec ancien et nouveau prix",
-        "cap": "Haut de la page"
-      },
-      "landing-2": {
-        "alt": "La page de vente sur téléphone : photo du produit, offres et principaux avantages",
-        "cap": "Photo et offres"
+      "landing": {
+        "alt": "Page de vente sur mobile en une seule couleur : grand titre, casque détouré avec ombre légère, prix, bouton « Commander » et trois atouts",
+        "cap": "Page de vente sur mobile"
       },
       "form": {
         "alt": "Le formulaire de commande sur téléphone : cartes d'offres et de quantités (1 pièce, 2 pièces avec 10 % d'économie, 2 pièces + la 3e offerte « le plus demandé »), puis nom, téléphone, wilaya et commune",
