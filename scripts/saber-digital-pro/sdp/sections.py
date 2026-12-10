@@ -113,8 +113,8 @@ def platform(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
 <figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
 
-SHOT_SIZE = {"dash": (1100, 864), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
-             "landing-1": (600, 1298), "landing-2": (600, 1298), "form": (600, 1298)}
+SHOT_SIZE = {"dash": (1100, 814), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
+             "landing": (600, 1298), "form": (600, 1286)}
 # مصدر مقرّب للهاتف (التخطيط الطبيعي للوحة على الشاشة الصغيرة، نص مقروء عند عرض 390): <picture> بمصدر ≤700px
 SHOT_SIZE_M = {"dash": (700, 449), "orders": (700, 978), "pages": (700, 781), "builder": (700, 895), "studio": (700, 915), "addons": (700, 844)}
 
@@ -165,7 +165,7 @@ def ecom_landing(c, A, ctx):
     p = c["ecom"]["landing"]; lang = ctx[1]
     return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
 <div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
-<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{_ph(c, A, "landing-1", False, p["sample"], lang)}</div><div class="eov o3">{_ph(c, A, "landing-2", False, p["sample"], lang)}</div></div></div>
+<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{_ph(c, A, "landing", False, p["sample"], lang)}</div></div></div>
 </div></div></section>'''
 
 def ecom_order(c, A, ctx):
@@ -186,7 +186,7 @@ def ecom_builder(c, A, ctx):
 def ecom_studio(c, A, ctx):
     p = c["ecom"]["studio"]; lang = ctx[1]
     return f'''<section class="sec ecs esh band" id="studio" aria-labelledby="h-studio"><div class="wrap"><div class="sg">
-<div class="stx">{_txt("h-studio", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}<p class="enote rv">{esc(p["note"])}</p></div>
+<div class="stx">{_txt("h-studio", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
 <div class="svis rv">{_bf(c, A, "studio", False, lang)}</div>
 </div></div></section>'''
 
@@ -194,7 +194,7 @@ def ecom_addons(c, A, ctx):
     p = c["ecom"]["addons"]; lang = ctx[1]
     chips = "".join(f"<li>{esc(x)}</li>" for x in p["chips"])
     return f'''<section class="sec ecs esh" id="addons" aria-labelledby="h-addons"><div class="wrap"><div class="sg rev">
-<div class="stx">{_txt("h-addons", p["eyebrow"], p["title"], p["lead"])}<ul class="chips2 rv">{chips}</ul><p class="enote rv">{esc(p["note"])}</p></div>
+<div class="stx">{_txt("h-addons", p["eyebrow"], p["title"], p["lead"])}<ul class="chips2 rv">{chips}</ul></div>
 <div class="svis rv">{_bf(c, A, "addons", False, lang)}</div>
 </div></div></section>'''
 

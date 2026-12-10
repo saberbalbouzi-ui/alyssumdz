@@ -670,8 +670,8 @@
           "d": "Pick a product from your store and a page is created with its photo and the order form. Edit what you like in the builder, then publish."
         },
         {
-          "t": "Full-design templates",
-          "d": "Apply a platform template to the product page: header, footer, colors, trust badges and sections. You replace the sample text with your own words and photos."
+          "t": "A design that showcases your product",
+          "d": "One color, big headlines and a cut-out product photo, or start from a ready-made platform template and replace the sample text with your own words and photos."
         },
         {
           "t": "Orders arrive with their source",
@@ -691,7 +691,7 @@
         },
         {
           "t": "Offers and quantities",
-          "d": "One piece, two pieces or a \"third one free\" offer, with the price changing as soon as the customer chooses."
+          "d": "Offer cards at the top of the form: one piece, two pieces at a discount or a \"third one free\" deal, and the total changes as soon as the customer picks one."
         },
         {
           "t": "Delivery by province",
@@ -744,8 +744,7 @@
           "t": "Free tools too",
           "d": "A 3D studio for boxes and packs, and a barcode and QR generator ready to print."
         }
-      ],
-      "note": "Tools marked PRO rely on the Alyssum API service and are activated on your site with the SDP team."
+      ]
     },
     "addons": {
       "eyebrow": "Add-ons",
@@ -760,8 +759,7 @@
         "Floating icons",
         "Order form",
         "Site speed"
-      ],
-      "note": "Some add-ons need the Alyssum API service activated on your site, which is done with the SDP team."
+      ]
     },
     "more": {
       "eyebrow": "And more",
@@ -842,16 +840,12 @@
         "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons (the interface is shown in French)",
         "cap": "Dashboard · Add-ons"
       },
-      "landing-1": {
-        "alt": "A sales page on a phone with a dark template: product title with old and new price (the interface is shown in French)",
-        "cap": "Top of the page"
-      },
-      "landing-2": {
-        "alt": "The sales page on a phone: product photo, offers and key benefits (the interface is shown in French)",
-        "cap": "Photo and offers"
+      "landing": {
+        "alt": "Landing page on mobile in a single color: big headline, cut-out headphones with a soft shadow, price, an order button and three benefits (the interface is shown in French)",
+        "cap": "Landing page on mobile"
       },
       "form": {
-        "alt": "The order form on a phone: name, phone, province, commune, delivery type and total (the interface is shown in French)",
+        "alt": "The order form on a phone: offer and quantity cards (1 piece, 2 pieces saving 10%, 2 pieces + the 3rd free \"most requested\"), then name, phone, province and commune (the interface is shown in French)",
         "cap": "The order form on a phone"
       }
     }
