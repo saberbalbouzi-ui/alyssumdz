@@ -24,7 +24,7 @@ const AdminNaht = (() => {
   const SUBS = ["Store", "Pay", "AI", "Cloud", "Ship"], EXTS = [".com", ".io", ".app", ".co"];
   const PRESET = "nova, sage, kiran, orion, lumen";
 
-  const DEF = () => ({ desc: "", words: "", field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
+  const DEF = () => ({ letters: "", letterMode: "has", desc: "", words: "", field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true });
   const S = Object.assign(DEF(), { favs: [], items: [], active: null, fav: false });
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const isV = c => VOWELS.includes(String(c).toLowerCase());
@@ -131,6 +131,24 @@ const AdminNaht = (() => {
   }
 
   /* ───────── 2) محرّك التوليد (نقي: يقرأ الحالة S فقط) ───────── */
+
+  /* الحروف المحددة: has = يحتوي كلها، only = منها فقط، avoid = تتجنّبها. قيد صلب يُطبَّق على كل اسم (fits) ويوجّه المخزون الصوتي */
+  const letterSet = st => [...new Set(String((st && st.letters) || "").toLowerCase().replace(/[^a-z]/g, "").split(""))];
+  function fits(name, st) {
+    const w = name.toLowerCase(); if (!/[aeiou]/.test(w) || !/[^aeiou]/.test(w)) return false;      // اسم بلا علّة أو بلا ساكن غير منطوق
+    const L = letterSet(st); if (!L.length) return true; const m = st.letterMode || "has";
+    if (m === "only") return [...w].every(c => L.includes(c));
+    if (m === "avoid") return ![...w].some(c => L.includes(c));
+    return L.every(c => w.includes(c));
+  }
+  function letterPools(c, v, st) {
+    const L = letterSet(st); if (!L.length) return { c, v }; const m = st.letterMode || "has";
+    if (m === "only") { const lc = L.filter(x => !isV(x)), lv = L.filter(isV); c = c.filter(x => L.includes(x)); v = v.filter(x => L.includes(x)); if (!c.length) c = lc; if (!v.length) v = lv; }
+    else if (m === "avoid") { c = c.filter(x => !L.includes(x)); v = v.filter(x => !L.includes(x)); }
+    else { const lc = L.filter(x => !isV(x)), lv = L.filter(isV); c = [...lc, ...lc, ...lc, ...c]; v = [...lv, ...lv, ...lv, ...v]; }
+    return { c, v };
+  }
+  const clusterOk = (x, st) => { const L = letterSet(st); if (!L.length) return true; const m = st.letterMode || "has"; return m === "only" ? [...x].every(c => L.includes(c)) : m === "avoid" ? ![...x].some(c => L.includes(c)) : true; };
   function parseSeed(st) {
     const u = [...new Set(String(st.seedText || "").toLowerCase().replace(/[^a-z]/g, "").split(""))];
     return { has: u.length > 0, sc: u.filter(c => !isV(c)), sv: u.filter(c => isV(c)) };
@@ -144,6 +162,7 @@ const AdminNaht = (() => {
       if (st.seedMode === "strict") { c = sc.length ? sc : base; v = sv.length ? sv : W_VOWELS; }
       else { c = [...sc, ...sc, ...sc, ...base]; v = [...sv, ...sv, ...W_VOWELS]; }
     }
+    const lp = letterPools(c, v, st); c = lp.c; v = lp.v;
     return { c, v, has, sc };
   }
   function resolveLen(pattern, st) {
@@ -181,6 +200,7 @@ const AdminNaht = (() => {
       if (target ? w.length !== target : (w.length < 4 || w.length > 7)) continue;
       if (start && w[0] !== start) continue;
       const lastV = isV(w.slice(-1)); if ((st.ending === "consonant" && lastV) || (st.ending === "vowel" && !lastV)) continue;
+      if (!fits(w, st)) continue;
       return { name: cap(w), pattern: patOf(w) };
     }
     return null;
@@ -198,6 +218,7 @@ const AdminNaht = (() => {
         let cl = (i + 1 === len - 1) ? END_CL : MED_CL;
         if (pattern === "smooth") { const sf = cl.filter(x => SOFT_C.includes(x[0]) && SOFT_C.includes(x[1])); if (sf.length) cl = sf; }
         if (P.has && st.seedMode === "strict") { const sf = cl.filter(x => P.sc.includes(x[0]) && P.sc.includes(x[1])); if (sf.length) cl = sf; }
+        const cf = cl.filter(x => clusterOk(x, st)); if (cf.length) cl = cf;
         const x = rnd(cl); ch[i] = x[0]; ch[i + 1] = x[1]; i += 2; continue;
       }
       ch[i] = tpl[i] === "V" ? rnd(P.v) : rnd(P.c); i++;
@@ -206,8 +227,8 @@ const AdminNaht = (() => {
   }
   function batch(count, st) {
     const seen = new Set(), out = []; let n = 0;
-    while (out.length < count && n < 1400) { n++; const it = one(st); if (!seen.has(it.name) && valid(it.name, st)) { seen.add(it.name); out.push(it); } }
-    while (out.length < count && n < 1700) { n++; const it = one(st); if (!seen.has(it.name)) { seen.add(it.name); out.push(it); } }      // احتياط حين تضيق القيود (بذور صارمة)
+    while (out.length < count && n < 1400) { n++; const it = one(st); if (!seen.has(it.name) && fits(it.name, st) && valid(it.name, st)) { seen.add(it.name); out.push(it); } }
+    while (out.length < count && n < 1700) { n++; const it = one(st); if (!seen.has(it.name) && fits(it.name, st)) { seen.add(it.name); out.push(it); } }      // احتياط حين تضيق القيود (بذور صارمة)
     return out;
   }
 
@@ -293,6 +314,10 @@ const AdminNaht = (() => {
 <div class="nh-fld"><div class="nh-row sp"><label for="nh-seed">كلمات أو حروف البذرة <small lang="en" dir="ltr">Seed Words / Letters</small></label><button class="small gray" type="button" data-a="preset">ملء مسبق</button></div>
 <input type="text" id="nh-seed" data-k="seedText" placeholder="${esc(PRESET)}" autocomplete="off" spellcheck="false" maxlength="120">
 <div class="nh-rad"><label><input type="radio" name="nh-sm" value="blend" data-k="seedMode"> <span>مزج مع المخزون الصوتي</span></label><label><input type="radio" name="nh-sm" value="strict" data-k="seedMode"> <span>البذرة فقط</span></label></div></div>
+<div class="nh-fld"><label for="nh-letters">الحروف المحددة <small lang="en" dir="ltr">Specific Letters</small></label>
+<input type="text" id="nh-letters" data-k="letters" placeholder="k, v, a" autocomplete="off" spellcheck="false" maxlength="26">
+<div class="nh-seg" role="group" aria-label="الحروف المحددة" data-g="letterMode"><button type="button" data-v="has">تحتويها</button><button type="button" data-v="only">منها فقط</button><button type="button" data-v="avoid">تتجنّبها</button></div>
+<div class="hint" style="margin:0">اختياري، بأحرف لاتينية: يلتزم كل اسم بهذا القيد.</div></div>
 <div class="nh-fld"><div class="nh-row sp"><div><label for="nh-st" style="display:flex;flex-wrap:wrap;gap:.15rem .5rem">حرف البداية <small lang="en" dir="ltr">Starting Letter</small></label><div class="hint" style="margin:0">اختياري: حرف واحد</div></div><input type="text" id="nh-st" data-k="startLetter" maxlength="1" placeholder="V" autocomplete="off" style="width:84px;text-align:center;text-transform:uppercase"></div></div>
 <div class="nh-note"><div><b>مرشّح الأسماء المبتذلة <span lang="en" dir="ltr" style="font-weight:600;opacity:.65;font-size:.72rem">Anti-Cliché Filter</span></b><small>-ify -ly -io -ix -ora -tra -hub -ai -oo</small></div><label class="sw" aria-label="مرشّح الأسماء المبتذلة"><input type="checkbox" id="nh-ac" data-k="antiCliche"><i></i></label></div>
 <div class="nh-row"><button class="small nh-cta" type="button" data-a="gen" style="flex:1">${ico("shuf")} <span>توليد 16 اسماً جديداً</span></button><button class="small gray" type="button" data-a="reset">إعادة ضبط</button></div></aside>
@@ -307,7 +332,7 @@ const AdminNaht = (() => {
     r.querySelectorAll("[data-g]").forEach(g => g.querySelectorAll("button").forEach(b => { const on = b.dataset.v === S[g.dataset.g]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }));
     const p = $("nh-pat"); if (p) p.value = S.pattern; const fl = $("nh-field"); if (fl) fl.value = S.field; const ds = $("nh-desc"); if (ds && ds.value !== S.desc) ds.value = S.desc; const wd = $("nh-words"); if (wd && wd.value !== S.words) wd.value = S.words;
     const sd = $("nh-seed"); if (sd && sd.value !== S.seedText) sd.value = S.seedText;
-    const st = $("nh-st"); if (st && st.value !== S.startLetter) st.value = S.startLetter;
+    const st = $("nh-st"); if (st && st.value !== S.startLetter) st.value = S.startLetter; const lt = $("nh-letters"); if (lt && lt.value !== S.letters) lt.value = S.letters;
     const ac = $("nh-ac"); if (ac) ac.checked = S.antiCliche;
     r.querySelectorAll('input[name="nh-sm"]').forEach(x => { x.checked = x.value === S.seedMode; });
   }
@@ -319,7 +344,11 @@ const AdminNaht = (() => {
 <div class="nh-sub" lang="en">${subsOf().slice(0, 3).map(x => esc(name) + " " + esc(x)).join(" · ")}</div></div>`;
   }
   const subsOf = () => { const D = domOf(S); return D ? D.subs : SUBS; };
-  function renderResults() { const g = $("nh-grid"); if (g) g.innerHTML = S.items.map(cardHtml).join(""); }
+  function renderResults() {
+    const g = $("nh-grid"); if (!g) return; const L = letterSet(S).length > 0;
+    if (L && !S.items.length) { g.innerHTML = `<div class="nh-empty" style="grid-column:1/-1"><b>لا أسماء بهذه الحروف</b><br><span>خفّف القيد أو غيّر الطول أو حرف البداية.</span></div>`; return; }
+    g.innerHTML = S.items.map(cardHtml).join("") + (L && S.items.length < 16 ? `<div class="hint" style="grid-column:1/-1;margin:0"><span>وُلِّد</span> <b>${S.items.length}</b> <span>اسماً فقط ضمن قيد الحروف.</span></div>` : "");
+  }
   function renderPreview() {
     const box = $("nh-pv"); if (!box) return; const a = S.active;
     if (!a) { box.innerHTML = ""; return; }
@@ -354,7 +383,8 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     const r = detectField(txt); renderDet(r.id || "", r.alts); if (!r.id) return;
     S.field = r.id; S.active = null; syncControls(); renderPreview(); generate();
   }
-  function generate() { S.items = batch(16, S); renderResults(); }
+  const gkey = () => S.letters + "|" + S.letterMode + "|" + S.words;
+  function generate() { S._gk = gkey(); S.items = batch(16, S); renderResults(); }
   function toggleFav(name) {
     const i = S.favs.indexOf(name);
     if (i < 0) { S.favs.unshift(name); toast(quoted("تم حفظ الاسم في القائمة المختصرة", name)); } else { S.favs.splice(i, 1); toast(quoted("أُزيل الاسم من القائمة المختصرة", name)); }
@@ -392,18 +422,19 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
   }
   function onChange(e) {
     const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
-    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); renderDet(null); } else if (k === "words") S.words = t.value; else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
+    if (k === "antiCliche") S.antiCliche = t.checked; else if (k === "pattern") S.pattern = t.value; else if (k === "field") { S.field = t.value; S.active = null; renderPreview(); renderDet(null); } else if (k === "words" || k === "letters") { S[k] = t.value; if (gkey() === S._gk) return; } else if (k === "seedMode") { S.seedMode = t.value; if (!S.seedText.trim()) return; } else return;
     generate();
   }
   function onInput(e) {
     const t = e.target, k = t.dataset && t.dataset.k;
-    if (k === "seedText") S.seedText = t.value; else if (k === "desc") S.desc = t.value; else if (k === "words") S.words = t.value;
+    if (k === "seedText") S.seedText = t.value; else if (k === "desc") S.desc = t.value; else if (k === "words" || k === "letters") { S[k] = t.value; clearTimeout(S._t); S._t = setTimeout(() => { if (gkey() !== S._gk) generate(); }, 450); }       // يولّد بعد التوقف عن الكتابة فلا يضيع النقر على بطاقة
     else if (k === "startLetter") { S.startLetter = t.value.replace(/[^a-zA-Z]/g, "").slice(0, 1); t.value = S.startLetter; }
   }
   function onKey(e) {
     const k = String(e.key || "");
     if ((k === "Enter" || k === " ") && e.target.classList && e.target.classList.contains("nh-c")) { e.preventDefault(); openName(e.target.dataset.n, e.target.dataset.p); }
     else if (k === "Enter" && e.target.id === "nh-desc") { e.preventDefault(); detect(); }
+    else if (k === "Enter" && e.target.id === "nh-letters") { e.preventDefault(); S.letters = e.target.value; generate(); }
     else if (k === "Enter" && e.target.id === "nh-words") { e.preventDefault(); S.words = e.target.value; generate(); }
     else if (k === "Enter" && e.target.id === "nh-seed") { e.preventDefault(); generate(); }
     else if (k === "Escape" && S.active) { S.active = null; renderResults(); renderPreview(); }
@@ -423,6 +454,6 @@ ${S.favs.length ? S.favs.map(n => `<div class="nh-fav"><button class="o" type="b
     w(); setTimeout(w, 500); setTimeout(w, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  return { render, S, _t: { DOMS, domOf, detectField, userRoots, effDom, one, batch, valid, breakdown, parseSeed, template } };
+  return { render, S, _t: { fits, letterSet, DOMS, domOf, detectField, userRoots, effDom, one, batch, valid, breakdown, parseSeed, template } };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AdminNaht;

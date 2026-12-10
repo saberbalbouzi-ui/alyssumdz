@@ -2960,5 +2960,14 @@
  "تم تحديد المجال:": "Secteur détecté :",
  "قد يناسبك أيضاً:": "Pourrait aussi vous convenir :",
  "لم أتعرّف على المجال — اختره من القائمة أو أضف كلمات من مشروعك.": "Secteur non reconnu — choisissez-le dans la liste ou ajoutez des mots de votre projet.",
- "اكتب وصفاً لمشروعك أولاً": "Écrivez d'abord une description de votre projet"
+ "اكتب وصفاً لمشروعك أولاً": "Écrivez d'abord une description de votre projet",
+ "الحروف المحددة": "Lettres choisies",
+ "تحتويها": "Les contient",
+ "منها فقط": "Uniquement celles-ci",
+ "تتجنّبها": "Les évite",
+ "اختياري، بأحرف لاتينية: يلتزم كل اسم بهذا القيد.": "Facultatif, en lettres latines : chaque nom respecte cette contrainte.",
+ "لا أسماء بهذه الحروف": "Aucun nom avec ces lettres",
+ "خفّف القيد أو غيّر الطول أو حرف البداية.": "Assouplissez la contrainte ou changez la longueur ou la lettre initiale.",
+ "وُلِّد": "Généré :",
+ "اسماً فقط ضمن قيد الحروف.": "nom(s) seulement dans la contrainte de lettres."
 }
