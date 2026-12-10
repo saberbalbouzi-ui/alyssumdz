@@ -209,6 +209,8 @@
       if (PAGE === "register") showRegister(otpEmail); else if (otpMode === "email") showLoginOtp(otpEmail); else showLogin(otpEmail);
     } else if (act === "otp-resend") {
       resendOtp(b);
+    } else if (act === "geo-retry") {
+      var gf = $("form", app); if (gf) regGeo(gf);
     }
   }
   if (app) app.addEventListener("click", onClick);
@@ -315,25 +317,96 @@
   }
   function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
 
+  /* ───── التسجيل: الاسم/الهاتف/اسم المتجر/البريد/الولاية/البلدية/كلمة المرور ─────
+     الحقول الجديدة تُرسَل مع signUp ضمن data (بيانات وصفية للمستخدم) فقط؛ كلمة المرور لا تُحفَظ في أي تخزين، ولا بيانات في الرابط.
+     قائمة الولايات/البلديات ملف ثابت من أصل الصفحة يُجلَب كسولاً هنا وحدها (meta sdp-geo)؛ تُعرَض بلغة الصفحة وتُرسَل بالأسماء الفرنسية الموحَّدة. */
+  var LANG = meta("sdp-lang") || "en", GEO = null, GEO_P = null, regDraft = {};
+  function loadGeo() {
+    if (GEO) return Promise.resolve(GEO);
+    if (GEO_P) return GEO_P;
+    var u = meta("sdp-geo"); if (!u) return Promise.reject(new Error("geo"));
+    GEO_P = fetch(u, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) throw new Error("geo"); return r.json(); }).then(function (j) {
+      if (!j || !Array.isArray(j.w) || !j.w.length) throw new Error("geo");
+      GEO = j.w.map(function (w) { return { code: Number(w[0]), fr: String(w[1]), ar: String(w[2]), c: w[3].map(function (c) { return { fr: String(c[0]), ar: String(c[1]) }; }) }; });
+      return GEO;
+    }).catch(function (e) { GEO_P = null; throw e; });
+    return GEO_P;
+  }
+  function gl(o) { return LANG === "ar" ? o.ar : o.fr; }
+  function byName(form, n) { return form.querySelector('[name="' + n + '"]'); }
+  function clean(s) { return String(s).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim(); }
+  function latinDigits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); }); }
+  /* هاتف جزائري محمول: 05/06/07 + 8 أرقام (يقبل المسافات والنقاط والشرطات وأرقاماً عربية الشكل وبادئة +213/00213) ← يُعاد بصيغة 10 أرقام أو "" */
+  function normPhone(s) {
+    var d = latinDigits(s).replace(/[\s.\-()]/g, "").replace(/^(\+|00)213/, "");
+    if (/^[567]\d{8}$/.test(d)) d = "0" + d;
+    return /^0[567]\d{8}$/.test(d) ? d : "";
+  }
+  function fErr(form, name, key) {
+    var el = byName(form, name), p = doc.getElementById("e-" + name); if (!el || !p) return;
+    if (key) { p.textContent = tr("register.v." + name + "." + key); p.hidden = false; el.setAttribute("aria-invalid", "true"); }
+    else { p.textContent = ""; p.hidden = true; el.removeAttribute("aria-invalid"); }
+  }
+  function geoFail(form, on) { var g = $("[data-geo-err]", form); if (g) g.hidden = !on; }
+  function fillCommunes(form, w, pick) {
+    var cs = byName(form, "commune"), hint = doc.getElementById("h-commune"); if (!cs) return;
+    while (cs.options.length > 1) cs.remove(1);
+    if (w) {
+      w.c.map(function (c, i) { return { i: i, l: gl(c) }; }).sort(function (a, b) { return a.l.localeCompare(b.l, LANG === "ar" ? "ar" : "fr"); }).forEach(function (x) {
+        var o = doc.createElement("option"); o.value = String(x.i); o.textContent = x.l; cs.appendChild(o);
+      });
+      if (pick) cs.value = pick;
+    }
+    cs.disabled = !w; if (hint) hint.hidden = !!w;
+    cs.setAttribute("aria-describedby", w ? "e-commune" : "h-commune e-commune");
+  }
+  function regGeo(form) {
+    geoFail(form, false);
+    loadGeo().then(function (g) {
+      if (!form.isConnected) return;
+      var ws = byName(form, "wilaya"); if (ws.options.length > 1) return;
+      g.forEach(function (w) { var o = doc.createElement("option"); o.value = String(w.code); o.textContent = gl(w); ws.appendChild(o); });
+      if (regDraft.wilaya) { ws.value = regDraft.wilaya; fillCommunes(form, wilayaOf(ws.value), regDraft.commune); }
+    }).catch(function () { if (form.isConnected) geoFail(form, true); });
+  }
+  function wilayaOf(code) { if (!GEO) return null; for (var i = 0; i < GEO.length; i++) if (String(GEO[i].code) === String(code)) return GEO[i]; return null; }
+  function validateReg(form) {
+    var bad = [], v = { name: clean(val(form, "name")), rawPhone: val(form, "phone").trim(), shop: clean(val(form, "shop")), email: val(form, "email").trim(), pw: val(form, "password"), wilaya: val(form, "wilaya"), commune: val(form, "commune") };
+    v.phone = normPhone(v.rawPhone); v.w = wilayaOf(v.wilaya); v.c = v.w && /^\d+$/.test(v.commune) ? v.w.c[Number(v.commune)] : null;
+    function chk(n, key) { fErr(form, n, key); if (key) bad.push(n); }
+    chk("name", !v.name ? "req" : (v.name.length < 2 || v.name.length > 120 ? "bad" : ""));
+    chk("phone", !v.rawPhone ? "req" : (v.phone ? "" : "bad"));
+    chk("shop", !v.shop ? "req" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));
+    chk("email", !v.email ? "req" : (validEmail(v.email) ? "" : "bad"));
+    chk("wilaya", v.w ? "" : "req");
+    if (v.w) chk("commune", v.c ? "" : "req"); else fErr(form, "commune", "");   // البلدية معطَّلة قبل اختيار الولاية: الخطأ على الولاية وحدها
+    chk("password", !v.pw ? "req" : (pwOk(v.pw) ? "" : "bad"));
+    return { ok: !bad.length, first: bad[0], v: v };
+  }
   function showRegister(prefill) {
     if (!SIGNUP) { mount("t-register-closed"); return; }   // محجوب: رسالة فقط، لا نموذج ولا طلب شبكة
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
     initSocial(root);
-    if (prefill) form.elements.email.value = prefill;
+    ["name", "phone", "shop", "email"].forEach(function (n) { if (regDraft[n]) byName(form, n).value = regDraft[n]; });
+    if (prefill) byName(form, "email").value = prefill;
+    regGeo(form);
     focusFirst(form);
+    var resetField = function (ev) { var t = ev.target; if (t && t.name && t.getAttribute && t.getAttribute("aria-invalid")) fErr(form, t.name, ""); };
+    form.addEventListener("input", resetField); form.addEventListener("change", resetField);
+    byName(form, "wilaya").addEventListener("change", function () { fillCommunes(form, wilayaOf(this.value)); fErr(form, "commune", ""); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); showMsg(form, "");
-      var email = val(form, "email").trim(), pw = val(form, "password"), pw2 = val(form, "password2");
-      if (!validEmail(email)) { showMsg(form, errText("validation"), "bad"); return; }
-      if (!pwOk(pw)) { showMsg(form, errText("weak_password"), "bad"); return; }
-      if (pw !== pw2) { showMsg(form, errText("mismatch"), "bad"); return; }
+      var res = validateReg(form), v = res.v;
+      if (!res.ok) { var f0 = byName(form, res.first); if (f0) f0.focus(); return; }
+      regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: String(v.w.code), commune: v.commune };   // بلا كلمة المرور
       busy(form, true);
-      /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP */
-      req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: { email: email, password: pw } }).then(function (r) {
+      /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP. الحقول الجديدة في data فقط (لا phone على مستوى الحساب كي لا يُنشأ تسجيل هاتفي) */
+      var body = { email: v.email, password: v.pw, data: { full_name: v.name, contact_phone: v.phone, store_name: v.shop, wilaya_code: v.w.code, wilaya: v.w.fr, commune: v.c.fr } };
+      req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: body }).then(function (r) {
         busy(form, false);
         var c = codeOf(r);
         /* رسالة محايدة: لا نكشف إن كان البريد مسجَّلاً مسبقاً — خطوة الرمز تظهر دائماً */
-        if (r.ok || (c === "generic" && r.j && /already|registered|exists/i.test(String(r.j.msg || r.j.message || r.j.error_code || "")))) { form.elements.password.value = ""; form.elements.password2.value = ""; showOtp(email, true); return; }
+        if (r.ok || (c === "generic" && r.j && /already|registered|exists/i.test(String(r.j.msg || r.j.message || r.j.error_code || "")))) { byName(form, "password").value = ""; showOtp(v.email, true); return; }
         showMsg(form, errText(c), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
     });

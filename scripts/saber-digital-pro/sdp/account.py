@@ -37,12 +37,17 @@ def _brand(cls, href, label):
     """شعار SDP: أيقونة سداسية + «SDP» + «SABER DIGITAL PRO» (لاتيني دائماً، LTR)."""
     return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SDP</b><i>SABER DIGITAL PRO</i></span></a>'
 
+# قائمة الولايات/البلديات (≈53KB، 18KB مضغوطة): تُحمَّل كسولاً في صفحة التسجيل وحدها، ولا تُشحن إلا في بناء يفتح التسجيل (الافتراضي المغلق لا يحوي شيئاً منها)
+GEO_ASSET = ("assets/data/geo-dz.json", ("data", "geo-dz.json"))
+def _assets():
+    return dict(ASSETS, **({GEO_ASSET[0]: GEO_ASSET[1]} if SIGNUP_OPEN else {}))
+
 def asset_files():
-    return {out: (HERE / d / f).read_bytes() for out, (d, f) in ASSETS.items()}
+    return {out: (HERE / d / f).read_bytes() for out, (d, f) in _assets().items()}
 
 def asset_version():
-    h = hashlib.md5()
-    for out in sorted(ASSETS): h.update((HERE / ASSETS[out][0] / ASSETS[out][1]).read_bytes())
+    h = hashlib.md5(); A = _assets()
+    for out in sorted(A): h.update((HERE / A[out][0] / A[out][1]).read_bytes())
     return h.hexdigest()[:8]
 
 def _page(pid):
@@ -77,10 +82,11 @@ def _fld(label, name, typ="text", ac="", extra="", eye=None, icon=None, ph=None)
 
 def _msg(): return '<div class="msg" role="alert" aria-live="polite" hidden></div>'
 
-def _social(ui):
+def _social(ui, only=None):
     """Google/Apple: لا يُرسَم شيء إلا إن فُعِّل SDP_SOCIAL عند البناء، ويبقى الزر مخفياً حتى يؤكد وقت التشغيل أن المزوّد مفعَّل فعلاً في إعدادات Auth."""
-    if not SOCIAL: return ""
-    b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" disabled aria-disabled="true">{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span><small class="soon">{esc(ui["soon"])}</small></button>' for p in sorted(SOCIAL, key=lambda x: 0 if x == "apple" else 1))
+    prov = [p for p in SOCIAL if only is None or p in only]
+    if not prov: return ""
+    b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" disabled aria-disabled="true">{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span><small class="soon">{esc(ui["soon"])}</small></button>' for p in sorted(prov, key=lambda x: 0 if x == "apple" else 1))
     return f'<div class="social" data-social>{b}<p class="or"><span>{esc(ui["or"])}</span></p></div>'
 
 def _otp_tpl(a):
@@ -90,6 +96,41 @@ def _otp_tpl(a):
             + f'<p class="hint">{esc(o["hint"])}</p><button class="btn primary" type="submit"><span>{esc(o["submit"])}</span>{ARROW}</button>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-resend" data-lbl="{esc(o["resend"])}" data-wait="{esc(o["resendIn"])}">{esc(o["resend"])}</button></p>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-change">{esc(o["change"])}</button></p></form></template>')
+
+def _rf(name, label, ph="", typ="text", ac="", extra="", hint="", eye=None):
+    """حقل تسجيل بمرجع المالك: تسمية فوق الحقل، سطر مساعد اختياري، وسطر خطأ (aria-describedby؛ يضبط portal-auth.js حالة aria-invalid). معرّفات r-/e-/h- فريدة لأن قالباً واحداً فقط يُستنسخ."""
+    ids = " ".join(x for x in ((f"h-{name}" if hint else ""), f"e-{name}") if x)
+    pha = f' placeholder="{esc(ph)}"' if ph else ""
+    aut = f' autocomplete="{ac}"' if ac else ""
+    inp = f'<input id="r-{name}" name="{name}" type="{typ}"{aut}{pha} {extra} aria-describedby="{ids}">'
+    if eye:
+        inp = (f'<span class="pw">{inp}<button class="eye" type="button" data-act="eye" aria-label="{esc(eye[0])}" data-show="{esc(eye[0])}" '
+               f'data-hide="{esc(eye[1])}" aria-pressed="false">{EYE}</button></span>')
+    h = f'<p class="hint" id="h-{name}">{esc(hint)}</p>' if hint else ""
+    return f'<div class="fld" data-f="{name}"><label class="lbl" for="r-{name}"><span>{esc(label)}</span></label>{inp}{h}<p class="ferr" id="e-{name}" hidden></p></div>'
+
+def _rsel(name, label, ph, hint="", disabled=False):
+    ids = " ".join(x for x in ((f"h-{name}" if hint else ""), f"e-{name}") if x)
+    h = f'<p class="hint" id="h-{name}">{esc(hint)}</p>' if hint else ""
+    return (f'<div class="fld" data-f="{name}"><label class="lbl" for="r-{name}"><span>{esc(label)}</span></label>'
+            f'<select id="r-{name}" name="{name}" required{" disabled" if disabled else ""} aria-describedby="{ids}"><option value="">{esc(ph)}</option></select>{h}<p class="ferr" id="e-{name}" hidden></p></div>')
+
+def _register_tpl(a, U):
+    """صفحة «أنشئ حسابك» (مرجع المالك، بالترتيب): عنوان، نص فرعي، Google، فاصل «أو»، الاسم، الهاتف، اسم المتجر، البريد، الولاية، البلدية، كلمة المرور، زر التسجيل، رابط الدخول.
+    Google وحده (لا Apple). الولاية/البلدية تُملآن من assets/data/geo-dz.json كسولاً؛ بيانات الحقول الجديدة تذهب مع signUp ضمن data (بيانات وصفية للمستخدم) لا غير."""
+    r = a["register"]; f = r["f"]; ui = a["ui"]
+    return (f'<template id="t-register"><form class="af reg" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(r["lead"])}</p>' + _social(ui, ("google",))
+            + _rf("name", f["name"]["label"], f["name"]["ph"], "text", "name", 'required maxlength="120"')
+            + _rf("phone", f["phone"]["label"], f["phone"]["ph"], "tel", "tel", 'required inputmode="tel" maxlength="24"')
+            + _rf("shop", f["shop"]["label"], f["shop"]["ph"], "text", "organization", 'required maxlength="120"')
+            + _rf("email", ui["email"], f["email"]["ph"], "email", "email", 'required inputmode="email" maxlength="254" autocapitalize="none" spellcheck="false"')
+            + _rsel("wilaya", f["wilaya"]["label"], f["wilaya"]["ph"])
+            + _rsel("commune", f["commune"]["label"], f["commune"]["ph"], f["commune"]["hint"], True)
+            + _rf("password", ui["password"], f["password"]["ph"], "password", "new-password", 'required minlength="8" maxlength="72"', ui["passwordHint"], (ui["showPw"], ui["hidePw"]))
+            + f'<p class="ferr geo-err" data-geo-err hidden><span>{esc(f["geoErr"])}</span> <button class="link" type="button" data-act="geo-retry">{esc(ui["retry"])}</button></p>'
+            + _msg()
+            + f'<button class="btn primary" type="submit"><span>{esc(r["submit"])}</span>{ARROW}</button>'
+            f'<p class="alt">{esc(r["have"])} <a class="red" data-rt href="{U("login")}">{esc(r["signinLink"])}</a></p></form></template>')
 
 def _templates(lang, page):
     a = account_content(lang); ui = a["ui"]; P = page["id"]
@@ -117,12 +158,7 @@ def _templates(lang, page):
         t.append(f'<template id="t-register-closed"><div class="af done"><h1>{esc(cl["title"])}</h1><p class="lead">{esc(cl["text"])}</p>'
                  f'<a class="btn primary" data-rt href="{U("login")}"><span>{esc(ui["signin"])}</span>{ARROW}</a></div></template>')
     elif P == "register":
-        t.append(f'<template id="t-register"><form class="af" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(a["register"]["lead"])}</p>' + _social(ui) + _msg()
-                 + _fld(ui["email"], "email", "email", "email", 'required inputmode="email"', icon="mail", ph=ui["emailPh"])
-                 + _fld(ui["password"], "password", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["passwordPh"])
-                 + f'<p class="hint">{esc(ui["passwordHint"])}</p>' + _fld(ui["password2"], "password2", "password", "new-password", 'required minlength="8"', eye, icon="lock", ph=ui["password2Ph"])
-                 + f'<button class="btn primary" type="submit"><span>{esc(a["register"]["submit"])}</span>{ARROW}</button>'
-                 f'<p class="alt">{esc(ui["haveAccount"])} <a class="red" data-rt href="{U("login")}">{esc(ui["signin"])}</a></p></form></template>')
+        t.append(_register_tpl(a, U))
         t.append(_otp_tpl(a))
     elif P == "reset":
         t.append(f'<template id="t-reset-request"><form class="af" novalidate><h1>{esc(a["title"]["reset"])}</h1><p class="lead">{esc(a["reset"]["lead"])}</p>{_msg()}'
@@ -168,8 +204,9 @@ def _templates(lang, page):
                  f'<button class="btn primary" type="submit"><span>{esc(sp["send"])}</span>{ARROW}</button></form></section></div></template>')
     return "".join(t)
 
-def _csp():
-    api = urlparse(API_URL); origin = f"{api.scheme}://{api.netloc}"
+def _csp(same_origin=False):
+    """connect-src: خدمة الحساب فقط؛ و'self' لصفحة التسجيل المفتوحة وحدها (لجلب قائمة الولايات من أصل الصفحة نفسه)."""
+    api = urlparse(API_URL); origin = f"{api.scheme}://{api.netloc}" + (" 'self'" if same_origin else "")
     return (f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src {origin}; "
             "base-uri 'none'; form-action 'none'; object-src 'none'")
 
@@ -199,6 +236,7 @@ def render_account_page(page, lang, ver_site, ver_acct):
     import posixpath
     home_rel = posixpath.relpath(page_dir(lang, None) or ".", page_dir(lang, page)) + "/"
     metas = {"sdp-api": API_URL, "sdp-key": API_KEY, "sdp-page": P, "sdp-lang": lang, "sdp-url-home": home_rel, "sdp-social": ",".join(SOCIAL), "sdp-signup": "1" if SIGNUP_OPEN else "0", "sdp-panel": PANEL_URL}
+    if P == "register" and SIGNUP_OPEN: metas["sdp-geo"] = f"{A}data/geo-dz.json?v={ver_acct}"
     for pg in ACCOUNT_PAGES: metas["sdp-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
     metas["sdp-url-ecommerce"] = rel_to(lang, "ecommerce", page)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
@@ -215,7 +253,7 @@ def render_account_page(page, lang, ver_site, ver_acct):
 <meta name="description" content="{esc(a["desc"])}">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="{esc(_csp())}">
+<meta http-equiv="Content-Security-Policy" content="{esc(_csp(P == "register" and SIGNUP_OPEN))}">
 <meta name="theme-color" content="#080e10">
 <meta name="color-scheme" content="dark">
 {mt}

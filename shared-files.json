@@ -223,6 +223,7 @@
     "assets/js/admin-shoppages.js",
     "assets/js/admin-social.js",
     "assets/js/admin-sources.js",
+    "assets/js/admin-naht.js",
     "assets/js/admin-speed.js",
     "assets/js/admin-stockcheck.js",
     "assets/js/admin-stores.js",

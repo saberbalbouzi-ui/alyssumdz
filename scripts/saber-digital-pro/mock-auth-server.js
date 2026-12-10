@@ -9,9 +9,9 @@ const http = require("http"), fs = require("fs"), path = require("path"), crypto
 
 function start(opts) {
   const apiPort = opts.apiPort, webPort = opts.webPort, root = opts.root;
-  const S = { users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, staffFail: false, log: [] };
+  const S = { signups: [], users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, staffFail: false, log: [] };
   const uid = () => crypto.randomUUID();
-  const reset = () => { S.opens = []; S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.wsFail = false; S.log = []; };
+  const reset = () => { S.signups = []; S.opens = []; S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.wsFail = false; S.log = []; };
   const json = (res, code, obj, extra) => { res.writeHead(code, Object.assign({ "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS" }, extra || {})); res.end(obj == null ? "" : JSON.stringify(obj)); };
   const issue = (u) => {
     const at = "mock." + u.id + "." + crypto.randomBytes(6).toString("hex"), rt = "rt." + crypto.randomBytes(8).toString("hex");
@@ -104,6 +104,7 @@ function start(opts) {
     if (p === "/__mock/opens") return json(res, 200, S.opens || []);
     if (p === "/__mock/otp") { const u = byEmail(url.searchParams.get("email")); return json(res, 200, { code: u ? u.otp : null }); }
     if (p === "/__mock/log") return json(res, 200, S.log);
+    if (p === "/__mock/signups") return json(res, 200, S.signups);
     if (/^\/__mock\/(activate|provision|reject|reply)$/.test(p)) {
       const u = byEmail(url.searchParams.get("email")); if (!u) return json(res, 404, { ok: false });
       const act = p.split("/").pop(); const s = S.sites.filter((x) => x.owner === u.id).pop(); if (!s) return json(res, 404, { ok: false });
@@ -117,6 +118,7 @@ function start(opts) {
     if (p === "/auth/v1/settings") return json(res, 200, { external: { email: true, google: S.settings.google, apple: S.settings.apple }, disable_signup: false });
     if (p === "/auth/v1/signup" && req.method === "POST") {
       const b = await readBody(req), em = String(b.email || "").toLowerCase();
+      S.signups.push({ url: req.url, body: b });   // لفحص ما يرسله المتصفح (بما فيه data) في الاختبارات
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(res, 400, { error_code: "email_address_invalid", msg: "invalid" });
       if (String(b.password || "").length < 8) return json(res, 422, { error_code: "weak_password", msg: "weak" });
       let u = byEmail(em);
