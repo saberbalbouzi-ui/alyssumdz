@@ -691,7 +691,7 @@
         },
         {
           "t": "Offers and quantities",
-          "d": "One piece, two pieces or a \"third one free\" offer, with the price changing as soon as the customer chooses."
+          "d": "Offer cards at the top of the form: one piece, two pieces at a discount or a \"third one free\" deal, and the total changes as soon as the customer picks one."
         },
         {
           "t": "Delivery by province",
@@ -851,7 +851,7 @@
         "cap": "Photo and offers"
       },
       "form": {
-        "alt": "The order form on a phone: name, phone, province, commune, delivery type and total (the interface is shown in French)",
+        "alt": "The order form on a phone: offer and quantity cards (1 piece, 2 pieces saving 10%, 2 pieces + the 3rd free \"most requested\"), then name, phone, province and commune (the interface is shown in French)",
         "cap": "The order form on a phone"
       }
     }

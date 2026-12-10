@@ -383,6 +383,7 @@ const SMALL_FONT_FN = () => {
       ok(lang === "ar" ? imgs.every((i) => !/-fr\.webp$/.test(i.s)) : imgs.filter((i) => !i.s.includes("ecom-builder")).every((i) => /-fr\.webp$/.test(i.s)), `[${lang}] ecommerce: ${lang === "ar" ? "الصفحة العربية بلا لقطة فرنسية" : "كل لقطة (عدا المحرر) فرنسية الملف"}`);
       { const bld = imgs.find((i) => i.s.includes("ecom-builder")), oth = imgs.filter((i) => !i.s.includes("ecom-builder"));
         ok(lang === "ar" || (lang === "en" ? oth.every((i) => i.alt.endsWith("(the interface is shown in French)")) && bld.alt.endsWith("(the editor interface is shown in Arabic)") : bld.alt.endsWith("(interface de l'éditeur en arabe)")), `[${lang}] ecommerce: alt اللقطات يذكر لغة الواجهة المعروضة (en: فرنسية والمحرر عربي، fr: المحرر عربي)`); }
+      { const fa = (imgs.find((i) => /ecom-form/.test(i.s)) || { alt: "" }).alt; ok(/(العروض|offres|offer)/i.test(fa) && /(1|١|واحدة|piece|pièce)/i.test(fa), `[${lang}] ecommerce: alt لقطة النموذج يصف بطاقات العروض والكميات`, fa); }
       ok(imgs.length >= 9 && imgs.every((i) => i.nw > 0), `[${lang}] ecommerce: كل صورة تحمّلت فعلاً (naturalWidth>0)`, imgs.filter((i) => !i.nw).map((i) => i.s).join(","));
       ok(imgs.every((i) => +i.w > 0 && +i.h > 0 && i.alt.length > 5 && (i.lz === "lazy" || i.lz === "hero")), `[${lang}] ecommerce: width/height/alt/loading=lazy على كل لقطة`);
       const pics = await page.$$eval("main picture", (a) => a.map((p) => ({ s: p.querySelector("source").getAttribute("srcset"), cur: p.querySelector("img").currentSrc, nw: p.querySelector("img").naturalWidth })));
@@ -419,7 +420,7 @@ const SMALL_FONT_FN = () => {
         await page.evaluate(() => window.scrollTo(0, 0));
         const g = await page.evaluate(() => {
           const r = (e) => e.getBoundingClientRect(); const st = document.querySelector(".ecom-hero .estage");
-          const endHero = [...st.querySelectorAll("figcaption")].reduce((m, c) => Math.max(m, r(c).bottom), r(st).bottom);
+          const endHero = [...st.querySelectorAll("figcaption"), document.querySelector(".ecom-hero .hl")].reduce((m, c) => Math.max(m, r(c).bottom), r(st).bottom);
           const ids = ["landing", "order", "builder", "studio", "addons", "more", "how", "start"];
           const wrapEnd = (id) => { const k = document.querySelector("#" + id + " > .wrap").lastElementChild; return r(k).bottom; };
           const wrapTop = (id) => r(document.querySelector("#" + id + " > .wrap").firstElementChild).top;
@@ -429,7 +430,27 @@ const SMALL_FONT_FN = () => {
         ok(g.secs.every((x) => x <= 135), `[${lang}] ecommerce @${w}px: الفراغ بين الأقسام ≤ 135px`, g.secs.map(Math.round).join(","));
         await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } });
         const dimg = await page.$$eval("main img[src*='ecom-']", (a) => a.map((i) => ({ cur: i.currentSrc.split("/").pop(), nw: i.naturalWidth })));
+        { const ar = await page.$$eval("main img[src*='ecom-']", (a) => a.filter((i) => !i.closest("picture") || !/-m(-fr)?\.webp$/.test(i.currentSrc)).map((i) => ({ s: i.getAttribute("src").split("/").pop(), d: Math.abs(i.naturalWidth / i.naturalHeight - i.getAttribute("width") / i.getAttribute("height")) })));
+          ok(ar.length >= 9 && ar.every((x) => x.d < 0.012), `[${lang}] ecommerce @${w}px: نسبة أبعاد كل لقطة تطابق width/height (لا تشوّه ولا قفزة تخطيط)`, ar.filter((x) => x.d >= 0.012).map((x) => x.s + ":" + x.d.toFixed(3)).join(",")); }
         ok(dimg.length >= 9 && dimg.every((i) => i.nw > 0 && !/-m(-fr)?\.webp$/.test(i.cur)) && dimg.every((i) => lang === "ar" ? !/-fr\.webp$/.test(i.cur) : (i.cur.includes("builder") || /-fr\.webp$/.test(i.cur))), `[${lang}] ecommerce @${w}px: لقطات الحاسوب (المصدر الواسع) بلغة الصفحة وتُحمَّل فعلاً`, dimg.map((i) => i.cur + ":" + i.nw).join(","));
+        await ctx.close();
+      }
+    }
+    for (const w of [320, 390, 768, 1280]) {
+      for (const lang of ["ar", "fr", "en"]) {
+        const { ctx, page } = await newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
+        await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load"); await page.waitForTimeout(300);
+        await page.addStyleTag({ content: ".rv{transform:none!important;opacity:1!important;transition:none!important}" });
+        const ov = await page.evaluate(() => {
+          const R = (e) => e.getBoundingClientRect(), I = (a, b) => { const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return x > 1 && y > 1 ? { x, y } : null; };
+          const hb = R(document.querySelector(".ecom-hero .estage .bf")), hp = R(document.querySelector(".ecom-hero .estage .o1")); const h = I(hb, hp);
+          const lb = R(document.querySelector("#landing .s-land .bf")), lp = [...document.querySelectorAll("#landing .s-land .eov")].map(R).map((r) => I(lb, r)).filter(Boolean);
+          const ob = R(document.querySelector("#order .duo-b")), op = I(ob, R(document.querySelector("#order .duo .ph")));
+          return { hero: h ? h.x / hb.width : 0, heroY: h ? h.y : 0, land: lp.length, order: op ? 1 : 0 };
+        });
+        ok(w > 700 ? ov.hero <= 0.07 : ov.hero === 0, `[${lang}] ecommerce @${w}px: هاتف البطل لا يغطي من اللوحة إلا هامشها الفارغ (≤7% من العرض؛ بلا تراكب على الهاتف)`, (ov.hero * 100).toFixed(1) + "%");
+        ok(ov.land === 0, `[${lang}] ecommerce @${w}px: هاتفا صفحات الهبوط لا يغطيان نص اللوحة`, ov.land);
+        ok(ov.order === 0, `[${lang}] ecommerce @${w}px: هاتف نموذج الطلب لا يغطي نص لوحة الطلبات`, ov.order);
         await ctx.close();
       }
     }

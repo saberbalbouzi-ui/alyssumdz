@@ -691,7 +691,7 @@
         },
         {
           "t": "Offres et quantités",
-          "d": "Une pièce, deux pièces ou une offre « la troisième offerte », avec un prix qui change dès le choix du client."
+          "d": "Des cartes d'offres en haut du formulaire : une pièce, deux pièces avec une remise ou une offre « la troisième offerte », et le total change dès que le client choisit."
         },
         {
           "t": "Livraison selon la wilaya",
@@ -851,7 +851,7 @@
         "cap": "Photo et offres"
       },
       "form": {
-        "alt": "Le formulaire de commande sur téléphone : nom, téléphone, wilaya, commune, type de livraison et total",
+        "alt": "Le formulaire de commande sur téléphone : cartes d'offres et de quantités (1 pièce, 2 pièces avec 10 % d'économie, 2 pièces + la 3e offerte « le plus demandé »), puis nom, téléphone, wilaya et commune",
         "cap": "Le formulaire de commande sur téléphone"
       }
     }

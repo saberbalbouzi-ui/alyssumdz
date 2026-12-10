@@ -366,14 +366,17 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .ph figcaption{margin-block-start:.7rem;text-align:center;color:var(--muted);font-size:.8rem;line-height:1.4}
 .estage{position:relative}
 .estage .eov{position:absolute;z-index:2;margin:0}
-.s-hero{padding-block-end:clamp(36px,9vw,120px)}
+.s-hero{padding-block-end:clamp(56px,5vw,72px)}
+/* البطل: الهاتف يتراكب فقط على هامش اللوحة الفارغ (لا نص تحته فلا تظهر كلمات مبتورة) */
+.s-hero .bf{margin-inline-start:22%;width:auto}
 .s-hero .o1{width:30%;inset-inline-start:-4%;bottom:0}
-.s-land{padding-block-end:clamp(46px,11vw,150px)}
-.s-land .o2{width:25%;inset-inline-end:-3%;bottom:0}
-.s-land .o3{width:25%;inset-inline-end:25%;bottom:-6%}
+.s-land{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px clamp(14px,3vw,34px)}
+.s-land .bf{flex:0 0 100%}
+.s-land .eov{position:static;width:min(36%,210px)}
 .esh{overflow-x:clip}
 .ecs{padding-block:clamp(40px,5vw,64px)}
 .ecom-hero{padding-block-end:clamp(16px,2vw,24px)}
+@media(min-width:981px){.ecom-hero .hr{align-self:end}}
 .sg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,84px);align-items:center}
 .sg.rev .svis{order:-1}
 #landing .sg{align-items:start}
@@ -393,8 +396,9 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .duo .ph{align-self:center}
 @media(min-width:701px){
   /* لقطة لوحة الطلبات بعرض الكتلة كاملاً (نص مقروء) والهاتف يتراكب عليها من الأسفل */
-  .duo{display:block;position:relative;padding-block-end:40%}
-  .duo .ph{position:absolute;width:28%;inset-inline-start:2%;bottom:0;z-index:2}
+  .duo{display:flex;flex-direction:column-reverse;align-items:center;gap:22px}
+  .duo .duo-b{width:100%}
+  .duo .ph{width:46%;max-width:300px}
 }
 @media(min-width:981px){
   #order .sg.rev{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
@@ -418,12 +422,15 @@ details.more .row2{padding:.2rem 1rem 1rem}
 @media(max-width:980px){
   .sg,.sg.rev{grid-template-columns:1fr}
   .sg .svis,.sg.rev .svis{order:2}
-  .s-hero .o1{width:30%;inset-inline-start:2%}
-  .s-land .o2{width:26%;inset-inline-end:2%}
-  .s-land .o3{width:26%;inset-inline-end:30%}
+  .s-hero .bf{margin-inline-start:26%}
+  .s-hero .o1{width:30%;inset-inline-start:0}
   .mlist{grid-template-columns:1fr}.mlist li:nth-child(2){border-block-start:0}
 }
 @media(max-width:700px){
+  /* الهاتف: اللوحة بعرضها كاملاً (نص مقروء) والهاتف تحتها بلا تراكب */
+  .s-hero{padding-block-end:0}
+  .s-hero .bf{margin-inline-start:0}
+  .s-hero .o1{position:relative;inset:auto;width:min(58%,230px);margin:18px auto 0}
   .trio{grid-template-columns:1fr}
   .duo{grid-template-columns:minmax(0,.46fr) minmax(0,.54fr);gap:12px}
   .bf-bar span{font-size:.8rem}
@@ -431,7 +438,7 @@ details.more .row2{padding:.2rem 1rem 1rem}
   .ph figcaption{font-size:.8rem}
 }
 @media(max-width:520px){
-  .duo{grid-template-columns:1fr}.duo .ph{max-width:260px;margin-inline:auto}
+  .duo{grid-template-columns:1fr}.duo .ph{max-width:320px;margin-inline:auto}
 }
 .esteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px);counter-reset:none}
 .esteps li{display:flex;flex-direction:column;gap:.8rem;padding:1.4rem 1.3rem;border:1px solid var(--line2);border-radius:var(--r);background:var(--glass)}
