@@ -1,4 +1,4 @@
-/* مولّد الأسماء الصوتية (admin-naht.js): المحرّك النقي + الواجهة (توليد، معاينة، مفضّلة، تصدير، فرنسية، مظهران، هاتف). تشغيل: python3 -m http.server 8765 & NODE_PATH=/opt/node-tools/node_modules node scripts/test-naht.js */
+/* مولّد أسماء العلامات التجارية (admin-naht.js): المحرّك النقي + الواجهة (توليد، معاينة، مفضّلة، تصدير، فرنسية، مظهران، هاتف). تشغيل: python3 -m http.server 8765 & NODE_PATH=/opt/node-tools/node_modules node scripts/test-naht.js */
 const { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1300, height: 900 }, acceptDownloads: true }), p = await ctx.newPage(); let bad = 0;
@@ -27,14 +27,14 @@ const { chromium } = require("playwright");
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);       // الرئيسية تفتح نفسها عند ظهور التطبيق؛ ننتظرها قبل فتح التبويب
   await p.evaluate(() => { AdminNav.group("apps"); const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(900);
   const U = await p.evaluate(() => ({ vis: !document.getElementById("tab-naht").classList.contains("hidden"), cards: document.querySelectorAll("#nh-grid .nh-c").length, h: document.querySelector("#nh-app .nh-h").textContent, fav: document.getElementById("nh-favn").textContent }));
-  t("التبويب يظهر بـ16 بطاقة وعنوان ثنائي اللغة", U.vis && U.cards === 16 && /NAHT/.test(U.h) && /مولّد/.test(U.h), U);
+  t("التبويب يظهر بـ16 بطاقة وعنوان ثنائي اللغة", U.vis && U.cards === 16 && /Brand Name Generator/.test(U.h) && /مولّد/.test(U.h), U);
   const reg = await p.evaluate(() => ({ app: !!AdminNav.apps().naht || !!(AdminNav.apps().find && AdminNav.apps().find(a => a.id === "naht")), btn: !!document.querySelector('.nav-btn[data-app="naht"]'), search: !!document.querySelector('.nav-btn[data-work="naht"]') }));
   t("مسجَّلة كإضافة (APPS + زر الإعداد + زر العمل)", reg.app && reg.btn && reg.search, reg);
   // 2ب) متجر الإضافات + الصلاحيات: للمنصة كلها لا للمالك فقط
   t("الصلاحية: naht ضمن «site» (ليست للمالك فقط)", await p.evaluate(() => AdminRoles.TAB_PERM && AdminRoles.TAB_PERM.naht === "site"));
   await p.evaluate(() => { const sb = [...document.querySelectorAll(".nav-btn")].find(x => /'appstore'/.test(x.getAttribute("onclick") || "")); Admin.tab("appstore", sb); }); await W(1800);
   const st = await p.evaluate(() => { const c = document.querySelector('#ao-store .ao-card[data-aid="naht"]'); return c ? { txt: c.textContent.replace(/\s+/g, " ").slice(0, 120), owner: /مالك|owner/i.test(c.textContent) } : null; });
-  t("متجر الإضافات يعرض «مولّد الأسماء الصوتية» ضمن إضافات المنصّة", !!st && /مولّد الأسماء/.test(st.txt) && !st.owner, st);
+  t("متجر الإضافات يعرض «مولّد أسماء العلامات التجارية» ضمن إضافات المنصّة", !!st && /مولّد الأسماء/.test(st.txt) && !st.owner, st);
   await p.evaluate(() => { const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(700);
   // 3) تفاعل
   await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
@@ -59,7 +59,7 @@ const { chromium } = require("playwright");
   // 4) فرنسي: لا عربي متبقٍّ في الواجهة (عدا العناوين الإنجليزية)
   await p.evaluate(async () => { await AdminI18n.set("fr", true); }); await W(900);
   const fr = await p.evaluate(() => { const r = document.getElementById("nh-app"), out = []; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/[؀-ۿ]/.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 50)); r.querySelectorAll("[placeholder],[aria-label],[title]").forEach(e => ["placeholder", "aria-label", "title"].forEach(a => { const v = e.getAttribute(a); if (v && /[؀-ۿ]/.test(v)) out.push(a + ":" + v.slice(0, 40)); })); return { out, h: r.querySelector(".nh-h").textContent, names: [...r.querySelectorAll("#nh-grid .nh-nm")].every(x => /^[A-Za-z]+$/.test(x.textContent)) }; });
-  t("الفرنسية: لا عربي متبقٍّ في الإضافة", fr.out.length === 0, fr.out); t("الفرنسية: العنوان فرنسي والأسماء لاتينية", /Générateur/.test(fr.h) && fr.names, fr);
+  t("الفرنسية: لا عربي متبقٍّ في الإضافة", fr.out.length === 0, fr.out); t("الفرنسية: العنوان فرنسي والأسماء لاتينية", /Générateur de noms de marque/.test(fr.h) && fr.names, fr);
   await p.evaluate(async () => { await AdminI18n.set("ar", true); }); await W(500);
   // 5) مظهران + هاتف + تباين
   for (const th of ["glass", "white"]) {
