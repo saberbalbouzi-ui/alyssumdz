@@ -1,0 +1,138 @@
+{
+ "fullStoreCards": {
+  "total": 27,
+  "names": [
+   "NEXUS COMMERCE — متجر عام|عام|true",
+   "NEXUS COMMERCE — أزياء|أزياء|true",
+   "NEXUS COMMERCE — تجميل وعناية|تجميل وعناية|true",
+   "NEXUS COMMERCE — إلكترونيات|إلكترونيات|true",
+   "NEXUS COMMERCE — غذاء ومنتجات طبيعية|غذاء ومنتجات طبيعية|true",
+   "متجر أورورا داكن|عام|true",
+   "متجر فخامة ذهبية|فخامة|true",
+   "متجر طبيعي منعش|صحة وعسل|true",
+   "متجر بوب جريء|أزياء وترفيه|true",
+   "متجر تقني بسيط|إلكترونيات|true",
+   "متجر تجميل — روز كريستال|تجميل وعناية|true",
+   "متجر مكملات غذائية — فيتال أكتيف|مكملات غذائية|true",
+   "متجر عسل — ذهب الخلية|عسل|true",
+   "متجر أعشاب وزيوت — العطّار|أعشاب وزيوت|true",
+   "متجر أزياء — إديتوريال|أزياء|true",
+   "متجر معلوماتية — تيك هب|معلوماتية|true",
+   "متجر منتجات رقمية — ديجيتال هب|منتجات رقمية|true",
+   "ماركت بليس — سوق مفتوح|ماركت بليس|true",
+   "متجر ساعات — كرونوس|ساعات|true",
+   "متجر مجوهرات — لؤلؤة|مجوهرات|true",
+   "متجر إكسسوارات — ميكس|إكسسوارات|true",
+   "متجر عطور — عبق|عطور|true",
+   "متجر عناية بالبشرة — لوميير|عناية بالبشرة|true",
+   "متجر مكياج — روج ستوديو|مكياج|true",
+   "متجر أزياء نسائية — أتيليه نوا|أزياء نسائية|true",
+   "متجر أزياء رجالية — غرين|أزياء رجالية|true",
+   "متجر أطفال وألعاب — بوبون|أطفال وألعاب|true"
+  ]
+ },
+ "picked": {
+  "n": "NEXUS COMMERCE — متجر عام",
+  "fld": "عام",
+  "full": true
+ },
+ "preview": {
+  "iframes": 5,
+  "text": "توصيل لكل الولايات · الدفع عند الاستلام · دعم على واتساب متجرك الرئيسية التصنيفات ▾ الفئات ▾ المنتجات ▾ 0 السلة — وصل حديثاً — مجموعة الموسم — اكتشف ما يليق بك تشكيلة مختارة بعناية وأسعار واضحة، تو",
+  "buttons": [
+   "تثبيت القالب",
+   "تعديل القالب",
+   "إغلاق",
+   "الإضافات المنصَّبةالإضافات المثبَّتة في موقعك: المفعّلة والمعطّلة، وتفعيلها وإعداداتها وإلغاء تثبيتها",
+   "متجر الإضافاتإضافات المنصّة وأدوات ستوديو ديزاين وإضافات المطوّرين: الإصدار ونبذة قصيرة والتثبيت والتفعيل وبحث سريع بالاسم",
+   "رجوع",
+   "الرجوع للصفحة الافتراضية",
+   "رجوع"
+  ]
+ },
+ "editorAfterInstall": {
+  "skin": "s-nexus",
+  "title": "الصفحة الرئيسية",
+  "sections": 15,
+  "types": [
+   "aaqkpl0",
+   "9v6gkh6",
+   "ln72kc3",
+   "j1p6gvx",
+   "8suyusz",
+   "8csxutx",
+   "c74o0qc",
+   "uxywqkd",
+   "387pv56",
+   "izuy0yb",
+   "e9188hq",
+   "4znrgg6"
+  ],
+  "dirty": true,
+  "origin": {
+   "kind": "home",
+   "slug": "",
+   "direct": false,
+   "raw": false,
+   "native": true
+  }
+ },
+ "dialogsAfterInstall": [
+  "تثبيت قالب «NEXUS COMMERCE — متجر عام» على الصفحة الرئيسية: /  / • تُستبدل أقسام الرئيسية بأقسام القالب (هيدر/محتوى/فوتر) ويُربط بمنتجاتك وفئاتك / • يُفتح في المطوّر؛"
+ ],
+ "publishBtnVisible": true,
+ "publishButtons": [
+  "حفظ ونشر",
+  "حفظ مباشر\n\nيستبدل الصفحة الرئيسية الحالي",
+  "نشر كنسخة جديدة"
+ ],
+ "toastsAfterPublish": [],
+ "dirtyAfterPublish": false,
+ "fsDiff": {
+  "changed": [
+   "account.html",
+   "cart.html",
+   "index.html",
+   "shop.html"
+  ],
+  "added": [
+   "assets/img/tpl/acc_outfit-w480.webp",
+   "assets/img/tpl/acc_outfit-w720.webp",
+   "assets/img/tpl/acc_pink-w480.webp",
+   "assets/img/tpl/acc_pink-w720.webp",
+   "assets/img/tpl/acc_sunglasses-w480.webp",
+   "assets/img/tpl/acc_sunglasses-w720.webp",
+   "assets/img/tpl/fashion_blue-w480.webp",
+   "assets/img/tpl/fashion_blue-w720.webp",
+   "assets/img/tpl/fashion_rack-w480.webp",
+   "assets/img/tpl/fashion_rack-w720.webp",
+   "assets/img/tpl/gad_earbuds-w480.webp",
+   "assets/img/tpl/gad_earbuds-w720.webp",
+   "assets/img/tpl/gad_watch-w480.webp",
+   "assets/img/tpl/gad_watch-w720.webp",
+   "assets/img/tpl/honey_jar-w480.webp",
+   "assets/img/tpl/honey_jar-w720.webp",
+   "assets/img/tpl/skin_cream-w480.webp",
+   "assets/img/tpl/skin_cream-w720.webp",
+   "assets/img/tpl/skin_dropper-w480.webp",
+   "assets/img/tpl/skin_dropper-w720.webp",
+   "assets/img/tpl/skin_serum-w480.webp",
+   "assets/img/tpl/skin_serum-w720.webp",
+   "assets/pages/_conv/home.json",
+   "assets/pages/_conv/home.orig.html"
+  ],
+  "nAdded": 24,
+  "deleted": []
+ },
+ "homeChanged": {
+  "same": false,
+  "lenBefore": 6668,
+  "lenAfter": 148210,
+  "titleAfter": "Boutique Test Marchand | الدفع عند الاستلام",
+  "h1After": "<span data-edit=\"text\">اكتشف ما يليق بك</span>",
+  "hasTplSkinMarker": true
+ },
+ "dialogsAll": [
+  "تثبيت قالب «NEXUS COMMERCE — متجر عام» على الصفحة الرئيسية: /  / • تُستبدل أقسام الرئيسية بأقسام القالب (هيدر/محتوى/فوتر) ويُربط بمنتجاتك وفئاتك / • يُفتح في المطوّر؛"
+ ]
+}

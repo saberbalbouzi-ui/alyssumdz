@@ -1,0 +1,51 @@
+{
+ "storefront-d": {
+  "info": {
+   "title": "Boutique Test Marchand | الدفع عند الاستلام",
+   "h1": "اكتشف ما يليق بك",
+   "sections": 15,
+   "imgs": 10,
+   "brokenImgs": 0,
+   "hscroll": false
+  },
+  "bad404": [
+   "404 /assets/data/checkout.json"
+  ],
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "shop": {
+  "title": "المتجر | متجر الاختبار",
+  "cards": 1
+ },
+ "storefront-m": {
+  "info": {
+   "title": "Boutique Test Marchand | الدفع عند الاستلام",
+   "h1": "اكتشف ما يليق بك",
+   "sections": 15,
+   "imgs": 10,
+   "brokenImgs": 0,
+   "hscroll": false
+  },
+  "bad404": [
+   "404 /assets/data/checkout.json"
+  ],
+  "errs": [
+   "console: Failed to load resource: net::ERR_FAILED",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "pagesList": [],
+ "reopenedHome": {
+  "skin": "s-nexus",
+  "sections": 15,
+  "dirty": true,
+  "hasSaved": true
+ },
+ "editedHeadingId": "83m6z04",
+ "editPublished": {
+  "markInLiveHome": true
+ }
+}
