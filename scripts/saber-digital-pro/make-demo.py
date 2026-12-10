@@ -32,7 +32,6 @@ def write(rel, data):
 def head_inject(html_, lang):
     html_ = re.sub(r"<html\b", f'<html data-demo-lang="{lang}"', html_, count=1)
     meta = (f'<meta http-equiv="Content-Security-Policy" content="{CSP}"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">'
-            + ('<style>html.site-fr body,html.site-fr body *{direction:ltr}</style>' if lang == "fr" else "")   # اتجاه LTR للفرنسية في المعاينة فقط (تفادي انعكاس الأرقام والنقاط)
             + '<script src="shim.js"></script>')
     return re.sub(r"<head>", "<head>" + meta, html_, count=1)
 
@@ -67,8 +66,7 @@ def main():
     form = read(AR / "order-embed.html"); tpl = read(AR / "lp" / a.lp / "index.html")
     for lang in ("ar", "fr"):
         write(f"form-{lang}.html", clean_common(form, lang))
-        # الفرنسية أطول من العربية والتخطيط الحر لا يُعيد التدفق: عنوان الهيرو أصغر قليلاً في المعاينة الفرنسية فقط كي لا يتداخل مع الفقرة
-        write(f"tpl-{lang}.html", clean_common(tpl, lang).replace("</head>", ("<style>h1.pb-hd{font-size:30px!important;line-height:36px!important}</style>" if lang == "fr" else "") + "</head>", 1))
+        write(f"tpl-{lang}.html", clean_common(tpl, lang))
 
     # JS: الحزمة الحقيقية + بدائل فارغة للوحدات غير اللازمة (تُحمَّل ديناميكياً من app.js فلا 404)
     for f in JS_KEEP:

@@ -6,7 +6,7 @@ const PAGES = ["/", "/shop.html", "/p/demo/", "/cart.html", "/account.html", "/o
 const PROBE = () => {
   const AR = /[؀-ۿ]/, SK = "script,style,textarea,code,pre,noscript,[data-i18n-skip],.notranslate"; const left = [], clip = [], multi = [];
   const path = e => { const a = []; for (; e && e.nodeType === 1 && e !== document.body; e = e.parentElement) { const i = [...e.parentElement.children].filter(x => x.tagName === e.tagName).indexOf(e); a.unshift(e.tagName + (e.id ? "#" + e.id : "") + ":" + i); if (a.length > 6) break; } return a.join(">"); };
-  const tw = document.createTreeWalker(document.body, 5, { acceptNode: n => n.nodeType === 1 ? (n.matches(SK) ? 2 : 3) : 1 }); let n;
+  const tw = document.createTreeWalker(document.body, 5, { acceptNode: n => n.nodeType === 1 ? (n.matches(SK) ? 2 : 1) : 1 }); let n;
   while ((n = tw.nextNode())) { if (n.nodeType === 3 && AR.test(n.nodeValue)) { const e = n.parentElement; if (e && e.getClientRects().length) left.push(n.nodeValue.replace(/\s+/g, " ").trim()); } else if (n.nodeType === 1) { for (const a of ["placeholder", "title", "aria-label", "alt"]) { const v = n.getAttribute(a); if (v && AR.test(v)) left.push("[" + a + "] " + v); } } }
   for (const e of document.querySelectorAll("body *")) {
     if (!e.getClientRects().length || e.closest("script,style,svg,#pb-app")) continue; const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "inline") continue;
@@ -26,6 +26,7 @@ const PROBE = () => {
       const mob = w < 600, c = await br.newContext({ viewport: { width: w, height: mob ? 844 : 900 }, isMobile: mob && process.env.SI_BROWSER !== "firefox", hasTouch: mob && process.env.SI_BROWSER !== "firefox", serviceWorkers: "block" }); const p = await c.newPage(); p.on("pageerror", e => errs.push(pg + " " + lang + " " + String(e).slice(0, 100)));
       try { await p.goto(BASE + pg + "?lang=" + lang, { waitUntil: "load", timeout: 60000 }); } catch (e) { } await sleep(3200);
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }); await sleep(600);
+      await p.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); await sleep(150);   /* أنيميشن اللمعان يُغيّر scrollWidth بحسب اتجاه الصفحة والطور فيُنتج «نصاً مقصوصاً» وهمياً: يُجمَّد قبل القياس */
       R[lang] = await p.evaluate(PROBE); await c.close();
     }
     const tag = pg + "@" + w, A = R.ar, F = R.fr;
