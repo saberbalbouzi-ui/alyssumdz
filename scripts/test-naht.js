@@ -47,6 +47,22 @@ const { chromium } = require("playwright");
   t("وصف المشروع: يتعرّف على المجال بالعربية والفرنسية والإنجليزية ويرفض الغامض", wrong.length === 0, wrong);
   t("كلمات المستخدم: جذوع لاتينية فقط (العربية تُهمل)", JSON.stringify(DT.ur) === '["hone","hon","bee","oliv","oli"]' && DT.eff, DT);
   t("كلمات المستخدم: تدخل في الأسماء مع بقاء الأسماء لاتينية", DT.hit >= 8 && DT.latin && DT.n === 40, DT);
+  // 1د) الحروف المحددة: تحتويها / منها فقط / تتجنّبها
+  const LT = await p.evaluate(() => {
+    const T = AdminNaht._t, base = { field: "any", pattern: "mixed", length: "any", ending: "consonant", seedText: "", seedMode: "blend", startLetter: "", antiCliche: true, words: "", letters: "", letterMode: "has" }, o = {};
+    const run = (x, n) => T.batch(n || 40, Object.assign({}, base, x)).map(r => r.name.toLowerCase());
+    const h = run({ letters: "k, v", letterMode: "has" }); o.has = h.length >= 10 && h.every(w => w.includes("k") && w.includes("v")); o.hasN = h.length;
+    const on = run({ letters: "nlaeis", letterMode: "only" }); o.only = on.length >= 10 && on.every(w => /^[nlaeis]+$/.test(w)); o.onlyN = on.length;
+    const av = run({ letters: "ax", letterMode: "avoid" }); o.avoid = av.length === 40 && av.every(w => !/[ax]/.test(w));
+    o.noVowel = run({ letters: "kt", letterMode: "only" }).length; o.empty = run({ letters: "", letterMode: "only" }).length === 40;
+    const fd = run({ field: "food", letters: "o", letterMode: "has" }); o.field = fd.length >= 10 && fd.every(w => w.includes("o"));
+    o.len = run({ letters: "z", letterMode: "has", length: "5" }).every(w => w.length === 5 && w.includes("z"));
+    return o;
+  });
+  t("الحروف المحددة «تحتويها»: كل اسم يحوي الحروف", LT.has, LT);
+  t("الحروف المحددة «منها فقط»: أسماء من هذه الحروف فقط", LT.only, LT);
+  t("الحروف المحددة «تتجنّبها»: بلا هذه الحروف", LT.avoid, LT);
+  t("الحروف المحددة: بلا علّة في «منها فقط» لا أسماء، وفارغة = لا قيد، ومع المجال والطول", LT.noVowel === 0 && LT.empty && LT.field && LT.len, LT);
   // 2) فتح التبويب
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);       // الرئيسية تفتح نفسها عند ظهور التطبيق؛ ننتظرها قبل فتح التبويب
   await p.evaluate(() => { AdminNav.group("apps"); const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(900);
@@ -71,6 +87,16 @@ const { chromium } = require("playwright");
   await p.fill("#nh-words", "honey, bee"); await p.press("#nh-words", "Enter"); await W(200);
   t("الواجهة: كلمات المستخدم تغيّر الدفعة", await p.evaluate(() => [...document.querySelectorAll("#nh-grid .nh-nm")].some(x => /^(Hone|Hon|Bee)/.test(x.textContent))));
   await p.fill("#nh-words", ""); await p.press("#nh-words", "Enter"); await p.fill("#nh-desc", "");
+  // 3ج) الحروف المحددة في الواجهة
+  await p.fill("#nh-letters", "k, v"); await p.press("#nh-letters", "Enter"); await W(250);
+  t("الواجهة: الحروف المحددة (تحتويها) تحكم البطاقات", await p.evaluate(() => { const n = [...document.querySelectorAll("#nh-grid .nh-nm")].map(x => x.textContent.toLowerCase()); return n.length >= 6 && n.every(w => w.includes("k") && w.includes("v")); }));
+  await p.click('.nh-seg[data-g="letterMode"] button[data-v="only"]'); await p.fill("#nh-letters", "kt"); await p.press("#nh-letters", "Enter"); await W(250);
+  t("الواجهة: قيد مستحيل يعرض رسالة «لا أسماء بهذه الحروف»", await p.evaluate(() => /لا أسماء بهذه الحروف/.test(document.getElementById("nh-grid").textContent) && document.querySelectorAll("#nh-grid .nh-c").length === 0));
+  await p.click('.nh-seg[data-g="letterMode"] button[data-v="has"]'); await p.fill("#nh-letters", ""); await p.press("#nh-letters", "Enter"); await W(250);
+  t("الواجهة: مسح الحروف يعيد 16 بطاقة", await p.evaluate(() => document.querySelectorAll("#nh-grid .nh-c").length === 16));
+  await p.fill("#nh-letters", "z"); await W(800);
+  t("الواجهة: الكتابة تولّد تلقائياً بعد التوقف (بلا Enter)", await p.evaluate(() => { const n = [...document.querySelectorAll("#nh-grid .nh-nm")].map(x => x.textContent.toLowerCase()); return n.length >= 4 && n.every(w => w.includes("z")); }));
+  await p.fill("#nh-letters", ""); await W(800);
   // 3أ) قائمة المجال في الواجهة
   await p.selectOption("#nh-field", "food"); await W(250);
   const FU = await p.evaluate(() => ({ opts: document.querySelectorAll("#nh-field option").length, cards: document.querySelectorAll("#nh-grid .nh-c").length, sub: document.querySelector("#nh-grid .nh-sub").textContent }));
