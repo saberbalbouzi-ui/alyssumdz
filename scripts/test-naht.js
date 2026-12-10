@@ -34,7 +34,7 @@ const { chromium } = require("playwright");
   t("الصلاحية: naht ضمن «site» (ليست للمالك فقط)", await p.evaluate(() => AdminRoles.TAB_PERM && AdminRoles.TAB_PERM.naht === "site"));
   await p.evaluate(() => { const sb = [...document.querySelectorAll(".nav-btn")].find(x => /'appstore'/.test(x.getAttribute("onclick") || "")); Admin.tab("appstore", sb); }); await W(1800);
   const st = await p.evaluate(() => { const c = document.querySelector('#ao-store .ao-card[data-aid="naht"]'); return c ? { txt: c.textContent.replace(/\s+/g, " ").slice(0, 120), owner: /مالك|owner/i.test(c.textContent) } : null; });
-  t("متجر الإضافات يعرض «مولّد أسماء العلامات التجارية» ضمن إضافات المنصّة", !!st && /مولّد الأسماء/.test(st.txt) && !st.owner, st);
+  t("متجر الإضافات يعرض «مولّد أسماء العلامات التجارية» ضمن إضافات المنصّة", !!st && /مولّد أسماء العلامات/.test(st.txt) && !st.owner, st);
   await p.evaluate(() => { const b = document.querySelector('.nav-btn[data-work="naht"]'); Admin.tab("naht", b); }); await W(700);
   // 3) تفاعل
   await p.click('.nh-seg[data-g="length"] button[data-v="4"]'); await W(150);
