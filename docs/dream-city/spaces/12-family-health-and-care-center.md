@@ -1,4 +1,4 @@
-# IMAGINIA — Family Health & Care Center (CITY-12)
+# IMAGINIA — City Hospital & Family Health Center (CITY-12)
 
 **Status:** Full standalone playable-space specification  
 **Location:** Its own building/location inside the Shopping District or City map  
@@ -8,7 +8,7 @@
 
 ## 1. Purpose and place in the city
 
-A full-scale, dedicated public health destination for the city. It is not a first-aid corner in the school and it is not the animal clinic. It supports child-led role-play about care, healthy routines, accessibility and helping family members feel comfortable.
+A full-scale, dedicated city hospital and family health destination with multiple departments and floors/zones. It is not a first-aid corner in the school and it is not the animal clinic. It must visibly meet the hospital/clinic breadth already familiar to players in competitor life-simulation games, while keeping the play experience gentle and age-appropriate.
 
 **Important distinction:** district grouping is navigation and city-map organization only. It does not reduce the venue to a counter, menu tab or a few props. This venue has its own entrance, complete environment, cast, daily schedules, interactions, state, visual evidence and acceptance gate.
 
@@ -20,14 +20,17 @@ A full-scale, dedicated public health destination for the city. It is not a firs
 
 Recheck current official competitor updates before production. Competitor presence is not a reason to omit a feature; it sets the minimum quality and feature expectation. Our differentiation must be proven in depth, cross-space continuity, visual quality and persistent outcomes.
 
-## 3. Zones
+## 3. Zones and levels
 
-1. Reception and family check-in — appointment cards, waiting area and character schedule board.
-2. Family consultation rooms — simple check-up role-play with adult characters, plush toys and picture-based tools.
-3. Children's care room — height/weight growth chart as playful visual props, infant check-up role-play with caregiver present.
-4. Dental studio — oversized tooth model, brushing and flossing demonstration, dentist role-play.
-5. Vision and hearing accessibility room — picture matching, hearing-aid care/fit role-play and communication options.
-6. Wellness and first-aid learning room — handwashing, rest, simple bandage on a toy, and safety picture cards.
+1. Main entrance and reception — family check-in, waiting lounge, appointment cards and lift/stair access.
+2. Family medicine and consultation wing — friendly check-up role-play, rooms for known family members and plush toys.
+3. Children's and infant care wing — baby check-up role-play with caregiver present, play corner and family waiting space.
+4. Dental department — examination chair for a toy/model, large tooth model, brushing and flossing demonstration.
+5. Vision, hearing and accessibility department — picture matching, glasses choices, hearing-aid care, accessible communication options.
+6. Recovery and comfort wing — quiet room, reading nook, rest beds for fictional characters and family presence.
+7. Wellness and first-aid learning room — handwashing, simple bandage on a toy, safety picture cards and a family first-aid kit.
+
+The location must read as a real multi-department city health building in its map silhouette, facade, interior scale and cast, not a tiny shopfront. Do not depict frightening emergency scenes.
 
 ## 4. Cast and daily schedules
 
@@ -90,7 +93,7 @@ Use shared city time, schedule, inventory, character, economy, interaction, stor
 
 ## 11. Acceptance gate
 
-A fully explorable standalone center with 16+ qualifying interactions across its zones; distinct staff schedules; family visit flow; dental/hygiene and accessibility role-play; visible outcomes; save/reload; mobile visual QA; safety review.
+A fully explorable standalone multi-department hospital/health center with its own entrance and 16+ qualifying interactions across its zones; distinct staff schedules; family visit flow; dental/hygiene and accessibility role-play; visible outcomes; save/reload; mobile visual QA; safety review.
 
 Evidence must contain: full-space screenshots, standalone entrance/exit, a complete list of 16+ interaction IDs and test results, at least one video of a full multi-step chain, cross-space use of an outcome, mobile and desktop screenshots, save/reload proof, measured performance and all remaining issues.
 
