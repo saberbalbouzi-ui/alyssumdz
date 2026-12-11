@@ -156,11 +156,16 @@ A World is a large themed environment, not another city venue. Do not start Worl
 
 These are candidates, not a pre-approved production queue. A World must be selected using player value, distinction from competitor content, visual production feasibility, mechanics and cost.
 
-1. **Storybook Realms** — a portal into original illustrated realms whose characters, locations and environments change according to authored story choices. Differentiator: playable narrative continuity and persistent consequences, not a simple fantasy reskin. Strongest alignment with IMAGINIA's core identity.
-2. **Ocean & Living Seas** — harbor, islands, reef, underwater observation, marine habitats and restoration. Differentiator: a connected marine ecosystem with cause-and-effect discovery, not merely a beach/resort destination.
-3. **Space & Science Frontier** — space station, planetary research outposts, robotics, zero-gravity spatial puzzles and creative science experiments. Differentiator: new physics and maker mechanics that are not present in everyday City life.
-4. **Nature Expedition Atlas** — connected forest, mountain, wetland and dryland habitats, wildlife observation, trails and habitat restoration. Differentiator: persistent ecological systems and interconnected habitats, not a generic farm/campsite pack.
-5. **Cultural Discovery Journey** — carefully researched, respectful journeys through original places, architecture, crafts, food traditions and celebrations. Differentiator: child-led discovery and creative participation, without stereotypes or shallow costume collections.
+1. **Storybook Realms** — the first prototype recommendation. Original illustrated realms where story choices visibly change locations, character routines and future scenes. Its advantage is playable narrative continuity and persistent consequences, not a generic fantasy reskin. Detailed brief: `worlds/01-storybook-realms.md`.
+2. **Ocean & Living Seas** — a connected marine ecosystem with tide-state exploration and habitat restoration, not merely a beach/resort destination. Detailed brief: `worlds/02-ocean-and-living-seas.md`.
+3. **Space & Science Frontier** — low-gravity spatial play and a modular robot-building system, not merely an astronaut/space theme. This candidate must exceed the sci-fi event content already promoted by PK XD. Detailed brief: `worlds/03-space-and-science-frontier.md`.
+4. **Nature Expedition Atlas** — interconnected forest, wetland and meadow habitats with persistent ecological changes. Defer unless tests prove a meaningful step beyond the City Park and Ocean World. Detailed brief: `worlds/04-nature-expedition-atlas.md`.
+
+**Not selected as a standalone World at this stage:** Cultural discovery can be explored later as carefully researched city events or a future proposal. It does not enter the current World shortlist until research proves a sustainable and respectful differentiated product case.
+
+### Detailed World candidate briefs
+
+Each candidate has an individual specification under `docs/dream-city/worlds/`. These are authored concepts and production gates—not authorization to start full production.
 
 ### World selection rule
 
@@ -249,7 +254,7 @@ Initial planning states only. A brief is not implementation.
 
 | 10 | Community Culture & Event Hall | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
 | 11 | Transit Hub & World Gateway | DETAILED BRIEF CREATED | NOT IMPLEMENTED / BUILD LAST |
-| W1–W5 | Candidate Worlds | RESEARCH / PROTOTYPE ONLY | NOT APPROVED FOR FULL PRODUCTION |
+| W1–W4 | Candidate Worlds | INDIVIDUAL CONCEPT BRIEFS CREATED | NOT APPROVED FOR FULL PRODUCTION |
 
 Update each row only with evidence. Use PLANNED, DESIGNED, IMPLEMENTED, TESTED, ACCEPTED, DEFERRED or BLOCKED precisely. Never equate a proposal, concept image or brief with a playable space.
 
