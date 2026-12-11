@@ -1,0 +1,8 @@
+== route-a محلي (قاعدة جزئية SCALE=0.05، wrangler d1 execute --local) ==
+/tmp/tmp.NQRPcCN1yu/src.db: 1010 صفاً (scale=0.05)
+{"src": "src.db", "statements_total": 1050, "statements_kept": 1016, "dropped": {"txn": 2, "pragma": 1, "ddl": 33}, "oversize": 0, "oversize_by_table": {}, "sequences": {"user_carriers": 3, "shipments": 15, "shipment_events": 30}, "data_sql_bytes": 94513}
+عبارات البيانات: 1016؛ oversize: 0 (تُستورد بالمسار B)
+🚣 39 commands executed successfully.
+🚣 1016 commands executed successfully.
+ROUTE_A_SECONDS=5
+COUNTS {"orders": 25, "visits": 800, "products": 10, "customers": 20, "admin_kv": 5, "shipment_events": 30}

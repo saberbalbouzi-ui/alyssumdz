@@ -1,0 +1,7 @@
+-- جداول التجربة الحية فقط (ليست من api/index.php): منتجات بمخزون، مخزون السباق، عدّاد رموز الخصم، ومفتاح فشل ذرّي
+CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL DEFAULT 0, stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0), active INTEGER NOT NULL DEFAULT 1, updated INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS stock (sku TEXT PRIMARY KEY, qty INTEGER NOT NULL CHECK (qty >= 0));
+CREATE TABLE IF NOT EXISTS stock_orders (id TEXT PRIMARY KEY, sku TEXT NOT NULL, n INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS promo_uses (code TEXT PRIMARY KEY, max_uses INTEGER NOT NULL, uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0));
+CREATE TABLE IF NOT EXISTS promo_redemptions (id TEXT PRIMARY KEY, code TEXT NOT NULL, ref TEXT, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS poc_assert (x INTEGER NOT NULL);
