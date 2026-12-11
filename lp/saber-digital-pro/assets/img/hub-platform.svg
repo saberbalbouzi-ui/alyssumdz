@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="6 14 388 280" width="388" height="280" role="img" aria-hidden="true" focusable="false">
-<!-- رسم متجهي لمنصة التجارة الإلكترونية: لابتوب بمظلة متجر + سلة + حقيبة SDP. ليموني على داكن (هوية SDP) — قابل للاستبدال بالكامل بملف واحد. -->
+<!-- رسم متجهي لمنصة التجارة الإلكترونية: لابتوب بمظلة متجر + سلة + حقيبة Sabyor. ليموني على داكن (هوية Sabyor) — قابل للاستبدال بالكامل بملف واحد. -->
 <defs>
 <linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#e2fe17"/></linearGradient>
 <radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e2fe17" stop-opacity=".28"/><stop offset="1" stop-color="#e2fe17" stop-opacity="0"/></radialGradient>
@@ -35,11 +35,11 @@
 <g fill="none" stroke="#1f2123" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 -12h5l5 18h18l4-13H-8"/><circle cx="-1" cy="14" r="2.4" fill="#1f2123"/><circle cx="14" cy="14" r="2.4" fill="#1f2123"/></g>
 </g>
 </g>
-<!-- حقيبة SDP -->
+<!-- حقيبة Sabyor -->
 <g transform="translate(14 206)">
 <path d="M10 22q0-16 14-16t14 16" fill="none" stroke="#e2fe17" stroke-width="3" stroke-linecap="round"/>
 <path d="M0 22h48l-4 56a6 6 0 0 1-6 5H10a6 6 0 0 1-6-5z" fill="url(#lm)"/>
-<text x="24" y="58" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing=".5" fill="#1f2123">SDP</text>
+<text x="24" y="62" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2123">S</text>
 </g>
 <!-- أوراق -->
 <g transform="translate(70 -28)" fill="none" stroke="#e2fe17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85">

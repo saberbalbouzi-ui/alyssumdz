@@ -1,13 +1,13 @@
-/* SABER DIGITAL PRO — صفحة «حسابي» للتاجر: مواقعي / اطلب متجراً / الدعم.
+/* Sabyor — صفحة «حسابي» للتاجر: مواقعي / اطلب متجراً / الدعم.
    - كل ما يُعرض يأتي من دوال الخادم portal_* (لا يرى الحساب إلا ما يخصّه). DOM يُبنى بـtextContent فقط (لا innerHTML ببيانات المستخدم).
    - زر «افتح لوحة التحكم» رابط عادي إلى `origin` الذي يعيده الخادم، ولا يظهر إلا حين تكون المرحلة «ready» وأصلاً https صالحاً. لا ?next= ولا رموز في الرابط.
    - لا إنشاء وهمي: الطلب يبقى «قيد المراجعة» حتى يجهّز فريق الخدمة الموقع يدوياً ويفعّله. */
 (function () {
   "use strict";
-  var A = window.SDPAuth, doc = document;
+  var A = window.SabyorAuth, doc = document;
   if (!A) return;
   var app = doc.getElementById("app");
-  var LANG = A.meta("sdp-lang") || "en";
+  var LANG = A.meta("sabyor-lang") || "en";
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var tr = A.tr;

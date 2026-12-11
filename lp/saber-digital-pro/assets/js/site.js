@@ -1,4 +1,4 @@
-/* SABER DIGITAL PRO — interactions (no libraries). Progressive enhancement: the page is fully readable without JS. */
+/* Sabyor — interactions (no libraries). Progressive enhancement: the page is fully readable without JS. */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement;

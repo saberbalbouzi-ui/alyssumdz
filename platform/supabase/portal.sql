@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════
--- portal.sql — بوابة SDP: حساب التاجر ← «مواقعي» ← طلب موقع ← فتح لوحة موقعه (M2–M4 من docs/architecture/SDP-GATEWAY-FINAL-DELIVERY.md)
+-- portal.sql — بوابة Sabyor: حساب التاجر ← «مواقعي» ← طلب موقع ← فتح لوحة موقعه (M2–M4 من docs/architecture/sabyor-gateway/)
 -- ترقية idempotent (create or replace / add if not exists)، بلا حذف بيانات. **لم تُطبَّق على أي بيئة حيّة** — التطبيق بإذن المالك؛
--- مشروع alyssumdz هو المنصة نفسها (لا بيئة Beta). الدليل: docs/architecture/sdp-gateway/M2-M4-EXECUTION.md.
+-- مشروع alyssumdz هو المنصة نفسها (لا بيئة Beta). الدليل: docs/architecture/sabyor-gateway/M2-M4-EXECUTION.md.
 --
 -- المتطلبات (بهذا الترتيب): platform/sql/schema.sql ثم hardening-v01b.sql ثم **hardening-v02.sql** (يضيف saas_sites.verified وis_saas_admin بـaal).
 -- هذا الملف **يحلّ مكان** hardening-v02-saas-submit.sql المعلَّق (D19 حُسم: الموقع المنشأ تلقائياً من أصل مجهول = «requested» لا «active»)؛

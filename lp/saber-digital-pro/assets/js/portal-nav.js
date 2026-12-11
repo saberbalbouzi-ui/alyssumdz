@@ -1,4 +1,4 @@
-/* SABER DIGITAL PRO — روابط الدخول في الصفحات العامة (تُحقن فقط حين يكون علم SDP_ACCOUNT مفعَّلاً عند البناء).
+/* Sabyor — روابط الدخول في الصفحات العامة (تُحقن فقط حين يكون علم SABYOR_ACCOUNT مفعَّلاً عند البناء).
    يقرأ وجود الجلسة فقط (لا يرسل شيئاً ولا يتحقق عبر الشبكة؛ التحقق الفعلي في الصفحة المحمية نفسها):
    - رابط الترويسة: «دخول» بلا جلسة، «مواقعي» معها.
    - أزرار «إنشاء متجر» ([data-gate]): href الافتراضي = الدخول مع returnTo=sites (يعمل بلا JS)؛ مع جلسة صالحة تُبدَّل إلى «مواقعي» مباشرة دون طلب دخول. */
@@ -9,7 +9,7 @@
   var has = false, now = Math.floor(Date.now() / 1000);
   ["localStorage", "sessionStorage"].forEach(function (k) {
     try {
-      var s = JSON.parse(window[k].getItem("sdp_session") || "null");
+      var s = JSON.parse(window[k].getItem("sabyor_session") || "null");
       if (s && s.access_token && (Number(s.expires_at) > now || s.refresh_token)) has = true;   // منتهية بلا refresh ⇒ لا جلسة
     } catch (e) { /* لا شيء */ }
   });

@@ -1,16 +1,16 @@
-/* SABER DIGITAL PRO — «مواقعي» (account/sites/) وقشرة «مساحة عملي» (account/workspace/): السمة والقوائم والخروج مشتركة؛ قائمة المتاجر في «مواقعي» فقط.
+/* Sabyor — «مواقعي» (account/sites/) وقشرة «مساحة عملي» (account/workspace/): السمة والقوائم والخروج مشتركة؛ قائمة المتاجر في «مواقعي» فقط.
    «مواقعي»: كل متاجر الحساب في مكان واحد.
    - البيانات من portal_workspace (لا origin فيها). فتح لوحة متجر = portal_site_open(id): الخادم يتحقق من الملكية وجاهزية المتجر ثم يعيد الأصل، والمتصفح يتنقل إليه فقط بعد تحقق https.
    - DOM يُبنى بـtextContent فقط (لا innerHTML ببيانات المستخدم). إخفاء زر في الواجهة ليس حماية: كل قرار نهائي عند الخادم.
-   - الحالات: تحميل / خطأ (مع إعادة المحاولة) / لا متاجر / متجر واحد / عدة متاجر (بحث + فرز). السمة (تلقائي/فاتح/داكن) تُحفظ في sdp_theme. */
+   - الحالات: تحميل / خطأ (مع إعادة المحاولة) / لا متاجر / متجر واحد / عدة متاجر (بحث + فرز). السمة (تلقائي/فاتح/داكن) تُحفظ في sabyor_theme. */
 (function () {
   "use strict";
-  var A = window.SDPAuth, doc = document;
+  var A = window.SabyorAuth, doc = document;
   if (!A) return;
-  var LANG = A.meta("sdp-lang") || "en", tr = A.tr, NS = "http://www.w3.org/2000/svg";
+  var LANG = A.meta("sabyor-lang") || "en", tr = A.tr, NS = "http://www.w3.org/2000/svg";
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
-  var LAST = "sdp_ws_last";
+  var LAST = "sabyor_ws_last";
 
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function ic(name, cls) {
@@ -20,7 +20,7 @@
   }
   function okOrigin(o) { return typeof o === "string" && /^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(o) && o.length < 200; }
   function okHost(d) { return typeof d === "string" && d.length < 200 && /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(d); }
-  function acct(hash) { var u = A.meta("sdp-url-account"); return u ? u + (hash ? "#" + hash : "") : "#"; }
+  function acct(hash) { var u = A.meta("sabyor-url-account"); return u ? u + (hash ? "#" + hash : "") : "#"; }
   function store(op, k, v) { try { var st = window.sessionStorage; if (op === "get") return st.getItem(k); st.setItem(k, v); } catch (e) { /* لا شيء */ } return null; }
   function fmt(t, n) { return String(t || "").replace("%n", String(n)); }
 
@@ -54,7 +54,7 @@
   function paintTheme() { var t = curTheme(); $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme-set") === t ? "true" : "false"); }); }
   function setTheme(t) {
     doc.documentElement.setAttribute("data-theme", t);
-    try { window.localStorage.setItem("sdp_theme", t); } catch (e) { /* التخزين غير متاح: تبقى للجلسة الحالية فقط */ }
+    try { window.localStorage.setItem("sabyor_theme", t); } catch (e) { /* التخزين غير متاح: تبقى للجلسة الحالية فقط */ }
     paintTheme();
   }
 

@@ -1,25 +1,25 @@
-/* SABER DIGITAL PRO — حساب التاجر: تسجيل/دخول/تأكيد البريد برمز (OTP)/استعادة. بلا مكتبات؛ يتحدث مع خدمة الحساب عبر REST فقط (المفتاح العام).
-   - الجلسة تحت المفتاح `sdp_session` وحده (لا تلمس مفاتيح أي متجر): localStorage إن فُعِّل «تذكّرني» وإلا sessionStorage. التجديد بقفل Web Locks كي لا يتسابق تبويبان.
+/* Sabyor — حساب التاجر: تسجيل/دخول/تأكيد البريد برمز (OTP)/استعادة. بلا مكتبات؛ يتحدث مع خدمة الحساب عبر REST فقط (المفتاح العام).
+   - الجلسة تحت المفتاح `sabyor_session` وحده (لا تلمس مفاتيح أي متجر): localStorage إن فُعِّل «تذكّرني» وإلا sessionStorage. التجديد بقفل Web Locks كي لا يتسابق تبويبان.
    - أي رمز يصل في الـfragment (#access_token…) أو ?code يُقرأ ثم يُمسح من الرابط قبل رسم أي شيء.
    - لا نصوص أخطاء هنا: قاموس مفتاحه رمز الخطأ يأتي مدمجاً في الصفحة (JSON غير منفَّذ). لا innerHTML ببيانات المستخدم. */
 (function () {
   "use strict";
   var doc = document, win = window;
   var meta = function (n) { var e = doc.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute("content") || "" : ""; };
-  var API = meta("sdp-api").replace(/\/+$/, ""), KEY = meta("sdp-key"), PAGE = meta("sdp-page");
-  var SOCIAL = meta("sdp-social").split(",").filter(Boolean);
-  var SIGNUP = meta("sdp-signup") === "1";   // التسجيل العام: محجوب ما لم يُبنَ بـSDP_SIGNUP_OPEN=1؛ مغلقاً لا يوجد نموذج ولا استدعاء signUp
+  var API = meta("sabyor-api").replace(/\/+$/, ""), KEY = meta("sabyor-key"), PAGE = meta("sabyor-page");
+  var SOCIAL = meta("sabyor-social").split(",").filter(Boolean);
+  var SIGNUP = meta("sabyor-signup") === "1";   // التسجيل العام: محجوب ما لم يُبنَ بـSABYOR_SIGNUP_OPEN=1؛ مغلقاً لا يوجد نموذج ولا استدعاء signUp
   var T = {};
-  try { T = JSON.parse(doc.getElementById("sdp-i18n").textContent); } catch (e) { T = {}; }
-  var SK = "sdp_session";
+  try { T = JSON.parse(doc.getElementById("sabyor-i18n").textContent); } catch (e) { T = {}; }
+  var SK = "sabyor_session";
   var now = function () { return Math.floor(Date.now() / 1000); };
   var $ = function (s, r) { return (r || doc).querySelector(s); };
 
   /* ───── returnTo: وجهة العودة بعد المصادقة ─────
      مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
      وتُمسح معها أي وجهة محفوظة. تُحفظ 30 دقيقة (مع الجلسة/المتصفح) كي تصمد عبر register ← تأكيد البريد (رابط قد يُفتح في تبويب آخر)، وتُستهلك مرة واحدة عند النجاح. */
-  var RT_KEYS = ["workspace", "sites", "account", "ecommerce"], RTK = "sdp_rt", RT_TTL = 1800, RT = "";
-  function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sdp-url-" + v); }
+  var RT_KEYS = ["workspace", "sites", "account", "ecommerce"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
+  function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sabyor-url-" + v); }
   function rtWrite(v) { var o = JSON.stringify({ k: v, t: now() }); stores().forEach(function (st) { try { if (st) st.setItem(RTK, o); } catch (e) { /* لا شيء */ } }); }
   function rtRead() {
     var best = "";
@@ -42,7 +42,7 @@
   }
   /* بلا جلسة في صفحة محمية: الدخول ثم العودة إلى هذه الصفحة بالذات */
   function goLogin(delay) {
-    var u = meta("sdp-url-login"); if (!u) return;
+    var u = meta("sabyor-url-login"); if (!u) return;
     var k = RT_KEYS.indexOf(PAGE) >= 0 ? PAGE : "";
     setTimeout(function () { location.href = u + (k ? "?returnTo=" + k : ""); }, delay || 0);
   }
@@ -106,7 +106,7 @@
         var n = fromToken(r.j, s.email); save(n); return n;
       }).catch(function () { return s; });                                                                              // انقطاع شبكة: أبقِ الجلسة الحالية
     };
-    return (navigator.locks && navigator.locks.request) ? navigator.locks.request("sdp_refresh", run) : run();
+    return (navigator.locks && navigator.locks.request) ? navigator.locks.request("sabyor_refresh", run) : run();
   }
   function session() {
     var s = current(); if (!s) return Promise.resolve(null);
@@ -147,11 +147,11 @@
     var t = doc.getElementById(id); if (!t || !app) return null;
     app.textContent = ""; app.appendChild(t.content.cloneNode(true)); carryRT(app); return app;
   }
-  function go(key, delay) { var u = meta("sdp-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
+  function go(key, delay) { var u = meta("sabyor-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
   /* ───── بعد الدخول: نقطة واحدة. حساب المدير/الموظف ⇒ لوحة الإدارة مباشرة (جلسة اللوحة تُكتب بصيغتها)؛ غيره ⇒ «حسابي» ───── */
   var PANEL_KEY = "alyssum_sb_session";
   function panelHref() {
-    var p = meta("sdp-panel"); if (!p) return "";
+    var p = meta("sabyor-panel"); if (!p) return "";
     try { var u = new URL(p, location.href); return u.origin === location.origin ? u.href : ""; } catch (e) { return ""; }
   }
   function writePanel(s) {
@@ -163,7 +163,7 @@
   }
   function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
   /* وجهة الدخول الافتراضية بلا returnTo: «مساحة عملي» (account/workspace/)؛ الموظف/المدير ⇒ لوحة الإدارة. «حسابي» احتياطاً إن لم تُبنَ صفحة المساحة */
-  function home() { return meta("sdp-url-workspace") ? "workspace" : "account"; }
+  function home() { return meta("sabyor-url-workspace") ? "workspace" : "account"; }
   function afterLogin(delay) {
     var rt = RT || rtRead(); rtClear();                                       // الوجهة المطلوبة تُستهلك مرة واحدة
     var dest = rt || home();
@@ -182,7 +182,7 @@
   function pwOk(s) { return s.length >= 8; }
   /* الهاتف: لا تركيز تلقائي على نموذج الدخول/التسجيل (يرفع لوحة المفاتيح ويقفز بالصفحة عن العنوان)؛ خطوة الرمز تُركَّز دائماً */
   function focusFirst(form) { var e = $("input", form); if (!e) return; if (e.name === "code" || (win.matchMedia && win.matchMedia("(min-width:900px)").matches)) e.focus(); }
-  function redirectTo(key) { try { return new URL(meta("sdp-url-" + key), location.href).href; } catch (e) { return ""; } }
+  function redirectTo(key) { try { return new URL(meta("sabyor-url-" + key), location.href).href; } catch (e) { return ""; } }
 
   /* عين كلمة المرور + أزرار OTP/الاجتماعي (تفويض نقر واحد على الحاوية) */
   var otpEmail = "", otpTimer = 0, otpMode = "signup";   // signup = تأكيد التسجيل · email = دخول برمز يصل للبريد
@@ -273,7 +273,7 @@
 
   /* ───── الصفحات ───── */
   /* بعد تأكيد بريد تسجيل جديد: لا دخول تلقائي، بل العودة إلى صفحة الدخول برسالة نجاح (الوجهة المطلوبة محفوظة في RTK) */
-  function toLoginConfirmed() { var u = meta("sdp-url-login"); if (u) location.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "confirmed=1"; }
+  function toLoginConfirmed() { var u = meta("sabyor-url-login"); if (u) location.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "confirmed=1"; }
   var CONFIRMED = false; try { CONFIRMED = new URLSearchParams(location.search).get("confirmed") === "1"; } catch (e) { CONFIRMED = false; }
   function showLogin(prefill) {
     var root = mount("t-login"); if (!root) return; var form = $("form", root);
@@ -319,12 +319,12 @@
 
   /* ───── التسجيل: الاسم/الهاتف/اسم المتجر/البريد/الولاية/البلدية/كلمة المرور ─────
      الحقول الجديدة تُرسَل مع signUp ضمن data (بيانات وصفية للمستخدم) فقط؛ كلمة المرور لا تُحفَظ في أي تخزين، ولا بيانات في الرابط.
-     قائمة الولايات/البلديات ملف ثابت من أصل الصفحة يُجلَب كسولاً هنا وحدها (meta sdp-geo)؛ تُعرَض بلغة الصفحة وتُرسَل بالأسماء الفرنسية الموحَّدة. */
-  var LANG = meta("sdp-lang") || "en", GEO = null, GEO_P = null, regDraft = {};
+     قائمة الولايات/البلديات ملف ثابت من أصل الصفحة يُجلَب كسولاً هنا وحدها (meta sabyor-geo)؛ تُعرَض بلغة الصفحة وتُرسَل بالأسماء الفرنسية الموحَّدة. */
+  var LANG = meta("sabyor-lang") || "en", GEO = null, GEO_P = null, regDraft = {};
   function loadGeo() {
     if (GEO) return Promise.resolve(GEO);
     if (GEO_P) return GEO_P;
-    var u = meta("sdp-geo"); if (!u) return Promise.reject(new Error("geo"));
+    var u = meta("sabyor-geo"); if (!u) return Promise.reject(new Error("geo"));
     GEO_P = fetch(u, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) throw new Error("geo"); return r.json(); }).then(function (j) {
       if (!j || !Array.isArray(j.w) || !j.w.length) throw new Error("geo");
       GEO = j.w.map(function (w) { return { code: Number(w[0]), fr: String(w[1]), ar: String(w[2]), c: w[3].map(function (c) { return { fr: String(c[0]), ar: String(c[1]) }; }) }; });
@@ -459,7 +459,7 @@
     mount("t-verify-bad");
   }
 
-  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, goLogin: goLogin, rt: function () { return RT; }, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
+  win.SabyorAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, goLogin: goLogin, rt: function () { return RT; }, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
   var routes = { login: pLogin, register: pRegister, reset: pReset, verify: pVerify };
   if (routes[PAGE]) routes[PAGE]();
 })();
