@@ -19,7 +19,7 @@ const AdminSearch = (() => {
     ["تطوير الإضافات", "أنشئ إضافتك وأرسلها للمراجعة، دوّر أسرارها، وثّق نطاقها وتابع سجلّ التسليمات والإيرادات", () => { const b = document.querySelector('.nav-btn[onclick*="appdev"]'); if (b) b.click(); }, "تطوير الإضافات للمطوّرين بوابة المطور اضافات developer portal app oauth client secret webhook تسليمات deliveries ايرادات توثيق نطاق دومين"],
     ["التسويق بالعمولة", "دروبشيبينغ محلي: استورد منتجات موردين بنقرة وبِع بعمولة، أو أدرج منتجاتك ليبيعها غيرك، مع ضمان العمولة من رصيد المورّد", () => { const b = document.querySelector('.nav-btn[onclick*="\'market\'"]'); if (b) b.click(); }, "التسويق بالعمولة دروبشيبينغ dropshipping افيليت affiliate مورد عمولة استيراد منتج كتالوج مشترك marketplace revendeur"],
     ["المنتجات الرقمية", "مفاتيح وحسابات واشتراكات وملفات تُسلَّم تلقائياً بعد الدفع، مع موافقة تحويلات BaridiMob وCCP", () => { const b = document.querySelector('.nav-btn[onclick*="\'digital\'"]'); if (b) b.click(); }, "منتجات رقمية digital مفتاح ترخيص license iptv اشتراك حساب ألعاب كورس تكوين ملف pdf تنزيل baridimob بريدي موب ccp اثبات دفع موافقة تسليم تلقائي"],
-    ["ستوديو ديزاين", "كل أدوات الصور والتصميم في مكان واحد، لكل أداة صفحتها: ما تفعله وخطوات استعمالها وفتحها في المحرّر", () => { const b = document.querySelector('.nav-btn[onclick*="studio"]'); if (b) b.click(); }, "ستوديو ديزاين تصميم ادوات صور studio design outils images كل الادوات"],
+    ["Sabyor Studio", "كل أدوات الصور والتصميم في مكان واحد، لكل أداة صفحتها: ما تفعله وخطوات استعمالها وفتحها في المحرّر", () => { const b = document.querySelector('.nav-btn[onclick*="studio"]'); if (b) b.click(); }, "ستوديو ديزاين تصميم ادوات صور studio design outils images كل الادوات"],
     ["المحفظة", "رصيدك على المنصة: الضمان وسحب الأرباح وشراء رصيد إعلانات بالدولار ودفتر الحركات", () => { const b = document.querySelector('.nav-btn[onclick*="wallet"]'); if (b) b.click(); }, "محفظة رصيد سحب ضمان escrow دولار اعلانات ايداع wallet portefeuille retrait"],
     ["مركز المتاجر", "طلبات متاجر Shopify وWooCommerce وجداول Google في لوحة واحدة", () => { const b = document.querySelector('.nav-btn[onclick*="sources"]'); if (b) b.click(); }, "متاجر متعددة هب مركزي shopify woocommerce شوبيفاي ووكومرس جدول قوقل شيت ربط متجر استيراد طلبات codflow"],
     ["شبكة الخبراء", "البحث عن مستقلين جزائريين (تصميم، إعلانات، تأكيد، توصيل، UGC) والتواصل بواتساب", () => { const b = document.querySelector('.nav-btn[onclick*="experts"]'); if (b) b.click(); }, "خبير مستقل freelance مصمم media buyer مؤكدة موزع ugc تغليف براندينغ توظيف"],
@@ -53,11 +53,13 @@ const AdminSearch = (() => {
     list.addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) run(+r.dataset.i); });
     list.addEventListener("mousemove", e => { const r = e.target.closest("[data-i]"); if (r && +r.dataset.i !== sel) { sel = +r.dataset.i; paintSel(); } });
   }
+  /* أسماؤها العربية السابقة تبقى قابلة للبحث بعد تسميتها بالعلامة */
+  const ALIAS = { "Sabyor Builder": "مطوّر الصفحات المحرر المحرّر builder elementor", "Sabyor Form": "نموذج الطلب نموذج الطلبات checkout order form", "Sabyor Studio": "ستوديو ديزاين studio design" };
   function tabs() {
     return [...document.querySelectorAll(".nav-btn")].map(b => {
       const full = (b.textContent || "").replace(/\s+/g, " ").trim(); if (!full || b.classList.contains("nav-work") || b.getAttribute("data-app") === "imggen") return null;
       /* العنوان من <b> وحده (النصوص المتجاورة بلا فاصل كانت تلتصق: «العملاءشرائح العملاء…»)؛ والشرح يدخل في المطابقة فقط */
-      const bb = b.querySelector(".nav-txt b, b"), t = bb ? [...bb.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").replace(/\s+/g, " ").trim() || full : full, sm = b.querySelector("small"), n = norm(t + " " + (sm ? sm.textContent : ""));
+      const bb = b.querySelector(".nav-txt b, b"), t = bb ? [...bb.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").replace(/\s+/g, " ").trim() || full : full, sm = b.querySelector("small"), n = norm(t + " " + (sm ? sm.textContent : "") + " " + (ALIAS[t] || ""));
       if (b.dataset.app === "ask" || t === "اسألني") return null;      // «اسألني» ليست قسماً: لا تظهر في نتائج البحث (v1.89.121)
       return { k: "قسم", t, s: "فتح القسم", n, go: () => { try { b.click(); } catch (e) { } } };
     }).filter(Boolean);

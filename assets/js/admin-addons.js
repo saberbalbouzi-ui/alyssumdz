@@ -23,7 +23,7 @@ const AdminAddons = (() => {
     return (S.tools || []).map(t => ({ id: "sd:" + t.id, n: t.name, d: t.tag || first(t.what), v: String(t.v || "1.0"), cat: "studio", g: t.g, free: t.needs === "free", pro: t.needs !== "free", open: () => { go("studio"); try { AdminStudio.open(t.id); } catch (e) { } } }));
   }
   const all = () => core().concat(studio());
-  const CATS = { core: "إضافات المنصّة", studio: "ستوديو ديزاين", dev: "إضافات المطوّرين" };
+  const CATS = { core: "إضافات المنصّة", studio: "Sabyor Studio", dev: "إضافات المطوّرين" };
   const inst = id => { const N = NAV(); return !N || N.installed(id); };
   const act = id => { const N = NAV(); return !N || N.usable(id); };
   async function loadTools() { if (S.tools) return; S.tools = []; try { const r = await fetch("assets/data/tools-catalog.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); S.tools = (j && j.tools) || []; } } catch (e) { } }

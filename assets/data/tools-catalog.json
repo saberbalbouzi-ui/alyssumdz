@@ -1016,7 +1016,7 @@
   {
    "id": "pagepilot",
    "g": "إنشاء",
-   "name": "منشئ الصفحات",
+   "name": "Sabyor Page Builder",
    "tag": "من منتج أو رابط أو وصف إلى صفحة هبوط كاملة قابلة للتعديل في دقائق",
    "needs": "ai",
    "ic": "n-pagepilot",
