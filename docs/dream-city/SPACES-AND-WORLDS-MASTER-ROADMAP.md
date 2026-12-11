@@ -68,15 +68,14 @@ Governed by the detailed Home/Family/Neighborhood plan:
 ### District D — Daily Life & Personal Expression
 6. Shopping District & Market (grocery, fashion, toys, home décor, bakery/café as sub-venues).
 7. Beauty & Style Studio (upgrades the existing Beauty Salon).
-8. Family Care & Wellness Center (gentle role-play and accessibility-centered care; no diagnosis or frightening procedures).
-9. Animal Care & Pet Center (pet care, observation and adoption role-play).
+8. Animal Care & Pet Center (pet care, observation and adoption role-play).
 
 ### District E — Recreation & Culture
-10. Sports & Recreation Center (upgrades the existing Fitness Club).
-11. Community Culture & Event Hall (performance, exhibitions, celebrations and clubs).
+9. Sports & Recreation Center (upgrades the existing Fitness Club).
+10. Community Culture & Event Hall (performance, exhibitions, celebrations and clubs).
 
 ### District F — Mobility & Expansion
-12. Transit Hub & World Gateway (built last, once at least one new World is approved).
+11. Transit Hub & World Gateway (built last, once at least one new World is approved).
 
 The existing City Street, City Park, My School, Shopping Mall, Beauty Salon and Fitness Club are baseline implementations to audit and upgrade—not finished destinations accepted merely because a route or screen exists.
 
@@ -96,13 +95,24 @@ Claude must work in this order and finish one destination before beginning the n
 | 07 | Art, Maker & Repair Studio | Asset pipeline, inventory and placement | 16+ making/repair interactions; creations become usable items in home, park or community spaces. |
 | 08 | Library & Story House | Story registry, collection/inventory and localization | 16+ discovery/reading/creation interactions; story archive remembers outcomes without replacing Books. |
 | 09 | Animal Care & Pet Center | Pet archetypes, routines and safe care interactions | 16+ interactions; adoption/visit outcomes persist and can connect to household pets. |
-| 10 | Family Care & Wellness Center | Family roster and inclusive appearance/accessibility systems | 16+ gentle role-play interactions; respectful representation; no diagnostic or medical claims. |
-| 11 | Community Culture & Event Hall | Event state, character schedules, maker outputs | 16+ interactions; player-created work and completed events visibly change the venue. |
-| 12 | Transit Hub & World Gateway | City spaces accepted and first World selected | Clear safe travel flow; save isolation; no broken or empty destinations. |
+| 10 | Community Culture & Event Hall | Event state, character schedules, maker outputs | 16+ interactions; player-created work and completed events visibly change the venue. |
+| 11 | Transit Hub & World Gateway | City spaces accepted and first World selected | Clear safe travel flow; save isolation; no broken or empty destinations. |
 
 ## 5. Space acceptance contract
 
-Every top-level destination must have a separate specification file under docs/dream-city/spaces/.
+Every top-level destination has a separate specification file under docs/dream-city/spaces/:
+
+- 01-city-street-and-town-square.md
+- 02-city-park-and-nature-discovery.md
+- 03-learning-campus.md
+- 04-shopping-district-and-market.md
+- 05-beauty-and-style-studio.md
+- 06-sports-and-recreation-center.md
+- 07-art-maker-and-repair-studio.md
+- 08-library-and-story-house.md
+- 09-animal-care-and-pet-center.md
+- 10-community-culture-and-event-hall.md
+- 11-transit-hub-and-world-gateway.md
 
 Each destination brief must include:
 - product purpose and the differentiated value versus competitors;
@@ -227,18 +237,18 @@ Initial planning states only. A brief is not implementation.
 | Order | Destination | Planning state | Implementation state |
 |---:|---|---|---|
 | 00 | Home, family, garden and adventures | SPECIFIED IN RELATED PLANS | AUDIT / IMPLEMENTATION EVIDENCE REQUIRED |
-| 01 | City Street & Town Square | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 02 | City Park & Nature Discovery | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 03 | Learning Campus | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 04 | Shopping District & Market | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 05 | Beauty & Style Studio | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 06 | Sports & Recreation Center | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 07 | Art, Maker & Repair Studio | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 08 | Library & Story House | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 09 | Animal Care & Pet Center | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 10 | Family Care & Wellness Center | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 11 | Community Culture & Event Hall | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
-| 12 | Transit Hub & World Gateway | MASTER SCOPE SET | BRIEF FILE TO BE CREATED / NOT IMPLEMENTED BY THIS PLAN |
+| 01 | City Street & Town Square | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 02 | City Park & Nature Discovery | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 03 | Learning Campus | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 04 | Shopping District & Market | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 05 | Beauty & Style Studio | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 06 | Sports & Recreation Center | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 07 | Art, Maker & Repair Studio | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 08 | Library & Story House | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 09 | Animal Care & Pet Center | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+
+| 10 | Community Culture & Event Hall | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 11 | Transit Hub & World Gateway | DETAILED BRIEF CREATED | NOT IMPLEMENTED / BUILD LAST |
 | W1–W5 | Candidate Worlds | RESEARCH / PROTOTYPE ONLY | NOT APPROVED FOR FULL PRODUCTION |
 
 Update each row only with evidence. Use PLANNED, DESIGNED, IMPLEMENTED, TESTED, ACCEPTED, DEFERRED or BLOCKED precisely. Never equate a proposal, concept image or brief with a playable space.
