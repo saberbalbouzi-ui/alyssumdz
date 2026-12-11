@@ -1,0 +1,493 @@
+{
+ "metered": true,
+ "assumptions": {
+  "small": {
+   "orders": 400,
+   "hits": 25000,
+   "beat": 25000,
+   "adminList": 100,
+   "analytics": 60,
+   "retentionMonths": 6,
+   "assetsGB": 0.3,
+   "imgMiss": 0.2
+  },
+  "medium": {
+   "orders": 4000,
+   "hits": 400000,
+   "beat": 400000,
+   "adminList": 2000,
+   "analytics": 1500,
+   "retentionMonths": 6,
+   "assetsGB": 2,
+   "imgMiss": 0.2
+  }
+ },
+ "cpu_ms_per_request": 5,
+ "per_store_month": {
+  "small": [
+   {
+    "db_MB": 10.2,
+    "rows_read_M": 51.5,
+    "rows_written_M": 0.1,
+    "requests_k": 53
+   },
+   {
+    "db_MB": 10.2,
+    "rows_read_M": 0.38,
+    "rows_written_M": 0.05,
+    "requests_k": 53
+   }
+  ],
+  "medium": [
+   {
+    "db_MB": 120.9,
+    "rows_read_M": 20524.04,
+    "rows_written_M": 1.64,
+    "requests_k": 828
+   },
+   {
+    "db_MB": 120.9,
+    "rows_read_M": 8.54,
+    "rows_written_M": 0.84,
+    "requests_k": 828
+   }
+  ]
+ },
+ "fleets": [
+  {
+   "scenario": "small",
+   "n": 100,
+   "model": "per-store",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 5,
+    "d1": 0,
+    "r2": 0.37,
+    "saas": 0,
+    "total": 5.37
+   },
+   "usage": {
+    "requests_M": 5.256,
+    "rows_read_M": 5150.36,
+    "rows_written_M": 10.444,
+    "storage_GB": 1.021191176289497,
+    "db_size_GB_each": 0.01021191176289497,
+    "peak_qps_per_db": 0.6083333333333333
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 100,
+   "model": "per-store",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 5,
+    "d1": 0,
+    "r2": 0.37,
+    "saas": 0,
+    "total": 5.37
+   },
+   "usage": {
+    "requests_M": 5.256,
+    "rows_read_M": 38.36,
+    "rows_written_M": 5.444,
+    "storage_GB": 1.021191176289497,
+    "db_size_GB_each": 0.01021191176289497,
+    "peak_qps_per_db": 0.6083333333333333
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 100,
+   "model": "shared",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 5,
+    "d1": 0,
+    "r2": 0.37,
+    "saas": 0,
+    "total": 5.37
+   },
+   "usage": {
+    "requests_M": 5.256,
+    "rows_read_M": 5150.36,
+    "rows_written_M": 10.444,
+    "storage_GB": 1.021191176289497,
+    "db_size_GB_each": 1.021191176289497,
+    "peak_qps_per_db": 60.83333333333333
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 100,
+   "model": "shared",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 5,
+    "d1": 0,
+    "r2": 0.37,
+    "saas": 0,
+    "total": 5.37
+   },
+   "usage": {
+    "requests_M": 5.256,
+    "rows_read_M": 38.36,
+    "rows_written_M": 5.444,
+    "storage_GB": 1.021191176289497,
+    "db_size_GB_each": 1.021191176289497,
+    "peak_qps_per_db": 60.83333333333333
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 1000,
+   "model": "per-store",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 22.424,
+    "d1": 84.85253382217122,
+    "r2": 5.364999999999999,
+    "saas": 90,
+    "total": 202.6415338221712
+   },
+   "usage": {
+    "requests_M": 52.56,
+    "rows_read_M": 51503.6,
+    "rows_written_M": 104.44,
+    "storage_GB": 10.21191176289497,
+    "db_size_GB_each": 0.01021191176289497,
+    "peak_qps_per_db": 0.6083333333333334
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 1000,
+   "model": "per-store",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 22.424,
+    "d1": 8.348933822171228,
+    "r2": 5.364999999999999,
+    "saas": 90,
+    "total": 126.13793382217122
+   },
+   "usage": {
+    "requests_M": 52.56,
+    "rows_read_M": 383.6,
+    "rows_written_M": 54.44,
+    "storage_GB": 10.21191176289497,
+    "db_size_GB_each": 0.01021191176289497,
+    "peak_qps_per_db": 0.6083333333333334
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 1000,
+   "model": "shared",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 22.424,
+    "d1": 84.85253382217122,
+    "r2": 5.364999999999999,
+    "saas": 90,
+    "total": 202.6415338221712
+   },
+   "usage": {
+    "requests_M": 52.56,
+    "rows_read_M": 51503.6,
+    "rows_written_M": 104.44,
+    "storage_GB": 10.21191176289497,
+    "db_size_GB_each": 10.21191176289497,
+    "peak_qps_per_db": 608.3333333333334
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "small",
+   "n": 1000,
+   "model": "shared",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 22.424,
+    "d1": 8.348933822171228,
+    "r2": 5.364999999999999,
+    "saas": 90,
+    "total": 126.13793382217122
+   },
+   "usage": {
+    "requests_M": 52.56,
+    "rows_read_M": 383.6,
+    "rows_written_M": 54.44,
+    "storage_GB": 10.21191176289497,
+    "db_size_GB_each": 10.21191176289497,
+    "peak_qps_per_db": 608.3333333333334
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 100,
+   "model": "per-store",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 34.5,
+    "d1": 2147.197408112274,
+    "r2": 3.5149999999999997,
+    "saas": 0,
+    "total": 2185.212408112274
+   },
+   "usage": {
+    "requests_M": 82.75,
+    "rows_read_M": 2052403.6,
+    "rows_written_M": 164.48,
+    "storage_GB": 12.085077483031952,
+    "db_size_GB_each": 0.12085077483031953,
+    "peak_qps_per_db": 9.577546296296296
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 100,
+   "model": "per-store",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 34.5,
+    "d1": 39.793808112273965,
+    "r2": 3.5149999999999997,
+    "saas": 0,
+    "total": 77.80880811227397
+   },
+   "usage": {
+    "requests_M": 82.75,
+    "rows_read_M": 853.6,
+    "rows_written_M": 84.48,
+    "storage_GB": 12.085077483031952,
+    "db_size_GB_each": 0.12085077483031953,
+    "peak_qps_per_db": 9.577546296296296
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 100,
+   "model": "shared",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 34.5,
+    "d1": 2147.197408112274,
+    "r2": 3.5149999999999997,
+    "saas": 0,
+    "total": 2185.212408112274
+   },
+   "usage": {
+    "requests_M": 82.75,
+    "rows_read_M": 2052403.6,
+    "rows_written_M": 164.48,
+    "storage_GB": 12.085077483031952,
+    "db_size_GB_each": 12.085077483031952,
+    "peak_qps_per_db": 957.7546296296296
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 100,
+   "model": "shared",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 34.5,
+    "d1": 39.793808112273965,
+    "r2": 3.5149999999999997,
+    "saas": 0,
+    "total": 77.80880811227397
+   },
+   "usage": {
+    "requests_M": 82.75,
+    "rows_read_M": 853.6,
+    "rows_written_M": 84.48,
+    "storage_GB": 12.085077483031952,
+    "db_size_GB_each": 12.085077483031952,
+    "peak_qps_per_db": 957.7546296296296
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 1000,
+   "model": "per-store",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 332.4,
+    "d1": 22180.72408112274,
+    "r2": 45.131,
+    "saas": 90,
+    "total": 22648.25508112274
+   },
+   "usage": {
+    "requests_M": 827.5,
+    "rows_read_M": 20524036,
+    "rows_written_M": 1644.8,
+    "storage_GB": 120.85077483031952,
+    "db_size_GB_each": 0.12085077483031953,
+    "peak_qps_per_db": 9.577546296296298
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 1000,
+   "model": "per-store",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 332.4,
+    "d1": 881.6880811227396,
+    "r2": 45.131,
+    "saas": 90,
+    "total": 1349.2190811227397
+   },
+   "usage": {
+    "requests_M": 827.5,
+    "rows_read_M": 8536,
+    "rows_written_M": 844.8,
+    "storage_GB": 120.85077483031952,
+    "db_size_GB_each": 0.12085077483031953,
+    "peak_qps_per_db": 9.577546296296298
+   },
+   "feasible": {
+    "dbSizeOk": true,
+    "qpsOk": true,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 1000,
+   "model": "shared",
+   "queries": "as-is",
+   "usd_month": {
+    "workers": 332.4,
+    "d1": 22180.72408112274,
+    "r2": 45.131,
+    "saas": 90,
+    "total": 22648.25508112274
+   },
+   "usage": {
+    "requests_M": 827.5,
+    "rows_read_M": 20524036,
+    "rows_written_M": 1644.8,
+    "storage_GB": 120.85077483031952,
+    "db_size_GB_each": 120.85077483031952,
+    "peak_qps_per_db": 9577.546296296297
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": false,
+    "bindingsOk": true
+   }
+  },
+  {
+   "scenario": "medium",
+   "n": 1000,
+   "model": "shared",
+   "queries": "optimized",
+   "usd_month": {
+    "workers": 332.4,
+    "d1": 881.6880811227396,
+    "r2": 45.131,
+    "saas": 90,
+    "total": 1349.2190811227397
+   },
+   "usage": {
+    "requests_M": 827.5,
+    "rows_read_M": 8536,
+    "rows_written_M": 844.8,
+    "storage_GB": 120.85077483031952,
+    "db_size_GB_each": 120.85077483031952,
+    "peak_qps_per_db": 9577.546296296297
+   },
+   "feasible": {
+    "dbSizeOk": false,
+    "qpsOk": false,
+    "bindingsOk": true
+   }
+  }
+ ]
+}
+
+| سيناريو | متاجر | العزل | الاستعلامات | Workers$ | D1$ | R2$ | Cloudflare-for-SaaS$ | المجموع$/شهر | حجم القاعدة (GB) | ذروة qps/قاعدة | ضمن الحدود؟ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| small | 100 | per-store | as-is | 5.00 | 0.00 | 0.37 | 0.00 | 5.37 | 0.01 | 0.6 | نعم |
+| small | 100 | per-store | optimized | 5.00 | 0.00 | 0.37 | 0.00 | 5.37 | 0.01 | 0.6 | نعم |
+| small | 100 | shared | as-is | 5.00 | 0.00 | 0.37 | 0.00 | 5.37 | 1.02 | 60.8 | نعم |
+| small | 100 | shared | optimized | 5.00 | 0.00 | 0.37 | 0.00 | 5.37 | 1.02 | 60.8 | نعم |
+| small | 1000 | per-store | as-is | 22.42 | 84.85 | 5.36 | 90.00 | 202.64 | 0.01 | 0.6 | نعم |
+| small | 1000 | per-store | optimized | 22.42 | 8.35 | 5.36 | 90.00 | 126.14 | 0.01 | 0.6 | نعم |
+| small | 1000 | shared | as-is | 22.42 | 84.85 | 5.36 | 90.00 | 202.64 | 10.21 | 608.3 | لا (dbSizeOk) |
+| small | 1000 | shared | optimized | 22.42 | 8.35 | 5.36 | 90.00 | 126.14 | 10.21 | 608.3 | لا (dbSizeOk) |
+| medium | 100 | per-store | as-is | 34.50 | 2147.20 | 3.51 | 0.00 | 2185.21 | 0.12 | 9.6 | نعم |
+| medium | 100 | per-store | optimized | 34.50 | 39.79 | 3.51 | 0.00 | 77.81 | 0.12 | 9.6 | نعم |
+| medium | 100 | shared | as-is | 34.50 | 2147.20 | 3.51 | 0.00 | 2185.21 | 12.09 | 957.8 | لا (dbSizeOk) |
+| medium | 100 | shared | optimized | 34.50 | 39.79 | 3.51 | 0.00 | 77.81 | 12.09 | 957.8 | لا (dbSizeOk) |
+| medium | 1000 | per-store | as-is | 332.40 | 22180.72 | 45.13 | 90.00 | 22648.26 | 0.12 | 9.6 | نعم |
+| medium | 1000 | per-store | optimized | 332.40 | 881.69 | 45.13 | 90.00 | 1349.22 | 0.12 | 9.6 | نعم |
+| medium | 1000 | shared | as-is | 332.40 | 22180.72 | 45.13 | 90.00 | 22648.26 | 120.85 | 9577.5 | لا (dbSizeOk,qpsOk) |
+| medium | 1000 | shared | optimized | 332.40 | 881.69 | 45.13 | 90.00 | 1349.22 | 120.85 | 9577.5 | لا (dbSizeOk,qpsOk) |

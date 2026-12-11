@@ -1,0 +1,18 @@
+PASS  طلبات: تسجيل 300 + قراءة/تصفح/فلترة + تعديل الحالة + حذف: 324 خطوة، نتائج متطابقة على d1_local / node_sqlite / php_pdo
+PASS  طلبات: الاستعلام 789 يعيد 300 صفاً على المحركات الثلاثة
+PASS  طلبات: ترقيم OFFSET وkeyset يعيدان 25 صفاً
+PASS  رمز خصم: تطبيق + استهلاك مرة واحدة + هدايا + فهرس جزئي: 15 خطوة، نتائج متطابقة على d1_local / node_sqlite / php_pdo
+PASS  رمز خصم: التطبيق الناجح changes=1 والمكرَّر/الخاطئ/المنتهي changes=0
+PASS  رمز خصم: INSERT OR IGNORE يتجاهل الهدية المكرَّرة (changes=0) والجدول يحوي 2 فقط بـkind
+PASS  رمز خصم: خطأ المفتاح المكرَّر يُعرَّف UNIQUE على المحركات الثلاثة
+PASS  المتجر: kv 300KB UPSERT، أسئلة (فهرس جزئي)، زبائن UNIQUE، زيارات/تحليلات (strftime)، ملف منتجات CAS: 59 خطوة، نتائج متطابقة على d1_local / node_sqlite / php_pdo
+PASS  kv: قيمة 300KB عربية محفوظة كاملة بعد UPSERT مرتين على المحركات الثلاثة
+PASS  ملف المنتجات: CAS على sha يكتشف التعارض (changes=0) ويقبل المطابق (1)
+PASS  شحن: UNIQUE/FK/AUTOINCREMENT/JOIN+GROUP BY (ShippingService/ConnectionRepository): 21 خطوة، نتائج متطابقة على d1_local / node_sqlite / php_pdo
+PASS  شحن: lastInsertId تسلسلي صحيح بعد حذف (AUTOINCREMENT لا يعيد الرقم) = نفس PHP
+PASS  شحن: أخطاء UNIQUE/FK ظهرت بنفس الشكل في المحركات الثلاثة
+INFO  العبارات المستعملة من الكتالوج حرفياً (file:line)  "راجع حقل ref في الخطوات؛ العبارات 'proposed' و'*' (مشتقة) مُعلَّمة صراحةً"
+[scenarios] pass=13 fail=0
+real	0m7.280s
+user	0m7.149s
+sys	0m0.976s

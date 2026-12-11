@@ -1,0 +1,39 @@
+INFO  [D1-local] SELECT→UPDATE (150 متزامناً على مخزون 100)  {"orders_accepted":150,"final_qty":99,"oversold":true}
+PASS  [D1-local] النمط الساذج يُظهر الخلل (بيع زائد/فقدان تحديث) كما هو متوقع
+PASS  [D1-local] UPDATE ... WHERE qty>=1 + فحص changes: قُبل 100 بالضبط ورُفض 50 والمخزون 0
+PASS  [D1-local] batch(خصم مشروط + INSERT ... WHERE changes()>0): 50 طلباً بالضبط (100/2) ولا طلب بلا خصم والمخزون 0
+PASS  [D1-local] رمز الخصم (566) تحت 50 طلباً متزامناً: ناجح واحد بالضبط (CAS الحالي يصلح كما هو)
+INFO  [D1-local] تقييد المعدّل (حد 10، 60 متزامناً): الحالي(SELECT→INSERT) سمح بـ60  {"atomic_allowed":10}
+PASS  [D1-local] تقييد المعدّل الذرّي (INSERT…SELECT…WHERE COUNT<10) يسمح بـ10 بالضبط
+PASS  [D1-local] تسجيل زبون مكرر ×20: صف واحد فقط، والباقي يُرفض بـUNIQUE (يُحوَّل إلى 409) أو «exists»
+PASS  [D1-local] الأسئلة المكرَّرة ×40 عبر UPSERT على الفهرس الجزئي: صف واحد وcount=40
+PASS  [D1-local] قفل حجز الشحنة UNIQUE(connection_id, order_ref): واحد ينجح من 25
+INFO  [D1-local] admin_kv القراءة→الكتابة (50 زيادة): تحديثات ضائعة  {"lost":49}
+PASS  [D1-local] admin_kv مع CAS على عمود updated + إعادة المحاولة: 50 زيادة بلا فقدان (1225 إعادة محاولة)
+INFO  [node:sqlite] SELECT→UPDATE (150 متزامناً على مخزون 100)  {"orders_accepted":150,"final_qty":99,"oversold":true}
+PASS  [node:sqlite] النمط الساذج يُظهر الخلل (بيع زائد/فقدان تحديث) كما هو متوقع
+PASS  [node:sqlite] UPDATE ... WHERE qty>=1 + فحص changes: قُبل 100 بالضبط ورُفض 50 والمخزون 0
+PASS  [node:sqlite] batch(خصم مشروط + INSERT ... WHERE changes()>0): 50 طلباً بالضبط (100/2) ولا طلب بلا خصم والمخزون 0
+PASS  [node:sqlite] رمز الخصم (566) تحت 50 طلباً متزامناً: ناجح واحد بالضبط (CAS الحالي يصلح كما هو)
+INFO  [node:sqlite] تقييد المعدّل (حد 10، 60 متزامناً): الحالي(SELECT→INSERT) سمح بـ60  {"atomic_allowed":10}
+PASS  [node:sqlite] تقييد المعدّل الذرّي (INSERT…SELECT…WHERE COUNT<10) يسمح بـ10 بالضبط
+PASS  [node:sqlite] تسجيل زبون مكرر ×20: صف واحد فقط، والباقي يُرفض بـUNIQUE (يُحوَّل إلى 409) أو «exists»
+PASS  [node:sqlite] الأسئلة المكرَّرة ×40 عبر UPSERT على الفهرس الجزئي: صف واحد وcount=40
+PASS  [node:sqlite] قفل حجز الشحنة UNIQUE(connection_id, order_ref): واحد ينجح من 25
+INFO  [node:sqlite] admin_kv القراءة→الكتابة (50 زيادة): تحديثات ضائعة  {"lost":49}
+PASS  [node:sqlite] admin_kv مع CAS على عمود updated + إعادة المحاولة: 50 زيادة بلا فقدان (1225 إعادة محاولة)
+PASS  [D1-local] batch ناجح: الرمز مستهلك + طلب + audit معاً
+PASS  [D1-local] فشل منتصف الدفعة (UNIQUE على الطلب) ⇒ استثناء PdoException(23000) ولا أثر: الرمز لم يُستهلك ولا audit
+PASS  [D1-local] فشل NOT NULL في العبارة الثانية يُلغي الأولى
+PASS  [D1-local] PdoD1.exec متعدد العبارات (يُقسَّم ويُنفَّذ batch) ذرّي: فشل الثانية يُلغي الأولى
+INFO  [D1-local] دفعة من 120 عبارة  "120 عبارة قُبلت"
+PASS  [node:sqlite] batch ناجح: الرمز مستهلك + طلب + audit معاً
+PASS  [node:sqlite] فشل منتصف الدفعة (UNIQUE على الطلب) ⇒ استثناء PdoException(23000) ولا أثر: الرمز لم يُستهلك ولا audit
+PASS  [node:sqlite] فشل NOT NULL في العبارة الثانية يُلغي الأولى
+PASS  [node:sqlite] PdoD1.exec متعدد العبارات (يُقسَّم ويُنفَّذ batch) ذرّي: فشل الثانية يُلغي الأولى
+INFO  [node:sqlite] دفعة من 120 عبارة  "120 عبارة قُبلت"
+PASS  [PHP+SQLite الحقيقي عبر HTTP] 40 طلباً متزامناً بنفس رمز الخصم: 40 طلباً مقبولاً، ومنها بلا promo_invalid = 1 بالضبط
+[concurrency] pass=27 fail=0
+real	0m35.435s
+user	0m35.163s
+sys	0m4.836s

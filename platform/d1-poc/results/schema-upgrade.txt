@@ -1,0 +1,19 @@
+PASS  القاعدة القديمة تفتقر للأعمدة الجديدة (customer_id, ip_hash, ship_raw, ship_at, kind, product)
+PASS  ترقية PHP الحقيقية نُفِّذت
+PASS  PHP الحقيقي أضاف فعلاً الأعمدة الجديدة (لا نجاح فارغ)
+PASS  addColumnIfMissing (مكافئ db()) طبّق 4 كتل ترقية على D1
+PASS  إعادة التشغيل: لا تغيير (idempotent)
+PASS  مخطط وفهارس D1 بعد الترقية ≡ ما أنتجه PHP الحقيقي (الجداول الـ13)
+PASS  بيانات orders بعد الترقية متطابقة بين PHP وD1 (400 صفاً)
+PASS  بيانات promo_codes بعد الترقية متطابقة بين PHP وD1 (1 صفاً)
+PASS  بيانات admin_kv بعد الترقية متطابقة بين PHP وD1 (1 صفاً)
+PASS  الأعمدة المضافة NULL في الصفوف القديمة (400)
+PASS  migrate(): طُبِّقت 5 هجرات (0002..0006) بترتيبها
+PASS  migrate() مرة ثانية: لا شيء يُطبَّق
+PASS  مخطط migrate() ≡ PHP الحقيقي
+PASS  هجرة فاشلة منتصفها (جدول غير موجود): استثناء + لا عمود zz_tmp + لا تسجيل
+PASS  ADD COLUMN ثم DROP COLUMN يعملان على D1
+[schema-upgrade] pass=15 fail=0
+real	0m9.412s
+user	0m8.787s
+sys	0m1.246s

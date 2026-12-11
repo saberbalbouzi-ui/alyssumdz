@@ -1,0 +1,15 @@
+INFO  hit: INSERT visits (+فهرس created)  {"rows_read":0,"rows_written":2}
+INFO  presence heartbeat: UPSERT (492)  {"rows_read":0,"rows_written":2}
+INFO  طلب جديد: INSERT orders (3 فهارس)  {"rows_read":0,"rows_written":5}
+INFO  طلب: عدّ حسب الهاتف (552، فهرس orders_phone)  {"rows_read":2,"rows_written":0}
+INFO  طلب: عدّ حسب IP (541)  {"rows_read":3,"rows_written":0}
+INFO  استهلاك رمز خصم (566، مفتاح أساسي)  {"rows_read":1,"rows_written":1}
+INFO  audit_log INSERT (211)  {"rows_read":0,"rows_written":2}
+INFO  تعديل حالة طلب (761)  {"rows_read":1,"rows_written":1}
+INFO  لوحة الإدارة: قائمة الطلبات SELECT * LIMIT 2000 (789)  {"rows_read":2000,"rows_written":0}
+INFO  لوحة: صفحة 25 طلباً (مقترح)  {"rows_read":25,"rows_written":0}
+INFO  تحليلات: GROUP BY page على كل الزيارات (866)  {"rows_read":300002,"rows_written":0}
+INFO  تحليلات: strftime GROUP BY آخر 30 يوماً (868)  {"rows_read":259200,"rows_written":0}
+INFO  تحليلات: COUNT(*) visits (863)  {"rows_read":150001,"rows_written":0}
+INFO  حذف قديم: DELETE webhook_log NOT IN (767)  {"rows_read":1,"rows_written":0}
+[rows-metering] pass=1 fail=0

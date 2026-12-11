@@ -1,0 +1,72 @@
+[
+ {
+  "op": "hit: INSERT visits (+فهرس created)",
+  "rows_read": 0,
+  "rows_written": 2
+ },
+ {
+  "op": "presence heartbeat: UPSERT (492)",
+  "rows_read": 0,
+  "rows_written": 2
+ },
+ {
+  "op": "طلب جديد: INSERT orders (3 فهارس)",
+  "rows_read": 0,
+  "rows_written": 5
+ },
+ {
+  "op": "طلب: عدّ حسب الهاتف (552، فهرس orders_phone)",
+  "rows_read": 2,
+  "rows_written": 0
+ },
+ {
+  "op": "طلب: عدّ حسب IP (541)",
+  "rows_read": 3,
+  "rows_written": 0
+ },
+ {
+  "op": "استهلاك رمز خصم (566، مفتاح أساسي)",
+  "rows_read": 1,
+  "rows_written": 1
+ },
+ {
+  "op": "audit_log INSERT (211)",
+  "rows_read": 0,
+  "rows_written": 2
+ },
+ {
+  "op": "تعديل حالة طلب (761)",
+  "rows_read": 1,
+  "rows_written": 1
+ },
+ {
+  "op": "لوحة الإدارة: قائمة الطلبات SELECT * LIMIT 2000 (789)",
+  "rows_read": 2000,
+  "rows_written": 0
+ },
+ {
+  "op": "لوحة: صفحة 25 طلباً (مقترح)",
+  "rows_read": 25,
+  "rows_written": 0
+ },
+ {
+  "op": "تحليلات: GROUP BY page على كل الزيارات (866)",
+  "rows_read": 300002,
+  "rows_written": 0
+ },
+ {
+  "op": "تحليلات: strftime GROUP BY آخر 30 يوماً (868)",
+  "rows_read": 259200,
+  "rows_written": 0
+ },
+ {
+  "op": "تحليلات: COUNT(*) visits (863)",
+  "rows_read": 150001,
+  "rows_written": 0
+ },
+ {
+  "op": "حذف قديم: DELETE webhook_log NOT IN (767)",
+  "rows_read": 1,
+  "rows_written": 0
+ }
+]
