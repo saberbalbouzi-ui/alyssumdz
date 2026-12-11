@@ -27,8 +27,8 @@ The differentiator remains **Living World Memory**: the world remembers meaningf
 
 The required roadmap is:
 
-- **Phase A — Home and Garden:** house spaces, room art, 15+ meaningful interactions per room, family roster and body archetypes, daily schedules, pets, day/night lighting, story-hook attachment points, shared save and memory architecture.
-- **Phase B — Adventures and Stories:** more than 30 authored story seeds, playable story chains and persistent outcomes. **Do not write the story seeds, plots, dialogue or scripts during the current Phase A work.** Phase A only creates the technical story-hook points and the empty/typed registry needed to attach stories later.
+- **Phase A — Home and Garden:** house spaces, room art, 15+ meaningful interactions per room, family roster and body archetypes, individual daily schedules, pets, day/night lighting, shared save/memory architecture, plus the supplied home and garden adventures.
+- **Phase B — Adventure integration and expansion:** implement and polish the supplied 36 story cards in the shared story system. Home and garden cards become playable with Phase A locations; neighbor cards are authored now and activate when Phase C neighborhood dependencies exist. Do not ask the owner to create this content again.
 - **Phase C — Neighborhood:** street frontage, at least eight neighbor families, visit system, apartment and townhouse progression, and neighborhood activities.
 - **Phase D — Villas and Mansions:** villa with pool, mansion/palace, larger properties, additional spaces and advanced customization. Properties remain unlockable through gameplay only.
 
@@ -99,19 +99,21 @@ Lighting changes must be visible in windows, exterior views, lamps, room ambienc
 
 The clock is game-time, not real-world time. Recommended default: pause world-time while the application is closed or suspended. Do not create missed rewards, penalties, guilt or pressure to return at a particular time. A sleep/rest interaction may advance to morning where appropriate. Set day-cycle duration through playtesting, not arbitrary assumptions.
 
-### 3.4 Story hooks in every room — Phase A only
+### 3.4 Story hooks and prepared adventures
 
-Every room must define stable, named **story-hook attachment points** that Phase B can use.
+Every room must expose stable, named story-hook attachment points. The story content itself is already prepared in docs/dream-city/DAILY-SCHEDULES-AND-36-PLAYABLE-STORY-CARDS.md.
 
-During Phase A:
+Implementation requirements:
 - define hook IDs, room references, trigger types and state conditions;
-- connect suitable interactions to hooks;
-- ensure later adventures can react to previous player actions;
-- create a typed registry/schema and validation for hooks;
-- do not write story seeds, plots, dialogue, character scripts or actual adventures now;
+- connect the supplied story beats to the appropriate room interactions;
+- use the 36 authored cards as the source of truth: H01–H12 (home), G01–G12 (garden), N01–N12 (neighbors);
+- build a typed story registry and validation, plus scene/beat/choice/outcome data;
+- do not replace the supplied plots with generic fetch quests or invent a different story set;
+- expand the supplied beats into short, safe, prewritten dialogue and visible actions while preserving their premise and ending;
+- home and garden stories can be implemented with Phase A; neighborhood stories remain in the same catalog and activate when Phase C locations and families are available;
 - do not expose empty or placeholder story prompts to the child.
 
-**Future Phase B requirement:** produce a backlog of **at least 31 story seeds (more than 30)** spanning the home, garden, household members, pets and later neighborhood. This is a future content task. The current instruction is to reserve the architecture and backlog capacity only; do not author those seeds now.
+The 36 story cards are prepared product content, not deferred ideas. Claude is responsible for implementation and testing, not for asking the owner to author them again.
 
 ---
 
@@ -359,7 +361,7 @@ Execute in this dependency order:
 6. **Family production:** add household presets, archetypes, individual daily schedules and safe interactions; validate each schedule with automated and visual tests.
 7. **Integration:** connect rooms, family, pets, time, lighting, hooks and save migrations.
 8. **Phase A validation:** verify all rooms, 16+ interactions per space, schedules for each family member, safety rules, day/night states, persistence, performance and visual quality on phone and desktop.
-9. **Phase B later:** only after Phase A acceptance, create **at least 31 story seeds** and then author adventures. Do not write seeds now.
+9. **Story implementation:** implement the supplied 36 authored story cards. Home and garden adventures are part of the Phase A playable scope; neighbor cards are prepared now and activate when Phase C dependencies exist. Do not defer content authoring or ask the owner to recreate it.
 10. **Phase C later:** add street, 8+ neighbor families, visits, apartment and townhouse.
 11. **Phase D later:** add villa with pool and mansion/palace, with earned-only progression.
 
@@ -390,19 +392,19 @@ Phase A is accepted only when:
 - key room interactions have visible action steps and outcomes;
 - save/reload preserves intended state and migrates old saves safely;
 - time and lighting are coherent across rooms;
-- no story seed or story script was prematurely written;
+- the 36 supplied story cards are connected to valid room hooks; home/garden stories are playable or have an evidenced implementation plan tied to Phase A room dependencies, and neighbor stories are in the catalog for Phase C activation;
 - representative phones meet measured performance and memory budgets;
 - visual evidence and gameplay video demonstrate production-quality execution.
 
-### Phase B — Stories
+### Phase B — Adventure integration and expansion
 
-Future requirement only:
-- at least **31 story seeds**;
-- stories connect room hooks, family members, pets and later neighborhood;
-- authored, age-appropriate, optional adventures;
-- consequences persist in world state.
+The content is already authored in docs/dream-city/DAILY-SCHEDULES-AND-36-PLAYABLE-STORY-CARDS.md:
+- 12 home story cards (H01–H12);
+- 12 garden story cards (G01–G12);
+- 12 neighbor story cards (N01–N12);
+- 36 total, exceeding the requested minimum of 30.
 
-**Do not create or write these story seeds now.** Keep Phase B deferred until Phase A is accepted.
+Implement the story engine and make home/garden stories playable as their Phase A rooms become ready. Keep neighbor stories in the catalog and activate them when Phase C street, families and visits exist. Each story must have 3–6 playable beats, concise finite dialogue, visible feedback and a persistent outcome. The content must not be rewritten or replaced by generic tasks.
 
 ### Phase C — Neighborhood
 
@@ -477,7 +479,7 @@ Maintain a dashboard at the end of this document or in a linked machine-readable
 | Safe family interactions | Safe child-initiated activities and prewritten dialogue | ACCEPTED SCOPE / NOT VERIFIED | Interaction/safety test matrix |
 | Shared time and lighting | Morning/day/evening/night | ACCEPTED SCOPE / NOT VERIFIED | Cross-room visual and clock tests |
 | Story-hook infrastructure | Hook IDs and typed registry only | ACCEPTED SCOPE / NOT IMPLEMENTED UNTIL PROVEN | Hook schema and validation |
-| Story seeds / stories | 31+ future seeds | DEFERRED TO PHASE B — DO NOT WRITE NOW | Phase B backlog and later authored content |
+| Story content | 36 prepared cards: 12 home, 12 garden, 12 neighbor | DESIGNED / IMPLEMENTATION REQUIRED; neighbor activation depends on Phase C | Story catalog, 3–6 playable beats each, dialogue, outcomes and tests |
 | Neighborhood street | Street frontage and connected exterior | DEFERRED TO PHASE C | Playable street |
 | Neighbor families | 8+ distinct families and visits | DEFERRED TO PHASE C | Catalog, visits and schedule tests |
 | Apartment/townhouse | Earned-only progression | DEFERRED TO PHASE C | Economy and unlock tests |
@@ -492,7 +494,7 @@ Maintain a dashboard at the end of this document or in a linked machine-readable
 ## 11. Feature and Safety Rejections
 
 The following approaches are explicitly rejected:
-- writing Phase B story seeds, stories or dialogue during Phase A;
+- replacing or rewriting the 36 supplied story cards, or reducing them to titles/placeholders instead of implementing their playable beats;
 - counting decorative hotspots, color changes or repeated variants as 16+ interactions;
 - giving every family member the same schedule;
 - blocking interactions because a family member is outside a schedule window;
@@ -519,7 +521,7 @@ Claude must:
 5. Create/maintain an implementation checklist and the status dashboard.
 6. Implement Phase A foundations and playable home/garden scope first.
 7. Create a distinct daily schedule for **every** family member, with safe child interactions. Prove this with schedule data and a test matrix.
-8. Create story-hook attachment points in every room, but **do not write any of the 31+ story seeds now**. Phase B is deferred.
+8. Implement the 36 authored story cards in docs/dream-city/DAILY-SCHEDULES-AND-36-PLAYABLE-STORY-CARDS.md: 12 home, 12 garden and 12 neighbor stories. Make home/garden stories playable with Phase A; keep neighbor stories in the catalog for Phase C activation. Do not ask the owner to write them again or replace their plots.
 9. Do not begin Phase C or D production before Phase A acceptance, except for architecture stubs that are necessary and do not create premature content.
 10. Use specialized tools for professional art and animation; do not substitute primitive procedural drawings for hero assets.
 11. Report actual implementation, tests, devices, videos, performance and remaining gaps truthfully.
@@ -529,6 +531,6 @@ Claude must:
 
 ## Final Acceptance Principle
 
-The child must feel that this is a believable, welcoming home and family—not a collection of clickable props. Family members should feel individually present through their own daily routines and safe interactions. Story hooks should prepare the world for later adventures without prematurely writing those stories. Neighborhood and property expansion must grow from the same coherent architecture.
+The child must feel that this is a believable, welcoming home and family—not a collection of clickable props. Family members should feel individually present through their own daily routines and safe interactions. The 36 supplied story cards must become playable adventures with visible outcomes, and each family member must have an individual daily schedule with safe child-initiated interactions. Neighborhood stories activate when their locations and families exist. Neighborhood and property expansion must grow from the same coherent architecture.
 
-**Build Phase A deeply and correctly, reserve Phase B without writing its stories now, then expand to the neighborhood and larger properties in the stated order.**
+**Build the home, family routines and home/garden adventures first; then activate the prepared neighbor adventures alongside Phase C neighborhood content, followed by Phase D properties.**
