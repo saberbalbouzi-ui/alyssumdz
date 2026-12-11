@@ -115,7 +115,7 @@ const AdminStores = (() => {
     syncTitle(); mountSwitch(); renderAll(); try { if (typeof AdminKind !== "undefined") AdminKind.sync(); } catch (e) { }
   }
   /* تعديل حقول محدّدة وحفظها (يستعملها اختيار نوع المتجر) */
-  function patch(o) { Object.assign(S.d, o || {}); return save(); }
+  function patch(o) { Object.assign(S.d, o || {}); if (o && (o.kind === "digital" || o.kind === "physical") && $("stp-kind")) $("stp-kind").value = o.kind; return save(); }      /* collect() يقرأ خانة النوع من النموذج المعروض: تُحدَّث معه وإلا يعيد القيمة القديمة */
   async function save() {
     if (S.saving) return; S.saving = true; document.querySelectorAll(".mys-savebtn").forEach(x => { x.disabled = true; });
     try { await save0(); } finally { S.saving = false; document.querySelectorAll(".mys-savebtn").forEach(x => { x.disabled = false; }); }
@@ -212,7 +212,7 @@ const AdminStores = (() => {
   function nwPick(x) { const e = $("stp-nw-n"); if (e) { e.value = x; nwIn(); } }
   function nwKind(k) { S.nw = Object.assign(S.nw || {}, { k: k === "digital" ? "digital" : "physical" }); }
   /* من لوحة المتجر الرقمي/المادي: افتح بطاقة الإضافة بالنوع المطلوب */
-  function newKind(k) { S.nw = Object.assign(S.nw || {}, { k: k === "digital" ? "digital" : "physical" }); try { Admin.tab("store", [...document.querySelectorAll(".nav-btn")].find(b => /'store'/.test(b.getAttribute("onclick") || ""))); } catch (e) { } renderAll(); setTimeout(() => { const i = $("stp-nw-n"); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); } }, 150); }
+  function newKind(k) { S.nw = Object.assign(S.nw || {}, { k: k === "digital" ? "digital" : "physical" }); MY.add = true; try { Admin.tab("store", [...document.querySelectorAll(".nav-btn")].find(b => /'store'/.test(b.getAttribute("onclick") || ""))); } catch (e) { } renderAll(); setTimeout(() => { const i = $("stp-nw-n"); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); } }, 150); }
   function nwOwn() { const b = $("stp-nw-own"); if (b) { b.hidden = !b.hidden; if (!b.hidden) { const i = $("stp-nw-ownv"); if (i) i.focus(); } } }
   function nwRequest() { if (!cleanSub(($("stp-nw-n") || {}).value)) return toast("⚠️ اكتب اسم الموقع أولاً"); S.nw = Object.assign(S.nw || {}, { n: cleanSub($("stp-nw-n").value) }); domainDlg([S.nw.n], "new"); }
   /* إنشاء موقع في قائمتي: على دومين المنصة، أو بدومين خاص، أو بطلب دومين جديد؛ ويظهر مباشرة في القائمة وإعداداته */

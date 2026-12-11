@@ -1210,7 +1210,7 @@ const AdminVoice = (() => {
   }
   const fb = (act, why) => { logMiss(act, why); return exec(act); };
   /* عناصر اعتمدت عليها اليد؛ تُفحص تلقائياً فيظهر أي تغيّر بعد تحديث (يقابلها scripts/test-hand.js قبل كل دمج) */
-  const HAND_CHECKS = [["زر منتج جديد", '[onclick="Admin.editProduct(null)"]', 0], ["خانة السعر", 'input[onchange*="setPrice(\'"]', 1], ["خانة المخزون", 'input[onchange*="setStock(\'"]', 1],
+  const HAND_CHECKS = [["زر منتج جديد", '[onclick="Admin.editProduct(null)"]', 0], ["خانة السعر", 'input[onchange*="setPrice(\'"]', 1], ["صفحة المنتج (فيها خانة المخزون)", '#fin-table [onclick*="finOpen("]', 1],
     ["بحث الطلبات", "#order-filter-q", 0], ["حالة الطلبات", "#order-filter-status", 0], ["تاريخ من", "#order-filter-from", 0], ["تاريخ إلى", "#order-filter-to", 0],
     ["مفتاح المظهر", '#theme-sw button[data-m="dark"]', 0], ["زر البحث", "#nav-q", 0], ["زر تعديل منتج", '[onclick*="editProduct("]:not([onclick*="editProduct(null)"])', 1], ["مجموعات القائمة", ".ng[data-g]", 0]];
   function selfTest() {
@@ -1272,6 +1272,7 @@ const AdminVoice = (() => {
         case "editProduct": { await goTab("products"); const btn = await waitFor(() => editBtn(act.slug)); if (btn && await H.click(btn)) return true; return fb(act, "زر تعديل المنتج " + act.slug); }
         case "stock": case "price": {
           await goTab("finance"); if (A().finClose && A()._finSel) A().finClose(); const fn = act.type === "stock" ? "setStock" : "setPrice";
+          if (act.type === "stock" && A().finOpen) A().finOpen(act.slug, 3);      /* بعد إعادة تصميم «المخزون والأرباح» خانة المخزون داخل صفحة المنتج (تبويب 3) لا في القائمة */
           const inp = await waitFor(() => q$('input[onchange*="' + fn + "('" + act.slug + "'" + '"]'));
           if (inp && await H.type(inp, String(act.to))) { lastSlug = act.slug; return true; } return fb(act, "خانة " + fn + " للمنتج " + act.slug);
         }
