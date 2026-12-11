@@ -831,7 +831,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.refreshAlerts = async () => {}; const wait = ms => new Promise(r => setTimeout(r, ms));
     const saved = []; Priv.set = async (k, v) => { saved.push([k, JSON.stringify(v)]); }; Admin.fin.ads = {}; Admin._adRows = null; Admin._adSig = null;
     Admin.finClose(); const slug0 = Admin.products.find(x => x.slug !== "test" && x.active !== false).slug; Admin.finOpen(slug0, 2);
-    const empty = document.getElementById("fin-ads-rows").textContent.includes("لا توجد حملة لهذا المنتج"), globalGone = !document.getElementById("fin-adbox") && !document.getElementById("fin-g-method");
+    const empty = document.getElementById("fin-ads-rows").textContent.includes("لا توجد حملات بعد"), globalGone = !document.getElementById("fin-adbox") && !document.getElementById("fin-g-method");
     Admin.addAdRow(); const sel = document.getElementById("fin-p0-prod"), opts = sel ? sel.options.length : 0;
     const slug = Admin.products.find(x => x.slug !== "test" && x.active !== false).slug; sel.value = slug; sel.dispatchEvent(new Event("change"));
     const E = (id, v) => { const el = document.getElementById("fin-p0-" + id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
