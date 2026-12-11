@@ -1102,7 +1102,11 @@ const AdminVoice = (() => {
       if (sc > 0) res.push({ it, sc: sc + (it.tab === cur ? 1 : 0) + (it.el.offsetParent !== null ? 0.5 : 0) - Math.abs(it.t.length - qs.length) * 0.15 });
     });
     res.sort((a, b) => b.sc - a.sc);
-    return res.slice(0, n || 5).map(r => r.it);
+    /* نفس الاسم في نفس القسم: يُفضَّل المعروض أو غير المطويّ (مثل خانة «سعر البيع» في قائمة المنتجات لا في صفحة المنتج المطويّة) فلا يُسأل «أيّ عنصر تقصد؟» */
+    const inner = e => { for (let x = e; x && !(x.id && x.id.indexOf("tab-") === 0); x = x.parentElement) if (x.hidden || (x.classList && x.classList.contains("hidden"))) return true; return false; }, fold1 = r => r.it.el.offsetParent !== null ? 0 : (inner(r.it.el) ? 2 : 1), best = {};
+    res.forEach(r => { const k = r.it.tab + "|" + r.it.label, f = fold1(r); if (!(k in best) || f < best[k]) best[k] = f; });
+    const out = res.filter(r => fold1(r) === best[r.it.tab + "|" + r.it.label]);
+    return out.slice(0, n || 5).map(r => r.it);
   }
 
   /* ── التنفيذ باليد الافتراضية: تنقر وتكتب في عناصر اللوحة الحقيقية؛ وعند غياب العنصر يعود التنفيذ المباشر ── */
