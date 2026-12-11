@@ -94,8 +94,8 @@ T("اسألني عن الكوبونات", { kind: "ask" });
 T("comment ajouter un coupon", { kind: "ask" });
 T("إلغاء", { kind: "stop" });
 // ── كلمات مفتاحية وتوضيح
-T("مطور", { kind: "choose", opts: ["مطوّر الصفحات", "المطوّر الذكي"] });
-T("افتح مطور", { kind: "choose", opts: ["مطوّر الصفحات", "المطوّر الذكي"] });
+T("مطور", { kind: "choose", opts: ["Sabyor Builder", "المطوّر الذكي"] });
+T("افتح مطور", { kind: "choose", opts: ["Sabyor Builder", "المطوّر الذكي"] });
 T("الصور", { kind: "choose", opts: ["مولّد الصور"] });
 T("مظهر", { kind: "choose", opts: ["مظهر لوحة التحكم", "مظهر الموقع"] });
 T("توصيل", { kind: "choose", opts: ["رسوم التوصيل", "شركات التوصيل"] });
