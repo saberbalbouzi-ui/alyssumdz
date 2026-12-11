@@ -35,7 +35,7 @@ SPRITE = '<svg class="sprite" aria-hidden="true" focusable="false" width="0" hei
 def _ic(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#a-{name}"/></svg>'
 def _brand(cls, href, label):
     """شعار SDP: أيقونة سداسية + «SDP» + «SABER DIGITAL PRO» (لاتيني دائماً، LTR)."""
-    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SDP</b><i>SABER DIGITAL PRO</i></span></a>'
+    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SABYORSHOP</b><i>SABYOR</i></span></a>'
 
 # قائمة الولايات/البلديات (≈53KB، 18KB مضغوطة): تُحمَّل كسولاً في صفحة التسجيل وحدها، ولا تُشحن إلا في بناء يفتح التسجيل (الافتراضي المغلق لا يحوي شيئاً منها)
 GEO_ASSET = ("assets/data/geo-dz.json", ("data", "geo-dz.json"))

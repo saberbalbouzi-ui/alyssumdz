@@ -56,7 +56,7 @@ def _w(name, cls="wi"):
 
 def _brand(href, label):
     """شعار SDP: سداسي + «SDP» + «SABER DIGITAL PRO» (لاتيني دائماً، LTR)."""
-    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SDP</b><i>SABER DIGITAL PRO</i></span></a>'
+    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SABYORSHOP</b><i>SABYOR</i></span></a>'
 
 def _chrome(page, lang, current):
     """مكوّنات القشرة المشتركة: (A, L, home_rel, account, menu قائمة الحساب، bar الشريط السفلي، metas، i18n، lang-chips، theme-chips)."""

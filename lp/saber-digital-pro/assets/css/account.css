@@ -26,6 +26,7 @@
 .mk{width:60px;height:60px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 10px rgba(226,254,23,.35))}
 .wm{display:block;text-align:start}
 .wm b{display:block;font-size:2.5rem;font-weight:800;letter-spacing:.01em;line-height:.95}
+@media(max-width:360px){.wm b{font-size:2.1rem}}
 .wm i{display:block;font-style:normal;font-size:.8125rem;letter-spacing:.04em;font-weight:700;margin-block-start:.3rem;white-space:nowrap}
 .alogo{display:flex;justify-content:center;margin:10px auto 20px}
 .clogo{display:none;justify-content:center;width:100%;margin-block:4px 14px}

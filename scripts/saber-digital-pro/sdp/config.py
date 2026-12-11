@@ -8,7 +8,7 @@ OUT = ROOT / "lp" / "saber-digital-pro"
 BASE = os.environ.get("SDP_BASE", "https://alyssumdz.com/lp/saber-digital-pro").rstrip("/")
 LANGS = ["en", "fr", "ar"]
 WA, WA_SHOW, EMAIL = "213697236128", "+213 697 23 61 28", "saberdigitpro@gmail.com"
-NAME = "SABER DIGITAL PRO"
+NAME = "Sabyor"
 
 def _json_if_exists(p):
     return json.load(open(p, encoding="utf-8")) if p.exists() else {}

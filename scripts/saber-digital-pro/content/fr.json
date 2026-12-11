@@ -4,9 +4,9 @@
   "locale": "fr_FR",
   "name": "Français",
   "meta": {
-    "title": "SABER DIGITAL PRO — Stratégie numérique, contenu SEO et sites web",
+    "title": "Sabyor — Stratégie numérique, contenu SEO et sites web",
     "description": "Nous transformons votre présence numérique en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
-    "ogTitle": "SABER DIGITAL PRO — Transformez votre présence numérique en croissance réelle",
+    "ogTitle": "Sabyor — Transformez votre présence numérique en croissance réelle",
     "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises et les marques de tous les marchés, en français, anglais et arabe."
   },
   "ui": {
@@ -14,7 +14,7 @@
     "menuOpen": "Ouvrir le menu",
     "menuClose": "Fermer le menu",
     "langLabel": "Langue",
-    "home": "SABER DIGITAL PRO — accueil",
+    "home": "Sabyor — accueil",
     "backToTop": "Haut de page",
     "demoLabel": "Exemple illustratif",
     "required": "Obligatoire",
@@ -79,7 +79,7 @@
       "badge": "Très demandé",
       "details": "Détails du service",
       "startWa": "Demander sur WhatsApp",
-      "waMsg": "Bonjour SABER DIGITAL PRO, je souhaite démarrer le service : {service}."
+      "waMsg": "Bonjour Sabyor, je souhaite démarrer le service : {service}."
     },
     "groups": [
       {
@@ -498,7 +498,7 @@
     "ready": {
       "stage": "Étape 2 sur 2 · Relisez et envoyez vous-même",
       "title": "Votre demande est prête — pas encore envoyée",
-      "text": "Vérifiez le message ci-dessous, puis choisissez comment l'envoyer. SABER DIGITAL PRO ne reçoit rien tant que vous n'avez pas appuyé sur envoyer dans WhatsApp ou dans votre application e-mail.",
+      "text": "Vérifiez le message ci-dessous, puis choisissez comment l'envoyer. Sabyor ne reçoit rien tant que vous n'avez pas appuyé sur envoyer dans WhatsApp ou dans votre application e-mail.",
       "whatsapp": "Ouvrir WhatsApp avec ce message",
       "email": "Ouvrir l'e-mail avec ce message",
       "copy": "Copier le message",
@@ -506,7 +506,7 @@
       "edit": "Modifier les informations"
     },
     "privacy": "Vos informations restent dans votre navigateur jusqu'à ce que vous choisissiez de les envoyer. Nous les utilisons uniquement pour vous répondre.",
-    "msgIntro": "Nouvelle demande de projet — site SABER DIGITAL PRO",
+    "msgIntro": "Nouvelle demande de projet — site Sabyor",
     "msgLabels": {
       "name": "Nom",
       "email": "E-mail professionnel",
@@ -525,18 +525,18 @@
     "social": "Réseaux",
     "whatsapp": "WhatsApp",
     "email": "E-mail",
-    "legal": "© 2026 SABER DIGITAL PRO. Tous droits réservés.",
+    "legal": "© 2026 Sabyor. Tous droits réservés.",
     "availability": "Disponibles pour de nouveaux projets sur tous les marchés."
   },
   "ld": {
-    "orgDescription": "SABER DIGITAL PRO est un studio numérique proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
+    "orgDescription": "Sabyor est un studio numérique proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
     "areaServed": [
       "International"
     ],
     "serviceType": "Services de marketing numérique et web"
   },
   "why": {
-    "eyebrow": "Pourquoi SABER DIGITAL PRO",
+    "eyebrow": "Pourquoi Sabyor",
     "title": "Un partenaire numérique centré sur vos objectifs.",
     "lead": "Stratégie, contenu et design pensés ensemble, en trois langues.",
     "items": [
@@ -606,7 +606,7 @@
     "badge": "Produit principal",
     "eyebrow": "Plateforme e-commerce",
     "title": "Créez et gérez votre propre *boutique en ligne*.",
-    "lead": "La plateforme e-commerce de SDP vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
+    "lead": "La plateforme e-commerce de Sabyorshop vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
     "points": [
       "Modèles de boutique complets et modifiables",
       "Produits, stock et commandes dans un seul tableau de bord",
@@ -626,9 +626,9 @@
   },
   "ecom": {
     "meta": {
-      "title": "Plateforme e-commerce : créez votre boutique en ligne | SABER DIGITAL PRO",
-      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de SDP : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
-      "ogTitle": "Plateforme e-commerce SDP : créez votre boutique en ligne",
+      "title": "Plateforme e-commerce : créez votre boutique en ligne | Sabyor",
+      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de Sabyorshop : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
+      "ogTitle": "Plateforme e-commerce Sabyorshop : créez votre boutique en ligne",
       "ogDescription": "Pages de vente, formulaire de commande avancé, créateur de pages, studio Design et extensions dans un seul tableau de bord."
     },
     "hero": {
@@ -827,7 +827,7 @@
       "otherText": "Vous cherchez plutôt du contenu, du SEO ou un site sur mesure ? Ces services ne demandent aucun compte.",
       "otherWa": "Demander sur WhatsApp",
       "otherAll": "Voir tous les services",
-      "waMsg": "Bonjour SABER DIGITAL PRO, j'ai une question sur vos services."
+      "waMsg": "Bonjour Sabyor, j'ai une question sur vos services."
     },
     "shots": {
       "dash": {

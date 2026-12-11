@@ -4,9 +4,9 @@
   "locale": "en_US",
   "name": "English",
   "meta": {
-    "title": "SABER DIGITAL PRO — Digital Strategy, SEO Content & Websites",
+    "title": "Sabyor — Digital Strategy, SEO Content & Websites",
     "description": "We turn your digital presence into real opportunities for business growth: SEO content, conversion-focused websites, e-commerce optimization and AI assistants.",
-    "ogTitle": "SABER DIGITAL PRO — Turn your digital presence into real business growth",
+    "ogTitle": "Sabyor — Turn your digital presence into real business growth",
     "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses and brands in every market, in English, French and Arabic."
   },
   "ui": {
@@ -14,7 +14,7 @@
     "menuOpen": "Open menu",
     "menuClose": "Close menu",
     "langLabel": "Language",
-    "home": "SABER DIGITAL PRO — home",
+    "home": "Sabyor — home",
     "backToTop": "Back to top",
     "demoLabel": "Illustrative sample",
     "required": "Required",
@@ -79,7 +79,7 @@
       "badge": "Most requested",
       "details": "Service details",
       "startWa": "Request on WhatsApp",
-      "waMsg": "Hello SABER DIGITAL PRO, I would like to start the service: {service}."
+      "waMsg": "Hello Sabyor, I would like to start the service: {service}."
     },
     "groups": [
       {
@@ -498,7 +498,7 @@
     "ready": {
       "stage": "Step 2 of 2 · Review and send yourself",
       "title": "Your request is prepared — not sent yet",
-      "text": "Check the message below, then choose how to send it. SABER DIGITAL PRO receives nothing until you press send in WhatsApp or in your email app.",
+      "text": "Check the message below, then choose how to send it. Sabyor receives nothing until you press send in WhatsApp or in your email app.",
       "whatsapp": "Open WhatsApp with this message",
       "email": "Open email with this message",
       "copy": "Copy message",
@@ -506,7 +506,7 @@
       "edit": "Edit details"
     },
     "privacy": "Your details stay in your browser until you choose to send them. We use them only to reply.",
-    "msgIntro": "New project enquiry — SABER DIGITAL PRO website",
+    "msgIntro": "New project enquiry — Sabyor website",
     "msgLabels": {
       "name": "Name",
       "email": "Business email",
@@ -525,18 +525,18 @@
     "social": "Channels",
     "whatsapp": "WhatsApp",
     "email": "Email",
-    "legal": "© 2026 SABER DIGITAL PRO. All rights reserved.",
+    "legal": "© 2026 Sabyor. All rights reserved.",
     "availability": "Open to new projects in every market."
   },
   "ld": {
-    "orgDescription": "SABER DIGITAL PRO is a digital studio offering SEO content strategy, website design and development, e-commerce optimization, website audits and AI website assistants in English, French and Arabic.",
+    "orgDescription": "Sabyor is a digital studio offering SEO content strategy, website design and development, e-commerce optimization, website audits and AI website assistants in English, French and Arabic.",
     "areaServed": [
       "Worldwide"
     ],
     "serviceType": "Digital marketing and web services"
   },
   "why": {
-    "eyebrow": "Why SABER DIGITAL PRO",
+    "eyebrow": "Why Sabyor",
     "title": "A digital partner focused on your goals.",
     "lead": "Strategy, content and design planned together, in three languages.",
     "items": [
@@ -606,7 +606,7 @@
     "badge": "Main product",
     "eyebrow": "E-commerce platform",
     "title": "Create and run your own *online store*.",
-    "lead": "SDP's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
+    "lead": "Sabyorshop's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
     "points": [
       "Complete store templates you can edit",
       "Products, stock and orders in one dashboard",
@@ -626,9 +626,9 @@
   },
   "ecom": {
     "meta": {
-      "title": "E-commerce platform: create your online store | SABER DIGITAL PRO",
-      "description": "Create and run your online store with SDP's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
-      "ogTitle": "SDP e-commerce platform: create your online store",
+      "title": "E-commerce platform: create your online store | Sabyor",
+      "description": "Create and run your online store with Sabyorshop's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
+      "ogTitle": "Sabyorshop e-commerce platform: create your online store",
       "ogDescription": "Landing pages, an advanced order form, a page builder, a Design studio and add-ons in one dashboard."
     },
     "hero": {
@@ -827,7 +827,7 @@
       "otherText": "Looking for content, SEO or a custom website instead? Those services need no account.",
       "otherWa": "Ask on WhatsApp",
       "otherAll": "See all services",
-      "waMsg": "Hello SABER DIGITAL PRO, I have a question about your services."
+      "waMsg": "Hello Sabyor, I have a question about your services."
     },
     "shots": {
       "dash": {

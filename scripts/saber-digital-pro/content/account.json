@@ -9,7 +9,7 @@
    "workspace": "My workspace",
    "sites": "My sites"
   },
-  "desc": "Your SABER DIGITAL PRO client area.",
+  "desc": "Your Sabyor client area.",
   "ui": {
    "backSite": "Back to the website",
    "signin": "Sign in",
@@ -36,7 +36,7 @@
    "apple": "Continue with Apple",
    "terms": "Terms & Conditions",
    "privacy": "Privacy Policy",
-   "rights": "© 2026 SDP – SABER DIGITAL PRO",
+   "rights": "© 2026 Sabyorshop – Sabyor",
    "showPw": "Show password",
    "hidePw": "Hide password",
    "langLabel": "Language",
@@ -122,7 +122,7 @@
    }
   },
   "login": {
-   "lead": "Sign in to your account on the SDP merchants platform.",
+   "lead": "Sign in to your account on the Sabyorshop merchants platform.",
    "submit": "Sign in",
    "unconfirmed": "Please confirm your email first: open the link we sent you.",
    "resend": "Send the confirmation link again",
@@ -299,7 +299,7 @@
    "f3": "Fast launch, no coding",
    "alt": "A laptop showing an online store with a product page and sales chart",
    "lang": "Language",
-   "brand": "SABER DIGITAL PRO"
+   "brand": "Sabyor"
   },
   "sites": {
    "label": "My sites",
@@ -318,7 +318,7 @@
    },
    "noMatch": "No store matches your search.",
    "empty": {
-    "title": "Welcome to SDP",
+    "title": "Welcome to Sabyorshop",
     "text": "You haven't created your first store yet. Start now and build your commerce space."
    },
    "status": {
@@ -404,7 +404,7 @@
   "workspace": {
    "label": "My workspace",
    "title": "Your services space",
-   "sub": "Welcome to SABER DIGITAL PRO. Choose the service you want to work on, and follow all your projects and requests from one place.",
+   "sub": "Welcome to Sabyor. Choose the service you want to work on, and follow all your projects and requests from one place.",
    "platform": {
     "badge": "Main product",
     "name": "E-commerce platform",
@@ -436,7 +436,7 @@
    "workspace": "Mon espace de travail",
    "sites": "Mes sites"
   },
-  "desc": "Votre espace client SABER DIGITAL PRO.",
+  "desc": "Votre espace client Sabyor.",
   "ui": {
    "backSite": "Retour au site",
    "signin": "Se connecter",
@@ -463,7 +463,7 @@
    "apple": "Continuer avec Apple",
    "terms": "Conditions générales",
    "privacy": "Politique de confidentialité",
-   "rights": "© 2026 SDP – SABER DIGITAL PRO",
+   "rights": "© 2026 Sabyorshop – Sabyor",
    "showPw": "Afficher le mot de passe",
    "hidePw": "Masquer le mot de passe",
    "langLabel": "Langue",
@@ -549,7 +549,7 @@
    }
   },
   "login": {
-   "lead": "Connectez-vous à votre compte sur la plateforme SDP dédiée aux commerçants.",
+   "lead": "Connectez-vous à votre compte sur la plateforme Sabyorshop dédiée aux commerçants.",
    "submit": "Se connecter",
    "unconfirmed": "Confirmez d'abord votre e-mail : ouvrez le lien que nous vous avons envoyé.",
    "resend": "Renvoyer le lien de confirmation",
@@ -726,7 +726,7 @@
    "f3": "Lancement rapide, sans code",
    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
    "lang": "Langue",
-   "brand": "SABER DIGITAL PRO"
+   "brand": "Sabyor"
   },
   "sites": {
    "label": "Mes sites",
@@ -745,7 +745,7 @@
    },
    "noMatch": "Aucune boutique ne correspond à votre recherche.",
    "empty": {
-    "title": "Bienvenue sur SDP",
+    "title": "Bienvenue sur Sabyorshop",
     "text": "Vous n'avez pas encore créé votre première boutique. Lancez-vous et créez votre espace de commerce."
    },
    "status": {
@@ -831,7 +831,7 @@
   "workspace": {
    "label": "Mon espace de travail",
    "title": "Votre espace de services",
-   "sub": "Bienvenue sur SABER DIGITAL PRO. Choisissez le service sur lequel vous souhaitez travailler et suivez tous vos projets et demandes depuis un seul endroit.",
+   "sub": "Bienvenue sur Sabyor. Choisissez le service sur lequel vous souhaitez travailler et suivez tous vos projets et demandes depuis un seul endroit.",
    "platform": {
     "badge": "Produit principal",
     "name": "Plateforme e-commerce",
@@ -863,7 +863,7 @@
    "workspace": "مساحة عملي",
    "sites": "مواقعي"
   },
-  "desc": "منطقة العميل في SABER DIGITAL PRO.",
+  "desc": "منطقة العميل في Sabyor.",
   "ui": {
    "backSite": "العودة إلى الموقع",
    "signin": "تسجيل الدخول",
@@ -890,7 +890,7 @@
    "apple": "المتابعة باستخدام Apple",
    "terms": "الشروط والأحكام",
    "privacy": "سياسة الخصوصية",
-   "rights": "© 2026 SDP – SABER DIGITAL PRO",
+   "rights": "© 2026 Sabyorshop – Sabyor",
    "showPw": "إظهار كلمة المرور",
    "hidePw": "إخفاء كلمة المرور",
    "langLabel": "اللغة",
@@ -976,7 +976,7 @@
    }
   },
   "login": {
-   "lead": "ادخل إلى حسابك في منصة SDP الخاصة بالتجار.",
+   "lead": "ادخل إلى حسابك في منصة Sabyorshop الخاصة بالتجار.",
    "submit": "تسجيل الدخول",
    "unconfirmed": "أكّد بريدك أولاً: افتح الرابط الذي أرسلناه إليك.",
    "resend": "إعادة إرسال رابط التأكيد",
@@ -1153,7 +1153,7 @@
    "f3": "إطلاق سريع وبدون برمجة",
    "alt": "حاسوب محمول يعرض متجراً إلكترونياً مع صفحة منتج ومخطط مبيعات",
    "lang": "اللغة",
-   "brand": "SABER DIGITAL PRO"
+   "brand": "Sabyor"
   },
   "sites": {
    "label": "مواقعي",
@@ -1172,7 +1172,7 @@
    },
    "noMatch": "لا يوجد متجر يطابق بحثك.",
    "empty": {
-    "title": "مرحباً بك في SDP",
+    "title": "مرحباً بك في Sabyorshop",
     "text": "لم تنشئ متجرك الأول بعد. ابدأ الآن وأنشئ مساحة تجارتك."
    },
    "status": {
@@ -1258,7 +1258,7 @@
   "workspace": {
    "label": "مساحة عملي",
    "title": "مساحة خدماتك",
-   "sub": "مرحباً بك في SABER DIGITAL PRO. اختر الخدمة التي تريد العمل عليها، وتابع جميع مشاريعك وطلباتك من مكان واحد.",
+   "sub": "مرحباً بك في Sabyor. اختر الخدمة التي تريد العمل عليها، وتابع جميع مشاريعك وطلباتك من مكان واحد.",
    "platform": {
     "badge": "المنتج الرئيسي",
     "name": "منصة التجارة الإلكترونية",
