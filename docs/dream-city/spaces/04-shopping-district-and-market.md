@@ -19,15 +19,19 @@ Before implementation, refresh this benchmark against current official competito
 
 ## 3. Zones and spatial layout
 
-1. سوق أغذية ومنتجات يومية.
-2. متجر أزياء وإكسسوارات مع غرفة قياس.
-3. متجر ألعاب وهوايات.
-4. صالة أثاث وديكور منزل.
-5. ركن مخبز/مقهى كوجهة فرعية.
+1. السوق الغذائي الكامل: خضار وفاكهة ومعلبات ومخبوزات مع قائمة تسوق مصورة.
+2. متجر الأزياء والإكسسوارات: عرض وتجربة وتنسيق وشراء/اكتساب بعملة اللعب.
+3. صالة الأثاث والديكور: معاينة الأثاث والخامات والجدران والأرضيات في منزل اللاعب.
+4. منطقة واجهات تجارية مفتوحة تتصل بثلاثة مبانٍ مستقلة، لكل منها مدخل ومشهد وشخصيات وتفاعلات خاصة:
+   - Bakery & Patisserie — `13-bakery-and-patisserie.md`
+   - Café & Tea House — `14-cafe-and-tea-house.md`
+   - Toy Store & Play Lab — `15-toy-store-and-play-lab.md`
+
+**لا تضع المخبز أو المقهى أو متجر الألعاب كركن أو لوحة داخل مبنى السوق.** تُجمع أيقوناتها في خريطة Shopping District فقط، بينما تدخل كل مبنى وتلعبه كوجهة كاملة مستقلة.
 
 ## 4. Recurring cast and schedules
 
-بائع السوق، خياط/منسق أزياء، صاحب متجر الألعاب، مصمم الأثاث، خباز/ة. لكل منهم روتين بسيط وتفاعلات آمنة.
+بائع السوق، منسق الأزياء، مصمم الأثاث. أما الخباز وطاقم المقهى وصاحب متجر الألعاب فلهم شخصيات وجداول خاصة في ملفات وجهاتهم المستقلة.
 
 All named characters require individual daily schedule profiles. Reuse the schedule system in `DAILY-SCHEDULES-AND-36-PLAYABLE-STORY-CARDS.md`; do not create generic shared schedules or simulate every off-screen NPC continuously.
 
@@ -49,12 +53,12 @@ Each item is a distinct action chain, not merely a hotspot or animation. Every c
 12. حل لغز لعبة كبيرة القطع قبل اختيار مكان عرضها.
 13. ترتيب قطعة أثاث في صالة العرض ومعاينتها في غرفة المنزل.
 14. اختيار عينة جدار أو أرضية ومعاينتها في المنزل قبل اعتمادها.
-15. تجهيز طلب مخبز تمثيلي باختيار نوع وحشوة وزخرفة ثم تقديمه.
-16. إعداد مشروب أو وجبة مقهى بترتيب خطوات مرئي وتقديمه إلى شخصية.
+15. إعداد سلة تسوق منزلية من قائمة مصورة، ثم توزيع المنتجات في أقسامها الصحيحة.
+16. تجهيز طلب منزل جديد: اختيار قطعة أثاث وعينة جدار/أرضية، ثم إنشاء بطاقة معاينة تحفظ وتظهر عند العودة للمنزل.
 
 ## 6. Story connections and cross-space consequences
 
-ترتبط بقصص H01/H02 للطبخ، H09 لغرفة الضيوف، N02 تبادل السلال، N07 زينة الميلاد، N11 عربة الألعاب، N12 تجهيز الحي.
+ترتبط بقصص N02 تبادل السلال وH09 غرفة الضيوف، مع وصلات واضحة إلى المخبز والمقهى ومتجر الألعاب المستقلة. حكايات H01/H02 تستخدم وصفات المنزل ولا تجعل المخبز شرطاً لها.
 
 The space should support at least three stable story-hook IDs or meaningful cross-space links. Store outcomes as compact IDs/flags; do not log unlimited dialogue or per-frame activity.
 
@@ -64,7 +68,7 @@ The space should support at least three stable story-hook IDs or meaningful cros
 
 ## 8. Art direction and production assets
 
-واجهة منطقة تسوق مقروءة، كل متجر بتمييز بصري، رفوف وأغراض مرسومة كأصول مستقلة، خامات غذاء وأقمشة وأخشاب، غرفة قياس عملية. كثافة منظمة لا فوضى.
+منطقة سوق حضرية غنية بواجهات مستقلة لكل مبنى، مع فصل بصري واضح بين السوق الغذائي والأزياء والأثاث. المخبز والمقهى ومتجر الألعاب لها Art Direction وبيئاتها المنفصلة وفق ملفاتها، وليست امتداداً داخلياً مسطحاً للسوق.
 
 Create an asset manifest with unique IDs, source/license, resolution, file format, transparent/background status, pivot/anchor, animation state, atlas grouping and reuse references. Use the established IMAGINIA Art Bible. Concept art is not a game-ready asset pack. Review assets in the actual game at phone resolution.
 
