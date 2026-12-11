@@ -20,31 +20,29 @@ Review date: 12 December 2026. This is a product-planning snapshot, not a perman
 
 | Competitor | Verified positioning / content signals | Strategic implication for IMAGINIA |
 |---|---|---|
-| Toca Boca World | Official site advertises 90+ locations, 500 characters, Character Creator, Home Designer, hidden secrets, hotel/beach/restaurant/dog-daycare role-play and weekly gifts. | Do not compete by raw location count or a generic list of role-play venues. Connect spaces through lasting outcomes and authored adventures. |
-| Avatar World | Store listing advertises 100M+ Google Play downloads, home/avatar customization, stories, quests and hidden treasures. Current store/event information includes countryside/farm themes, hotel/restaurant, rooftop pool, clinic, vet and other destinations. | Everyday spaces and themed updates are already well covered. A new venue must provide deeper interaction, unique systems and continuity with family/neighbors. |
-| Miga World | Google Play listing advertises 50M+ downloads, extensive face/clothing customization, no rules/no scores, regular location/character/pet updates and a pet shop/outdoor pet play update. App Store history includes art museum, creation canvas and concert content. | Freedom and creative tools are expected. IMAGINIA must make creations functional in the world and link them to stories and memory. |
-| PK XD | Official site/store describe an open-world multiplayer universe with avatar/home customization, pets, minigames, events and PK XD Builder for creating experiences. Google Play listing advertises 100M+ downloads. | Do not rush into multiplayer. Build a superior safe single-player world first; let making and building create actual persistent outcomes. |
+| Toca Boca World | Official game page advertises 90+ locations, 500 characters, character/home creation, secrets, hotel, beach, restaurants and dog daycare. Its official web shop lists a three-level Mall with food court, a pet adoption center and multiple homes/packs. | This is a broad content and quality benchmark. IMAGINIA must not omit familiar destinations; it must deliver full spaces with deeper interactions, family schedules and lasting cross-space outcomes. |
+| Avatar World | Official App Store version history promotes a Hospital, City Bus, Coffee Shop, Bubble Tea Shop, Candy Store, Vet Clinic, Little Kids Clinic, Toy Store, Dentist, College, Stadium and Farm Road. The store page currently shows continued version updates. | Direct proof that health, bakery/café-style retail and toy retail are important content categories. These must be present in IMAGINIA as fully playable destinations, not reduced to small corners. |
+| Miga World | Google Play promotes avatar customization, apartments, restaurants, convenience stores, toy/food/clothing shopping and regular location/character/pet updates. The current listing shows 50M+ downloads and an update dated 26 Nov 2026. | Its breadth and free-play expectation must be matched. We must add greater interaction depth and meaningful continuity, not remove standard life-simulation spaces. |
+| PK XD | Official/store descriptions promote open-world social play, character and home customization, pets, mini-games, events and PK XD Builder; the store listing also describes houses with pools and player-created venues. | We should match the breadth of creative activities and pets while initially exceeding it in authored single-player family/world memory; social play is a later decision, not a reason to leave city spaces missing. |
 
 ### Competitive sources
 
 - Toca Boca official game page: https://www.tocaboca.com/toca-boca-world
-- Toca Boca World App Store listing: https://apps.apple.com/us/app/toca-boca-world-game-play/id1208138685
-- Avatar World Google Play listing: https://play.google.com/store/apps/details?id=com.pazugames.avatarworld
-- Avatar World App Store listing: https://apps.apple.com/us/app/avatar-world/id1635318586
-- Avatar World update history (independent, cross-check platform/version dates): https://avatarworld.wiki/updates/
-- Miga World Google Play listing: https://play.google.com/store/apps/details?id=com.miga.world
-- Miga World App Store listing: https://apps.apple.com/us/app/miga-town-my-world/id1480473813
-- PK XD official site: https://site.playpkxd.com/
-- PK XD official English site: https://en.playpkxd.com/
-- PK XD Google Play listing: https://play.google.com/store/apps/details?id=com.movile.playkids.pkxd
+- Toca Boca official web shop (Mall, adoption center and homes): https://webshop.tocaboca.com/
+- Avatar World official App Store version history: https://apps.apple.com/ae/app/avatar-world/id1635318586
+- Avatar World official Google Play listing: https://play.google.com/store/apps/details?id=com.pazugames.avatarworld
+- Miga World official Google Play listing: https://play.google.com/store/apps/details?id=com.miga.world
+- PK XD official site: https://en.playpkxd.com/
+- PK XD official Google Play listing: https://play.google.com/store/apps/details?id=com.movile.playkids.pkxd
 
 ### Conclusions — non-negotiable
 
-1. Do not add a school, café, hotel, vet clinic, shopping mall, salon, beach or park simply because competitors have one.
-2. These familiar spaces may still belong in Dream City, but they must deliver richer authored interactions, individually scheduled characters, cross-space consequences and persistent outcomes.
-3. Do not claim competitors lack stories or customization: Toca and Avatar explicitly promote story creation/quests; Miga promotes customization and free play; PK XD promotes social creativity and building.
-4. IMAGINIA's differentiator remains the combination of family/neighborhood life, individual daily routines, a world that remembers meaningful actions, and optional playable stories that connect destinations.
-5. Every proposed space must answer: What new player value does it add? What does the child actually do there? What persists or connects to another space? Why would the child return voluntarily?
+1. Competitor presence is a **market-expectation signal**, not a reason to remove a destination. IMAGINIA must meet the expected breadth of a complete life-simulation world.
+2. Health center/hospital, dental care, toy store, bakery and café are required full playable destinations. A map district may group their icons, but each building keeps its own environment, cast, schedule, at least 16 real interactions, art, story links, save state and acceptance test.
+3. Do not copy competitors' art, brands, characters, storylines or UI. Compete by matching their breadth and exceeding them in interaction depth, persistent consequences, family/neighbor routines, authored adventures and cross-space continuity.
+4. Do not claim competitors lack stories or customization: Toca and Avatar promote story creation/quests; Miga promotes customization and free play; PK XD promotes social creativity and building.
+5. IMAGINIA's differentiator remains the combination of family/neighborhood life, individual daily routines, a world that remembers meaningful actions, and optional playable stories that connect destinations.
+6. Every proposed space must answer: What value does it add beyond the competitor baseline? What does the child actually do there? What persists or connects to another space? Why would the child return voluntarily?
 
 ## 3. The City — selected destination map
 
@@ -65,17 +63,23 @@ Governed by the detailed Home/Family/Neighborhood plan:
 4. Library & Story House.
 5. Art, Maker & Repair Studio.
 
-### District D — Daily Life & Personal Expression
-6. Shopping District & Market (grocery, fashion, toys, home décor, bakery/café as sub-venues).
-7. Beauty & Style Studio (upgrades the existing Beauty Salon).
-8. Animal Care & Pet Center (pet care, observation and adoption role-play).
+### District D — Commercial & Personal Life
+6. Shopping District & Market — a full market building for groceries, fashion, household décor and everyday shopping.
+7. Bakery & Patisserie — its own standalone building, preparation rooms, oven/baking workflow, display and pickup.
+8. Café & Tea House — its own standalone social venue with drink preparation, pastry service, seating and recurring visitors.
+9. Toy Store & Play Lab — its own standalone shop and play/testing workshop where toys become usable elsewhere.
+10. Beauty & Style Studio — upgrades the existing Beauty Salon.
+11. City Hospital & Family Health Center — a complete public destination with family care, pediatric, dental, vision/hearing accessibility and wellness zones.
+12. Animal Care & Pet Center — a separate animal-only destination for care, observation and adoption role-play.
 
 ### District E — Recreation & Culture
-9. Sports & Recreation Center (upgrades the existing Fitness Club).
-10. Community Culture & Event Hall (performance, exhibitions, celebrations and clubs).
+13. Sports & Recreation Center — upgrades the existing Fitness Club.
+14. Community Culture & Event Hall — performance, exhibitions, celebrations and clubs.
 
 ### District F — Mobility & Expansion
-11. Transit Hub & World Gateway (built last, once at least one new World is approved).
+15. Transit Hub & World Gateway — built last, once at least one new World is approved.
+
+**Important:** District grouping is only for the city map and navigation. Bakery, café and toy store are not small sub-venues or menu tabs; each is a full standalone playable building with its own entrance, visual identity, staff, schedules, 16+ interactions, stories, persistence and acceptance gate. The hospital/health center is also a full destination and is not replaced by the school first-aid corner or pet center.
 
 The existing City Street, City Park, My School, Shopping Mall, Beauty Salon and Fitness Club are baseline implementations to audit and upgrade—not finished destinations accepted merely because a route or screen exists.
 
@@ -85,18 +89,22 @@ Claude must work in this order and finish one destination before beginning the n
 
 | Order | Destination | Main dependency | Required acceptance result |
 |---:|---|---|---|
-| 00 | Home, family, garden and prepared adventures | Existing Dream City baseline | Home plan accepted; individual schedules work; 36 story cards are authored and implemented according to dependencies. |
+| 00 | Home, family, garden and prepared adventures | Existing Dream City baseline | Home plan accepted; individual schedules work; all 36 prepared story cards have playable coverage according to location dependencies. |
 | 01 | City Street & Town Square | Neighbor registry, visits, street navigation | 16+ distinct interactions; neighbor recognition; noticeboard/post counter; event outcomes persist. |
 | 02 | City Park & Nature Discovery | Shared time, garden/nature mechanics | 16+ unique interactions; nature journal and park changes persist; safe observation/play. |
 | 03 | Learning Campus | Character schedules, activities and portfolio | 16+ learning/role-play interactions; low-pressure activities; completed work remains visible. |
-| 04 | Shopping District & Market | Inventory, wardrobe, earned-only currency, home catalog | 16+ interactions across coherent sub-venues; items really transfer into inventory/home; transparent earned currency. |
-| 05 | Beauty & Style Studio | Hybrid character system and animation rigs | 16+ styling interactions; appearance updates correctly during movement and activities. |
-| 06 | Sports & Recreation Center | Character animation, touch input and activity framework | 16+ varied activities; movement/score/outcomes save without pressure timers. |
-| 07 | Art, Maker & Repair Studio | Asset pipeline, inventory and placement | 16+ making/repair interactions; creations become usable items in home, park or community spaces. |
-| 08 | Library & Story House | Story registry, collection/inventory and localization | 16+ discovery/reading/creation interactions; story archive remembers outcomes without replacing Books. |
-| 09 | Animal Care & Pet Center | Pet archetypes, routines and safe care interactions | 16+ interactions; adoption/visit outcomes persist and can connect to household pets. |
-| 10 | Community Culture & Event Hall | Event state, character schedules, maker outputs | 16+ interactions; player-created work and completed events visibly change the venue. |
-| 11 | Transit Hub & World Gateway | City spaces accepted and first World selected | Clear safe travel flow; save isolation; no broken or empty destinations. |
+| 04 | Shopping District & Market (core building) | Inventory, wardrobe, earned-only currency, home catalog | Full grocery/fashion/home-décor destination; 16+ interactions; purchased/earned items transfer into inventory and home. |
+| 05 | Bakery & Patisserie (standalone) | Food-state assets and interaction sequences | Own entrance/environment/cast; 16+ interactions; visible prepare/proof/bake/decorate/package/serve loops. |
+| 06 | Café & Tea House (standalone) | Bakery supply, known visitors and schedules | Own social environment; 16+ interactions; order-to-service-to-cleanup loop and remembered visitor preferences. |
+| 07 | Toy Store & Play Lab (standalone) | Hybrid character assets, toy inventory, Maker Studio | Own shop and test/play zone; 16+ interactions; toys can be customized, acquired and used in other locations. |
+| 08 | Beauty & Style Studio | Hybrid character system and animation rigs | 16+ styling interactions; appearance updates correctly during movement and activities. |
+| 09 | City Hospital & Family Health Center | Family roster, accessibility design, safe role-play | Full health destination; 16+ care/dental/accessibility interactions; no diagnosis or frightening procedures. |
+| 10 | Animal Care & Pet Center | Pet archetypes, routines and safe care interactions | 16+ interactions; adoption/visit outcomes persist and can connect to household pets. |
+| 11 | Sports & Recreation Center | Character animation, touch input and activity framework | 16+ varied activities; movement/outcomes save without pressure timers. |
+| 12 | Art, Maker & Repair Studio | Asset pipeline, inventory and placement | 16+ making/repair interactions; creations become usable items in home, park or community spaces. |
+| 13 | Library & Story House | Story registry, collection/inventory and localization | 16+ discovery/reading/creation interactions; story archive remembers outcomes without replacing Books. |
+| 14 | Community Culture & Event Hall | Event state, character schedules, maker outputs | 16+ interactions; player-created work and completed events visibly change the venue. |
+| 15 | Transit Hub & World Gateway | City spaces accepted and first World selected | Clear safe travel flow; save isolation; no broken or empty destinations. |
 
 ## 5. Space acceptance contract
 
@@ -113,6 +121,10 @@ Every top-level destination has a separate specification file under docs/dream-c
 - 09-animal-care-and-pet-center.md
 - 10-community-culture-and-event-hall.md
 - 11-transit-hub-and-world-gateway.md
+- 12-family-health-and-care-center.md
+- 13-bakery-and-patisserie.md
+- 14-cafe-and-tea-house.md
+- 15-toy-store-and-play-lab.md
 
 Each destination brief must include:
 - product purpose and the differentiated value versus competitors;
@@ -251,9 +263,12 @@ Initial planning states only. A brief is not implementation.
 | 07 | Art, Maker & Repair Studio | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
 | 08 | Library & Story House | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
 | 09 | Animal Care & Pet Center | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
-
-| 10 | Community Culture & Event Hall | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
-| 11 | Transit Hub & World Gateway | DETAILED BRIEF CREATED | NOT IMPLEMENTED / BUILD LAST |
+| 10 | City Hospital & Family Health Center | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 11 | Bakery & Patisserie | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 12 | Café & Tea House | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 13 | Toy Store & Play Lab | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 14 | Community Culture & Event Hall | DETAILED BRIEF CREATED | NOT IMPLEMENTED / AUDIT REQUIRED |
+| 15 | Transit Hub & World Gateway | DETAILED BRIEF CREATED | NOT IMPLEMENTED / BUILD LAST |
 | W1–W4 | Candidate Worlds | INDIVIDUAL CONCEPT BRIEFS CREATED | NOT APPROVED FOR FULL PRODUCTION |
 
 Update each row only with evidence. Use PLANNED, DESIGNED, IMPLEMENTED, TESTED, ACCEPTED, DEFERRED or BLOCKED precisely. Never equate a proposal, concept image or brief with a playable space.
@@ -262,7 +277,7 @@ Update each row only with evidence. Use PLANNED, DESIGNED, IMPLEMENTED, TESTED, 
 
 - No new destination without a current competitor check and a specific IMAGINIA differentiator.
 - No raw location-count race.
-- No top-level destination for every small shop; group small venues into coherent districts.
+- Organize small venues into coherent city districts for navigation, but do not reduce required competitor-baseline venues to counters or menu tabs. Bakery, café, toy store and the family health center are full standalone playable destinations with separate art, cast, schedules, 16+ interactions and acceptance gates.
 - No static concept image presented as finished gameplay.
 - No shallow set of repeated interactions to satisfy the 16-interaction requirement.
 - No full multiplayer/open chat before safety and moderation capability is proven.
