@@ -606,7 +606,7 @@
     "badge": "Produit principal",
     "eyebrow": "Plateforme e-commerce",
     "title": "Créez et gérez votre propre *boutique en ligne*.",
-    "lead": "La plateforme e-commerce de Sabyorshop vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
+    "lead": "La plateforme e-commerce de Sabyor Commerce vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
     "points": [
       "Modèles de boutique complets et modifiables",
       "Produits, stock et commandes dans un seul tableau de bord",
@@ -627,8 +627,8 @@
   "ecom": {
     "meta": {
       "title": "Plateforme e-commerce : créez votre boutique en ligne | Sabyor",
-      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de Sabyorshop : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
-      "ogTitle": "Plateforme e-commerce Sabyorshop : créez votre boutique en ligne",
+      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de Sabyor Commerce : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
+      "ogTitle": "Plateforme e-commerce Sabyor Commerce : créez votre boutique en ligne",
       "ogDescription": "Pages de vente, formulaire de commande avancé, créateur de pages, studio Design et extensions dans un seul tableau de bord."
     },
     "hero": {

@@ -36,7 +36,7 @@
    "apple": "Continue with Apple",
    "terms": "Terms & Conditions",
    "privacy": "Privacy Policy",
-   "rights": "© 2026 Sabyorshop – Sabyor",
+   "rights": "© 2026 Sabyor Commerce – Sabyor",
    "showPw": "Show password",
    "hidePw": "Hide password",
    "langLabel": "Language",
@@ -122,7 +122,7 @@
    }
   },
   "login": {
-   "lead": "Sign in to your account on the Sabyorshop merchants platform.",
+   "lead": "Sign in to your account on the Sabyor Commerce merchants platform.",
    "submit": "Sign in",
    "unconfirmed": "Please confirm your email first: open the link we sent you.",
    "resend": "Send the confirmation link again",
@@ -318,7 +318,7 @@
    },
    "noMatch": "No store matches your search.",
    "empty": {
-    "title": "Welcome to Sabyorshop",
+    "title": "Welcome to Sabyor Commerce",
     "text": "You haven't created your first store yet. Start now and build your commerce space."
    },
    "status": {
@@ -463,7 +463,7 @@
    "apple": "Continuer avec Apple",
    "terms": "Conditions générales",
    "privacy": "Politique de confidentialité",
-   "rights": "© 2026 Sabyorshop – Sabyor",
+   "rights": "© 2026 Sabyor Commerce – Sabyor",
    "showPw": "Afficher le mot de passe",
    "hidePw": "Masquer le mot de passe",
    "langLabel": "Langue",
@@ -549,7 +549,7 @@
    }
   },
   "login": {
-   "lead": "Connectez-vous à votre compte sur la plateforme Sabyorshop dédiée aux commerçants.",
+   "lead": "Connectez-vous à votre compte sur la plateforme Sabyor Commerce dédiée aux commerçants.",
    "submit": "Se connecter",
    "unconfirmed": "Confirmez d'abord votre e-mail : ouvrez le lien que nous vous avons envoyé.",
    "resend": "Renvoyer le lien de confirmation",
@@ -745,7 +745,7 @@
    },
    "noMatch": "Aucune boutique ne correspond à votre recherche.",
    "empty": {
-    "title": "Bienvenue sur Sabyorshop",
+    "title": "Bienvenue sur Sabyor Commerce",
     "text": "Vous n'avez pas encore créé votre première boutique. Lancez-vous et créez votre espace de commerce."
    },
    "status": {
@@ -890,7 +890,7 @@
    "apple": "المتابعة باستخدام Apple",
    "terms": "الشروط والأحكام",
    "privacy": "سياسة الخصوصية",
-   "rights": "© 2026 Sabyorshop – Sabyor",
+   "rights": "© 2026 Sabyor Commerce – Sabyor",
    "showPw": "إظهار كلمة المرور",
    "hidePw": "إخفاء كلمة المرور",
    "langLabel": "اللغة",
@@ -976,7 +976,7 @@
    }
   },
   "login": {
-   "lead": "ادخل إلى حسابك في منصة Sabyorshop الخاصة بالتجار.",
+   "lead": "ادخل إلى حسابك في منصة Sabyor Commerce الخاصة بالتجار.",
    "submit": "تسجيل الدخول",
    "unconfirmed": "أكّد بريدك أولاً: افتح الرابط الذي أرسلناه إليك.",
    "resend": "إعادة إرسال رابط التأكيد",
@@ -1172,7 +1172,7 @@
    },
    "noMatch": "لا يوجد متجر يطابق بحثك.",
    "empty": {
-    "title": "مرحباً بك في Sabyorshop",
+    "title": "مرحباً بك في Sabyor Commerce",
     "text": "لم تنشئ متجرك الأول بعد. ابدأ الآن وأنشئ مساحة تجارتك."
    },
    "status": {

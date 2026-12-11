@@ -164,9 +164,9 @@ const SMALL_TARGETS_FN = () => {
 
   /* ───── 3) الحالات × اللغات (هاتف، داكن) ───── */
   const L = {
-    ar: { create: "إنشاء متجر جديد", first: "إنشاء متجري الأول", title: "كل متاجرك في مكان واحد.", empty: "مرحباً بك في Sabyorshop", open: "الدخول إلى لوحة المتجر", cont: "متابعة إعداد المتجر", stores: "متاجري", active: "نشط", setup: "قيد الإعداد", attn: "يحتاج تدخلاً", susp: "متوقف", settings: "إعدادات الموقع", sitesettings: "إعدادات المتجر" },
-    fr: { create: "Créer une nouvelle boutique", first: "Créer ma première boutique", title: "Toutes vos boutiques au même endroit.", empty: "Bienvenue sur Sabyorshop", open: "Accéder au tableau de bord", cont: "Poursuivre la préparation", stores: "Mes boutiques", active: "Active", setup: "En préparation", attn: "Action requise", susp: "Suspendue", settings: "Réglages du site", sitesettings: "Réglages de la boutique" },
-    en: { create: "Create a new store", first: "Create my first store", title: "All your stores in one place.", empty: "Welcome to Sabyorshop", open: "Open the store dashboard", cont: "Continue store setup", stores: "My stores", active: "Active", setup: "Being set up", attn: "Needs attention", susp: "Suspended", settings: "Site settings", sitesettings: "Store settings" },
+    ar: { create: "إنشاء متجر جديد", first: "إنشاء متجري الأول", title: "كل متاجرك في مكان واحد.", empty: "مرحباً بك في Sabyor Commerce", open: "الدخول إلى لوحة المتجر", cont: "متابعة إعداد المتجر", stores: "متاجري", active: "نشط", setup: "قيد الإعداد", attn: "يحتاج تدخلاً", susp: "متوقف", settings: "إعدادات الموقع", sitesettings: "إعدادات المتجر" },
+    fr: { create: "Créer une nouvelle boutique", first: "Créer ma première boutique", title: "Toutes vos boutiques au même endroit.", empty: "Bienvenue sur Sabyor Commerce", open: "Accéder au tableau de bord", cont: "Poursuivre la préparation", stores: "Mes boutiques", active: "Active", setup: "En préparation", attn: "Action requise", susp: "Suspendue", settings: "Réglages du site", sitesettings: "Réglages de la boutique" },
+    en: { create: "Create a new store", first: "Create my first store", title: "All your stores in one place.", empty: "Welcome to Sabyor Commerce", open: "Open the store dashboard", cont: "Continue store setup", stores: "My stores", active: "Active", setup: "Being set up", attn: "Needs attention", susp: "Suspended", settings: "Site settings", sitesettings: "Store settings" },
   };
   for (const lang of ["ar", "fr", "en"]) {
     const T = L[lang], tag = `[${lang}]`;

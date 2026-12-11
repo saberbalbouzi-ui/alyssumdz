@@ -103,7 +103,7 @@ const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أ�
     ok(await page.evaluate(() => { const b = getComputedStyle(document.body).backgroundColor; return b === "rgb(8, 14, 16)"; }), `${tag} الخلفية الداكنة #080e10`);
     const fx = await txt();
     if (lang !== "ar") ok(!ARABIC.test(fx), `${tag} لا عربي في صفحة غير عربية`);
-    else { const latin = (fx.match(/[A-Za-z]{3,}/g) || []).filter((w) => !["SABYOR", "SABYORSHOP", "Sabyor", "Sabyorshop", "Google", "Apple"].includes(w) && !/^(EN|AR|FR)$/.test(w)); ok(latin.length === 0, `${tag} لا لاتيني غريب في الصفحة العربية`, latin.join(",")); }
+    else { const latin = (fx.match(/[A-Za-z]{3,}/g) || []).filter((w) => !["SABYOR", "COMMERCE", "Sabyor", "Commerce", "Google", "Apple"].includes(w) && !/^(EN|AR|FR)$/.test(w)); ok(latin.length === 0, `${tag} لا لاتيني غريب في الصفحة العربية`, latin.join(",")); }
     ok(/2026/.test(fx) && fx.split("\n").some((l) => /Terms|Conditions|الشروط/.test(l)), `${tag} الذيل: الحقوق + الشروط والخصوصية`);
     await shot(page, `login-${lang}-${vname}`); await noOverflow("login");
 

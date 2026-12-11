@@ -606,7 +606,7 @@
     "badge": "Main product",
     "eyebrow": "E-commerce platform",
     "title": "Create and run your own *online store*.",
-    "lead": "Sabyorshop's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
+    "lead": "Sabyor Commerce's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
     "points": [
       "Complete store templates you can edit",
       "Products, stock and orders in one dashboard",
@@ -627,8 +627,8 @@
   "ecom": {
     "meta": {
       "title": "E-commerce platform: create your online store | Sabyor",
-      "description": "Create and run your online store with Sabyorshop's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
-      "ogTitle": "Sabyorshop e-commerce platform: create your online store",
+      "description": "Create and run your online store with Sabyor Commerce's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
+      "ogTitle": "Sabyor Commerce e-commerce platform: create your online store",
       "ogDescription": "Landing pages, an advanced order form, a page builder, a Design studio and add-ons in one dashboard."
     },
     "hero": {
