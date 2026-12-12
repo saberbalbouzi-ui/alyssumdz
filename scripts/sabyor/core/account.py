@@ -9,7 +9,7 @@ import json, hashlib, re
 from urllib.parse import urlparse
 
 from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
-from .components import esc, LOGO, rel
+from .components import esc, LOGO, rel, brand_img, icon_links
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
 ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التصميم المرجعي (EN FR AR)
@@ -33,9 +33,9 @@ _ICO = {
 }
 SPRITE = '<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>' + "".join(f'<symbol id="a-{k}" viewBox="{vb}">{body}</symbol>' for k, (vb, body) in _ICO.items()) + '</defs></svg>'
 def _ic(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#a-{name}"/></svg>'
-def _brand(cls, href, label):
-    """شعار Sabyor: أيقونة سداسية + «Sabyor» + «Sabyor» (لاتيني دائماً، LTR)."""
-    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SABYOR</b><i>COMMERCE</i></span></a>'
+def _brand(cls, href, label, A):
+    """شعار Sabyor: الكلمة الشعارية (صورة) + «COMMERCE» (لاتيني دائماً، LTR)."""
+    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}<span class="wm"><i>COMMERCE</i></span></a>'
 
 # قائمة الولايات/البلديات (≈53KB، 18KB مضغوطة): تُحمَّل كسولاً في صفحة التسجيل وحدها، ولا تُشحن إلا في بناء يفتح التسجيل (الافتراضي المغلق لا يحوي شيئاً منها)
 GEO_ASSET = ("assets/data/geo-dz.json", ("data", "geo-dz.json"))
@@ -257,15 +257,15 @@ def render_account_page(page, lang, ver_site, ver_acct):
 <meta name="theme-color" content="#080e10">
 <meta name="color-scheme" content="dark">
 {mt}
-<link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
+{icon_links(A)}
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A}css/account.css?v={ver_acct}">
 </head>
 <body class="acct-body{" is-account" if P == "account" else " is-auth"}">
 {SPRITE}
-<header class="atop">{_brand("abrand", home_rel, c["ui"]["home"])}<div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}" dir="ltr">{_ic("globe", "gl")}{sw}</div></header>
-<main id="main" class="acct"><section class="ahero">{_brand("alogo", home_rel, c["ui"]["home"])}{"" if P == "account" else _hero(a, A)}</section>
-<div class="acard">{_brand("clogo", home_rel, c["ui"]["home"])}<div id="app" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></div></main>
+<header class="atop">{_brand("abrand", home_rel, c["ui"]["home"], A)}<div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}" dir="ltr">{_ic("globe", "gl")}{sw}</div></header>
+<main id="main" class="acct"><section class="ahero">{_brand("alogo", home_rel, c["ui"]["home"], A)}{"" if P == "account" else _hero(a, A)}</section>
+<div class="acard">{_brand("clogo", home_rel, c["ui"]["home"], A)}<div id="app" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></div></main>
 <footer class="afoot"><p class="cp"><span>{esc(a["ui"]["rights"])}</span> <span class="rm">{esc(a["ui"]["rightsMore"])}</span></p>{_legal(a["ui"])}</footer>
 {_templates(lang, page)}
 <script type="application/json" id="sabyor-i18n">{i18n}</script>

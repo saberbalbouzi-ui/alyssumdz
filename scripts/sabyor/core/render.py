@@ -5,7 +5,6 @@ from .config import HERE, LANGS, ACCOUNT, ACCOUNT_PAGES, content, page_url, page
 from .components import head, header, footer, rel
 from .sections import SECTIONS, CTX_SECTIONS
 
-FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#090b0a"/><path d="M23.2 11.2c-1.9-2.1-7.7-2.2-9.4.9-1.5 2.8 1 4.300 4 5 3.200.8 5.800 2.200 4.400 5.200-1.800 3.300-7.800 3-10 .6" fill="none" stroke="#c9ff2f" stroke-width="2.600" stroke-linecap="round"/><circle cx="26" cy="8" r="2" fill="#c9ff2f"/></svg>'
 
 def version(css, js):
     return hashlib.md5((css + js).encode()).hexdigest()[:8]
@@ -50,7 +49,6 @@ def build_site():
         for p in sorted(demo.rglob("*")):
             if p.is_file(): files["demo/" + p.relative_to(demo).as_posix()] = p.read_bytes()
     files["seo-urls.txt"] = ("\n".join(page_url(l, p) for p in reg if p.get("indexable") for l in LANGS) + "\n").encode("utf-8")
-    files["assets/favicon.svg"] = FAVICON.encode("utf-8")
     return files, ver
 
 def write_site(files, out):

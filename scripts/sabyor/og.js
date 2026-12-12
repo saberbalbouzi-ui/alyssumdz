@@ -3,6 +3,7 @@
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
 const OUT = path.resolve(__dirname, "../..", JSON.parse(fs.readFileSync(path.join(__dirname, "out.json"), "utf8")).out_dir, "assets"); const b64 = f => "data:font/woff2;base64," + fs.readFileSync(path.join(OUT, "fonts", f)).toString("base64"); // data: URLs (setContent runs on about:blank, which may not read file://)
 const PHOTO = "data:image/webp;base64," + fs.readFileSync(path.join(OUT, "img", "hero-1200.webp")).toString("base64");
+const LOGO = "data:image/png;base64," + fs.readFileSync(path.join(OUT, "brand", "sabyor-logo.png")).toString("base64");
 const FONT_LATIN = b64("cairo-latin-wght-normal.woff2"), FONT_AR = b64("cairo-arabic-wght-normal.woff2");
 (async () => {
   const br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
@@ -22,7 +23,7 @@ h1{font-family:Cairo,sans-serif;font-weight:800;font-size:${rtl ? 64 : lang === 
 h1 em{color:#c9ff2f;font-style:normal}
 .tags{display:flex;gap:12px;flex-wrap:wrap}.tags span{padding:8px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:20px;color:#a7aea5}
 </style><div class="ph"></div><div class="shade"></div><div class="glow"></div><div class="grid"></div><div class="in">
-<div class="logo"><svg width="46" height="46" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="10" fill="none" stroke="rgba(255,255,255,.25)"/><path d="M23.2 11.2c-1.9-2.1-7.7-2.2-9.4.9-1.5 2.8 1 4.3 4 5 3.2.8 5.8 2.2 4.4 5.2-1.8 3.3-7.8 3-10 .6" fill="none" stroke="#c9ff2f" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="8" r="2" fill="#c9ff2f"/></svg><span>SABYOR</span></div>
+<div class="logo"><img src="${LOGO}" height="86" alt=""></div>
 <h1>${title}</h1><div class="tags">${[...c.hero.tags, "EN · FR · AR"].map(t => "<span>" + t + "</span>").join("")}</div></div></html>`;
     const p = await ctx.newPage(); await p.setContent(html, { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
     if (process.env.OGDBG) console.log(lang, JSON.stringify(await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, in: document.querySelector('.in').getBoundingClientRect().toJSON(), h1: document.querySelector('h1').getBoundingClientRect().toJSON(), logo: document.querySelector('.logo').getBoundingClientRect().toJSON() }))));

@@ -60,11 +60,15 @@ html[data-theme=light] .ws-hero{--tx:#f4f7f2;--mute:#c4cfc7;--accent:#e2fe17;--g
 .ws-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;direction:ltr;max-width:1180px;width:100%;margin-inline:auto}
 .ws-brand{display:inline-flex;align-items:center;gap:10px;color:var(--tx);line-height:1;min-height:44px}
 .ws-brand .mk{width:46px;height:46px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 8px rgba(226,254,23,.35))}
+.brand-img{display:block;height:44px;width:auto;flex:none}
 .wm{display:block;text-align:start}
 .wm b{display:block;font-size:2rem;font-weight:800;letter-spacing:.01em;line-height:.95}
 .wm i{display:block;font-style:normal;font-size:.8125rem;letter-spacing:.04em;font-weight:700;margin-block-start:.2rem;white-space:nowrap}
 html[data-theme=light] .ws-brand .mk{color:#6b7f00;filter:none}
-@media (prefers-color-scheme:light){html:not([data-theme=dark]):not([data-theme=light]) .ws-brand .mk{color:#6b7f00;filter:none}}
+html[data-theme=light] .ws-brand .brand-img{box-sizing:content-box;background:#090b0a;border-radius:12px;padding:5px 12px}
+@media (max-width:480px){html[data-theme=light] .ws-brand .brand-img{height:34px;padding:4px 8px}}
+@media (prefers-color-scheme:light){html:not([data-theme=dark]):not([data-theme=light]) .ws-brand .mk{color:#6b7f00;filter:none}html:not([data-theme=dark]):not([data-theme=light]) .ws-brand .brand-img{box-sizing:content-box;background:#090b0a;border-radius:12px;padding:5px 12px}}
+@media (prefers-color-scheme:light) and (max-width:480px){html:not([data-theme=dark]):not([data-theme=light]) .ws-brand .brand-img{height:34px;padding:4px 8px}}
 .ws-tools{display:flex;align-items:center;gap:10px}
 .ws-bell,.ws-me{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:999px;background:var(--card);backdrop-filter:blur(6px);color:var(--tx)}
 .ws-bell:hover,.ws-me:hover{border-color:var(--lime-line);background:var(--btn2)}
@@ -238,7 +242,7 @@ html[data-theme=light] .ws-search input:focus{border-color:#6b7f00;box-shadow:0 
 }
 @media (min-width:1000px){
   .ws-hero{padding:34px 46px}.ws-hero .btn{min-height:54px;padding-inline:28px}
-  .ws-brand .mk{width:52px;height:52px}.wm b{font-size:2.2rem}
+  .ws-brand .brand-img{height:50px}
 }
 @media (max-width:380px){
   .ws-info{grid-template-columns:1fr 1fr 1fr}

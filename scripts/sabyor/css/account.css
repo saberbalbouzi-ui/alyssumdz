@@ -25,6 +25,7 @@
 .abrand,.alogo,.clogo{display:inline-flex;align-items:center;gap:12px;color:var(--tx);line-height:1}
 .mk{width:60px;height:60px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 10px rgba(226,254,23,.35))}
 .wm{display:block;text-align:start}
+.brand-img{display:block;height:56px;width:auto;flex:none}
 .wm b{display:block;font-size:2.5rem;font-weight:800;letter-spacing:.01em;line-height:.95}
 .wm i{display:block;font-style:normal;font-size:.8125rem;letter-spacing:.04em;font-weight:700;margin-block-start:.3rem;white-space:nowrap}
 .alogo{display:flex;justify-content:center;margin:10px auto 20px}
@@ -215,13 +216,13 @@ html[dir=rtl] .reg .pw input:not(:placeholder-shown){padding-left:54px;padding-r
   .acct-body::before{background-size:112% 270px;background-position:-170px -40px}
   .atop{justify-content:space-between;padding:26px clamp(24px,5vw,64px) 0}
   .abrand{display:inline-flex;gap:14px}
-  .abrand .mk{width:46px;height:46px}
+  .abrand .brand-img{height:46px}
   .abrand .wm{display:flex;align-items:center;gap:16px}
   .abrand .wm b{font-size:2.1rem}
   .abrand .wm i{margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--line);font-size:1.02rem;letter-spacing:.04em;font-weight:600}
   .alogo{display:none}
   .clogo{display:flex;margin-block:2px 16px}
-  .clogo .mk{width:64px;height:64px}
+  .clogo .brand-img{height:60px}
   .acct{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(36px,5vw,72px);padding:22px clamp(24px,5vw,64px) 12px;align-items:center}
   .is-account .acct{grid-template-columns:minmax(0,1fr);align-items:start}
   .ahero{align-items:stretch;text-align:start;gap:16px}
