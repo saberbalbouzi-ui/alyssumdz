@@ -25,7 +25,7 @@ res "R6 لا شيء مما كان قائماً قبل التطبيق اختفى 
 [ -s "$OUT/soft-missing.txt" ] && head -8 "$OUT/soft-missing.txt" | cut -c1-200
 # بوابة الحي القديمة تعمل بعد التراجع: مستخدم جديد، portal_request_site القديمة
 $PS -c "insert into auth.users(id,email,email_confirmed_at) values ('99999999-9999-9999-9999-999999999999','rb-user@t.test',now())" >/dev/null
-RB=$($PA -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','99999999-9999-9999-9999-999999999999',true), set_config('request.jwt.claim.role','authenticated',true), set_config('request.jwt.claim.email','rb-user@t.test',true); select (public.portal_request_site('Old Gate','old-gate','physical','platform',null))->>'ok'; commit;" 2>&1 | tail -3 | tr '\n' ' ')
+RB=$($PA -c "begin; set local role authenticated; select set_config('request.jwt.claims', jsonb_build_object('role','authenticated','sub','99999999-9999-9999-9999-999999999999','email','rb-user@t.test')::text, true); select (public.portal_request_site('Old Gate','old-gate','physical','platform',null))->>'ok'; commit;" 2>&1 | tail -3 | tr '\n' ' ')
 res "R7 بوابة portal-core القديمة تعمل بعد التراجع (إنشاء طلب بعنوان)" "$(echo "$RB" | grep -q true && echo PASS || echo FAIL)" "$RB"
 # ── 4ب) إعادة التطبيق بعد التراجع الناعم ────────────────────────────────────────
 { echo "begin; set local lock_timeout='5s';"; cat "$SQLDIR/tenancy-core.sql"; echo "commit;"; } > "$OUT/reapply.sql"

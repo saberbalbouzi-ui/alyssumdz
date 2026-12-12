@@ -20,13 +20,14 @@ create function tt.as(p_who text, p_role text default 'authenticated') returns v
 declare u tt.users;
 begin
   select * into u from tt.users where who = p_who;
-  perform set_config('request.jwt.claim.sub', coalesce(u.id::text, ''), true);
-  perform set_config('request.jwt.claim.email', coalesce(u.email, ''), true);
-  perform set_config('request.jwt.claim.role', p_role, true);
+  -- كما يفعل PostgREST: claims JSON فقط (لا GUCs قديمة)
+  perform set_config('request.jwt.claim.sub', '', true); perform set_config('request.jwt.claim.email', '', true); perform set_config('request.jwt.claim.role', '', true);
+  perform set_config('request.jwt.claims', jsonb_strip_nulls(jsonb_build_object('role', p_role, 'sub', u.id, 'email', u.email, 'aud', 'authenticated', 'user_metadata', jsonb_build_object('lang', null)))::text, true);
   execute format('set local role %I', p_role);
 end $$;
 create function tt.anon() returns void language plpgsql as $$ begin
-  perform set_config('request.jwt.claim.sub', '', true); perform set_config('request.jwt.claim.email', '', true); perform set_config('request.jwt.claim.role', 'anon', true);
+  perform set_config('request.jwt.claim.sub', '', true); perform set_config('request.jwt.claim.email', '', true); perform set_config('request.jwt.claim.role', '', true);
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   set local role anon; end $$;
 -- تنفيذ جملة تحت الدور الحالي: يعيد SQLSTATE عند الخطأ أو rows=N (للتحقق من الحمايات)
 create function tt.dml(p_sql text) returns text language plpgsql as $$ declare n bigint; begin execute p_sql; get diagnostics n = row_count; return 'rows=' || n; exception when others then return sqlstate; end $$;
