@@ -8,7 +8,7 @@ SHIM_PORT=${SHIM_PORT:-55610}; WEB_PORT=${WEB_PORT:-8766}; PGB=$(ls -d /usr/lib/
 for f in shim.pid web.pid; do [ -f "$W/$f" ] && kill "$(cat "$W/$f")" 2>/dev/null || true; done
 [ -d "$W/pg/data" ] && runuser -u postgres -- "$PGB/pg_ctl" -D "$W/pg/data" stop -m fast >/dev/null 2>&1 || true
 mkdir -p "$W"; PGENV="$W/pg.env" PGDIR="$W/pg" bash "$HERE/mkdb.sh" >"$W/mkdb.log" 2>&1
-grep -q "^== platform/supabase/tenancy-core.sql" "$W/mkdb.log" || { echo "فشل بناء القاعدة: $W/mkdb.log"; exit 1; }
+grep -q "^== platform/supabase/admin-console.sql" "$W/mkdb.log" || { echo "فشل بناء القاعدة: $W/mkdb.log"; exit 1; }
 "$PGB/psql" -h "$W/pg" -p 55601 -X -q -U postgres -d t -v ON_ERROR_STOP=1 -f "$HERE/seed.sql" >/dev/null
 SECRET=$(python3 -c 'import secrets;print(secrets.token_hex(32))'); PW=$(python3 -c 'import secrets;print("T-"+secrets.token_urlsafe(9))')
 python3 - "$W" "$PW" <<'PY'

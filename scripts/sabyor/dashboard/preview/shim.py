@@ -256,6 +256,10 @@ class H(BaseHTTPRequestHandler):
         call = f"public.{qi(name)}(" + ",".join(f"{qi(n)} := %s::{t}" for n, t in given) + ")"
         if ret == "void":
             cur.execute(f"select {call}", vals); cur.execute("commit"); return self._send(204)
+        cur.execute("select proretset from pg_proc where oid=%s", (oid,)); is_set = cur.fetchone()[0]
+        if is_set:  # دالة تُرجع مجموعة صفوف: PostgREST يُرجع مصفوفة
+            cur.execute(f"select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) from {call} as r", vals); row = cur.fetchone(); cur.execute("commit")
+            return self._send(200, row[0])
         cur.execute(f"select to_jsonb(r) from {call} as r" if ret not in ("json", "jsonb", "text", "boolean", "integer", "bigint", "uuid") else f"select to_jsonb({call})", vals)
         row = cur.fetchone(); cur.execute("commit")
         return self._send(200, row[0] if row else None)

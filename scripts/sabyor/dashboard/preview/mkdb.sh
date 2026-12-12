@@ -21,7 +21,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 SQL
-for f in platform/sql/schema.sql platform/supabase/portal.sql platform/supabase/portal-core.sql platform/supabase/tenancy-core.sql; do
+for f in platform/sql/schema.sql platform/supabase/portal.sql platform/supabase/portal-core.sql platform/supabase/tenancy-core.sql platform/supabase/admin-console.sql; do
   echo "== $f"; $P -f $R/$f 2>&1 | grep -v "NOTICE\|^$" | head -8
 done
 echo "PORT=$PORT D=$D" > ${PGENV:-/tmp/sabyor-dash-preview.env}

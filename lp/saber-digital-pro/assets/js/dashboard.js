@@ -1,77 +1,159 @@
-/* لوحة المدير العام لـSabyor — بلا مكتبات. كل قسم مربوط بجداول/دوال الخادم الموجودة فعلاً؛ ما لا يدعمه الخادم يُعلَن صراحةً في الواجهة.
-   الحماية الحقيقية في الخادم (RLS + is_saas_admin)؛ الواجهة لا تُخفي شيئاً عن غير المدير بل تُرفَض طلباته. */
+/* لوحة المدير العام لـSabyor — النواة: الجلسة، طبقة الاتصال، الترجمة (ع/FR/EN)، المكوّنات المشتركة، الهيكل والتوجيه.
+   الأقسام في dash-views-*.js وتسجَّل في SBD.V. الحماية الحقيقية في الخادم (RLS + is_saas_admin)؛ الواجهة لا تُخفي شيئاً عن غير المدير بل تُرفض طلباته.
+   قاعدة النصوص: كل نص ظاهر يمرّ عبر دالتي الترجمة t وT (T علامة استخراج) وله ترجمة في dash-i18n.js؛ يتحقق test-dashboard-i18n.js. */
 (function () {
   "use strict";
-  var $ = function (id) { return document.getElementById(id); };
+  var SBD = window.SBD = window.SBD || {};
+  SBD.V = SBD.V || {}; SBD.A = {}; SBD.last = {}; SBD.I18N = window.SBD_I18N || { fr: {}, en: {} };
+  var $ = SBD.$ = function (id) { return document.getElementById(id); };
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ""; };
-  var API = meta("sabyor-api").replace(/\/+$/, ""), KEY = meta("sabyor-key"), SK = "sabyor_admin_session";
-  var S = { cu: [], si: [], pl: [], set: {}, tn: { events: false, tenancy: false }, route: "overview", rev: {}, f: {} };
+  var API = meta("sabyor-api").replace(/\/+$/, ""), KEY = meta("sabyor-key"), SK = "sabyor_admin_session", LK = "sabyor_admin_lang";
+  var LANGS = { ar: { dir: "rtl", loc: "ar-u-nu-latn" }, fr: { dir: "ltr", loc: "fr-FR" }, en: { dir: "ltr", loc: "en-GB" } };
+  var lang = "ar"; try { var sl = localStorage.getItem(LK); if (LANGS[sl]) lang = sl; } catch (e) { /* التخزين محجوب */ }
+  var S = SBD.S = { cu: [], si: [], pl: [], set: {}, tn: { events: false, tenancy: false, audit: false }, f: {}, bell: 0 };
+
+  /* ───── الترجمة ───── */
+  function T(s) { return s; }
+  function t(s, v) {
+    var r = lang === "ar" ? s : ((SBD.I18N[lang] || {})[s] || s);
+    return v ? r.replace(/\{(\w+)\}/g, function (m, k) { return v[k] == null ? m : v[k]; }) : r;
+  }
+  SBD.T = T; SBD.t = t; SBD.lang = function () { return lang; };
 
   /* ───── أدوات ───── */
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function fmt(d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
-  function fday(d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("en-GB"); }
-  function num(v) { return v == null || v === "" ? "—" : Number(v).toLocaleString("en-GB"); }
+  function loc() { return LANGS[lang].loc; }
+  function fmt(d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleString(loc(), { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+  function fday(d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString(loc()); }
+  function num(v) { return v == null || v === "" ? "—" : Number(v).toLocaleString(loc()); }
+  function nz(v) { return v === "" || v == null || !isFinite(Number(v)) ? null : Number(v); }
   function byId(a, id) { for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
-  function ltr(t) { return '<span class="ltr">' + esc(t) + "</span>"; }
+  function ltr(x) { return '<span class="ltr">' + esc(x) + "</span>"; }
+  function short(id) { return String(id || "").slice(0, 8); }
   function hostOf(s) { return s.domain || s.host || (s.sub ? s.sub + ".sabyor.com" : "") || (s.origin || "").replace(/^https?:\/\//, ""); }
-  var ST_SITE = { requested: "قيد الطلب", provisioning: "قيد التجهيز", active: "نشط", suspended: "موقوف", deleting: "قيد الحذف", deleted: "محذوف" };
-  var CL_SITE = { requested: "info", provisioning: "info", active: "ok", suspended: "warn", deleting: "bad", deleted: "bad" };
-  var ST_CUST = { lead: "محتمل", active: "نشط", suspended: "موقوف", churned: "منقطع" };
-  var CL_CUST = { lead: "info", active: "ok", suspended: "warn", churned: "bad" };
-  var ST_OB = { pending: "بانتظار الإرسال", sent: "أُرسل", failed: "فشل", skipped: "تُخطّي" };
-  var CL_OB = { pending: "info", sent: "ok", failed: "bad", skipped: "" };
-  var ST_TK = { new: "جديد", open: "مفتوح", waiting: "بانتظار الرد", resolved: "مُغلق", rejected: "مرفوض" };
-  var DM = { platform: "نطاق المنصة", own: "نطاق مستقل" };
-  var DS = { none: "—", requested: "مطلوب", dns_ready: "DNS جاهز", connected: "متصل", rejected: "مرفوض" };
-  var APIM = { shared: "مشترك", own: "مفتاح خاص", off: "متوقف" };
-  function pill(v, label, cls) { return '<span class="pill ' + (cls || "") + '">' + esc(label == null ? v : label) + "</span>"; }
+  function pill(label, cls) { return '<span class="pill ' + (cls || "") + '">' + esc(label) + "</span>"; }
+  function lbl(map, k) { return map[k] ? t(map[k]) : (k == null || k === "" ? "—" : String(k)); }
+  Object.assign(SBD, { esc: esc, fmt: fmt, fday: fday, num: num, nz: nz, byId: byId, ltr: ltr, short: short, hostOf: hostOf, pill: pill, lbl: lbl });
 
+  var ST_SITE = { requested: T("قيد الطلب"), provisioning: T("قيد التجهيز"), active: T("نشط"), suspended: T("موقوف"), deleting: T("قيد الحذف"), deleted: T("محذوف") };
+  var CL_SITE = { requested: "info", provisioning: "info", active: "ok", suspended: "warn", deleting: "bad", deleted: "bad" };
+  var ST_CUST = { lead: T("محتمل"), active: T("نشط"), suspended: T("موقوف"), churned: T("منقطع") };
+  var CL_CUST = { lead: "info", active: "ok", suspended: "warn", churned: "bad" };
+  var DM = { platform: T("نطاق المنصة"), own: T("نطاق مستقل") };
+  var DS = { none: T("بلا"), requested: T("مطلوب"), dns_ready: T("DNS جاهز"), connected: T("متصل"), rejected: T("مرفوض") };
+  var CL_DS = { none: "", requested: "info", dns_ready: "info", connected: "ok", rejected: "bad" };
+  var APIM = { shared: T("مشترك"), own: T("مفتاح خاص"), off: T("متوقف") };
+  var ST_TK = { new: T("جديد"), open: T("مفتوح"), waiting: T("بانتظار الرد"), resolved: T("مُغلق"), rejected: T("مرفوض") };
+  var ST_OB = { pending: T("بانتظار الإرسال"), sent: T("أُرسل"), failed: T("فشل"), skipped: T("تُخطّي") };
+  var CL_OB = { pending: "info", sent: "ok", failed: "bad", skipped: "" };
+  Object.assign(SBD, { ST_SITE: ST_SITE, CL_SITE: CL_SITE, ST_CUST: ST_CUST, CL_CUST: CL_CUST, DM: DM, DS: DS, CL_DS: CL_DS, APIM: APIM, ST_TK: ST_TK, ST_OB: ST_OB, CL_OB: CL_OB });
+  SBD.opts = function (map) { return Object.keys(map).map(function (k) { return [k, t(map[k])]; }); };
+
+  var ICONS = {
+    home: '<path d="M4 11.500 12 4.500l8 7V20h-5.500v-5.500h-5V20H4z"/>', users: '<circle cx="9" cy="8" r="3.200"/><path d="M3 19c.6-3.400 3-5 6-5s5.400 1.600 6 5"/><circle cx="17" cy="9" r="2.400"/><path d="M17.500 14.200c2.200.2 3.500 1.600 4 4.300"/>',
+    globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.800 5.300 3.800 8.500s-1.300 6.100-3.800 8.500c-2.500-2.400-3.800-5.300-3.800-8.500S9.500 5.900 12 3.500z"/>',
+    card: '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h3"/>', wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H18v3"/><path d="M4 7.500V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.500A2.500 2.500 0 0 1 4 7.500z"/><circle cx="16" cy="13.500" r="1.200"/>',
+    code: '<path d="m8.500 7-5 5 5 5M15.500 7l5 5-5 5M13.500 5l-3 14"/>', grid: '<path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/>',
+    bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/>', chart: '<path d="M5 20V12M12 20V5M19 20v-9"/><path d="M3 20.500h18"/>',
+    team: '<circle cx="12" cy="8" r="3.200"/><path d="M5.500 19.500c.7-3.500 3.200-5.200 6.500-5.200s5.800 1.700 6.500 5.200"/>', shield: '<path d="M12 3.500 19 6v5.500c0 4.300-2.900 7.600-7 9-4.100-1.400-7-4.700-7-9V6z"/><path d="m9 12 2.200 2.200L15.200 10"/>',
+    cog: '<circle cx="12" cy="12" r="3.200"/><path d="M12 3v2.600M12 18.400V21M3 12h2.600M18.400 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>',
+    search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', cal: '<rect x="3.500" y="5" width="17" height="15" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+    out: '<path d="M9 4.500H6.500A2 2 0 0 0 4.500 6.500v11a2 2 0 0 0 2 2H9M15 8l4 4-4 4M19 12H9.500"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    back: '<path d="M10 6l-6 6 6 6M4 12h16"/>', down: '<path d="m6 9 6 6 6-6"/>', dl: '<path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/>', refresh: '<path d="M20 11a8 8 0 1 0-2 5.500M20 4.500V11h-6.500"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>', save: '<path d="M5 4.500h11l3.500 3.500v11.500H5z"/><path d="M8 4.500v5h7v-5M8 19.500v-6h8v6"/>', trash: '<path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 12.500h8L17 7"/>',
+    eye: '<path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3.200"/>', key: '<circle cx="8" cy="14" r="3.800"/><path d="m10.800 11.300 8.700-8.300M16 6.500l2.500 2.500M13.500 9l2 2"/>',
+    layers: '<path d="m12 3.500 8.500 4.300-8.500 4.300-8.500-4.300z"/><path d="m3.500 12 8.500 4.300 8.500-4.300M3.500 16.200l8.500 4.300 8.500-4.300"/>', pulse: '<path d="M3 12h4l2.500-6 4 12 2.500-6H21"/>', warn: '<path d="M12 4.500 21 20H3z"/><path d="M12 10v4.500M12 17.500v.1"/>'
+  };
+  function icon(n, cls) { return '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[n] || "") + "</svg>"; }
+  SBD.icon = icon;
+  var MARK = '<svg class="mk" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 3.500 42 14v20L24 44.500 6 34V14z" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linejoin="round"/><path d="M14.500 19.500 24 25l9.500-5.500M24 25v10.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function brand() { return '<a class="brand" href="#/overview" dir="ltr">' + MARK + '<span class="wm"><b>SABYOR</b><i>' + esc(t("إدارة المنصة")) + "</i></span></a>"; }
+
+  /* ───── واجهة مشتركة ───── */
   var toastT;
-  function toast(t, d, bad) {
-    var el = $("toast"); el.className = "toast" + (bad ? " bad" : ""); el.innerHTML = esc(t) + (d ? "<small>" + esc(d) + "</small>" : ""); el.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, bad ? 7000 : 3200);
-  }
+  function toast(m, d, bad) { var el = $("toast"); el.className = "toast" + (bad ? " bad" : ""); el.innerHTML = esc(m) + (d ? "<small>" + esc(d) + "</small>" : ""); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, bad ? 7000 : 3200); }
   function modal(html) { $("mbox").innerHTML = html; $("mod").hidden = false; var f = $("mbox").querySelector("input,select,textarea"); if (f) f.focus(); }
   function closeModal() { $("mod").hidden = true; $("mbox").innerHTML = ""; }
-  function field(label, name, val, type, opt) {
-    opt = opt || {}; var ro = opt.ro ? " readonly" : "", dir = opt.ltr ? ' dir="ltr"' : "";
-    if (type === "select") return '<label class="fld"><span>' + esc(label) + '</span><select data-f="' + name + '"' + (opt.ro ? " disabled" : "") + ">" + opt.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val == null ? "" : val) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>";
-    if (type === "textarea") return '<label class="fld"><span>' + esc(label) + '</span><textarea data-f="' + name + '"' + dir + ro + ">" + esc(val) + "</textarea></label>";
-    if (type === "check") return '<label class="fld"><span>' + esc(label) + '</span><input type="checkbox" data-f="' + name + '"' + (val ? " checked" : "") + "></label>";
-    return '<label class="fld"><span>' + esc(label) + '</span><input data-f="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '"' + dir + ro + (opt.ph ? ' placeholder="' + esc(opt.ph) + '"' : "") + "></label>";
+  function confirmBox(msg, o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var b = $("cbox"); b.innerHTML = "<h3>" + esc(o.title || t("تأكيد العملية")) + '</h3><p class="cm">' + esc(msg) + '</p><div class="act"><button class="btn ' + (o.danger ? "r" : "") + '" type="button" data-cf="1">' + esc(o.ok || t("تأكيد")) + '</button><button class="btn g" type="button" data-cf="0">' + esc(t("إلغاء")) + "</button></div>";
+      $("cfm").hidden = false; var cb = b.querySelector('[data-cf="0"]'); if (cb) cb.focus();
+      b.onclick = function (e) { var x = e.target.closest("[data-cf]"); if (!x) return; $("cfm").hidden = true; b.onclick = null; res(x.dataset.cf === "1"); };
+    });
   }
-  function formVals(root) {
-    var g = {}; root.querySelectorAll("[data-f]").forEach(function (e) { g[e.dataset.f] = e.type === "checkbox" ? e.checked : e.value.trim(); }); return g;
+  function field(label, name, val, type, o) {
+    o = o || {}; var ro = o.ro ? " readonly" : "", dir = o.ltr ? ' dir="ltr"' : "", h = o.hint ? '<small class="hint">' + esc(o.hint) + "</small>" : "";
+    if (type === "select") return '<label class="fld"><span>' + esc(label) + '</span><select data-f="' + name + '"' + (o.ro ? " disabled" : "") + ">" + o.options.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val == null ? "" : val) ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>" + h + "</label>";
+    if (type === "textarea") return '<label class="fld wide"><span>' + esc(label) + '</span><textarea data-f="' + name + '"' + dir + ro + ">" + esc(val == null ? "" : val) + "</textarea>" + h + "</label>";
+    return '<label class="fld"><span>' + esc(label) + '</span><input data-f="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '"' + dir + ro + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + (o.min != null ? ' min="' + o.min + '"' : "") + ">" + h + "</label>";
   }
+  function tog(label, name, on, hint) { return '<label class="tgl"><span class="tl">' + esc(label) + (hint ? "<small>" + esc(hint) + "</small>" : "") + '</span><input type="checkbox" data-f="' + name + '"' + (on ? " checked" : "") + '><i class="sw" aria-hidden="true"></i></label>'; }
+  function vals(root) { var g = {}; root.querySelectorAll("[data-f]").forEach(function (e) { g[e.dataset.f] = e.type === "checkbox" ? e.checked : e.value.trim(); }); return g; }
+  function card(title, ic, body, o) { o = o || {}; return '<section class="cd' + (o.cls ? " " + o.cls : "") + '"' + (o.form ? ' data-form="' + esc(o.form) + '"' : "") + "><header>" + (ic ? icon(ic) : "") + "<h3>" + esc(title) + "</h3>" + (o.badge || "") + "</header>" + body + "</section>"; }
+  function badge(kind) { return kind === "live" ? '<span class="bdg live">' + esc(t("مُطبَّق في المنصة")) + "</span>" : '<span class="bdg cfg" title="' + esc(t("القيمة تُحفظ في قاعدة البيانات ولم يُربط بها سلوك تنفيذي بعد")) + '">' + esc(t("تهيئة محفوظة — غير مفروضة بعد")) + "</span>"; }
+  function note(html) { return '<div class="note">' + html + "</div>"; }
+  function head(title, sub, acts, back) {
+    return '<div class="ph">' + (back ? '<a class="back" href="' + esc(back[0]) + '">' + icon("back") + "<span>" + esc(back[1]) + "</span></a>" : "") + '<div class="pt"><h1>' + title + "</h1>" + (sub ? '<p class="mut">' + sub + "</p>" : "") + "</div>" + (acts ? '<div class="pa">' + acts + "</div>" : "") + "</div>";
+  }
+  function tabs(base, items, cur) { return '<nav class="tabs" aria-label="' + esc(t("أقسام الصفحة")) + '">' + items.map(function (x) { return '<a class="tab' + (x[0] === cur ? " on" : "") + '" href="#/' + base + (x[0] ? "/" + x[0] : "") + '">' + (x[2] ? icon(x[2]) : "") + "<span>" + esc(x[1]) + "</span></a>"; }).join("") + "</nav>"; }
   function table(cols, rows, empty) {
-    if (!rows.length) return '<div class="card empty">' + esc(empty || "لا بيانات") + "</div>";
+    if (!rows.length) return '<div class="cd empty">' + esc(empty || t("لا بيانات")) + "</div>";
     return '<div class="tw"><table><thead><tr>' + cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+  }
+  var PER = 50;
+  /* جدول بيانات كامل: بحث + مرشّحات + ترقيم + تصدير CSV. cfg: {cols:[{h,f(x),c(x),cls}], q(x), filters:[{k,label,opts,test(x,v)}], go(x), empty, file, extra, sort, ph} */
+  function list(key, items, cfg) {
+    var st = S.f[key] || (S.f[key] = { q: "", pg: 1 }), q = (st.q || "").toLowerCase();
+    var rows = items.filter(function (x) {
+      if (q && String(cfg.q(x)).toLowerCase().indexOf(q) < 0) return false;
+      return (cfg.filters || []).every(function (f) { var v = st[f.k]; return !v || f.test(x, v); });
+    });
+    if (cfg.sort) rows.sort(cfg.sort);
+    var pages = Math.max(1, Math.ceil(rows.length / PER)); if (st.pg > pages) st.pg = pages;
+    var cur = rows.slice((st.pg - 1) * PER, st.pg * PER);
+    SBD.last[key] = { cols: cfg.cols, rows: rows, file: cfg.file || key };
+    var h = '<div class="tb"><label class="sr"><span class="vh">' + esc(t("بحث")) + "</span>" + icon("search") + '<input data-q="' + key + '" placeholder="' + esc(cfg.ph || t("بحث…")) + '" value="' + esc(st.q || "") + '"></label>' +
+      (cfg.filters || []).map(function (f) { return '<label class="sl"><span class="vh">' + esc(f.label) + '</span><select data-flt="' + key + "|" + f.k + '"><option value="">' + esc(f.label) + "</option>" + f.opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(st[f.k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>"; }).join("") +
+      '<span class="cnt">' + esc(t("{n} من {m}", { n: num(rows.length), m: num(items.length) })) + '</span><span class="sp"></span>' + (cfg.extra || "") + '<button class="btn g sm" type="button" data-a="csv" data-v="' + key + '">' + icon("dl") + "<span>" + esc(t("تصدير CSV")) + "</span></button></div>";
+    var body = table(cfg.cols.map(function (c) { return c.h; }), cur.map(function (x) {
+      return "<tr" + (cfg.go ? ' class="row" tabindex="0" data-go="' + esc(cfg.go(x)) + '"' : "") + ">" + cfg.cols.map(function (c) { return "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + c.f(x) + "</td>"; }).join("") + "</tr>";
+    }), cfg.empty);
+    var pg = pages > 1 ? '<div class="pager"><button class="btn g sm" type="button" data-a="pg" data-v="' + key + "|" + (st.pg - 1) + '"' + (st.pg <= 1 ? " disabled" : "") + ">‹</button><span>" + st.pg + " / " + pages + '</span><button class="btn g sm" type="button" data-a="pg" data-v="' + key + "|" + (st.pg + 1) + '"' + (st.pg >= pages ? " disabled" : "") + ">›</button></div>" : "";
+    return h + body + pg;
+  }
+  Object.assign(SBD, { toast: toast, modal: modal, closeModal: closeModal, confirmBox: confirmBox, field: field, tog: tog, vals: vals, card: card, badge: badge, note: note, head: head, tabs: tabs, table: table, list: list });
+
+  function csvOf(key) {
+    var L = SBD.last[key]; if (!L) return;
+    var q = function (v) { v = String(v == null ? "" : v).replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var rows = [L.cols.map(function (c) { return q(c.h); }).join(",")].concat(L.rows.map(function (x) { return L.cols.map(function (c) { return q(c.c ? c.c(x) : c.f(x)); }).join(","); }));
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = L.file + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   }
 
   /* ───── الجلسة وطبقة الاتصال ───── */
   var sess = null;
   function loadSess() { try { sess = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { sess = null; } }
-  function saveSess(s) { sess = s; try { if (s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); } catch (e) { /* التخزين محجوب: تبقى الجلسة في الذاكرة */ } }
+  function saveSess(s) { sess = s; try { if (s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); } catch (e) { /* يبقى في الذاكرة */ } }
   function authHdr(tok) { return { apikey: KEY, Authorization: "Bearer " + (tok || KEY), "Content-Type": "application/json" }; }
   function setFromToken(j) { return { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || "" }; }
   async function signIn(email, pw) {
     var r = await fetch(API + "/auth/v1/token?grant_type=password", { method: "POST", headers: authHdr(), body: JSON.stringify({ email: email, password: pw }) });
     var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || j.message || "بيانات الدخول غير صحيحة");
+    if (!r.ok || !j.access_token) throw new Error(t("بيانات الدخول غير صحيحة"));
     saveSess(setFromToken(j));
   }
   async function refresh() {
-    if (!sess || !sess.rt) throw new Error("انتهت الجلسة");
+    if (!sess || !sess.rt) throw new Error(t("انتهت الجلسة"));
     var r = await fetch(API + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: authHdr(), body: JSON.stringify({ refresh_token: sess.rt }) });
     var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || !j.access_token) { saveSess(null); throw new Error("انتهت الجلسة"); }
-    var e = sess.email; var n = setFromToken(j); if (!n.email) n.email = e; saveSess(n);
+    if (!r.ok || !j.access_token) { saveSess(null); throw new Error(t("انتهت الجلسة")); }
+    var e = sess.email, n = setFromToken(j); if (!n.email) n.email = e; saveSess(n);
   }
   async function req(path, o, retry) {
     o = o || {};
     if (sess && sess.exp - Date.now() < 30000) await refresh();
-    var h = authHdr(sess && sess.at); if (o.prefer) h.Prefer = o.prefer; if (o.count) h.Prefer = (h.Prefer ? h.Prefer + "," : "") + "count=exact";
+    var h = authHdr(sess && sess.at); if (o.prefer) h.Prefer = o.prefer;
     var r = await fetch(API + path, { method: o.method || "GET", headers: h, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
     if (r.status === 401 && !retry && sess) { await refresh(); return req(path, o, true); }
     var txt = await r.text(), j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
@@ -79,325 +161,145 @@
     return j;
   }
   function qs(o) { var p = []; Object.keys(o || {}).forEach(function (k) { p.push(encodeURIComponent(k) + "=" + encodeURIComponent(o[k])); }); return p.length ? "?" + p.join("&") : ""; }
-  var db = {
-    sel: function (t, q) { return req("/rest/v1/" + t + qs(q)); },
-    ins: function (t, row) { return req("/rest/v1/" + t, { method: "POST", body: row, prefer: "return=representation" }); },
-    upd: function (t, col, val, row) { var q = {}; q[col] = "eq." + val; return req("/rest/v1/" + t + qs(q), { method: "PATCH", body: row, prefer: "return=representation" }); },
-    up: function (t, row) { return req("/rest/v1/" + t, { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=representation" }); },
-    del: function (t, col, val) { var q = {}; q[col] = "eq." + val; return req("/rest/v1/" + t + qs(q), { method: "DELETE", prefer: "return=representation" }); },
-    rpc: function (fn, args) { return req("/rest/v1/rpc/" + fn, { method: "POST", body: args || {} }); }
+  var db = SBD.db = {
+    sel: function (tb, q) { return req("/rest/v1/" + tb + qs(q)); },
+    ins: function (tb, row) { return req("/rest/v1/" + tb, { method: "POST", body: row, prefer: "return=representation" }); },
+    upd: function (tb, col, val, row) { var q = {}; q[col] = "eq." + val; return req("/rest/v1/" + tb + qs(q), { method: "PATCH", body: row, prefer: "return=representation" }); },
+    up: function (tb, row) { return req("/rest/v1/" + tb, { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=representation" }); },
+    del: function (tb, col, val) { var q = {}; q[col] = "eq." + val; return req("/rest/v1/" + tb + qs(q), { method: "DELETE", prefer: "return=representation" }); },
+    rpc: function (fn, args) { return req("/rest/v1/rpc/" + fn, { method: "POST", body: args || {} }); },
+    fn: function (name, body) { return req("/functions/v1/" + name, { method: "POST", body: body || {} }); }
   };
+  SBD.session = function () { return sess; };
 
-  /* ───── تحميل البيانات المشتركة ───── */
   async function loadCore() {
-    var R = await Promise.all([
-      db.sel("saas_customers", { select: "*", order: "created_at.desc", limit: 1000 }),
-      db.sel("saas_sites", { select: "*", order: "created_at.desc", limit: 2000 }),
-      db.sel("saas_plans", { select: "*", order: "sort.asc" }),
-      db.sel("saas_settings", { select: "*" })
-    ]);
+    var R = await Promise.all([db.sel("saas_customers", { select: "*", order: "created_at.desc", limit: 2000 }), db.sel("saas_sites", { select: "*", order: "created_at.desc", limit: 5000 }), db.sel("saas_plans", { select: "*", order: "sort.asc" }), db.sel("saas_settings", { select: "*" })]);
     S.cu = R[0]; S.si = R[1]; S.pl = R[2]; S.set = {}; R[3].forEach(function (x) { S.set[x.key] = x.value; });
     S.tn.tenancy = S.cu.length ? ("tenant_managed" in S.cu[0]) : (S.si.length ? ("lifecycle_managed" in S.si[0]) : false);
-    try { await db.sel("saas_site_events", { select: "id", limit: 1 }); S.tn.events = true; } catch (e) { S.tn.events = false; }
+    var probe = async function (tb, flag) { try { await db.sel(tb, { select: "id", limit: 1 }); S.tn[flag] = true; } catch (e) { S.tn[flag] = false; } };
+    await Promise.all([probe("saas_site_events", "events"), probe("saas_admin_audit", "audit")]);
   }
-  function planOpts(withEmpty) { var o = withEmpty ? [["", "—"]] : []; S.pl.forEach(function (p) { o.push([p.plan, p.label || p.plan]); }); return o; }
-  function planLabel(k) { var p = null; S.pl.forEach(function (x) { if (x.plan === k) p = x; }); return p ? (p.label || p.plan) : (k || "—"); }
-  function custName(id) { var c = byId(S.cu, id); return c ? c.name : "—"; }
-  function siteCount(cid) { return S.si.filter(function (s) { return s.customer_id === cid && s.status !== "deleted"; }).length; }
+  SBD.loadCore = loadCore;
+  SBD.planOpts = function (withEmpty) { var o = withEmpty ? [["", "—"]] : []; S.pl.forEach(function (p) { o.push([p.plan, p.label || p.plan]); }); return o; };
+  SBD.planLabel = function (k) { var p = null; S.pl.forEach(function (x) { if (x.plan === k) p = x; }); return p ? (p.label || p.plan) : (k || "—"); };
+  SBD.custName = function (id) { var c = byId(S.cu, id); return c ? c.name : "—"; };
+  SBD.siteName = function (id) { var s = byId(S.si, id); return s ? s.name : "—"; };
+  SBD.siteCount = function (cid) { return S.si.filter(function (s) { return s.customer_id === cid && s.status !== "deleted"; }).length; };
+  SBD.statusPill = function (map, cl, k) { return pill(lbl(map, k), cl[k]); };
+  SBD.putSetting = async function (k, v) { await db.up("saas_settings", { key: k, value: v, updated_at: new Date().toISOString() }); S.set[k] = v; };
+  SBD.errText = function (e) { var m = (e && e.message) || ""; var map = { owner_only: t("هذه العملية للمالك فقط"), last_owner: t("لا يمكن إزالة آخر مالك"), cannot_remove_self: t("لا يمكنك إزالة نفسك"), invalid_email: t("بريد غير صالح"), invalid_role: t("دور غير معروف") }; return map[m] || (/duplicate|unique|23505/i.test(m + (e && e.code || "")) ? t("القيمة مستعملة لسجل آخر") : m); };
 
-  /* ───── الأقسام ───── */
-  var VIEWS = {};
-
-  VIEWS.overview = async function () {
-    await loadCore();
-    var R = await Promise.all([db.rpc("saas_stats", { p_days: 30 }), db.rpc("saas_stats2").catch(function () { return {}; })]);
-    var st = R[0], s2 = R[1] || {}, sites = st.sites || {}, cu = st.customers || {}, tk = st.tickets || {};
-    var by = sites.by_status || {};
-    var kp = [["#/sites", sites.total, "المواقع (غير المحذوفة)"], ["#/merchants", cu.total, "التجار"], ["#/sites", by.active || 0, "مواقع نشطة"], ["#/sites", (by.requested || 0) + (by.provisioning || 0), "طلبات مواقع بانتظار التفعيل"],
-      ["#/sites", by.suspended || 0, "مواقع موقوفة"], ["#/billing", s2.closing_7d || 0, "تنتهي خلال 7 أيام"], ["#/notices", s2.pending_notices || 0, "إشعارات بانتظار الإرسال"], ["#/notices", s2.failed_notices || 0, "إشعارات فاشلة"],
-      ["#/billing", tk.unread || 0, "تذاكر غير مقروءة"]];
-    var html = '<div class="kpis">' + kp.map(function (k) { return '<a class="kpi" href="' + k[0] + '"><div class="n">' + num(k[1]) + '</div><div class="l">' + esc(k[2]) + "</div></a>"; }).join("") + "</div>";
-    function bars(title, obj, labels) {
-      var ks = Object.keys(obj || {}), mx = Math.max.apply(null, ks.map(function (k) { return obj[k]; }).concat([1]));
-      return '<div class="card"><h3>' + esc(title) + "</h3>" + (ks.length ? '<div class="bars">' + ks.map(function (k) { return '<div class="bar"><span>' + esc((labels && labels[k]) || k) + '</span><span class="tr"><i data-w="' + Math.round(100 * obj[k] / mx) + '"></i></span><b>' + num(obj[k]) + "</b></div>"; }).join("") + "</div>" : '<div class="mut">لا بيانات</div>') + "</div>";
-    }
-    html += '<div class="grid2">' + bars("المواقع حسب الحالة", by, ST_SITE) + bars("المواقع حسب الباقة", s2.by_plan, null) + bars("التجار حسب الحالة", cu.by_status, ST_CUST) + "</div>";
-    if (!S.tn.tenancy) html += '<div class="note"><b>وحدة المستأجرين غير مفعّلة بعد في قاعدة البيانات:</b> حدود الباقات (عدد المواقع) وسجل التدقيق ودورة حياة المواقع تظهر عند تطبيق ترحيل tenancy-core.</div>';
-    return html;
-  };
-  VIEWS.overview.after = function () { document.querySelectorAll(".bar i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; }); };
-
-  VIEWS.merchants = async function () {
-    await loadCore();
-    var q = (S.f.mq || "").toLowerCase(), list = S.cu.filter(function (c) { return !q || [c.name, c.email, c.phone, c.handle].join(" ").toLowerCase().indexOf(q) >= 0; });
-    var cols = ["التاجر", "التواصل", "الباقة", "الحالة"].concat(S.tn.tenancy ? ["المقبض"] : []).concat(["المواقع", "أُنشئ"]);
-    var rows = list.map(function (c) {
-      return '<tr class="row" tabindex="0" data-a="cust" data-v="' + esc(c.id) + '"><td class="b">' + esc(c.name) + "</td><td>" + ltr(c.email || c.phone || "—") + "</td><td>" + esc(planLabel(c.plan)) + "</td><td>" + pill(c.status, ST_CUST[c.status], CL_CUST[c.status]) + "</td>" +
-        (S.tn.tenancy ? "<td>" + (c.handle ? ltr(c.handle) : "—") + "</td>" : "") + "<td>" + siteCount(c.id) + "</td><td>" + fday(c.created_at) + "</td></tr>";
-    });
-    return '<div class="tb"><input id="mq" placeholder="بحث بالاسم أو البريد أو الهاتف" value="' + esc(S.f.mq || "") + '"><span class="mut sm">' + list.length + ' من ' + S.cu.length + '</span><span class="sp"></span><button class="btn" data-a="newcust" type="button">إضافة تاجر</button></div>' + table(cols, rows, "لا تجار مطابقون");
-  };
-
-  function custModal(id) {
-    var c = id ? byId(S.cu, id) : { name: "", email: "", phone: "", plan: "free", status: "active", notes: "" }; if (!c) return;
-    var ss = id ? S.si.filter(function (s) { return s.customer_id === id; }) : [];
-    var h = "<h3>" + (id ? "التاجر: " + esc(c.name) : "تاجر جديد") + '</h3><div class="fr">' + field("الاسم", "name", c.name) + field("البريد", "email", c.email, "email", { ltr: 1 }) + field("الهاتف", "phone", c.phone, "tel", { ltr: 1 }) +
-      field("الباقة", "plan", c.plan, "select", { options: planOpts() }) + field("الحالة", "status", c.status, "select", { options: Object.keys(ST_CUST).map(function (k) { return [k, ST_CUST[k]]; }) });
-    if (S.tn.tenancy && id) h += field("حدّ المواقع (تجاوز يدوي، فارغ = حسب الباقة)", "sites_limit_override", c.sites_limit_override, "number") + field("المقبض (للقراءة)", "handle", c.handle || "", "text", { ro: 1, ltr: 1 });
-    h += "</div>" + field("ملاحظات", "notes", c.notes, "textarea");
-    if (id) {
-      h += '<h3 class="sm">مواقع التاجر (' + ss.length + ")</h3>" + (ss.length ? ss.map(function (s) { return '<div class="card" data-a="site" data-v="' + esc(s.id) + '" role="button" tabindex="0"><b>' + esc(s.name) + "</b> " + pill(s.status, ST_SITE[s.status], CL_SITE[s.status]) + " " + ltr(hostOf(s)) + "</div>"; }).join("") : '<div class="mut sm">لا مواقع</div>');
-    }
-    h += '<div class="act"><button class="btn" type="button" data-a="savecust" data-v="' + esc(id || "") + '">حفظ</button>' + (id ? '<button class="btn g" type="button" data-a="newsite" data-v="' + esc(id) + '">إنشاء موقع لهذا التاجر</button>' : "") + '<button class="btn g" type="button" data-a="close">إغلاق</button></div>';
-    modal(h);
-  }
-  async function saveCust(id) {
-    var g = formVals($("mbox")); if (!g.name) return toast("الاسم مطلوب", "", true);
-    var row = { name: g.name, email: g.email || null, phone: g.phone || null, plan: g.plan || "free", status: g.status, notes: g.notes };
-    if (id && S.tn.tenancy) row.sites_limit_override = g.sites_limit_override === "" || g.sites_limit_override == null ? null : parseInt(g.sites_limit_override, 10);
-    try { if (id) await db.upd("saas_customers", "id", id, row); else await db.ins("saas_customers", row); } catch (e) { return toast("تعذّر الحفظ", e.message, true); }
-    closeModal(); toast("تم الحفظ"); render();
-  }
-
-  VIEWS.sites = async function () {
-    await loadCore();
-    var q = (S.f.sq || "").toLowerCase(), st = S.f.sst || "", list = S.si.filter(function (s) { return (!st || s.status === st) && (!q || [s.name, s.sub, s.origin, s.domain, custName(s.customer_id)].join(" ").toLowerCase().indexOf(q) >= 0); });
-    var rows = list.map(function (s) {
-      return '<tr class="row" tabindex="0" data-a="site" data-v="' + esc(s.id) + '"><td class="b">' + esc(s.name) + "</td><td>" + ltr(hostOf(s) || "—") + "</td><td>" + esc(custName(s.customer_id)) + "</td><td>" + esc(DM[s.domain_mode] || "") + " " + (s.domain_status && s.domain_status !== "none" ? pill(s.domain_status, DS[s.domain_status]) : "") + "</td><td>" + pill(s.status, ST_SITE[s.status], CL_SITE[s.status]) + "</td><td>" + esc(planLabel(s.plan)) + "</td><td>" + fday(s.sub_ends_at) + "</td><td>" + fday(s.last_seen) + "</td></tr>";
-    });
-    return '<div class="tb"><input id="sq" placeholder="بحث باسم الموقع أو العنوان أو التاجر" value="' + esc(S.f.sq || "") + '"><select id="sst"><option value="">كل الحالات</option>' + Object.keys(ST_SITE).map(function (k) { return '<option value="' + k + '"' + (st === k ? " selected" : "") + ">" + ST_SITE[k] + "</option>"; }).join("") + '</select><span class="mut sm">' + list.length + ' من ' + S.si.length + '</span><span class="sp"></span><button class="btn" type="button" data-a="newsite">موقع جديد</button></div>' +
-      table(["الموقع", "العنوان", "التاجر", "النطاق", "الحالة", "الباقة", "ينتهي الاشتراك", "آخر نشاط"], rows, "لا مواقع مطابقة");
-  };
-  function siteModal(id, cid) {
-    var s = id ? byId(S.si, id) : { name: "", sub: "", origin: "", domain: "", domain_mode: "platform", domain_status: "none", status: "requested", plan: "free", notes: "", customer_id: cid || "", api_mode: "shared", sub_ends_at: null }; if (!s) return;
-    var cust = [["", "— بلا تاجر —"]].concat(S.cu.map(function (c) { return [c.id, c.name]; }));
-    var h = "<h3>" + (id ? "الموقع: " + esc(s.name) : "موقع جديد") + '</h3><div class="fr">' + field("اسم الموقع", "name", s.name) + field("المعرّف الفرعي (لاتيني: sub)", "sub", s.sub, "text", { ltr: 1, ph: "boutique" }) + field("عنوان اللوحة (origin)", "origin", s.origin, "text", { ltr: 1 }) +
-      field("التاجر", "customer_id", s.customer_id, "select", { options: cust }) + field("الحالة", "status", s.status, "select", { options: Object.keys(ST_SITE).map(function (k) { return [k, ST_SITE[k]]; }) }) + field("الباقة", "plan", s.plan, "select", { options: planOpts(true) }) +
-      field("نوع النطاق", "domain_mode", s.domain_mode, "select", { options: Object.keys(DM).map(function (k) { return [k, DM[k]]; }) }) + field("النطاق المستقل", "domain", s.domain, "text", { ltr: 1 }) +
-      field("حالة النطاق", "domain_status", s.domain_status, "select", { options: Object.keys(DS).map(function (k) { return [k, k === "none" ? "بلا" : DS[k]]; }) }) + field("نمط API", "api_mode", s.api_mode, "select", { options: Object.keys(APIM).map(function (k) { return [k, APIM[k]]; }) }) +
-      field("ينتهي الاشتراك", "sub_ends_at", s.sub_ends_at ? String(s.sub_ends_at).slice(0, 10) : "", "date") + "</div>" + field("ملاحظات", "notes", s.notes, "textarea");
-    if (id) h += '<p class="mut sm">أُنشئ ' + fmt(s.created_at) + (s.activated_at ? " · فُعّل " + fmt(s.activated_at) : "") + (s.last_seen ? " · آخر نشاط " + fmt(s.last_seen) : "") + "</p>";
-    h += '<div class="act"><button class="btn" type="button" data-a="savesite" data-v="' + esc(id || "") + '">حفظ</button>' + (id && s.status !== "active" ? '<button class="btn g" type="button" data-a="activate" data-v="' + esc(id) + '">تفعيل الموقع الآن</button>' : "") + '<button class="btn g" type="button" data-a="close">إغلاق</button></div>';
-    modal(h);
-  }
-  async function saveSite(id) {
-    var g = formVals($("mbox")); if (!g.name) return toast("اسم الموقع مطلوب", "", true);
-    var row = { name: g.name, sub: g.sub ? g.sub.toLowerCase() : null, origin: g.origin ? g.origin.replace(/\/+$/, "").toLowerCase() : null, customer_id: g.customer_id || null, status: g.status, plan: g.plan || null,
-      domain_mode: g.domain_mode, domain: g.domain ? g.domain.toLowerCase() : null, domain_status: g.domain_status, api_mode: g.api_mode, notes: g.notes, sub_ends_at: g.sub_ends_at ? new Date(g.sub_ends_at + "T23:59:59").toISOString() : null };
-    try { if (id) await db.upd("saas_sites", "id", id, row); else await db.ins("saas_sites", row); }
-    catch (e) { return toast("تعذّر الحفظ", /duplicate|unique|23505/i.test(e.message + (e.code || "")) ? "المعرّف أو العنوان مستعمل لموقع آخر" : e.message, true); }
-    closeModal(); toast("تم الحفظ"); render();
-  }
-
-  VIEWS.plans = async function () {
-    await loadCore();
-    var rows = S.pl.map(function (p) {
-      var n = S.si.filter(function (s) { return s.plan === p.plan && s.status !== "deleted"; }).length;
-      return '<tr class="row" tabindex="0" data-a="plan" data-v="' + esc(p.plan) + '"><td class="b">' + esc(p.label || p.plan) + "</td><td>" + ltr(p.plan) + "</td><td>" + (p.price == null ? "—" : num(p.price)) + "</td><td>" + (p.max_sites == null ? "—" : num(p.max_sites)) + "</td><td>" + num(p.text_credits) + " / " + num(p.image_credits) + "</td><td>" + num(p.period_days) + "</td><td>" + n + "</td><td>" + pill(p.active, p.active ? "مفعّلة" : "معطّلة", p.active ? "ok" : "warn") + "</td></tr>";
-    });
-    var soon = Date.now() + 14 * 864e5;
-    var subs = S.si.filter(function (s) { return s.status !== "deleted" && s.sub_ends_at; }).sort(function (a, b) { return new Date(a.sub_ends_at) - new Date(b.sub_ends_at); }).map(function (s) {
-      var d = new Date(s.sub_ends_at).getTime(), left = Math.ceil((d - Date.now()) / 864e5), cl = d < Date.now() ? "bad" : (d < soon ? "warn" : "ok");
-      return "<tr><td class=\"b\">" + esc(s.name) + "</td><td>" + esc(custName(s.customer_id)) + "</td><td>" + esc(planLabel(s.plan)) + "</td><td>" + fday(s.sub_ends_at) + "</td><td>" + pill(left, left < 0 ? "منتهٍ منذ " + (-left) + " يوماً" : "بقي " + left + " يوماً", cl) + '</td><td><button class="btn g sm" type="button" data-a="extend" data-v="' + esc(s.id) + '">تمديد 30 يوماً</button></td></tr>';
-    });
-    return '<div class="tb"><span class="mut sm">اضغط صفاً لتعديل الباقة. أعمدة السعر والحدود تُقرأ من جدول الباقات مباشرة.</span><span class="sp"></span><button class="btn" type="button" data-a="newplan">باقة جديدة</button></div>' +
-      table(["الباقة", "المفتاح", "السعر", "حدّ المواقع", "رصيد نص / صور", "مدة الدورة (يوم)", "مواقع عليها", "الحالة"], rows, "لا باقات") +
-      '<h3 class="sec">اشتراكات المواقع</h3>' + table(["الموقع", "التاجر", "الباقة", "ينتهي في", "المتبقي", ""], subs, "لا مواقع لها تاريخ انتهاء اشتراك");
-  };
-  function planModal(key) {
-    var p = key ? S.pl.filter(function (x) { return x.plan === key; })[0] : { plan: "", label: "", price: "", max_sites: "", text_credits: 0, image_credits: 0, period_days: "", inactive_days: "", note: "", active: true, sort: (S.pl.length + 1) * 10 }; if (!p) return;
-    modal("<h3>" + (key ? "الباقة: " + esc(p.label || p.plan) : "باقة جديدة") + '</h3><div class="fr">' + field("المفتاح (لاتيني، لا يُغيَّر لاحقاً)", "plan", p.plan, "text", { ltr: 1, ro: !!key }) + field("الاسم", "label", p.label) + field("السعر", "price", p.price, "number") +
-      field("حدّ المواقع (فارغ = بلا حدّ / اتفاق)", "max_sites", p.max_sites, "number") + field("رصيد النص", "text_credits", p.text_credits, "number") + field("رصيد الصور", "image_credits", p.image_credits, "number") + field("مدة الدورة (يوم)", "period_days", p.period_days, "number") +
-      field("مهلة الخمول (يوم)", "inactive_days", p.inactive_days, "number") + field("الترتيب", "sort", p.sort, "number") + field("مفعّلة", "active", p.active, "check") + "</div>" + field("ملاحظة", "note", p.note, "textarea") +
-      '<div class="act"><button class="btn" type="button" data-a="saveplan" data-v="' + esc(key || "") + '">حفظ</button>' + (key ? '<button class="btn r" type="button" data-a="delplan" data-v="' + esc(key) + '">حذف الباقة</button>' : "") + '<button class="btn g" type="button" data-a="close">إغلاق</button></div>');
-  }
-  async function savePlan(key) {
-    var g = formVals($("mbox")), n = function (v) { return v === "" || v == null ? null : Number(v); };
-    if (!key && !/^[a-z][a-z0-9_]{1,30}$/.test(g.plan || "")) return toast("المفتاح لاتيني صغير (حروف وأرقام و_)", "", true);
-    if (!g.label) return toast("اسم الباقة مطلوب", "", true);
-    var row = { label: g.label, price: n(g.price), max_sites: n(g.max_sites), text_credits: n(g.text_credits) || 0, image_credits: n(g.image_credits) || 0, period_days: n(g.period_days), inactive_days: n(g.inactive_days), note: g.note || "", active: !!g.active, sort: n(g.sort) || 0 };
-    try { if (key) await db.upd("saas_plans", "plan", key, row); else { row.plan = g.plan; await db.ins("saas_plans", row); } } catch (e) { return toast("تعذّر الحفظ", e.message, true); }
-    closeModal(); toast("تم حفظ الباقة"); render();
-  }
-  async function extendSub(id) {
-    var s = byId(S.si, id); if (!s) return; var base = Math.max(Date.now(), s.sub_ends_at ? new Date(s.sub_ends_at).getTime() : 0);
-    try { await db.upd("saas_sites", "id", id, { sub_ends_at: new Date(base + 30 * 864e5).toISOString() }); } catch (e) { return toast("تعذّر التمديد", e.message, true); }
-    toast("تم التمديد 30 يوماً"); render();
-  }
-
-  VIEWS.wallets = async function () {
-    await loadCore();
-    var live = S.si.filter(function (s) { return s.status !== "deleted"; }), tt = 0, ti = 0; live.forEach(function (s) { tt += s.ai_text_left || 0; ti += s.ai_image_left || 0; });
-    var rows = live.map(function (s) {
-      return '<tr><td class="b">' + esc(s.name) + "</td><td>" + esc(custName(s.customer_id)) + "</td><td>" + num(s.ai_text_left) + "</td><td>" + num(s.ai_image_left) + "</td><td>" + esc(APIM[s.api_mode] || s.api_mode) + '</td><td><button class="btn g sm" type="button" data-a="topup" data-v="' + esc(s.id) + '">شحن رصيد</button></td></tr>';
-    });
-    return '<div class="kpis"><div class="kpi"><div class="n">' + num(tt) + '</div><div class="l">مجموع رصيد النص</div></div><div class="kpi"><div class="n">' + num(ti) + '</div><div class="l">مجموع رصيد الصور</div></div><div class="kpi"><div class="n">' + live.length + '</div><div class="l">محافظ مواقع</div></div></div>' +
-      '<div class="note"><b>المتاح هنا:</b> أرصدة خدمات الذكاء لكل موقع (نص/صور) من جدول المواقع، مع الشحن عبر دالة <span class="ltr">saas_ai_topup</span>. <b>غير مربوط بعد:</b> المحفظة المالية للمنصة (الإيداع والسحب والاعتماد) تُدار عبر خدمة <span class="ltr">platform-admin</span> غير متصلة بهذه اللوحة في هذه النسخة.</div>' +
-      table(["الموقع", "التاجر", "رصيد النص", "رصيد الصور", "نمط API", ""], rows, "لا مواقع");
-  };
-  function topupModal(id) {
-    var s = byId(S.si, id); if (!s) return;
-    modal("<h3>شحن رصيد: " + esc(s.name) + '</h3><p class="mut sm">الرصيد الحالي: نص ' + num(s.ai_text_left) + " · صور " + num(s.ai_image_left) + '. أدخل القيمة المضافة (يمكن أن تكون سالبة للخصم).</p><div class="fr">' + field("رصيد النص", "t", 0, "number") + field("رصيد الصور", "i", 0, "number") + '</div><div class="act"><button class="btn" type="button" data-a="dotopup" data-v="' + esc(id) + '">تنفيذ</button><button class="btn g" type="button" data-a="close">إلغاء</button></div>');
-  }
-
-  VIEWS.billing = async function () {
-    await loadCore();
-    var tks = await db.sel("saas_tickets", { select: "*", kind: "eq.billing", order: "created_at.desc", limit: 200 });
-    var soon = Date.now() + 14 * 864e5, due = S.si.filter(function (s) { return s.status !== "deleted" && s.sub_ends_at && new Date(s.sub_ends_at).getTime() < soon; }).sort(function (a, b) { return new Date(a.sub_ends_at) - new Date(b.sub_ends_at); });
-    var drows = due.map(function (s) {
-      var d = new Date(s.sub_ends_at).getTime(), left = Math.ceil((d - Date.now()) / 864e5);
-      return '<tr><td class="b">' + esc(s.name) + "</td><td>" + esc(custName(s.customer_id)) + "</td><td>" + esc(planLabel(s.plan)) + "</td><td>" + fday(s.sub_ends_at) + "</td><td>" + pill(left, left < 0 ? "منتهٍ" : "بقي " + left + " يوماً", left < 0 ? "bad" : "warn") + '</td><td><button class="btn g sm" type="button" data-a="extend" data-v="' + esc(s.id) + '">تمديد 30 يوماً</button></td></tr>';
-    });
-    var trows = tks.map(function (t) {
-      var done = t.status === "resolved" || t.status === "rejected";
-      return "<tr><td>" + num(t.num) + '</td><td class="b">' + esc(t.subject) + "</td><td>" + esc(custName(t.customer_id)) + "</td><td>" + pill(t.status, ST_TK[t.status], done ? "ok" : "info") + "</td><td>" + fmt(t.created_at) + "</td><td>" + (done ? "" : '<button class="btn g sm" type="button" data-a="tkdone" data-v="' + esc(t.id) + '">تمّت المعالجة</button>') + "</td></tr>";
-    });
-    return '<div class="note"><b>حدود هذا القسم:</b> لا يوجد في قاعدة البيانات كيان فواتير (فاتورة/دفعة). الفوترة هنا = تجديدات الاشتراك (تاريخ انتهاء كل موقع) + تذاكر النوع <span class="ltr">billing</span>. إصدار الفواتير وتسجيل المدفوعات غير مدعومين بعد.</div>' +
-      '<h3 class="sec">اشتراكات تنتهي خلال 14 يوماً أو منتهية (' + due.length + ")</h3>" + table(["الموقع", "التاجر", "الباقة", "ينتهي في", "الحالة", ""], drows, "لا اشتراكات قريبة الانتهاء") +
-      '<h3 class="sec">تذاكر الفوترة (' + tks.length + ")</h3>" + table(["#", "الموضوع", "التاجر", "الحالة", "التاريخ", ""], trows, "لا تذاكر فوترة");
-  };
-
-  VIEWS.api = async function () {
-    await loadCore();
-    var rows = S.si.filter(function (s) { return s.status !== "deleted"; }).map(function (s) {
-      var tok = s.api_token || "", shown = S.rev[s.id] ? tok : (tok ? tok.slice(0, 4) + "••••••••" + tok.slice(-4) : "—");
-      return '<tr><td class="b">' + esc(s.name) + "</td><td>" + esc(custName(s.customer_id)) + "</td><td>" + pill(s.api_mode, APIM[s.api_mode] || s.api_mode, s.api_mode === "shared" ? "ok" : (s.api_mode === "off" ? "warn" : "info")) + '</td><td><span class="mono">' + esc(shown) + '</span></td><td><button class="btn g sm" type="button" data-a="rev" data-v="' + esc(s.id) + '">' + (S.rev[s.id] ? "إخفاء" : "إظهار") + '</button> <button class="btn r sm" type="button" data-a="rot" data-v="' + esc(s.id) + '">تدوير الرمز</button></td></tr>';
-    });
-    return '<div class="note">رموز API تُخزَّن لكل موقع؛ التدوير يوقف الرمز القديم فوراً. نمط API يُعدَّل من نافذة الموقع (قسم المواقع).</div>' + table(["الموقع", "التاجر", "النمط", "الرمز", ""], rows, "لا مواقع");
-  };
-
-  VIEWS.notices = async function () {
-    var st = S.f.ost || "", q = { select: "*", order: "id.desc", limit: 300 }; if (st) q.status = "eq." + st;
-    var ob = await db.sel("saas_outbox", q); await loadCoreLite();
-    var rows = ob.map(function (o) {
-      return "<tr><td>" + num(o.id) + "</td><td>" + esc(o.kind) + "</td><td>" + esc(o.channel) + "</td><td>" + ltr(o.to_addr || "—") + "</td><td>" + esc(o.subject || "") + "</td><td>" + pill(o.status, ST_OB[o.status], CL_OB[o.status]) + (o.error ? '<div class="sm mut">' + esc(o.error) + "</div>" : "") + "</td><td>" + num(o.attempts) + "</td><td>" + fmt(o.created_at) + '</td><td><button class="btn g sm" type="button" data-a="obretry" data-v="' + o.id + '">إعادة</button> <button class="btn g sm" type="button" data-a="obskip" data-v="' + o.id + '">تخطّي</button> <button class="btn r sm" type="button" data-a="obdel" data-v="' + o.id + '">حذف</button></td></tr>';
-    });
-    return '<div class="tb"><select id="ost"><option value="">كل الحالات</option>' + Object.keys(ST_OB).map(function (k) { return '<option value="' + k + '"' + (st === k ? " selected" : "") + ">" + ST_OB[k] + "</option>"; }).join("") + '</select><span class="mut sm">' + ob.length + ' إشعار</span><span class="sp"></span><button class="btn" type="button" data-a="sendnow">إرسال الآن</button></div>' +
-      '<div class="note">«إرسال الآن» يستدعي الدالة <span class="ltr">saas-notify</span> (بريد وواتساب). إن لم تكن الدالة منشورة في هذه البيئة تظهر رسالة الفشل كما هي؛ لا يُعرض نجاح وهمي.</div>' + table(["#", "النوع", "القناة", "إلى", "الموضوع", "الحالة", "محاولات", "التاريخ", ""], rows, "لا إشعارات");
-  };
-  async function loadCoreLite() { if (!S.cu.length && !S.si.length) await loadCore(); }
-
-  var SET_LBL = { lifecycle: "تنبيهات دورة الاشتراك:", notify: "قنوات الإشعارات:", templates: "قوالب الرسائل:" };
-  VIEWS.settings = async function () {
-    await loadCore();
-    var keys = Object.keys(S.set).sort(), h = '<div class="note">القيم تُحفظ في جدول <span class="ltr">saas_settings</span> وتُقرأ من الخادم عند التشغيل. أي تعديل يسري على كل التجار.</div>';
-    if (S.set.tenancy) {
-      var t = S.set.tenancy, labels = { inactive_days: "أيام الخمول قبل التنبيه", grace_days: "مهلة السماح بعد التنبيه (يوم)", final_warn_days: "التنبيه الأخير قبل الحذف (يوم)", redirect_days: "مدة بقاء التحويل بعد إعادة التسمية (يوم)", rename_cap: "حدّ تغيير الاسم لكل 30 يوماً", retention_days: "مدة الاحتفاظ بالمؤرشف (يوم)" };
-      h += '<div class="card"><h3>سياسة المستأجرين والخمول</h3><div class="fr" id="f-tenancy">' + Object.keys(labels).filter(function (k) { return k in t; }).map(function (k) { return field(labels[k], k, t[k], "number"); }).join("") + '</div><div class="act"><button class="btn" type="button" data-a="savetn">حفظ السياسة</button></div></div>';
-    }
-    keys.filter(function (k) { return k !== "tenancy"; }).forEach(function (k) {
-      h += '<div class="card"><h3>' + esc(SET_LBL[k] || "") + " " + ltr(k) + '</h3><label class="fld"><span>القيمة (JSON)</span><textarea class="mono" data-json="' + esc(k) + '" dir="ltr" rows="7">' + esc(JSON.stringify(S.set[k], null, 2)) + '</textarea></label><div class="act"><button class="btn" type="button" data-a="savejson" data-v="' + esc(k) + '">حفظ</button></div></div>';
-    });
-    return h;
-  };
-  async function putSetting(k, v) { try { await db.up("saas_settings", { key: k, value: v, updated_at: new Date().toISOString() }); S.set[k] = v; toast("تم الحفظ"); } catch (e) { toast("تعذّر الحفظ", e.message, true); } }
-
-  VIEWS.audit = async function () {
-    await loadCore();
-    var h = '<div class="note"><b>نطاق السجل:</b> يعرض أحداث دورة حياة المواقع التي تُسجَّلها دوال الخادم (تنبيه، أرشفة، حذف، استعادة، إعادة تسمية). تعديلات المدير المباشرة على الجداول (من هذه اللوحة) لا تُسجَّل فيه بعد.</div>';
-    if (!S.tn.events) return h + '<div class="card empty">جدول <span class="ltr">saas_site_events</span> غير موجود: وحدة المستأجرين (tenancy-core) لم تُطبَّق على قاعدة البيانات بعد.</div>';
-    var kind = S.f.ak || "", q = { select: "*", order: "id.desc", limit: 300 }; if (kind) q.kind = "eq." + kind;
-    var ev = await db.sel("saas_site_events", q), kinds = {}; ev.forEach(function (e) { kinds[e.kind] = 1; });
-    var rows = ev.map(function (e) {
-      var s = byId(S.si, e.site_id);
-      return "<tr><td>" + fmt(e.created_at) + '</td><td class="b">' + esc(e.kind) + "</td><td>" + esc(s ? s.name : "—") + "</td><td>" + esc(custName(e.customer_id)) + "</td><td>" + esc(e.actor || "") + '</td><td><span class="mono">' + esc(JSON.stringify(e.detail || {})) + "</span></td></tr>";
-    });
-    return h + '<div class="tb"><select id="ak"><option value="">كل الأنواع</option>' + Object.keys(kinds).concat(kind && !kinds[kind] ? [kind] : []).map(function (k) { return '<option value="' + esc(k) + '"' + (k === kind ? " selected" : "") + ">" + esc(k) + "</option>"; }).join("") + '</select><span class="sp"></span><button class="btn g" type="button" data-a="runlife">تشغيل دورة الحياة الآن</button></div>' + table(["الوقت", "الحدث", "الموقع", "التاجر", "المنفّذ", "التفاصيل"], rows, "لا أحداث");
-  };
-
-  /* ───── العرض والتوجيه ───── */
-  var TITLES = { overview: "الرئيسية", merchants: "التجار", sites: "المواقع", plans: "الباقات والاشتراكات", wallets: "المحافظ", billing: "الفوترة", api: "API", notices: "الإشعارات", settings: "إعدادات المنصة", audit: "سجل التدقيق" };
-  function labelCells(root) {       // الجداول تتحول إلى بطاقات على الهاتف: كل خلية تحمل عنوان عمودها
-    root.querySelectorAll("table").forEach(function (t) {
-      var h = [].map.call(t.querySelectorAll("thead th"), function (x) { return x.textContent.trim(); });
-      t.querySelectorAll("tbody tr").forEach(function (tr) { [].forEach.call(tr.children, function (td, i) { td.setAttribute("data-l", h[i] || ""); }); });
+  /* ───── الهيكل ───── */
+  var NAV = [["overview", T("نظرة عامة"), "home"], ["accounts", T("التجار والحسابات"), "users"], ["sites", T("المواقع والنطاقات"), "globe"], ["subscriptions", T("الاشتراكات والباقات"), "card"], ["wallets", T("المحافظ والفوترة"), "wallet"],
+    ["api", T("إدارة API"), "code"], ["services", T("الخدمات والإضافات"), "grid"], ["notices", T("الإشعارات والتواصل"), "bell"], ["reports", T("التقارير والسجلات"), "chart"], ["team", T("فريق العمل والصلاحيات"), "team"], ["security", T("الأمن وسجل التدقيق"), "shield"], ["settings", T("إعدادات المنصة"), "cog"]];
+  SBD.NAV = NAV;
+  function langSwitch(cls) { return '<div class="lsw ' + (cls || "") + '" role="group" aria-label="' + esc(t("اللغة")) + '" dir="ltr">' + ["ar", "fr", "en"].map(function (l) { return '<button type="button" data-a="lang" data-v="' + l + '"' + (l === lang ? ' aria-pressed="true" class="on"' : ' aria-pressed="false"') + ">" + l.toUpperCase() + "</button>"; }).join("") + "</div>"; }
+  function applyLang() { var d = document.documentElement; d.lang = lang; d.dir = LANGS[lang].dir; }
+  function showLogin(msg) {
+    applyLang(); $("root").innerHTML = '<section class="lg"><div class="lgc">' + langSwitch("lgl") + brand().replace('href="#/overview"', 'href="#"') + "<h1>" + esc(t("لوحة المدير العام")) + '</h1><p class="lead">' + esc(t("دخول مديري المنصة فقط. هذه اللوحة منفصلة عن لوحة التاجر.")) + '</p><form class="af" novalidate><label class="fld"><span>' + esc(t("البريد الإلكتروني")) + '</span><input name="email" type="email" dir="ltr" autocomplete="username" required></label><label class="fld"><span>' + esc(t("كلمة المرور")) + '</span><input name="password" type="password" dir="ltr" autocomplete="current-password" required></label><p class="msg" id="lg-msg" role="alert"' + (msg ? "" : " hidden") + ">" + esc(msg || "") + '</p><button class="btn" type="submit">' + esc(t("دخول")) + "</button></form></div></section>";
+    var f = $("root").querySelector("form"), m = $("lg-msg");
+    f.addEventListener("submit", async function (ev) {
+      ev.preventDefault(); m.hidden = true; var b = f.querySelector("button"); b.disabled = true;
+      try { await signIn(f.email.value.trim(), f.password.value); await enter(); } catch (e) { m.textContent = e.message || t("تعذّر الدخول"); m.hidden = false; b.disabled = false; }
     });
   }
-  var seq = 0;
-  async function render() {
-    var r = S.route, id = ++seq, v = $("view");
-    $("ttl").textContent = TITLES[r] || ""; document.title = (TITLES[r] || "") + " · لوحة المدير العام · Sabyor";
-    document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === r); });
+  function shell() {
+    applyLang();
+    var d = new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("root").innerHTML = '<div class="app" id="app"><aside class="sb" id="sb">' + brand() + '<nav aria-label="' + esc(t("الأقسام")) + '">' + NAV.map(function (n) { return '<a class="nv" href="#/' + n[0] + '" data-nav="' + n[0] + '">' + icon(n[2]) + "<span>" + esc(t(n[1])) + "</span></a>"; }).join("") + "</nav></aside>" +
+      '<div class="mn"><header class="tp"><button class="ib mb" type="button" data-a="menu" aria-label="' + esc(t("القائمة")) + '">' + icon("menu") + '</button><div class="gs"><label class="sr">' + icon("search") + '<span class="vh">' + esc(t("بحث")) + '</span><input id="gq" placeholder="' + esc(t("ابحث عن تاجر أو موقع…")) + '" autocomplete="off"></label><div class="gres" id="gres" hidden></div></div><span class="dt">' + icon("cal") + "<span>" + esc(d) + '</span></span><span class="sp"></span>' +
+      '<a class="ib bellb" href="#/overview" aria-label="' + esc(t("تنبيهات تحتاج إلى إجراء")) + '">' + icon("bell") + '<b class="bn" id="bell" hidden></b></a>' +
+      '<div class="am"><button class="amb" type="button" data-a="amenu" aria-haspopup="true"><span class="av">' + esc((sess.email || "?").slice(0, 1).toUpperCase()) + '</span><span class="who"><b>' + esc(t("مدير المنصة")) + "</b><small>" + esc(sess.email || "") + "</small></span>" + icon("down") + '</button><div class="amd" id="amd" hidden><div class="ml">' + esc(t("اللغة")) + "</div>" + langSwitch("") + '<button class="btn g sm" type="button" data-a="logout">' + icon("out") + "<span>" + esc(t("تسجيل الخروج")) + "</span></button></div></div></header>" +
+      '<main id="view" tabindex="-1"></main></div></div>';
+  }
+
+  /* ───── التوجيه ───── */
+  var seq = 0, cur = { page: "overview", a: "", b: "" };
+  function parse() { var p = (location.hash || "").replace(/^#\/?/, "").split("/"); return { page: SBD.V[p[0]] ? p[0] : "overview", a: p[1] || "", b: p[2] || "" }; }
+  async function route(full) {
+    cur = parse(); var id = ++seq, V = SBD.V[cur.page], v = $("view"); if (!v) return;
+    document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === cur.page); });
+    $("app").classList.remove("open"); document.title = t(V.title) + " · " + t("لوحة المدير العام") + " · Sabyor";
     try {
-      var html = await VIEWS[r](); if (id !== seq) return; v.innerHTML = html; labelCells(v); if (VIEWS[r].after) VIEWS[r].after();
+      if (full !== false && V.load) { v.innerHTML = '<div class="ld">' + esc(t("جارٍ التحميل…")) + "</div>"; await V.load(cur); }
+      if (id !== seq) return; draw();
     } catch (e) {
       if (id !== seq) return;
-      v.innerHTML = '<div class="card"><h3>تعذّر تحميل القسم</h3><p class="mut">' + esc(e.message) + "</p>" + (e.status === 401 || e.status === 403 ? "<p>هذا الحساب ليس مدير منصة أو انتهت جلسته.</p>" : "") + "</div>";
+      v.innerHTML = '<div class="cd"><h3>' + esc(t("تعذّر تحميل القسم")) + '</h3><p class="mut">' + esc(e.message) + "</p>" + (e.status === 401 || e.status === 403 ? "<p>" + esc(t("هذا الحساب ليس مدير منصة أو انتهت جلسته.")) + "</p>" : "") + "</div>";
     }
   }
-  function route() { var h = (location.hash || "").replace(/^#\/?/, ""); S.route = VIEWS[h] ? h : "overview"; $("v-app").classList.remove("open"); window.scrollTo(0, 0); render(); }
-
-  /* ───── الدخول ───── */
-  function showLogin(msg) {
-    $("v-app").hidden = true; $("v-login").hidden = false;
-    var slot = $("lg-slot"); slot.innerHTML = ""; slot.appendChild($("t-login").content.cloneNode(true));
-    var f = slot.querySelector("form"), m = $("lg-msg"); if (msg) { m.textContent = msg; m.hidden = false; }
-    f.addEventListener("submit", async function (ev) {
-      ev.preventDefault(); m.hidden = true; var btn = f.querySelector("button"); btn.disabled = true;
-      try { await signIn(f.email.value.trim(), f.password.value); await enter(); }
-      catch (e) { m.textContent = e.message || "تعذّر الدخول"; m.hidden = false; btn.disabled = false; }
+  function draw() {
+    var V = SBD.V[cur.page], v = $("view"); if (!v) return;
+    v.innerHTML = V.render(cur);
+    v.querySelectorAll("table").forEach(function (tb) {
+      var h = [].map.call(tb.querySelectorAll("thead th"), function (x) { return x.textContent.trim(); });
+      tb.querySelectorAll("tbody tr").forEach(function (tr) { [].forEach.call(tr.children, function (td, i) { td.setAttribute("data-l", h[i] || ""); }); });
     });
+    if (V.after) V.after(cur);
   }
+  SBD.draw = draw; SBD.reload = function () { return route(true); }; SBD.cur = function () { return cur; };
+  window.addEventListener("hashchange", function () { window.scrollTo(0, 0); route(true); refreshBell(); });
+
+  async function refreshBell() {
+    try {
+      var R = await Promise.all([db.rpc("saas_stats", { p_days: 1 }), db.rpc("saas_stats2").catch(function () { return {}; })]), st = R[0], s2 = R[1] || {}, sb = (st.sites && st.sites.by_status) || {};
+      S.bell = ((st.tickets && st.tickets.unread) || 0) + (sb.requested || 0) + (sb.provisioning || 0) + (s2.failed_notices || 0);
+      var b = $("bell"); if (b) { b.textContent = S.bell > 99 ? "99+" : String(S.bell); b.hidden = !S.bell; }
+    } catch (e) { /* الجرس يعتمد على بيانات حقيقية فقط؛ عند الفشل يبقى مخفياً */ }
+  }
+  SBD.refreshBell = refreshBell;
+
   async function enter() {
     try { await db.rpc("saas_stats", { p_days: 1 }); }
-    catch (e) { var forbidden = e.status === 403 || e.status === 401 || /unauthorized|permission/i.test(e.message); saveSess(null); return showLogin(forbidden ? "هذا الحساب ليس مدير منصة." : "تعذّر الاتصال بالخادم: " + e.message); }
-    $("v-login").hidden = true; $("v-app").hidden = false; $("who").textContent = sess.email || "";
-    if (!location.hash) location.hash = "#/overview"; route();
+    catch (e) { var fb = e.status === 403 || e.status === 401 || /unauthorized|permission/i.test(e.message); saveSess(null); return showLogin(fb ? t("هذا الحساب ليس مدير منصة.") : t("تعذّر الاتصال بالخادم:") + " " + e.message); }
+    shell(); try { await loadCore(); } catch (e) { /* تُعرض أخطاء الأقسام عند فتحها */ }
+    if (!location.hash) location.hash = "#/overview";
+    await route(true); refreshBell();
+  }
+
+  /* ───── البحث العام ───── */
+  function gsearch(v) {
+    var box = $("gres"); v = v.trim().toLowerCase(); if (!v) { box.hidden = true; return; }
+    var res = [];
+    S.cu.forEach(function (c) { if ([c.name, c.email, c.phone, c.handle].join(" ").toLowerCase().indexOf(v) >= 0) res.push([t("تاجر"), c.name, c.email || "", "#/accounts/" + c.id]); });
+    S.si.forEach(function (s) { if ([s.name, s.sub, s.domain, s.origin].join(" ").toLowerCase().indexOf(v) >= 0) res.push([t("موقع"), s.name, hostOf(s), "#/sites/" + s.id]); });
+    res = res.slice(0, 8); box.hidden = false;
+    box.innerHTML = res.length ? res.map(function (r) { return '<a class="gr" href="' + esc(r[3]) + '"><span class="pill">' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b>" + ltr(r[2]) + "</a>"; }).join("") : '<div class="gr mut">' + esc(t("لا نتائج")) + "</div>";
   }
 
   /* ───── الأحداث ───── */
-  async function act(a, v, el) {
-    if (a === "logout") { saveSess(null); return showLogin(); }
-    if (a === "menu") return $("v-app").classList.toggle("open");
-    if (a === "close") return closeModal();
-    if (a === "cust") return custModal(v);
-    if (a === "newcust") return custModal(null);
-    if (a === "savecust") return saveCust(v);
-    if (a === "site") { closeModal(); return siteModal(v); }
-    if (a === "newsite") { closeModal(); return siteModal(null, v || ""); }
-    if (a === "savesite") return saveSite(v);
-    if (a === "activate") { try { await db.upd("saas_sites", "id", v, { status: "active", activated_at: new Date().toISOString() }); } catch (e) { return toast("تعذّر التفعيل", e.message, true); } closeModal(); toast("تم تفعيل الموقع"); return render(); }
-    if (a === "plan") return planModal(v);
-    if (a === "newplan") return planModal(null);
-    if (a === "saveplan") return savePlan(v);
-    if (a === "delplan") {
-      if (S.si.some(function (s) { return s.plan === v; }) || S.cu.some(function (c) { return c.plan === v; })) return toast("لا يمكن الحذف", "توجد مواقع أو تجار على هذه الباقة", true);
-      if (!confirm("حذف الباقة نهائياً؟")) return; try { await db.del("saas_plans", "plan", v); } catch (e) { return toast("تعذّر الحذف", e.message, true); } closeModal(); toast("حُذفت الباقة"); return render();
-    }
-    if (a === "extend") return extendSub(v);
-    if (a === "topup") return topupModal(v);
-    if (a === "dotopup") { var g = formVals($("mbox")); try { await db.rpc("saas_ai_topup", { p_site: v, p_text: parseInt(g.t, 10) || 0, p_image: parseInt(g.i, 10) || 0 }); } catch (e) { return toast("تعذّر الشحن", e.message, true); } closeModal(); toast("تم الشحن"); return render(); }
-    if (a === "tkdone") { try { await db.upd("saas_tickets", "id", v, { status: "resolved", resolved_at: new Date().toISOString() }); } catch (e) { return toast("تعذّر التحديث", e.message, true); } toast("تمّت المعالجة"); return render(); }
-    if (a === "rev") { S.rev[v] = !S.rev[v]; return render(); }
-    if (a === "rot") { var s = byId(S.si, v); if (!confirm("تدوير رمز API لموقع «" + (s ? s.name : "") + "»؟ سيتوقف الرمز القديم.")) return; try { await db.rpc("saas_rotate_token", { p_site: v }); } catch (e) { return toast("تعذّر التدوير", e.message, true); } S.rev[v] = false; toast("تم تدوير الرمز"); return render(); }
-    if (a === "obretry" || a === "obskip") { try { await db.upd("saas_outbox", "id", v, a === "obretry" ? { status: "pending", error: null } : { status: "skipped" }); } catch (e) { return toast("تعذّر التحديث", e.message, true); } return render(); }
-    if (a === "obdel") { if (!confirm("حذف هذا الإشعار؟")) return; try { await db.del("saas_outbox", "id", v); } catch (e) { return toast("تعذّر الحذف", e.message, true); } return render(); }
-    if (a === "sendnow") {
-      el.disabled = true;
-      try { var r = await req("/functions/v1/saas-notify", { method: "POST", body: {} }); toast("نُفِّذ الإرسال", r && typeof r === "object" ? JSON.stringify(r).slice(0, 160) : ""); }
-      catch (e) { toast("تعذّر الإرسال", e.status === 404 ? "الدالة saas-notify غير منشورة في هذه البيئة." : e.message, true); }
-      el.disabled = false; return render();
-    }
-    if (a === "savetn") { var t = Object.assign({}, S.set.tenancy), f = formVals($("f-tenancy")); Object.keys(f).forEach(function (k) { var n = Number(f[k]); if (f[k] !== "" && isFinite(n) && n >= 0) t[k] = n; }); return putSetting("tenancy", t); }
-    if (a === "savejson") { var ta = document.querySelector('[data-json="' + v + '"]'), val; try { val = JSON.parse(ta.value); } catch (e) { return toast("JSON غير صالح", e.message, true); } return putSetting(v, val); }
-    if (a === "runlife") { if (!confirm("تشغيل دورة حياة المواقع الآن؟ قد تُرسل تنبيهات أو تؤرشف مواقع مؤهلة.")) return; try { var out = await db.rpc("saas_tenant_lifecycle_run"); toast("اكتملت الدورة", JSON.stringify(out).slice(0, 160)); } catch (e) { return toast("تعذّر التشغيل", e.message, true); } return render(); }
-  }
+  var A = SBD.A;
+  A.logout = function () { saveSess(null); showLogin(); };
+  A.menu = function () { $("app").classList.toggle("open"); };
+  A.amenu = function () { var m = $("amd"); m.hidden = !m.hidden; };
+  A.lang = function (v) { if (!LANGS[v]) return; lang = v; try { localStorage.setItem(LK, v); } catch (e) { /* لا شيء */ } applyLang(); if (sess) { shell(); route(false); refreshBell(); } else showLogin(); };
+  A.csv = function (v) { csvOf(v); };
+  A.pg = function (v) { var p = v.split("|"); S.f[p[0]].pg = Math.max(1, +p[1] || 1); draw(); };
+  A.close = closeModal;
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-a]"); if (el) { e.preventDefault(); act(el.dataset.a, el.dataset.v, el); return; }
+    var amd = $("amd"); if (amd && !amd.hidden && !e.target.closest(".am")) amd.hidden = true;
+    var gr = $("gres"); if (gr && !gr.hidden && !e.target.closest(".gs")) gr.hidden = true;
+    if (e.target.closest("#gres a")) { var q = $("gq"); if (q) q.value = ""; }
+    var el = e.target.closest("[data-a]");
+    if (el) { if (el.tagName !== "INPUT") e.preventDefault(); var fn = el.tagName === "INPUT" ? null : A[el.dataset.a]; if (fn) { var r = fn(el.dataset.v, el); if (r && r.catch) r.catch(function (x) { toast(t("تعذّرت العملية"), SBD.errText(x), true); }); } return; }
+    var go = e.target.closest("[data-go]"); if (go && !e.target.closest("a,button,input,select,label")) { location.hash = go.dataset.go; return; }
     if (e.target === $("mod")) closeModal();
   });
   document.addEventListener("keydown", function (e) {
-    var k = String(e.key || ""); if (k === "Escape") closeModal();
-    if ((k === "Enter" || k === " ") && e.target.matches && e.target.matches('tr[data-a],div[data-a][role="button"]')) { e.preventDefault(); act(e.target.dataset.a, e.target.dataset.v, e.target); }
+    var k = String(e.key || ""); if (k === "Escape") { closeModal(); var g = $("gres"); if (g) g.hidden = true; }
+    if ((k === "Enter" || k === " ") && e.target.matches && e.target.matches("tr[data-go]")) { e.preventDefault(); location.hash = e.target.dataset.go; }
+    if (k === "Enter" && e.target.id === "gq") { var a = document.querySelector("#gres a.gr"); if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); $("gres").hidden = true; e.target.value = ""; } }
   });
   var tmr;
   document.addEventListener("input", function (e) {
-    var id = e.target.id; if (id !== "mq" && id !== "sq") return; S.f[id] = e.target.value; clearTimeout(tmr);
-    tmr = setTimeout(async function () { var pos = e.target.selectionStart; await render(); var n = $(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* لا شيء */ } } }, 250);
+    var tg = e.target;
+    if (tg.id === "gq") { gsearch(tg.value); return; }
+    if (tg.dataset && tg.dataset.q) { var key = tg.dataset.q; S.f[key] = S.f[key] || { q: "", pg: 1 }; S.f[key].q = tg.value; S.f[key].pg = 1; clearTimeout(tmr); tmr = setTimeout(function () { var pos = tg.selectionStart; draw(); var n = document.querySelector('[data-q="' + key + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* لا شيء */ } } }, 200); }
   });
-  document.addEventListener("change", function (e) { var m = { sst: "sst", ost: "ost", ak: "ak" }; if (m[e.target.id]) { S.f[e.target.id] = e.target.value; render(); } });
-  window.addEventListener("hashchange", route);
+  document.addEventListener("change", function (e) {
+    var tg = e.target; if (tg.dataset && tg.dataset.flt) { var p = tg.dataset.flt.split("|"); S.f[p[0]] = S.f[p[0]] || { q: "", pg: 1 }; S.f[p[0]][p[1]] = tg.value; S.f[p[0]].pg = 1; draw(); }
+  });
 
-  loadSess();
-  if (sess && sess.at) enter(); else showLogin();
+  /* الإقلاع: يستدعيه dash-boot.js بعد تسجيل كل الأقسام */
+  SBD.boot = function () { loadSess(); if (sess && sess.at) enter(); else showLogin(); };
 })();
