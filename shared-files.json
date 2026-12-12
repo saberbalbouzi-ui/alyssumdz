@@ -538,7 +538,12 @@
       "assets/data/names-fr.json",
       "assets/js/admin-waqs.js",
       "assets/js/admin-waqs-lib.js",
-      "assets/js/admin-waqs-inbox.js"
+      "assets/js/admin-waqs-inbox.js",
+      "ruqya-followup/**",
+      "platform/supabase/ruqya-followup.sql",
+      "platform/supabase/tests/ruqya-followup-stubs.sql",
+      "platform/supabase/tests/ruqya-followup-test.sql",
+      "platform/supabase/tests/ruqya-followup-test.sh"
     ]
   },
   "local": {
