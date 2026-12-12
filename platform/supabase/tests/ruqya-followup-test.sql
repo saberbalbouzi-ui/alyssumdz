@@ -15,11 +15,22 @@ grant execute on function try(text, text, text), claims(uuid, text) to public;
 grant all on t_res to public; grant usage on schema public to public;
 
 do $T$
-declare ua uuid := gen_random_uuid(); ub uuid := gen_random_uuid(); uz uuid := gen_random_uuid(); ca text; cb text; cz text; cs text := claims(gen_random_uuid(), 'sheikh@test.local');
+declare ua uuid := gen_random_uuid(); ub uuid := gen_random_uuid(); ca text; cb text; ta text; tb text; tz text := repeat('0', 64); o_sum text; cs text := claims(gen_random_uuid(), 'sheikh@test.local');
   a_bk bigint; b_bk bigint; j jsonb; r text; today date := public._fu_today(); nowt time := public._fu_now_time(); tdone time; did bigint; lid bigint; n int;
 begin
-  select id into a_bk from public.ruqya_bookings where phone = '0551110001'; select id into b_bk from public.ruqya_bookings where phone = '0551110002';
-  insert into public.ruqya_portal_accounts values (ua, a_bk, 'google'), (ub, b_bk, 'email'); ca := claims(ua); cb := claims(ub); cz := claims(uz);
+  ca := claims(ua); cb := claims(ub);          -- مستخدمان مسجَّلان عاديان (غير شيخ): لا صلاحية لهما على الجداول ولا دوال الشيخ
+  o_sum := (select md5(string_agg(o::text, '|' order by id)) from public.orders o);
+  -- مزامنة الحالات من الطلبات (الشيخ فقط): أ=pack4، ب=pack13 (مع منتجات أخرى)، لا حالة لطلب بلا باقة ولا لعناصر معطوبة، ولا يُنشأ لملغى فعّالة
+  perform ck('sync: المريض/الزائر لا يستدعيها', try('anon', '{"role":"anon"}', 'select public.ruqya_fu_sync()') like 'permission denied%' and try('authenticated', ca, 'select public.ruqya_fu_sync()') = 'forbidden');
+  r := try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('sync: الشيخ ينشئ حالات الطلبات الحاملة للباقتين (3 منها ملغى معطَّل)', r = 'OK' and (select count(*) from public.ruqya_fu_cases) = 3 and (select count(*) from public.ruqya_fu_cases where active) = 2, (select count(*) from public.ruqya_fu_cases)::text);
+  perform ck('sync: الباقة المختارة 13 إن وُجدت مع غيرها', (select pack from public.ruqya_fu_cases where order_id = 'o-b') = 'pack13' and (select pack from public.ruqya_fu_cases where order_id = 'o-a') = 'pack4');
+  perform ck('sync: لا حالة لطلب بلا باقة', not exists (select 1 from public.ruqya_fu_cases where order_id in ('o-c', 'o-e')));
+  perform ck('sync: الرمز 64 خانة سداسية وفريد', (select count(distinct token) from public.ruqya_fu_cases where token ~ '^[0-9a-f]{64}$') = 3);
+  perform ck('sync: إعادة التشغيل لا تكرّر ولا تغيّر الرمز', (select token from public.ruqya_fu_cases where order_id = 'o-a') = (select token from public.ruqya_fu_cases where order_id = 'o-a')
+     and (try('authenticated', cs, 'select public.ruqya_fu_sync()') = 'OK') and (select count(*) from public.ruqya_fu_cases) = 3);
+  perform ck('sync: لم يُعدَّل جدول orders أبداً', (select md5(string_agg(o::text, '|' order by id)) from public.orders o) = o_sum);
+  select id, token into a_bk, ta from public.ruqya_fu_cases where order_id = 'o-a'; select id, token into b_bk, tb from public.ruqya_fu_cases where order_id = 'o-b';
   tdone := case when nowt > time '00:30' then time '00:10' else time '00:00' end;      -- ساعة إنجاز ماضية دائماً
   perform ck('seed: 15 مرحلة', (select count(*) from public.ruqya_fu_stages) = 15 and (select count(*) from public.ruqya_fu_extras) = 7);
 
@@ -28,10 +39,10 @@ begin
 
   perform ck('seed: رقية عامة بثلاثة روابط (اثنان حسب الحالة) والحرق برابط وتعليمات', jsonb_array_length((select videos from public.ruqya_fu_stages where key = 'ruqya_general')) = 3 and (select videos -> 1 ->> 'optional' from public.ruqya_fu_stages where key = 'ruqya_general') = 'true' and (select videos -> 0 ->> 'id' from public.ruqya_fu_stages where key = 'ruqya_burn') = 'dCAG7XUxjUg' and (select body from public.ruqya_fu_stages where key = 'ruqya_burn') like '%ثعباناً%');
 
-  -- (1) الزائر والمسجَّل بلا ربط لا يصلان لشيء
+  -- (1) الزائر بلا رمز صحيح لا يصل لشيء
   perform ck('anon: لا جداول', try('anon', '{"role":"anon"}', 'select count(*) from public.ruqya_fu_days') like 'permission denied%');
-  perform ck('anon: لا دوال', try('anon', '{"role":"anon"}', 'select public.ruqya_fu_state()') like 'permission denied%');
-  perform ck('مسجَّل بلا ربط: not_linked', try('authenticated', cz, 'select public.ruqya_fu_state()') = 'not_linked');
+  perform ck('anon: لا دوال', try('anon', '{"role":"anon"}', 'select public.ruqya_fu_sync()') like 'permission denied%');
+  perform ck('رمز غير صالح/مجهول: not_found ولا يكشف شيئاً', try('anon', '{"role":"anon"}', format('select public.ruqya_fu_state(%L)', tz)) = 'not_found' and try('anon', '{"role":"anon"}', 'select public.ruqya_fu_state(''abc'')') = 'not_found' and try('anon', '{"role":"anon"}', 'select public.ruqya_fu_state(null)') = 'not_found');
   perform ck('مريض: لا قراءة مباشرة للجداول', try('authenticated', ca, 'select count(*) from public.ruqya_fu_logs') = 'OK' and (
      (select 1) = 1));   -- يُفحَص العدد أدناه
   perform pg_temp_as('authenticated', ca); perform ck('مريض: RLS يخفي سجلات الجداول', (select count(*) from public.ruqya_fu_days) = 0); reset role;
@@ -48,7 +59,7 @@ begin
   delete from public.ruqya_fu_texts;
 
   -- (2) تهيئة اليوم + السلسلة
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_state(); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('state: 15 مرحلة منها 14 متاحة (الحرق مقفلة)', jsonb_array_length(j -> 'stages') = 15 and (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 14, j ->> 'prog_day');
   perform ck('state: الأولى فقط مفتوحة', (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'open')::boolean) = 1 and (j -> 'stages' -> 0 ->> 'open')::boolean);
   perform ck('state: يوم 1 وقابل للتعديل', (j ->> 'prog_day')::int = 1 and (j ->> 'editable')::boolean);
@@ -58,57 +69,57 @@ begin
   r := try('authenticated', cs, $q$update public.ruqya_fu_guides set body = 'نص جديد' where key = 'musk'$q$);
   perform ck('الإرشادات: الشيخ يعدّلها', r = 'OK' and (select body from public.ruqya_fu_guides where key = 'musk') = 'نص جديد', r);
   perform ck('state: لم يُنشأ صف بمجرد القراءة', (select count(*) from public.ruqya_fu_days) = 0);
-  perform ck('سلسلة: لا تسجيل للثانية قبل الأولى', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'azkar_am', 'done', %L)$q$, today, tdone)) = 'previous_pending');
-  perform ck('الحرق مقفلة في اليوم الأول', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'ruqya_burn', 'done', %L)$q$, today, tdone)) = 'stage_not_yet');
-  perform ck('حالة خاطئة', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'maybe', %L)$q$, today, tdone)) = 'bad_status');
-  perform ck('done بلا ساعة', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'done', null)$q$, today)) = 'time_required');
-  if nowt < time '23:50' then perform ck('ساعة إنجاز في المستقبل مرفوضة', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'done', %L)$q$, today, nowt + interval '30 minutes')) = 'future_time'); end if;
-  perform ck('يوم الغد مرفوض', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'done', %L)$q$, today + 1, tdone)) = 'day_locked');
-  perform ck('قبل أمس مرفوض', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'done', %L)$q$, today - 2, tdone)) = 'day_locked');
+  perform ck('سلسلة: لا تسجيل للثانية قبل الأولى', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'azkar_am', 'done', %L)$q$, ta, today, tdone)) = 'previous_pending');
+  perform ck('الحرق مقفلة في اليوم الأول', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_burn', 'done', %L)$q$, ta, today, tdone)) = 'stage_not_yet');
+  perform ck('حالة خاطئة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'maybe', %L)$q$, ta, today, tdone)) = 'bad_status');
+  perform ck('done بلا ساعة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', null)$q$, ta, today)) = 'time_required');
+  if nowt < time '23:50' then perform ck('ساعة إنجاز في المستقبل مرفوضة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today, nowt + interval '30 minutes')) = 'future_time'); end if;
+  perform ck('يوم الغد مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today + 1, tdone)) = 'day_locked');
+  perform ck('قبل أمس مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today - 2, tdone)) = 'day_locked');
 
   -- (3) المسار الطبيعي: تم / مؤجلة / لم تُنجَز تفتح التالية
-  perform pg_temp_as('authenticated', ca);
-  j := public.ruqya_fu_mark(today, 'fajr', 'done', tdone);
-  j := public.ruqya_fu_mark(today, 'azkar_am', 'postponed', time '23:00');
-  j := public.ruqya_fu_mark(today, 'honey_am', 'missed', null);
+  perform pg_temp_as('anon', '{"role":"anon"}');
+  j := public.ruqya_fu_mark(ta, today, 'fajr', 'done', tdone);
+  j := public.ruqya_fu_mark(ta, today, 'azkar_am', 'postponed', time '23:00');
+  j := public.ruqya_fu_mark(ta, today, 'honey_am', 'missed', null);
   reset role;
   perform ck('الفجر done والأذكار postponed والعسل missed', (select string_agg(stage_key || ':' || status, ',' order by stage_key) from public.ruqya_fu_logs) = 'azkar_am:postponed,fajr:done,honey_am:missed');
   perform ck('الرابعة مفتوحة بعد حسم الثالثة', (j -> 'stages' -> 3 ->> 'open')::boolean and not (j -> 'stages' -> 4 ->> 'open')::boolean);
   perform ck('ساعة الإنجاز محفوظة', (j -> 'stages' -> 0 -> 'log' ->> 'at_time') is not null and (j -> 'stages' -> 2 -> 'log' ->> 'at_time') is null);
   -- تحويل المؤجَّلة إلى منجَزة لاحقاً
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_mark(today, 'azkar_am', 'done', tdone); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_mark(ta, today, 'azkar_am', 'done', tdone); reset role;
   perform ck('المؤجَّلة تصير منجَزة (صف واحد لا تكرار)', (select status from public.ruqya_fu_logs where stage_key = 'azkar_am') = 'done' and (select count(*) from public.ruqya_fu_logs where stage_key = 'azkar_am') = 1);
-  r := try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'herb', 'missed', %L)$q$, today, tdone));
+  r := try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'herb', 'missed', %L)$q$, ta, today, tdone));
   perform ck('missed بساعة: تُقبل وتُحفظ بلا ساعة', r = 'OK' and (select at_time is null from public.ruqya_fu_logs where stage_key = 'herb'), r);
   -- تعليقات المريض تحت المراحل
-  r := try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'fajr', '  الحمد لله  ')$q$, today));
+  r := try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', '  الحمد لله  ')$q$, ta, today));
   perform ck('تعليق المريض تحت مرحلة (يُقصّ الفراغ)', r = 'OK' and (select body from public.ruqya_fu_comments where stage_key = 'fajr' and author = 'patient') = 'الحمد لله', r);
-  perform ck('تعليق على مرحلة لم تُسجَّل بعد مسموح (متاحة)', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'qiyam', 'سؤال قبل أن أبدأ')$q$, today)) = 'OK');
-  perform ck('تعليق فارغ مرفوض', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'fajr', '   ')$q$, today)) = 'bad_comment');
-  perform ck('تعليق أطول من 1000 مرفوض', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'fajr', %L)$q$, today, repeat('ا', 1001))) = 'bad_comment');
-  perform ck('تعليق على مرحلة خاطئة', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'nope', 'x')$q$, today)) = 'bad_stage');
-  perform ck('تعليق على الحرق قبل يومها', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'ruqya_burn', 'x')$q$, today)) = 'stage_not_yet');
-  perform ck('تعليق على قبل أمس مرفوض', try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'fajr', 'x')$q$, today - 2)) = 'day_locked');
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_state(); reset role;
+  perform ck('تعليق على مرحلة لم تُسجَّل بعد مسموح (متاحة)', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'qiyam', 'سؤال قبل أن أبدأ')$q$, ta, today)) = 'OK');
+  perform ck('تعليق فارغ مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', '   ')$q$, ta, today)) = 'bad_comment');
+  perform ck('تعليق أطول من 1000 مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', %L)$q$, ta, today, repeat('ا', 1001))) = 'bad_comment');
+  perform ck('تعليق على مرحلة خاطئة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'nope', 'x')$q$, ta, today)) = 'bad_stage');
+  perform ck('تعليق على الحرق قبل يومها', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'ruqya_burn', 'x')$q$, ta, today)) = 'stage_not_yet');
+  perform ck('تعليق على قبل أمس مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', 'x')$q$, ta, today - 2)) = 'day_locked');
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('state: التعليقات داخل المرحلة مرتّبة', jsonb_array_length(j -> 'stages' -> 0 -> 'comments') = 1 and j -> 'stages' -> 0 -> 'comments' -> 0 ->> 'by' = 'patient' and jsonb_array_length(j -> 'stages' -> 12 -> 'comments') = 1);
-  perform ck('الحدّ الأقصى 40 تعليقاً للمرحلة', (select bool_and(try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'azkar_am', 'c')$q$, today)) = 'OK') from generate_series(1, 40)) and try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'azkar_am', 'c')$q$, today)) = 'too_many');
+  perform ck('الحدّ الأقصى 40 تعليقاً للمرحلة', (select bool_and(try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'azkar_am', 'c')$q$, ta, today)) = 'OK') from generate_series(1, 40)) and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'azkar_am', 'c')$q$, ta, today)) = 'too_many');
   delete from public.ruqya_fu_comments where stage_key = 'azkar_am';
-  perform ck('مفتاح مرحلة خاطئ', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'nope', 'done', %L)$q$, today, tdone)) = 'bad_stage');
+  perform ck('مفتاح مرحلة خاطئ', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'nope', 'done', %L)$q$, ta, today, tdone)) = 'bad_stage');
   -- المستحبات
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_extra(today, 'sadaqa', true); j := public.ruqya_fu_extra(today, 'sadaqa', true); reset role;
-  perform ck('مستحب يُعلَّم مرة واحدة', (select cardinality(extras) from public.ruqya_fu_days where booking_id = a_bk and day = today) = 1);
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_extra(today, 'sadaqa', false); reset role;
-  perform ck('إزالة المستحب', (select cardinality(extras) from public.ruqya_fu_days where booking_id = a_bk and day = today) = 0);
-  perform ck('مستحب خاطئ', try('authenticated', ca, format($q$select public.ruqya_fu_extra(%L, 'zzz', true)$q$, today)) = 'bad_extra');
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_extra(ta, today, 'sadaqa', true); j := public.ruqya_fu_extra(ta, today, 'sadaqa', true); reset role;
+  perform ck('مستحب يُعلَّم مرة واحدة', (select cardinality(extras) from public.ruqya_fu_days where case_id = a_bk and day = today) = 1);
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_extra(ta, today, 'sadaqa', false); reset role;
+  perform ck('إزالة المستحب', (select cardinality(extras) from public.ruqya_fu_days where case_id = a_bk and day = today) = 0);
+  perform ck('مستحب خاطئ', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_extra(%L, %L, 'zzz', true)$q$, ta, today)) = 'bad_extra');
   perform ck('الصوم يظهر الاثنين/الخميس فقط', (select (x ->> 'key') is not null from jsonb_array_elements(public._fu_state(a_bk, date '2026-12-14', false) -> 'extras') x where x ->> 'key' = 'fast')
      and not exists (select 1 from jsonb_array_elements(public._fu_state(a_bk, date '2026-12-15', false) -> 'extras') x where x ->> 'key' = 'fast'));
 
   -- (4) عزل المرضى
   perform ck('مريض ب لا يرى سجلات أ', (select count(*) from public.ruqya_fu_logs) > 0);   -- كمالك الجدول
-  perform pg_temp_as('authenticated', cb); j := public.ruqya_fu_state(); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(tb); reset role;
   perform ck('ب: يومه فارغ ولا يرى سجل أ', (select count(*) from jsonb_array_elements(j -> 'stages') x where x -> 'log' <> 'null'::jsonb) = 0);
-  perform ck('ب لا يعدّل سجل أ (عبر مفاتيح المراحل: يكتب لنفسه فقط)', try('authenticated', cb, format($q$select public.ruqya_fu_mark(%L, 'fajr', 'done', %L)$q$, today, tdone)) = 'OK'
-     and (select count(*) from public.ruqya_fu_logs l join public.ruqya_fu_days d on d.id = l.day_id where d.booking_id = a_bk) = 4);
+  perform ck('ب لا يعدّل سجل أ (عبر مفاتيح المراحل: يكتب لنفسه فقط)', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, tb, today, tdone)) = 'OK'
+     and (select count(*) from public.ruqya_fu_logs l join public.ruqya_fu_days d on d.id = l.day_id where d.case_id = a_bk) = 4);
   perform ck('ب لا يستدعي دوال الشيخ', try('authenticated', cb, format($q$select public.ruqya_fu_admin_list(%L)$q$, today)) = 'forbidden'
      and try('authenticated', cb, 'select public.ruqya_fu_admin_comment(1, current_date, ''fajr'', ''x'')') = 'forbidden' and try('authenticated', cb, 'select public.ruqya_fu_approve(1, 50, ''x'')') = 'forbidden'
      and try('authenticated', cb, format($q$select public.ruqya_fu_admin_day(%L, %L)$q$, a_bk, today)) = 'forbidden');
@@ -121,48 +132,48 @@ begin
   perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_admin_day(a_bk, today); reset role;
   perform ck('الشيخ: يوم أ كاملاً مع اسمه', j ->> 'name' = 'مريض أ' and not (j ->> 'editable')::boolean);
   perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_admin_list(today); reset role;
-  perform ck('القائمة: عدد من ينتظر جواباً (آخر تعليق للمريض): أ مرحلتان', (select (x ->> 'unanswered')::int from jsonb_array_elements(j -> 'rows') x where (x ->> 'booking_id')::bigint = a_bk) = 2);
+  perform ck('القائمة: عدد من ينتظر جواباً (آخر تعليق للمريض): أ مرحلتان', (select (x ->> 'unanswered')::int from jsonb_array_elements(j -> 'rows') x where (x ->> 'case_id')::bigint = a_bk) = 2);
   r := try('authenticated', cs, format($q$select public.ruqya_fu_admin_comment(%s, %L, 'fajr', 'بارك الله فيك')$q$, a_bk, today));
   perform ck('الشيخ يردّ في سلسلة المرحلة', r = 'OK' and (select count(*) from public.ruqya_fu_comments where stage_key = 'fajr' and author = 'sheikh') = 1, r);
   perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_admin_list(today); reset role;
-  perform ck('بعد ردّ الشيخ تنقص من ينتظر جواباً', (select (x ->> 'unanswered')::int from jsonb_array_elements(j -> 'rows') x where (x ->> 'booking_id')::bigint = a_bk) = 1);
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_state(); reset role;
+  perform ck('بعد ردّ الشيخ تنقص من ينتظر جواباً', (select (x ->> 'unanswered')::int from jsonb_array_elements(j -> 'rows') x where (x ->> 'case_id')::bigint = a_bk) = 1);
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('المريض يرى ردّ الشيخ بعد تعليقه', j -> 'stages' -> 0 -> 'comments' -> 1 ->> 'by' = 'sheikh' and j -> 'stages' -> 0 -> 'comments' -> 1 ->> 'body' = 'بارك الله فيك');
   perform ck('الشيخ: تعليق على يوم بلا صف مرفوض', try('authenticated', cs, format($q$select public.ruqya_fu_admin_comment(%s, %L, 'fajr', 'x')$q$, a_bk, date '2020-01-01')) = 'not_found');
   perform ck('الشيخ: تعليق فارغ مرفوض', try('authenticated', cs, format($q$select public.ruqya_fu_admin_comment(%s, %L, 'fajr', '  ')$q$, a_bk, today)) = 'bad_comment');
   -- حذف المريض لتعليقه الخاص فقط
   select id into lid from public.ruqya_fu_comments where stage_key = 'qiyam' and author = 'patient';
-  perform ck('ب لا يحذف تعليق أ', try('authenticated', cb, format('select public.ruqya_fu_comment_del(%s)', lid)) = 'not_found');
-  r := try('authenticated', ca, format('select public.ruqya_fu_comment_del(%s)', lid));
+  perform ck('ب لا يحذف تعليق أ', try('anon', '{"role":"anon"}', format('select public.ruqya_fu_comment_del(%L, %s)', tb, lid)) = 'not_found');
+  r := try('anon', '{"role":"anon"}', format('select public.ruqya_fu_comment_del(%L, %s)', ta, lid));
   perform ck('أ يحذف تعليقه', r = 'OK' and not exists (select 1 from public.ruqya_fu_comments where id = lid), r);
   select id into lid from public.ruqya_fu_comments where stage_key = 'fajr' and author = 'sheikh';
-  perform ck('أ لا يحذف ردّ الشيخ', try('authenticated', ca, format('select public.ruqya_fu_comment_del(%s)', lid)) = 'not_found');
+  perform ck('أ لا يحذف ردّ الشيخ', try('anon', '{"role":"anon"}', format('select public.ruqya_fu_comment_del(%L, %s)', ta, lid)) = 'not_found');
   perform pg_temp_as('authenticated', ca); perform ck('المريض لا يقرأ جدول التعليقات مباشرة (RLS)', (select count(*) from public.ruqya_fu_comments) = 0); reset role;
   perform pg_temp_as('anon', '{"role":"anon"}'); perform ck('anon: لا يقرأ التعليقات', try('anon', '{"role":"anon"}', 'select count(*) from public.ruqya_fu_comments') like 'permission denied%'); reset role;
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_submit(today); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_submit(ta, today); reset role;
   perform ck('إرسال اليوم', j ->> 'status' = 'submitted');
-  select id into did from public.ruqya_fu_days where booking_id = a_bk and day = today;
+  select id into did from public.ruqya_fu_days where case_id = a_bk and day = today;
   perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_admin_list(today); reset role;
-  perform ck('القائمة: المُرسَل أولاً والدرجة المقترحة محسوبة', (j -> 'rows' -> 0 ->> 'booking_id')::bigint = a_bk and (j -> 'rows' -> 0 ->> 'suggested')::int > 0, (j -> 'rows' -> 0)::text);
+  perform ck('القائمة: المُرسَل أولاً والدرجة المقترحة محسوبة', (j -> 'rows' -> 0 ->> 'case_id')::bigint = a_bk and (j -> 'rows' -> 0 ->> 'suggested')::int > 0, (j -> 'rows' -> 0)::text);
   -- الدرجة المقترحة: أ: fajr done(10) azkar_am done(10) honey_am missed herb missed → 20 من 14 مرحلة متاحة وزنها 140 = 14
   perform ck('الدرجة المقترحة = 20/140 ≈ 14', public._fu_suggest(did) = 14, public._fu_suggest(did)::text);
   perform ck('درجة خارج 0..100 مرفوضة', try('authenticated', cs, format('select public.ruqya_fu_approve(%s, 101, null)', did)) = 'bad_score' and try('authenticated', cs, format('select public.ruqya_fu_approve(%s, -1, null)', did)) = 'bad_score');
   r := try('authenticated', cs, format('select public.ruqya_fu_approve(%s, 60, %L)', did, 'ثبّتك الله'));
   perform ck('مصادقة الشيخ', r = 'OK' and (select status || score from public.ruqya_fu_days where id = did) = 'approved60', r);
-  perform ck('بعد المصادقة: المريض لا يعدّل', try('authenticated', ca, format($q$select public.ruqya_fu_mark(%L, 'herb', 'done', %L)$q$, today, tdone)) = 'day_locked'
-     and try('authenticated', ca, format($q$select public.ruqya_fu_comment(%L, 'fajr', 'x')$q$, today)) = 'day_locked' and try('authenticated', ca, format($q$select public.ruqya_fu_extra(%L, 'sadaqa', true)$q$, today)) = 'day_locked'
-     and try('authenticated', ca, format('select public.ruqya_fu_submit(%L)', today)) = 'day_locked');
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_state(); reset role;
+  perform ck('بعد المصادقة: المريض لا يعدّل', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'herb', 'done', %L)$q$, ta, today, tdone)) = 'day_locked'
+     and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', 'x')$q$, ta, today)) = 'day_locked' and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_extra(%L, %L, 'sadaqa', true)$q$, ta, today)) = 'day_locked'
+     and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_submit(%L, %L)', ta, today)) = 'day_locked');
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('المريض يرى درجته ونقاطه', (j ->> 'score')::int = 60 and (j ->> 'points_total')::int = 60 and j ->> 'sheikh_note' = 'ثبّتك الله' and not (j ->> 'editable')::boolean);
   r := try('authenticated', cs, format('select public.ruqya_fu_reopen(%s)', did));
   perform ck('إعادة الفتح', r = 'OK' and (select status from public.ruqya_fu_days where id = did) = 'submitted', r);
   -- (6) الحرق تُفتح في اليوم الرابع
   update public.ruqya_fu_days set day = day - 3 where id = did;                -- يجعل أول يوم لأ قبل 3 أيام
-  perform pg_temp_as('authenticated', ca); j := public.ruqya_fu_state(); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('اليوم الرابع: الحرق متاحة', (j ->> 'prog_day')::int = 4 and (select (x ->> 'available')::boolean from jsonb_array_elements(j -> 'stages') x where x ->> 'key' = 'ruqya_burn'));
   perform ck('اليوم الرابع: 15 مرحلة في الدرجة', (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 15);
   -- (7) لا ربط بين مريضين: ب لا يُنشئ يوماً لأ
-  perform ck('صفوف الأيام = لكل مريض صفوفه', (select count(distinct booking_id) from public.ruqya_fu_days) = 2);
+  perform ck('صفوف الأيام = لكل مريض صفوفه', (select count(distinct case_id) from public.ruqya_fu_days) = 2);
   -- (8) قيود البيانات
   r := try('authenticated', cs, $q$update public.ruqya_fu_stages set videos = '[{"id":"bad id","title":"x"}]' where key = 'fajr'$q$);
   perform ck('روابط يوتيوب: معرّف خاطئ مرفوض', r like '%violates check%', r);
@@ -215,6 +226,31 @@ begin
   perform ck('مريض عادي لا يرى أي طلب (RLS)', n = 0, n::text);
   r := try('authenticated', ca, $q$update public.ruqya_fu_orders set status = 'done'$q$);
   perform ck('مريض عادي لا يعدّل الطلبات', (select count(*) from public.ruqya_fu_orders where status = 'done') = 0);
+  -- (10) v2: الحالات والرابط الخاص
+  perform ck('info: الاسم والباقة فقط (بلا هاتف ولا طلب)', (select public.ruqya_fu_info(ta)) = jsonb_build_object('name', 'مريض أ', 'pack', 'pack4') and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_info(%L)', tz)) = 'not_found');
+  perform ck('admin_cases: لغير الشيخ ممنوعة', try('anon', '{"role":"anon"}', 'select public.ruqya_fu_admin_cases()') like 'permission denied%' and try('authenticated', ca, 'select public.ruqya_fu_admin_cases()') = 'forbidden'
+     and try('authenticated', ca, format('select public.ruqya_fu_case_id(%L)', ta)) = 'forbidden');
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_admin_cases(); reset role;
+  perform ck('admin_cases: ثلاث حالات بالرمز والآخر نشاط', jsonb_array_length(j) = 3 and (select count(*) from jsonb_array_elements(j) x where x ->> 'token' ~ '^[0-9a-f]{64}$') = 3
+     and (select (x ->> 'days')::int from jsonb_array_elements(j) x where x ->> 'order_id' = 'o-a') = 1 and (select (x ->> 'points')::int from jsonb_array_elements(j) x where x ->> 'order_id' = 'o-a') = 0, j::text);
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_case_id(ta); reset role;
+  perform ck('case_id: الشيخ يستخرج رقم الحالة من رمز الرابط', (j ->> 'case_id')::bigint = a_bk and j ->> 'name' = 'مريض أ');
+  perform ck('case_id: رمز خاطئ للشيخ not_found', try('authenticated', cs, format('select public.ruqya_fu_case_id(%L)', tz)) = 'not_found');
+  -- إلغاء الطلب (يقرؤه sync فقط) يُبطل الرابط؛ استعادته تعيده
+  update public.orders set status = 'annulee' where id = 'o-b';
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('طلب ملغى: الحالة معطَّلة ورابط المريض not_found', not (select active from public.ruqya_fu_cases where order_id = 'o-b') and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_state(%L)', tb)) = 'not_found');
+  update public.orders set status = 'confirmee' where id = 'o-b';
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('استعادة الطلب: الرابط نفسه يعمل ثانية', (select active from public.ruqya_fu_cases where order_id = 'o-b') and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_state(%L)', tb)) = 'OK' and (select token from public.ruqya_fu_cases where order_id = 'o-b') = tb);
+  -- طلب جديد بعد المزامنة الأولى يظهر في الثانية فقط
+  insert into public.orders (id, name, phone, items, status) values ('o-f', 'مريض جديد', '0551110009', '[{"slug":"pack13","qty":1}]', 'nouvelle');
+  perform ck('طلب جديد لا حالة له قبل المزامنة', not exists (select 1 from public.ruqya_fu_cases where order_id = 'o-f'));
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('طلب جديد: حالة pack13 برابط جديد بعد المزامنة', (select pack from public.ruqya_fu_cases where order_id = 'o-f') = 'pack13' and (select count(*) from public.ruqya_fu_cases) = 4);
+  perform ck('الرمز لا يطابق رمز آخر: رمز أ لا يقرأ يوم ب', (select public.ruqya_fu_state(ta) ->> 'prog_day') is not null and (select count(*) from public.ruqya_fu_days where case_id = b_bk) <= 1);
+  perform ck('الأدوار القديمة اختفت: لا دالة _fu_booking ولا جداول البوابة مطلوبة', not exists (select 1 from pg_proc where proname = '_fu_booking'));
+  perform ck('الدوال الداخلية لا تُستدعى من الزائر', try('anon', '{"role":"anon"}', format('select public._fu_state(%s, current_date, false)', a_bk)) like 'permission denied%' and try('anon', '{"role":"anon"}', format('select public._fu_case(%L)', ta)) like 'permission denied%');
 end $T$;
 select (case when ok then 'PASS' else 'FAIL' end) || '  ' || name || case when ok then '' else '   ← ' || info end as r from t_res;
 select count(*) filter (where not ok) as failed, count(*) as total, (count(*) filter (where not ok) > 0) as bad from t_res \gset

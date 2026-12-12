@@ -95,21 +95,18 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 <div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></div>
 <section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt" id="azt">الأذكار والأدعية</h2><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></section>
 <div class="wrap">
-<div class="top"><h1 id="h1t">متابعة الحالة</h1><a class="lnk" href="../ruqya-patient/">ملفي وزياراتي</a></div>
+<div class="top"><h1 id="h1t">متابعة الحالة</h1></div>
 <p class="sub" id="sub0">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
 <div id="msg"></div>
 <div id="login" class="card hide">
-  <b id="loginHint">سجّل الدخول لمتابعة برنامجك</b>
-  <button class="btn blk" id="bg" type="button" style="margin-top:10px"><span>G</span> الدخول بحساب Google</button>
-  <div class="sep">أو بالبريد وكلمة المرور</div>
-  <div class="tabs"><button class="btn on" id="tin" type="button">دخول</button><button class="btn" id="tup" type="button">حساب جديد</button></div>
+  <b id="loginHint">دخول الشيخ</b>
+  <p class="sub" style="margin:4px 0 6px">للشيخ فقط. المرضى يدخلون من رابطهم الخاص دون حساب.</p>
   <input id="em" type="email" placeholder="name@email.com" autocomplete="email">
-  <input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="current-password">
+  <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <button class="btn pri blk" id="bgo" type="button">دخول</button>
-  <p style="margin:10px 0 0"><button class="lnk" id="bfg" type="button">نسيت كلمة المرور؟</button></p>
 </div>
-<div id="newpw" class="card hide"><b>كلمة مرور جديدة</b><p class="sub" style="margin:4px 0 6px">اكتب كلمة المرور الجديدة لحسابك.</p><input id="np" type="password" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)" autocomplete="new-password"><button class="btn pri blk" id="npgo" type="button">حفظ كلمة المرور</button></div>
-<div id="unlinked" class="card hide"><b id="ult">حسابك غير مربوط بملف بعد</b><p class="sub" id="ulb">لتفعيل المتابعة اربط حسابك بملفك أولاً: افتح رابط التأكيد الذي أرسلته لك العيادة على واتساب، واكتب رمز التحقق. ثم ارجع إلى هذه الصفحة.</p><a class="btn pri blk" href="../ruqya-patient/">فتح صفحة ربط الملف</a></div>
+<div id="nolink" class="card hide"><b>افتح رابط متابعتك الخاص</b><p class="sub">تُنشأ صفحة المتابعة بعد طلب الباقة، ويصلك رابطها الخاص على واتساب. افتحه من هناك.</p></div>
+<div id="unlinked" class="card hide"><b id="ult">الرابط غير صالح</b><p class="sub" id="ulb">هذا الرابط غير صحيح أو لم يعد فعّالاً. اطلب من العيادة رابط متابعتك الخاص عبر واتساب.</p></div>
 <div id="app" class="hide"></div>
 <div id="adm" class="hide"></div>
 <section class="card shop hide" id="shop" aria-label="متجر الرقية"><h2 id="shopt">متجر الرقية الشرعية</h2><p class="sub" id="shops"></p><div class="pgrid" id="pgrid"></div><p class="sub" id="shopn" style="margin-top:10px"></p></section>
@@ -122,12 +119,12 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 <script src="ship.js"></script>
 <script>
 (function(){
-  var SB = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_URL) || "", KEY = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_ANON_KEY) || "", SK = "alyssum_pt_session", RK = "alyssum_fu_recover";
+  var SB = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_URL) || "", KEY = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_ANON_KEY) || "", SK = "alyssum_pt_session";
   var $ = function(i){ return document.getElementById(i); };
   var IC = {"Sunrise":"<path d=\"M12 2v8\" /> <path d=\"m4.93 10.93 1.41 1.41\" /> <path d=\"M2 18h2\" /> <path d=\"M20 18h2\" /> <path d=\"m19.07 10.93-1.41 1.41\" /> <path d=\"M22 22H2\" /> <path d=\"m8 6 4-4 4 4\" /> <path d=\"M16 18a4 4 0 0 0-8 0\" />","Sunset":"<path d=\"M12 10V2\" /> <path d=\"m4.93 10.93 1.41 1.41\" /> <path d=\"M2 18h2\" /> <path d=\"M20 18h2\" /> <path d=\"m19.07 10.93-1.41 1.41\" /> <path d=\"M22 22H2\" /> <path d=\"m16 6-4 4-4-4\" /> <path d=\"M16 18a4 4 0 0 0-8 0\" />","Moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />","Sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />","Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />","Shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","AlarmClock":"<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />","Heart":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />","Hand":"<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />","BookOpen":"<path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />","ChevronUp":"<path d=\"m18 15-6-6-6 6\" />"};
   /* نصوص الصفحة: الافتراضي هنا، وما يحفظه الشيخ في «تحرير الصفحة» يتقدّم عليه لكل المرضى */
   var TX = { page_title: ["عنوان الصفحة", "متابعة الحالة"], page_sub: ["وصف تحت العنوان", "برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة."], login_hint: ["عبارة صندوق الدخول", "سجّل الدخول لمتابعة برنامجك"],
-    az_title: ["عنوان قسم الأذكار", "الأذكار والأدعية"], unlinked_title: ["عنوان «الحساب غير مربوط»", "حسابك غير مربوط بملف بعد"], unlinked_body: ["شرح «الحساب غير مربوط»", "لتفعيل المتابعة اربط حسابك بملفك أولاً: افتح رابط التأكيد الذي أرسلته لك العيادة على واتساب، واكتب رمز التحقق. ثم ارجع إلى هذه الصفحة."],
+    az_title: ["عنوان قسم الأذكار", "الأذكار والأدعية"], unlinked_title: ["عنوان «الرابط غير صالح»", "الرابط غير صالح"], unlinked_body: ["شرح «الرابط غير صالح»", "هذا الرابط غير صحيح أو لم يعد فعّالاً. اطلب من العيادة رابط متابعتك الخاص عبر واتساب."],
     btn_done: ["زر «تمّت»", "تمّت"], btn_post: ["زر «مؤجّلة»", "مؤجّلة"], btn_miss: ["زر «لم أنجزها»", "لم أنجزها"], cm_new: ["زر التعليق (لا تعليقات)", "اترك تعليقاً"], cm_ph: ["نص خانة التعليق", "اكتب تعليقاً أو سؤالاً للشيخ"],
     extras_title: ["عنوان المستحبات", "للاستفادة أكثر من البرنامج (يُستحب)"], extras_sub: ["شرح المستحبات", "اختيارية، ولا تدخل في الدرجة."], packs_title: ["عنوان طريقة استعمال الباقات", "طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق»"], forbid_title: ["عنوان الممنوعات", "يُمنع"],
     submit: ["زر إنهاء اليوم", "إنهاء اليوم وإرساله إلى الشيخ"], resubmit: ["زر إعادة الإرسال", "إعادة إرسال اليوم إلى الشيخ"], submitted_msg: ["رسالة «أُرسل إلى الشيخ»", "أُرسل هذا اليوم إلى الشيخ وبانتظار المصادقة."], approved_title: ["عبارة مصادقة الشيخ", "صادق الشيخ على هذا اليوم"], hist_title: ["عنوان الأيام السابقة", "الأيام السابقة"] };
@@ -145,67 +142,46 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function save(s){ try{ if(s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); }catch(e){} }
   /* رابط ربط الملف ?t= مكانه صفحة ملفي: نحوّله إليها كما هو */
   (function(){ try{ if(/[?&]t=[A-Za-z0-9]{20,80}/.test(location.search)) location.replace("../ruqya-patient/" + location.search); }catch(e){} })();
-  /* العودة من Google أو رابط التأكيد أو رابط استعادة كلمة المرور: الرمز في #hash */
-  (function(){ try{ var h = location.hash.replace(/^#/, ""); if(!/access_token=/.test(h)) return; var p = new URLSearchParams(h), at = p.get("access_token");
-    if(at){ save({ access_token: at, refresh_token: p.get("refresh_token") || "", expires_at: Date.now() + (Number(p.get("expires_in")) || 3600) * 1000 }); if(p.get("type") === "recovery") sessionStorage.setItem(RK, "1"); }
-    history.replaceState(null, "", location.pathname); }catch(e){} })();
   function hdr(tok){ return { apikey: KEY, Authorization: "Bearer " + (tok || KEY), "Content-Type": "application/json" }; }
+  function panelTok(){ try{ var p = JSON.parse(localStorage.getItem("alyssum_sb_session") || "null"); return (p && p.access_token && Number(p.expires_at) > Date.now()) ? p.access_token : null; }catch(e){ return null; } }
   async function token(){
-    var s = load(); if(!s) return null; if(s.expires_at - Date.now() > 60000) return s.access_token;
-    if(!s.refresh_token){ save(null); return null; }
-    try{ var r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: hdr(), body: JSON.stringify({ refresh_token: s.refresh_token }) }); var j = await r.json(); if(!r.ok || !j.access_token){ save(null); return null; }
-      save({ access_token: j.access_token, refresh_token: j.refresh_token || s.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); return j.access_token; }catch(e){ return s.access_token; }
+    var s = load();
+    if(s){
+      if(s.expires_at - Date.now() > 60000) return s.access_token;
+      if(s.refresh_token){
+        try{ var r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: hdr(), body: JSON.stringify({ refresh_token: s.refresh_token }) }); var j = await r.json();
+          if(r.ok && j.access_token){ save({ access_token: j.access_token, refresh_token: j.refresh_token || s.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); return j.access_token; } save(null); }catch(e){ return s.access_token; }
+      } else save(null);
+    }
+    return panelTok();      // الشيخ مسجَّل في لوحة التحكم (الأصل نفسه): نقرأ جلستها دون تجديدها حتى لا نُبطل رمزها
   }
-  async function rpc(name, body){ var t = await token(); if(!t) throw new Error("not_signed_in");
-    var r = await fetch(SB + "/rest/v1/rpc/" + name, { method: "POST", headers: hdr(t), body: JSON.stringify(body || {}) }); var j = await r.json().catch(function(){ return null; });
+  var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
+  var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1 };
+  async function rpc(name, body){
+    body = body || {}; var t;
+    if(PF[name]){ if(!CT) throw new Error("not_found"); body = Object.assign({ p_token: CT }, body); t = KEY; }
+    else { t = await token(); if(!t) throw new Error("not_signed_in"); }
+    var r = await fetch(SB + "/rest/v1/rpc/" + name, { method: "POST", headers: hdr(t), body: JSON.stringify(body) }); var j = await r.json().catch(function(){ return null; });
     if(!r.ok) throw new Error((j && (j.message || j.msg)) || ("HTTP " + r.status)); return j; }
-  var ERR = { not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.", not_linked: "حسابك غير مربوط بملف بعد.", day_locked: "هذا اليوم مُغلق للتعديل (يُعدَّل اليوم وأمس فقط، ولا يُعدَّل بعد المصادقة).",
+  var ERR = { not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.", not_found: "الرابط غير صالح أو لم يعد فعّالاً.", day_locked: "هذا اليوم مُغلق للتعديل (يُعدَّل اليوم وأمس فقط، ولا يُعدَّل بعد المصادقة).",
     bad_stage: "المرحلة غير موجودة.", stage_not_yet: "هذه المرحلة لم يحن وقتها بعد.", previous_pending: "أتمّ المرحلة السابقة أولاً (تمّت أو مؤجّلة أو غير منجزة) ثم انتقل إلى هذه.", time_required: "حدّد الساعة.",
     future_time: "الساعة لم تحن بعد. اختر ساعة مضت، أو اجعل المرحلة «مؤجّلة».", bad_status: "حالة غير صحيحة.", bad_extra: "غير متاح لهذا اليوم.", not_found: "غير موجود.", forbidden: "هذه الصفحة للشيخ فقط.", bad_score: "الدرجة بين 0 و100.", bad_comment: "اكتب تعليقاً (حتى 1000 حرف).", too_many: "وصلت الحدّ الأقصى لتعليقات هذه المرحلة." };
   function errTxt(e){ var m = String(e && e.message || e); return ERR[m] || ("تعذّر الإكمال: " + m); }
 
-  /* ---------- الدخول ---------- */
-  var MODE = "in";
-  var AERR = { "invalid login credentials": "البريد أو كلمة المرور غير صحيحة.", "email not confirmed": "أكّد بريدك أولاً: افتح رسالة التأكيد التي أرسلناها واضغط الرابط.", "user already registered": "هذا البريد مسجَّل. اختر «دخول»، أو «نسيت كلمة المرور؟».",
-    "signup is disabled": "إنشاء الحسابات متوقف حالياً. راسل العيادة." };
+  /* ---------- دخول الشيخ (المريض بلا حساب: رابطه الخاص ?c= هو بابه) ---------- */
+  var AERR = { "invalid login credentials": "البريد أو كلمة المرور غير صحيحة.", "email not confirmed": "البريد غير مؤكَّد." };
   function authTxt(j, st){ var m = String(j && (j.msg || j.message || j.error_description || j.error) || "").toLowerCase(); for(var k in AERR){ if(m.indexOf(k) > -1) return AERR[k]; }
-    if(st === 429 || /rate limit|too many/.test(m)) return "محاولات كثيرة. انتظر دقائق ثم أعد المحاولة."; if(/password/.test(m) && /(short|least|weak|characters)/.test(m)) return "كلمة المرور ضعيفة: استعمل 8 أحرف على الأقل."; return "تعذّر الإكمال" + (m ? ": " + m : "."); }
-  function mode(m, keep){ MODE = m; $("tin").classList.toggle("on", m === "in"); $("tup").classList.toggle("on", m === "up"); $("bgo").textContent = m === "in" ? "دخول" : "إنشاء الحساب"; $("pw").setAttribute("autocomplete", m === "in" ? "current-password" : "new-password"); if(!keep) msg(""); }
-  async function providerOn(p){ try{ var r = await fetch(SB + "/auth/v1/settings", { headers: { apikey: KEY } }); var j = await r.json(); return !!(j.external && j.external[p]); }catch(e){ return true; } }
-  async function google(){ msg(""); if(!(await providerOn("google"))){ msg("الدخول بحساب Google غير مفعَّل بعد. استعمل البريد وكلمة المرور.", "err"); return; }
-    location.href = SB + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname); }
+    if(st === 429 || /rate limit|too many/.test(m)) return "محاولات كثيرة. انتظر دقائق ثم أعد المحاولة."; return "تعذّر الدخول. تحقق من البيانات وأعد المحاولة."; }
   function okEmail(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
   async function go(){
-    var e = $("em").value.trim(), p = $("pw").value; if(!okEmail(e)){ msg("اكتب بريداً صحيحاً.", "err"); return; } if(p.length < 8){ msg("كلمة المرور 8 أحرف على الأقل.", "err"); return; }
+    var e = $("em").value.trim(), p = $("pw").value; if(!okEmail(e)){ msg("اكتب بريداً صحيحاً.", "err"); return; } if(p.length < 6){ msg("اكتب كلمة المرور.", "err"); return; }
     $("bgo").disabled = true; msg("");
     try{
-      if(MODE === "in"){
-        var r = await fetch(SB + "/auth/v1/token?grant_type=password", { method: "POST", headers: hdr(), body: JSON.stringify({ email: e, password: p }) }), j = await r.json().catch(function(){ return {}; });
-        if(!r.ok || !j.access_token){ msg(authTxt(j, r.status), "err"); }
-        else{ save({ access_token: j.access_token, refresh_token: j.refresh_token || "", expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); $("login").classList.add("hide"); await start(); }
-      }else{
-        var r2 = await fetch(SB + "/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: hdr(), body: JSON.stringify({ email: e, password: p }) }), j2 = await r2.json().catch(function(){ return {}; });
-        if(!r2.ok){ msg(authTxt(j2, r2.status), "err"); }
-        else if(j2.access_token){ save({ access_token: j2.access_token, refresh_token: j2.refresh_token || "", expires_at: Date.now() + (j2.expires_in || 3600) * 1000 }); $("login").classList.add("hide"); await start(); }
-        else if(j2.user && Array.isArray(j2.user.identities) && !j2.user.identities.length){ msg(AERR["user already registered"], "err"); }
-        else{ msg("أرسلنا رابط التأكيد إلى " + e + ". افتح الرسالة (وقد تكون في البريد غير المرغوب) واضغط الرابط، ثم ارجع وسجّل الدخول.", "ok"); mode("in", true); }
-      }
+      var r = await fetch(SB + "/auth/v1/token?grant_type=password", { method: "POST", headers: hdr(), body: JSON.stringify({ email: e, password: p }) }), j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || !j.access_token){ msg(authTxt(j, r.status), "err"); }
+      else{ save({ access_token: j.access_token, refresh_token: j.refresh_token || "", expires_at: Date.now() + (j.expires_in || 3600) * 1000 }); $("login").classList.add("hide"); await start(); }
     }catch(er){ msg("تعذّر الاتصال. تحقق من الإنترنت وأعد المحاولة.", "err"); }
     $("bgo").disabled = false;
-  }
-  async function forgot(){
-    var e = $("em").value.trim(); if(!okEmail(e)){ msg("اكتب بريدك في الخانة أولاً ثم اضغط «نسيت كلمة المرور؟».", "err"); return; }
-    try{ var r = await fetch(SB + "/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", headers: hdr(), body: JSON.stringify({ email: e }) });
-      if(!r.ok){ var j = await r.json().catch(function(){ return {}; }); msg(authTxt(j, r.status), "err"); return; }
-      msg("إن كان البريد مسجَّلاً فقد أرسلنا إليه رابط استعادة كلمة المرور.", "ok"); }catch(er){ msg("تعذّر الاتصال.", "err"); }
-  }
-  async function newPass(){
-    var p = $("np").value; if(p.length < 8){ msg("كلمة المرور 8 أحرف على الأقل.", "err"); return; } var t = await token(); if(!t){ msg(ERR.not_signed_in, "err"); return; }
-    $("npgo").disabled = true;
-    try{ var r = await fetch(SB + "/auth/v1/user", { method: "PUT", headers: hdr(t), body: JSON.stringify({ password: p }) }); var j = await r.json().catch(function(){ return {}; });
-      if(!r.ok){ msg(authTxt(j, r.status), "err"); $("npgo").disabled = false; return; }
-      try{ sessionStorage.removeItem(RK); }catch(e){} $("newpw").classList.add("hide"); msg("تم حفظ كلمة المرور الجديدة.", "ok"); await start(); }
-    catch(er){ msg("تعذّر الاتصال.", "err"); $("npgo").disabled = false; }
   }
 
   /* ---------- المريض ---------- */
@@ -274,7 +250,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     if((d.history || []).length){ h += '<div class="card"><h2>' + esc(T("hist_title")) + '</h2><div class="hs">' + d.history.map(function(x){ return '<button type="button" data-act="day" data-d="' + esc(x.day) + '">' + esc(dayTxt(x.day)) + "<small>" + (x.status === "approved" ? "الدرجة " + esc(x.score) : x.status === "submitted" ? "بانتظار المصادقة" : "غير مرسَل") + "</small></button>"; }).join("") + "</div></div>"; }
     $("app").innerHTML = h; $("app").classList.remove("hide");
   }
-  async function loadDay(day){ try{ S.d = await rpc("ruqya_fu_state", { p_day: day || null }); S.day = S.d.day; S.edit = null; render(); }catch(e){ var m = String(e && e.message || e); if(m === "not_linked"){ $("app").classList.add("hide"); $("unlinked").classList.remove("hide"); } else msg(errTxt(e), "err"); } }
+  async function loadDay(day){ try{ S.d = await rpc("ruqya_fu_state", { p_day: day || null }); S.day = S.d.day; S.edit = null; render(); }catch(e){ var m = String(e && e.message || e); if(m === "not_found"){ $("app").classList.add("hide"); $("unlinked").classList.remove("hide"); } else msg(errTxt(e), "err"); } }
   async function act(fn){ if(S.busy) return; S.busy = true; msg(""); try{ var r = await fn(); if(r && r.stages){ S.d = r; S.edit = null; render(); } }catch(e){ msg(errTxt(e), "err"); } S.busy = false; }
   function readEd(){ if(!S.edit) return; var t = $("edt"); if(t) S.edit.time = t.value; }
   function saveStage(k){
@@ -288,7 +264,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function closeVid(){ $("ovf").innerHTML = ""; $("ov").classList.add("hide"); }
 
   /* ---------- الشيخ ---------- */
-  var A = { day: "", list: null, det: null, busy: false, dr: {}, adm: false, tab: "follow", ed: null };
+  var A = { cid: 0, day: "", list: null, det: null, busy: false, dr: {}, adm: false, tab: "follow", ed: null };
   function algiersToday(){ try{ return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Algiers" }); }catch(e){ return new Date().toISOString().slice(0, 10); } }
   var SB_ = { open: "قيد التنفيذ", submitted: "بانتظار المصادقة", approved: "صودق عليه" };
   function admHtml(){
@@ -300,13 +276,13 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     var L = A.list; if(!L) return h;
     h += '<div class="card"><h2>مرضى هذا اليوم (' + L.rows.length + ")</h2>";
     if(!L.rows.length) h += '<p class="sub">لا أحد سجّل شيئاً في هذا اليوم.</p>';
-    L.rows.forEach(function(r){ h += '<button type="button" class="pt" data-act="a-open" data-b="' + esc(r.booking_id) + '"><span><b>' + esc(r.name) + '</b><br><small>' + esc(r.done) + " تمّت · " + esc(r.postponed) + " مؤجّلة · " + esc(r.missed) + " غير منجزة</small></span><span><span class=\"tag" + (r.status === "approved" ? " g" : r.status === "submitted" ? "" : "") + '">' + esc(SB_[r.status] || r.status) + "</span>" + (Number(r.unanswered) > 0 ? ' <span class="tag r">' + esc(r.unanswered) + " بلا جواب</span>" : "") + "</span></button>"; });
+    L.rows.forEach(function(r){ h += '<button type="button" class="pt" data-act="a-open" data-b="' + esc(r.case_id) + '"><span><b>' + esc(r.name) + '</b><br><small>' + esc(r.done) + " تمّت · " + esc(r.postponed) + " مؤجّلة · " + esc(r.missed) + " غير منجزة</small></span><span><span class=\"tag" + (r.status === "approved" ? " g" : r.status === "submitted" ? "" : "") + '">' + esc(SB_[r.status] || r.status) + "</span>" + (Number(r.unanswered) > 0 ? ' <span class="tag r">' + esc(r.unanswered) + " بلا جواب</span>" : "") + "</span></button>"; });
     h += "</div>";
     if(L.silent && L.silent.length) h += '<div class="card"><h2>لم يبدؤوا في هذا اليوم (' + L.silent.length + ')</h2><p class="sub" style="margin:0">' + L.silent.map(function(r){ return esc(r.name); }).join("، ") + "</p></div>";
     return h;
   }
   function admDet(){
-    var d = A.det, h = '<div class="card"><div class="top"><div><b style="font-size:1.1rem">' + esc(d.name) + '</b><div class="sub" style="margin:0;direction:ltr;text-align:right">' + esc(d.phone || "") + "</div></div><button type=\"button\" class=\"btn sm\" data-act=\"a-back\">رجوع للقائمة</button></div><div class=\"sub\" style=\"margin:6px 0 0\">" + esc(dayTxt(d.day)) + " · اليوم " + esc(d.prog_day) + " من برنامجه · الحالة: " + esc(SB_[d.status] || d.status) + ' · <a class="lnk" href="../ruqya-patient/?p=' + esc(d.booking_id) + '">ملف الزيارات</a></div></div>';
+    var d = A.det, h = '<div class="card"><div class="top"><div><b style="font-size:1.1rem">' + esc(d.name) + '</b><div class="sub" style="margin:0;direction:ltr;text-align:right">' + esc(d.phone || "") + "</div></div><button type=\"button\" class=\"btn sm\" data-act=\"a-back\">قائمة المتابعة</button></div><div class=\"sub\" style=\"margin:6px 0 0\">" + esc(dayTxt(d.day)) + " · اليوم " + esc(d.prog_day) + " من برنامجه · الحالة: " + esc(SB_[d.status] || d.status) + ' · ' + esc(d.pack === "pack13" ? "الباقة الكاملة" : "باقة الأدوية الأربعة") + '</div></div>';
     var last = ""; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + esc(s.grp) + "</div>"; }
       var lg = s.log, cls = lg ? lg.status : "lock"; h += '<div class="st ' + cls + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + esc(s.title) + (lg ? '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>" : (s.available ? ' <span class="tag">لم تُسجَّل</span>' : ' <span class="tag">لم يحن يومها</span>')) + "</h3>";
       var cs = s.comments || []; if(cs.length) h += '<div class="cmt">' + bubbles(cs, false, false) + "</div>";
@@ -319,7 +295,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     return h;
   }
   async function aList(){ try{ A.list = await rpc("ruqya_fu_admin_list", { p_day: A.day }); A.det = null; aDraw(); }catch(e){ msg(errTxt(e), "err"); } }
-  async function aOpen(b){ try{ A.det = await rpc("ruqya_fu_admin_day", { p_booking_id: Number(b), p_day: A.day }); aDraw(); window.scrollTo({ top: 0 }); }catch(e){ msg(errTxt(e), "err"); } }
+  async function aOpen(b){ try{ A.cid = Number(b); A.det = await rpc("ruqya_fu_admin_day", { p_case_id: Number(b), p_day: A.day }); aDraw(); window.scrollTo({ top: 0 }); }catch(e){ msg(errTxt(e), "err"); } }
   function aDraw(){ var l = document.querySelectorAll("#adm textarea[id^=rp-]"); for(var i = 0; i < l.length; i++) A.dr[l[i].id] = l[i].value; $("adm").innerHTML = admHtml(); $("adm").classList.remove("hide"); }
   async function aAct(fn, okTxt){ if(A.busy) return; A.busy = true; msg(""); try{ var rr = await fn(); if(okTxt && rr !== false) msg(okTxt, "ok"); }catch(e){ msg(errTxt(e), "err"); } A.busy = false; }
 
@@ -376,20 +352,20 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     else if(a === "e-vadd"){ var vb = t.parentNode.querySelector("[data-vids]"); vb.insertAdjacentHTML("beforeend", vrow()); }
     else if(a === "e-vdel"){ var rw = t.closest(".vrow"); if(rw) rw.parentNode.removeChild(rw); }
     else if(a === "e-save"){ var bx = t.closest("[data-ed]"), tb = t.getAttribute("data-t"), kk = t.getAttribute("data-key"); aAct(async function(){ var p = edSave(tb, kk, bx); if(!p) return false; await p; var sm = bx.parentNode.querySelector("summary"); if(sm) sm.firstChild.textContent = (tb === "stages" ? (A.ed.stages.filter(function(x){ return x.key === kk; })[0].pos + ". ") : "") + bx.querySelector('[data-f="title"]').value.trim(); }, "حُفظ، وتغيّرت صفحة المرضى."); }
-    else if(a === "a-go"){ A.day = $("ad").value || A.day; aList(); }
+    else if(a === "a-go"){ A.day = $("ad").value || A.day; if(CT && A.cid) aOpen(A.cid); else aList(); }
     else if(a === "a-open") aOpen(t.getAttribute("data-b"));
-    else if(a === "a-back"){ A.det = null; aDraw(); aList(); }
+    else if(a === "a-back"){ if(CT){ location.href = location.pathname; } else { A.det = null; aDraw(); aList(); } }
     else if(a === "a-cm"){ var k = t.getAttribute("data-k"), box = $("rp-" + k), body = box ? box.value.trim() : ""; if(!body){ msg(ERR.bad_comment, "err"); return; }
-      aAct(async function(){ A.det = await rpc("ruqya_fu_admin_comment", { p_booking_id: A.det.booking_id, p_day: A.day, p_stage: k, p_body: body.slice(0, 1000) }); delete A.dr["rp-" + k]; var y = window.scrollY; aDraw(); window.scrollTo({ top: y }); }, "أُرسل الرد."); }
+      aAct(async function(){ A.det = await rpc("ruqya_fu_admin_comment", { p_case_id: A.det.case_id, p_day: A.day, p_stage: k, p_body: body.slice(0, 1000) }); delete A.dr["rp-" + k]; var y = window.scrollY; aDraw(); window.scrollTo({ top: y }); }, "أُرسل الرد."); }
     else if(a === "a-approve"){ var sc = Number($("asc").value); if(!(sc >= 0 && sc <= 100) || String($("asc").value).trim() === ""){ msg(ERR.bad_score, "err"); return; }
-      aAct(async function(){ var bk0 = A.det.booking_id; await rpc("ruqya_fu_approve", { p_day_id: A.det.day_id, p_score: Math.round(sc), p_note: $("asn").value.trim().slice(0, 1000) }); A.det = await rpc("ruqya_fu_admin_day", { p_booking_id: bk0, p_day: A.day }); aDraw(); window.scrollTo({ top: 0 }); }, "صودق على اليوم."); }
-    else if(a === "a-reopen") aAct(async function(){ await rpc("ruqya_fu_reopen", { p_day_id: A.det.day_id }); A.det = await rpc("ruqya_fu_admin_day", { p_booking_id: A.det.booking_id, p_day: A.day }); aDraw(); }, "أُعيد فتح اليوم.");
+      aAct(async function(){ var bk0 = A.det.case_id; await rpc("ruqya_fu_approve", { p_day_id: A.det.day_id, p_score: Math.round(sc), p_note: $("asn").value.trim().slice(0, 1000) }); A.det = await rpc("ruqya_fu_admin_day", { p_case_id: bk0, p_day: A.day }); aDraw(); window.scrollTo({ top: 0 }); }, "صودق على اليوم."); }
+    else if(a === "a-reopen") aAct(async function(){ await rpc("ruqya_fu_reopen", { p_day_id: A.det.day_id }); A.det = await rpc("ruqya_fu_admin_day", { p_case_id: A.det.case_id, p_day: A.day }); aDraw(); }, "أُعيد فتح اليوم.");
   });
   document.addEventListener("change", function(ev){ var t = ev.target; if(t && t.getAttribute && t.getAttribute("data-act") === "extra"){ var k = t.getAttribute("data-k"), on = t.checked; act(function(){ return rpc("ruqya_fu_extra", { p_day: S.d.day, p_key: k, p_on: on }); }); } });
   document.addEventListener("keydown", function(ev){ var k = String(ev.key || ""); if(k === "Escape" && !$("ov").classList.contains("hide")) closeVid(); if(k === "Enter" && ev.target && (ev.target.id === "pw" || ev.target.id === "em") && !$("login").classList.contains("hide")){ ev.preventDefault(); go(); } });
   $("ovx").onclick = closeVid; $("ov").onclick = function(ev){ if(ev.target === $("ov")) closeVid(); };
-  $("bg").onclick = google; $("bgo").onclick = go; $("bfg").onclick = forgot; $("npgo").onclick = newPass; $("tin").onclick = function(){ mode("in"); }; $("tup").onclick = function(){ mode("up"); };
-  $("so").onclick = function(){ save(null); try{ sessionStorage.removeItem(RK); }catch(e){} location.replace(location.pathname); };
+  $("bgo").onclick = go;
+  $("so").onclick = function(){ save(null); location.replace(location.pathname); };
 
 
   /* ---------- الأذكار والأدعية (منقول من رقاة: القائمة تُفتح بالضغط مع عدّاد المتبقي) ---------- */
@@ -416,12 +392,24 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 
   async function start(){
     if(!SB || !KEY){ msg("الخدمة غير مهيّأة.", "err"); return; }
-    var t = await token(); if(!t){ $("login").classList.remove("hide"); return; }
-    $("so").classList.remove("hide");
-    try{ if(sessionStorage.getItem(RK)){ $("newpw").classList.remove("hide"); return; } }catch(e){}
-    var ad = false; try{ ad = (await rpc("is_admin", {})) === true; }catch(e){}
-    if(ad){ A.adm = true; A.day = algiersToday(); $("sub0").textContent = "وضع الشيخ: تابع مرضاك وأجب عن ملاحظاتهم وصادِق على الأيام."; aDraw(); await aList(); return; }
-    await loadDay("");
+    var t = await token(), ad = false;
+    if(t){ try{ ad = (await rpc("is_admin", {})) === true; }catch(e){} }
+    if(ad){
+      $("login").classList.add("hide"); $("so").classList.toggle("hide", !load());   // «خروج» لجلسة هذه الصفحة فقط؛ جلسة اللوحة تُغلق من اللوحة
+      A.adm = true; A.day = algiersToday();
+      if(CT){   // رابط حالة بعينها: يفتحها الشيخ للرد والمصادقة
+        try{ var ci = await rpc("ruqya_fu_case_id", { p_token: CT }); $("sub0").textContent = "وضع الشيخ: صفحة " + ci.name; aDraw(); await aOpen(ci.case_id); }catch(e){ msg(errTxt(e), "err"); }
+        return; }
+      $("sub0").textContent = "وضع الشيخ: صفحات المتابعة المنشأة من طلبات الباقتين.";
+      aDraw(); await aList(); return;
+    }
+    if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
+      $("so").classList.add("hide");
+      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name) $("sub0").textContent = "مرحباً " + inf.name + ". برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة."; }catch(e){}
+      await loadDay(""); return;
+    }
+    $("nolink").classList.remove("hide");
+    $("login").classList.remove("hide");
   }
 
   /* ---------- المتجر المصغّر (منتجات الرقية): سلة بالأعلى وإتمام الطلب داخل الصفحة أو عبر واتساب. الولايات والبلديات ومكاتب Stop Desk والرسم من نموذج الطلب نفسه (ship.js) ---------- */

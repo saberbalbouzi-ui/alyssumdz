@@ -541,6 +541,7 @@
       "assets/js/admin-waqs-inbox.js",
       "ruqya-followup/**",
       "platform/supabase/ruqya-followup.sql",
+      "platform/supabase/ruqya-followup-v2-migrate.sql",
       "platform/supabase/tests/ruqya-followup-stubs.sql",
       "platform/supabase/tests/ruqya-followup-test.sql",
       "platform/supabase/tests/ruqya-followup-test.sh"
