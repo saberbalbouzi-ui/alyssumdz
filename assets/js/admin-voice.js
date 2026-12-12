@@ -202,7 +202,7 @@ const AdminVoice = (() => {
   const tk = s => tokens(norm(s)).map(stripAl).filter(w => w.length > 1);
   function candList(data) {
     const out = [], nav = data.nav && data.nav.length ? data.nav : Object.keys(TAB_LABEL).map(id => ({ id, label: TAB_LABEL[id], desc: "" }));
-    nav.forEach((n, i) => out.push({ kind: "tab", id: n.id, label: n.label, t: tk(n.label), k: tk((TABS[n.id] || []).join(" ") + " " + (n.desc || "")), syn: (TABS[n.id] || []).map(s => tk(s).join(" ")), pri: i }));
+    nav.forEach((n, i) => out.push({ kind: "tab", id: n.id, label: n.label, t: tk(n.label + (/[\u0600-\u06FF]/.test(n.label) ? "" : " " + (TABS[n.id] || []).slice(0, 2).join(" "))), k: tk((TABS[n.id] || []).join(" ") + " " + (n.desc || "")), syn: (TABS[n.id] || []).map(s => tk(s).join(" ")), pri: i }));
     (data.kb || []).forEach((e, i) => { if (e && e.t) out.push({ kind: "kb", id: e.id, label: e.t, go: e.go || "", ans: e.a || "", t: tk(e.t), k: tk(e.k || ""), pri: 1000 + i }); });
     return out;
   }
@@ -210,7 +210,7 @@ const AdminVoice = (() => {
     const eq = (a, b) => a === b, pre = (a, b) => a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a)), res = [];
     candList(data).forEach(c => {
       let sc = 0;
-      if (c.syn && c.syn.includes(ct.join(" "))) sc = 3 * ct.length;     /* مرادف مطابق تماماً لعبارة المستخدم */
+      if (c.syn && c.syn.includes(ct.join(" "))) sc = 3 * ct.length + 1;     /* مرادف مطابق تماماً لعبارة المستخدم (يتقدّم على التطابق الجزئي بالاسم) */
       else for (const q of ct) {
         const s = c.t.some(x => eq(x, q)) ? 3 : c.t.some(x => pre(x, q)) ? 2 : c.k.some(x => eq(x, q)) ? 1.5 : c.k.some(x => pre(x, q)) ? 1 : 0;
         if (!s) { sc = -1; break; } sc += s;
@@ -220,9 +220,11 @@ const AdminVoice = (() => {
     res.sort((a, b) => b.sc - a.sc || a.c.pri - b.c.pri);
     if (!res.length) return [];
     const keep = res.filter(r => r.sc >= res[0].sc * 0.9), tabsIn = new Set(keep.filter(r => r.c.kind === "tab").map(r => r.c.id));
-    return keep.filter(r => !(r.c.kind === "kb" && r.c.go && tabsIn.has(r.c.go))).map(r => r.c);
+    const list = keep.filter(r => !(r.c.kind === "kb" && r.c.go && tabsIn.has(r.c.go))).map(r => r.c), best = {};
+    list.forEach(c => { if (c.kind === "tab" && (!best[c.id] || c.label.length > best[c.id].label.length)) best[c.id] = c; });
+    return list.filter(c => c.kind !== "tab" || best[c.id] === c);      /* نفس التبويب بمدخلين في القائمة ← خيار واحد (الأوضح اسماً) */
   }
-  const optOf = c => ({ label: c.label, act: c.kind === "tab" ? { type: "nav", tab: c.id } : { type: "kb", go: c.go, id: c.id, label: c.label, ans: c.ans } });
+  const optOf = c => ({ label: c.label, alias: c.kind === "tab" ? (TABS[c.id] || []).slice(0, 2).join(" ") : "", act: c.kind === "tab" ? { type: "nav", tab: c.id } : { type: "kb", go: c.go, id: c.id, label: c.label, ans: c.ans } });
   function choose(cands, word, L) {
     const opts = cands.slice(0, 5).map(optOf), more = cands.length > 5;
     if (opts.length === 1) return { kind: "choose", options: opts, single: true, say: L("تقصد «" + opts[0].label + "»؟", "Vous voulez dire « " + opts[0].label + " » ?") };
@@ -237,7 +239,7 @@ const AdminVoice = (() => {
     for (let i = 0; i < options.length && i < ORD.length; i++) if (ws.some(w => ORD[i].map(fold).includes(w))) return i;
     const q = ws.map(stripAl).filter(w => w.length > 1 && !FILL.has(w));
     if (q.length) {
-      const sc = options.map(o => { const lt = tk(o.label); return q.filter(w => lt.some(x => x === w || (w.length >= 3 && x.length >= 3 && (x.startsWith(w) || w.startsWith(x))))).length; });
+      const sc = options.map(o => { const lt = tk(o.label + " " + (o.alias || "")); return q.filter(w => lt.some(x => x === w || (w.length >= 3 && x.length >= 3 && (x.startsWith(w) || w.startsWith(x))))).length; });
       const best = Math.max.apply(null, sc);
       if (best > 0 && sc.filter(x => x === best).length === 1) return sc.indexOf(best);
     }
@@ -1100,7 +1102,11 @@ const AdminVoice = (() => {
       if (sc > 0) res.push({ it, sc: sc + (it.tab === cur ? 1 : 0) + (it.el.offsetParent !== null ? 0.5 : 0) - Math.abs(it.t.length - qs.length) * 0.15 });
     });
     res.sort((a, b) => b.sc - a.sc);
-    return res.slice(0, n || 5).map(r => r.it);
+    /* نفس الاسم في نفس القسم: يُفضَّل المعروض أو غير المطويّ (مثل خانة «سعر البيع» في قائمة المنتجات لا في صفحة المنتج المطويّة) فلا يُسأل «أيّ عنصر تقصد؟» */
+    const inner = e => { for (let x = e; x && !(x.id && x.id.indexOf("tab-") === 0); x = x.parentElement) if (x.hidden || (x.classList && x.classList.contains("hidden"))) return true; return false; }, fold1 = r => r.it.el.offsetParent !== null ? 0 : (inner(r.it.el) ? 2 : 1), best = {};
+    res.forEach(r => { const k = r.it.tab + "|" + r.it.label, f = fold1(r); if (!(k in best) || f < best[k]) best[k] = f; });
+    const out = res.filter(r => fold1(r) === best[r.it.tab + "|" + r.it.label]);
+    return out.slice(0, n || 5).map(r => r.it);
   }
 
   /* ── التنفيذ باليد الافتراضية: تنقر وتكتب في عناصر اللوحة الحقيقية؛ وعند غياب العنصر يعود التنفيذ المباشر ── */
@@ -1208,7 +1214,7 @@ const AdminVoice = (() => {
   }
   const fb = (act, why) => { logMiss(act, why); return exec(act); };
   /* عناصر اعتمدت عليها اليد؛ تُفحص تلقائياً فيظهر أي تغيّر بعد تحديث (يقابلها scripts/test-hand.js قبل كل دمج) */
-  const HAND_CHECKS = [["زر منتج جديد", '[onclick="Admin.editProduct(null)"]', 0], ["خانة السعر", 'input[onchange*="setPrice(\'"]', 1], ["خانة المخزون", 'input[onchange*="setStock(\'"]', 1],
+  const HAND_CHECKS = [["زر منتج جديد", '[onclick="Admin.editProduct(null)"]', 0], ["خانة السعر", 'input[onchange*="setPrice(\'"]', 1], ["صفحة المنتج (فيها خانة المخزون)", '#fin-table [onclick*="finOpen("]', 1],
     ["بحث الطلبات", "#order-filter-q", 0], ["حالة الطلبات", "#order-filter-status", 0], ["تاريخ من", "#order-filter-from", 0], ["تاريخ إلى", "#order-filter-to", 0],
     ["مفتاح المظهر", '#theme-sw button[data-m="dark"]', 0], ["زر البحث", "#nav-q", 0], ["زر تعديل منتج", '[onclick*="editProduct("]:not([onclick*="editProduct(null)"])', 1], ["مجموعات القائمة", ".ng[data-g]", 0]];
   function selfTest() {
@@ -1270,6 +1276,7 @@ const AdminVoice = (() => {
         case "editProduct": { await goTab("products"); const btn = await waitFor(() => editBtn(act.slug)); if (btn && await H.click(btn)) return true; return fb(act, "زر تعديل المنتج " + act.slug); }
         case "stock": case "price": {
           await goTab("finance"); if (A().finClose && A()._finSel) A().finClose(); const fn = act.type === "stock" ? "setStock" : "setPrice";
+          if (act.type === "stock" && A().finOpen) A().finOpen(act.slug, 3);      /* بعد إعادة تصميم «المخزون والأرباح» خانة المخزون داخل صفحة المنتج (تبويب 3) لا في القائمة */
           const inp = await waitFor(() => q$('input[onchange*="' + fn + "('" + act.slug + "'" + '"]'));
           if (inp && await H.type(inp, String(act.to))) { lastSlug = act.slug; return true; } return fb(act, "خانة " + fn + " للمنتج " + act.slug);
         }
