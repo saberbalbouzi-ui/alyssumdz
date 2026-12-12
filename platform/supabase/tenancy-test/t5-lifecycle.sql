@@ -155,4 +155,16 @@ do $t$ declare r jsonb; e text; s10 uuid; s11 uuid; s12 uuid; s13 uuid; s14 uuid
   perform tt.as('ADMIN'); r := public.saas_lifecycle_run();
   perform tt.ok('L', 'الدالة القديمة: موقع تاجر مُدار (last_seen قديم، خطة public) لا يُعلَّق', tt.col('55555555-5555-5555-5555-555555555555', 'status') = 'active', r::text);
   perform tt.ok('L', 'الدالة القديمة: موقع غير مُدار قديم ما زال يُعلَّق كما كان (سلوك محفوظ)', tt.col('44444444-4444-4444-4444-444444444444', 'status') = 'suspended', r::text);
+  -- استثناء المالك: موقع بباقة owner مُدار ومتقادم جداً لا يُنبَّه ولا يُؤرشَف ولا يُحذف، بينما موقع عادي مماثل يتقدّم
+  perform tt.x($$insert into public.saas_customers (id, name, email, status) values ('88888888-8888-8888-8888-888888888888', 'OwnerExemptTest', 'oe@t.test', 'active')$$);
+  perform tt.x($$insert into public.saas_sites (id, customer_id, name, sub, status, lifecycle_managed, plan, created_at, last_admin_activity_at) values ('66666666-6666-6666-6666-666666666666', '88888888-8888-8888-8888-888888888888', 'owner-exempt', 'owner-exempt', 'active', true, 'owner', now() - interval '400 days', now() - interval '400 days')$$);
+  perform tt.x($$insert into public.saas_sites (id, customer_id, name, sub, status, lifecycle_managed, plan, created_at, last_admin_activity_at) values ('77777777-7777-7777-7777-777777777777', '88888888-8888-8888-8888-888888888888', 'normal-old', 'normal-old', 'active', true, 'public', now() - interval '400 days', now() - interval '400 days')$$);
+  r := tt.run();
+  perform tt.ok('L', 'استثناء owner: لا تنبيه عدم نشاط لموقعه بينما يُنبَّه الموقع العادي المماثل', tt.col('66666666-6666-6666-6666-666666666666', 'inactivity_notice_at') is null and tt.col('77777777-7777-7777-7777-777777777777', 'inactivity_notice_at') is not null, r::text);
+  perform tt.age(200); r := tt.run(); perform tt.age(200); r := tt.run(); perform tt.age(200); r := tt.run();
+  perform tt.ok('L', 'استثناء owner: يبقى active بلا أي حدث دورة حياة بعد مرور مهل كاملة، والعادي يُؤرشَف/يُحذف', tt.col('66666666-6666-6666-6666-666666666666', 'status') = 'active' and tt.q($$select count(*) from public.saas_site_events where site_id = '66666666-6666-6666-6666-666666666666' and kind in ('inactivity_notice','final_warning','archived','purged')$$) = '0' and tt.col('77777777-7777-7777-7777-777777777777', 'status') in ('deleting','deleted'), tt.col('66666666-6666-6666-6666-666666666666', 'status') || '/' || tt.col('77777777-7777-7777-7777-777777777777', 'status'));
+  perform tt.x($$update public.saas_sites set status = 'deleting', archived_at = now() - interval '90 days', deletion_at = now() - interval '60 days' where id = '66666666-6666-6666-6666-666666666666'$$);
+  r := tt.run();
+  perform tt.ok('L', 'استثناء owner: حتى لو صار deleting ومهلته منتهية لا يُحذف (الحلقة الثانية)', tt.col('66666666-6666-6666-6666-666666666666', 'status') = 'deleting', r::text);
+  perform tt.x($$delete from public.saas_sites where id in ('66666666-6666-6666-6666-666666666666','77777777-7777-7777-7777-777777777777')$$);
 end $t$;

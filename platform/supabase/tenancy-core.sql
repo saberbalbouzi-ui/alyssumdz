@@ -371,7 +371,7 @@ begin
   inact := ((cfg ->> 'inactive_days')::int || ' days')::interval; grace := ((cfg ->> 'grace_days')::int || ' days')::interval;
   fw := ((cfg ->> 'final_warn_days')::int || ' days')::interval; ret := ((cfg ->> 'retention_days')::int || ' days')::interval;
 
-  for s in select * from public.saas_sites where lifecycle_managed and status = 'active' order by id for update skip locked loop
+  for s in select * from public.saas_sites where lifecycle_managed and status = 'active' and coalesce(plan, '') <> 'owner' order by id for update skip locked loop   -- استثناء: باقة owner (ALYSSUM) لا تخضع لسياسة عدم النشاط
     if s.inactivity_notice_at is null then
       if p_now - greatest(coalesce(s.last_admin_activity_at, s.created_at), coalesce(s.activated_at, s.created_at)) >= inact then   -- التفعيل يبدأ العدّ لا انتظار الموافقة
         elig := p_now + grace;
@@ -406,7 +406,7 @@ begin
     end if;
   end loop;
 
-  for s in select * from public.saas_sites where lifecycle_managed and status = 'deleting' and archived_at is not null and deletion_at <= p_now order by id for update skip locked loop
+  for s in select * from public.saas_sites where lifecycle_managed and status = 'deleting' and archived_at is not null and deletion_at <= p_now and coalesce(plan, '') <> 'owner' order by id for update skip locked loop
     if s.open_obligations > 0 then
       if s.blocked_notified_at is null then
         update public.saas_sites set blocked_notified_at = p_now where id = s.id;
