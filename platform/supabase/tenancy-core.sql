@@ -178,6 +178,7 @@ revoke all on function public._portal_customer(boolean) from public, anon, authe
 create or replace function public._saas_deadline(s saas_sites) returns timestamptz language plpgsql stable set search_path to 'public' as $$
 declare p public.saas_plans; d1 timestamptz; d timestamptz;
 begin
+  if coalesce(s.plan, '') = 'owner' then return null; end if;                           -- المتجر التجريبي (ALYSSUM): لا موعد إغلاق ولا انتهاء اشتراك
   select * into p from public.saas_plans where plan = coalesce(s.plan, 'public');
   if p.inactive_days is not null and not coalesce(s.lifecycle_managed, false) then d1 := coalesce(s.last_seen, s.created_at) + (p.inactive_days || ' days')::interval; end if;
   d := case when d1 is null then s.sub_ends_at when s.sub_ends_at is null then d1 else least(d1, s.sub_ends_at) end;

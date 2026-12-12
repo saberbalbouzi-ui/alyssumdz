@@ -1,0 +1,5 @@
+psql:/home/user/alyssumdz/platform/supabase/tenancy-core.sql:59: NOTICE:  trigger "saas_site_events_immutable" for relation "public.saas_site_events" does not exist, skipping
+psql:/home/user/alyssumdz/platform/supabase/tenancy-core.sql:65: NOTICE:  policy "saas admin all" for relation "public.saas_site_labels" does not exist, skipping
+psql:/home/user/alyssumdz/platform/supabase/tenancy-core.sql:67: NOTICE:  policy "saas admin read" for relation "public.saas_site_events" does not exist, skipping
+psql:/home/user/alyssumdz/platform/supabase/tenancy-core.sql:83: NOTICE:  policy "saas admin all" for relation "public.saas_plans" does not exist, skipping
+psql:/home/user/alyssumdz/platform/supabase/tenancy-core.sql:83: NOTICE:  policy "saas plans read" for relation "public.saas_plans" does not exist, skipping

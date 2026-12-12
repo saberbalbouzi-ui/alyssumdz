@@ -194,6 +194,6 @@ grant usage on all sequences in schema public to authenticated;
 -- بيانات الحي القائمة: عميل أليسوم + موقع + تذكرة (يجب ألا تتغير بعد التطبيق)
 insert into auth.users (id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000aa','owner@alyssum.test',now());
 insert into public.saas_admins values ('owner@alyssum.test');
-insert into public.saas_customers (id,name,email,status) values ('11111111-1111-1111-1111-111111111111','Alyssum','owner@alyssum.test','active');
-insert into public.saas_sites (id,customer_id,name,origin,status) values ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111','ALYSSUM','https://alyssumdz.com','active');
+insert into public.saas_customers (id,name,email,status,plan) values ('11111111-1111-1111-1111-111111111111','Alyssum','owner@alyssum.test','active','owner');   -- كما في الحي: باقة owner
+insert into public.saas_sites (id,customer_id,name,origin,status,plan) values ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111','ALYSSUM','https://alyssumdz.com','active','owner');   -- كما في الحي: باقة owner
 insert into public.saas_tickets (kind,subject,customer_id,site_id,status) values ('support','قديمة','11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222','open');

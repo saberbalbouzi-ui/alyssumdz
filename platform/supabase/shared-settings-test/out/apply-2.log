@@ -1,0 +1,5 @@
+psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:35: NOTICE:  relation "saas_setting_defs" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:46: NOTICE:  relation "saas_setting_log" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:47: NOTICE:  relation "saas_setting_log_key_idx" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:55: NOTICE:  relation "saas_site_setting_overrides" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:63: NOTICE:  relation "saas_setting_delivery" already exists, skipping

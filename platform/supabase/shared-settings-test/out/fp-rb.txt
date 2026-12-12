@@ -1,0 +1,290 @@
+col|saas_admins.email|text|NO|
+col|saas_ai_usage.at|timestamp with time zone|NO|now()
+col|saas_ai_usage.id|bigint|NO|nextval('saas_ai_usage_id_seq'::regclass)
+col|saas_ai_usage.kind|text|NO|
+col|saas_ai_usage.ok|boolean|NO|true
+col|saas_ai_usage.site_id|uuid|YES|
+col|saas_ai_usage.units|integer|NO|1
+col|saas_customers.created_at|timestamp with time zone|NO|now()
+col|saas_customers.email|text|YES|
+col|saas_customers.handle|text|YES|
+col|saas_customers.id|uuid|NO|gen_random_uuid()
+col|saas_customers.name|text|NO|
+col|saas_customers.notes|text|YES|
+col|saas_customers.owner_uid|uuid|YES|
+col|saas_customers.phone|text|YES|
+col|saas_customers.plan|text|YES|
+col|saas_customers.sites_limit_override|integer|YES|
+col|saas_customers.status|text|NO|'lead'::text
+col|saas_customers.tenant_managed|boolean|NO|false
+col|saas_customers.updated_at|timestamp with time zone|NO|now()
+col|saas_messages.author|text|NO|
+col|saas_messages.body|text|NO|
+col|saas_messages.created_at|timestamp with time zone|NO|now()
+col|saas_messages.id|uuid|NO|gen_random_uuid()
+col|saas_messages.internal|boolean|NO|false
+col|saas_messages.ticket_id|uuid|YES|
+col|saas_outbox.attempts|integer|NO|0
+col|saas_outbox.body|text|NO|
+col|saas_outbox.channel|text|NO|
+col|saas_outbox.created_at|timestamp with time zone|NO|now()
+col|saas_outbox.customer_id|uuid|YES|
+col|saas_outbox.dedupe|text|YES|
+col|saas_outbox.error|text|YES|
+col|saas_outbox.id|bigint|NO|nextval('saas_outbox_id_seq'::regclass)
+col|saas_outbox.kind|text|NO|
+col|saas_outbox.sent_at|timestamp with time zone|YES|
+col|saas_outbox.site_id|uuid|YES|
+col|saas_outbox.status|text|NO|'pending'::text
+col|saas_outbox.subject|text|NO|''::text
+col|saas_outbox.to_addr|text|NO|
+col|saas_plans.active|boolean|NO|true
+col|saas_plans.created_at|timestamp with time zone|NO|now()
+col|saas_plans.image_credits|integer|YES|
+col|saas_plans.inactive_days|integer|YES|
+col|saas_plans.label|text|NO|
+col|saas_plans.max_sites|integer|YES|
+col|saas_plans.note|text|NO|''::text
+col|saas_plans.period_days|integer|YES|
+col|saas_plans.plan|text|NO|
+col|saas_plans.price|numeric|YES|
+col|saas_plans.sort|integer|NO|0
+col|saas_plans.text_credits|integer|YES|
+col|saas_settings.key|text|NO|
+col|saas_settings.updated_at|timestamp with time zone|NO|now()
+col|saas_settings.value|jsonb|NO|'{}'::jsonb
+col|saas_site_events.actor|text|NO|'system'::text
+col|saas_site_events.created_at|timestamp with time zone|NO|now()
+col|saas_site_events.customer_id|uuid|YES|
+col|saas_site_events.detail|jsonb|NO|'{}'::jsonb
+col|saas_site_events.id|bigint|NO|
+col|saas_site_events.kind|text|NO|
+col|saas_site_events.site_id|uuid|YES|
+col|saas_site_labels.created_at|timestamp with time zone|NO|now()
+col|saas_site_labels.customer_id|uuid|YES|
+col|saas_site_labels.expires_at|timestamp with time zone|NO|
+col|saas_site_labels.label|text|NO|
+col|saas_site_labels.reason|text|NO|
+col|saas_site_labels.site_id|uuid|YES|
+col|saas_sites.activated_at|timestamp with time zone|YES|
+col|saas_sites.ai_image_left|integer|YES|
+col|saas_sites.ai_text_left|integer|YES|
+col|saas_sites.ai_video_left|integer|YES|0
+col|saas_sites.api_mode|text|NO|'shared'::text
+col|saas_sites.api_token|text|YES|replace(((gen_random_uuid())::text || (gen_random_uuid())::text), '-'::text, ''::text)
+col|saas_sites.archived_at|timestamp with time zone|YES|
+col|saas_sites.blocked_notified_at|timestamp with time zone|YES|
+col|saas_sites.closed_reason|text|YES|
+col|saas_sites.created_at|timestamp with time zone|NO|now()
+col|saas_sites.customer_id|uuid|YES|
+col|saas_sites.delete_eligible_at|timestamp with time zone|YES|
+col|saas_sites.deletion_at|timestamp with time zone|YES|
+col|saas_sites.dns|jsonb|YES|
+col|saas_sites.domain_mode|text|NO|'platform'::text
+col|saas_sites.domain_status|text|NO|'none'::text
+col|saas_sites.domain|text|YES|
+col|saas_sites.extended_until|timestamp with time zone|YES|
+col|saas_sites.final_warning_at|timestamp with time zone|YES|
+col|saas_sites.host|text|YES|
+col|saas_sites.id|uuid|NO|gen_random_uuid()
+col|saas_sites.inactivity_notice_at|timestamp with time zone|YES|
+col|saas_sites.last_admin_activity_at|timestamp with time zone|YES|
+col|saas_sites.last_seen|timestamp with time zone|YES|
+col|saas_sites.lifecycle_managed|boolean|NO|false
+col|saas_sites.name|text|NO|
+col|saas_sites.notes|text|YES|
+col|saas_sites.open_obligations|integer|NO|0
+col|saas_sites.origin|text|YES|
+col|saas_sites.plan|text|YES|
+col|saas_sites.services|jsonb|NO|'{}'::jsonb
+col|saas_sites.source|text|YES|
+col|saas_sites.status|text|NO|'requested'::text
+col|saas_sites.sub_ends_at|timestamp with time zone|YES|
+col|saas_sites.sub|text|YES|
+col|saas_sites.updated_at|timestamp with time zone|NO|now()
+col|saas_sites.version|text|YES|
+col|saas_tickets.admin_read|boolean|YES|false
+col|saas_tickets.assignee|text|YES|
+col|saas_tickets.body|text|YES|
+col|saas_tickets.contact|jsonb|YES|
+col|saas_tickets.created_at|timestamp with time zone|NO|now()
+col|saas_tickets.customer_id|uuid|YES|
+col|saas_tickets.first_response_at|timestamp with time zone|YES|
+col|saas_tickets.id|uuid|NO|gen_random_uuid()
+col|saas_tickets.kind|text|NO|
+col|saas_tickets.last_customer_at|timestamp with time zone|YES|
+col|saas_tickets.num|bigint|NO|nextval('saas_tickets_num_seq'::regclass)
+col|saas_tickets.opened_by|uuid|YES|
+col|saas_tickets.origin|text|YES|
+col|saas_tickets.payload|jsonb|YES|'{}'::jsonb
+col|saas_tickets.priority|text|NO|'normal'::text
+col|saas_tickets.resolved_at|timestamp with time zone|YES|
+col|saas_tickets.site_id|uuid|YES|
+col|saas_tickets.status|text|NO|'new'::text
+col|saas_tickets.subject|text|NO|
+col|saas_tickets.updated_at|timestamp with time zone|NO|now()
+con|saas_admins|saas_admins_pkey|PRIMARY KEY (email)
+con|saas_ai_usage|saas_ai_usage_pkey|PRIMARY KEY (id)
+con|saas_customers|saas_customers_email_check|CHECK ((char_length(email) <= 160))
+con|saas_customers|saas_customers_handle_check|CHECK (((handle IS NULL) OR (handle ~ '^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$'::text)))
+con|saas_customers|saas_customers_name_check|CHECK (((char_length(name) >= 1) AND (char_length(name) <= 120)))
+con|saas_customers|saas_customers_owner_uid_fkey|FOREIGN KEY (owner_uid) REFERENCES auth.users(id) ON DELETE SET NULL
+con|saas_customers|saas_customers_owner_uid_key|UNIQUE (owner_uid)
+con|saas_customers|saas_customers_phone_check|CHECK ((char_length(phone) <= 40))
+con|saas_customers|saas_customers_pkey|PRIMARY KEY (id)
+con|saas_customers|saas_customers_plan_check|CHECK ((char_length(plan) <= 30))
+con|saas_customers|saas_customers_sites_limit_override_check|CHECK (((sites_limit_override IS NULL) OR (sites_limit_override >= 0)))
+con|saas_customers|saas_customers_status_check|CHECK ((status = ANY (ARRAY['lead'::text, 'active'::text, 'suspended'::text, 'churned'::text])))
+con|saas_messages|saas_messages_author_check|CHECK ((author = ANY (ARRAY['customer'::text, 'admin'::text, 'system'::text])))
+con|saas_messages|saas_messages_body_check|CHECK (((char_length(body) >= 1) AND (char_length(body) <= 6000)))
+con|saas_messages|saas_messages_pkey|PRIMARY KEY (id)
+con|saas_messages|saas_messages_ticket_id_fkey|FOREIGN KEY (ticket_id) REFERENCES saas_tickets(id) ON DELETE CASCADE
+con|saas_outbox|saas_outbox_pkey|PRIMARY KEY (id)
+con|saas_outbox|saas_outbox_status_check|CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text, 'skipped'::text])))
+con|saas_plans|saas_plans_max_sites_check|CHECK (((max_sites IS NULL) OR (max_sites >= 0)))
+con|saas_plans|saas_plans_pkey|PRIMARY KEY (plan)
+con|saas_settings|saas_settings_pkey|PRIMARY KEY (key)
+con|saas_site_events|saas_site_events_kind_check|CHECK (((char_length(kind) >= 1) AND (char_length(kind) <= 40)))
+con|saas_site_events|saas_site_events_pkey|PRIMARY KEY (id)
+con|saas_site_labels|saas_site_labels_customer_id_fkey|FOREIGN KEY (customer_id) REFERENCES saas_customers(id) ON DELETE CASCADE
+con|saas_site_labels|saas_site_labels_label_check|CHECK ((label = lower(label)))
+con|saas_site_labels|saas_site_labels_pkey|PRIMARY KEY (label)
+con|saas_site_labels|saas_site_labels_reason_check|CHECK ((reason = ANY (ARRAY['renamed'::text, 'purged'::text])))
+con|saas_site_labels|saas_site_labels_site_id_fkey|FOREIGN KEY (site_id) REFERENCES saas_sites(id) ON DELETE SET NULL
+con|saas_sites|saas_sites_api_mode_check|CHECK ((api_mode = ANY (ARRAY['shared'::text, 'own'::text, 'off'::text])))
+con|saas_sites|saas_sites_customer_id_fkey|FOREIGN KEY (customer_id) REFERENCES saas_customers(id) ON DELETE SET NULL
+con|saas_sites|saas_sites_domain_check|CHECK ((char_length(domain) <= 120))
+con|saas_sites|saas_sites_domain_mode_check|CHECK ((domain_mode = ANY (ARRAY['platform'::text, 'own'::text, 'request'::text])))
+con|saas_sites|saas_sites_domain_status_check|CHECK ((domain_status = ANY (ARRAY['none'::text, 'requested'::text, 'dns_ready'::text, 'connected'::text, 'rejected'::text])))
+con|saas_sites|saas_sites_name_check|CHECK (((char_length(name) >= 1) AND (char_length(name) <= 120)))
+con|saas_sites|saas_sites_open_obligations_check|CHECK ((open_obligations >= 0))
+con|saas_sites|saas_sites_origin_check|CHECK ((char_length(origin) <= 200))
+con|saas_sites|saas_sites_origin_key|UNIQUE (origin)
+con|saas_sites|saas_sites_pkey|PRIMARY KEY (id)
+con|saas_sites|saas_sites_plan_check|CHECK ((char_length(plan) <= 30))
+con|saas_sites|saas_sites_status_check|CHECK ((status = ANY (ARRAY['requested'::text, 'provisioning'::text, 'active'::text, 'suspended'::text, 'deleting'::text, 'deleted'::text])))
+con|saas_sites|saas_sites_sub_check|CHECK ((char_length(sub) <= 40))
+con|saas_tickets|saas_tickets_body_check|CHECK ((char_length(body) <= 6000))
+con|saas_tickets|saas_tickets_customer_id_fkey|FOREIGN KEY (customer_id) REFERENCES saas_customers(id) ON DELETE SET NULL
+con|saas_tickets|saas_tickets_kind_check|CHECK ((kind = ANY (ARRAY['site_create'::text, 'site_delete'::text, 'site_delete_cancel'::text, 'domain_request'::text, 'domain_link'::text, 'domain_dns'::text, 'support'::text, 'billing'::text, 'service_activation'::text, 'other'::text])))
+con|saas_tickets|saas_tickets_opened_by_fkey|FOREIGN KEY (opened_by) REFERENCES auth.users(id) ON DELETE SET NULL
+con|saas_tickets|saas_tickets_pkey|PRIMARY KEY (id)
+con|saas_tickets|saas_tickets_priority_check|CHECK ((priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text])))
+con|saas_tickets|saas_tickets_site_id_fkey|FOREIGN KEY (site_id) REFERENCES saas_sites(id) ON DELETE SET NULL
+con|saas_tickets|saas_tickets_status_check|CHECK ((status = ANY (ARRAY['new'::text, 'open'::text, 'waiting'::text, 'resolved'::text, 'rejected'::text])))
+con|saas_tickets|saas_tickets_subject_check|CHECK (((char_length(subject) >= 1) AND (char_length(subject) <= 200)))
+fn|_portal_customer(p_create boolean)|77c77e448e7ceceba5cd11d819212108|secdef=true|anon=false|auth=false
+fn|_portal_stage(p_site_status text, p_ticket_status text, p_origin text)|6fa4532240219e73f2be5a5641254f56|secdef=false|anon=false|auth=false
+fn|_portal_uid()|792233eda6a60891ae5da89ac68e5a86|secdef=true|anon=false|auth=false
+fn|_saas_deadline(s saas_sites)|933eceef95c369e52f088ef80cb8815c|secdef=false|anon=true|auth=true
+fn|_saas_fill(t text, s saas_sites, c saas_customers, v jsonb)|d452ec3d58713961ea3986f46f616cc5|secdef=false|anon=true|auth=true
+fn|_saas_origin(o text)|e683f7ba1090e61a7f1c87f6933a2855|secdef=false|anon=true|auth=true
+fn|_saas_queue(s saas_sites, k text, dd text, v jsonb)|6162c8a824af75282bf1af9956bbdda1|secdef=true|anon=false|auth=false
+fn|_saas_site_bi()|9eb0b15cc846c4e30dcc2811d8622b76|secdef=false|anon=true|auth=true
+fn|_saas_site_bu()|24f832b91f2f22e8b6a14a0dc542d3da|secdef=false|anon=true|auth=true
+fn|_saas_site_notify()|9d36030c8acf3bab3bf6549a5c5d3e26|secdef=true|anon=true|auth=true
+fn|_saas_ticket_au()|2e1ab6a6cc304b09a549d7dd71db8ea4|secdef=true|anon=true|auth=true
+fn|_saas_ticket_bu()|b7c839702597af431ca17867e87687f6|secdef=false|anon=true|auth=true
+fn|_saas_touch()|44ef62a3ab173ddeaec164a099ae0150|secdef=false|anon=true|auth=true
+fn|_tenancy_addr_format(p_v text)|cd993aa62cbec6c07e0b98903ee30384|secdef=false|anon=false|auth=false
+fn|_tenancy_addr_taken(p_v text, p_customer uuid, p_site uuid)|887cd150bdd44528500cf0210d8465dd|secdef=true|anon=false|auth=false
+fn|_tenancy_cfg()|3819c46bca9be869da3031c23aee9d00|secdef=false|anon=false|auth=false
+fn|_tenancy_event(p_site uuid, p_customer uuid, p_kind text, p_detail jsonb, p_actor text)|8f7ea581569bdde6e43339a222eae55c|secdef=true|anon=false|auth=false
+fn|_tenancy_events_immutable()|054015c4f11985407fc999669f2a7f5f|secdef=false|anon=false|auth=false
+fn|_tenancy_next_handle()|1e9f4fefc12312d8cbe9df7246b54026|secdef=true|anon=false|auth=false
+fn|_tenancy_site_limit(p_customer uuid)|fb031c6290838560dafd534f6d0e8586|secdef=true|anon=false|auth=false
+fn|_tenancy_state(s saas_sites)|57e6e632ae5b193abab1739f68ff234e|secdef=false|anon=false|auth=false
+fn|is_saas_admin()|e83cc8473df856e67be907979603525c|secdef=true|anon=true|auth=true
+fn|portal_account(p_create boolean)|b1aba06960444e674628724afe80c7f6|secdef=true|anon=false|auth=true
+fn|portal_cancel_request(p_site uuid)|c5aa202ad729722c8de955c1e8eb34e0|secdef=true|anon=false|auth=true
+fn|portal_my_sites()|25f52aa2d4820158d4712e625deaae38|secdef=true|anon=false|auth=true
+fn|portal_my_tickets()|42f62ccc78debba7905465e7bc64bd2a|secdef=true|anon=false|auth=true
+fn|portal_open_ticket(p_kind text, p_subject text, p_body text, p_site uuid)|103ec95b66d3dca103b4f08d41815d80|secdef=true|anon=false|auth=true
+fn|portal_rename_site(p_site uuid, p_sub text)|8b1898e786442539555b18a4325065db|secdef=true|anon=false|auth=true
+fn|portal_request_site(p_name text, p_sub text, p_kind text, p_mode text, p_domain text)|63f0ca26cfc5f552e500511839c47ae0|secdef=true|anon=false|auth=true
+fn|portal_restore_site(p_site uuid)|2cbccabd5f2695a74143c78026dc644a|secdef=true|anon=false|auth=true
+fn|portal_site_lifecycle(p_site uuid)|5dd7ab79d017a12235cca491815cb6d1|secdef=true|anon=false|auth=true
+fn|portal_site_open(p_site uuid)|d231e0b28eb21de05511518977e07ff9|secdef=true|anon=false|auth=true
+fn|portal_ticket_reply(p_ticket uuid, p_body text)|345561867ee3352fce2f41d20952057f|secdef=true|anon=false|auth=true
+fn|portal_workspace()|6a9b1916853611bdcdcc759563808ca9|secdef=true|anon=false|auth=true
+fn|saas_admin_link_owner(p_customer uuid, p_uid uuid)|3f39a56cb0836a2fc122d0a40ca93572|secdef=true|anon=false|auth=true
+fn|saas_ai_charge(p_token text, p_kind text)|df5276af60b8c23ae6e146e5f50e06dc|secdef=true|anon=false|auth=false
+fn|saas_lifecycle_run()|08b33b1ebe7cac569c03505c7702af15|secdef=true|anon=false|auth=true
+fn|saas_site_set_obligations(p_site uuid, p_count integer)|8217c0aca4a891b534aab4957980cdcd|secdef=true|anon=false|auth=true
+fn|saas_tenant_lifecycle_run(p_now timestamp with time zone)|12f9e29d692c3076f0e64bf6bee6bddd|secdef=true|anon=false|auth=true
+fn|saas_touch_activity(p_site uuid, p_kind text)|9156dcb81ea617063389333a1a3d96ed|secdef=true|anon=false|auth=true
+fn|tenancy_resolve_label(p_label text)|2030f0961fd0376280a6b7aef17c50a0|secdef=true|anon=false|auth=false
+grant|saas_admins|anon|
+grant|saas_admins|authenticated|SIUD
+grant|saas_ai_usage|anon|
+grant|saas_ai_usage|authenticated|SIUD
+grant|saas_customers|anon|
+grant|saas_customers|authenticated|SIUD
+grant|saas_messages|anon|
+grant|saas_messages|authenticated|SIUD
+grant|saas_outbox|anon|
+grant|saas_outbox|authenticated|SIUD
+grant|saas_plans|anon|
+grant|saas_plans|authenticated|SIUD
+grant|saas_settings|anon|
+grant|saas_settings|authenticated|SIUD
+grant|saas_site_events|anon|
+grant|saas_site_events|authenticated|S
+grant|saas_site_labels|anon|
+grant|saas_site_labels|authenticated|SIUD
+grant|saas_sites|anon|
+grant|saas_sites|authenticated|SIUD
+grant|saas_tickets|anon|
+grant|saas_tickets|authenticated|SIUD
+idx|CREATE INDEX saas_site_events_kind_idx ON public.saas_site_events USING btree (kind, created_at DESC)
+idx|CREATE INDEX saas_site_events_site_idx ON public.saas_site_events USING btree (site_id, created_at DESC)
+idx|CREATE INDEX saas_site_labels_expires_idx ON public.saas_site_labels USING btree (expires_at)
+idx|CREATE INDEX saas_sites_lifecycle_idx ON public.saas_sites USING btree (status, last_admin_activity_at) WHERE lifecycle_managed
+idx|CREATE INDEX saas_tickets_opened_by_idx ON public.saas_tickets USING btree (opened_by, created_at DESC) WHERE (opened_by IS NOT NULL)
+idx|CREATE UNIQUE INDEX saas_admins_pkey ON public.saas_admins USING btree (email)
+idx|CREATE UNIQUE INDEX saas_ai_usage_pkey ON public.saas_ai_usage USING btree (id)
+idx|CREATE UNIQUE INDEX saas_customers_handle_uq ON public.saas_customers USING btree (lower(handle)) WHERE (handle IS NOT NULL)
+idx|CREATE UNIQUE INDEX saas_customers_owner_uid_key ON public.saas_customers USING btree (owner_uid)
+idx|CREATE UNIQUE INDEX saas_customers_pkey ON public.saas_customers USING btree (id)
+idx|CREATE UNIQUE INDEX saas_messages_pkey ON public.saas_messages USING btree (id)
+idx|CREATE UNIQUE INDEX saas_outbox_dedupe_uq ON public.saas_outbox USING btree (site_id, kind, channel, dedupe) WHERE (dedupe IS NOT NULL)
+idx|CREATE UNIQUE INDEX saas_outbox_pkey ON public.saas_outbox USING btree (id)
+idx|CREATE UNIQUE INDEX saas_plans_pkey ON public.saas_plans USING btree (plan)
+idx|CREATE UNIQUE INDEX saas_settings_pkey ON public.saas_settings USING btree (key)
+idx|CREATE UNIQUE INDEX saas_site_events_pkey ON public.saas_site_events USING btree (id)
+idx|CREATE UNIQUE INDEX saas_site_labels_pkey ON public.saas_site_labels USING btree (label)
+idx|CREATE UNIQUE INDEX saas_sites_api_token_uq ON public.saas_sites USING btree (api_token)
+idx|CREATE UNIQUE INDEX saas_sites_default_site_uq ON public.saas_sites USING btree (customer_id) WHERE (lifecycle_managed AND (sub IS NULL) AND (status <> 'deleted'::text))
+idx|CREATE UNIQUE INDEX saas_sites_domain_uq ON public.saas_sites USING btree (lower(domain)) WHERE ((domain IS NOT NULL) AND (status <> 'deleted'::text))
+idx|CREATE UNIQUE INDEX saas_sites_origin_key ON public.saas_sites USING btree (origin)
+idx|CREATE UNIQUE INDEX saas_sites_pkey ON public.saas_sites USING btree (id)
+idx|CREATE UNIQUE INDEX saas_sites_sub_uq ON public.saas_sites USING btree (lower(sub)) WHERE ((sub IS NOT NULL) AND (status <> 'deleted'::text))
+idx|CREATE UNIQUE INDEX saas_tickets_pkey ON public.saas_tickets USING btree (id)
+pol|saas_ai_usage|saas admin read|SELECT|{authenticated}|is_saas_admin()|
+pol|saas_customers|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_messages|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_outbox|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_plans|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_plans|saas plans read|SELECT|{anon,authenticated}|true|
+pol|saas_site_events|saas admin read|SELECT|{authenticated}|is_saas_admin()|
+pol|saas_site_labels|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_sites|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+pol|saas_tickets|saas admin all|ALL|{authenticated}|is_saas_admin()|is_saas_admin()
+rls|saas_admins|false
+rls|saas_ai_usage|true
+rls|saas_customers|true
+rls|saas_messages|true
+rls|saas_outbox|true
+rls|saas_plans|true
+rls|saas_settings|false
+rls|saas_site_events|true
+rls|saas_site_labels|true
+rls|saas_sites|true
+rls|saas_tickets|true
+trg|saas_customers|saas_customers_touch|CREATE TRIGGER saas_customers_touch BEFORE UPDATE ON public.saas_customers FOR EACH ROW EXECUTE FUNCTION _saas_touch()
+trg|saas_site_events|saas_site_events_immutable|CREATE TRIGGER saas_site_events_immutable BEFORE DELETE OR UPDATE ON public.saas_site_events FOR EACH ROW EXECUTE FUNCTION _tenancy_events_immutable()
+trg|saas_sites|saas_sites_bi|CREATE TRIGGER saas_sites_bi BEFORE INSERT ON public.saas_sites FOR EACH ROW EXECUTE FUNCTION _saas_site_bi()
+trg|saas_sites|saas_sites_bu|CREATE TRIGGER saas_sites_bu BEFORE UPDATE ON public.saas_sites FOR EACH ROW EXECUTE FUNCTION _saas_site_bu()
+trg|saas_sites|saas_sites_notify|CREATE TRIGGER saas_sites_notify AFTER UPDATE OF status ON public.saas_sites FOR EACH ROW EXECUTE FUNCTION _saas_site_notify()
+trg|saas_tickets|saas_tickets_au|CREATE TRIGGER saas_tickets_au AFTER UPDATE ON public.saas_tickets FOR EACH ROW EXECUTE FUNCTION _saas_ticket_au()
+trg|saas_tickets|saas_tickets_bu|CREATE TRIGGER saas_tickets_bu BEFORE UPDATE ON public.saas_tickets FOR EACH ROW EXECUTE FUNCTION _saas_ticket_bu()
