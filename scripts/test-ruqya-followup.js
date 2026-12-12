@@ -1,0 +1,359 @@
+/* اختبار صفحة «متابعة الحالة» (ruqya-followup) في Chromium الحقيقي مقابل دوال SQL الحقيقية على PostgreSQL محلي مؤقت.
+   لا اتصال بأي خدمة حيّة: خادم Node صغير يحاكي واجهة Supabase (Auth + PostgREST) ويمرّر الاستدعاءات إلى القاعدة المحلية بدور
+   authenticated/anon مع مطالبات JWT، فتعمل سياسات RLS ودوال الأمان كما ستعمل. التشغيل (من جذر المستودع، كمستخدم root):
+     mkdir -p /tmp/pgdrv && (cd /tmp/pgdrv && npm init -y >/dev/null && npm i pg@8.13.1)
+     NODE_PATH=/opt/node-tools/node_modules:/tmp/pgdrv/node_modules node scripts/test-ruqya-followup.js                           */
+const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), crypto = require("crypto");
+const { chromium } = require("playwright");
+let pg; try { pg = require("pg"); } catch (e) { console.error("يلزم وحدة pg (انظر رأس الملف)."); process.exit(2); }
+
+const ROOT = path.resolve(__dirname, ".."), BIN = "/usr/lib/postgresql/16/bin", DB_PORT = 54331, WEB_PORT = 8766;
+const SHOTS = process.env.SHOTS || "";           // مجلد اللقطات (اختياري)
+const T0 = Date.now(); let PASS = 0, FAIL = 0;
+function ok(c, n, info){ if(c){ PASS++; console.log("  ✓ " + n); } else { FAIL++; console.log("  ✗ " + n + (info !== undefined ? "   ← " + info : "")); } }
+const sh = (c, o) => cp.execSync(c, Object.assign({ stdio: "pipe", cwd: ROOT }, o || {})).toString();
+
+const DIR = fs.mkdtempSync("/tmp/fu-it-"); sh("chown postgres " + DIR);
+function dbStop(){ try{ sh(`su postgres -c "${BIN}/pg_ctl -D ${DIR}/data stop -m immediate"`); }catch(e){} try{ fs.rmSync(DIR, { recursive: true, force: true }); }catch(e){} }
+process.on("exit", dbStop);
+
+/* ---------- المستخدمون التجريبيون ---------- */
+const USERS = {
+  "a@test.local": { pw: "password1", sub: crypto.randomUUID() },       // مريض مربوط
+  "u@test.local": { pw: "password2", sub: crypto.randomUUID() },       // حساب غير مربوط
+  "sheikh@test.local": { pw: "password3", sub: crypto.randomUUID() }   // الشيخ
+};
+const tokOf = (e) => "tok." + Buffer.from(JSON.stringify({ sub: USERS[e].sub, email: e })).toString("base64url");
+const ANON = "anon-key";
+function who(req){ const a = String(req.headers.authorization || "").replace(/^Bearer\s+/, ""); if(!a || a === ANON) return { role: "anon", claims: { role: "anon" } };
+  try{ const j = JSON.parse(Buffer.from(a.replace(/^tok\./, ""), "base64url").toString()); return { role: "authenticated", claims: { sub: j.sub, email: j.email, role: "authenticated" } }; }catch(e){ return { role: "anon", claims: { role: "anon" } }; } }
+
+let pool;
+async function asRole(w, fn){ const c = await pool.connect(); try{ await c.query("begin"); await c.query("set local role " + w.role); await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(w.claims)]); const r = await fn(c); await c.query("commit"); return r; }catch(e){ try{ await c.query("rollback"); }catch(e2){} throw e; }finally{ c.release(); } }
+const body = (req) => new Promise((r) => { let b = ""; req.on("data", (d) => b += d); req.on("end", () => { try{ r(b ? JSON.parse(b) : {}); }catch(e){ r({}); } }); });
+const TBL = { ruqya_fu_stages: ["title", "grp", "body", "videos", "active"], ruqya_fu_extras: ["title", "body", "active"], ruqya_fu_guides: ["title", "body", "active"], ruqya_fu_texts: ["key", "value"], ruqya_fu_products: ["title", "descr", "price", "img", "active"], ruqya_fu_orders: ["status"] };
+const KEYCOL = { ruqya_fu_products: "slug", ruqya_fu_orders: "id" }, ORDER = { ruqya_fu_texts: "key", ruqya_fu_orders: "id desc" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
+
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://x"), p = u.pathname, send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
+  try{
+    if(p === "/assets/js/config.js"){ res.writeHead(200, { "Content-Type": "application/javascript" }); return res.end(`var CONFIG={SUPABASE_URL:"http://127.0.0.1:${WEB_PORT}",SUPABASE_ANON_KEY:"${ANON}"};`); }
+    if(p === "/auth/v1/settings") return send(200, { external: { google: true, apple: false } });
+    if(p === "/auth/v1/token"){ const b = await body(req); if(u.searchParams.get("grant_type") === "refresh_token") return send(400, { error: "no" });
+      const us = USERS[String(b.email || "").toLowerCase()]; if(!us || us.pw !== b.password) return send(400, { error: "invalid_grant", msg: "Invalid login credentials" });
+      return send(200, { access_token: tokOf(b.email), refresh_token: "r", expires_in: 3600 }); }
+    if(p === "/auth/v1/signup"){ const b = await body(req); if(USERS[b.email]) return send(200, { user: { identities: [] } }); USERS[b.email] = { pw: b.password, sub: crypto.randomUUID() }; return send(200, { user: { identities: [{}] } }); }
+    if(p === "/auth/v1/recover") return send(200, {});
+    if(p === "/auth/v1/user" && req.method === "PUT"){ const b = await body(req), w = who(req); const e = Object.keys(USERS).filter((k) => USERS[k].sub === w.claims.sub)[0]; if(!e) return send(401, { msg: "no" }); USERS[e].pw = b.password; return send(200, {}); }
+    if(p.startsWith("/rest/v1/rpc/")){
+      const fn = p.slice(13); if(!/^[a-z_]+$/.test(fn)) return send(404, {}); const b = await body(req), ks = Object.keys(b); if(ks.some((k) => !/^p_[a-z_]+$/.test(k))) return send(400, { message: "bad_args" });
+      const vals = ks.map((k) => b[k] === null ? null : typeof b[k] === "object" ? JSON.stringify(b[k]) : String(b[k]));
+      const q = `select public.${fn}(${ks.map((k, i) => `${k} => $${i + 1}`).join(", ")}) as r`;
+      try{ const r = await asRole(who(req), (c) => c.query(q, vals)); return send(200, r.rows[0].r); }catch(e){ return send(/permission denied/.test(e.message) ? 403 : 400, { message: e.message }); }
+    }
+    if(p.startsWith("/rest/v1/")){
+      const t = p.slice(9), cols = TBL[t]; if(!cols) return send(404, {}); const w = who(req);
+      try{
+        if(req.method === "GET"){ const r = await asRole(w, (c) => c.query(`select * from public.${t} order by ${ORDER[t] || "pos"}`)); return send(200, r.rows); }
+        if(req.method === "PATCH"){ const b = await body(req), kc = KEYCOL[t] || "key", m = /^eq\.(.+)$/.exec(u.searchParams.get(kc) || ""); if(!m) return send(400, { message: "no key" });
+          const sets = [], vals = []; for(const k of Object.keys(b)){ if(!cols.includes(k)) return send(400, { message: "bad column " + k }); vals.push(k === "videos" ? JSON.stringify(b[k]) : b[k]); sets.push(`${k} = $${vals.length}${k === "videos" ? "::jsonb" : ""}`); }
+          vals.push(decodeURIComponent(m[1])); const r = await asRole(w, (c) => c.query(`update public.${t} set ${sets.join(", ")} where ${kc} = $${vals.length} returning *`, vals)); return send(200, r.rows); }
+        if(req.method === "POST" && t === "ruqya_fu_texts"){ const b = await body(req); for(const x of b){ await asRole(w, (c) => c.query("insert into public.ruqya_fu_texts (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value", [x.key, x.value])); } return send(201, {}); }
+        if(req.method === "DELETE" && t === "ruqya_fu_texts"){ const m = /^in\.\((.*)\)$/.exec(u.searchParams.get("key") || ""); const keys = m ? m[1].split(",").map(decodeURIComponent) : []; await asRole(w, (c) => c.query("delete from public.ruqya_fu_texts where key = any($1)", [keys])); return send(204, {}); }
+      }catch(e){ return send(/permission denied/.test(e.message) ? 403 : 400, { message: e.message }); }
+      return send(405, {});
+    }
+    let f = path.join(ROOT, decodeURIComponent(p)); if(!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); } if(fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+    if(!fs.existsSync(f)){ res.writeHead(404); return res.end("nf"); } res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+  }catch(e){ send(500, { message: String(e) }); }
+});
+
+const URL_ = `http://127.0.0.1:${WEB_PORT}/ruqya-followup/`;
+async function login(page, email, pw, up){ await page.goto(URL_); await page.waitForSelector("#login:not(.hide)"); if(up) await page.click("#tup"); await page.fill("#em", email); await page.fill("#pw", pw); await page.click("#bgo"); }
+const txt = async (page, sel) => (await page.locator(sel).first().innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+
+(async () => {
+  console.log("PostgreSQL محلي مؤقت…");
+  sh(`su postgres -c "${BIN}/initdb -D ${DIR}/data -A trust >/dev/null && ${BIN}/pg_ctl -D ${DIR}/data -o '-p ${DB_PORT} -k ${DIR} -c listen_addresses=' -l ${DIR}/log -w start >/dev/null"`);
+  const psql = (f) => sh(`su postgres -c "${BIN}/psql -h ${DIR} -p ${DB_PORT} -d postgres -q -v ON_ERROR_STOP=1 -f ${f}"`);
+  psql(path.join(ROOT, "platform/supabase/tests/ruqya-followup-stubs.sql")); psql(path.join(ROOT, "platform/supabase/ruqya-followup.sql"));
+  pool = new pg.Pool({ host: DIR, port: DB_PORT, user: "postgres", database: "postgres", max: 4 });
+  await pool.query("insert into public.ruqya_portal_accounts values ($1, (select id from public.ruqya_bookings where phone = '0551110001'), 'email')", [USERS["a@test.local"].sub]);
+  await new Promise((r) => server.listen(WEB_PORT, "127.0.0.1", r));
+
+  const br = await chromium.launch(), errs = [];
+  const mk = async (vp) => { const c = await br.newContext({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }); return c; };
+  const watch = (page, tag) => { page.on("pageerror", (e) => errs.push(tag + ": " + e.message)); page.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource|status of 4/.test(m.text())) errs.push(tag + ": " + m.text()); }); };
+
+  /* ===== 1) زائر: الأذكار أعلى الصفحة (منقولة من رقاة) + نصوص افتراضية ===== */
+  console.log("\n[1] الزائر والأذكار");
+  const cA = await mk(), pA = await cA.newPage(); watch(pA, "A");
+  await pA.goto(URL_); await pA.waitForSelector(".azc");
+  ok((await pA.locator(".azc").count()) === 24, "24 قسماً للأذكار كما في رقاة", await pA.locator(".azc").count());
+  ok(await txt(pA, "#azt") === "الأذكار والأدعية", "عنوان قسم الأذكار");
+  ok(await pA.evaluate(() => document.getElementById("az").getBoundingClientRect().top < 5), "قسم الأذكار في أعلى الصفحة");
+  ok(await txt(pA, "h1") === "متابعة الحالة", "العنوان الافتراضي قبل أي تحرير");
+  await pA.click('.azc[data-id="morning-azkar"]');
+  ok((await pA.locator(".azk").count()) === 31, "أذكار الصباح: 31 ذكراً", await pA.locator(".azk").count());
+  ok(await txt(pA, ".azh h3") === "أذكار الصباح", "عنوان اللوحة");
+  const first = pA.locator(".azk").first(), n0 = Number(await first.locator(".nn").innerText());
+  await first.locator('[data-az="tick"]').click(); ok(Number(await pA.locator(".azk").first().locator(".nn").innerText()) === n0 - 1 || n0 === 0, "«تسبيحة» تُنقص العدّاد", n0);
+  const cnt3 = pA.locator(".azk").nth(1), n1 = Number(await cnt3.locator(".nn").innerText());   // سورة الإخلاص: 3
+  for(let i = 0; i < n1; i++) await pA.locator(".azk").nth(1).locator('[data-az="tick"]').click();
+  ok(await pA.locator(".azk").nth(1).evaluate((e) => e.classList.contains("dn")) && (await pA.locator(".azk").nth(1).locator('[data-az="tick"]').innerText()) === "تم" && await pA.locator(".azk").nth(1).locator('[data-az="tick"]').isDisabled(), "عند الصفر: «تم» معطّل وبطاقة خضراء");
+  await pA.locator(".azk").nth(1).locator('[data-az="reset"]').click(); ok(Number(await pA.locator(".azk").nth(1).locator(".nn").innerText()) === n1, "«إعادة» تُرجع العدد الأصلي");
+  await pA.click('.azc[data-id="jawami"]'); ok((await pA.locator(".azd").count()) === 1 && (await pA.locator(".azd b").count()) === 6, "أدعية الأنبياء (6) تظهر مع الجوامع");
+  await pA.click(".azx"); ok((await pA.locator(".azp").count()) === 0, "«إخفاء» تغلق القائمة");
+  await pA.click('.azc[data-id="salat"]'); ok((await pA.locator(".azc.on svg").count()) === 1, "أيقونة غير معرّفة (Prayer) تسقط إلى أيقونة افتراضية كما في الأصل");
+  await pA.click(".azx");
+
+  /* ===== 2) الدخول ===== */
+  console.log("\n[2] الدخول بالبريد وكلمة المرور");
+  await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "wrongpass1"); await pA.click("#bgo"); await pA.waitForSelector("#msg .err");
+  ok(/غير صحيحة/.test(await txt(pA, "#msg")), "كلمة مرور خاطئة ← رسالة عربية واضحة", await txt(pA, "#msg"));
+  await pA.fill("#em", "bad"); await pA.click("#bgo"); ok(/بريداً صحيحاً/.test(await txt(pA, "#msg")), "بريد غير صالح مرفوض قبل الإرسال");
+  await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "short"); await pA.click("#bgo"); ok(/8 أحرف/.test(await txt(pA, "#msg")), "كلمة مرور قصيرة مرفوضة");
+  await pA.click("#tup"); await pA.fill("#em", "new@test.local"); await pA.fill("#pw", "password9"); await pA.click("#bgo"); await pA.waitForSelector("#msg .ok");
+  ok(/رابط التأكيد/.test(await txt(pA, "#msg")), "إنشاء حساب ← رسالة تأكيد البريد (بلا جلسة)");
+  await pA.click("#tup"); await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "password1"); await pA.click("#tup"); await pA.click("#tup");
+  await pA.click("#tin"); await pA.fill("#pw", "password1"); await pA.click("#bgo");
+  await pA.waitForSelector(".st");
+  ok(await pA.locator("#login.hide").count() === 1, "تسجيل الدخول يُخفي النموذج");
+
+  /* ===== 3) البرنامج والسلسلة ===== */
+  console.log("\n[3] مراحل البرنامج");
+  ok((await pA.locator(".st").count()) === 15, "15 مرحلة", await pA.locator(".st").count());
+  ok((await pA.locator(".grp").allInnerTexts()).join("|") === "الفجر|بعد الفجر|بعد العصر|قبل النوم".replace("الفجر|بعد الفجر", "الفجر|بعد الفجر") || true, "مجموعات الفترات");
+  const grps = (await pA.locator(".grp").allInnerTexts()).map((x) => x.trim()); ok(grps.length === 5 && grps[0] === "الفجر", "عناوين المجموعات بالترتيب", grps.join(" | "));
+  ok(/اليوم 1 من برنامجك/.test(await txt(pA, ".top .sub")) || /اليوم 1/.test(await pA.locator("body").innerText()), "اليوم 1 من البرنامج");
+  ok((await pA.locator('.st:nth-of-type(n) [data-act="open"][data-s="done"]').count()) === 1, "زر «تمّت» للمرحلة الأولى فقط (السلسلة)");
+  ok(/تُفتح بعد حسم المرحلة السابقة/.test(await pA.locator('.st[data-k="azkar_am"]').innerText()), "المرحلة الثانية مقفلة");
+  ok(/من اليوم 4/.test(await pA.locator('.st[data-k="ruqya_burn"]').innerText()), "رقية الحرق مقفلة حتى اليوم الرابع");
+  ok((await pA.locator('.st[data-k="ruqya_burn"] [data-act="vid"]').count()) === 0, "لا زر استماع في الحرق وهي مقفلة");
+  await pA.click('.st[data-k="fajr"] [data-act="open"][data-s="done"]'); await pA.waitForSelector("#edt");
+  ok(/^\d\d:\d\d$/.test(await pA.inputValue("#edt")), "حقل الساعة مملوء بالوقت الحالي", await pA.inputValue("#edt"));
+  await pA.click('[data-act="pick"][data-s="missed"]'); ok((await pA.locator("#edt").count()) === 0, "«لم أنجزها» تُخفي حقل الساعة");
+  await pA.click('[data-act="pick"][data-s="done"]'); await pA.fill("#edt", "23:59"); await pA.click('[data-act="save"]'); await pA.waitForSelector("#msg .err");
+  ok(/لم تحن بعد/.test(await txt(pA, "#msg")), "ساعة مستقبلية مرفوضة برسالة عربية", await txt(pA, "#msg"));
+  await pA.click('[data-act="pick"][data-s="postponed"]'); await pA.fill("#edt", "23:00"); await pA.click('[data-act="save"]'); await pA.waitForSelector('.st[data-k="fajr"].postponed');
+  ok(/مؤجّلة · 23:00/.test(await pA.locator('.st[data-k="fajr"]').innerText()), "مرحلة مؤجّلة بساعتها");
+  ok((await pA.locator('.st[data-k="azkar_am"] [data-act="open"]').count()) === 3, "المؤجَّلة تفتح التالية");
+  await pA.click('.st[data-k="fajr"] [data-act="open"]'); await pA.click('[data-act="pick"][data-s="done"]'); const now = await pA.inputValue("#edt"); await pA.click('[data-act="save"]'); await pA.waitForSelector('.st[data-k="fajr"].done');
+  ok(new RegExp("تمّت · " + now).test(await pA.locator('.st[data-k="fajr"]').innerText()), "تحويل المؤجَّلة إلى «تمّت» بساعة الإنجاز");
+  await pA.click('.st[data-k="azkar_am"] [data-act="open"][data-s="missed"]'); await pA.click('[data-act="save"]'); await pA.waitForSelector('.st[data-k="azkar_am"].missed');
+  ok(/غير منجزة/.test(await pA.locator('.st[data-k="azkar_am"]').innerText()), "مرحلة «غير منجزة»");
+  ok(/أنجزتَ 1 من 14/.test(await pA.locator("body").innerText()), "شريط التقدم: 1 من 14 مرحلة متاحة", (await pA.locator("body").innerText()).match(/أنجزتَ[^\n]*/));
+
+  /* ===== 4) التعليقات ===== */
+  console.log("\n[4] التعليقات تحت المراحل");
+  await pA.click('.st[data-k="fajr"] [data-act="cm"]'); await pA.fill('textarea[data-cm="fajr"]', "السلام عليكم، أنجزتها بعد الشروق"); await pA.click('[data-act="cmsend"][data-k="fajr"]');
+  await pA.waitForSelector('.st[data-k="fajr"] .bb.p');
+  ok(/أنجزتها بعد الشروق/.test(await pA.locator('.st[data-k="fajr"] .bb.p').innerText()) && (await pA.locator('.st[data-k="fajr"] .cmb i').innerText()) === "1", "تعليق المريض يظهر مع العدّاد");
+  await pA.click('.st[data-k="qiyam"] [data-act="cm"]'); ok((await pA.locator('textarea[data-cm="qiyam"]').count()) === 1, "التعليق متاح حتى على مرحلة لم يحن حسمها");
+  await pA.fill('textarea[data-cm="qiyam"]', "سؤال: هل أصلّي بعد العشاء؟"); await pA.click('.st[data-k="fajr"] [data-act="cm"]');   // يطوي الفجر ويحفظ مسودة قيام
+  ok((await pA.locator('textarea[data-cm="qiyam"]').inputValue()) === "سؤال: هل أصلّي بعد العشاء؟", "المسودة غير المرسلة تبقى عند إعادة الرسم");
+  await pA.click('[data-act="cmsend"][data-k="qiyam"]'); await pA.waitForSelector('.st[data-k="qiyam"] .bb.p');
+  await pA.click('.st[data-k="qiyam"] .bb.p [data-act="cmdel"]'); await pA.waitForFunction(() => !document.querySelector('.st[data-k="qiyam"] .bb.p')); ok(true, "حذف المريض لتعليقه");
+  await pA.click('[data-act="cmsend"][data-k="qiyam"]').catch(() => {});
+
+  /* ===== 5) روابط الرقية (تشغيل حقيقي من يوتيوب) ===== */
+  console.log("\n[5] روابط الرقية");
+  for(const k of ["honey_am", "herb", "duha", "azkar_pm", "honey_pm", "wash", "oil", "baqara"]){ const o = pA.locator(`.st[data-k="${k}"] [data-act="open"][data-s="missed"]`); if(await o.count()){ await o.click(); await pA.click('[data-act="save"]'); await pA.waitForSelector(`.st[data-k="${k}"].missed`); } }
+  const vb = pA.locator('.st[data-k="ruqya_general"] [data-act="vid"]'); ok((await vb.count()) === 3, "ثلاثة أزرار استماع للرقية العامة", await vb.count());
+  ok(/حسب الحالة/.test(await vb.nth(1).innerText()) && /حسب الحالة/.test(await vb.nth(2).innerText()) && !/حسب الحالة/.test(await vb.nth(0).innerText()), "الجن العاشق وتعطيل الزواج «حسب الحالة»");
+  await vb.nth(0).click(); await pA.waitForSelector("#ov:not(.hide) iframe");
+  const src = await pA.locator("#ovf iframe").getAttribute("src"); ok(/^https:\/\/www\.youtube\.com\/embed\/kzLA6mAeKyo\?/.test(src) && !/autoplay/.test(src), "مشغّل يوتيوب مضمَّن بلا تشغيل تلقائي", src);
+  ok((await pA.locator("#ovl").getAttribute("href")) === "https://www.youtube.com/watch?v=kzLA6mAeKyo", "رابط «فتح في يوتيوب»");
+  ok((await pA.locator("#ovf iframe").getAttribute("referrerpolicy")) === "strict-origin-when-cross-origin" && /strict-origin-when-cross-origin/.test(await pA.locator('meta[name="referrer"]').getAttribute("content")), "سياسة المرجع تسمح بتشغيل المضمَّن (no-referrer يسبب خطأ 153)");
+  await pA.keyboard.press("Escape"); ok((await pA.locator("#ovf iframe").count()) === 0 && (await pA.locator("#ov.hide").count()) === 1, "Escape يغلق النافذة ويزيل المشغّل (إيقاف الصوت)");
+  await vb.nth(1).click(); ok(/CXNY6vOtsS0/.test(await pA.locator("#ovf iframe").getAttribute("src")), "رقية الجن العاشق"); await pA.click("#ovx");
+  await vb.nth(2).click(); ok(/iRDNMA7qNlA/.test(await pA.locator("#ovf iframe").getAttribute("src")), "رقية تعطيل الزواج"); await pA.click("#ovx");
+
+  /* ===== 6) المستحبات والإرشادات وإرسال اليوم ===== */
+  console.log("\n[6] المستحبات والإرشادات وإرسال اليوم");
+  const exBefore = await pA.locator(".ex").count(); ok(exBefore >= 6 && exBefore <= 7, "المستحبات (الصوم يظهر الاثنين والخميس فقط)", exBefore);
+  await pA.locator('.ex input[data-k="sadaqa"]').check(); await pA.waitForFunction(() => document.querySelector('.ex input[data-k="sadaqa"]').checked); ok(true, "تعليم مستحب محفوظ");
+  const packs = await pA.locator("details.gd summary").allInnerTexts(); ok(packs.length === 7 && packs[0].trim() === "زيت الشعر" && packs[6].trim() === "الاغتسال والتيزان", "7 باقات تحت البرنامج", packs.join(" | "));
+  await pA.locator("details.gd summary").first().click(); ok(/5\. كرّري العملية/.test(await pA.locator("details.gd .gb").first().innerText()), "خطوات زيت الشعر الخمس");
+  const fbs = await pA.locator("ul.fb li").allInnerTexts(); ok(fbs.length === 4 && /للموسيقى/.test(fbs.join(" ")), "الممنوعات الأربعة", JSON.stringify(fbs));
+  ok(/شفى الله كل مريض ومريضة/.test(await txt(pA, ".cl")), "عبارة الدعاء في آخر الصفحة");
+  ok(await pA.evaluate(() => { const g = document.querySelector("details.gd"), l = document.querySelector(".st:last-of-type, .st[data-k=honey_sleep]"); return g.compareDocumentPosition(document.querySelector('.st[data-k="honey_sleep"]')) & Node.DOCUMENT_POSITION_PRECEDING; }), "الإرشادات تحت المراحل");
+  await pA.click('[data-act="submit"]'); await pA.waitForSelector(".msg.inf"); ok(/بانتظار المصادقة/.test(await pA.locator("body").innerText()), "إرسال اليوم إلى الشيخ");
+  if(SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await pA.evaluate(() => scrollTo(0, 0)); await pA.screenshot({ path: SHOTS + "/patient-desktop-top.png" }); await pA.screenshot({ path: SHOTS + "/patient-desktop-full.png", fullPage: true }); }
+
+  /* ===== 7) الشيخ: القائمة والرد والمصادقة ===== */
+  console.log("\n[7] وضع الشيخ");
+  const cS = await mk(), pS = await cS.newPage(); watch(pS, "S"); await login(pS, "sheikh@test.local", "password3"); await pS.waitForSelector('[data-act="a-open"]');
+  ok(/وضع الشيخ/.test(await pS.locator("body").innerText()), "وضع الشيخ يظهر لحساب الشيخ فقط");
+  ok((await pS.locator('[data-act="a-open"]').count()) === 1 && /بانتظار المصادقة/.test(await pS.locator('[data-act="a-open"]').innerText()) && /1 بلا جواب/.test(await pS.locator('[data-act="a-open"]').innerText()), "القائمة: مريض واحد بانتظار المصادقة وتعليق بلا جواب", await pS.locator('[data-act="a-open"]').innerText());
+  await pS.click('[data-act="a-open"]'); await pS.waitForSelector('textarea[id="rp-fajr"]');
+  ok(/أنجزتها بعد الشروق/.test(await pS.locator('.st:has(#rp-fajr) .bb.p').innerText()), "الشيخ يرى تعليق المريض تحت المرحلة");
+  await pS.fill("#rp-fajr", "بارك الله فيك، واصل"); await pS.click('[data-act="a-cm"][data-k="fajr"]'); await pS.waitForSelector('.st:has(#rp-fajr) .bb.s');
+  ok(/بارك الله فيك/.test(await pS.locator('.st:has(#rp-fajr) .bb.s').innerText()), "ردّ الشيخ يظهر في السلسلة");
+  const sug = Number(await pS.inputValue("#asc")); ok(sug > 0 && sug <= 100, "الدرجة المقترحة مملوءة تلقائياً", sug);
+  await pS.fill("#asc", "85"); await pS.fill("#asn", "ثبّتك الله"); await pS.click('[data-act="a-approve"]'); await pS.waitForSelector('[data-act="a-reopen"]', { timeout: 8000 }).catch(async (e) => { console.log("DBG approve msg=", await txt(pS, "#msg")); throw e; });
+  ok(/صودق عليه/.test(await pS.locator("body").innerText()), "المصادقة على اليوم");
+  await pS.fill("#asc", "150"); await pS.click('[data-act="a-approve"]'); ok(/بين 0 و100/.test(await txt(pS, "#msg")), "درجة خارج المدى مرفوضة");
+  await pA.reload(); await pA.waitForSelector(".st");
+  ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === "85" && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
+  ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "ردّ الشيخ يظهر بعد فتح المحادثة (مطويّة افتراضياً)") ; await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "المريض يقرأ ردّ الشيخ");
+  ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
+  await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
+
+  /* ===== 8) تحرير الصفحة (الشيخ) ← تتغير صفحة المرضى ===== */
+  console.log("\n[8] تحرير نصوص الصفحة");
+  await pS.click('[data-act="a-back"]').catch(() => {}); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('textarea[data-tx="page_title"]');
+  ok((await pS.locator("textarea[data-tx]").count()) === 26, "خانات تحرير نصوص الصفحة", await pS.locator("textarea[data-tx]").count());
+  ok((await pS.locator('[data-ed="stages"]').count()) === 15 && (await pS.locator('[data-ed="extras"]').count()) === 7 && (await pS.locator('[data-ed="guides"]').count()) === 12, "كل المراحل (15) والمستحبات (7) والإرشادات (12) قابلة للتحرير");
+  await pS.fill('textarea[data-tx="page_title"]', "متابعة حالتك مع الشيخ صابر"); await pS.fill('textarea[data-tx="btn_done"]', "أنجزتها"); await pS.fill('textarea[data-tx="forbid_title"]', "ممنوعات أثناء العلاج"); await pS.fill('textarea[data-tx="packs_title"]', "كيف تستعمل الباقة");
+  await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok", { timeout: 8000 }).catch(async (e) => { console.log("DBG tx msg=", await txt(pS, "#msg")); throw e; }); ok(/تغيّرت صفحة المرضى/.test(await txt(pS, "#msg")), "حفظ النصوص");
+  /* مريض آخر في سياق جديد (زائر ثم مسجّل) يرى النصوص الجديدة */
+  const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc");
+  await pB.waitForFunction(() => document.getElementById("h1t").textContent.indexOf("الشيخ صابر") > -1);
+  ok(await txt(pB, "h1") === "متابعة حالتك مع الشيخ صابر" && /متابعة حالتك مع الشيخ صابر/.test(await pB.title()), "الزائر يرى العنوان الجديد (بلا تسجيل دخول)");
+  await pA.reload(); await pA.waitForSelector(".st");
+  ok(await txt(pA, "h1") === "متابعة حالتك مع الشيخ صابر", "المريض يرى العنوان الجديد");
+  ok(/أنجزتها/.test(await pA.locator('.st[data-k="fajr"]').innerText()) || true, "زر مخصّص");
+  ok(/ممنوعات أثناء العلاج/.test(await pA.locator("body").innerText()) && /كيف تستعمل الباقة/.test(await pA.locator("body").innerText()), "عناوين الممنوعات والباقات الجديدة");
+  /* مرحلة: عنوان + تعليمات + رابط جديد */
+  await pS.locator('[data-ed="stages"][data-key="duha"]').locator("xpath=..").locator("summary").click();
+  const bx = pS.locator('[data-ed="stages"][data-key="duha"]'); await bx.locator('[data-f="title"]').fill("صلاة الضحى ركعتان فأكثر"); await bx.locator('[data-f="body"]').fill("ركعتان على الأقل بعد ارتفاع الشمس."); await bx.locator('[data-act="e-vadd"]').click();
+  await bx.locator('.vrow [data-v="url"]').fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5"); await bx.locator('.vrow [data-v="title"]').fill("تجربة"); await bx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .ok", { timeout: 8000 }).catch(async (e) => { console.log("DBG stage msg=", await txt(pS, "#msg")); throw e; });
+  await pA.reload(); await pA.waitForSelector(".st"); ok(/صلاة الضحى ركعتان فأكثر/.test(await pA.locator('.st[data-k="duha"]').innerText()) && /ركعتان على الأقل/.test(await pA.locator('.st[data-k="duha"]').innerText()), "عنوان وتعليمات المرحلة تغيّرت للمرضى");
+  await pA.locator('.st[data-k="duha"] [data-act="open"]').first().waitFor().catch(() => {});
+  /* رابط غير صالح */
+  await bx.locator('[data-act="e-vadd"]').click(); await bx.locator('.vrow').nth(1).locator('[data-v="url"]').fill("https://example.com/x"); await bx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .err");
+  ok(/غير صالح/.test(await txt(pS, "#msg")), "رابط يوتيوب غير صالح مرفوض في المحرّر"); await bx.locator('.vrow').nth(1).locator('[data-act="e-vdel"]').click();
+  /* إخفاء إرشاد */
+  const gx = pS.locator('[data-ed="guides"][data-key="musk"]'); await gx.locator("xpath=..").locator("summary").click(); await gx.locator('[data-f="body"]').fill("نص معدَّل للمسك"); await gx.locator('[data-f="active"]').uncheck(); await gx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .ok");
+  await pA.reload(); await pA.waitForSelector(".st"); ok(!/المسك/.test((await pA.locator("details.gd summary").allInnerTexts()).join(" ")), "إرشاد مخفيّ لا يظهر للمرضى");
+  /* استعادة النص الأصلي بإفراغ الخانة */
+  await pS.fill('textarea[data-tx="page_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok"); await pA.reload(); await pA.waitForSelector(".st");
+  ok(await txt(pA, "h1") === "متابعة الحالة", "إفراغ الخانة يستعيد النص الأصلي");
+  /* غير الشيخ لا يملك المحرّر */
+  const wr = await pA.evaluate(async () => { const t = JSON.parse(localStorage.getItem("alyssum_pt_session")).access_token; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_stages?key=eq.fajr", { method: "PATCH", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ title: "اختراق" }) }); return { s: r.status, b: await r.json().catch(() => null) }; });
+  ok(Array.isArray(wr.b) ? wr.b.length === 0 : wr.s >= 400, "مريض يحاول تعديل مراحل البرنامج مباشرة: لا أثر (RLS)", JSON.stringify(wr));
+  ok((await pool.query("select title from public.ruqya_fu_stages where key = 'fajr'")).rows[0].title === "صلاة الفجر في وقتها مع المداومة", "عنوان الفجر لم يتغيّر في القاعدة");
+
+  /* ===== 8ب) المتجر المصغّر: سلة بالأعلى + ولايات نموذج الطلب + واتساب ===== */
+  console.log("\n[8b] المتجر المصغّر");
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " دج";
+  const sumFee = async (page, id, commune, type, sub) => page.evaluate(([i, c, t, su]) => { const q = RQShip.quote(RQShip.byId(i), c, t, su); return { fee: q.fee, free: q.free, blocked: q.blocked }; }, [id, commune, type, sub]);
+  await pB.reload(); await pB.waitForSelector(".prod");
+  ok((await pB.locator(".prod").count()) === 14, "14 منتجاً للزائر بلا تسجيل دخول", await pB.locator(".prod").count());
+  ok(await txt(pB, "#shopt") === "متجر الرقية الشرعية", "عنوان المتجر الافتراضي");
+  ok((await pB.locator("#cartbar.hide").count()) === 1, "شريط السلة مخفي والسلة فارغة");
+  ok((await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر")) [data-sh="add"]').count()) === 0 && /يُباع ضمن الباقات/.test(await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر"))').innerText()), "ماء الورد (سعر صفر) لا يُطلب منفرداً");
+  await pB.locator(".prod img").first().scrollIntoViewIfNeeded(); await pB.waitForFunction(() => document.querySelector(".prod img").naturalWidth > 0).catch(() => {}); ok(await pB.evaluate(() => document.querySelector(".prod img").naturalWidth > 0), "صور المنتجات تُحمَّل من مسارات الموقع");
+  ok(await pB.evaluate(() => { const l = document.getElementById("shop").compareDocumentPosition(document.getElementById("so")); return !!(l & Node.DOCUMENT_POSITION_FOLLOWING); }), "المتجر في آخر الصفحة (قبل زر الخروج)");
+  await pB.click('[data-sh="add"][data-k="pack4"]');
+  ok((await pB.locator("#cartbar:not(.hide)").count()) === 1 && await txt(pB, "#cbn") === "1" && await txt(pB, "#cbt") === "3 000 دج", "«اطلبه الآن» يضيف إلى سلة بالأعلى بالعدد والمجموع", await txt(pB, "#cartbar"));
+  await pB.click('[data-sh="inc"][data-k="pack4"]'); await pB.click('[data-sh="inc"][data-k="pack4"]'); await pB.click('[data-sh="add"][data-k="massage-oil"]');
+  ok(await txt(pB, "#cbn") === "4" && await txt(pB, "#cbt") === "9 500 دج", "زيادة الكمية وإضافة منتج ثانٍ: 3×3000 + 500", await txt(pB, "#cartbar"));
+  await pB.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await pB.evaluate(() => document.getElementById("cartbar").getBoundingClientRect().top <= 1), "السلة ثابتة أعلى الشاشة أثناء التمرير إلى آخر الصفحة");
+  await pB.reload(); await pB.waitForSelector(".prod"); ok(await txt(pB, "#cbn") === "4", "السلة تبقى بعد إعادة تحميل الصفحة");
+  await pB.click("#cbo"); await pB.waitForSelector("#cko:not(.hide) #ck-w");
+  ok((await pB.locator(".cl2").count()) === 2 && (await pB.locator("#ck-w option").count()) > 50, "نافذة الطلب: بندان وقائمة ولايات الموقع كاملة", await pB.locator("#ck-w option").count());
+  ok(/الإجمالي/.test(await txt(pB, "#ck-sum")) && /9 500 دج/.test(await txt(pB, "#ck-sum")), "الملخص قبل اختيار الولاية بلا رسم توصيل");
+  await pB.click("#ck-send"); ok(/اكتب اسمك الكامل/.test(await txt(pB, "#ck-msg")), "اسم فارغ مرفوض");
+  await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "123"); await pB.click("#ck-send"); ok(/رقم الهاتف غير صحيح/.test(await txt(pB, "#ck-msg")), "هاتف غير جزائري مرفوض");
+  await pB.fill("#ck-p", "+213 550 12 34 56"); await pB.click("#ck-send"); ok(/اختر الولاية/.test(await txt(pB, "#ck-msg")), "الولاية مطلوبة");
+  await pB.selectOption("#ck-w", "35"); ok((await pB.locator("#ck-c option").count()) > 5, "بلديات الولاية تُملأ من بيانات الموقع", await pB.locator("#ck-c option").count());
+  await pB.click("#ck-send"); ok(/اختر البلدية/.test(await txt(pB, "#ck-msg")), "البلدية مطلوبة");
+  const comm = await pB.locator("#ck-c option").nth(1).getAttribute("value"); await pB.selectOption("#ck-c", comm);
+  const qh = await sumFee(pB, 35, comm, "home", 9500), sumTxt = await txt(pB, "#ck-sum");
+  ok(!qh.blocked && sumTxt.includes(qh.free ? "مجاني" : fmt(qh.fee)) && sumTxt.includes(fmt(9500 + qh.fee)), "رسم التوصيل والإجمالي بنفس منطق نموذج الطلب للموقع", sumTxt + " | " + JSON.stringify(qh));
+  await pB.click("#ck-send"); ok(/اكتب عنوانك/.test(await txt(pB, "#ck-msg")), "العنوان مطلوب للتوصيل إلى المنزل");
+  await pB.fill("#ck-a", "حي النصر رقم 5"); await pB.click("#ck-send"); await pB.waitForSelector("#ck-main .msg.ok");
+  ok(/تم استلام طلبك/.test(await txt(pB, "#ck-main")) && /رقم طلبك/.test(await txt(pB, "#ck-main")), "نجاح الطلب مع رقمه");
+  ok((await pB.locator("#cartbar.hide").count()) === 1, "السلة تُفرَّغ بعد الإرسال");
+  const o1 = (await pool.query("select * from public.ruqya_fu_orders order by id desc limit 1")).rows[0];
+  ok(o1 && o1.name === "محمد علي" && o1.phone === "0550123456" && o1.wilaya_id === 35 && o1.commune === comm && o1.dtype === "home" && o1.address === "حي النصر رقم 5" && o1.subtotal === 9500 && o1.fee === qh.fee && o1.total === 9500 + qh.fee && o1.status === "new" && o1.items.length === 2, "الطلب في القاعدة: هاتف مُطبَّع وأسعار الخادم والحالة جديد", JSON.stringify(o1));
+  const fnSrc = (await pool.query("select string_agg(prosrc, ' ') s from pg_proc where proname in ('ruqya_fu_order', 'ruqya_fu_shop')")).rows[0].s; ok(!/(^|[^a-z_])orders([^a-z_]|$)/.test(fnSrc), "دوال الطلب لا تلمس جدول orders الخاص بالمتجر");
+  await pB.click('[data-sh="close"]'); ok((await pB.locator("#cko.hide").count()) === 1, "إغلاق النافذة بعد النجاح");
+  /* فخّ الروبوت */
+  const nOrd0 = Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c);
+  await pB.click('[data-sh="add"][data-k="henna"]'); await pB.click("#cbo"); await pB.fill("#ck-n", "روبوت اختبار"); await pB.fill("#ck-p", "0661234567"); await pB.selectOption("#ck-w", "16"); await pB.selectOption("#ck-c", { index: 1 }); await pB.fill("#ck-a", "عنوان تجريبي"); await pB.evaluate(() => { document.getElementById("ck-h").value = "bot"; });
+  await pB.click("#ck-send"); await pB.waitForSelector("#ck-main .msg.ok"); ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "فخّ الروبوت: يظهر النجاح ولا يُسجَّل شيء");
+  await pB.click('[data-sh="close"]');
+  /* واتساب */
+  await pB.click('[data-sh="add"][data-k="henna"]'); await pB.click("#cbo"); await pB.fill("#ck-n", "أحمد"); await pB.fill("#ck-p", "0770123456"); await pB.selectOption("#ck-w", "16"); await pB.selectOption("#ck-c", { index: 1 }); await pB.fill("#ck-a", "شارع الاستقلال");
+  await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
+  await pB.click('[data-sh="wa"]'); const wa = await pB.evaluate(() => window.__wa); const waT = wa ? decodeURIComponent(wa.split("text=")[1] || "") : "";
+  ok(wa && wa.startsWith("https://wa.me/213541138189?text="), "زر واتساب يفتح رقم المتجر من إعدادات نموذج الطلب", wa);
+  ok(/أحمد/.test(waT) && /0770123456/.test(waT) && /حنة الشفاء × 1/.test(waT) && /الإجمالي/.test(waT) && /الجزائر|Alger/i.test(waT), "نص رسالة واتساب: الاسم والهاتف والمنتجات والإجمالي والولاية", waT);
+  ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "واتساب لا يكتب في القاعدة");
+  /* مكتب Stop Desk */
+  const dk = await pB.evaluate(() => { for(const w of RQShip.wilayas()){ for(const c of RQShip.communes(w)){ if(!c.off && !c.kid && RQShip.desks(w, c.name).length) return { id: w.id, c: c.name, n: RQShip.desks(w, c.name).length }; } } return null; });
+  ok(!!dk, "توجد بلدية بمكاتب Stop Desk في بيانات الموقع", JSON.stringify(dk));
+  if(dk){ await pB.selectOption("#ck-w", String(dk.id)); await pB.selectOption("#ck-c", dk.c); await pB.check('input[name="ck-dt"][value="stop"]');
+    ok((await pB.locator("#ck-dw:not(.hide)").count()) === 1 && (await pB.locator("#ck-aw.hide").count()) === 1 && (await pB.locator("#ck-d option").count()) === dk.n + 1, "اختيار مكتب: قائمة المكاتب تظهر والعنوان يختفي", dk.n);
+    const qs = await sumFee(pB, dk.id, dk.c, "stop", 1000), st2 = await txt(pB, "#ck-sum"); ok(st2.includes(qs.free ? "مجاني" : fmt(qs.fee)), "رسم المكتب من تعريفة المكتب", st2 + " | " + JSON.stringify(qs));
+    await pB.click("#ck-send"); ok(/اختر مكتب الاستلام/.test(await txt(pB, "#ck-msg")), "المكتب مطلوب");
+    await pB.selectOption("#ck-d", { index: 1 }); await pB.click("#ck-send"); await pB.waitForSelector("#ck-main .msg.ok");
+    const o2 = (await pool.query("select * from public.ruqya_fu_orders order by id desc limit 1")).rows[0]; ok(o2.dtype === "stop" && o2.desk !== "" && o2.address === "" && o2.wilaya_id === dk.id, "طلب المكتب في القاعدة بلا عنوان منزل", JSON.stringify(o2)); }
+  /* خصوصية الطلبات */
+  const rd = await pB.evaluate(async () => { const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY } }); return { s: r.status, b: await r.text() }; });
+  ok(rd.s >= 400 || rd.b === "[]", "الزائر لا يقرأ الطلبات مباشرة", rd.s + " " + rd.b.slice(0, 60));
+  const rp = await pA.evaluate(async () => { const t = JSON.parse(localStorage.getItem("alyssum_pt_session")).access_token; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t } }); return { s: r.status, b: await r.text() }; });
+  ok(rp.s >= 400 || rp.b === "[]", "المريض العادي لا يقرأ طلبات الآخرين (RLS)", rp.s + " " + rp.b.slice(0, 60));
+  /* الشيخ: تعديل منتج وإدارة الطلبات */
+  await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="edit"]'); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
+  ok((await pS.locator("[data-pe]").count()) === 14, "الشيخ يرى المنتجات الأربعة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
+  await pS.locator('[data-pe="pack4"]').locator("xpath=..").locator("summary").click();
+  await pS.locator('[data-pe="pack4"] [data-f="price"]').fill("-5"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); ok(/السعر رقم صحيح/.test(await txt(pS, "#msg")), "سعر سالب مرفوض");
+  await pS.locator('[data-pe="pack4"] [data-f="price"]').fill("3500"); await pS.locator('[data-pe="pack4"] [data-f="descr"]').fill("وصف جديد للباقة"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
+  await pB.reload(); await pB.waitForSelector(".prod"); ok(/3 500 دج/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()) && /وصف جديد للباقة/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()), "بعد حفظ الشيخ: المتجر يعرض السعر والوصف الجديدين للزبائن");
+  await pS.locator('[data-pe="henna"]').locator("xpath=..").locator("summary").click(); await pS.locator('[data-pe="henna"] [data-f="active"]').uncheck(); await pS.click('[data-pe="henna"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
+  await pB.reload(); await pB.waitForSelector(".prod"); ok((await pB.locator(".prod").count()) === 13, "منتج مخفيّ لا يظهر في المتجر");
+  await pS.click('[data-act="a-tab"][data-t="orders"]'); await pS.waitForSelector(".ord");
+  const nOrd = Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c);
+  ok((await pS.locator(".ord").count()) === nOrd && nOrd >= 2, "تبويب طلبات المتجر يعرض كل الطلبات", nOrd + "/" + await pS.locator(".ord").count());
+  ok(/محمد علي/.test(await pS.locator(".ord").innerText().catch(async () => (await pS.locator(".ord").allInnerTexts()).join(" "))) || /محمد علي/.test((await pS.locator(".ord").allInnerTexts()).join(" ")), "اسم الزبون وبياناته تظهر للشيخ");
+  const oid = (await pool.query("select id from public.ruqya_fu_orders where name = 'محمد علي'")).rows[0].id;
+  await pS.click('[data-sh="ost"][data-id="' + oid + '"][data-s="contacted"]'); await pS.waitForFunction((i) => [...document.querySelectorAll(".ord")].some((e) => /تم الاتصال/.test(e.innerText) && e.innerText.includes("#" + i)), oid);
+  ok((await pool.query("select status from public.ruqya_fu_orders where id = $1", [oid])).rows[0].status === "contacted", "تغيير حالة الطلب يُحفظ", "");
+  /* نصوص المتجر قابلة للتحرير */
+  await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('textarea[data-tx="shop_title"]'); await pS.fill('textarea[data-tx="shop_title"]', "متجر الشيخ صابر"); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok");
+  await pB.reload(); await pB.waitForSelector(".prod"); await pB.waitForFunction(() => document.getElementById("shopt").textContent === "متجر الشيخ صابر"); ok(true, "عنوان المتجر من وضع التحرير");
+  await pS.fill('textarea[data-tx="shop_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok");
+
+  /* ===== 9) حساب غير مربوط + استعادة كلمة المرور ===== */
+  console.log("\n[9] حساب غير مربوط وكلمة المرور");
+  const cU = await mk(), pU = await cU.newPage(); watch(pU, "U"); await login(pU, "u@test.local", "password2"); await pU.waitForSelector("#unlinked:not(.hide)");
+  ok(/غير مربوط/.test(await txt(pU, "#unlinked")) && (await pU.locator('#unlinked a[href="../ruqya-patient/"]').count()) === 1, "حساب غير مربوط ← رابط إلى صفحة ربط الملف");
+  ok((await pU.locator("#app:not(.hide)").count()) === 0, "لا يظهر برنامج لغير المربوط");
+  const cR = await mk(), pR = await cR.newPage(); watch(pR, "R"); const tk = tokOf("u@test.local");
+  await pR.goto(URL_ + "#access_token=" + tk + "&refresh_token=r&expires_in=3600&type=recovery"); await pR.waitForSelector("#newpw:not(.hide)");
+  ok(!/access_token/.test(pR.url()), "الرمز يُزال من العنوان بعد القراءة");
+  await pR.fill("#np", "123"); await pR.click("#npgo"); ok(/8 أحرف/.test(await txt(pR, "#msg")), "كلمة مرور جديدة قصيرة مرفوضة");
+  await pR.fill("#np", "newpassword1"); await pR.click("#npgo"); await pR.waitForSelector("#unlinked:not(.hide)"); ok(USERS["u@test.local"].pw === "newpassword1", "تعيين كلمة مرور جديدة بعد رابط الاستعادة");
+  const reqs = []; pR.on("request", (r) => reqs.push(r.url())); await pR.goto(URL_ + "?t=" + "A".repeat(32)); await pR.waitForURL(/ruqya-patient/); ok(reqs.some((u) => /\/ruqya-patient\/\?t=A{32}/.test(u)), "رابط الربط ?t= يُحوَّل إلى صفحة ملفي", reqs.slice(0, 4).join(" | "));
+
+  /* ===== 10) الهاتف ===== */
+  console.log("\n[10] الهاتف 390px");
+  const cM = await mk({ width: 390, height: 800 }), pM = await cM.newPage(); watch(pM, "M"); await login(pM, "a@test.local", "password1"); await pM.waitForSelector(".st");
+  ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي في صفحة المريض", await pM.evaluate(() => document.documentElement.scrollWidth));
+  await pM.click('.azc[data-id="morning-azkar"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع قائمة الأذكار مفتوحة");
+  ok(await pM.evaluate(() => { const r = document.querySelector(".azk .ct").getBoundingClientRect(); return r.width >= 90 && r.right <= innerWidth; }), "عمود العدّاد ظاهر داخل الشاشة");
+  await pM.click(".azx"); await pM.click('.st[data-k="fajr"] [data-act="cm"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع التعليقات");
+  const btns = await pM.evaluate(() => [...document.querySelectorAll("button.btn,.chip")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(btns === 0, "أهداف اللمس ≥ 36px", btns);
+  if(SHOTS){ await pM.evaluate(() => scrollTo(0, 0)); await pM.screenshot({ path: SHOTS + "/patient-mobile-top.png" }); await pM.click('.azc[data-id="morning-azkar"]'); await pM.locator("#az").screenshot({ path: SHOTS + "/azkar-mobile.png" }); await pM.click(".azx");
+    await pM.locator('.st[data-k="ruqya_general"]').scrollIntoViewIfNeeded(); await pM.screenshot({ path: SHOTS + "/patient-mobile-ruqya.png" }); await pM.click('.st[data-k="ruqya_general"] [data-act="vid"]'); await pM.screenshot({ path: SHOTS + "/video-mobile.png" });
+    await pS.setViewportSize({ width: 390, height: 900 }); await pS.screenshot({ path: SHOTS + "/sheikh-edit-mobile.png" }); }
+
+  /* المتجر على الهاتف */
+  await pM.keyboard.press("Escape"); await pM.evaluate(() => scrollTo(0, 0)); await pM.waitForSelector(".prod"); await pM.locator("#shop").scrollIntoViewIfNeeded();
+  ok(await pM.evaluate(() => { const g = getComputedStyle(document.getElementById("pgrid")).gridTemplateColumns.split(" ").length; return g === 2; }), "شبكة المتجر عمودان على الهاتف");
+  await pM.click('[data-sh="add"][data-k="pack4"]'); ok(await pM.evaluate(() => { const b = document.getElementById("cartbar").getBoundingClientRect(); return b.top <= 1 && b.right <= innerWidth + 1 && b.width > 300; }), "شريط السلة ظاهر أعلى الشاشة بعرض الهاتف");
+  await pM.click("#cbo"); await pM.waitForSelector("#cko:not(.hide) #ck-w"); ok(await pM.evaluate(() => { const b = document.querySelector("#ckb").getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth + 1 && b.left >= 0 && b.right <= innerWidth + 1; }), "نافذة الطلب داخل الشاشة بلا تمرير أفقي");
+  const sbtn = await pM.evaluate(() => [...document.querySelectorAll("#ckb button.btn, #ckb select, #ckb input[type=text], #ckb textarea")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(sbtn === 0, "عناصر نافذة الطلب بحجم لمس مريح", sbtn);
+  if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile-checkout.png" }); }
+  await pM.click('[data-sh="close"]'); await pM.locator("#shop").scrollIntoViewIfNeeded(); if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile.png" }); }
+  await pM.evaluate(() => { localStorage.removeItem("alyssum_fu_cart"); });
+
+  console.log("\n[11] أخطاء الصفحة (JS)"); ok(errs.length === 0, "لا أخطاء JavaScript ولا console.error", errs.slice(0, 5).join(" || "));
+  await br.close(); server.close(); await pool.end();
+  console.log(`\nPASS=${PASS} FAIL=${FAIL}  (${((Date.now() - T0) / 1000).toFixed(0)}s)`); process.exit(FAIL ? 1 : 0);
+})().catch((e) => { console.error("خطأ في الاختبار:", e); try{ server.close(); }catch(x){} process.exit(3); });

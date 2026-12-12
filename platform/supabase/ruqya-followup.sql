@@ -1,0 +1,534 @@
+-- ═══════════════════════════════════════════════════════════════════════════
+-- متابعة الحالة (برنامج المريض اليومي من الفجر إلى قيام الليل) — صفحة /ruqya-followup/
+-- يعتمد على بوابة المريض القائمة: ruqya_portal_accounts (حساب المريض ← ملفه) و is_admin() (الشيخ).
+-- لا نظام دخول موازٍ ولا جدول مرضى جديد. طُبِّق على القاعدة الحيّة بإذن صريح من صاحب المتجر (v1.89.1765).
+-- المريض لا يصل إلى الجداول مباشرة (RLS + revoke)؛ كل شيء عبر دوال security definer مقيَّدة بحسابه.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- 1) مراحل البرنامج (واحد لكل المرضى حالياً؛ يعدّله المدير فقط) ----------------
+create or replace function public._fu_videos_ok(v jsonb) returns boolean language sql immutable as $$
+  select jsonb_typeof(v) = 'array' and jsonb_array_length(v) <= 6 and not exists (
+    select 1 from jsonb_array_elements(v) e
+    where jsonb_typeof(e) <> 'object' or coalesce(e ->> 'id', '') !~ '^[A-Za-z0-9_-]{11}$' or char_length(coalesce(e ->> 'title', '')) > 120
+       or (e ? 'optional' and jsonb_typeof(e -> 'optional') <> 'boolean'));
+$$;
+
+create table if not exists public.ruqya_fu_stages (
+  key text primary key check (key ~ '^[a-z0-9_-]{2,40}$'),
+  pos int not null unique check (pos between 1 and 99),
+  title text not null check (char_length(title) between 2 and 120),
+  grp text not null default '' check (char_length(grp) <= 60),              -- الفترة: «بعد الفجر» «بعد العصر»… (تجمع المراحل في الواجهة)
+  from_day int not null default 1 check (from_day between 1 and 365),       -- تظهر المرحلة من اليوم رقم N من استعمال المريض للبرنامج (رقية الحرق: 4)
+  from_time time, to_time time,                                            -- نافذة الوقت الإرشادية (اختيارية)
+  body text not null default '' check (char_length(body) <= 4000),         -- ما يفعله المريض في هذه المرحلة
+  videos jsonb not null default '[]'::jsonb check (public._fu_videos_ok(videos)),   -- [{"id":"<11 حرفاً>","title":"..."}] روابط الرقية على يوتيوب
+  weight int not null default 10 check (weight between 0 and 100),         -- وزنها في درجة اليوم
+  active boolean not null default true
+);
+
+-- المستحبات (اختيارية): weekdays = أيام ظهورها (1=الاثنين … 7=الأحد بحسب ISO)، null = كل يوم
+create table if not exists public.ruqya_fu_extras (
+  key text primary key check (key ~ '^[a-z0-9_-]{2,40}$'),
+  pos int not null unique check (pos between 1 and 99),
+  title text not null check (char_length(title) between 2 and 120),
+  body text not null default '' check (char_length(body) <= 1000),
+  weekdays int[] check (weekdays is null or weekdays <@ array[1,2,3,4,5,6,7]),
+  active boolean not null default true
+);
+alter table public.ruqya_fu_extras enable row level security;
+revoke all on public.ruqya_fu_extras from anon, authenticated;
+grant select, insert, update, delete on public.ruqya_fu_extras to authenticated;
+drop policy if exists "admin fu extras" on public.ruqya_fu_extras;
+create policy "admin fu extras" on public.ruqya_fu_extras for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- نصوص الصفحة (عناوين وأوصاف وأزرار) التي يعدّلها الشيخ؛ ما لا يوجد هنا تعرضه الصفحة بنصّها الافتراضي
+create table if not exists public.ruqya_fu_texts (
+  key text primary key check (key ~ '^[a-z0-9_]{1,40}$'),
+  value text not null check (char_length(value) <= 2000)
+);
+alter table public.ruqya_fu_texts enable row level security;
+revoke all on public.ruqya_fu_texts from anon, authenticated;
+grant select, insert, update, delete on public.ruqya_fu_texts to authenticated;
+drop policy if exists "admin fu texts" on public.ruqya_fu_texts;
+create policy "admin fu texts" on public.ruqya_fu_texts for all to authenticated using (public.is_admin()) with check (public.is_admin());
+-- قراءة عامة لنصوص الصفحة (تظهر قبل تسجيل الدخول): محتوى عرض لا بيانات مرضى
+create or replace function public.ruqya_fu_texts() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from public.ruqya_fu_texts
+$$;
+revoke all on function public.ruqya_fu_texts() from public;
+grant execute on function public.ruqya_fu_texts() to anon, authenticated;
+
+-- الإرشادات تحت البرنامج: kind = pack (طريقة استعمال الباقات) | forbid (ممنوعات) | closing (خاتمة)؛ نصوص ثابتة يحرّرها الشيخ
+create table if not exists public.ruqya_fu_guides (
+  key text primary key,
+  pos int not null unique,
+  kind text not null check (kind in ('pack', 'forbid', 'closing')),
+  title text not null check (length(title) between 1 and 120),
+  body text not null default '' check (length(body) <= 2000),
+  active boolean not null default true
+);
+alter table public.ruqya_fu_guides enable row level security;
+revoke all on public.ruqya_fu_guides from anon, authenticated;
+grant select, insert, update, delete on public.ruqya_fu_guides to authenticated;
+drop policy if exists "admin fu guides" on public.ruqya_fu_guides;
+create policy "admin fu guides" on public.ruqya_fu_guides for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 2) يوم المريض + سجل كل مرحلة ---------------------------------------------
+create table if not exists public.ruqya_fu_days (
+  id bigint generated always as identity primary key,
+  booking_id bigint not null references public.ruqya_bookings(id) on delete cascade,
+  day date not null,
+  status text not null default 'open' check (status in ('open', 'submitted', 'approved')),
+  submitted_at timestamptz,
+  score int check (score between 0 and 100),
+  sheikh_note text not null default '' check (char_length(sheikh_note) <= 1000),
+  extras text[] not null default '{}',                                       -- مفاتيح المستحبات التي علّمها المريض في هذا اليوم
+  approved_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (booking_id, day)
+);
+create table if not exists public.ruqya_fu_logs (
+  id bigint generated always as identity primary key,
+  day_id bigint not null references public.ruqya_fu_days(id) on delete cascade,
+  stage_key text not null references public.ruqya_fu_stages(key) on update cascade on delete restrict,
+  status text not null check (status in ('done', 'missed', 'postponed')),
+  at_time time,                                                            -- done: ساعة الإنجاز الفعلية · postponed: الساعة التي سيؤدّيها فيها
+  updated_at timestamptz not null default now(),
+  unique (day_id, stage_key),
+  check ((status = 'missed' and at_time is null) or (status <> 'missed' and at_time is not null))
+);
+create index if not exists ruqya_fu_days_day_idx on public.ruqya_fu_days (day);
+
+-- سلسلة تعليقات تحت كل مرحلة: المريض والشيخ يتبادلان الرسائل (تحل محل ملاحظة واحدة وجواب واحد)
+create table if not exists public.ruqya_fu_comments (
+  id bigint generated always as identity primary key,
+  day_id bigint not null references public.ruqya_fu_days(id) on delete cascade,
+  stage_key text not null references public.ruqya_fu_stages(key) on update cascade on delete restrict,
+  author text not null check (author in ('patient', 'sheikh')),
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists ruqya_fu_comments_idx on public.ruqya_fu_comments (day_id, stage_key, created_at);
+alter table public.ruqya_fu_comments enable row level security;
+revoke all on public.ruqya_fu_comments from anon, authenticated;
+grant select on public.ruqya_fu_comments to authenticated;
+drop policy if exists "admin fu comments" on public.ruqya_fu_comments;
+create policy "admin fu comments" on public.ruqya_fu_comments for select to authenticated using (public.is_admin());
+
+alter table public.ruqya_fu_stages enable row level security;
+alter table public.ruqya_fu_days enable row level security;
+alter table public.ruqya_fu_logs enable row level security;
+revoke all on public.ruqya_fu_stages, public.ruqya_fu_days, public.ruqya_fu_logs from anon, authenticated;
+grant select, insert, update, delete on public.ruqya_fu_stages to authenticated;      -- المدير فقط عبر السياسة
+grant select on public.ruqya_fu_days, public.ruqya_fu_logs to authenticated;
+drop policy if exists "admin fu stages" on public.ruqya_fu_stages;
+create policy "admin fu stages" on public.ruqya_fu_stages for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admin fu days" on public.ruqya_fu_days;
+create policy "admin fu days" on public.ruqya_fu_days for select to authenticated using (public.is_admin());
+drop policy if exists "admin fu logs" on public.ruqya_fu_logs;
+create policy "admin fu logs" on public.ruqya_fu_logs for select to authenticated using (public.is_admin());
+
+-- 3) مساعدات داخلية (لا تُمنح لأحد) -----------------------------------------
+create or replace function public._fu_today() returns date language sql stable as $$ select (now() at time zone 'Africa/Algiers')::date $$;
+create or replace function public._fu_now_time() returns time language sql stable as $$ select (now() at time zone 'Africa/Algiers')::time $$;
+
+-- رقم يوم المريض في البرنامج = أيام منذ أول يوم سجّله (اليوم الأول = 1)
+create or replace function public._fu_progday(p_booking bigint, p_day date) returns int language sql stable security definer set search_path = public as $$
+  select greatest(1, p_day - coalesce((select min(day) from public.ruqya_fu_days where booking_id = p_booking), p_day) + 1)
+$$;
+
+-- ملف المريض الذي يملك الحساب الحالي، أو خطأ not_linked
+create or replace function public._fu_booking() returns bigint language plpgsql stable security definer set search_path = public as $$
+declare v bigint;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  select booking_id into v from public.ruqya_portal_accounts where user_id = auth.uid();
+  if v is null then raise exception 'not_linked'; end if;
+  return v;
+end $$;
+
+-- درجة مقترحة = مجموع أوزان المنجَز + نصف وزن المؤجَّل، من مجموع أوزان المراحل (المصادقة النهائية للشيخ)
+create or replace function public._fu_suggest(p_day_id bigint) returns int language sql stable security definer set search_path = public as $$
+  select coalesce(round(100.0 * sum(case l.status when 'done' then s.weight when 'postponed' then s.weight * 0.5 else 0 end) / nullif(sum(s.weight), 0))::int, 0)
+  from public.ruqya_fu_days d
+  join public.ruqya_fu_stages s on s.active and s.from_day <= public._fu_progday(d.booking_id, d.day)        -- المراحل التي لم يحن يومها لا تدخل في الدرجة
+  left join public.ruqya_fu_logs l on l.stage_key = s.key and l.day_id = d.id
+  where d.id = p_day_id
+$$;
+
+-- حالة يوم لمريض: المراحل مرتبةً مع سجل كل منها، والمفتوح منها (سلسلة: لا تفتح مرحلة قبل أن تُحسم التي تسبقها)
+create or replace function public._fu_state(p_booking bigint, p_day date, p_admin boolean) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare gd jsonb; d public.ruqya_fu_days; ex jsonb; prev_done boolean := true; st jsonb := '[]'::jsonb; r record; l public.ruqya_fu_logs; op boolean; hist jsonb; tot int; pd int := public._fu_progday(p_booking, p_day); av boolean;
+begin
+  select * into d from public.ruqya_fu_days where booking_id = p_booking and day = p_day;
+  for r in select * from public.ruqya_fu_stages where active order by pos loop
+    l := null; if d.id is not null then select * into l from public.ruqya_fu_logs where day_id = d.id and stage_key = r.key; end if;
+    av := r.from_day <= pd;                                                 -- مرحلة لم يحن يومها (مثل رقية الحرق بعد 3 أيام): تظهر مقفلة ولا تدخل في السلسلة
+    op := av and (prev_done or l.id is not null);                           -- مفتوحة إن حُسمت السابقة (منجزة/لم تُنجَز/مؤجَّلة) أو سُجِّلت هي
+    st := st || jsonb_build_array(jsonb_build_object('key', r.key, 'pos', r.pos, 'title', r.title, 'grp', r.grp, 'from', r.from_time, 'to', r.to_time, 'body', r.body,
+      'videos', r.videos, 'weight', r.weight, 'open', op, 'available', av, 'from_day', r.from_day,
+      'log', case when l.id is null then null else jsonb_build_object('id', l.id, 'status', l.status, 'at_time', l.at_time) end,
+      'comments', case when d.id is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'by', c.author, 'body', c.body, 'at', c.created_at) order by c.created_at, c.id), '[]'::jsonb) from public.ruqya_fu_comments c where c.day_id = d.id and c.stage_key = r.key) end));
+    if av then prev_done := l.id is not null; end if;
+  end loop;
+  select coalesce(jsonb_agg(jsonb_build_object('key', e.key, 'title', e.title, 'body', e.body, 'on', coalesce(e.key = any (d.extras), false)) order by e.pos), '[]'::jsonb)
+    into ex from public.ruqya_fu_extras e where e.active and (e.weekdays is null or extract(isodow from p_day)::int = any (e.weekdays));
+  select coalesce(jsonb_agg(jsonb_build_object('key', g.key, 'kind', g.kind, 'title', g.title, 'body', g.body) order by g.pos), '[]'::jsonb) into gd from public.ruqya_fu_guides g where g.active;
+  select coalesce(jsonb_agg(jsonb_build_object('day', x.day, 'status', x.status, 'score', x.score) order by x.day desc), '[]'::jsonb)
+    into hist from (select day, status, score from public.ruqya_fu_days where booking_id = p_booking and day < p_day order by day desc limit 14) x;
+  select coalesce(sum(score), 0) into tot from public.ruqya_fu_days where booking_id = p_booking and status = 'approved';
+  return jsonb_build_object('today', public._fu_today(), 'day', p_day, 'stages', st, 'extras', ex, 'guides', gd, 'history', hist, 'points_total', tot,
+    'status', coalesce(d.status, 'open'), 'prog_day', pd, 'day_id', d.id, 'score', d.score, 'sheikh_note', coalesce(d.sheikh_note, ''), 'approved_at', d.approved_at,
+    'suggested', case when d.id is null then 0 else public._fu_suggest(d.id) end,
+    'editable', (p_day between public._fu_today() - 1 and public._fu_today()) and coalesce(d.status, 'open') <> 'approved');
+end $$;
+
+-- الدوال الداخلية لا يستدعيها أحد مباشرة (تُستدعى من دوال security definer فقط)
+revoke all on function public._fu_state(bigint, date, boolean), public._fu_suggest(bigint), public._fu_booking(), public._fu_progday(bigint, date) from public, anon, authenticated;
+
+-- 4) دوال المريض ---------------------------------------------------------------
+-- حالة اليوم (الافتراضي اليوم). لا تُنشئ صفاً لأيام ماضية لم تبدأ.
+create or replace function public.ruqya_fu_state(p_day date default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); d date := coalesce(p_day, public._fu_today());
+begin
+  if d > public._fu_today() or d < public._fu_today() - 60 then raise exception 'bad_day'; end if;
+  return public._fu_state(b, d, false);
+end $$;
+revoke all on function public.ruqya_fu_state(date) from public, anon;
+grant execute on function public.ruqya_fu_state(date) to authenticated;
+
+-- تسجيل مرحلة: تم / لم تُنجَز / مؤجَّلة + ساعة الإنجاز (أو الساعة الجديدة للمؤجَّلة) + ملاحظة. يُسمح باليوم والأمس ما لم يُصادَق عليه.
+create or replace function public.ruqya_fu_mark(p_day date, p_stage text, p_status text, p_time time default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); d public.ruqya_fu_days; s public.ruqya_fu_stages; prev public.ruqya_fu_stages; ex public.ruqya_fu_logs;
+begin
+  perform public._rl_hit('ruqya_fu', 240, interval '10 minutes');
+  if p_status not in ('done', 'missed', 'postponed') then raise exception 'bad_status'; end if;
+  if p_day is null or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
+  select * into s from public.ruqya_fu_stages where key = p_stage and active;
+  if not found then raise exception 'bad_stage'; end if;
+  if s.from_day > public._fu_progday(b, p_day) then raise exception 'stage_not_yet'; end if;
+  if p_status = 'missed' then p_time := null; elsif p_time is null then raise exception 'time_required'; end if;
+  if p_status = 'done' and p_day = public._fu_today() and p_time > public._fu_now_time() + interval '5 minutes' then raise exception 'future_time'; end if;
+  insert into public.ruqya_fu_days (booking_id, day) values (b, p_day) on conflict (booking_id, day) do nothing;
+  select * into d from public.ruqya_fu_days where booking_id = b and day = p_day for update;
+  if d.status = 'approved' then raise exception 'day_locked'; end if;
+  select * into ex from public.ruqya_fu_logs where day_id = d.id and stage_key = s.key;
+  if ex.id is null then                                                       -- السلسلة: لا تُسجَّل مرحلة قبل حسم التي تسبقها
+    select * into prev from public.ruqya_fu_stages where active and pos < s.pos and from_day <= public._fu_progday(b, p_day) order by pos desc limit 1;
+    if found and not exists (select 1 from public.ruqya_fu_logs where day_id = d.id and stage_key = prev.key) then raise exception 'previous_pending'; end if;
+  end if;
+  insert into public.ruqya_fu_logs (day_id, stage_key, status, at_time) values (d.id, s.key, p_status, p_time)
+    on conflict (day_id, stage_key) do update set status = excluded.status, at_time = excluded.at_time, updated_at = now();
+  return public._fu_state(b, p_day, false);
+end $$;
+revoke all on function public.ruqya_fu_mark(date, text, text, time) from public, anon;
+grant execute on function public.ruqya_fu_mark(date, text, text, time) to authenticated;
+
+-- تعليم مستحب (صدقة، صوم…) أو إزالته؛ لا يمرّ بسلسلة المراحل
+create or replace function public.ruqya_fu_extra(p_day date, p_key text, p_on boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); d public.ruqya_fu_days;
+begin
+  perform public._rl_hit('ruqya_fu', 240, interval '10 minutes');
+  if p_day is null or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
+  if not exists (select 1 from public.ruqya_fu_extras e where e.key = p_key and e.active and (e.weekdays is null or extract(isodow from p_day)::int = any (e.weekdays))) then raise exception 'bad_extra'; end if;
+  insert into public.ruqya_fu_days (booking_id, day) values (b, p_day) on conflict (booking_id, day) do nothing;
+  select * into d from public.ruqya_fu_days where booking_id = b and day = p_day for update;
+  if d.status = 'approved' then raise exception 'day_locked'; end if;
+  update public.ruqya_fu_days set extras = case when coalesce(p_on, false) then (select array(select distinct x from unnest(extras || p_key) x)) else array_remove(extras, p_key) end where id = d.id;
+  return public._fu_state(b, p_day, false);
+end $$;
+revoke all on function public.ruqya_fu_extra(date, text, boolean) from public, anon;
+grant execute on function public.ruqya_fu_extra(date, text, boolean) to authenticated;
+
+
+-- تعليق المريض تحت مرحلة (أي مرحلة متاحة؛ في اليوم المفتوح للتعديل فقط) + حذفه لصاحبه
+create or replace function public.ruqya_fu_comment(p_day date, p_stage text, p_body text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); d public.ruqya_fu_days; s public.ruqya_fu_stages; t text := btrim(coalesce(p_body, ''));
+begin
+  perform public._rl_hit('ruqya_fu', 240, interval '10 minutes');
+  if char_length(t) < 1 or char_length(t) > 1000 then raise exception 'bad_comment'; end if;
+  if p_day is null or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
+  select * into s from public.ruqya_fu_stages where key = p_stage and active; if not found then raise exception 'bad_stage'; end if;
+  if s.from_day > public._fu_progday(b, p_day) then raise exception 'stage_not_yet'; end if;
+  insert into public.ruqya_fu_days (booking_id, day) values (b, p_day) on conflict (booking_id, day) do nothing;
+  select * into d from public.ruqya_fu_days where booking_id = b and day = p_day for update;
+  if d.status = 'approved' then raise exception 'day_locked'; end if;
+  if (select count(*) from public.ruqya_fu_comments where day_id = d.id and stage_key = s.key) >= 40 then raise exception 'too_many'; end if;
+  insert into public.ruqya_fu_comments (day_id, stage_key, author, body) values (d.id, s.key, 'patient', t);
+  return public._fu_state(b, p_day, false);
+end $$;
+revoke all on function public.ruqya_fu_comment(date, text, text) from public, anon;
+grant execute on function public.ruqya_fu_comment(date, text, text) to authenticated;
+
+create or replace function public.ruqya_fu_comment_del(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); c public.ruqya_fu_comments; d public.ruqya_fu_days;
+begin
+  select * into c from public.ruqya_fu_comments where id = p_id and author = 'patient'; if not found then raise exception 'not_found'; end if;
+  select * into d from public.ruqya_fu_days where id = c.day_id and booking_id = b; if not found then raise exception 'not_found'; end if;
+  if d.status = 'approved' or d.day > public._fu_today() or d.day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
+  delete from public.ruqya_fu_comments where id = c.id;
+  return public._fu_state(b, d.day, false);
+end $$;
+revoke all on function public.ruqya_fu_comment_del(bigint) from public, anon;
+grant execute on function public.ruqya_fu_comment_del(bigint) to authenticated;
+
+-- إنهاء اليوم وطلب مصادقة الشيخ
+create or replace function public.ruqya_fu_submit(p_day date) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare b bigint := public._fu_booking(); d public.ruqya_fu_days;
+begin
+  select * into d from public.ruqya_fu_days where booking_id = b and day = p_day for update;
+  if not found then raise exception 'not_found'; end if;
+  if d.status = 'approved' or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
+  update public.ruqya_fu_days set status = 'submitted', submitted_at = now() where id = d.id;
+  return public._fu_state(b, p_day, false);
+end $$;
+revoke all on function public.ruqya_fu_submit(date) from public, anon;
+grant execute on function public.ruqya_fu_submit(date) to authenticated;
+
+-- 5) دوال الشيخ (is_admin) -------------------------------------------------------
+-- مرضى يوم معيّن: من بدأ (مع العدّادات والدرجة المقترحة) ومن لديه حساب مربوط ولم يبدأ
+create or replace function public.ruqya_fu_admin_list(p_day date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare rows jsonb; silent jsonb;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('booking_id', b.id, 'name', b.name, 'phone', b.phone, 'day_id', d.id, 'status', d.status, 'score', d.score,
+      'suggested', public._fu_suggest(d.id),
+      'done', (select count(*) from public.ruqya_fu_logs l where l.day_id = d.id and l.status = 'done'),
+      'postponed', (select count(*) from public.ruqya_fu_logs l where l.day_id = d.id and l.status = 'postponed'),
+      'missed', (select count(*) from public.ruqya_fu_logs l where l.day_id = d.id and l.status = 'missed'),
+      'unanswered', (select count(*) from (select distinct on (c.stage_key) c.author from public.ruqya_fu_comments c where c.day_id = d.id order by c.stage_key, c.created_at desc, c.id desc) x where x.author = 'patient'))
+      order by (d.status = 'submitted') desc, b.name), '[]'::jsonb)
+    into rows from public.ruqya_fu_days d join public.ruqya_bookings b on b.id = d.booking_id where d.day = p_day;
+  select coalesce(jsonb_agg(jsonb_build_object('booking_id', b.id, 'name', b.name, 'phone', b.phone) order by b.name), '[]'::jsonb)
+    into silent from public.ruqya_portal_accounts a join public.ruqya_bookings b on b.id = a.booking_id
+    where not exists (select 1 from public.ruqya_fu_days d where d.booking_id = a.booking_id and d.day = p_day);
+  return jsonb_build_object('day', p_day, 'rows', rows, 'silent', silent, 'stages', (select count(*) from public.ruqya_fu_stages where active));
+end $$;
+revoke all on function public.ruqya_fu_admin_list(date) from public, anon;
+grant execute on function public.ruqya_fu_admin_list(date) to authenticated;
+
+create or replace function public.ruqya_fu_admin_day(p_booking_id bigint, p_day date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare b public.ruqya_bookings; j jsonb;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select * into b from public.ruqya_bookings where id = p_booking_id; if not found then raise exception 'not_found'; end if;
+  j := public._fu_state(p_booking_id, p_day, true);
+  return j || jsonb_build_object('name', b.name, 'phone', b.phone, 'booking_id', b.id, 'editable', false);
+end $$;
+revoke all on function public.ruqya_fu_admin_day(bigint, date) from public, anon;
+grant execute on function public.ruqya_fu_admin_day(bigint, date) to authenticated;
+
+
+-- ردّ الشيخ في سلسلة المرحلة (يعمل على أي يوم، حتى بعد المصادقة)
+create or replace function public.ruqya_fu_admin_comment(p_booking_id bigint, p_day date, p_stage text, p_body text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare d public.ruqya_fu_days; t text := btrim(coalesce(p_body, ''));
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if char_length(t) < 1 or char_length(t) > 1000 then raise exception 'bad_comment'; end if;
+  select * into d from public.ruqya_fu_days where booking_id = p_booking_id and day = p_day; if not found then raise exception 'not_found'; end if;
+  if not exists (select 1 from public.ruqya_fu_stages where key = p_stage and active) then raise exception 'bad_stage'; end if;
+  insert into public.ruqya_fu_comments (day_id, stage_key, author, body) values (d.id, p_stage, 'sheikh', t);
+  return public.ruqya_fu_admin_day(p_booking_id, p_day);
+end $$;
+revoke all on function public.ruqya_fu_admin_comment(bigint, date, text, text) from public, anon;
+grant execute on function public.ruqya_fu_admin_comment(bigint, date, text, text) to authenticated;
+
+-- مصادقة نهاية اليوم + الدرجة (0..100، مقترحة تلقائياً ويعدّلها الشيخ)
+create or replace function public.ruqya_fu_approve(p_day_id bigint, p_score int, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare d public.ruqya_fu_days;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if p_score is null or p_score < 0 or p_score > 100 then raise exception 'bad_score'; end if;
+  update public.ruqya_fu_days set status = 'approved', score = p_score, sheikh_note = left(coalesce(p_note, ''), 1000), approved_at = now() where id = p_day_id returning * into d;
+  if not found then raise exception 'not_found'; end if;
+  return public._fu_state(d.booking_id, d.day, true);
+end $$;
+revoke all on function public.ruqya_fu_approve(bigint, int, text) from public, anon;
+grant execute on function public.ruqya_fu_approve(bigint, int, text) to authenticated;
+
+-- إعادة فتح يوم مصادَق عليه للتعديل (يعود «مُرسَلاً»)
+create or replace function public.ruqya_fu_reopen(p_day_id bigint) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  update public.ruqya_fu_days set status = 'submitted', score = null, approved_at = null where id = p_day_id and status = 'approved';
+  get diagnostics n = row_count; return n;
+end $$;
+revoke all on function public.ruqya_fu_reopen(bigint) from public, anon;
+grant execute on function public.ruqya_fu_reopen(bigint) to authenticated;
+
+-- 6) برنامج الشيخ (كما أرسله صاحب المتجر؛ 13 مرحلة متسلسلة، كل مرحلة مربوطة بالتي قبلها) ----------------------
+-- الأوزان متساوية مبدئياً (10 لكل مرحلة) وتُعدَّل بلا تغيير كود. روابط الرقية (videos) تُضاف لاحقاً: [{"id":"<11 حرفاً>","title":"…","optional":true}]
+insert into public.ruqya_fu_stages (key, pos, title, grp, from_day, body, weight) values
+  ('fajr',        1,  'صلاة الفجر في وقتها مع المداومة', 'الفجر', 1, 'صلاة الفجر في وقتها، والمداومة عليها.', 10),
+  ('azkar_am',    2,  'أذكار الصباح', 'بعد الفجر', 1, '', 10),
+  ('honey_am',    3,  'عسل الشفاء', 'بعد الفجر', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء. يمكن حلّها في فنجان ماء.', 10),
+  ('herb',        4,  'العشبة الخضراء', 'بعد الفجر', 1, 'ملعقة متوسطة في كأس ماء من العشبة الخضراء، لإخراج السحر من الأمعاء. على شكل تيزان.', 10),
+  ('duha',        5,  'صلاة الضحى', 'بعد الفجر', 1, '', 10),
+  ('azkar_pm',    6,  'أذكار المساء', 'بعد العصر', 1, '', 10),
+  ('honey_pm',    7,  'عسل الشفاء', 'بعد العصر', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء.', 10),
+  ('wash',        8,  'الاغتسال بمطهّرة الجسد', 'بعد العصر', 1, 'الاغتسال بمطهّرة الجسد من آثار السحر والحسد. يمكن استعمال ماء مرقيّ وتسخينه، ويمكن تركه يذهب في المجاري.', 10),
+  ('oil',         9,  'الدهن بالزيت', 'بعد العصر', 1, 'دهن جميع الجسد بالزيت الحارقة للشياطين الماردة. يكون الدهن بعد العصر أو بعد المغرب أو بعد العشاء.', 10),
+  ('baqara',      10, 'قراءة سورة البقرة', 'بعد العصر', 1, 'تُقرأ سورة البقرة بعد الدهن.', 10),
+  ('ruqya_general', 11, 'الاستماع للرقية العامة', 'بعد العصر', 1, 'الاستماع للرقية العامة للسحر والمسّ والعين. ويُضاف على حسب الحالة: الاستماع لرقية تعطيل الزواج ولرقية الجن العاشق.', 10),
+  ('ruqya_burn',  12, 'رقية الحرق', 'بعد العصر', 4, 'بعد ثلاثة أيام من الاستعمال: الاستماع لرقية الحرق، بعد الدهن بالزيت وقراءة سورة البقرة والرقية العامة.', 10),
+  ('qiyam',       13, 'صلاة قيام الليل', 'قيام الليل', 1, 'إحدى عشرة ركعة، مع الدعاء في السجود.', 10),
+  ('azkar_sleep', 14, 'أذكار النوم', 'قبل النوم', 1, '', 10),
+  ('honey_sleep', 15, 'عسل الشفاء', 'قبل النوم', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء.', 10)
+on conflict (key) do nothing;
+
+-- روابط الرقية (تشغيل حقيقي من يوتيوب داخل الصفحة) وتعليمات رقية الحرق؛ لا تمسّ مرحلة عدّلها الشيخ (videos غير فارغة)
+update public.ruqya_fu_stages set videos = '[{"id":"kzLA6mAeKyo","title":"الرقية العامة للمسّ والسحر والعين"},{"id":"CXNY6vOtsS0","title":"رقية الجن العاشق","optional":true},{"id":"iRDNMA7qNlA","title":"رقية تعطيل الزواج","optional":true}]'::jsonb
+  where key = 'ruqya_general' and videos = '[]'::jsonb;
+update public.ruqya_fu_stages set videos = '[{"id":"dCAG7XUxjUg","title":"رقية الحرق"}]'::jsonb,
+  body = E'بعد ثلاثة أيام من استعمال المجموعة العلاجية: بعد الدهن بالزيت الحارقة وقراءة سورة البقرة أو جزء منها، تسمع الرقية العامة وبعدها تسمع رقية الحرق بالسماعات.\nوأنت تسمع رقية الحرق تتخيّل كل حيوان أو شخص رأيته في المنام وتحاول أن تحرقهم حتى يصبحوا رماداً.\nإذا لم تستطع تذكّر المنامات فتخيّل ثعباناً مكان الألم، مع استحضار النية أن هذا الثعبان هو الشيطان الذي في الجسد، وحاول أن تحرقه.\nركّز على كل ألم أو تنميل أو ثقل في الجسد، وتخيّل ثعباناً واحرقه.\nكرّر العملية كل يوم حتى تحرق كل شيء وتزول عنك جميع الأعراض.'
+  where key = 'ruqya_burn' and videos = '[]'::jsonb;
+
+-- طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق» (تُعرض تحت البرنامج) ثم الممنوعات ثم الدعاء
+insert into public.ruqya_fu_guides (key, pos, kind, title, body) values
+  ('hair_oil', 1, 'pack', 'زيت الشعر', E'1. اغسلي شعرك بلطف بماء دافئ وشامبو خفيف قبل وضع الزيت بيوم (أو اتركيه بدون غسيل إن كان دهنياً).\n2. دلّكي فروة رأسك بالخليط بأطراف أصابعك لمدة 5-10 دقائق لتنشيط الدورة الدموية.\n3. اتركي الخليط على الشعر لمدة 30 دقيقة إلى ساعة (يمكن تغطية الرأس بمنشفة دافئة لزيادة الامتصاص).\n4. اغسلي شعرك بشامبو خفيف لإزالة الزيوت الزائدة.\n5. كرّري العملية 2-3 مرات أسبوعياً للمداومة والحصول على أفضل نتيجة.'),
+  ('musk', 2, 'pack', 'المسك', E'المسك الأسود: قبل النوم، تدهني به خلف الأذن والرقبة والصدر والعورات.\nالمسك الأبيض: يُستعمل في النهار.'),
+  ('rose', 3, 'pack', 'ماء الورد', 'باستعمال قطنة تمسح الوجه جيداً قبل استعمال زيت تشويه الجمال.'),
+  ('oil_tashweeh', 4, 'pack', 'زيت تشويه الجمال', 'يُستعمل في الليل بعد غسل الوجه ومسحه بالماء الوردي المرقي.'),
+  ('cream', 5, 'pack', 'الكريمة', 'تُستعمل بعد زيت التشويه أو وحدها، استعمالاً يومياً، والزيت مرة كل ثلاثة أيام.'),
+  ('spray', 6, 'pack', 'ماء الرش', 'يُرشّ به أركان البيت والعتبة بين العصر والمغرب سبعة أيام متتالية مع ذكر اسم الله. الأحسن أن لا يرشّ المريض بنفسه.'),
+  ('wash_tizan', 7, 'pack', 'الاغتسال والتيزان', 'اقرئي في الماء سورة الفاتحة وآية الكرسي والمعوّذتين ثلاث أو سبع مرات مع النفث.'),
+  ('f_music', 8, 'forbid', 'الاستماع للموسيقى', ''),
+  ('f_sins', 9, 'forbid', 'الإصرار على المعاصي', ''),
+  ('f_halls', 10, 'forbid', 'الذهاب إلى قاعات الحفلات', ''),
+  ('f_tabarruj', 11, 'forbid', 'الإفراط في التبرّج والتعطّر وغيرها', ''),
+  ('closing', 12, 'closing', 'شفى الله كل مريض ومريضة', '')
+on conflict (key) do nothing;
+
+-- المستحبات «للاستفادة أكثر من البرنامج»: قائمة اختيارية خارج السلسلة ولا تدخل في الدرجة المقترحة (يقدّر الشيخ أثرها عند المصادقة)
+insert into public.ruqya_fu_extras (key, pos, title, body, weekdays) values
+  ('fast',     1, 'الصوم يومي الاثنين والخميس', 'إذا استطعت.', array[1, 4]),
+  ('sadaqa',   2, 'الصدقة بنية الشفاء', '', null),
+  ('mazalim',  3, 'ردّ المظالم إلى أهلها', '', null),
+  ('silat',    4, 'صلة الرحم وبرّ الوالدين', '', null),
+  ('istighfar',5, 'كثرة الاستغفار', '', null),
+  ('masjid',   6, 'الصلاة في المسجد', 'بالنسبة للرجال.', null),
+  ('rawatib',  7, 'صلاة الرواتب', 'اثنتا عشرة ركعة في اليوم.', null)
+on conflict (key) do nothing;
+
+-- ═══ المتجر المصغّر في آخر صفحة المتابعة ═══
+-- طلبات هذا المتجر «طلبات مبدئية» تُحفظ هنا فقط (لا تلمس جدول orders الخاص بالمتجر)؛ يؤكدها الشيخ هاتفياً.
+-- المنتجات: نسخة مُدارة من منتجات الرقية (يحرّرها الشيخ من وضع التحرير)؛ السعر دج وصفر = لا يُباع منفرداً.
+create table if not exists public.ruqya_fu_products (
+  slug text primary key check (slug ~ '^[a-z0-9-]{1,60}$'),
+  pos int not null default 0,
+  title text not null check (char_length(title) between 1 and 120),
+  descr text not null default '' check (char_length(descr) <= 400),
+  price int not null default 0 check (price between 0 and 1000000),
+  img text not null default '' check (char_length(img) <= 200 and img !~ '(^|/)\.\.(/|$)' and img !~ '^[a-z]+:' and img !~ '^//'),
+  active boolean not null default true
+);
+alter table public.ruqya_fu_products enable row level security;
+revoke all on public.ruqya_fu_products from anon, authenticated;
+grant select, insert, update, delete on public.ruqya_fu_products to authenticated;
+drop policy if exists "admin fu products" on public.ruqya_fu_products;
+create policy "admin fu products" on public.ruqya_fu_products for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- قراءة عامة للعرض (قبل تسجيل الدخول): منتجات معروضة للبيع لا بيانات أشخاص
+create or replace function public.ruqya_fu_shop() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('slug', p.slug, 'title', p.title, 'descr', p.descr, 'price', p.price, 'img', p.img) order by p.pos, p.slug), '[]'::jsonb)
+  from public.ruqya_fu_products p where p.active
+$$;
+revoke all on function public.ruqya_fu_shop() from public;
+grant execute on function public.ruqya_fu_shop() to anon, authenticated;
+
+create table if not exists public.ruqya_fu_orders (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 2 and 80),
+  phone text not null check (phone ~ '^0[567][0-9]{8}$'),
+  wilaya_id int not null check (wilaya_id between 1 and 99),
+  wilaya text not null default '' check (char_length(wilaya) <= 80),
+  commune text not null default '' check (char_length(commune) <= 80),
+  dtype text not null default 'home' check (dtype in ('home', 'stop')),
+  desk text not null default '' check (char_length(desk) <= 160),
+  address text not null default '' check (char_length(address) <= 240),
+  note text not null default '' check (char_length(note) <= 400),
+  items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 30),
+  subtotal int not null check (subtotal >= 0),
+  fee int not null default 0 check (fee between 0 and 5000),
+  total int not null check (total >= 0),
+  status text not null default 'new' check (status in ('new', 'contacted', 'done', 'cancelled'))
+);
+alter table public.ruqya_fu_orders enable row level security;
+revoke all on public.ruqya_fu_orders from anon, authenticated;
+grant select, update, delete on public.ruqya_fu_orders to authenticated;
+drop policy if exists "admin fu orders" on public.ruqya_fu_orders;
+create policy "admin fu orders" on public.ruqya_fu_orders for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- إرسال طلب: الأسعار تُعاد من الجدول (لا يُصدَّق سعر العميل)؛ رسم التوصيل تقديري من تعريفة الموقع ويُؤكَّد هاتفياً
+-- p_order = {name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, fee, items:[{slug,qty}], hp}
+create or replace function public.ruqya_fu_order(p_order jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_ph text := regexp_replace(coalesce(p_order->>'phone', ''), '[^0-9+]', '', 'g');
+  v_name text := btrim(coalesce(p_order->>'name', ''));
+  v_it jsonb := '[]'::jsonb; v_sub int := 0; v_fee int; v_wid int; v_id bigint;
+  r record; v_q int; v_n int := 0; v_seen text[] := '{}';
+begin
+  if coalesce(p_order->>'hp', '') <> '' then return jsonb_build_object('ok', true, 'id', 0); end if;   -- فخّ آلي: يتظاهر بالنجاح
+  perform public._rl_hit('ruqya_fu_order', 6, interval '1 hour');
+  v_ph := regexp_replace(v_ph, '^(\+213|00213)', '0');
+  if v_ph !~ '^0[567][0-9]{8}$' then raise exception 'bad_phone'; end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 80 then raise exception 'bad_name'; end if;
+  begin v_wid := (p_order->>'wilaya_id')::int; exception when others then raise exception 'bad_wilaya'; end;
+  if v_wid is null or v_wid < 1 or v_wid > 99 then raise exception 'bad_wilaya'; end if;
+  if jsonb_typeof(p_order->'items') is distinct from 'array' or jsonb_array_length(p_order->'items') not between 1 and 30 then raise exception 'bad_items'; end if;
+  for r in select x.value as e from jsonb_array_elements(p_order->'items') x loop
+    begin v_q := (r.e->>'qty')::int; exception when others then raise exception 'bad_items'; end;
+    if v_q is null or v_q < 1 or v_q > 20 then raise exception 'bad_items'; end if;
+    if (r.e->>'slug') = any(v_seen) then raise exception 'bad_items'; end if;
+    v_seen := v_seen || (r.e->>'slug');
+    select * into strict r from public.ruqya_fu_products where slug = (r.e->>'slug') and active and price > 0;
+    v_it := v_it || jsonb_build_array(jsonb_build_object('slug', r.slug, 'title', r.title, 'price', r.price, 'qty', v_q));
+    v_sub := v_sub + r.price * v_q;
+  end loop;
+  begin v_fee := coalesce(nullif(p_order->>'fee', '')::int, 0); exception when others then raise exception 'bad_fee'; end;
+  if v_fee < 0 or v_fee > 5000 then raise exception 'bad_fee'; end if;
+  insert into public.ruqya_fu_orders (name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, items, subtotal, fee, total)
+  values (v_name, v_ph, v_wid, left(coalesce(p_order->>'wilaya', ''), 80), left(coalesce(p_order->>'commune', ''), 80),
+    case when p_order->>'dtype' = 'stop' then 'stop' else 'home' end, left(coalesce(p_order->>'desk', ''), 160),
+    left(coalesce(p_order->>'address', ''), 240), left(coalesce(p_order->>'note', ''), 400), v_it, v_sub, v_fee, v_sub + v_fee)
+  returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id, 'subtotal', v_sub, 'fee', v_fee, 'total', v_sub + v_fee);
+exception when no_data_found or too_many_rows then raise exception 'bad_items';
+end $$;
+revoke all on function public.ruqya_fu_order(jsonb) from public;
+grant execute on function public.ruqya_fu_order(jsonb) to anon, authenticated;
+
+-- منتجات الرقية (من إعدادات صفحة الحجز): الصور في assets/img؛ ماء الورد يُباع ضمن الباقات (سعر 0 = غير قابل للطلب منفرداً)
+insert into public.ruqya_fu_products (slug, pos, title, descr, price, img) values
+  ('pack13', 1, 'الباقة الشاملة للرقية الشرعية 13', 'الباقة الكاملة: ثلاثة عشر دواءً مرقياً تجمع الباقة الرباعية وباقتي تشويه الجمال والجن العاشق.', 9000, 'assets/img/pack13/0.webp'),
+  ('pack4', 2, 'الباقة الرباعية للرقية الشرعية 4x', 'عسل الشفاء والزيت الحارقة والعشبة الخضراء ومطهرة الجسد: أساس البرنامج العلاجي.', 3000, 'assets/img/pack4/main-1792944536402.webp'),
+  ('tachouih-pack', 3, 'باقة تشويه الجمال', 'ماء الورد المقطّر وزيت تشويه الجمال وكريمة تشويه الجمال وزيت ضد تساقط الشعر.', 3000, 'assets/img/tachouih-pack/0.webp'),
+  ('pack-djin-el-achiq', 4, 'باقة الجن العاشق', 'كحل الأثمد الأصفهاني والمسك الأسود والأبيض وحنة الشفاء.', 3000, 'assets/img/pack-djin-el-achiq/0.webp'),
+  ('massage-oil', 5, 'الزيت الحارقة', 'زيت مرقي للدهن الخارجي يُستعمل بعد العصر أو المغرب أو العشاء.', 500, 'assets/img/massage-oil/0.webp'),
+  ('tachouih-el-jamal', 6, 'زيت أليسوم ضد تشويه الجمال', 'مزيج من الزيوت الطبيعية والأساسية مقروء عليه برقية خاصة، يُستعمل ليلاً.', 900, 'assets/img/tachouih-el-jamal/0.webp'),
+  ('creme-tachouih', 7, 'كريمة تشويه الجمال', 'كريمة بزيوت طبيعية مقروء عليها، للاستعمال اليومي بعد الزيت أو وحدها.', 1000, 'assets/img/creme-tachouih/0.webp'),
+  ('anti-chute', 8, 'زيت ضد تساقط الشعر', 'زيت طبيعي للشعر بالأرغان والجوجوبا والخروع وحبة البركة مع فيتامين E.', 1000, 'assets/img/anti-chute/0.webp'),
+  ('henna', 9, 'حنة الشفاء', 'حنة طبيعية للشعر واليدين والرجلين بأوراق الحنة والسدر والقرنفل.', 1000, 'assets/img/henna/0.webp'),
+  ('ithmed', 10, 'كحل الأثمد الأصفهاني الأصلي', 'أثمد أصفهاني أصلي مطحون ناعماً ومنقّى يدوياً.', 1000, 'assets/img/ithmed/0.webp'),
+  ('eczema', 11, 'مرهم أليسوم ضد الصدفية والإكزيما', 'مرهم طبيعي بزبدة الشيا والإكليل والخزامى وشجرة الشاي وفيتامين E.', 900, 'assets/img/eczema/0.webp'),
+  ('hemorroides', 12, 'مرهم أليسوم ضد البواسير', 'مرهم طبيعي للبواسير الداخلية والخارجية بزيت الزيتون والثوم وشجرة الشاي والنعناع.', 1000, 'assets/img/hemorroides/0.webp'),
+  ('tarkiz', 13, 'عسل التركيز وتنشيط الذاكرة', 'عسل طبيعي للأطفال يدعم التركيز وتنشيط الذاكرة.', 1500, 'assets/img/tarkiz/cover-1791065932434.webp'),
+  ('rose-water', 14, 'ماء الورد المقطّر', 'ماء ورد مقطّر مرقي بحجم 150 مل في عبوة بخّاخ. يُباع ضمن باقة تشويه الجمال.', 0, 'assets/img/rose-water/0.webp')
+on conflict (slug) do nothing;
