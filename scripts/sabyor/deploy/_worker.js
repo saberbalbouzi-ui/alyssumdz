@@ -1,0 +1,21 @@
+// _worker.js (Cloudflare Pages، الوضع المتقدّم): يُنسخ إلى جذر حزمة sabyor.com. لا يغيّر المحتوى؛ فقط:
+//  1) www.sabyor.com ← 301 إلى sabyor.com (مع المسار والاستعلام)
+//  2) رؤوس أمان وتخزين مؤقت موحَّدة على كل استجابة (بدل _headers كي لا يختلف السلوك بين رفع الزِّب ورفع wrangler)
+export default {
+  async fetch(request, env) {
+    const u = new URL(request.url);
+    if (u.hostname === "www.sabyor.com") { u.hostname = "sabyor.com"; return Response.redirect(u.toString(), 301); }
+    const res = await env.ASSETS.fetch(request);
+    const h = new Headers(res.headers);
+    h.set("x-content-type-options", "nosniff");
+    h.set("referrer-policy", "strict-origin-when-cross-origin");
+    h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    h.set("content-security-policy", "frame-ancestors 'none'");          // frame-ancestors لا يعمل داخل meta؛ لا سياسة أخرى هنا (الصفحات تحمل سكربتات/أنماطاً مضمَّنة)
+    const p = u.pathname;
+    const ct = h.get("content-type") || "";
+    if (p.startsWith("/assets/") || p.startsWith("/demo/assets/")) h.set("cache-control", "public, max-age=604800");
+    else if (ct.includes("text/html")) h.set("cache-control", "public, max-age=300, must-revalidate");
+    if (/^\/(dashboard|demo)(\/|$)|^\/(fr\/|ar\/)?account(\/|$)/.test(p)) h.set("x-robots-tag", "noindex, nofollow");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  }
+};
