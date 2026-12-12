@@ -1,0 +1,107 @@
+== local 20261211T194324Z (wrangler dev --local، workerd + D1 محلي؛ لا اتصال بـCloudflare) ==
+== بذر ==
+استيراد 19924 صفاً (scale=1) إلى http://localhost:8787 — دفعة=50 تزامن=3
+  products              200 صفاً     4 طلباً  rows_written=   400  0.1s
+  customers             400 صفاً     8 طلباً  rows_written=   800  0.0s
+  customer_sessions     100 صفاً     2 طلباً  rows_written=   200  0.0s
+  customer_fails         50 صفاً     1 طلباً  rows_written=   100  0.0s
+  orders                500 صفاً    10 طلباً  rows_written=  2500  0.1s
+  audit_log            1500 صفاً    30 طلباً  rows_written=  3000  0.1s
+  promo_codes            60 صفاً     2 طلباً  rows_written=   132  0.0s
+  questions              60 صفاً     2 طلباً  rows_written=   105  0.0s
+  presence               40 صفاً     1 طلباً  rows_written=    80  0.0s
+  webhook_log           100 صفاً     2 طلباً  rows_written=   100  0.0s
+  staff                   3 صفاً     1 طلباً  rows_written=     6  0.0s
+  admin_kv                5 صفاً     1 طلباً  rows_written=    10  0.0s
+  visits              16000 صفاً   320 طلباً  rows_written= 32000  1.3s
+  user_carriers           3 صفاً     1 طلباً  rows_written=    12  0.0s
+  carrier_profiles        3 صفاً     1 طلباً  rows_written=     3  0.0s
+  shipments             300 صفاً     6 طلباً  rows_written=  1450  0.0s
+  shipment_events       600 صفاً    12 طلباً  rows_written=  1800  0.1s
+انتهى الاستيراد: 19924 عبارة في 404 طلباً، rows_written=42698، 1.8s
+  OK   products           متوقَّع=200 في D1=200
+  OK   customers          متوقَّع=400 في D1=400
+  OK   customer_sessions  متوقَّع=100 في D1=100
+  OK   customer_fails     متوقَّع=50 في D1=50
+  OK   orders             متوقَّع=500 في D1=500
+  OK   audit_log          متوقَّع=1500 في D1=1500
+  OK   promo_codes        متوقَّع=60 في D1=60
+  OK   questions          متوقَّع=60 في D1=60
+  OK   presence           متوقَّع=40 في D1=40
+  OK   webhook_log        متوقَّع=100 في D1=100
+  OK   staff              متوقَّع=3 في D1=3
+  OK   admin_kv           متوقَّع=5 في D1=5
+  OK   visits             متوقَّع=16000 في D1=16000
+  OK   user_carriers      متوقَّع=3 في D1=3
+  OK   carrier_profiles   متوقَّع=3 في D1=3
+  OK   shipments          متوقَّع=300 في D1=300
+  OK   shipment_events    متوقَّع=600 في D1=600
+
+== فحوص وظيفية ==
+PASS  بلا رمز ⇒ 404 فارغ: GET /ping
+PASS  بلا رمز ⇒ 404 فارغ: GET /health
+PASS  بلا رمز ⇒ 404 فارغ: POST /order
+PASS  بلا رمز ⇒ 404 فارغ: GET /orders
+PASS  بلا رمز ⇒ 404 فارغ: POST /admin/import
+PASS  بلا رمز ⇒ 404 فارغ: GET /nope
+PASS  رمز خاطئ ⇒ 404
+PASS  ?k= الصحيح يعمل بدل الترويسة
+PASS  مسار مجهول برمز صحيح ⇒ 404 فارغ
+PASS  health: ok + schemaVersion + tables + now
+PASS  X-D1-Meta موجود في /health وغائب في /ping
+PASS  طلب ناجح 201 مع رقم وإجمالي (2×1000+400)
+PASS  طلب بمنتج نافد ⇒ 409 out_of_stock
+PASS  st-a: بقي 3 فقط: طلب 3 ينجح (الأول لم يُخصم أكثر من 2 رغم فشل الطلب المختلط)
+PASS  st-a نفد الآن (5=2+3) ⇒ 409
+PASS  منتج مجهول ⇒ 404
+PASS  جسم ناقص ⇒ 400
+PASS  تعديل الحالة ⇒ ok
+PASS  طلب غير موجود ⇒ 404
+PASS  حالة غير معروفة ⇒ 400
+PASS  GET /orders بفلتر حالة + بحث يجد الطلب
+PASS  ترقيم keyset: الصفحة الثانية بلا تكرار
+PASS  طلب بكوبون: خصم 300 (1000+400-300=1100)
+PASS  الكوبون المستهلك ⇒ 409 coupon_invalid ولا خصم مخزون
+PASS  استيراد: DELETE مرفوض
+PASS  استيراد: جدول مجهول/sqlite_ مرفوض
+PASS  استيراد: عبارتان في نص واحد مرفوضتان
+PASS  استيراد: 101 عبارة مرفوضة
+PASS  استيراد: قيمة كبيرة (~210KB) كمتغير مربوط تُحفظ
+PASS  هجرة ثانية idempotent: applied فارغة
+
+[selftest] pass=30 fail=0
+
+== قياس ==
+# sabyor-poc measure  base=http://localhost:8787  run=mxje8rwi  2026-12-11T19:43:28.578Z
+أول طلب (قد يشمل بدء Worker بارداً): 54.8ms  colo=ORD
+schemaVersion=0100_poc_live tables=24
+
+# اختبارات التزامن
+PASS  سباق المخزون: قُبل 100 بالضبط من 150  {"accepted":100,"rejected":50,"errors":0,"wall_ms":387}
+PASS  سباق المخزون: المخزون النهائي 0 وسجل الطلبات 100 (لا بيع زائد)  {"ok":true,"stock":{"qty":0},"stock_orders":{"c":100,"n":100}}
+PASS  تقييد المعدّل: سُمح بـ10 بالضبط من 60 (والباقي 429)  {"allowed":10,"limited":50,"stored":10}
+PASS  رمز الخصم (عدّاد بحد 60): طُبِّق 60 بالضبط من 100 والعدّاد = 60  {"applied":60,"exhausted":40,"counter":60,"redemptions":60}
+PASS  رمز الخصم لمرة واحدة (CAS): طُبِّق مرة واحدة فقط من 100  {"applied":1}
+
+# sabyor-poc local-measure 2026-12-11T19:43:30.282Z  base=http://localhost:8787  colo=ORD  d1_region=-
+(الأزمنة بالميلي ثانية من جهة العميل؛ worker50=وسيط زمن الـWorker الداخلي، d1_50=وسيط مدة D1 المرجَعة، rows_*=متوسط لكل طلب)
+
+نقطة                              n         ok        p50       p95       p99       max       worker50  d1_50     rows_read rows_wr   q         
+GET /ping (بلا D1)                50        50        3.4       5.9       8.0       8.0       0         -         -         -         -         
+GET /health                       20        20        4.5       6.9       7.0       7.0       1         0.0       78        0.0       3.0       
+POST /order                       30        30        6.0       8.7       10.7      10.7      2         0.0       6         9.0       7.0       
+GET /orders                       30        30        4.7       7.1       10.5      10.5      1         0.0       247       0.0       1.0       
+GET /stats                        10        10        8.4       8.8       8.8       8.8       4         4.0       65599     0.0       5.0       
+POST /stock/buy ×150 متوازياً     150       150       377.9     382.2     382.4     382.4     70        0.0       1         2.0       2.0       
+POST /promo/apply ×100 متوازياً   100       100       169.6     175.9     176.2     176.2     37        0.0       1         1.8       2.4       
+
+# فحوص التزامن
+PASS  سباق المخزون: قُبل 100 بالضبط من 150  {"accepted":100,"rejected":50,"errors":0,"wall_ms":387}
+PASS  سباق المخزون: المخزون النهائي 0 وسجل الطلبات 100 (لا بيع زائد)  {"ok":true,"stock":{"qty":0},"stock_orders":{"c":100,"n":100}}
+PASS  تقييد المعدّل: سُمح بـ10 بالضبط من 60 (والباقي 429)  {"allowed":10,"limited":50,"stored":10}
+PASS  رمز الخصم (عدّاد بحد 60): طُبِّق 60 بالضبط من 100 والعدّاد = 60  {"applied":60,"exhausted":40,"counter":60,"redemptions":60}
+PASS  رمز الخصم لمرة واحدة (CAS): طُبِّق مرة واحدة فقط من 100  {"applied":1}
+
+الخلاصة: فحوص التزامن 5/5 ناجحة
+
+حُفظ: /home/user/wt-d1-live/platform/d1-poc/live/results/local-measure-2026-12-11T19-43-30-283Z.txt و /home/user/wt-d1-live/platform/d1-poc/live/results/local-measure-2026-12-11T19-43-30-283Z.json

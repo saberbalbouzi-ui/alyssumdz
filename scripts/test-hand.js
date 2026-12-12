@@ -533,15 +533,16 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       const tr = Object.assign({}, o, { note: "🚚yalidine:yal-OEF1" }); A.orders = [tr]; OrderEdit.open(0); await new Promise(z => setTimeout(z, 250)); r.reg = !document.getElementById("oe-bg").querySelector("#oe-from"); document.getElementById("oe-bg").remove();
       A.ydFees = f0; A.deliveryCfg.yalidine = c0; A.courierFetch = cf0; Priv.set = ps0; API.updateOrderFields = uf0; API.updateOrder = uo0; A.orders = ao0; return r; });
     ok("تعديل الطلب: ولاية الانطلاق (للطلب غير المسجَّل) تغيّر الرسم وتُحفظ وسماً في الملاحظة وتُقرأ عند الإرسال، والعودة للافتراضية تزيلها", oe.has && oe.fee && oe.tag && oe.pre && oe.reset && oe.reg, oe); }
-  { const ba = await p.evaluate(async () => { const out = {}, wins = [], wo0 = window.open, cf0 = Admin.courierFetch, ao0 = Admin.orders, rows0 = AdminYd.S.rows.slice(), tot0 = AdminYd.S.total; window.open = u => { const w = { u, document: { open() { }, write() { }, close() { } }, location: { set href(v) { w.href = v; } }, close() { } }; wins.push(w); return w; };
+  { const ba = await p.evaluate(async () => { const out = {}, wins = [], calls = [], bpl0 = Admin.bordPrintList, wo0 = window.open, cf0 = Admin.courierFetch, ao0 = Admin.orders, rows0 = AdminYd.S.rows.slice(), tot0 = AdminYd.S.total; window.open = u => { const w = { u, document: { open() { }, write() { }, close() { } }, location: { set href(v) { w.href = v; } }, close() { } }; wins.push(w); return w; };
+      Admin.bordPrintList = async list => { calls.push(list.map(x => x.t.tracking)); };
       Admin.orders = (Admin.orders || []).concat([{ id: "BA-1", name: "زبون", phone: "0555123456", status: "confirmee", note: "🚚yalidine:yal-BA1", date: new Date().toISOString(), wilaya: "Alger" }]);
       Admin.courierFetch = async () => ({ ok: true, status: 200, text: JSON.stringify({ data: [{ label: "https://yalidine.app/ba1.pdf" }] }) });
       AdminYd.set([{ tracking: "yal-BA1", date: "2026-10-10", name: "ز***", phone: "0*****6", wilaya: "Alger", price: 1000, status: "En préparation" }, { tracking: "yal-BA2", date: "2026-10-10", name: "ز***", phone: "0*****6", wilaya: "Alger", price: 1000, status: "En préparation" }], 2, false); await new Promise(r => setTimeout(r, 700));
       const c = document.getElementById("yd-card"), tr = c.querySelector('tr[data-trk="yal-BA1"]'), ck = tr && tr.querySelector("input.ts-ck"); if (ck) { ck.checked = true; ck.dispatchEvent(new Event("change", { bubbles: true })); } await new Promise(r => setTimeout(r, 200));
       const bar = document.querySelector('.ts-bar[data-ts-for="#yd-card table"]'); bar.querySelector('[data-ts="menu"]').click(); const it = bar.querySelector('[data-ts="bord"]'); out.item = !!it; if (it) it.click(); await new Promise(r => setTimeout(r, 600));
-      out.opened = wins.length >= 1 && (wins[wins.length - 1].href === "https://yalidine.app/ba1.pdf"); out.key = tr.dataset.tsKey === "trk:yal-BA1";
-      window.open = wo0; Admin.courierFetch = cf0; Admin.orders = ao0; AdminYd.set(rows0, tot0, false); return out; });
-    ok("الطرود المسجلة: تحديد طرد ← Action ← «طباعة البوردرو الأصلي» يفتح بوردرو الشركة (كان لا يستجيب لأن window.Admin غير معرَّف)", ba.item && ba.opened && ba.key, ba); }
+      out.opened = calls.length === 1 && calls[0].length === 1 && calls[0][0] === "yal-BA1"; out.key = tr.dataset.tsKey === "trk:yal-BA1";
+      window.open = wo0; Admin.bordPrintList = bpl0; Admin.courierFetch = cf0; Admin.orders = ao0; AdminYd.set(rows0, tot0, false); return out; });
+    ok("الطرود المسجلة: تحديد طرد ← Action ← «طباعة البوردرو الأصلي» يطبع البوردرو الأصلي للطرد المحدَّد (كان لا يستجيب لأن window.Admin غير معرَّف؛ والطباعة صارت تجمّع الملفات 4 في ورقة)", ba.item && ba.opened && ba.key, ba); }
   { const ca = await p.evaluate(async () => { const A = Admin, r = {}, ps0 = Priv.set, fin0 = { costs: A.fin.costs, ads: A.fin.ads, adh: A.fin.adh, set: A.fin.set }, ao0 = A.orders, cf0 = window.confirm; window.confirm = () => true; Priv.set = async () => { };
       const pr = A.products.find(x => x.slug !== "test" && x.active !== false), slug = pr.slug; A.fin.costs = { [slug]: 1000 }; A.fin.set = Object.assign({}, A.fin.set, { packaging: 0, ad: { method: "fixed", a: 0, m: 2, n: 0 }, useReal: false });
       const mk = (id, day, st) => ({ id, date: day + "T12:00:00", status: st || "livree", name: "ز" + id, phone: "0551000" + id.slice(-3), wilaya: "Alger", commune: "Kouba", dtype: "home", items: pr.title + " ×1 = 3000 DA", subtotal: 3000, fee: 0, total: 3000, note: "", extra: {} });
@@ -831,7 +832,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.refreshAlerts = async () => {}; const wait = ms => new Promise(r => setTimeout(r, ms));
     const saved = []; Priv.set = async (k, v) => { saved.push([k, JSON.stringify(v)]); }; Admin.fin.ads = {}; Admin._adRows = null; Admin._adSig = null;
     Admin.finClose(); const slug0 = Admin.products.find(x => x.slug !== "test" && x.active !== false).slug; Admin.finOpen(slug0, 2);
-    const empty = document.getElementById("fin-ads-rows").textContent.includes("لا توجد حملة لهذا المنتج"), globalGone = !document.getElementById("fin-adbox") && !document.getElementById("fin-g-method");
+    const empty = document.getElementById("fin-ads-rows").textContent.includes("لا توجد حملات بعد"), globalGone = !document.getElementById("fin-adbox") && !document.getElementById("fin-g-method");
     Admin.addAdRow(); const sel = document.getElementById("fin-p0-prod"), opts = sel ? sel.options.length : 0;
     const slug = Admin.products.find(x => x.slug !== "test" && x.active !== false).slug; sel.value = slug; sel.dispatchEvent(new Event("change"));
     const E = (id, v) => { const el = document.getElementById("fin-p0-" + id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
@@ -842,11 +843,11 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     const svd = saved.length - before, hasTitle = /تكلفة الإعلان/.test(document.getElementById("fin-ads-rows").textContent), rowsAfter = document.querySelectorAll("#fin-ads-rows tbody tr").length, stored = Admin.fin.ads[slug];
     Admin.addAdRow(); const opts2 = Array.from(document.querySelectorAll("#fin-p1-prod option")).map(o => o.value);
     window.confirm = () => true; await Admin.delAdRow(0); await wait(50);
-    Admin.finClose(); const tblOk = /المنتجات/.test(document.getElementById("fin-table").closest(".card").textContent) && Array.from(document.querySelectorAll("#fin-table th")).some(h => h.textContent === "الحكم");
+    Admin.finClose(); const tblOk = /المنتجات/.test(document.getElementById("fin-table").closest(".card").textContent) && Array.from(document.querySelectorAll("#fin-table th")).some(h => h.textContent === "هامش الربح");
     return { tblOk, empty, globalGone, opts, live1, live2, live3, live4, fxShown, saved: svd, rowsAfter, stored, dupHidden: opts2.includes(slug), left: Object.keys(Admin.fin.ads).length, hasTitle };
   });
   ok("إعلان لكل منتج: لا إعداد عام، ولا صفوف قبل إضافة حملة", ad.empty && ad.globalGone, ad);
-  ok("المخزون والأرباح: قائمة المنتجات بعمود «الحكم»", ad.tblOk, ad);
+  ok("المخزون والأرباح: قائمة المنتجات بعمود «هامش الربح»", ad.tblOk, ad);
   ok("إعلان لكل منتج: القائمة تعرض Cost الحقيقي (6000÷10=600) وتتغير فوراً (×2=1200، وبـ20 طلباً 600، وثابت 350)", /Cost الحقيقي/.test(ad.live1) && /600/.test(ad.live1) && /1[\s,.\u202f\u00a0]?200/.test(ad.live2) && /600/.test(ad.live3) && ad.fxShown && /350/.test(ad.live4), ad);
   ok("إعلان لكل منتج: حفظ لكل صف، والمنتج المستعمل يمكن اختياره لحملة أخرى (حملات متعددة)، والحذف يمسح الحملة", ad.saved === 1 && ad.rowsAfter === 1 && ad.stored && ad.stored.method === "spend" && ad.stored.a === 6000 && ad.stored.m === 2 && ad.dupHidden && ad.left === 0 && ad.hasTitle, ad);
   // ── المخزون والأرباح: قائمة المنتجات + 5 تبويبات لكل منتج ──
@@ -859,11 +860,11 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.ydActual = { "T-fp1": { st: "Livré", price: 3600, del: 600, ret: 0, ins: 0, cod: 22.5, net: 2977.5 }, "T-fp2": { st: "Retourné au vendeur", price: 0, del: 0, ret: 250, ins: 0, cod: 0, net: -250 } };
     Admin.trackingOf = o => ({ company: "yalidine", tracking: "T-" + o.id });
     Admin.finClose(); Admin.finView("prod"); await wait(30);
-    const list = document.getElementById("fin-table"), listRow = Array.from(list.querySelectorAll("tr")).some(r => r.textContent.includes(pr.title) && /مربح|خاسر|أقل من المطلوب|أدخل/.test(r.textContent)), seg = !!document.querySelector('#fin-seg [data-fv="set"]');
+    const list = document.getElementById("fin-table"), listRow = Array.from(list.querySelectorAll("tr")).some(r => r.textContent.includes(pr.title) && /\d\s*%/.test(r.textContent)), seg = !!document.querySelector('#fin-seg [data-fv="set"]');
     Admin.finOpen(slug); await wait(30);
     const panelOpen = !document.getElementById("fin-panel").classList.contains("hidden") && document.getElementById("fin-list-card").classList.contains("hidden"), t1 = document.getElementById("fp-1").textContent, buy = document.getElementById("fp-buy") && document.getElementById("fp-buy").value;
     Admin.finTab(3); const heads = Array.from(document.querySelectorAll("#fp-stock tr.hd th")).map(t => t.textContent), lastHead = heads[heads.length - 1];
-    Admin.finTab(2); const adsIn = !!document.getElementById("fin-ads").closest("#fp-2") && !document.getElementById("fp-2").classList.contains("hidden");
+    const adsIn = !document.getElementById("fp-2") && !!document.getElementById("fin-ads-rows").closest("#tab-ads");      /* الحملات انتقلت إلى قسم «الحملات الإعلانية» ولم يعد في صفحة المنتج تبويب حملة */
     Admin.finTab(4); const t4 = document.getElementById("fp-4").textContent, rows4 = document.querySelectorAll("#fp-4 table tr").length - 1, agg = Admin.finPayAgg(pr);
     Admin.finTab(5); const t5 = document.getElementById("fp-5").textContent, verdictGood = document.getElementById("fp-verdict").textContent;
     let lowB = 1000; for (; lowB <= 4000; lowB += 25) { Admin.fin.costs[slug] = lowB; const r0 = Admin._finC.per[slug] || { units: 0, retUnits: 0, profit: 0 }; if (Admin.finVerdict(pr, r0, Admin.suggestPrice(pr, r0, Admin._finC.K)).k === "low") break; }
@@ -874,9 +875,9 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.orders = o0; Admin.ydActual = a0; Admin.trackingOf = t0; pr.price = price0; if(cost0 == null) delete Admin.fin.costs[slug]; else Admin.fin.costs[slug] = cost0;
     return { listRow, seg, panelOpen, t1: /سعر الشراء/.test(t1) && /الفائدة المطلوبة/.test(t1) && /سعر البيع الأدنى/.test(t1), buy, lastHead, noExp: !heads.includes("الربح المتوقع") && !heads.includes("ربح القطعة"), adsIn, rows4, nd: agg.nDone, nr: agg.nRet, net: agg.netDone, retLoss: agg.retLoss, t4: /السعر الصافي للقطعة/.test(t4), good: verdictGood, low: verdictLow, loss: verdictLoss, t5: /مربح/.test(t5) && /المقارنة/.test(t5), t5b: /ارفع سعر البيع/.test(t5b), t5c: /خاسر/.test(t5c) && /أوقف الإعلان/.test(t5c), aiSt, back };
   });
-  ok("المخزون والأرباح: قائمة المنتجات بحكم لكل منتج وشريط (المنتجات | الإعدادات العامة)، وفتح منتج يخفي القائمة ويُظهر لوحته، والإغلاق يعيدها", fpn.listRow && fpn.seg && fpn.panelOpen && fpn.back, fpn);
+  ok("المخزون والأرباح: قائمة المنتجات بهامش ربح لكل منتج وشريط (المنتجات | الإعدادات العامة)، وفتح منتج يخفي القائمة ويُظهر لوحته، والإغلاق يعيدها", fpn.listRow && fpn.seg && fpn.panelOpen && fpn.back, fpn);
   ok("تبويب التكاليف والمصاريف: جدول بنود (سعر الشراء 1000 قابل للتعديل، الفائدة المطلوبة، سعر البيع الأدنى)", fpn.t1 && fpn.buy === "1000", fpn);
-  ok("تبويب المخزون والأرباح: يتوقف الجدول عند «الربح الحقيقي» بلا أعمدة المتوقع وربح القطعة، وبطاقة الحملة داخل تبويب الحملة", fpn.lastHead === "الربح الحقيقي" && fpn.noExp && fpn.adsIn, fpn);
+  ok("تبويب المخزون والأرباح: يتوقف الجدول عند «الربح الحقيقي» بلا أعمدة المتوقع وربح القطعة، والحملات في قسم الحملات الإعلانية لا داخل صفحة المنتج", fpn.lastHead === "الربح الحقيقي" && fpn.noExp && fpn.adsIn, fpn);
   ok("تبويب المدفوعات: طلب مسلَّم (صافي 2977.5) وآخر مرتجع (250) لهذا المنتج فقط", fpn.rows4 >= 2 && fpn.nd === 1 && fpn.nr === 1 && Math.abs(fpn.net - 2977.5) < 1e-6 && fpn.retLoss === 250 && fpn.t4, fpn);
   ok("تبويب التحاليل: حكم مربح (شراء 1000)، أقل من المطلوب (سعر شراء وسيط)، خاسر (6000) مع اقتراح رفع السعر وإيقاف الإعلان، وزر التحليل الذكي يطلب المفتاح أولاً", /مربح/.test(fpn.good) && /أقل من المطلوب/.test(fpn.low) && /خاسر/.test(fpn.loss) && fpn.t5 && fpn.t5b && fpn.t5c && /مفتاح/.test(fpn.aiSt), fpn);
   // ── مولّد الصور: نوع الصورة (مشهد | PNG بلون موحّد | PNG شفافة) + خيارات الإضافة + زرّا التوليد ──
@@ -911,7 +912,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.renderShipped(); const pv = Array.from(document.querySelectorAll("#ship-table .act button")).find(b => /openOrderPreview/.test(b.getAttribute("onclick") || ""));
     if (pv) pv.click(); await wait(80);
     const has = s => !!document.querySelector("#ord-prev-a " + s), calls = [], origDel = Admin.deleteOrders; Admin.deleteOrders = async l => { calls.push(l.map(o => o.id).join()); };
-    const out = { tableBtn: !!pv, edit: has('[onclick^="OrderEdit.open"]'), slip: !has('[onclick^="Admin.printOrderSlip"]'), label: has('[onclick^="Admin.openLabel"]'), del: has('[onclick*="Admin.deleteOrders"]'), tr: /yal-123/.test(document.getElementById("ord-prev-b").textContent) };
+    const out = { tableBtn: !!pv, edit: has('[onclick^="OrderEdit.open"]'), slip: !has('[onclick^="Admin.printOrderSlip"]'), label: has('[onclick^="Admin.printOrderBord"]'), del: has('[onclick*="Admin.deleteOrders"]'), tr: /yal-123/.test(document.getElementById("ord-prev-b").textContent) };
     document.querySelector('#ord-prev-a [onclick*="Admin.deleteOrders"]').click(); await wait(30); Admin.deleteOrders = origDel; out.calls = calls.join("|"); out.closed = !document.getElementById("ord-prev-bg").classList.contains("open"); return out;
   });
   ok("الطلبات المسجلة: زر «معاينة» يفتح نافذة فيها تعديل وبوليصة الشركة (بلا وصل مخترَع) وحذف مع التتبع", rg.tableBtn && rg.edit && rg.slip && rg.label && rg.del && rg.tr, rg);
@@ -947,10 +948,10 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
   /* v1.89.943: «لوحة التحكم» صارت «الرئيسية» خارج المجموعات (نسخة .nav-home تظهر في كل مجموعة)، فتُستثنى من قوائم المجموعات */
   ["gen", "products", "shop", "apps"].forEach(k => { if (Array.isArray(nv[k])) nv[k] = nv[k].filter(x => x.replace(/\s+/g, " ").trim() !== "الرئيسية"); });
   const j = a => a.map(x => x.replace(/\s+/g, " ")).join("|");
-  ok("القائمة: الإعدادات العامة = إعدادات الموقع + المدونة + الفريق (بلا تجهيز ولا بانتظار التأكيد؛ الرئيسية خارج المجموعات)", j(nv.gen) === "إعدادات الموقع|المدوّنة والسياسات|الفريق والأمان" && nv.pend && nv.groups === 5, nv.gen);
-  ok("القائمة: المنتجات = المنتجات، الصفحات، التصنيفات، السمات، التحليلات", j(nv.products) === "المنتجات|الصفحات|التصنيفات|السمات|التحليلات|تعديل جماعي|فحص المنتجات|SEO", nv.products);
-  ok("القائمة: ecommerce تبدأ بالطلبات والمسجلة والمخزون والأرباح والمدفوعات، والبكسلات قبل السوشيال", /\|البكسلات\|السوشيال والإعلانات\|/.test(j(nv.shop)+"|") && (ix => ix("الطلبات") === 0 && ix("الطلبات المسجلة") > 0 && ix("المخزون والأرباح") > ix("الطلبات المسجلة") && ix("المدفوعات") > ix("المخزون والأرباح"))(n => nv.shop.indexOf(n)) && !nv.shop.includes("نموذج الطلب"), nv.shop);
-  ok("القائمة: تجهيز المتجر يفتح من شريط إعدادات الموقع (نموذج الطلب صار بطاقة في كتالوج الإضافات — test-addons-checkout-speed.js)", nv.setupShown && /^setup(,setup)*$/.test(nv.segOn) && /إعدادات الموقع/.test(nv.storeOn || ""), nv);
+  ok("القائمة: الإعدادات العامة = مواقعي + SEO الموقع + إعدادات عامة + المدونة + الفريق (بلا بانتظار التأكيد؛ الرئيسية خارج المجموعات)", j(nv.gen) === "مواقعي|SEO الموقع|إعدادات عامة|المدوّنة والسياسات|الفريق والأمان" && nv.pend && nv.groups === 5, nv.gen);
+  ok("القائمة: المنتجات = المنتجات، الصفحات، التصنيفات، السمات، إحصائيات المنتجات، تعديل جماعي، فحص المنتجات", j(nv.products) === "المنتجات|الصفحات|التصنيفات|السمات|إحصائيات المنتجات|تعديل جماعي|فحص المنتجات", nv.products);
+  ok("القائمة: ecommerce تبدأ بالطلبات والمسجلة ثم الأرباح والمدفوعات ثم المخزون (فُصل عن الأرباح v1.89.1531)، والبكسلات قبل السوشيال", /\|البكسلات\|السوشيال والإعلانات\|/.test(j(nv.shop)+"|") && (ix => ix("الطلبات") === 0 && ix("الطلبات المسجلة") > 0 && ix("الأرباح") > ix("الطلبات المسجلة") && ix("المدفوعات") > ix("الأرباح") && ix("المخزون") > ix("المدفوعات"))(n => nv.shop.indexOf(n)) && !nv.shop.includes("نموذج الطلب"), nv.shop);
+  ok("القائمة: تجهيز المتجر يفتح من «مواقعي» (نموذج الطلب صار بطاقة في كتالوج الإضافات — test-addons-checkout-speed.js)", nv.setupShown && /^setup(,setup)*$/.test(nv.segOn) && /مواقعي/.test(nv.storeOn || ""), nv);
   // ── معاينة طرد ياليدين: تعديل + حذف للطرد في مرحلة التحضير ──
   const yp = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)); window.confirm = () => true;
@@ -1083,9 +1084,9 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     const S0 = Admin.fin && Admin.fin.set, fin0 = Admin.fin; Admin.fin = Object.assign({}, Admin.fin || {}, { set: Object.assign({}, S0 || {}, { insMode: "pct", insVal: 1 }) });
     const v = Admin.realUnitProfit({ price: 3000 }, { parts: { buy: 1200, pack: 50, ad: 100, burden: 150, risk: 50, ins: 0, profit: 0 } }), none = Admin.realUnitProfit({ price: 3000 }, null);
     Admin.fin = fin0; let heads = []; try { Admin.renderFinance(true); heads = Array.from(document.querySelectorAll("#fin-table tr.hd th")).map(t => t.textContent); } catch (e) { }
-    return { v, none, heads: heads.join("|"), hasReal: heads.includes("الربح الحقيقي"), noMin: !heads.includes("سعر البيع الأدنى") };
+    return { v, none, heads: heads.join("|"), hasReal: heads.includes("الربح / وحدة"), noMin: !heads.includes("سعر البيع الأدنى") };
   });
-  ok("المخزون والأرباح: «الربح الحقيقي» = 3000 − (1200+50+100+150+50 + تأمين 1% = 30) = 1420 للقطعة، وبلا سعر الشراء يظهر فارغاً، والعمود يحلّ محل «سعر البيع الأدنى»", rpf.v === 1420 && rpf.none === null && rpf.hasReal && rpf.noMin, rpf);
+  ok("الأرباح: «الربح الحقيقي» (عمود «الربح / وحدة» بعد دمجه v1.89.1531) = 3000 − (1200+50+100+150+50 + تأمين 1% = 30) = 1420 للقطعة، وبلا سعر الشراء يظهر فارغاً، والعمود يحلّ محل «سعر البيع الأدنى»", rpf.v === 1420 && rpf.none === null && rpf.hasReal && rpf.noMin, rpf);
   // ── إشعار التحديث: يُحدّث الكاش في الخلفية ولا يعود بعد إغلاقه ──
   const upd = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), f0 = window.fetch, reqs = []; try { localStorage.removeItem("au_dismiss"); sessionStorage.removeItem("au_dismiss"); } catch (e) { }
@@ -1212,7 +1213,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     const qty = document.querySelector('#mo-lines input[data-f="qty"]'); qty.value = 2; fire(qty, "input"); $("mo-disc").value = 100; fire($("mo-disc"), "input");
     const tot1 = $("mo-tot").textContent, fee1 = Number($("mo-fee").value);
     $("mo-save").click(); await wait(80);
-    const o1 = added[0], inList = Admin.orders.length === 1 && Admin.orders[0].status === "nouvelle" && Admin.orders[0].id === "M-TEST1" && /منتج ب ×2 = 4000/.test(Admin.orders[0].items), closed1 = !$("mo-bg");
+    const o1 = added[0], inList = Admin.orders.length === 1 && Admin.orders[0].status === "confirmee" && Admin.orders[0].id === "M-TEST1" && /منتج ب ×2 = 4000/.test(Admin.orders[0].items), closed1 = !$("mo-bg");
     // 2) نسخ طلب مسجَّل كطلب جديد
     Admin.orders = [{ id: "R1", date: new Date().toISOString(), status: "confirmee", name: "سعاد", phone: "0661000000", wilaya: "Oran", commune: "Es Senia", dtype: "stop", desk: "", items: "منتج أ ×3 = 3000 DA\nمنتج ب ×1 = 2000 DA", subtotal: 5000, fee: 500, total: 5500, discount: 0, coupon: "", extra: {}, note: "🚚yalidine:yal-9" }];
     Admin.openOrderPreview(0); const cp = Array.from(document.querySelectorAll("#ord-prev-a button")).find(b => /نسخ كطلب جديد/.test(b.textContent)); cp.click();
@@ -1225,11 +1226,11 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     Admin.openOrderPreview(0); const eb = Array.from(document.querySelectorAll("#ord-prev-a button")).find(b => /تعديل كامل/.test(b.textContent)); eb.click();
     const q2 = document.querySelector('#mo-lines input[data-f="qty"]'); q2.value = 3; fire(q2, "input"); $("mo-phone").value = "0771234567"; $("mo-save").click(); await wait(80);
     const n1 = Admin.orders[0], upd = up[up.length - 1];
-    const out = { opened, tot1, fee1, o1: o1 && { name: o1.name, phone: o1.phone, status: o1.status, n: o1.items.length, title: o1.items[0].title, qty: o1.items[0].qty, total: o1.total, disc: o1.discount, manual: o1.extra["✍️ طلب يدوي"] }, inList, closed1, pre, o2: o2 && { phone: o2.phone, n: o2.items.length, total: o2.total, dtype: o2.dtype, from: o2.extra["📄 نسخة من"], note: o2.note }, secondNoTrack: !/🚚/.test(second.note || ""), n1: { items: n1.items, phone: n1.phone, total: n1.total }, upd: upd && { id: upd.id, phone: upd.f.phone, total: upd.f.total, items: upd.f.items.length, text: upd.f.items_text } };
+    const out = { opened, tot1, fee1, o1: o1 && { name: o1.name, phone: o1.phone, status: o1.status, n: o1.items.length, title: o1.items[0].title, qty: o1.items[0].qty, total: o1.total, disc: o1.discount, manual: o1.extra["✍️ طلب يدوي"] }, inList, closed1, pre, o2: o2 && { phone: o2.phone, n: o2.items.length, total: o2.total, dtype: o2.dtype, from: o2.extra["📄 نسخة من"], note: o2.note }, secondNoTrack: !/yal-9/.test(second.note || ""), n1: { items: n1.items, phone: n1.phone, total: n1.total }, upd: upd && { id: upd.id, phone: upd.f.phone, total: upd.f.total, items: upd.f.items.length, text: upd.f.items_text } };
     Admin.products = pr0; API.addOrder = a0; API.updateOrderFields = uf0; API.updateOrder = uo0; return out;
   });
-  ok("طلب يدوي: النموذج يحسب (2×2000 − 100 + رسم الولاية) ويحفظ طلباً «جديداً» بعلامة يدوي ويظهر في القائمة", mo.opened && mo.o1 && mo.o1.name === "عمر خليل" && mo.o1.phone === "0550112233" && mo.o1.n === 1 && mo.o1.title === "منتج ب" && mo.o1.qty === 2 && mo.o1.disc === 100 && mo.o1.total === 3900 + mo.fee1 && mo.o1.manual === "نعم" && mo.inList && mo.closed1, mo);
-  ok("نسخ كطلب جديد: من طلب مسجَّل بكل بياناته (منتجان بمجموع 5000) بلا وسم تتبع وبعلامة «نسخة من»", mo.pre.name === "سعاد" && mo.pre.phone === "0661000000" && mo.pre.wil === "Oran" && mo.pre.rows === 2 && /5[\s,.\u202f\u00a0]?000/.test(mo.pre.tot) && mo.o2 && mo.o2.n === 2 && mo.o2.from === "R1" && mo.secondNoTrack, mo);
+  ok("طلب يدوي: النموذج يحسب (2×2000 − 100 + رسم الولاية) ويحفظ طلباً بعلامة يدوي يُؤكَّد تلقائياً (قرار صاحب المتجر) ويظهر في القائمة", mo.opened && mo.o1 && mo.o1.name === "عمر خليل" && mo.o1.phone === "0550112233" && mo.o1.n === 1 && mo.o1.title === "منتج ب" && mo.o1.qty === 2 && mo.o1.disc === 100 && mo.o1.total === 3900 + mo.fee1 && mo.o1.manual === "نعم" && mo.inList && mo.closed1, mo);
+  ok("نسخ كطلب جديد: من طلب مسجَّل بكل بياناته (منتجان بمجموع 5000) بلا وسم تتبع الأصل وبعلامة «نسخة من»", mo.pre.name === "سعاد" && mo.pre.phone === "0661000000" && mo.pre.wil === "Oran" && mo.pre.rows === 2 && /5[\s,.\u202f\u00a0]?000/.test(mo.pre.tot) && mo.o2 && mo.o2.n === 2 && mo.o2.from === "R1" && mo.secondNoTrack, mo);
   ok("تعديل كامل: طلب جديد تتغيّر منتجاته وهاتفه ويُرسل التعديل (3 علب = 3000 + 600)", mo.upd && mo.upd.id === "N1" && mo.upd.phone === "0771234567" && mo.upd.total === 3600 && mo.upd.items === 1 && /منتج أ ×3 = 3000/.test(mo.upd.text) && mo.n1.phone === "0771234567" && mo.n1.total === 3600, mo);
   // ── الجرد اليدوي يسبق: إلغاء طلب خُصم قبله لا يُعيد علبه ──
   const sk2 = await p.evaluate(async () => {
@@ -1475,7 +1476,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     document.querySelector('[data-imgx="logo"]').click(); await new Promise(r => setTimeout(r, 400)); const modal = !!document.getElementById("pbx-logo");
     document.getElementById("pblg-n").value = "عسل الجبل"; document.querySelector('#pbx-logo [data-lg="badge"]').click(); await new Promise(r => setTimeout(r, 900));
     const img = document.querySelector("#pblg-o img"), shown = !!img && img.src.startsWith("data:image/png");
-    document.querySelector('#pbx-logo [data-lg="save"]').click(); await new Promise(r => setTimeout(r, 400)); const saved = (localStorage.getItem(Object.keys(localStorage).find(k => /brand_logo$/.test(k)) || "x") || "").startsWith("data:image/png");
+    document.querySelector('#pbx-logo [data-lg="save"]').click(); await new Promise(r => setTimeout(r, 400)); const saved = (localStorage.getItem(Object.keys(localStorage).find(k => /^(alyssum|store)_brand_logo$/.test(k)) || "x") || "").startsWith("data:image/png");
     const T = PBBrand._t, cv = T.logoCanvas("عسل الجبل", T.load(), "mono", "light"), d = cv.getContext("2d").getImageData(400, 400, 1, 1).data, calls = []; const old = ImgGen.edit; ImgGen.edit = async o => { calls.push({ t: !!o.textOnly, p: o.prompt }); const c = document.createElement("canvas"); c.width = 50; c.height = 50; c.getContext("2d").fillRect(0, 0, 50, 50); return { canvas: c, blob: null }; };
     document.getElementById("pblg-k").value = "عسل طبيعي"; document.querySelector('#pbx-logo [data-lg="ai"]').click(); await new Promise(r => setTimeout(r, 700)); ImgGen.edit = old; document.getElementById("pbx-logo").remove(); Object.keys(localStorage).filter(k => /brand_logo$/.test(k)).forEach(k => localStorage.removeItem(k));
     return { modal, shown, saved, mono: cv.width === 800 && cv.height === 800 && d[3] === 255, ai: calls.length === 1 && calls[0].t && /LOGO/.test(calls[0].p) && /عسل الجبل/.test(calls[0].p) && /عسل طبيعي/.test(calls[0].p), styles: T.LSTYLES.length };
@@ -1652,7 +1653,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
     // محطة المسح
     const trk = id => Admin.trackingOf(Admin.orders.find(o => o.id === id)).tracking;
     AdminDispatch._S.scan = {}; AdminDispatch.onScan(trk("P0001")); const s1 = AdminDispatch._S.last.st; AdminDispatch.onScan(" " + trk("P0001").toLowerCase() + " "); const s2 = AdminDispatch._S.last.st; AdminDispatch.onScan("NOPE-12345"); const s3 = AdminDispatch._S.last.st;
-    AdminDispatch.onScan(trk("P0002")); r.scan = { s1, s2, s3, count: Object.keys(AdminDispatch._S.scan).length, txt: /جُهِّز اليوم:\s*2/.test(document.getElementById("dispatch-content").textContent) };
+    AdminDispatch.onScan(trk("P0002")); r.scan = { s1, s2, s3, count: Object.keys(AdminDispatch._S.scan).length, txt: /جهّز اليوم:\s*2/.test(document.getElementById("dispatch-content").textContent) };
     html = ""; AdminDispatch.manifest(); r.manifest = { has: /قسنطيني/.test(html) && /تمنراستي/.test(html) && !/عاصمي/.test(html), n: /عدد الطرود:\s*<b>1<\/b>/.test(html) };
     Admin.enabledCompanyKeys = e0; Admin.activeCompanyKey = a0; Admin.sendOrderToDelivery = s0; Admin.courierFetch = c0; window.open = o0; API.updateOrder = u0; AdminDispatch._S.cfg.on = false; Admin.tab("orders"); await wait(50);
     return r;
@@ -1934,31 +1935,32 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       if (/\/sync$/.test(b.path)) return E({ ok: true, rows: 1 });
       if (b.path === "/v1/ads/spend") return E({ total_dzd: accounts.length ? 1500 : 0, spend: accounts.length ? [{ day: dk, campaign_id: "c1", campaign_name: "Summer-A", provider: "meta", currency: "USD", spend: 10, spend_dzd: 1500, impressions: 1000, clicks: 40 }] : [] });
       return E({}); };
-    const r = {}; Admin.openProfit(); await wait(500);
+    const r = {}; Admin._finSel = ""; Admin.openProfit(); await wait(400); Admin.finView("real"); await wait(500);
     const hero = () => (document.querySelector("#pf-app .pf-big") || {}).textContent || "";
     r.shown = !document.getElementById("fin-v-real").classList.contains("hidden"); r.hero0 = hero();
     const g = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 29); return { from: d.getTime(), to: Date.now() + 1 }; })(), K = Admin.computeFinance(0, g).K;
     const fm = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("fr-DZ") + " دج";
     r.expect0 = fm(K.real); r.rows = document.querySelectorAll("#pf-app .pf-wf > div").length; r.tbl = document.querySelectorAll("#pf-app .pf-tbl").length; r.noAccounts = /لم تربط أي حساب/.test(document.getElementById("pf-app").textContent);
-    r.parts = JSON.stringify(K.parts); r.byDay = Object.keys(K.byDay).length; r.src = K.bySrc["Summer-A"] ? K.bySrc["Summer-A"].n : 0; r.preOk = K.real + K.adTotal === K.parts.rev - K.parts.cogs - K.parts.del - K.parts.pack - K.parts.retLoss - K.refunds;
-    document.querySelector('#pf-app [data-pf="add"]').click(); await wait(100);
+    r.parts = JSON.stringify(K.parts); r.byDay = Object.keys(K.byDay).length; r.src = K.bySrc["Summer-A"] ? K.bySrc["Summer-A"].n : 0; r.preOk = K.real + K.adTotal === K.parts.rev - K.parts.cogs - K.parts.del - K.parts.pack - K.parts.retLoss - (K.parts.retPack || 0) - K.refunds;
+    await AdminProfit.mountAccounts(true); await wait(300); r.noAccounts = r.noAccounts || /لم تر/.test((document.getElementById("pf-acc-app") || {}).textContent || "");      /* الربط نُقل إلى صفحة «الحملات الإعلانية» (بطاقة #pf-acc-app) */
+    document.querySelector('#pf-acc-app [data-pf="add"]').click(); await wait(100);
     const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
-    set("pf-tok", "Bearer SECRET_TOKEN_1_ABCDEFGHIJ\n"); document.querySelector('#pf-app [data-pf="save"]').click(); await wait(200);
+    set("pf-tok", "Bearer SECRET_TOKEN_1_ABCDEFGHIJ\n"); document.querySelector('#pf-acc-app [data-pf="save"]').click(); await wait(200);
     const em = document.getElementById("pf-msg"); r.msgEmpty = em && em.style.display !== "none" && /رقم الحساب/.test(em.textContent) && !calls.some(c => c.method === "PUT");
     set("pf-acc", "act_123456"); set("pf-cur", "USD"); AdminProfit.refresh(); await wait(500);
     r.draft = (document.getElementById("pf-acc") || {}).value === "act_123456" && (document.getElementById("pf-tok") || {}).value.includes("SECRET_TOKEN_1_ABCDEFGHIJ") && (document.getElementById("pf-cur") || {}).value === "USD";
     set("pf-acc", "act_123456"); set("pf-name", "حسابي"); set("pf-cur", "USD"); set("pf-fx", "150.5");
-    document.querySelector('#pf-app [data-pf="save"]').click(); await wait(700);
+    document.querySelector('#pf-acc-app [data-pf="save"]').click(); await wait(700);
     const put = calls.find(c => c.method === "PUT"); r.put = put ? JSON.stringify({ p: put.body.provider, a: put.body.account_id, fx: put.body.config.fx, t: put.body.secrets.token }) : "";
-    r.synced = calls.some(c => /\/accounts\/7\/sync$/.test(c.path)); r.leak = document.getElementById("pf-app").innerHTML.includes("SECRET_TOKEN_1") || JSON.stringify(localStorage).includes("SECRET_TOKEN_1");
-    r.hero1 = hero(); r.expect1 = fm(K.real + K.adTotal - 1500); r.acc = /حسابي/.test(document.getElementById("pf-app").textContent); r.camp = [...document.querySelectorAll("#pf-app .pf-tbl")].some(t => /Summer-A/.test(t.textContent));      /* جدول الحملات لم يعد الأول بعد بطاقة «من كشف ياليدين» */
+    r.synced = calls.some(c => /\/accounts\/7\/sync$/.test(c.path)); r.leak = (document.getElementById("pf-app").innerHTML + document.getElementById("pf-acc-app").innerHTML).includes("SECRET_TOKEN_1") || JSON.stringify(localStorage).includes("SECRET_TOKEN_1");
+    r.hero1 = hero(); r.expect1 = fm(K.real + K.adTotal - 1500); r.acc = /حسابي/.test(document.getElementById("pf-acc-app").textContent); r.camp = [...document.querySelectorAll("#pf-app .pf-tbl, #pf-cp-app .pf-tbl")].some(t => /Summer-A/.test(t.textContent));      /* جدول الحملات لم يعد الأول بعد بطاقة «من كشف ياليدين» */
     r.spendCell = /1[\s ]?500/.test(document.querySelectorAll("#pf-app .pf-tbl")[0].textContent);
     set("pf-fixed", "30000"); document.querySelector('#pf-app [data-pf="fixed"]').click(); await wait(150); r.fixedSaved = sets.some(x => x[0] === "profitset" && /30000/.test(x[1])); r.hero2 = hero();
     API.sb.token = t0; API.sb.url = u0; API.sb.headers = h0; window.fetch = f0; Priv.set = ps0; Admin.tab("orders"); await wait(100); r.hidden = document.getElementById("tab-finance").classList.contains("hidden");
     return r;
   });
   ok("الربح الحقيقي: التبويب يظهر والرقم الرئيسي = صافي computeFinance بلا ربط (تقدير الإعلان)", pfT.shown && pfT.hero0.trim() === pfT.expect0, pfT);
-  ok("الربح الحقيقي: الشلال 8 خطوات وجدولا الحملات/الولايات، والمعادلة قبل الإعلان صحيحة", pfT.rows === 9 && pfT.tbl >= 1 && pfT.preOk && pfT.byDay === 1 && pfT.src === 3 && pfT.noAccounts, pfT);
+  ok("الربح الحقيقي: الشلال 10 صفوف (يشمل تغليف المرتجعات) وجدولا الحملات/الولايات، والمعادلة قبل الإعلان صحيحة", pfT.rows === 10 && pfT.tbl >= 1 && pfT.preOk && pfT.byDay === 1 && pfT.src === 3 && pfT.noAccounts, pfT);
   ok("الربح الحقيقي: ربط حساب يرسل الرمز مرة واحدة ويزامن ولا يبقى الرمز في الصفحة أو المتصفح", /"p":"meta"/.test(pfT.put) && /"a":"123456"/.test(pfT.put) && /"fx":150.5/.test(pfT.put) && /"t":"SECRET_TOKEN_1_ABCDEFGHIJ"/.test(pfT.put) && pfT.synced && !pfT.leak, pfT);
   ok("الربح الحقيقي: حقل رقم الحساب الفارغ يعرض رسالة واضحة بلا إرسال، والمكتوب يبقى بعد إعادة الرسم، وBearer واللصق بأسطر وact_ تُنظَّف", pfT.msgEmpty && pfT.draft, pfT);
   ok("الربح الحقيقي: بعد الربط الإنفاق الفعلي يحل محل التقدير وتظهر الحملة بإنفاقها", pfT.hero1.trim() === pfT.expect1 && pfT.acc && pfT.camp && pfT.spendCell, pfT);
@@ -1978,7 +1980,8 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
       if (/\/sync$/.test(b.path)) return E({ ok: true, rows: 1 });
       if (b.path === "/v1/ads/spend") return E({ total_dzd: 0, spend: [] });
       return E({}); };
-    Admin.openProfit(); await wait(500); const host = () => document.getElementById("pf-app");
+    await AdminProfit.mountAccounts(true); await wait(300); const host = () => document.getElementById("pf-acc-app");      /* بطاقة «ربط حسابات الإعلانات» في صفحة الحملات الإعلانية */
+    await AdminProfit.refresh(); await wait(300);
     R.soon = /سيتوفر قريباً/.test(host().textContent) && !host().querySelector('[data-pf="fbconnect"]');
     conf = true; await AdminProfit.refresh(); await wait(300); R.btn = !!host().querySelector('[data-pf="fbconnect"]');
     host().querySelector('[data-pf="fbconnect"]').click(); await wait(300); const st = calls.find(c => c.path === "/v1/ads/oauth/meta/start"); R.startBody = st ? st.body.return_to === location.origin + location.pathname : false; R.hash = location.hash === "#fbstart";

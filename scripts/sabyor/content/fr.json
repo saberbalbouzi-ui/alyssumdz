@@ -1,0 +1,867 @@
+{
+  "lang": "fr",
+  "dir": "ltr",
+  "locale": "fr_FR",
+  "name": "Français",
+  "meta": {
+    "title": "Sabyor — Stratégie numérique, contenu SEO et sites web",
+    "description": "Nous transformons votre présence numérique en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
+    "ogTitle": "Sabyor — Transformez votre présence numérique en croissance réelle",
+    "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises et les marques de tous les marchés, en français, anglais et arabe."
+  },
+  "ui": {
+    "skip": "Aller au contenu",
+    "menuOpen": "Ouvrir le menu",
+    "menuClose": "Fermer le menu",
+    "langLabel": "Langue",
+    "home": "Sabyor — accueil",
+    "backToTop": "Haut de page",
+    "demoLabel": "Exemple illustratif",
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "mainNav": "Navigation principale",
+    "footerNav": "Navigation de pied de page"
+  },
+  "nav": {
+    "items": [
+      {
+        "id": "platform",
+        "label": "Plateforme e-commerce"
+      },
+      {
+        "id": "services",
+        "label": "Services"
+      },
+      {
+        "id": "work",
+        "label": "Solutions"
+      },
+      {
+        "id": "approach",
+        "label": "Méthode"
+      },
+      {
+        "id": "why",
+        "label": "Pourquoi nous"
+      },
+      {
+        "id": "faq",
+        "label": "FAQ"
+      }
+    ],
+    "cta": "Lancer votre projet"
+  },
+  "hero": {
+    "eyebrow": "Studio numérique pour entreprises et marques",
+    "title": "Nous transformons votre présence numérique en *véritables opportunités* de croissance.",
+    "lead": "Contenu SEO, sites orientés conversion, expériences e-commerce et assistants IA, conçus nativement en français, en anglais et en arabe.",
+    "ctaPrimary": "Lancer votre projet",
+    "ctaSecondary": "Découvrir nos solutions",
+    "tags": [
+      "Contenu & SEO",
+      "Sites web & E-commerce",
+      "Optimisation & IA"
+    ],
+    "visual": {
+      "label": "Un ordinateur portable et un smartphone sur un bureau de studio sombre, affichant un tableau de bord abstrait avec une courbe vert citron."
+    }
+  },
+  "services": {
+    "eyebrow": "Services",
+    "title": "Neuf services en trois groupes liés.",
+    "lead": "Commencez par le service qui débloque votre prochaine étape, ou combinez-les en un seul programme. Chacun indique le problème résolu, ce que vous recevez et ce dont nous avons besoin de votre part.",
+    "labels": {
+      "problem": "Le problème",
+      "deliverables": "Ce que vous recevez",
+      "bestFor": "Pour qui",
+      "provide": "Ce que vous fournissez",
+      "start": "Démarrer avec ce service",
+      "badge": "Très demandé",
+      "details": "Détails du service",
+      "startWa": "Demander sur WhatsApp",
+      "waMsg": "Bonjour Sabyor, je souhaite démarrer le service : {service}."
+    },
+    "groups": [
+      {
+        "id": "content",
+        "n": "01",
+        "t": "Contenu & SEO",
+        "d": "Des mots qui se font trouver, répondent aux questions et convainquent.",
+        "ft": "Contenu & SEO"
+      },
+      {
+        "id": "web",
+        "n": "02",
+        "t": "Site web & E-commerce",
+        "d": "Des pages et des parcours conçus pour que le visiteur passe à l'action.",
+        "ft": "Site web & E-commerce"
+      },
+      {
+        "id": "optimize",
+        "n": "03",
+        "t": "Optimisation & IA",
+        "d": "Repérer ce qui freine le site, puis continuer à l'améliorer.",
+        "ft": "Optimisation & IA"
+      }
+    ],
+    "list": [
+      {
+        "id": "blog",
+        "group": "content",
+        "priority": true,
+        "name": "Rédaction d'articles SEO & stratégie de contenu",
+        "short": "Stratégie de sujets et articles documentés qui gagnent visibilité et confiance.",
+        "problem": "Votre blog publie mais n'attire pas les acheteurs visés, car les articles ne sont liés ni à une vraie intention de recherche ni à une demande de contact.",
+        "items": [
+          "Analyse de l'intention de recherche par groupe thématique",
+          "Stratégie éditoriale et piliers de contenu",
+          "Articles longs rédigés selon un brief validé, dans votre voix",
+          "SEO on-page : structure, maillage interne, méta et suggestions de schéma"
+        ],
+        "bestFor": "Les marques qui veulent un canal organique durable plutôt que de payer chaque visite.",
+        "provide": "Un court entretien ou briefing, et une relecture par un expert métier lorsque l'exactitude compte.",
+        "alt": "Un bureau de rédacteur avec un carnet, un clavier, une tablette affichant la mise en page d'un article et une loupe.",
+        "ft": "Articles SEO"
+      },
+      {
+        "id": "refresh",
+        "group": "content",
+        "priority": true,
+        "name": "Actualisation et optimisation d'articles existants",
+        "short": "Redonner vie aux articles vieillissants pour qu'ils se positionnent à nouveau et reflètent votre offre actuelle.",
+        "problem": "Des articles anciens ont perdu leur positionnement ou contiennent des informations dépassées, alors qu'ils offrent souvent les gains les plus rapides.",
+        "items": [
+          "Audit de contenu avec plan conserver / mettre à jour / fusionner / supprimer",
+          "Réécritures qui comblent les écarts d'intention et corrigent les informations périmées",
+          "Titres et maillage interne améliorés, réponses prêtes pour les extraits enrichis",
+          "Appels à l'action actualisés selon vos services"
+        ],
+        "bestFor": "Les sites dont les articles ne produisent plus de résultats.",
+        "provide": "Un accès en lecture à vos statistiques et contenus, et la liste à jour de vos services et informations.",
+        "alt": "Une pile d'anciens articles à côté d'un ordinateur affichant un graphique de performance vert citron en hausse.",
+        "ft": "Actualisation d'articles"
+      },
+      {
+        "id": "landing",
+        "group": "content",
+        "priority": true,
+        "name": "Pages d'atterrissage SEO & rédaction de pages de services",
+        "short": "Des pages de services persuasives, positionnées sur l'intention commerciale, qui incitent à agir.",
+        "problem": "Vos pages de services décrivent ce que vous faites mais ne répondent pas aux questions des acheteurs et ne demandent pas la prise de contact.",
+        "items": [
+          "Plan de mots-clés et de messages page par page",
+          "Texte avec proposition de valeur claire et traitement des objections",
+          "FAQ et sections de confiance rédigées à partir de vos informations réelles",
+          "Suggestions de métadonnées et de données structurées pour chaque page"
+        ],
+        "bestFor": "Les sociétés de services et cliniques qui ont besoin de pages qui parlent à leur client idéal.",
+        "provide": "Les détails des services, des références que vous pouvez documenter et la validation de chaque affirmation.",
+        "alt": "Un grand écran affichant une page d'atterrissage avec un titre fort et un bouton d'action vert citron.",
+        "ft": "Pages d'atterrissage SEO"
+      },
+      {
+        "id": "product",
+        "group": "content",
+        "priority": false,
+        "name": "Fiches produits & descriptions de catégories",
+        "short": "Des descriptions qui vendent le bénéfice, pas seulement la fiche technique.",
+        "problem": "Les textes du catalogue sont pauvres, copiés des fournisseurs ou répétés d'un produit à l'autre : ils ne convainquent ni ne se positionnent.",
+        "items": [
+          "Ton de voix et modèles par type de produit",
+          "Descriptions centrées sur le bénéfice avec caractéristiques exactes",
+          "Introductions de catégories qui servent le SEO et la navigation",
+          "Livraison en volume au format de votre plateforme"
+        ],
+        "bestFor": "Les marques e-commerce dont le catalogue grandit avec des textes pauvres ou dupliqués.",
+        "provide": "Une fiche technique ou un tableur produits, et la validation des caractéristiques.",
+        "alt": "Des flacons noir mat sur un socle en pierre devant une tablette affichant une grille de produits.",
+        "ft": "Fiches produits"
+      },
+      {
+        "id": "guides",
+        "group": "content",
+        "priority": false,
+        "name": "Guides d'achat, FAQ & calendriers éditoriaux",
+        "short": "Du contenu pour la phase de décision et un calendrier qui maintient le rythme de publication.",
+        "problem": "Les acheteurs se renseignent et comparent avant de vous contacter, et rien sur votre site ne répond à leurs doutes.",
+        "items": [
+          "Guides d'achat et comparatifs pour les recherches de décision",
+          "Bibliothèques de FAQ structurées pour la recherche et les assistants",
+          "Un calendrier éditorial évolutif lié à vos priorités",
+          "Des briefs que votre équipe ou la nôtre peut suivre"
+        ],
+        "bestFor": "Les achats réfléchis où la confiance et la clarté font la vente.",
+        "provide": "L'accès aux personnes qui répondent aujourd'hui aux questions de vos clients.",
+        "alt": "Un planning mural de cartes éditoriales au-dessus d'une tablette affichant une FAQ déroulante.",
+        "ft": "Guides d'achat & FAQ"
+      },
+      {
+        "id": "website",
+        "group": "web",
+        "priority": false,
+        "name": "Conception de site & développement de pages d'atterrissage",
+        "short": "Sites et pages de campagne rapides, accessibles et multilingues.",
+        "problem": "Le site paraît daté ou générique, se charge lentement, ou fait tourner les visiteurs en rond au lieu de les mener à une demande.",
+        "items": [
+          "Architecture de l'information et conception de pages orientée conversion",
+          "Développement adaptatif à tous les écrans, performance et accessibilité inclus",
+          "Versions française, anglaise et arabe avec de vraies mises en page RTL",
+          "Structure prête pour le SEO, métadonnées et mesure d'audience"
+        ],
+        "bestFor": "Les entreprises qui relancent leur site ou lancent une page de campagne ciblée.",
+        "provide": "Vos éléments de marque, l'accès à l'hébergement et un validateur désigné à chaque revue.",
+        "alt": "Un ordinateur, une tablette et un téléphone affichant la même mise en page de site adaptative.",
+        "ft": "Conception de site"
+      },
+      {
+        "id": "ecommerce",
+        "group": "web",
+        "priority": false,
+        "name": "Optimisation de l'expérience e-commerce",
+        "short": "Des parcours produit, panier et paiement plus fluides, avec moins de frictions.",
+        "problem": "La boutique reçoit des visites, mais les clients hésitent sur les fiches produits, les informations de livraison ou le paiement.",
+        "items": [
+          "Revue du parcours d'achat avec recommandations priorisées",
+          "Amélioration de la structure et des textes des fiches produits et catégories",
+          "Clarté du panier et du paiement : livraison, règlement, messages de confiance",
+          "Idées de tests et plan de mesure pour une amélioration continue"
+        ],
+        "bestFor": "Les boutiques en ligne dont le trafic ne se transforme pas en commandes.",
+        "provide": "L'accès aux statistiques et une vue sur le panier et le paiement de la boutique.",
+        "alt": "Un téléphone affichant un écran de paiement à côté d'un sac de courses et d'un colis.",
+        "ft": "CRO e-commerce"
+      },
+      {
+        "id": "audit",
+        "group": "optimize",
+        "priority": true,
+        "name": "Audits de site & améliorations techniques front-end",
+        "short": "Un diagnostic priorisé de ce qui freine votre site, et les corrections front-end.",
+        "problem": "Vous soupçonnez que le site sous-performe sans savoir si la cause est technique, éditoriale ou liée à la conversion.",
+        "items": [
+          "Revue SEO technique, vitesse et accessibilité",
+          "Revue du contenu et des parcours de conversion",
+          "Liste de priorités classée par impact et effort",
+          "Corrections front-end réalisées sur demande"
+        ],
+        "bestFor": "Les équipes qui ont besoin d'un point de départ clair avant d'investir davantage.",
+        "provide": "Un accès au site ou à un lien de préproduction, et aux statistiques lorsque c'est possible.",
+        "alt": "Un écran incurvé affichant une jauge de performance et une liste de contrôle, avec une loupe sur le bureau.",
+        "ft": "Audits techniques"
+      },
+      {
+        "id": "ai",
+        "group": "optimize",
+        "priority": false,
+        "name": "Assistants IA pour sites web & automatisation",
+        "short": "Des assistants qui répondent aux questions courantes et transmettent les demandes sérieuses à votre équipe.",
+        "problem": "Les mêmes questions reviennent sans cesse, et des premières réponses tardives font perdre des visiteurs intéressés.",
+        "items": [
+          "Conception des conversations en français, anglais et arabe",
+          "Base de connaissances tirée uniquement des contenus que vous validez",
+          "Qualification des demandes et transmission par WhatsApp ou e-mail",
+          "Limites claires : l'assistant ne répond qu'à ce que vous avez approuvé"
+        ],
+        "bestFor": "Les entreprises qui reçoivent des demandes répétitives et veulent répondre plus vite.",
+        "provide": "Des réponses validées, des règles d'escalade et un responsable désigné pour le contenu de l'assistant.",
+        "alt": "Un ordinateur et un téléphone affichant un assistant de conversation, avec un réseau lumineux de nœuds reliés.",
+        "ft": "Assistants IA & automatisation"
+      }
+    ]
+  },
+  "work": {
+    "eyebrow": "Solutions numériques",
+    "title": "Des interfaces conçues pour convertir.",
+    "lead": "Un aperçu des sites, boutiques et tableaux de bord que nous concevons et développons.",
+    "cases": [
+      {
+        "id": "realestate",
+        "tag": "Immobilier",
+        "title": "Page de lancement de projet",
+        "context": "Une page qui présente le projet, les plans et une seule action de contact claire.",
+        "points": [
+          "Mise en page bilingue EN + AR",
+          "Plans et échéancier de paiement sur une page",
+          "Bouton de contact WhatsApp"
+        ],
+        "alt": "Une tablette affichant la page de lancement d'une tour résidentielle avec un plan et un bouton de contact.",
+        "mock": {
+          "brand": "Résidences",
+          "head": "Vivez là où la ville rencontre la mer",
+          "sub": "Du studio aux appartements de trois chambres",
+          "cta": "Demander les plans",
+          "tags": [
+            "Plans",
+            "Localisation",
+            "Paiement"
+          ]
+        }
+      },
+      {
+        "id": "clinic",
+        "tag": "Santé",
+        "title": "Page de service et parcours de rendez-vous",
+        "context": "Une page de service claire et rassurante qui aide le patient à comprendre la visite et à réserver en confiance.",
+        "points": [
+          "Hiérarchie du service en langage clair",
+          "FAQ patients",
+          "Demande de rendez-vous"
+        ],
+        "alt": "Un ordinateur et un téléphone affichant une page de service de santé sobre avec un créneau de rendez-vous.",
+        "mock": {
+          "brand": "Clinique",
+          "head": "À quoi s'attendre lors de votre visite",
+          "sub": "Rédigé avec la clinique et validé par ses médecins",
+          "cta": "Prendre rendez-vous",
+          "tags": [
+            "Services",
+            "FAQ",
+            "Contact"
+          ]
+        }
+      },
+      {
+        "id": "ecom",
+        "tag": "E-commerce",
+        "title": "Expérience boutique et clarté du paiement",
+        "context": "Pages de catégories, textes produits et un paiement qui lève les doutes avant de régler.",
+        "points": [
+          "Textes produits centrés sur le bénéfice",
+          "Livraison et retours visibles dès le départ",
+          "Commande sans compte"
+        ],
+        "alt": "Un ordinateur et un téléphone affichant une boutique en ligne avec grille de produits et paiement en une étape.",
+        "mock": {
+          "brand": "Boutique",
+          "head": "Tout pour votre rituel du matin",
+          "sub": "Livraison et retours expliqués d'emblée",
+          "cta": "Ajouter au panier",
+          "tags": [
+            "Livraison",
+            "Retours",
+            "Paiement"
+          ]
+        }
+      },
+      {
+        "id": "dash",
+        "tag": "Tableaux de bord",
+        "title": "Suivi de la visibilité et des performances",
+        "context": "Un tableau de bord clair qui réunit visibilité, vitesse et conversion, avec des priorités classées par impact.",
+        "points": [
+          "Visibilité dans les résultats de recherche",
+          "Vitesse et accessibilité",
+          "Priorités classées par impact et effort"
+        ],
+        "alt": "Un grand écran et une tablette affichant un tableau de bord avec courbes, barres et graphique en anneau.",
+        "mock": {
+          "brand": "Tableau de bord",
+          "head": "Visibilité et performances",
+          "sub": "Priorités classées par impact et effort",
+          "cta": "Voir le rapport",
+          "tags": [
+            "Visibilité",
+            "Vitesse",
+            "Conversion"
+          ]
+        }
+      }
+    ]
+  },
+  "approach": {
+    "eyebrow": "Méthode",
+    "title": "Quatre étapes claires.",
+    "lead": "Vous savez toujours ce qui est produit et quand votre validation est nécessaire.",
+    "labels": {
+      "approve": "Vous validez"
+    },
+    "steps": [
+      {
+        "n": "01",
+        "t": "Découvrir",
+        "d": "Nous apprenons votre activité, votre audience, vos concurrents et vos contraintes avant de proposer quoi que ce soit.",
+        "approve": "Le cadrage écrit et les objectifs."
+      },
+      {
+        "n": "02",
+        "t": "Planifier",
+        "d": "Nous transformons les constats en un plan ciblé : positionnement, structure, sujets et priorités.",
+        "approve": "Le plan et l'ordre des travaux."
+      },
+      {
+        "n": "03",
+        "t": "Produire",
+        "d": "Nous rédigeons, concevons et développons par étapes relisibles, avec vos retours intégrés.",
+        "approve": "Chaque étape avant de passer à la suivante."
+      },
+      {
+        "n": "04",
+        "t": "Évaluer & Améliorer",
+        "d": "Nous observons ce qui se passe après le lancement, en tirons des leçons et améliorons ce qui compte le plus.",
+        "approve": "Ce qu'il faut améliorer ensuite, si vous poursuivez."
+      }
+    ],
+    "visual": {
+      "alt": "Quatre objets reliés par une ligne vert citron lumineuse : une loupe, un plan plié, un cube assemblé et un dôme de verre contenant un graphique en hausse, un par étape."
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Les questions les plus fréquentes.",
+    "items": [
+      {
+        "q": "Dans quelles langues travaillez-vous ?",
+        "a": "Français, anglais et arabe. Chaque version est rédigée et conçue nativement, avec de vraies mises en page de droite à gauche pour l'arabe, et non une traduction littérale."
+      },
+      {
+        "q": "Travaillez-vous sur des sites existants ?",
+        "a": "Oui. Nous pouvons auditer, actualiser et étendre l'existant, ou tout reconstruire si c'est le meilleur choix. Nous vous dirons honnêtement ce qui est le plus pertinent."
+      },
+      {
+        "q": "Comment fixez-vous vos prix ?",
+        "a": "Chaque projet est cadré individuellement selon vos objectifs, vos langues et le volume de travail. Après un premier échange, nous envoyons une proposition écrite avec les livrables et les points où vous relisez et validez."
+      },
+      {
+        "q": "Combien de temps faut-il pour voir des résultats SEO ?",
+        "a": "Cela dépend de la concurrence, de votre site actuel et de la régularité des publications. La croissance organique se construit en mois, pas en jours, et nous ne promettons aucun classement. Nous visons une amélioration régulière et mesurable."
+      },
+      {
+        "q": "Un assistant IA peut-il vraiment aider mon entreprise ?",
+        "a": "Pour les questions répétitives et les premières réponses, oui. Nous définissons ce que l'assistant peut dire, l'appuyons sur vos contenus validés et transmettons les demandes sérieuses à votre équipe par WhatsApp ou e-mail."
+      },
+      {
+        "q": "Rédigez-vous le contenu ou dois-je le fournir ?",
+        "a": "Les deux sont possibles. Nous interrogeons souvent votre équipe, étudions votre marché et rédigeons nous-mêmes, puis relisons avec vous avant publication."
+      },
+      {
+        "q": "Que se passe-t-il quand je clique sur « Préparer ma demande » ?",
+        "a": "La page construit un message à partir de vos informations, sur votre appareil. Rien n'est envoyé. Vous choisissez ensuite WhatsApp ou l'e-mail et appuyez vous-même sur envoyer, ou vous copiez le message."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Lancer un projet",
+    "title": "Dites-nous ce que votre site doit *accomplir*.",
+    "text": "Quelques informations suffisent. Nous répondons avec un avis honnête sur le périmètre et une première étape suggérée.",
+    "whatsapp": "Discuter sur WhatsApp",
+    "email": "Nous écrire",
+    "next": {
+      "title": "Ce qui se passe ensuite",
+      "steps": [
+        "Vous préparez un message ici. Rien ne quitte votre appareil.",
+        "Vous l'envoyez vous-même par WhatsApp ou e-mail, ou vous le copiez.",
+        "Nous répondons personnellement avec des questions sur le périmètre et une première étape suggérée."
+      ]
+    }
+  },
+  "form": {
+    "title": "Préparez votre demande de projet",
+    "stage1": "Étape 1 sur 2 · Vos informations",
+    "intro": "Quatre informations suffisent pour commencer. L'entreprise et le site web sont facultatifs.",
+    "fields": {
+      "name": {
+        "label": "Nom complet",
+        "placeholder": "Votre nom"
+      },
+      "email": {
+        "label": "E-mail professionnel",
+        "placeholder": "nom@entreprise.com"
+      },
+      "service": {
+        "label": "Service",
+        "placeholder": "Choisir un service"
+      },
+      "message": {
+        "label": "Résumé du projet",
+        "placeholder": "Que souhaitez-vous accomplir ?"
+      },
+      "company": {
+        "label": "Entreprise",
+        "placeholder": "Nom de l'entreprise"
+      },
+      "website": {
+        "label": "Site web",
+        "placeholder": "votreentreprise.com"
+      }
+    },
+    "more": "Ajouter l'entreprise et le site web (facultatif)",
+    "other": "Pas encore sûr — conseillez-moi",
+    "errors": {
+      "required": "Veuillez renseigner ce champ.",
+      "email": "Veuillez saisir une adresse e-mail valide.",
+      "website": "Veuillez saisir une adresse web valide, par exemple votreentreprise.com.",
+      "select": "Veuillez choisir un service.",
+      "summary": "Veuillez corriger les champs signalés."
+    },
+    "submit": "Préparer ma demande",
+    "helper": "Cela n'envoie rien. Cela prépare un message que vous relisez, puis envoyez vous-même par WhatsApp ou e-mail, ou copiez.",
+    "ready": {
+      "stage": "Étape 2 sur 2 · Relisez et envoyez vous-même",
+      "title": "Votre demande est prête — pas encore envoyée",
+      "text": "Vérifiez le message ci-dessous, puis choisissez comment l'envoyer. Sabyor ne reçoit rien tant que vous n'avez pas appuyé sur envoyer dans WhatsApp ou dans votre application e-mail.",
+      "whatsapp": "Ouvrir WhatsApp avec ce message",
+      "email": "Ouvrir l'e-mail avec ce message",
+      "copy": "Copier le message",
+      "copied": "Message copié",
+      "edit": "Modifier les informations"
+    },
+    "privacy": "Vos informations restent dans votre navigateur jusqu'à ce que vous choisissiez de les envoyer. Nous les utilisons uniquement pour vous répondre.",
+    "msgIntro": "Nouvelle demande de projet — site Sabyor",
+    "msgLabels": {
+      "name": "Nom",
+      "email": "E-mail professionnel",
+      "company": "Entreprise",
+      "website": "Site web",
+      "service": "Service",
+      "message": "Projet"
+    },
+    "emailSubject": "Demande de projet"
+  },
+  "footer": {
+    "tagline": "Contenu SEO, sites web et optimisation pour les entreprises et les marques de tous les marchés, en français, anglais et arabe.",
+    "colServices": "Services",
+    "colCompany": "Studio",
+    "colContact": "Contact",
+    "social": "Réseaux",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "legal": "© 2026 Sabyor. Tous droits réservés.",
+    "availability": "Disponibles pour de nouveaux projets sur tous les marchés."
+  },
+  "ld": {
+    "orgDescription": "Sabyor est un studio numérique proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
+    "areaServed": [
+      "International"
+    ],
+    "serviceType": "Services de marketing numérique et web"
+  },
+  "why": {
+    "eyebrow": "Pourquoi Sabyor",
+    "title": "Un partenaire numérique centré sur vos objectifs.",
+    "lead": "Stratégie, contenu et design pensés ensemble, en trois langues.",
+    "items": [
+      {
+        "t": "La stratégie avant l'exécution",
+        "d": "Chaque page, article et automatisation se rattache à un objectif d'entreprise et à un indicateur de performance mesurable."
+      },
+      {
+        "t": "Contenu et expérience, un seul plan",
+        "d": "Rédaction, design et développement suivent un même plan : le message et l'interface concordent."
+      },
+      {
+        "t": "Trois langues, un vrai RTL",
+        "d": "Le français, l'anglais et l'arabe sont rédigés et mis en page pour leurs lecteurs, y compris avec un affichage complet de droite à gauche."
+      },
+      {
+        "t": "Périmètre clair et validations",
+        "d": "Le périmètre est fixé par écrit, avec des points de revue où vous validez avant l'étape suivante."
+      },
+      {
+        "t": "Visibilité et conversion ensemble",
+        "d": "Nous optimisons pour être trouvé et pour ce que le visiteur fait ensuite."
+      },
+      {
+        "t": "Une communication directe et honnête",
+        "d": "Des points d'étape en langage clair et un contact direct par WhatsApp ou e-mail."
+      }
+    ],
+    "specimen": {
+      "label": "Un message, trois versions natives",
+      "items": [
+        {
+          "lang": "en",
+          "dir": "ltr",
+          "text": "Start your project"
+        },
+        {
+          "lang": "fr",
+          "dir": "ltr",
+          "text": "Lancez votre projet"
+        },
+        {
+          "lang": "ar",
+          "dir": "rtl",
+          "text": "ابدأ مشروعك"
+        }
+      ]
+    },
+    "sectors": {
+      "label": "Secteurs accompagnés",
+      "items": [
+        "Immobilier",
+        "Santé & cliniques",
+        "Hôtellerie",
+        "Tourisme",
+        "Marques e-commerce",
+        "Services professionnels",
+        "Marques émergentes et établies"
+      ],
+      "more": "…et selon votre secteur"
+    },
+    "visual": {
+      "alt": "Vue de dessus d'un bureau de designer : une tablette affichant deux mises en page en miroir, de gauche à droite et de droite à gauche, près d'un carnet."
+    }
+  },
+  "platform": {
+    "badge": "Produit principal",
+    "eyebrow": "Plateforme e-commerce",
+    "title": "Créez et gérez votre propre *boutique en ligne*.",
+    "lead": "La plateforme e-commerce de Sabyor Commerce vous donne une boutique issue d'un modèle prêt à l'emploi, un tableau de bord pour gérer produits, commandes et livraison, et une équipe qui prépare votre site avec vous.",
+    "points": [
+      "Modèles de boutique complets et modifiables",
+      "Produits, stock et commandes dans un seul tableau de bord",
+      "Intégration des sociétés de livraison pour vos commandes",
+      "Votre propre domaine ou un sous-domaine de la plateforme"
+    ],
+    "cta": "Créer une boutique",
+    "more": "Découvrir toutes les possibilités de la plateforme",
+    "note": "On vous demandera d'abord de vous connecter.",
+    "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
+    "hl": {
+      "badge": "Fonction clé",
+      "t": "Formulaire de commande avancé",
+      "d": "Un formulaire de commande intelligent, intégré à la gestion des commandes, dont les couleurs et l'apparence se personnalisent pour s'accorder au design de votre boutique."
+    },
+    "altCard": "Le formulaire de commande sur mobile : nom, téléphone, wilaya, commune, total de la commande et bouton de commande"
+  },
+  "ecom": {
+    "meta": {
+      "title": "Plateforme e-commerce : créez votre boutique en ligne | Sabyor",
+      "description": "Créez et gérez votre boutique en ligne avec la plateforme e-commerce de Sabyor Commerce : pages de vente, formulaire de commande avancé, créateur de pages, studio Design et des dizaines d'extensions dans un seul tableau de bord.",
+      "ogTitle": "Plateforme e-commerce Sabyor Commerce : créez votre boutique en ligne",
+      "ogDescription": "Pages de vente, formulaire de commande avancé, créateur de pages, studio Design et extensions dans un seul tableau de bord."
+    },
+    "hero": {
+      "eyebrow": "Plateforme e-commerce",
+      "title": "Votre boutique en ligne, *créée et gérée* depuis un seul tableau de bord.",
+      "lead": "Des pages de vente qui attirent les clients, un formulaire de commande avancé qui les transforme en commandes, et un tableau de bord qui gère le tout. Notre équipe prépare votre boutique avec vous : vous n'êtes jamais seul face à la configuration.",
+      "cta": "Créer une boutique",
+      "cta2": "Voir comment ça marche",
+      "tags": [
+        [
+          "Pages de vente",
+          "landing"
+        ],
+        [
+          "Formulaire de commande",
+          "order"
+        ],
+        [
+          "Créateur de pages",
+          "builder"
+        ],
+        [
+          "Studio Design",
+          "studio"
+        ],
+        [
+          "Extensions",
+          "addons"
+        ]
+      ]
+    },
+    "landing": {
+      "eyebrow": "Pages de vente",
+      "title": "Des pages de vente qui attirent les clients *et les mènent à la commande*.",
+      "lead": "Créez une page de vente pour votre produit depuis le tableau de bord, modifiez-la et publiez-la sur son propre lien. Le formulaire de commande en fait partie.",
+      "points": [
+        {
+          "t": "Partez de votre produit",
+          "d": "Choisissez un produit de votre boutique : une page est créée avec sa photo et le formulaire de commande. Modifiez ce que vous voulez dans le créateur, puis publiez."
+        },
+        {
+          "t": "Un design qui met le produit en valeur",
+          "d": "Partez d'un modèle prêt de la plateforme, ou composez une page d'une seule couleur avec de grands titres et une photo de produit détourée, puis remplacez les textes d'exemple par vos mots et vos photos."
+        },
+        {
+          "t": "Des commandes avec leur source",
+          "d": "Chaque commande venue d'une page de vente apparaît dans la liste des commandes avec le nom de la page d'origine."
+        }
+      ],
+      "sample": "Modèle prêt de la plateforme",
+      "preview": "Aperçu en direct du modèle",
+      "previewNote": "Parcourez le modèle comme le verra votre visiteur. Le contenu est un exemple, et les boutons et liens sont désactivés dans l'aperçu.",
+      "dlg": {
+        "title": "Aperçu du modèle",
+        "phone": "Mobile",
+        "desktop": "Ordinateur",
+        "close": "Fermer",
+        "newtab": "Ouvrir en pleine page",
+        "frame": "Aperçu en direct d'un modèle de page de vente prêt de la plateforme"
+      }
+    },
+    "order": {
+      "eyebrow": "Formulaire de commande",
+      "title": "Un formulaire de commande *avancé* qui travaille devant votre client.",
+      "lead": "Le formulaire est intégré à votre boutique et à vos pages de vente : il vérifie les informations, affiche le total au client et envoie la commande à votre tableau de bord.",
+      "points": [
+        {
+          "t": "Vérification immédiate des champs",
+          "d": "Nom, téléphone, wilaya et commune sont obligatoires, et le numéro de téléphone est vérifié avant l'envoi."
+        },
+        {
+          "t": "Offres et quantités",
+          "d": "Des cartes d'offres en haut du formulaire : une pièce ou deux pièces à meilleur prix, et le total change dès que le client choisit."
+        },
+        {
+          "t": "Livraison selon la wilaya",
+          "d": "Les frais de livraison suivent la wilaya ; le client choisit la livraison à domicile ou au bureau de la société de livraison, et les frais et le total se mettent à jour avant la confirmation."
+        },
+        {
+          "t": "La commande dans votre tableau de bord aussitôt",
+          "d": "La commande apparaît dans le tableau de bord du marchand avec le statut « Nouvelle », prête à confirmer et à suivre."
+        },
+        {
+          "t": "Aux couleurs de votre boutique",
+          "d": "Personnalisez les couleurs et l'apparence du formulaire depuis les réglages du tableau de bord."
+        }
+      ],
+      "cta": "Créer une boutique",
+      "liveCap": "Essayez le formulaire vous-même : choisissez l'offre et la livraison, et regardez le total changer.",
+      "liveNote": "Aperçu de démonstration : aucune commande n'est envoyée.",
+      "liveOpen": "Ouvrir en pleine page",
+      "liveTitle": "Aperçu en direct du formulaire de commande : essayez-le"
+    },
+    "builder": {
+      "eyebrow": "Créateur de pages",
+      "title": "Un créateur de pages *avancé*, en glisser-déposer.",
+      "lead": "Concevez visuellement votre page d'accueil, vos pages produit et vos pages de vente, prévisualisez-les sur ordinateur, tablette et téléphone, puis publiez depuis le créateur lui-même.",
+      "points": [
+        {
+          "t": "Éléments prêts à l'emploi",
+          "d": "Titres, textes, images, galeries, sliders, vidéo, questions fréquentes, compte à rebours, badges de confiance et formulaire de commande."
+        },
+        {
+          "t": "Une bibliothèque de modèles",
+          "d": "Des modèles de boutique complets, des pages et des formulaires que vous ouvrez et modifiez à votre guise."
+        },
+        {
+          "t": "Aperçu, puis publication",
+          "d": "Vérifiez la page sur tous les écrans, puis enregistrez et publiez sans quitter le créateur."
+        }
+      ]
+    },
+    "studio": {
+      "eyebrow": "Studio Design",
+      "title": "Un studio *Design* et des outils créatifs pour vos images produit.",
+      "lead": "Plus de 40 outils d'image et de design au même endroit, chacun avec sa page et son explication.",
+      "points": [
+        {
+          "t": "Des images produit plus propres",
+          "d": "Suppression du fond, studio produit avec décor et ombre, recoloration de vêtements et essayage virtuel."
+        },
+        {
+          "t": "Du contenu pour vos publicités",
+          "d": "Vue 360° du produit, publicité vidéo et images aux formats de chaque plateforme."
+        },
+        {
+          "t": "Des outils gratuits aussi",
+          "d": "Un studio 3D pour boîtes et emballages, et un générateur de codes-barres et de QR prêt à imprimer."
+        }
+      ]
+    },
+    "addons": {
+      "eyebrow": "Extensions",
+      "title": "Des dizaines d'extensions et d'outils, *activez seulement ce qu'il vous faut*.",
+      "lead": "Depuis l'onglet Extensions, vous activez ou désactivez chaque extension, ou ouvrez ses réglages.",
+      "chips": [
+        "Créateur de pages",
+        "Générateur d'images",
+        "Agent intelligent pour vos clients",
+        "Agent parlant",
+        "Protection du site",
+        "Icônes flottantes",
+        "Formulaire de commande",
+        "Vitesse du site"
+      ]
+    },
+    "more": {
+      "eyebrow": "Et ce n'est pas tout",
+      "title": "Et en coulisses, tout ce dont une boutique a besoin.",
+      "items": [
+        {
+          "t": "Produits et stock",
+          "d": "Gérez produits, catégories, stock et coûts depuis un seul tableau de bord."
+        },
+        {
+          "t": "Commandes et livraison",
+          "d": "Suivez les commandes de la confirmation à l'expédition, avec l'intégration des sociétés de livraison."
+        },
+        {
+          "t": "Clients et codes de réduction",
+          "d": "Gardez vos fiches clients et créez des codes de réduction pour vos campagnes."
+        },
+        {
+          "t": "Un tableau de bord par boutique",
+          "d": "Chaque boutique a son tableau de bord en arabe et en français, sur votre propre domaine ou un sous-domaine de la plateforme."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title": "Du compte au tableau de bord en quatre étapes.",
+      "lead": "Chaque boutique est préparée avec notre équipe : la mise en place est accompagnée, pas instantanée.",
+      "steps": [
+        {
+          "t": "Créez votre compte",
+          "d": "Inscrivez-vous avec votre e-mail et confirmez-le avec un code."
+        },
+        {
+          "t": "Demandez votre boutique",
+          "d": "Donnez-lui un nom, choisissez produits physiques ou numériques et votre option de domaine."
+        },
+        {
+          "t": "Nous la préparons avec vous",
+          "d": "Notre équipe configure votre boutique et vous tient informé. Suivez son état dans Mes sites."
+        },
+        {
+          "t": "Ouvrez votre tableau de bord",
+          "d": "Choisissez un modèle, ajoutez vos produits et publiez votre boutique."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Prêt à créer votre boutique ?",
+      "text": "Créez votre compte, envoyez votre demande de boutique et suivez son avancement dans Mes sites.",
+      "button": "Créer une boutique",
+      "otherText": "Vous cherchez plutôt du contenu, du SEO ou un site sur mesure ? Ces services ne demandent aucun compte.",
+      "otherWa": "Demander sur WhatsApp",
+      "otherAll": "Voir tous les services",
+      "waMsg": "Bonjour Sabyor, j'ai une question sur vos services."
+    },
+    "shots": {
+      "dash": {
+        "alt": "L'écran de gestion des commandes du tableau de bord avec les compteurs et le bouton d'ajout de commande",
+        "cap": "Tableau de bord · Commandes"
+      },
+      "orders": {
+        "alt": "La liste des commandes du marchand avec noms des clients, wilayas, produits, montants et statut de chaque commande",
+        "cap": "Une nouvelle commande dans le tableau de bord du marchand"
+      },
+      "pages": {
+        "alt": "La section Pages du tableau de bord : bouton nouvelle page, bouton d'ouverture du générateur et liste des pages produit",
+        "cap": "Tableau de bord · Pages"
+      },
+      "builder": {
+        "alt": "Le créateur de pages affichant une page produit sur ordinateur avec le panneau des éléments et sections (interface de l'éditeur en arabe)",
+        "cap": "Créateur de pages"
+      },
+      "studio": {
+        "alt": "Studio Design : outils d'image et de design comme la suppression du fond, le studio produit et la vue 360 degrés",
+        "cap": "Studio Design"
+      },
+      "addons": {
+        "alt": "L'onglet Extensions : cartes d'extensions avec interrupteur d'activation et boutons d'ouverture et de réglages",
+        "cap": "Tableau de bord · Extensions"
+      },
+      "landing": {
+        "alt": "Modèle prêt de la plateforme sur mobile : bandeau promo, en-tête avec logo et panier, grand titre et bouton « Découvrir la collection », montre dans une arche dorée",
+        "cap": "Modèle prêt de la plateforme"
+      },
+      "form": {
+        "alt": "Le formulaire de commande sur téléphone : deux cartes d'offres (1 pièce, 2 pièces avec 10 % d'économie), puis nom, téléphone, wilaya, commune et choix de livraison (à domicile ou au bureau de la société de livraison) avec les frais et le total",
+        "cap": "Le formulaire de commande sur téléphone"
+      }
+    }
+  }
+}

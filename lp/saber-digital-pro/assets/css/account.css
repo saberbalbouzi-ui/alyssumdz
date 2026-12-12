@@ -1,4 +1,4 @@
-/* SABER DIGITAL PRO — صفحات الحساب (دخول/تسجيل/تأكيد/استعادة/حسابي). صفحة فاتحة مستقلة بمرجع المالك؛ خصائص منطقية فقط (LTR+RTL من ملف واحد).
+/* Sabyor — صفحات الحساب (دخول/تسجيل/تأكيد/استعادة/حسابي). صفحة فاتحة مستقلة بمرجع المالك؛ خصائص منطقية فقط (LTR+RTL من ملف واحد).
    لا يُحمَّل في الصفحات العامة (لها portal-nav.css). بلا style مضمَّن: يوافق CSP style-src 'self'. */
 @font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonts/cairo-latin-wght-normal.woff2) format("woff2-variations"),url(../fonts/cairo-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Cairo";font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonts/cairo-arabic-wght-normal.woff2) format("woff2-variations"),url(../fonts/cairo-arabic-wght-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -21,12 +21,12 @@
 .acct-body::before{content:"";position:absolute;inset:0 0 auto 0;height:min(100%,980px);background:url(../img/acct-waves.svg) left top/100% min(100vw,460px) no-repeat;pointer-events:none;z-index:0}
 .atop,.acct,.afoot{position:relative;z-index:1}
 
-/* ───────── الشعار: أيقونة سداسية + SDP + SABER DIGITAL PRO ───────── */
+/* ───────── الشعار: أيقونة سداسية + Sabyor + Sabyor ───────── */
 .abrand,.alogo,.clogo{display:inline-flex;align-items:center;gap:12px;color:var(--tx);line-height:1}
 .mk{width:60px;height:60px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 10px rgba(226,254,23,.35))}
 .wm{display:block;text-align:start}
 .wm b{display:block;font-size:2.5rem;font-weight:800;letter-spacing:.01em;line-height:.95}
-.wm i{display:block;font-style:normal;font-size:.62rem;letter-spacing:.07em;font-weight:700;margin-block-start:.3rem;white-space:nowrap}
+.wm i{display:block;font-style:normal;font-size:.8125rem;letter-spacing:.04em;font-weight:700;margin-block-start:.3rem;white-space:nowrap}
 .alogo{display:flex;justify-content:center;margin:10px auto 20px}
 .clogo{display:none;justify-content:center;width:100%;margin-block:4px 14px}
 .abrand{display:none}
@@ -136,6 +136,8 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 /* رسائل */
 .msg{padding:12px 14px;border-radius:12px;font-size:.95rem;line-height:1.5;border:1px solid var(--line2)}
 .msg[hidden]{display:none}
+.af .note{padding:12px 14px;border-radius:12px;border:1px solid var(--lime-line);background:rgba(226,254,23,.07);color:var(--tx);font-size:.9375rem;line-height:1.5}
+.af .note[hidden]{display:none}
 .msg.bad{background:var(--badbg);border-color:var(--badbd);color:var(--bad)}
 .msg.ok{background:var(--okbg);border-color:var(--okbd);color:var(--ok)}
 
@@ -148,6 +150,27 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 .sep{width:1px;height:18px;background:var(--line)}
 .cp{position:relative}
 .cp>span:first-child{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ───────── التسجيل (مرجع المالك): تسمية فوق كل حقل، قائمتان منسدلتان، سطر مساعد وسطر خطأ تحت الحقل ───────── */
+.reg{gap:14px}
+.reg .fld{gap:7px}
+.reg .fld input,.reg .fld select{min-height:52px}
+.reg .lbl{font-size:.98rem}
+.fld .hint{margin:0}
+.fld select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:46px;background-repeat:no-repeat;background-size:18px;background-position:right 16px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23b9c3bb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[dir=rtl] .fld select{background-position:left 16px center}
+.fld select:disabled{opacity:.5;cursor:not-allowed}
+.ferr{color:var(--bad);font-size:.9rem;line-height:1.45}
+.ferr[hidden]{display:none}
+.fld input[aria-invalid=true],.fld select[aria-invalid=true]{border-color:var(--bad)}
+.fld input[aria-invalid=true]:focus,.fld select[aria-invalid=true]:focus{box-shadow:0 0 0 3px rgba(255,95,82,.2)}
+.geo-err{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid var(--badbd);border-radius:12px;background:var(--badbg)}
+.geo-err[hidden]{display:none}
+.reg .fld input[type=tel]{direction:ltr}
+.reg .pw input:not(:placeholder-shown){direction:ltr}
+html[dir=rtl] .reg .fld input[type=tel],html[dir=rtl] .reg .fld input[type=email]:not(:placeholder-shown),html[dir=rtl] .reg .pw input:not(:placeholder-shown){text-align:right}
+html[dir=rtl] .reg .pw input:not(:placeholder-shown){padding-left:54px;padding-right:16px}
 
 /* ───────── صفحة «حسابي» ───────── */
 .ac-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-block-end:8px}

@@ -1,0 +1,27 @@
+{
+  "fontFamily": "'Cairo','Segoe UI',Tahoma,sans-serif",
+  "fontUrl": "",
+  "fontSize": "16px",
+  "fontWeight": "400",
+  "colors": {
+    "bg": "#fbf8f2",
+    "card": "#ffffff",
+    "ink": "#1c2420",
+    "muted": "#566360",
+    "green": "#173f35",
+    "green2": "#0f2e26",
+    "gold": "#c8a24b",
+    "gold2": "#e4c87f",
+    "red": "#d64545",
+    "ok": "#157a55",
+    "line": "#eae3d6"
+  },
+  "seoTitle": "",
+  "seoDesc": "",
+  "logo": {
+    "url": "",
+    "width": "46px",
+    "height": "46px"
+  },
+  "ogImage": ""
+}

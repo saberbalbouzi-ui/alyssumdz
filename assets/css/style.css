@@ -132,6 +132,7 @@ section{padding:3.6rem 0}
 .form h3{font-weight:900;color:var(--green);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 @media(max-width:560px){.frow{grid-template-columns:1fr}}
+.frow>*{min-width:0}
 .field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.85rem}
 .field label{font-size:.85rem;font-weight:800;color:var(--ink)}
 .field input,.field select{border:1.5px solid var(--line);border-radius:12px;padding:.75rem .95rem;font-family:inherit;font-size:1rem;background:#FDFCFA;transition:.15s}
@@ -147,6 +148,7 @@ section{padding:3.6rem 0}
 .btn-order{width:100%;background:linear-gradient(135deg,var(--gold),#B08A36);color:#fff;font-size:1.15rem;padding:1.05rem;border-radius:14px;font-weight:900;box-shadow:0 14px 30px rgba(200,162,75,.4);transition:.2s}
 .btn-order:hover{transform:translateY(-2px)}
 .btn-order{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.35em;padding-inline:.6rem;font-size:clamp(.8rem,4.3vw,1.15rem)}.btn-order #btn-total{white-space:nowrap}
+html.site-fr .btn-order{white-space:normal;text-align:center;line-height:1.3;padding-block:.8rem}
 .btn-wa{width:100%;background:var(--ok);color:#fff;margin-top:.7rem;padding:.95rem;border-radius:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:.5rem}
 .btn-cart2{width:100%;background:#fff;border:2px solid var(--green);color:var(--green);margin-top:.7rem;padding:.85rem;border-radius:14px;font-weight:800}
 .cod-note{display:flex;gap:.6rem;align-items:center;justify-content:center;background:#EFF6F3;border:1px dashed var(--ok);color:var(--green);border-radius:12px;padding:.65rem;font-weight:800;font-size:.9rem;margin-top:.9rem}
@@ -167,7 +169,7 @@ section{padding:3.6rem 0}
 
 /* ── Cart drawer ── */
 .drawer-bg{position:fixed;inset:0;background:rgba(15,25,21,.5);z-index:60;opacity:0;pointer-events:none;transition:.25s}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(420px,92vw);background:#fff;z-index:61;transform:translateX(-100%);transition:.3s;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(420px,92vw);background:#fff;z-index:61;transform:translateX(-100%);transition:.3s;display:flex;flex-direction:column;overflow:hidden}
 .drawer.open{transform:none}
 .drawer-bg.open{opacity:1;pointer-events:auto}
 .drawer h3{padding:1.2rem 1.4rem;border-bottom:1px solid var(--line);font-weight:900;color:var(--green)}

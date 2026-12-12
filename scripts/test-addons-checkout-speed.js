@@ -20,7 +20,7 @@ const { chromium } = require("playwright");
   t("الإضافتان مسجَّلتان في سجلّ الإضافات", r.keys.includes("checkout") && r.keys.includes("speed"), r.keys);
   t("زرّاهما القديمان لا يظهران في القائمة الجانبية (صارا في الإضافات)", r.navVisible === 0, r);
   t("«أفتح» يفتح قسم نموذج الطلب وقسم سرعة الموقع", r.c1 && r.s1, r);
-  t("زرّ الإضافة التي تُعدَّل «تعديل» لا «فتح»: صفحة نموذج الطلب تحمل إعداداتها (محتوى/تنسيق/متقدم) داخلها بلا زر وصفحة المطوّر «افتح مطوّر الصفحات»، وخطوات الشرح تذكر الزرّ الصحيح، وبطاقة الإضافة المنصَّبة «تعديل» لنموذج الطلب و«فتح» لغيره", r.coInline && r.bCheckout === "" && r.bBuilder === "افتح مطوّر الصفحات" && /زر «افتح»/.test(r.stepB) && !/أفتح/.test(r.stepB) && /زر «تعديل»/.test(r.stepA) && JSON.stringify(r.verbs) === '["تعديل",""]' && /^تعديل\|فتح\|تعديل/.test(r.card), r);
+  t("زرّ الإضافة التي تُعدَّل «تعديل» لا «فتح»: صفحة نموذج الطلب تحمل إعداداتها (محتوى/تنسيق/متقدم) داخلها بلا زر وصفحة المطوّر «افتح Sabyor Builder»، وخطوات الشرح تذكر الزرّ الصحيح، وبطاقة الإضافة المنصَّبة «تعديل» لنموذج الطلب و«فتح» لغيره", r.coInline && r.bCheckout === "" && r.bBuilder === "افتح Sabyor Builder" && /زر «افتح»/.test(r.stepB) && !/أفتح/.test(r.stepB) && /زر «تعديل»/.test(r.stepA) && JSON.stringify(r.verbs) === '["تعديل",""]' && /^تعديل\|فتح\|تعديل/.test(r.card), r);
   t("التعطيل يمنع الفتح من الإضافة برسالة", /معطّلة/.test(r.offToast), r.offToast);
   const st = await p.evaluate(async () => { const j = await (await fetch("assets/data/tools-catalog.json", { cache: "no-store" })).json(); const x = j.tools.find(t => t.id === "st"); return x && x.needs; });
   t("«استوديو المنتج» ليست مجانية (PRO)", st && st !== "free", st);

@@ -1,0 +1,11 @@
+# Worker التجربة الحية — بلا أي سرّ. POC_TOKEN سرّ Worker يضعه deploy.sh وقت النشر (wrangler secret put).
+# database_id هنا مجرد عنصر نائب؛ deploy.sh يولّد wrangler.generated.toml بالمعرّف الحقيقي بعد إنشاء القاعدة.
+name = "sabyor-poc"
+main = "src/worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sabyor-poc-d1"
+database_id = "00000000-0000-0000-0000-000000000000"

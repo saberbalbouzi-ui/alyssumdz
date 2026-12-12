@@ -1,4 +1,4 @@
-/* SABER DIGITAL PRO — interactions (no libraries). Progressive enhancement: the page is fully readable without JS. */
+/* Sabyor — interactions (no libraries). Progressive enhancement: the page is fully readable without JS. */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement;
@@ -169,4 +169,58 @@
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
     });
   }
+})();
+
+/* معاينات حيّة (صفحة /ecommerce/): (1) نموذج الطلب داخل إطار الهاتف: تبقى اللقطة حتى يجهز النموذج الحقيقي فعلاً (وإن تعذّر التحميل تبقى)،
+   (2) زر «معاينة» القالب يفتح نافذة بإطار حيّ (هاتف/حاسوب)؛ بلا JS أو بلا <dialog> يفتح الرابط الصفحة التجريبية في تبويب. الإطاران من الأصل نفسه (demo/). */
+(function () {
+  "use strict";
+  var doc = document;
+  Array.prototype.forEach.call(doc.querySelectorAll("[data-live]"), function (box) {
+    var f = box.querySelector("iframe"); if (!f) return;
+    var done = false, t0 = Date.now();
+    function ready() {
+      try { var d = f.contentDocument, w = f.contentWindow; return !!(w && w.__DEMO && d && d.querySelector("#offers .offer")); } catch (e) { return false; }
+    }
+    function check() {
+      if (done) return;
+      if (ready()) { done = true; box.classList.add("is-live"); return; }
+      if (Date.now() - t0 < 15000) setTimeout(check, 250);
+    }
+    f.addEventListener("load", function () { t0 = Date.now(); check(); });
+  });
+
+  var openers = doc.querySelectorAll("[data-demo-open]");
+  if (!openers.length || typeof HTMLDialogElement === "undefined") return;
+  var dlg, fr, ttl, nt, bPh, bDe, last;
+  function el(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+  function dev(k) {
+    dlg.setAttribute("data-dev", k);
+    bPh.setAttribute("aria-pressed", k === "phone" ? "true" : "false"); bDe.setAttribute("aria-pressed", k === "phone" ? "false" : "true");
+  }
+  function build(b) {
+    dlg = el("dialog", "demo-dlg"); dlg.setAttribute("aria-label", b.getAttribute("data-title"));
+    var bar = el("div", "demo-bar"); ttl = el("strong", "", b.getAttribute("data-title"));
+    var g = el("div", "demo-dev"); g.setAttribute("role", "group");
+    bPh = el("button", "", b.getAttribute("data-phone")); bPh.type = "button"; bDe = el("button", "", b.getAttribute("data-desktop")); bDe.type = "button";
+    g.appendChild(bPh); g.appendChild(bDe);
+    nt = el("a", "demo-nt", b.getAttribute("data-newtab")); nt.target = "_blank"; nt.rel = "noopener";
+    var x = el("button", "demo-x", b.getAttribute("data-close")); x.type = "button";
+    bar.appendChild(ttl); bar.appendChild(g); bar.appendChild(nt); bar.appendChild(x);
+    var body = el("div", "demo-body"); fr = el("iframe", "demo-frame"); fr.setAttribute("referrerpolicy", "no-referrer"); fr.title = b.getAttribute("data-frame");
+    body.appendChild(fr); dlg.appendChild(bar); dlg.appendChild(body); doc.body.appendChild(dlg);
+    bPh.addEventListener("click", function () { dev("phone"); }); bDe.addEventListener("click", function () { dev("desktop"); });
+    x.addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () { fr.removeAttribute("src"); if (last) last.focus(); });
+  }
+  Array.prototype.forEach.call(openers, function (b) {
+    b.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); last = b;
+      if (!dlg) build(b);
+      nt.href = b.href; fr.src = b.href; dev("phone");
+      dlg.showModal();
+    });
+  });
 })();

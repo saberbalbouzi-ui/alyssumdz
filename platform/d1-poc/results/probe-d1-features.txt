@@ -1,0 +1,68 @@
+PASS  مرفوض: PRAGMA journal_mode=WAL (يستعمله PHP db())
+PASS  مرفوض: PRAGMA busy_timeout=5000 (يستعمله PHP db())
+PASS  مسموح: PRAGMA foreign_keys=ON
+PASS  المفاتيح الأجنبية مفعّلة افتراضياً (1)
+PASS  مسموح: PRAGMA table_info(...)
+PASS  مسموح: table-valued pragma_table_info()
+PASS  مرفوض: PRAGMA wal_checkpoint
+PASS  مرفوض: PRAGMA user_version
+PASS  مرفوض: PRAGMA integrity_check
+PASS  مرفوض: PRAGMA compile_options
+PASS  مسموح: PRAGMA foreign_key_check
+PASS  مسموح: PRAGMA defer_foreign_keys=ON
+PASS  مسموح: PRAGMA index_list / foreign_key_list / page_size
+PASS  مرفوض: SELECT sqlite_version()
+PASS  مرفوض: ATTACH DATABASE
+PASS  مرفوض: load_extension
+PASS  مرفوض: جدول dbstat غير متاح (حجم الجدول بالبايت)
+PASS  مرفوض: BEGIN TRANSACTION عبر SQL
+PASS  مرفوض: SAVEPOINT عبر SQL
+PASS  مرفوض: COMMIT عبر SQL
+PASS  D1.exec() يفشل مع عبارة تمتد على أكثر من سطر (يقسم بالأسطر) ← يلزم مقسّم SQL في الـadapter
+PASS  D1.exec() بعبارتين على سطر واحد
+INFO  جداول exec المنشأة  ["ex3","ex4"]
+PASS  مسموح: CREATE UNIQUE INDEX ... WHERE (فهرس جزئي فريد)
+PASS  مسموح: INSERT OR IGNORE
+PASS  مسموح: UPSERT: ON CONFLICT(norm) WHERE status='new' (هدف فهرس جزئي)
+PASS  UPSERT على الفهرس الجزئي زاد العداد
+PASS  مسموح: RETURNING
+PASS  مسموح: changes() / last_insert_rowid()
+PASS  مسموح: strftime(..., 'unixepoch') + GROUP BY 1
+PASS  مسموح: unixepoch()
+PASS  مسموح: json_extract / ->> 
+PASS  مسموح: نافذة (ROW_NUMBER) وCTE
+PASS  مسموح: || و TRIM وREPLACE (ship_send/cancel)
+PASS  مسموح: LIKE على إيموجي ونص عربي (وسوم الملاحظات 🚚/🧰)
+INFO  دوال النص على العربية (lower/upper/length/instr)  {"l":"abc","u":"é","n":5,"i":4}
+PASS  مسموح: ALTER TABLE ADD COLUMN
+PASS  مسموح: ALTER TABLE DROP COLUMN
+PASS  مسموح: INSERT ... SELECT ... WHERE (SELECT COUNT(*)) < ? (نافذة معدّل ذرّية)
+PASS  النافذة الذرّية قبلت 5 ورفضت 2
+PASS  مسموح: DELETE ... NOT IN (SELECT ... ORDER BY ... LIMIT)
+PASS  sqlite_sequence يُقرأ
+PASS  مسموح: UPDATE sqlite_sequence (ضبط التسلسل بعد الاستيراد)
+PASS  التسلسل بعد الضبط يتابع من 501
+PASS  مسموح: INSERT INTO sqlite_sequence (ما يُصدّره .dump)
+PASS  100 متغير مربوط مسموح
+INFO  101 متغيراً مربوطاً (الحدّ الرسمي 100) — هل تفرضه المحاكاة المحلية؟  "نعم: D1_ERROR: too many SQL variables at offset 207: SQLITE_ERROR"
+PASS  نص مربوط 1.2MB (600k حرف عربي) مقبول
+INFO  نص مربوط 2.1MB (الحدّ الرسمي للصف 2MB) — هل تفرضه المحاكاة المحلية؟  "لا: قُبل محلياً (يلزم التحقق على D1 الحي)"
+PASS  عبارة نصية حرفية > 100KB مرفوضة
+INFO  رسالة تجاوز طول العبارة  "D1_ERROR: statement too long: SQLITE_TOOBIG"
+PASS  عبارة نصية حرفية 90KB مقبولة
+PASS  batch يفشل كاملاً عند تعارض فريد في المنتصف
+PASS  ... ولا أثر لما سبقه (تراجع ذرّي)
+PASS  changes() داخل batch يرى أثر العبارة السابقة
+INFO  batch بحجم 50 عبارة  "مقبول"
+INFO  batch بحجم 51 عبارة  "مقبول"
+INFO  batch بحجم 100 عبارة  "مقبول"
+INFO  batch بحجم 1000 عبارة  "مقبول"
+PASS  إدراج ابن بلا أب مرفوض (FK مفعّلة دائماً)
+PASS  ON DELETE CASCADE يعمل
+INFO  PRAGMA foreign_keys=OFF ثم إدراج يتيم  {"off":true,"insertOk":false,"err":"D1_ERROR: FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)"}
+INFO  defer_foreign_keys داخل batch: ابن قبل أبيه  "ok"
+INFO  ميزات تدل على إصدار SQLite ≥ 3.38 (->>, unixepoch(), RETURNING, DROP COLUMN، UPSERT)  "نجحت أعلاه"
+[probe-d1-features] pass=52 fail=0
+real	0m8.166s
+user	0m8.401s
+sys	0m1.015s

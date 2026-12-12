@@ -1,0 +1,56 @@
+{
+  "waNumber": "",
+  "showWhatsappBtn": true,
+  "waAuto": true,
+  "waShowOld": true,
+  "waOffer": "",
+  "showAddToCart": true,
+  "showOffers": true,
+  "steps": false,
+  "phoneDz": true,
+  "guard": {
+    "antibot": false,
+    "dup": false,
+    "hours": 24,
+    "phoneDz": true
+  },
+  "orderBtnText": "✅ تأكيد الطلب",
+  "whatsappBtnText": "💬 اطلب مباشرة عبر واتساب",
+  "cartBtnText": "🛒 أضف إلى السلة",
+  "fieldLabels": {
+    "name": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "commune": "البلدية"
+  },
+  "extraFields": [],
+  "colors": {
+    "orderBg": "#d4a947",
+    "orderText": "#2b2117",
+    "waBg": "#25d366",
+    "waText": "#ffffff",
+    "cartBg": "#ffffff",
+    "cartText": "#1c2420"
+  },
+  "ofd": {
+    "obg": "#16191a",
+    "otc": "#ffffff",
+    "obd": "#3a4140",
+    "oac": "#e9fe17",
+    "obt": "#1f2123",
+    "ofb": "#0b0d0c",
+    "otb": "#2b3130",
+    "ocb": "#16191a",
+    "owb": "#f2ffa6"
+  },
+  "oc": {
+    "bg": "#16191a",
+    "tc": "#ffffff",
+    "bd": "#3a4140",
+    "ac": "#e9fe17",
+    "bt": "#1f2123",
+    "fb": "#0b0d0c",
+    "tb": "#2b3130",
+    "cb": "#16191a",
+    "wb": "#f2ffa6"
+  }
+}

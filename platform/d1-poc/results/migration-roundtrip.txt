@@ -1,0 +1,32 @@
+INFO  زمن النسخ المحلي (المسار B)  {"seconds":"50.1","tables":17,"rows":188881}
+INFO  جدول admin_kv  {"rows":9,"d1_rows":9,"checksum_equal":true,"types_equal":true}
+INFO  جدول audit_log  {"rows":20128,"d1_rows":20128,"checksum_equal":true,"types_equal":true}
+INFO  جدول customer_fails  {"rows":60,"d1_rows":60,"checksum_equal":true,"types_equal":true}
+INFO  جدول customer_sessions  {"rows":910,"d1_rows":910,"checksum_equal":true,"types_equal":true}
+INFO  جدول customers  {"rows":1500,"d1_rows":1500,"checksum_equal":true,"types_equal":true}
+INFO  جدول orders  {"rows":5081,"d1_rows":5081,"checksum_equal":true,"types_equal":true}
+INFO  جدول presence  {"rows":30,"d1_rows":30,"checksum_equal":true,"types_equal":true}
+INFO  جدول promo_codes  {"rows":317,"d1_rows":317,"checksum_equal":true,"types_equal":true}
+INFO  جدول questions  {"rows":207,"d1_rows":207,"checksum_equal":true,"types_equal":true}
+INFO  جدول rl  {"rows":491,"d1_rows":491,"checksum_equal":true,"types_equal":true}
+INFO  جدول staff  {"rows":2,"d1_rows":2,"checksum_equal":true,"types_equal":true}
+INFO  جدول visits  {"rows":150041,"d1_rows":150041,"checksum_equal":true,"types_equal":true}
+INFO  جدول webhook_log  {"rows":101,"d1_rows":101,"checksum_equal":true,"types_equal":true}
+INFO  جدول user_carriers  {"rows":2,"d1_rows":2,"checksum_equal":true,"types_equal":true}
+INFO  جدول shipments  {"rows":2500,"d1_rows":2500,"checksum_equal":true,"types_equal":true}
+INFO  جدول shipment_events  {"rows":7500,"d1_rows":7500,"checksum_equal":true,"types_equal":true}
+INFO  جدول carrier_profiles  {"rows":2,"d1_rows":2,"checksum_equal":true,"types_equal":true}
+PASS  عدد الصفوف ومجموع التحقق وتوزيع الأنواع (typeof) متطابقة لكل الجداول (188881 صفاً)
+PASS  PRAGMA foreign_key_check بلا مخالفات
+PASS  المخطط/الفهارس بعد الاستيراد ≡ المصدر
+PASS  sqlite_sequence منقول (AUTOINCREMENT) ≡ المصدر
+PASS  التسلسل التلقائي يتابع بعد الاستيراد (2501)
+PASS  صف المخاطر (اقتباسات '" وCRLF وإيموجي وتشكيل وشرطة معكوسة) متطابق حرفياً
+PASS  JSON العربي المخزَّن (items/extra): عدد الصالح في D1 = عدد الصالح في المصدر (الوحيد غير الصالح هو صف المخاطر المتعمَّد HAZARD-1)
+PASS  قيمة admin_kv الكبيرة (≈210KB) نُقلت كاملة وصالحة JSON (المتغير المربوط يتجاوز حدّ 100KB للعبارة)
+PASS  payload المنسَّق بأسطر متعددة (webhook_log) محفوظ كما هو
+PASS  الخطة تستعمل orders_created
+PASS  الخطة تستعمل orders_phone
+PASS  الخطة تستعمل orders_ip
+INFO  المسار A (.dump + wrangler d1 execute --file) مقابل المصدر: جداول مختلفة  [{"n":"admin_kv","src":9,"routeA":8}]
+[migration-roundtrip] pass=12 fail=0

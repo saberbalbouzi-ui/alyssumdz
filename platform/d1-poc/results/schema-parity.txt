@@ -1,0 +1,11 @@
+PASS  طُبِّقت 6 هجرات على D1 المحلي
+PASS  مخطط D1 بعد الهجرات ≡ مخطط حزمة PHP الحقيقية (17 جدولاً)
+INFO  الجداول  ["admin_kv","audit_log","carrier_profiles","customer_fails","customer_sessions","customers","orders","presence","promo_codes","questions","rl","shipment_events","shipments","staff","user_carriers","visits","webhook_log"]
+PASS  إعادة تطبيق الهجرات idempotent (لا شيء جديد)
+PASS  مخطط D1 ≡ مخطط node:sqlite بعد نفس الهجرات
+PASS  promo_kind_uq (فريد جزئي) يمنع هدية ثانية من نفس النوع
+PASS  ... وكودان بلا kind (NULL) لنفس الهاتف مسموحان
+[schema-parity] pass=6 fail=0
+real	0m3.089s
+user	0m3.291s
+sys	0m0.404s

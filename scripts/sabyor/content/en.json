@@ -1,0 +1,867 @@
+{
+  "lang": "en",
+  "dir": "ltr",
+  "locale": "en_US",
+  "name": "English",
+  "meta": {
+    "title": "Sabyor — Digital Strategy, SEO Content & Websites",
+    "description": "We turn your digital presence into real opportunities for business growth: SEO content, conversion-focused websites, e-commerce optimization and AI assistants.",
+    "ogTitle": "Sabyor — Turn your digital presence into real business growth",
+    "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses and brands in every market, in English, French and Arabic."
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "langLabel": "Language",
+    "home": "Sabyor — home",
+    "backToTop": "Back to top",
+    "demoLabel": "Illustrative sample",
+    "required": "Required",
+    "optional": "Optional",
+    "mainNav": "Main navigation",
+    "footerNav": "Footer navigation"
+  },
+  "nav": {
+    "items": [
+      {
+        "id": "platform",
+        "label": "E-commerce platform"
+      },
+      {
+        "id": "services",
+        "label": "Services"
+      },
+      {
+        "id": "work",
+        "label": "Solutions"
+      },
+      {
+        "id": "approach",
+        "label": "Process"
+      },
+      {
+        "id": "why",
+        "label": "Why us"
+      },
+      {
+        "id": "faq",
+        "label": "FAQ"
+      }
+    ],
+    "cta": "Start your project"
+  },
+  "hero": {
+    "eyebrow": "Digital studio for businesses and brands",
+    "title": "We turn your digital presence into *real opportunities* for business growth.",
+    "lead": "SEO content, conversion-focused websites, e-commerce experiences and AI assistants, designed natively in English, French and Arabic.",
+    "ctaPrimary": "Start your project",
+    "ctaSecondary": "See our solutions",
+    "tags": [
+      "Content & SEO",
+      "Websites & E-commerce",
+      "Optimization & AI"
+    ],
+    "visual": {
+      "label": "A laptop and a smartphone on a dark studio desk, showing an abstract analytics dashboard with a lime-green data curve."
+    }
+  },
+  "services": {
+    "eyebrow": "Services",
+    "title": "Nine services in three connected groups.",
+    "lead": "Start with the service that unlocks your next step, or combine them into one programme. Each one states the problem it solves, what you receive and what we need from you.",
+    "labels": {
+      "problem": "The problem",
+      "deliverables": "What you receive",
+      "bestFor": "Best fit",
+      "provide": "You provide",
+      "start": "Start with this service",
+      "badge": "Most requested",
+      "details": "Service details",
+      "startWa": "Request on WhatsApp",
+      "waMsg": "Hello Sabyor, I would like to start the service: {service}."
+    },
+    "groups": [
+      {
+        "id": "content",
+        "n": "01",
+        "t": "Content & SEO",
+        "d": "Words that get found, answer questions and persuade.",
+        "ft": "Content & SEO"
+      },
+      {
+        "id": "web",
+        "n": "02",
+        "t": "Website & E-commerce",
+        "d": "Pages and journeys designed so visitors act.",
+        "ft": "Website & E-commerce"
+      },
+      {
+        "id": "optimize",
+        "n": "03",
+        "t": "Optimization & AI",
+        "d": "Find what holds the site back, then keep improving.",
+        "ft": "Optimization & AI"
+      }
+    ],
+    "list": [
+      {
+        "id": "blog",
+        "group": "content",
+        "priority": true,
+        "name": "SEO Blog Writing & Content Strategy",
+        "short": "Topic strategy and well-researched articles that earn visibility and trust.",
+        "problem": "Your blog publishes but does not attract the buyers you want, because articles are not tied to real search intent or to an enquiry.",
+        "items": [
+          "Search-intent research grouped by topic cluster",
+          "Editorial strategy and content pillars",
+          "Long-form articles written to an agreed brief, in your voice",
+          "On-page SEO: structure, internal links, meta and schema suggestions"
+        ],
+        "bestFor": "Brands that want a lasting organic channel rather than paying for every visit.",
+        "provide": "A short interview or briefing, plus subject-matter review where accuracy matters.",
+        "alt": "A writer's desk with a notebook, a keyboard, a tablet showing an article layout and a magnifying glass.",
+        "ft": "SEO blog writing"
+      },
+      {
+        "id": "refresh",
+        "group": "content",
+        "priority": true,
+        "name": "Existing Article Refresh & Optimization",
+        "short": "Revive ageing articles so they rank again and match today's offer.",
+        "problem": "Older articles have lost rankings or contain outdated facts, yet they often hold the fastest wins.",
+        "items": [
+          "Content audit with a keep / update / merge / remove plan",
+          "Rewrites that close intent gaps and correct outdated information",
+          "Improved headings, internal links and snippet-ready answers",
+          "Refreshed calls to action aligned with your services"
+        ],
+        "bestFor": "Websites with a library of articles that has stopped performing.",
+        "provide": "Read access to your analytics and content, and a current list of services and facts.",
+        "alt": "A stack of older articles beside a laptop showing a rising lime-green performance chart.",
+        "ft": "Article refresh"
+      },
+      {
+        "id": "landing",
+        "group": "content",
+        "priority": true,
+        "name": "SEO Landing Pages & Service-Page Copywriting",
+        "short": "Persuasive service pages that rank for commercial intent and move visitors to act.",
+        "problem": "Service pages describe what you do but do not answer buyer questions or ask for the enquiry.",
+        "items": [
+          "Page-by-page keyword and messaging plan",
+          "Copy with a clear value proposition and objection handling",
+          "FAQ and trust sections written from your real information",
+          "Metadata and structured-data suggestions for each page"
+        ],
+        "bestFor": "Service businesses and clinics that need pages their ideal client responds to.",
+        "provide": "Service details, credentials you can document, and approval of every claim.",
+        "alt": "A wide monitor showing a landing-page layout with a bold headline and a lime call-to-action button.",
+        "ft": "SEO landing pages"
+      },
+      {
+        "id": "product",
+        "group": "content",
+        "priority": false,
+        "name": "Product & Category Descriptions",
+        "short": "Descriptions that sell the benefit, not just the specification.",
+        "problem": "Catalogue copy is thin, copied from suppliers or repeated across products, so it neither persuades nor ranks.",
+        "items": [
+          "Tone of voice and templates per product type",
+          "Benefit-led descriptions with accurate specifications",
+          "Category introductions that support SEO and navigation",
+          "Bulk delivery in the format your store platform needs"
+        ],
+        "bestFor": "E-commerce brands with growing catalogues and thin or duplicated copy.",
+        "provide": "A product data sheet or spreadsheet, and approval of specifications.",
+        "alt": "Matte-black product bottles on a stone plinth in front of a tablet showing a product grid.",
+        "ft": "Product descriptions"
+      },
+      {
+        "id": "guides",
+        "group": "content",
+        "priority": false,
+        "name": "Buyer Guides, FAQs & Editorial Calendars",
+        "short": "Decision-stage content and a calendar that keeps publishing on track.",
+        "problem": "Buyers research and compare before they enquire, and nothing on your site answers those doubts.",
+        "items": [
+          "Buyer guides and comparison content for decision-stage searches",
+          "FAQ libraries structured for search and for assistants",
+          "A rolling editorial calendar tied to business priorities",
+          "Briefs that your team or ours can follow"
+        ],
+        "bestFor": "Considered purchases where trust and clarity decide the sale.",
+        "provide": "Access to the people who answer customers' questions today.",
+        "alt": "A wall planner of editorial cards above a tablet showing an expandable FAQ list.",
+        "ft": "Buyer guides & FAQs"
+      },
+      {
+        "id": "website",
+        "group": "web",
+        "priority": false,
+        "name": "Website Design & Landing Page Development",
+        "short": "Fast, accessible, multilingual websites and campaign pages.",
+        "problem": "The site looks dated or generic, loads slowly, or sends visitors in circles instead of to an enquiry.",
+        "items": [
+          "Information architecture and conversion-focused page design",
+          "Responsive build with performance and accessibility included",
+          "English, French and Arabic versions with genuine RTL layouts",
+          "SEO-ready structure, metadata and analytics setup"
+        ],
+        "bestFor": "Businesses relaunching a site or launching one focused campaign page.",
+        "provide": "Brand assets, hosting access and a named approver for each review.",
+        "alt": "A laptop, a tablet and a phone showing the same responsive website layout.",
+        "ft": "Website design"
+      },
+      {
+        "id": "ecommerce",
+        "group": "web",
+        "priority": false,
+        "name": "E-commerce Experience Optimization",
+        "short": "Smoother product, cart and checkout journeys that reduce friction.",
+        "problem": "The store gets visits, but customers hesitate at product pages, delivery information or checkout.",
+        "items": [
+          "Shopping-journey review with prioritized recommendations",
+          "Product-page and category-page structure and copy improvements",
+          "Cart and checkout clarity: delivery, payment and trust messaging",
+          "Test ideas and a measurement plan for ongoing improvement"
+        ],
+        "bestFor": "Online stores with traffic that is not turning into orders.",
+        "provide": "Analytics access and a view of the store's cart and checkout.",
+        "alt": "A phone showing a checkout screen beside a shopping bag and a parcel.",
+        "ft": "E-commerce CRO"
+      },
+      {
+        "id": "audit",
+        "group": "optimize",
+        "priority": true,
+        "name": "Website Audits & Technical Front-end Improvements",
+        "short": "A prioritized diagnosis of what holds your site back, and the front-end fixes.",
+        "problem": "You suspect the site underperforms but cannot tell whether the cause is technical, content or conversion.",
+        "items": [
+          "Technical SEO, speed and accessibility review",
+          "Content and conversion-path review",
+          "Priority list ranked by impact and effort",
+          "Front-end fixes implemented on request"
+        ],
+        "bestFor": "Teams who need a clear starting point before investing further.",
+        "provide": "Site access or a staging link, and analytics access where available.",
+        "alt": "A curved monitor showing a performance gauge and a checklist, with a magnifying glass on the desk.",
+        "ft": "Technical audits"
+      },
+      {
+        "id": "ai",
+        "group": "optimize",
+        "priority": false,
+        "name": "AI Website Assistants & Workflow Automation",
+        "short": "Assistants that answer common questions and pass serious enquiries to your team.",
+        "problem": "The same questions arrive again and again, and slow first replies lose interested visitors.",
+        "items": [
+          "Conversation design in English, French and Arabic",
+          "Knowledge base drawn only from content you approve",
+          "Lead qualification and hand-off to WhatsApp or email",
+          "Clear limits: the assistant answers only what you have approved"
+        ],
+        "bestFor": "Businesses with repetitive enquiries that want faster first responses.",
+        "provide": "Approved answers, escalation rules and a named owner for the assistant's content.",
+        "alt": "A laptop and a phone showing a chat assistant, with a glowing network of connected nodes.",
+        "ft": "AI assistants & automation"
+      }
+    ]
+  },
+  "work": {
+    "eyebrow": "Digital solutions",
+    "title": "Interfaces designed to convert.",
+    "lead": "A look at the kind of websites, stores and dashboards we design and build.",
+    "cases": [
+      {
+        "id": "realestate",
+        "tag": "Real estate",
+        "title": "Project landing page",
+        "context": "A launch page that presents the project, the plans and one clear enquiry action.",
+        "points": [
+          "Bilingual EN + AR layout",
+          "Floor plans and payment plan on one page",
+          "WhatsApp enquiry button"
+        ],
+        "alt": "A tablet showing a residential tower launch page with a floor plan and an enquiry button.",
+        "mock": {
+          "brand": "Residences",
+          "head": "Live where the city meets the sea",
+          "sub": "Studios to three-bedroom homes",
+          "cta": "Request floor plans",
+          "tags": [
+            "Plans",
+            "Location",
+            "Payment"
+          ]
+        }
+      },
+      {
+        "id": "clinic",
+        "tag": "Healthcare",
+        "title": "Service page and booking journey",
+        "context": "A calm, clear service page that helps patients understand the visit and book with confidence.",
+        "points": [
+          "Plain-language service hierarchy",
+          "Patient FAQ",
+          "Appointment request"
+        ],
+        "alt": "A laptop and a phone showing a calm healthcare service page with an appointment slot.",
+        "mock": {
+          "brand": "Clinic",
+          "head": "What to expect from your visit",
+          "sub": "Written with the clinic and approved by its doctors",
+          "cta": "Book an appointment",
+          "tags": [
+            "Services",
+            "FAQ",
+            "Contact"
+          ]
+        }
+      },
+      {
+        "id": "ecom",
+        "tag": "E-commerce",
+        "title": "Store experience and checkout clarity",
+        "context": "Category pages, product copy and a checkout that removes doubt before payment.",
+        "points": [
+          "Benefit-led product copy",
+          "Delivery and returns visible early",
+          "Guest checkout"
+        ],
+        "alt": "A laptop and a phone showing an online store with a product grid and a one-step checkout.",
+        "mock": {
+          "brand": "Store",
+          "head": "Everything for your morning ritual",
+          "sub": "Delivery and returns explained up front",
+          "cta": "Add to cart",
+          "tags": [
+            "Delivery",
+            "Returns",
+            "Payment"
+          ]
+        }
+      },
+      {
+        "id": "dash",
+        "tag": "Dashboards",
+        "title": "Visibility and performance tracking",
+        "context": "A clear dashboard that brings search visibility, speed and conversion together, with priorities ranked by impact.",
+        "points": [
+          "Visibility in search results",
+          "Speed and accessibility",
+          "Priorities ranked by impact and effort"
+        ],
+        "alt": "A wide monitor and a tablet showing an analytics dashboard with line, bar and donut charts.",
+        "mock": {
+          "brand": "Dashboard",
+          "head": "Visibility and performance",
+          "sub": "Priorities ranked by impact and effort",
+          "cta": "View report",
+          "tags": [
+            "Visibility",
+            "Speed",
+            "Conversion"
+          ]
+        }
+      }
+    ]
+  },
+  "approach": {
+    "eyebrow": "Process",
+    "title": "Four clear stages.",
+    "lead": "You always know what is being produced and when your approval is needed.",
+    "labels": {
+      "approve": "You approve"
+    },
+    "steps": [
+      {
+        "n": "01",
+        "t": "Discover",
+        "d": "We learn your business, audience, competitors and constraints before proposing anything.",
+        "approve": "The written scope and goals."
+      },
+      {
+        "n": "02",
+        "t": "Plan",
+        "d": "We turn findings into a focused plan: positioning, structure, topics and priorities.",
+        "approve": "The plan and the order of work."
+      },
+      {
+        "n": "03",
+        "t": "Produce",
+        "d": "We write, design and build in reviewable stages, with your feedback built in.",
+        "approve": "Each stage before the next begins."
+      },
+      {
+        "n": "04",
+        "t": "Review & Improve",
+        "d": "We check what happened after launch, learn from it and keep improving what matters.",
+        "approve": "What to improve next, if you continue."
+      }
+    ],
+    "visual": {
+      "alt": "Four objects joined by a glowing lime line: a magnifying glass, a folded plan, an assembled cube and a glass dome holding a rising chart, one for each stage."
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions we are asked most.",
+    "items": [
+      {
+        "q": "Which languages do you work in?",
+        "a": "English, French and Arabic. Each version is written and designed natively, including full right-to-left layouts for Arabic, rather than being a literal translation."
+      },
+      {
+        "q": "Do you work with existing websites?",
+        "a": "Yes. We can audit, refresh and extend what you already have, or rebuild from scratch when that is the better choice. We will tell you honestly which makes sense."
+      },
+      {
+        "q": "How do you price projects?",
+        "a": "Each project is scoped individually from your goals, languages and volume of work. After a first conversation we send a written proposal with deliverables and the points where you review and approve."
+      },
+      {
+        "q": "How long does SEO take to show results?",
+        "a": "It depends on competition, your current site and how consistently content is published. Organic growth builds over months, not days, and we do not promise rankings. We plan for steady, measurable improvement."
+      },
+      {
+        "q": "Can an AI assistant really help my business?",
+        "a": "For repetitive questions and first-response handling, yes. We define what the assistant may answer, base it on your approved content, and hand serious enquiries to your team via WhatsApp or email."
+      },
+      {
+        "q": "Will you write the content or do I need to supply it?",
+        "a": "We can do either. We commonly interview your team, research your market and write the content ourselves, then review it with you before publishing."
+      },
+      {
+        "q": "What happens when I press “Prepare my request”?",
+        "a": "The page builds a message from your details on your own device. Nothing is sent. You then choose WhatsApp or email and press send yourself, or you copy the message."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Start a project",
+    "title": "Tell us what you want your website to *achieve*.",
+    "text": "A few details are enough. We reply with honest thoughts on scope and a suggested first step.",
+    "whatsapp": "Chat on WhatsApp",
+    "email": "Email us",
+    "next": {
+      "title": "What happens next",
+      "steps": [
+        "You prepare a message here. Nothing leaves your device.",
+        "You send it yourself by WhatsApp or email, or copy it.",
+        "We reply personally with questions about scope and a suggested first step."
+      ]
+    }
+  },
+  "form": {
+    "title": "Prepare your project request",
+    "stage1": "Step 1 of 2 · Your details",
+    "intro": "Four details are enough to start. Company and website are optional.",
+    "fields": {
+      "name": {
+        "label": "Full name",
+        "placeholder": "Your name"
+      },
+      "email": {
+        "label": "Business email",
+        "placeholder": "name@company.com"
+      },
+      "service": {
+        "label": "Service",
+        "placeholder": "Select a service"
+      },
+      "message": {
+        "label": "Project summary",
+        "placeholder": "What would you like to achieve?"
+      },
+      "company": {
+        "label": "Company",
+        "placeholder": "Company name"
+      },
+      "website": {
+        "label": "Website",
+        "placeholder": "yourcompany.com"
+      }
+    },
+    "more": "Add company and website (optional)",
+    "other": "Not sure yet — advise me",
+    "errors": {
+      "required": "Please complete this field.",
+      "email": "Please enter a valid email address.",
+      "website": "Please enter a valid web address, for example yourcompany.com.",
+      "select": "Please choose a service.",
+      "summary": "Please correct the highlighted fields."
+    },
+    "submit": "Prepare my request",
+    "helper": "This does not send anything. It prepares a message that you review, then send yourself by WhatsApp or email, or copy.",
+    "ready": {
+      "stage": "Step 2 of 2 · Review and send yourself",
+      "title": "Your request is prepared — not sent yet",
+      "text": "Check the message below, then choose how to send it. Sabyor receives nothing until you press send in WhatsApp or in your email app.",
+      "whatsapp": "Open WhatsApp with this message",
+      "email": "Open email with this message",
+      "copy": "Copy message",
+      "copied": "Message copied",
+      "edit": "Edit details"
+    },
+    "privacy": "Your details stay in your browser until you choose to send them. We use them only to reply.",
+    "msgIntro": "New project enquiry — Sabyor website",
+    "msgLabels": {
+      "name": "Name",
+      "email": "Business email",
+      "company": "Company",
+      "website": "Website",
+      "service": "Service",
+      "message": "Project"
+    },
+    "emailSubject": "Project enquiry"
+  },
+  "footer": {
+    "tagline": "SEO content, websites and optimization for businesses and brands in every market, in English, French and Arabic.",
+    "colServices": "Services",
+    "colCompany": "Studio",
+    "colContact": "Contact",
+    "social": "Channels",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "legal": "© 2026 Sabyor. All rights reserved.",
+    "availability": "Open to new projects in every market."
+  },
+  "ld": {
+    "orgDescription": "Sabyor is a digital studio offering SEO content strategy, website design and development, e-commerce optimization, website audits and AI website assistants in English, French and Arabic.",
+    "areaServed": [
+      "Worldwide"
+    ],
+    "serviceType": "Digital marketing and web services"
+  },
+  "why": {
+    "eyebrow": "Why Sabyor",
+    "title": "A digital partner focused on your goals.",
+    "lead": "Strategy, content and design planned together, in three languages.",
+    "items": [
+      {
+        "t": "Strategy before execution",
+        "d": "Every page, article and automation is tied to a business goal and a measurable KPI."
+      },
+      {
+        "t": "Content and experience, one plan",
+        "d": "Writing, design and development follow one plan, so the message and the interface match."
+      },
+      {
+        "t": "Three languages, true RTL",
+        "d": "English, French and Arabic are written and laid out for their readers, including full right-to-left design."
+      },
+      {
+        "t": "Clear scope and approvals",
+        "d": "Work is scoped in writing, with review points where you approve before the next stage."
+      },
+      {
+        "t": "Search and conversion together",
+        "d": "We optimize for being found and for what visitors do next."
+      },
+      {
+        "t": "Direct, honest communication",
+        "d": "Plain-language updates and a direct line by WhatsApp or email."
+      }
+    ],
+    "specimen": {
+      "label": "One message, three native versions",
+      "items": [
+        {
+          "lang": "en",
+          "dir": "ltr",
+          "text": "Start your project"
+        },
+        {
+          "lang": "fr",
+          "dir": "ltr",
+          "text": "Lancez votre projet"
+        },
+        {
+          "lang": "ar",
+          "dir": "rtl",
+          "text": "ابدأ مشروعك"
+        }
+      ]
+    },
+    "sectors": {
+      "label": "Sectors we work with",
+      "items": [
+        "Real estate",
+        "Healthcare & clinics",
+        "Hotels",
+        "Tourism",
+        "E-commerce brands",
+        "Professional services",
+        "Emerging and established brands"
+      ],
+      "more": "…and your own field"
+    },
+    "visual": {
+      "alt": "A top-down view of a designer's desk: a tablet showing two mirrored page layouts, left-to-right and right-to-left, beside a notebook."
+    }
+  },
+  "platform": {
+    "badge": "Main product",
+    "eyebrow": "E-commerce platform",
+    "title": "Create and run your own *online store*.",
+    "lead": "Sabyor Commerce's e-commerce platform gives you a store built from a ready-made template, a dashboard to manage products, orders and delivery, and a team that prepares your site with you.",
+    "points": [
+      "Complete store templates you can edit",
+      "Products, stock and orders in one dashboard",
+      "Delivery-company integration for your orders",
+      "Your own domain or a platform subdomain"
+    ],
+    "cta": "Create a store",
+    "more": "Discover everything the platform offers",
+    "note": "You will be asked to sign in first.",
+    "alt": "A laptop showing an online store with a product page and sales chart",
+    "hl": {
+      "badge": "Key feature",
+      "t": "Advanced order form",
+      "d": "A smart order form built into order management, with colors and look you can customize to match your store's design."
+    },
+    "altCard": "The order form on a phone: name, phone, province, commune, order total and the order button"
+  },
+  "ecom": {
+    "meta": {
+      "title": "E-commerce platform: create your online store | Sabyor",
+      "description": "Create and run your online store with Sabyor Commerce's e-commerce platform: landing pages, an advanced order form, a page builder, a Design studio and dozens of add-ons in one dashboard.",
+      "ogTitle": "Sabyor Commerce e-commerce platform: create your online store",
+      "ogDescription": "Landing pages, an advanced order form, a page builder, a Design studio and add-ons in one dashboard."
+    },
+    "hero": {
+      "eyebrow": "E-commerce platform",
+      "title": "Your online store, *created and managed* from one dashboard.",
+      "lead": "Landing pages that bring in customers, an advanced order form that turns them into orders, and a dashboard that runs everything. Our team prepares your store with you, so you are never left alone with the setup.",
+      "cta": "Create a store",
+      "cta2": "See how it works",
+      "tags": [
+        [
+          "Landing pages",
+          "landing"
+        ],
+        [
+          "Order form",
+          "order"
+        ],
+        [
+          "Page builder",
+          "builder"
+        ],
+        [
+          "Design studio",
+          "studio"
+        ],
+        [
+          "Add-ons",
+          "addons"
+        ]
+      ]
+    },
+    "landing": {
+      "eyebrow": "Landing pages",
+      "title": "Sales pages that bring in customers *and lead them to order*.",
+      "lead": "Create a sales page for your product from the dashboard, edit it and publish it on its own link. The order form is part of it.",
+      "points": [
+        {
+          "t": "Start from your product",
+          "d": "Pick a product from your store and a page is created with its photo and the order form. Edit what you like in the builder, then publish."
+        },
+        {
+          "t": "A design that showcases your product",
+          "d": "Start from a ready-made platform template, or build a page in a single color with big headlines and a cut-out product photo, then replace the sample text with your own words and photos."
+        },
+        {
+          "t": "Orders arrive with their source",
+          "d": "Every order coming from a landing page shows in the orders list with the name of the page it came from."
+        }
+      ],
+      "sample": "Ready-made platform template",
+      "preview": "Live template preview",
+      "previewNote": "Browse the template the way your visitor sees it. The content is sample content, and buttons and links are disabled in the preview.",
+      "dlg": {
+        "title": "Template preview",
+        "phone": "Phone",
+        "desktop": "Desktop",
+        "close": "Close",
+        "newtab": "Open full page",
+        "frame": "Live preview of a ready-made platform landing template (the interface is shown in French)"
+      }
+    },
+    "order": {
+      "eyebrow": "Order form",
+      "title": "An *advanced* order form that works in front of your customer.",
+      "lead": "The form is built into your store and your landing pages: it checks the details, shows the total to the customer and sends the order to your dashboard.",
+      "points": [
+        {
+          "t": "Instant field checks",
+          "d": "Name, phone, province and commune are required, and the phone number is checked before sending."
+        },
+        {
+          "t": "Offers and quantities",
+          "d": "Offer cards at the top of the form: one piece or two pieces at a better price, and the total changes as soon as the customer picks one."
+        },
+        {
+          "t": "Delivery by province",
+          "d": "The delivery fee follows the province; the customer picks home delivery or the delivery company's desk, and the fee and total update before confirming."
+        },
+        {
+          "t": "The order in your dashboard at once",
+          "d": "The order appears in the merchant dashboard as \"New\", ready to confirm and follow."
+        },
+        {
+          "t": "In your store's look",
+          "d": "Customize the form's colors and look from the dashboard settings to match your design."
+        }
+      ],
+      "cta": "Create a store",
+      "liveCap": "Try the form yourself: pick the offer and the delivery, and watch the total change (the interface is shown in French).",
+      "liveNote": "Demo preview: no order is sent.",
+      "liveOpen": "Open full page",
+      "liveTitle": "Live preview of the order form: try it yourself (the interface is shown in French)"
+    },
+    "builder": {
+      "eyebrow": "Page builder",
+      "title": "An *advanced* page builder, drag and drop.",
+      "lead": "Design your home page, product pages and landing pages visually, preview them on desktop, tablet and phone, then publish from the builder itself.",
+      "points": [
+        {
+          "t": "Ready-made elements",
+          "d": "Headings, text, images, galleries, sliders, video, FAQ, countdown, trust badges and the order form."
+        },
+        {
+          "t": "A template library",
+          "d": "Complete store templates, pages and forms that you open and edit as you wish."
+        },
+        {
+          "t": "Preview, then publish",
+          "d": "Review the page on every screen, then save and publish without leaving the builder."
+        }
+      ]
+    },
+    "studio": {
+      "eyebrow": "Design studio",
+      "title": "A *Design* studio and creative tools for your product images.",
+      "lead": "More than 40 image and design tools in one place, each with its own page and explanation.",
+      "points": [
+        {
+          "t": "Cleaner product images",
+          "d": "Background removal, a product studio with a scene and shadow, clothing recoloring and a virtual try-on."
+        },
+        {
+          "t": "Content for ads",
+          "d": "A 360° product view, a video ad and images sized for each platform."
+        },
+        {
+          "t": "Free tools too",
+          "d": "A 3D studio for boxes and packs, and a barcode and QR generator ready to print."
+        }
+      ]
+    },
+    "addons": {
+      "eyebrow": "Add-ons",
+      "title": "Dozens of add-ons and tools, *turn on only what you need*.",
+      "lead": "From the Add-ons tab you turn each add-on on or off, or open its settings.",
+      "chips": [
+        "Page builder",
+        "Image generator",
+        "Smart agent for your customers",
+        "Talking agent",
+        "Site protection",
+        "Floating icons",
+        "Order form",
+        "Site speed"
+      ]
+    },
+    "more": {
+      "eyebrow": "And more",
+      "title": "And behind the scenes, everything a store needs.",
+      "items": [
+        {
+          "t": "Products and stock",
+          "d": "Manage products, categories, stock and costs from one dashboard."
+        },
+        {
+          "t": "Orders and delivery",
+          "d": "Follow orders from confirmation to shipping, with delivery-company integration."
+        },
+        {
+          "t": "Customers and discount codes",
+          "d": "Keep customer records and create discount codes for your campaigns."
+        },
+        {
+          "t": "A dashboard for each store",
+          "d": "Each store has its own dashboard in Arabic and French, on your own domain or a platform subdomain."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From account to dashboard in four steps.",
+      "lead": "Each store is prepared with our team, so setup is guided rather than instant.",
+      "steps": [
+        {
+          "t": "Create your account",
+          "d": "Sign up with your email and confirm it with a code."
+        },
+        {
+          "t": "Request your store",
+          "d": "Give it a name, choose physical or digital products and your domain option."
+        },
+        {
+          "t": "We prepare it with you",
+          "d": "Our team sets up your store and keeps you informed. Follow its status in My sites."
+        },
+        {
+          "t": "Open your dashboard",
+          "d": "Choose a template, add your products and publish your store."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to create your store?",
+      "text": "Create your account, send your store request and follow its progress in My sites.",
+      "button": "Create a store",
+      "otherText": "Looking for content, SEO or a custom website instead? Those services need no account.",
+      "otherWa": "Ask on WhatsApp",
+      "otherAll": "See all services",
+      "waMsg": "Hello Sabyor, I have a question about your services."
+    },
+    "shots": {
+      "dash": {
+        "alt": "The dashboard order management screen with the order counters and an add-order button (the interface is shown in French)",
+        "cap": "Dashboard · Orders"
+      },
+      "orders": {
+        "alt": "The merchant's order list with customer names, provinces, products, amounts and each order's status (the interface is shown in French)",
+        "cap": "A new order in the merchant dashboard"
+      },
+      "pages": {
+        "alt": "The Pages section of the dashboard: new page button, open generator button and the list of product pages (the interface is shown in French)",
+        "cap": "Dashboard · Pages"
+      },
+      "builder": {
+        "alt": "The page builder showing a product page on desktop with the elements and sections panel (the editor interface is shown in Arabic)",
+        "cap": "Page builder"
+      },
+      "studio": {
+        "alt": "Design studio: image and design tools such as background removal, product studio and 360-degree view (the interface is shown in French)",
+        "cap": "Design studio"
+      },
+      "addons": {
+        "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons (the interface is shown in French)",
+        "cap": "Dashboard · Add-ons"
+      },
+      "landing": {
+        "alt": "Ready-made platform template on mobile: promo bar, header with logo and cart, big headline and a \"Discover the collection\" button, a watch inside a golden arch (the interface is shown in French)",
+        "cap": "Ready-made platform template"
+      },
+      "form": {
+        "alt": "The order form on a phone: two offer cards (1 piece, 2 pieces saving 10%), then name, phone, province, commune and the delivery choice (home or the delivery company's desk) with the delivery fee and total (the interface is shown in French)",
+        "cap": "The order form on a phone"
+      }
+    }
+  }
+}

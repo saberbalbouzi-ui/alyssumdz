@@ -5,7 +5,7 @@
 #   التراجع:     bash …/apply-confirmation-template.sh --restore <ملف النسخة الاحتياطية>
 # يغيّر أربعة حقول فقط: mailer_templates_confirmation_content و mailer_subjects_confirmation و mailer_templates_magic_link_content و mailer_subjects_magic_link. لا يمسّ uri_allow_list ولا site_url ولا القوالب الأخرى (recovery…).
 set -euo pipefail
-REF="${SDP_PROJECT_REF:-qvdaiundlkfbmjlummni}"
+REF="${SABYOR_PROJECT_REF:-qvdaiundlkfbmjlummni}"
 : "${SUPABASE_ACCESS_TOKEN:?ضع SUPABASE_ACCESS_TOKEN في البيئة (لا تكتبه في الملف ولا في المستودع)}"
 API="https://api.supabase.com/v1/projects/$REF/config/auth"
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -15,12 +15,12 @@ H=(-H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: applicati
 
 if [ "${1:-}" = "--restore" ]; then
   f="${2:?مسار النسخة الاحتياطية}"
-  python3 - "$f" > /tmp/sdp-auth-restore.json <<'PY'
+  python3 - "$f" > /tmp/sabyor-auth-restore.json <<'PY'
 import json, sys
 c = json.load(open(sys.argv[1]))
 print(json.dumps({k: c.get(k) for k in ("mailer_templates_confirmation_content", "mailer_subjects_confirmation", "mailer_templates_magic_link_content", "mailer_subjects_magic_link")}))
 PY
-  curl -fsS -X PATCH "${H[@]}" --data @/tmp/sdp-auth-restore.json "$API" > /dev/null && echo "تمت الاستعادة من $f"
+  curl -fsS -X PATCH "${H[@]}" --data @/tmp/sabyor-auth-restore.json "$API" > /dev/null && echo "تمت الاستعادة من $f"
   exit 0
 fi
 
@@ -40,8 +40,8 @@ print("Magic Link — القالب الحالي يحوي {{ .Token }}:", "{{ .To
 print("allow-list الحالية (لن تُعدَّل هنا):", c.get("uri_allow_list"))
 PY
 if [ "${1:-}" != "--apply" ]; then echo "dry-run: لم يُغيَّر شيء. أضف --apply للتطبيق."; exit 0; fi
-python3 - "$DIR/confirmation.html" "$SUBJECT" "$DIR/magic-link.html" "$SUBJECT_ML" > /tmp/sdp-auth-patch.json <<'PY'
+python3 - "$DIR/confirmation.html" "$SUBJECT" "$DIR/magic-link.html" "$SUBJECT_ML" > /tmp/sabyor-auth-patch.json <<'PY'
 import json, sys
 print(json.dumps({"mailer_templates_confirmation_content": open(sys.argv[1], encoding="utf-8").read(), "mailer_subjects_confirmation": sys.argv[2], "mailer_templates_magic_link_content": open(sys.argv[3], encoding="utf-8").read(), "mailer_subjects_magic_link": sys.argv[4]}))
 PY
-curl -fsS -X PATCH "${H[@]}" --data @/tmp/sdp-auth-patch.json "$API" > /dev/null && echo "طُبِّق القالبان. اختبر الآن: تسجيل تاجر جديد + دخول برمز البريد + مريض رقية جديد برابط البريد."
+curl -fsS -X PATCH "${H[@]}" --data @/tmp/sabyor-auth-patch.json "$API" > /dev/null && echo "طُبِّق القالبان. اختبر الآن: تسجيل تاجر جديد + دخول برمز البريد + مريض رقية جديد برابط البريد."

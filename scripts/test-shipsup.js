@@ -2,7 +2,7 @@
 const fs = require("fs"); const src = fs.readFileSync(__dirname + "/../assets/js/app.js", "utf8");
 const i = src.indexOf("function shipQuote("); let d = 0, j = src.indexOf("{", i); const st = j; for (; j < src.length; j++) { if (src[j] === "{") d++; else if (src[j] === "}") { d--; if (!d) break; } }
 const hi = src.indexOf("function __adjSkip("), hj = src.indexOf("\n}\n", hi) + 3, fn = src.slice(hi, hj) + "\n" + src.slice(i, j + 1);
-const make = (SUP, CO, CP, DEF) => new Function("__SHIPSUP", "__SHIPCO", "__SHIPDEF", "__SHIPCP", "shipBlocked", fn + "; return shipQuote;")(SUP, CO || {}, DEF || "", CP || {}, () => "");
+const make = (SUP, CO, CP, DEF) => new Function("__SHIPSUP", "__SHIPCO", "__SHIPDEF", "__SHIPCP", "shipBlocked", "__FLATSHIP", fn + "; return shipQuote;")(SUP, CO || {}, DEF || "", CP || {}, () => "", null);
 let ok = 0, bad = 0; const t = (n, c) => { console.log((c ? "✓ " : "✗ ") + n); c ? ok++ : bad++; };
 const w = { id: 16, name: "Alger", home: 750, stop: 500, fh: false, fs: false };
 const q = make({ 16: { kouba: [50, 0] } });

@@ -1,0 +1,16 @@
+{
+  "pages": [
+    {
+      "id": "home",
+      "path": "",
+      "indexable": true,
+      "sections": ["hero", "platform", "services", "work", "approach", "why", "faq", "contact"]
+    },
+    {
+      "id": "ecommerce",
+      "path": "ecommerce",
+      "indexable": true,
+      "sections": ["ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_studio", "ecom_addons", "ecom_more", "ecom_how", "ecom_cta"]
+    }
+  ]
+}

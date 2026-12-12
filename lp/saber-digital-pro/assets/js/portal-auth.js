@@ -1,18 +1,51 @@
-/* SABER DIGITAL PRO — حساب التاجر: تسجيل/دخول/تأكيد البريد برمز (OTP)/استعادة. بلا مكتبات؛ يتحدث مع خدمة الحساب عبر REST فقط (المفتاح العام).
-   - الجلسة تحت المفتاح `sdp_session` وحده (لا تلمس مفاتيح أي متجر): localStorage إن فُعِّل «تذكّرني» وإلا sessionStorage. التجديد بقفل Web Locks كي لا يتسابق تبويبان.
+/* Sabyor — حساب التاجر: تسجيل/دخول/تأكيد البريد برمز (OTP)/استعادة. بلا مكتبات؛ يتحدث مع خدمة الحساب عبر REST فقط (المفتاح العام).
+   - الجلسة تحت المفتاح `sabyor_session` وحده (لا تلمس مفاتيح أي متجر): localStorage إن فُعِّل «تذكّرني» وإلا sessionStorage. التجديد بقفل Web Locks كي لا يتسابق تبويبان.
    - أي رمز يصل في الـfragment (#access_token…) أو ?code يُقرأ ثم يُمسح من الرابط قبل رسم أي شيء.
    - لا نصوص أخطاء هنا: قاموس مفتاحه رمز الخطأ يأتي مدمجاً في الصفحة (JSON غير منفَّذ). لا innerHTML ببيانات المستخدم. */
 (function () {
   "use strict";
   var doc = document, win = window;
   var meta = function (n) { var e = doc.querySelector('meta[name="' + n + '"]'); return e ? e.getAttribute("content") || "" : ""; };
-  var API = meta("sdp-api").replace(/\/+$/, ""), KEY = meta("sdp-key"), PAGE = meta("sdp-page");
-  var SOCIAL = meta("sdp-social").split(",").filter(Boolean);
+  var API = meta("sabyor-api").replace(/\/+$/, ""), KEY = meta("sabyor-key"), PAGE = meta("sabyor-page");
+  var SOCIAL = meta("sabyor-social").split(",").filter(Boolean);
+  var SIGNUP = meta("sabyor-signup") === "1";   // التسجيل العام: محجوب ما لم يُبنَ بـSABYOR_SIGNUP_OPEN=1؛ مغلقاً لا يوجد نموذج ولا استدعاء signUp
   var T = {};
-  try { T = JSON.parse(doc.getElementById("sdp-i18n").textContent); } catch (e) { T = {}; }
-  var SK = "sdp_session";
+  try { T = JSON.parse(doc.getElementById("sabyor-i18n").textContent); } catch (e) { T = {}; }
+  var SK = "sabyor_session";
   var now = function () { return Math.floor(Date.now() / 1000); };
   var $ = function (s, r) { return (r || doc).querySelector(s); };
+
+  /* ───── returnTo: وجهة العودة بعد المصادقة ─────
+     مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
+     وتُمسح معها أي وجهة محفوظة. تُحفظ 30 دقيقة (مع الجلسة/المتصفح) كي تصمد عبر register ← تأكيد البريد (رابط قد يُفتح في تبويب آخر)، وتُستهلك مرة واحدة عند النجاح. */
+  var RT_KEYS = ["workspace", "sites", "account", "ecommerce"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
+  function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sabyor-url-" + v); }
+  function rtWrite(v) { var o = JSON.stringify({ k: v, t: now() }); stores().forEach(function (st) { try { if (st) st.setItem(RTK, o); } catch (e) { /* لا شيء */ } }); }
+  function rtRead() {
+    var best = "";
+    stores().forEach(function (st) { try { var o = st && JSON.parse(st.getItem(RTK) || "null"); if (o && rtValid(o.k) && now() - Number(o.t) < RT_TTL) best = o.k; } catch (e) { /* لا شيء */ } });
+    return best;
+  }
+  function rtClear() { RT = ""; stores().forEach(function (st) { try { if (st) st.removeItem(RTK); } catch (e) { /* لا شيء */ } }); }
+  (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get("returnTo"); } catch (e) { q = null; }
+    if (q !== null) { if (rtValid(q)) { RT = q; rtWrite(q); } else rtClear(); }
+    else RT = rtRead();
+  })();
+  /* روابط الصفحات الشقيقة (دخول/تسجيل/استعادة) تحمل الوجهة المطلوبة */
+  function carryRT(root) {
+    if (!RT || !root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("a[data-rt]"), function (a) {
+      var h = a.getAttribute("href") || ""; if (h.indexOf("returnTo=") >= 0) return;
+      a.setAttribute("href", h + (h.indexOf("?") < 0 ? "?" : "&") + "returnTo=" + RT);
+    });
+  }
+  /* بلا جلسة في صفحة محمية: الدخول ثم العودة إلى هذه الصفحة بالذات */
+  function goLogin(delay) {
+    var u = meta("sabyor-url-login"); if (!u) return;
+    var k = RT_KEYS.indexOf(PAGE) >= 0 ? PAGE : "";
+    setTimeout(function () { location.href = u + (k ? "?returnTo=" + k : ""); }, delay || 0);
+  }
 
   /* ───── نصوص ───── */
   function tr(path) { var o = T, p = String(path).split("."); for (var i = 0; i < p.length; i++) { if (o == null) return ""; o = o[p[i]]; } return typeof o === "string" ? o : ""; }
@@ -73,7 +106,7 @@
         var n = fromToken(r.j, s.email); save(n); return n;
       }).catch(function () { return s; });                                                                              // انقطاع شبكة: أبقِ الجلسة الحالية
     };
-    return (navigator.locks && navigator.locks.request) ? navigator.locks.request("sdp_refresh", run) : run();
+    return (navigator.locks && navigator.locks.request) ? navigator.locks.request("sabyor_refresh", run) : run();
   }
   function session() {
     var s = current(); if (!s) return Promise.resolve(null);
@@ -112,13 +145,13 @@
   var app = $("#app");
   function mount(id) {
     var t = doc.getElementById(id); if (!t || !app) return null;
-    app.textContent = ""; app.appendChild(t.content.cloneNode(true)); return app;
+    app.textContent = ""; app.appendChild(t.content.cloneNode(true)); carryRT(app); return app;
   }
-  function go(key, delay) { var u = meta("sdp-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
+  function go(key, delay) { var u = meta("sabyor-url-" + key); if (!u) return; setTimeout(function () { location.href = u; }, delay || 0); }
   /* ───── بعد الدخول: نقطة واحدة. حساب المدير/الموظف ⇒ لوحة الإدارة مباشرة (جلسة اللوحة تُكتب بصيغتها)؛ غيره ⇒ «حسابي» ───── */
   var PANEL_KEY = "alyssum_sb_session";
   function panelHref() {
-    var p = meta("sdp-panel"); if (!p) return "";
+    var p = meta("sabyor-panel"); if (!p) return "";
     try { var u = new URL(p, location.href); return u.origin === location.origin ? u.href : ""; } catch (e) { return ""; }
   }
   function writePanel(s) {
@@ -129,12 +162,16 @@
     } catch (e) { return false; }
   }
   function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
+  /* وجهة الدخول الافتراضية بلا returnTo: «مساحة عملي» (account/workspace/)؛ الموظف/المدير ⇒ لوحة الإدارة. «حسابي» احتياطاً إن لم تُبنَ صفحة المساحة */
+  function home() { return meta("sabyor-url-workspace") ? "workspace" : "account"; }
   function afterLogin(delay) {
-    if (!panelHref()) { go("account", delay); return; }
+    var rt = RT || rtRead(); rtClear();                                       // الوجهة المطلوبة تُستهلك مرة واحدة
+    var dest = rt || home();
+    if (!panelHref() || rt) { go(dest, delay); return; }                      // returnTo صريح يُحترم حتى لحساب المدير/الموظف
     rpc("staff_me").then(function (me) {
-      if (me && me.role) { setTimeout(function () { if (!openPanel()) go("account"); }, delay || 0); return; }
-      go("account", delay);
-    }).catch(function () { go("account", delay); });
+      if (me && me.role) { setTimeout(function () { if (!openPanel()) go(home()); }, delay || 0); return; }
+      go(home(), delay);
+    }).catch(function () { go(home(), delay); });
   }
   function showMsg(form, text, kind) {
     var m = $(".msg", form); if (!m) return; m.textContent = text || ""; m.hidden = !text; m.className = "msg" + (kind ? " " + kind : "");
@@ -145,7 +182,7 @@
   function pwOk(s) { return s.length >= 8; }
   /* الهاتف: لا تركيز تلقائي على نموذج الدخول/التسجيل (يرفع لوحة المفاتيح ويقفز بالصفحة عن العنوان)؛ خطوة الرمز تُركَّز دائماً */
   function focusFirst(form) { var e = $("input", form); if (!e) return; if (e.name === "code" || (win.matchMedia && win.matchMedia("(min-width:900px)").matches)) e.focus(); }
-  function redirectTo(key) { try { return new URL(meta("sdp-url-" + key), location.href).href; } catch (e) { return ""; } }
+  function redirectTo(key) { try { return new URL(meta("sabyor-url-" + key), location.href).href; } catch (e) { return ""; } }
 
   /* عين كلمة المرور + أزرار OTP/الاجتماعي (تفويض نقر واحد على الحاوية) */
   var otpEmail = "", otpTimer = 0, otpMode = "signup";   // signup = تأكيد التسجيل · email = دخول برمز يصل للبريد
@@ -172,6 +209,8 @@
       if (PAGE === "register") showRegister(otpEmail); else if (otpMode === "email") showLoginOtp(otpEmail); else showLogin(otpEmail);
     } else if (act === "otp-resend") {
       resendOtp(b);
+    } else if (act === "geo-retry") {
+      var gf = $("form", app); if (gf) regGeo(gf);
     }
   }
   if (app) app.addEventListener("click", onClick);
@@ -221,7 +260,11 @@
       busy(form, true);
       req("/auth/v1/verify", { method: "POST", body: { type: otpMode, email: email, token: code } }).then(function (r) {
         busy(form, false);
-        if (r.ok && r.j && r.j.access_token) { save(fromToken(r.j, email), true); form.elements.code.value = ""; clearInterval(otpTimer); afterLogin(); return; }
+        if (r.ok && r.j && r.j.access_token) {
+          clearInterval(otpTimer); form.elements.code.value = "";
+          if (otpMode === "signup") { toLoginConfirmed(); return; }   // تأكيد تسجيل جديد ⇒ العودة إلى صفحة الدخول (لا جلسة محفوظة)
+          save(fromToken(r.j, email), true); afterLogin(); return;
+        }
         var c = codeOf(r);
         showMsg(form, errText(c === "rate_limit" || c === "network" ? c : "otp_invalid"), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
@@ -229,8 +272,14 @@
   }
 
   /* ───── الصفحات ───── */
+  /* بعد تأكيد بريد تسجيل جديد: لا دخول تلقائي، بل العودة إلى صفحة الدخول برسالة نجاح (الوجهة المطلوبة محفوظة في RTK) */
+  function toLoginConfirmed() { var u = meta("sabyor-url-login"); if (u) location.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "confirmed=1"; }
+  var CONFIRMED = false; try { CONFIRMED = new URLSearchParams(location.search).get("confirmed") === "1"; } catch (e) { CONFIRMED = false; }
   function showLogin(prefill) {
     var root = mount("t-login"); if (!root) return; var form = $("form", root);
+    var cn = $("[data-confirmed-note]", root); if (cn) cn.hidden = !CONFIRMED;
+    if (CONFIRMED) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* لا شيء */ } }
+    var sn = $("[data-sites-note]", root); if (sn) sn.hidden = RT !== "sites";   // جاء من «إنشاء متجر»: رسالة واضحة بأن الدخول أولاً
     initSocial(root);
     if (prefill) form.elements.email.value = prefill;
     focusFirst(form);
@@ -268,24 +317,96 @@
   }
   function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
 
+  /* ───── التسجيل: الاسم/الهاتف/اسم المتجر/البريد/الولاية/البلدية/كلمة المرور ─────
+     الحقول الجديدة تُرسَل مع signUp ضمن data (بيانات وصفية للمستخدم) فقط؛ كلمة المرور لا تُحفَظ في أي تخزين، ولا بيانات في الرابط.
+     قائمة الولايات/البلديات ملف ثابت من أصل الصفحة يُجلَب كسولاً هنا وحدها (meta sabyor-geo)؛ تُعرَض بلغة الصفحة وتُرسَل بالأسماء الفرنسية الموحَّدة. */
+  var LANG = meta("sabyor-lang") || "en", GEO = null, GEO_P = null, regDraft = {};
+  function loadGeo() {
+    if (GEO) return Promise.resolve(GEO);
+    if (GEO_P) return GEO_P;
+    var u = meta("sabyor-geo"); if (!u) return Promise.reject(new Error("geo"));
+    GEO_P = fetch(u, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) throw new Error("geo"); return r.json(); }).then(function (j) {
+      if (!j || !Array.isArray(j.w) || !j.w.length) throw new Error("geo");
+      GEO = j.w.map(function (w) { return { code: Number(w[0]), fr: String(w[1]), ar: String(w[2]), c: w[3].map(function (c) { return { fr: String(c[0]), ar: String(c[1]) }; }) }; });
+      return GEO;
+    }).catch(function (e) { GEO_P = null; throw e; });
+    return GEO_P;
+  }
+  function gl(o) { return LANG === "ar" ? o.ar : o.fr; }
+  function byName(form, n) { return form.querySelector('[name="' + n + '"]'); }
+  function clean(s) { return String(s).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim(); }
+  function latinDigits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); }); }
+  /* هاتف جزائري محمول: 05/06/07 + 8 أرقام (يقبل المسافات والنقاط والشرطات وأرقاماً عربية الشكل وبادئة +213/00213) ← يُعاد بصيغة 10 أرقام أو "" */
+  function normPhone(s) {
+    var d = latinDigits(s).replace(/[\s.\-()]/g, "").replace(/^(\+|00)213/, "");
+    if (/^[567]\d{8}$/.test(d)) d = "0" + d;
+    return /^0[567]\d{8}$/.test(d) ? d : "";
+  }
+  function fErr(form, name, key) {
+    var el = byName(form, name), p = doc.getElementById("e-" + name); if (!el || !p) return;
+    if (key) { p.textContent = tr("register.v." + name + "." + key); p.hidden = false; el.setAttribute("aria-invalid", "true"); }
+    else { p.textContent = ""; p.hidden = true; el.removeAttribute("aria-invalid"); }
+  }
+  function geoFail(form, on) { var g = $("[data-geo-err]", form); if (g) g.hidden = !on; }
+  function fillCommunes(form, w, pick) {
+    var cs = byName(form, "commune"), hint = doc.getElementById("h-commune"); if (!cs) return;
+    while (cs.options.length > 1) cs.remove(1);
+    if (w) {
+      w.c.map(function (c, i) { return { i: i, l: gl(c) }; }).sort(function (a, b) { return a.l.localeCompare(b.l, LANG === "ar" ? "ar" : "fr"); }).forEach(function (x) {
+        var o = doc.createElement("option"); o.value = String(x.i); o.textContent = x.l; cs.appendChild(o);
+      });
+      if (pick) cs.value = pick;
+    }
+    cs.disabled = !w; if (hint) hint.hidden = !!w;
+    cs.setAttribute("aria-describedby", w ? "e-commune" : "h-commune e-commune");
+  }
+  function regGeo(form) {
+    geoFail(form, false);
+    loadGeo().then(function (g) {
+      if (!form.isConnected) return;
+      var ws = byName(form, "wilaya"); if (ws.options.length > 1) return;
+      g.forEach(function (w) { var o = doc.createElement("option"); o.value = String(w.code); o.textContent = gl(w); ws.appendChild(o); });
+      if (regDraft.wilaya) { ws.value = regDraft.wilaya; fillCommunes(form, wilayaOf(ws.value), regDraft.commune); }
+    }).catch(function () { if (form.isConnected) geoFail(form, true); });
+  }
+  function wilayaOf(code) { if (!GEO) return null; for (var i = 0; i < GEO.length; i++) if (String(GEO[i].code) === String(code)) return GEO[i]; return null; }
+  function validateReg(form) {
+    var bad = [], v = { name: clean(val(form, "name")), rawPhone: val(form, "phone").trim(), shop: clean(val(form, "shop")), email: val(form, "email").trim(), pw: val(form, "password"), wilaya: val(form, "wilaya"), commune: val(form, "commune") };
+    v.phone = normPhone(v.rawPhone); v.w = wilayaOf(v.wilaya); v.c = v.w && /^\d+$/.test(v.commune) ? v.w.c[Number(v.commune)] : null;
+    function chk(n, key) { fErr(form, n, key); if (key) bad.push(n); }
+    chk("name", !v.name ? "req" : (v.name.length < 2 || v.name.length > 120 ? "bad" : ""));
+    chk("phone", !v.rawPhone ? "req" : (v.phone ? "" : "bad"));
+    chk("shop", !v.shop ? "req" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));
+    chk("email", !v.email ? "req" : (validEmail(v.email) ? "" : "bad"));
+    chk("wilaya", v.w ? "" : "req");
+    if (v.w) chk("commune", v.c ? "" : "req"); else fErr(form, "commune", "");   // البلدية معطَّلة قبل اختيار الولاية: الخطأ على الولاية وحدها
+    chk("password", !v.pw ? "req" : (pwOk(v.pw) ? "" : "bad"));
+    return { ok: !bad.length, first: bad[0], v: v };
+  }
   function showRegister(prefill) {
+    if (!SIGNUP) { mount("t-register-closed"); return; }   // محجوب: رسالة فقط، لا نموذج ولا طلب شبكة
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
     initSocial(root);
-    if (prefill) form.elements.email.value = prefill;
+    ["name", "phone", "shop", "email"].forEach(function (n) { if (regDraft[n]) byName(form, n).value = regDraft[n]; });
+    if (prefill) byName(form, "email").value = prefill;
+    regGeo(form);
     focusFirst(form);
+    var resetField = function (ev) { var t = ev.target; if (t && t.name && t.getAttribute && t.getAttribute("aria-invalid")) fErr(form, t.name, ""); };
+    form.addEventListener("input", resetField); form.addEventListener("change", resetField);
+    byName(form, "wilaya").addEventListener("change", function () { fillCommunes(form, wilayaOf(this.value)); fErr(form, "commune", ""); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); showMsg(form, "");
-      var email = val(form, "email").trim(), pw = val(form, "password"), pw2 = val(form, "password2");
-      if (!validEmail(email)) { showMsg(form, errText("validation"), "bad"); return; }
-      if (!pwOk(pw)) { showMsg(form, errText("weak_password"), "bad"); return; }
-      if (pw !== pw2) { showMsg(form, errText("mismatch"), "bad"); return; }
+      var res = validateReg(form), v = res.v;
+      if (!res.ok) { var f0 = byName(form, res.first); if (f0) f0.focus(); return; }
+      regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: String(v.w.code), commune: v.commune };   // بلا كلمة المرور
       busy(form, true);
-      /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP */
-      req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: { email: email, password: pw } }).then(function (r) {
+      /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP. الحقول الجديدة في data فقط (لا phone على مستوى الحساب كي لا يُنشأ تسجيل هاتفي) */
+      var body = { email: v.email, password: v.pw, data: { full_name: v.name, contact_phone: v.phone, store_name: v.shop, wilaya_code: v.w.code, wilaya: v.w.fr, commune: v.c.fr } };
+      req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: body }).then(function (r) {
         busy(form, false);
         var c = codeOf(r);
         /* رسالة محايدة: لا نكشف إن كان البريد مسجَّلاً مسبقاً — خطوة الرمز تظهر دائماً */
-        if (r.ok || (c === "generic" && r.j && /already|registered|exists/i.test(String(r.j.msg || r.j.message || r.j.error_code || "")))) { form.elements.password.value = ""; form.elements.password2.value = ""; showOtp(email, true); return; }
+        if (r.ok || (c === "generic" && r.j && /already|registered|exists/i.test(String(r.j.msg || r.j.message || r.j.error_code || "")))) { byName(form, "password").value = ""; showOtp(v.email, true); return; }
         showMsg(form, errText(c), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
     });
@@ -328,6 +449,7 @@
   /* صفحة التأكيد: تستقبل الرابط الاحتياطي في البريد وعودة الدخول الاجتماعي (رموز في الـfragment) */
   function pVerify() {
     var fr = takeFragment();
+    if (fr.access_token && fr.type === "signup") { toLoginConfirmed(); return; }   // رابط التأكيد في البريد (الاحتياطي) ⇒ صفحة الدخول أيضاً
     if (fr.access_token) {
       var s = fromToken({ access_token: fr.access_token, refresh_token: fr.refresh_token, expires_at: fr.expires_at, expires_in: fr.expires_in }, "");
       mount("t-verify-ok");
@@ -337,7 +459,7 @@
     mount("t-verify-bad");
   }
 
-  win.SDPAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
+  win.SabyorAuth = { api: API, tr: tr, errText: errText, session: session, rpc: rpc, signOut: signOut, current: current, codeOf: codeOf, go: go, goLogin: goLogin, rt: function () { return RT; }, afterLogin: afterLogin, openPanel: openPanel, meta: meta, mountTemplate: mount, showMsg: showMsg, busy: busy, val: val, validEmail: validEmail };
   var routes = { login: pLogin, register: pRegister, reset: pReset, verify: pVerify };
   if (routes[PAGE]) routes[PAGE]();
 })();

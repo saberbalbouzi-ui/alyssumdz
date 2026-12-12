@@ -37,6 +37,9 @@ pat = [
     [r"^تمت إضافة «(.*)» إلى السلة( ✓)?$", r"« ‹\1› » ajouté au panier\2"],
     [r"^مزيج (.+)$", r"Mélange \1"],
     [r"^✔ عسل (.+)$", r"✔ Miel \1"],
+    [r"^صورة (\d+)$", r"Image \1"],
+    [r"^رأي زبون (\d+)$", r"Avis client \1"],
+    [r"^مكوّن (\d+)$", r"Ingrédient \1"],
 ]
 if "--check" in sys.argv:
     ar = json.load(open(D + "ar-templates.json", encoding="utf-8")); miss = [a for a in ar if a not in ex and not any(re.search(p[0], a) for p in pat)]

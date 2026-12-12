@@ -51,9 +51,9 @@ ${rel.length ? `<div class="sd-box"><b>أدوات مرتبطة</b><div class="sd
   }
   function draw() {
     const host = $("studio-content"); if (!host) return; css();
-    if (!S.data) { host.innerHTML = `<div class="card"><h2>🎨 ستوديو ديزاين</h2><div class="sd-empty">${S.err ? "تعذّر تحميل قائمة الأدوات — أعد المحاولة بعد قليل." : "جارٍ التحميل…"}</div></div>`; return; }
+    if (!S.data) { host.innerHTML = `<div class="card"><h2>🎨 Sabyor Studio</h2><div class="sd-empty">${S.err ? "تعذّر تحميل قائمة الأدوات — أعد المحاولة بعد قليل." : "جارٍ التحميل…"}</div></div>`; return; }
     const t = S.id && byId(S.id);
-    host.innerHTML = `<div class="card"><h2>🎨 ستوديو ديزاين</h2>${t ? pageHtml(t) : `<div class="hint" style="margin:0 0 .6rem">كل أدوات الصور والتصميم في مكان واحد (${tools().length} أداة). اضغط أي أداة لتفتح صفحتها مباشرة، ومنها تفتحها في المحرّر.</div>${listHtml()}`}</div>`;
+    host.innerHTML = `<div class="card"><h2>🎨 Sabyor Studio</h2>${t ? pageHtml(t) : `<div class="hint" style="margin:0 0 .6rem">كل أدوات الصور والتصميم في مكان واحد (${tools().length} أداة). اضغط أي أداة لتفتح صفحتها مباشرة، ومنها تفتحها في المحرّر.</div>${listHtml()}`}</div>`;
     try { window.scrollTo({ top: 0 }); } catch (e) { }
   }
   /* «ابدأ الآن»: نافذة تحميل الصورة ثم الأداة على صورتك (أو نافذة الأداة الخاصة بها) */

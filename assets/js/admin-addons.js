@@ -11,7 +11,7 @@ const AdminAddons = (() => {
   const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
   const ver = () => { const u = typeof AdminUpdate !== "undefined" && AdminUpdate.current; if (u) return String(u); const h = document.querySelector(".top h1"); const m = h && /(\d+\.\d+\.\d+)/.exec(h.title || ""); return m ? m[1] : "1.0"; };
   const first = d => String(d || "").replace(/\s+/g, " ").trim();      /* النص كاملاً (يقصّه CSS بثلاثة أسطر ويظهر كاملاً في التلميح) فيبقى مطابقاً لترجمته الفرنسية */
-  const OPEN = { builder: () => go("builder"), smart: () => go("pbgen"), imggen: () => go("imggen"), checkout: () => go("checkout"), speed: () => go("speed"), agent: () => go("agent"), voice: () => go("agent"), ask: () => { try { AdminHelp.show(); } catch (e) { } }, cloner: () => { try { NAV().clone(); } catch (e) { } }, protect: () => NAV().app("protect"), floaters: () => NAV().app("floaters") };
+  const OPEN = { builder: () => go("builder"), smart: () => go("pbgen"), imggen: () => go("imggen"), checkout: () => go("checkout"), speed: () => go("speed"), naht: () => go("naht"), agent: () => go("agent"), voice: () => go("agent"), ask: () => { try { AdminHelp.show(); } catch (e) { } }, cloner: () => { try { NAV().clone(); } catch (e) { } }, protect: () => NAV().app("protect"), floaters: () => NAV().app("floaters") };
   function go(tab) { try { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'" + tab + "'")); Admin.tab(tab, b); } catch (e) { } }
 
   /* ── الكتالوج: إضافات المنصّة + أدوات ستوديو ديزاين ── */
@@ -23,7 +23,7 @@ const AdminAddons = (() => {
     return (S.tools || []).map(t => ({ id: "sd:" + t.id, n: t.name, d: t.tag || first(t.what), v: String(t.v || "1.0"), cat: "studio", g: t.g, free: t.needs === "free", pro: t.needs !== "free", open: () => { go("studio"); try { AdminStudio.open(t.id); } catch (e) { } } }));
   }
   const all = () => core().concat(studio());
-  const CATS = { core: "إضافات المنصّة", studio: "ستوديو ديزاين", dev: "إضافات المطوّرين" };
+  const CATS = { core: "إضافات المنصّة", studio: "Sabyor Studio", dev: "إضافات المطوّرين" };
   const inst = id => { const N = NAV(); return !N || N.installed(id); };
   const act = id => { const N = NAV(); return !N || N.usable(id); };
   async function loadTools() { if (S.tools) return; S.tools = []; try { const r = await fetch("assets/data/tools-catalog.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); S.tools = (j && j.tools) || []; } } catch (e) { } }

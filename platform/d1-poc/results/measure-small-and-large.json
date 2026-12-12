@@ -1,0 +1,546 @@
+[
+ {
+  "file": "store.db",
+  "file_bytes": 1536000,
+  "page_size": 4096,
+  "page_count": 375,
+  "freelist": 0,
+  "tables": {
+   "admin_kv": {
+    "rows": 9,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 45056,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "audit_log": {
+    "rows": 2045,
+    "columns": 7,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 118784,
+    "bytes_indexes": 32768,
+    "autoinc": false,
+    "fks": []
+   },
+   "customer_fails": {
+    "rows": 60,
+    "columns": 2,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "customer_sessions": {
+    "rows": 100,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 12288,
+    "bytes_indexes": 12288,
+    "autoinc": false,
+    "fks": []
+   },
+   "customers": {
+    "rows": 150,
+    "columns": 7,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 24576,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "orders": {
+    "rows": 500,
+    "columns": 22,
+    "foreign_keys": 0,
+    "indexes": 4,
+    "bytes_table": 266240,
+    "bytes_indexes": 73728,
+    "autoinc": false,
+    "fks": []
+   },
+   "presence": {
+    "rows": 30,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "promo_codes": {
+    "rows": 55,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 2,
+    "bytes_table": 4096,
+    "bytes_indexes": 8192,
+    "autoinc": false,
+    "fks": []
+   },
+   "questions": {
+    "rows": 47,
+    "columns": 8,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 12288,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "rl": {
+    "rows": 491,
+    "columns": 2,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 16384,
+    "bytes_indexes": 16384,
+    "autoinc": false,
+    "fks": []
+   },
+   "staff": {
+    "rows": 2,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "visits": {
+    "rows": 20041,
+    "columns": 5,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 561152,
+    "bytes_indexes": 266240,
+    "autoinc": false,
+    "fks": []
+   },
+   "webhook_log": {
+    "rows": 100,
+    "columns": 6,
+    "foreign_keys": 0,
+    "indexes": 0,
+    "bytes_table": 20480,
+    "bytes_indexes": 0,
+    "autoinc": false,
+    "fks": []
+   }
+  },
+  "indexes": [
+   {
+    "name": "visits_created",
+    "table": "visits",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "questions_open",
+    "table": "questions",
+    "partial": true,
+    "unique": true
+   },
+   {
+    "name": "orders_created",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "orders_phone",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "customer_fails_k",
+    "table": "customer_fails",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "audit_at",
+    "table": "audit_log",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "rl_k",
+    "table": "rl",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "promo_kind_uq",
+    "table": "promo_codes",
+    "partial": true,
+    "unique": true
+   },
+   {
+    "name": "orders_ip",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   }
+  ],
+  "totals": {
+   "tables": 13,
+   "columns": 90,
+   "rows": 23630,
+   "explicit_indexes": 9,
+   "foreign_keys": 0
+  }
+ },
+ {
+  "file": "shipping.sqlite",
+  "file_bytes": 311296,
+  "page_size": 4096,
+  "page_count": 76,
+  "freelist": 0,
+  "tables": {
+   "carrier_profiles": {
+    "rows": 2,
+    "columns": 3,
+    "foreign_keys": 1,
+    "indexes": 0,
+    "bytes_table": 126976,
+    "bytes_indexes": 0,
+    "autoinc": false,
+    "fks": [
+     "connection_id->user_carriers.id"
+    ]
+   },
+   "shipment_events": {
+    "rows": 750,
+    "columns": 6,
+    "foreign_keys": 1,
+    "indexes": 1,
+    "bytes_table": 69632,
+    "bytes_indexes": 40960,
+    "autoinc": true,
+    "fks": [
+     "shipment_id->shipments.id"
+    ]
+   },
+   "shipments": {
+    "rows": 250,
+    "columns": 11,
+    "foreign_keys": 1,
+    "indexes": 3,
+    "bytes_table": 32768,
+    "bytes_indexes": 20480,
+    "autoinc": true,
+    "fks": [
+     "connection_id->user_carriers.id"
+    ]
+   },
+   "user_carriers": {
+    "rows": 2,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 2,
+    "bytes_table": 4096,
+    "bytes_indexes": 8192,
+    "autoinc": true,
+    "fks": []
+   }
+  },
+  "indexes": [
+   {
+    "name": "ix_user_status",
+    "table": "shipments",
+    "partial": false,
+    "unique": false
+   }
+  ],
+  "totals": {
+   "tables": 4,
+   "columns": 31,
+   "rows": 1004,
+   "explicit_indexes": 1,
+   "foreign_keys": 3
+  }
+ },
+ {
+  "file": "store.db",
+  "file_bytes": 116252672,
+  "page_size": 4096,
+  "page_count": 28382,
+  "freelist": 0,
+  "tables": {
+   "admin_kv": {
+    "rows": 9,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 262144,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "audit_log": {
+    "rows": 200045,
+    "columns": 7,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 11382784,
+    "bytes_indexes": 2826240,
+    "autoinc": false,
+    "fks": []
+   },
+   "customer_fails": {
+    "rows": 60,
+    "columns": 2,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "customer_sessions": {
+    "rows": 9010,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 729088,
+    "bytes_indexes": 749568,
+    "autoinc": false,
+    "fks": []
+   },
+   "customers": {
+    "rows": 14999,
+    "columns": 7,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 2068480,
+    "bytes_indexes": 299008,
+    "autoinc": false,
+    "fks": []
+   },
+   "orders": {
+    "rows": 50000,
+    "columns": 22,
+    "foreign_keys": 0,
+    "indexes": 4,
+    "bytes_table": 27869184,
+    "bytes_indexes": 5255168,
+    "autoinc": false,
+    "fks": []
+   },
+   "presence": {
+    "rows": 30,
+    "columns": 3,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "promo_codes": {
+    "rows": 3014,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 2,
+    "bytes_table": 180224,
+    "bytes_indexes": 69632,
+    "autoinc": false,
+    "fks": []
+   },
+   "questions": {
+    "rows": 1007,
+    "columns": 8,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 172032,
+    "bytes_indexes": 77824,
+    "autoinc": false,
+    "fks": []
+   },
+   "rl": {
+    "rows": 491,
+    "columns": 2,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 16384,
+    "bytes_indexes": 16384,
+    "autoinc": false,
+    "fks": []
+   },
+   "staff": {
+    "rows": 2,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 4096,
+    "bytes_indexes": 4096,
+    "autoinc": false,
+    "fks": []
+   },
+   "visits": {
+    "rows": 1500041,
+    "columns": 5,
+    "foreign_keys": 0,
+    "indexes": 1,
+    "bytes_table": 42758144,
+    "bytes_indexes": 21463040,
+    "autoinc": false,
+    "fks": []
+   },
+   "webhook_log": {
+    "rows": 100,
+    "columns": 6,
+    "foreign_keys": 0,
+    "indexes": 0,
+    "bytes_table": 20480,
+    "bytes_indexes": 0,
+    "autoinc": false,
+    "fks": []
+   }
+  },
+  "indexes": [
+   {
+    "name": "visits_created",
+    "table": "visits",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "questions_open",
+    "table": "questions",
+    "partial": true,
+    "unique": true
+   },
+   {
+    "name": "orders_created",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "orders_phone",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "customer_fails_k",
+    "table": "customer_fails",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "audit_at",
+    "table": "audit_log",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "rl_k",
+    "table": "rl",
+    "partial": false,
+    "unique": false
+   },
+   {
+    "name": "promo_kind_uq",
+    "table": "promo_codes",
+    "partial": true,
+    "unique": true
+   },
+   {
+    "name": "orders_ip",
+    "table": "orders",
+    "partial": false,
+    "unique": false
+   }
+  ],
+  "totals": {
+   "tables": 13,
+   "columns": 90,
+   "rows": 1778808,
+   "explicit_indexes": 9,
+   "foreign_keys": 0
+  }
+ },
+ {
+  "file": "shipping.sqlite",
+  "file_bytes": 1912832,
+  "page_size": 4096,
+  "page_count": 467,
+  "freelist": 0,
+  "tables": {
+   "carrier_profiles": {
+    "rows": 2,
+    "columns": 3,
+    "foreign_keys": 1,
+    "indexes": 0,
+    "bytes_table": 126976,
+    "bytes_indexes": 0,
+    "autoinc": false,
+    "fks": [
+     "connection_id->user_carriers.id"
+    ]
+   },
+   "shipment_events": {
+    "rows": 9000,
+    "columns": 6,
+    "foreign_keys": 1,
+    "indexes": 1,
+    "bytes_table": 774144,
+    "bytes_indexes": 491520,
+    "autoinc": true,
+    "fks": [
+     "shipment_id->shipments.id"
+    ]
+   },
+   "shipments": {
+    "rows": 3000,
+    "columns": 11,
+    "foreign_keys": 1,
+    "indexes": 3,
+    "bytes_table": 311296,
+    "bytes_indexes": 188416,
+    "autoinc": true,
+    "fks": [
+     "connection_id->user_carriers.id"
+    ]
+   },
+   "user_carriers": {
+    "rows": 2,
+    "columns": 11,
+    "foreign_keys": 0,
+    "indexes": 2,
+    "bytes_table": 4096,
+    "bytes_indexes": 8192,
+    "autoinc": true,
+    "fks": []
+   }
+  },
+  "indexes": [
+   {
+    "name": "ix_user_status",
+    "table": "shipments",
+    "partial": false,
+    "unique": false
+   }
+  ],
+  "totals": {
+   "tables": 4,
+   "columns": 31,
+   "rows": 12004,
+   "explicit_indexes": 1,
+   "foreign_keys": 3
+  }
+ }
+]

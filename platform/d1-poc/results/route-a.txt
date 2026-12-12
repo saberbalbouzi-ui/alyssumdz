@@ -1,0 +1,7 @@
+{"src": "store.db", "statements_total": 178902, "statements_kept": 178876, "dropped": {"txn": 2, "pragma": 1, "ddl": 22}, "oversize": 1, "oversize_by_table": {"admin_kv": 1}, "sequences": {}, "data_sql_bytes": 15457068}
+{"src": "shipping.sqlite", "statements_total": 10016, "statements_kept": 10010, "dropped": {"txn": 2, "pragma": 1, "ddl": 5}, "oversize": 0, "oversize_by_table": {}, "sequences": {"user_carriers": 2, "shipments": 2500, "shipment_events": 7500}, "data_sql_bytes": 1453579}
+  }
+]
+🚣 178876 commands executed successfully.
+🚣 10010 commands executed successfully.
+ROUTE_A_SECONDS store=257 ship=18 total=278

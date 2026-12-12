@@ -1,0 +1,2127 @@
+{
+ "generated_from": "git HEAD working tree",
+ "sqlfiles": [
+  "platform/php-edition/shipping/schema.sqlite.sql",
+  "platform/php-edition/shipping/gateway/schema.sqlite.sql",
+  "platform/php-edition/shipping/schema.sql"
+ ],
+ "summary": {
+  "total": 175,
+  "static": 163,
+  "dynamic": 12,
+  "in_package": 131,
+  "by_verb": {
+   "PRAGMA": 6,
+   "CREATE": 3,
+   "ALTER": 6,
+   "SELECT": 76,
+   "INSERT": 26,
+   "DELETE": 15,
+   "UPDATE": 42,
+   "?": 1
+  },
+  "by_feature": {
+   "pragma": 6,
+   "partial_index": 2,
+   "create_table": 2,
+   "create_index": 3,
+   "alter_add_column": 6,
+   "delete": 15,
+   "upsert": 4,
+   "insert_or_ignore": 2,
+   "count_star": 15,
+   "order_by_limit": 13,
+   "like_wildcard": 5,
+   "subquery_limit_in": 1,
+   "strftime": 1,
+   "group_by_ordinal": 1,
+   "unixepoch_modifier": 1,
+   "sqlite_master": 2,
+   "string_concat_||": 1,
+   "trim_fn": 2,
+   "replace_fn": 1,
+   "join": 1
+  }
+ },
+ "statements": [
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 48,
+   "api": "exec",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 49,
+   "api": "exec",
+   "kind": "static",
+   "verb": "CREATE",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "partial_index",
+    "create_table",
+    "create_index"
+   ],
+   "sql": "CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY, page TEXT NOT NULL, vid TEXT, is_new INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS visits_created ON visits(created_at); CREATE TABLE IF NOT EXISTS presence (vid TEXT PRIMARY KEY, page TEXT NOT NULL, seen_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY, question TEXT NOT NULL, norm TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 1, pages TEXT NOT NULL DEFAULT '[]', lang TEXT, status TEXT NOT NULL DEFAULT 'new', last_at INTEGER NOT NULL); CREATE UNIQUE INDEX IF NOT EXISTS questions_open ON questions(norm) WHERE status = 'new'; CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, wilaya TEXT, commune TEXT, dtype TEXT, desk TEXT, items_text TEXT NOT NULL DEFAULT '', items TEXT NOT NULL DEFAULT '[]', subtotal REAL NOT NULL DEFAULT 0, fee REAL NOT NULL DEFAULT 0, total REAL NOT NULL DEFAULT 0, coupon TEXT, discount REAL NOT NULL DEFAULT 0, extra TEXT NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'nouvelle', note TEXT NOT NULL DEFAULT ''); CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at); CREATE INDEX IF NOT EXISTS orders_phone ON orders(phone, created_at); CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE, name TEXT NOT NULL, wilaya TEXT, commune TEXT, pass_hash TEXT NOT NULL, created_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS customer_sessions (token_hash TEXT PRIMARY KEY, customer_id INTEGER NOT NULL, created_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS customer_fails (phone TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS customer_fails_k ON customer_fails(phone, at); CREATE TABLE IF NOT EXISTS admin_kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS webhook_log (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, tracking TEXT, raw TEXT, result TEXT, payload TEXT); CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, phone TEXT NOT NULL, type TEXT NOT NULL, value REAL NOT NULL DEFAULT 0, min_order REAL NOT NULL DEFAULT 0, expires INTEGER NOT NULL, used_order TEXT, used_at INTEGER, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS staff (user TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', role TEXT NOT NULL, perms TEXT NOT NULL DEFAULT '[]', pass_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, totp TEXT, tstep INTEGER NOT NULL DEFAULT 0, rec TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, last_login INTEGER); CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, actor TEXT NOT NULL, role TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '{}'); CREATE INDEX IF NOT EXISTS audit_at ON audit_log(at); CREATE TABLE IF NOT EXISTS rl (k TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS rl_k ON rl(k, t);"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 73,
+   "api": "query",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA table_info(orders)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 74,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE orders ADD COLUMN customer_id INTEGER"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 75,
+   "api": "query",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA table_info(promo_codes)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 76,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE promo_codes ADD COLUMN kind TEXT"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 76,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE promo_codes ADD COLUMN product TEXT"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 76,
+   "api": "exec",
+   "kind": "static",
+   "verb": "CREATE",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "partial_index",
+    "create_index"
+   ],
+   "sql": "CREATE UNIQUE INDEX IF NOT EXISTS promo_kind_uq ON promo_codes(phone, kind) WHERE kind IS NOT NULL"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 77,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE orders ADD COLUMN ip_hash TEXT"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 77,
+   "api": "exec",
+   "kind": "static",
+   "verb": "CREATE",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "create_index"
+   ],
+   "sql": "CREATE INDEX IF NOT EXISTS orders_ip ON orders(ip_hash, created_at)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 78,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE orders ADD COLUMN ship_raw TEXT"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 78,
+   "api": "exec",
+   "kind": "static",
+   "verb": "ALTER",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "alter_add_column"
+   ],
+   "sql": "ALTER TABLE orders ADD COLUMN ship_at INTEGER"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 91,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT customer_id FROM customer_sessions WHERE token_hash = ? AND created_at > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 96,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "INSERT INTO customer_sessions (token_hash, customer_id, created_at) VALUES (?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 97,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM customer_sessions WHERE customer_id = ? AND created_at < ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 101,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT name, phone, wilaya, commune FROM customers WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 131,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "upsert"
+   ],
+   "sql": "INSERT INTO admin_kv (k, v, updated) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 132,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT v FROM admin_kv WHERE k = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 135,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "insert_or_ignore"
+   ],
+   "sql": "INSERT OR IGNORE INTO admin_kv (k, v, updated) VALUES (?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 143,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM rl WHERE k = ? AND t > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 145,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "INSERT INTO rl (k, t) VALUES (?, ?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 147,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM rl WHERE t < ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 148,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM presence WHERE seen_at < ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 149,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM visits WHERE created_at < ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 207,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM staff WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 211,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 6,
+   "features": [],
+   "sql": "INSERT INTO audit_log (at, actor, role, action, ref, detail) VALUES (?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 354,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE staff SET tstep = ?, rec = ? WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 359,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE staff SET last_login = ? WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 392,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE staff SET totp = ?, tstep = ?, rec = ? WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 400,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM admin_kv WHERE k = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 401,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE staff SET totp = NULL, tstep = 0, rec = '[]' WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 413,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT actor, role, action, detail, at FROM audit_log WHERE at > ? AND action IN ('order.status','order.call','order.edit','order.create','order.delete','login')‹($isAdmin ?›‹:› AND actor = ?‹)› ORDER BY at DESC LIMIT 20000"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 422,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT v FROM admin_kv WHERE k = 'callgoal'"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 423,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT actor, ref, at FROM audit_log WHERE action IN ('order.call','order.status') AND at > ? AND role <> '' ORDER BY at ASC LIMIT 50000"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 427,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT created_at FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 437,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "SELECT actor, detail, at FROM audit_log WHERE action = 'order.status' AND at > ?‹($isAdmin ?›‹:› AND actor = ?‹)›"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 448,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT user, name, role, perms, active, totp, created_at, last_login FROM staff ORDER BY created_at"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 452,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT at, actor, role, action, ref, detail FROM audit_log ORDER BY id DESC LIMIT 80"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 461,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 6,
+   "features": [],
+   "sql": "INSERT INTO staff (user, name, role, perms, pass_hash, created_at) VALUES (?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 471,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE staff SET ‹implode(›, ‹, $set)› WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 474,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE staff SET pass_hash = ? WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 475,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE staff SET totp = NULL, tstep = 0, rec = '[]' WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 476,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM staff WHERE user = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 485,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 4,
+   "features": [],
+   "sql": "INSERT INTO visits (page, vid, is_new, created_at) VALUES (?, ?, ?, ?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 492,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "upsert"
+   ],
+   "sql": "INSERT INTO presence (vid, page, seen_at) VALUES (?, ?, ?) ON CONFLICT(vid) DO UPDATE SET page = excluded.page, seen_at = excluded.seen_at"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 501,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT id, pages FROM questions WHERE norm = ? AND status = 'new'"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 505,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE questions SET count = count + 1, pages = ?, last_at = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 507,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 5,
+   "features": [],
+   "sql": "INSERT INTO questions (question, norm, pages, lang, last_at) VALUES (?, ?, ?, ?, ?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 533,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT phone FROM orders WHERE ip_hash = ? LIMIT 200"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 541,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM orders WHERE ip_hash = ? AND created_at > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 548,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT items FROM orders WHERE ip_hash = ? AND status <> 'annulee' AND created_at > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 552,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM orders WHERE phone = ? AND created_at > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 566,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 5,
+   "features": [],
+   "sql": "UPDATE promo_codes SET used_order = ?, used_at = ? WHERE code = ? AND used_order IS NULL AND expires > ? AND phone = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 572,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 18,
+   "features": [],
+   "sql": "INSERT INTO orders (id, created_at, name, phone, wilaya, commune, dtype, desk, items_text, items, subtotal, fee, total, coupon, discount, extra, customer_id, ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 575,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET note = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 587,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT 1 FROM customers WHERE phone = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 589,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 6,
+   "features": [],
+   "sql": "INSERT INTO customers (phone, name, wilaya, commune, pass_hash, created_at) VALUES (?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 597,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM customer_fails WHERE at < ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 598,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM customer_fails WHERE phone = ? AND at > ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 600,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT id, pass_hash FROM customers WHERE phone = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 602,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "INSERT INTO customer_fails (phone, at) VALUES (?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 610,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT id, created_at, items_text, total, status, note FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 622,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT pass_hash FROM customers WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 624,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE customers SET pass_hash = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 626,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE customers SET name = ?, wilaya = ?, commune = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 631,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM customer_sessions WHERE token_hash = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 641,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "like_wildcard"
+   ],
+   "sql": "SELECT id, phone, note, customer_id FROM orders WHERE (customer_id IS NULL OR customer_id = ?) AND (id = ? OR note LIKE ?) LIMIT 5"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 645,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET customer_id = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 656,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT * FROM promo_codes WHERE code = ? AND phone = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 670,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT * FROM promo_codes WHERE phone = ? AND kind = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 673,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 9,
+   "features": [
+    "insert_or_ignore"
+   ],
+   "sql": "INSERT OR IGNORE INTO promo_codes (code, phone, type, value, min_order, expires, created, kind, product) VALUES (?,?,?,?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 682,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM promo_codes WHERE phone = ? AND kind IS NOT NULL"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 693,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 7,
+   "features": [],
+   "sql": "INSERT INTO promo_codes (code, phone, type, value, min_order, expires, created) VALUES (?,?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 707,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "like_wildcard"
+   ],
+   "sql": "SELECT status, created_at, wilaya, commune, dtype, note, ship_raw, ship_at FROM orders WHERE note LIKE ? LIMIT 5"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 728,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT v FROM admin_kv WHERE k = 'webhook_secret'"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 750,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "like_wildcard"
+   ],
+   "sql": "SELECT id, status, note FROM orders WHERE note LIKE ? LIMIT 5"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 753,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT id, status, note FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 754,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE orders SET ship_raw = ?, ship_at = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 760,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET note = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 761,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET status = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 764,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 5,
+   "features": [],
+   "sql": "INSERT INTO webhook_log (ts, tracking, raw, result, payload) VALUES (?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 767,
+   "api": "exec",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "subquery_limit_in",
+    "order_by_limit",
+    "delete"
+   ],
+   "sql": "DELETE FROM webhook_log WHERE id NOT IN (SELECT id FROM webhook_log ORDER BY id DESC LIMIT 100)"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 777,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT v FROM admin_kv WHERE k = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 783,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "upsert"
+   ],
+   "sql": "INSERT INTO admin_kv (k, v, updated) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 789,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT * FROM orders ORDER BY created_at DESC LIMIT 2000"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 798,
+   "api": "query",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "like_wildcard",
+    "order_by_limit"
+   ],
+   "sql": "SELECT id, created_at, name, wilaya, commune, dtype, desk, items_text, status, note FROM orders WHERE status = 'confirmee' AND note NOT LIKE '%🗑%' AND note LIKE '%🚚%' AND created_at > ‹(time() - 30 * 86400)› AND (note NOT LIKE '%🧰%' OR note LIKE '%🧰@‹gmdate(›Y-m-d‹)›%') ORDER BY created_at DESC LIMIT 300"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 809,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT note FROM orders WHERE id = ? AND status IN ('confirmee','expediee')"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 813,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET note = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 822,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT status, note FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 835,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE orders SET ‹implode(›, ‹, $set)› WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 848,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 854,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT page, COUNT(*) c FROM presence WHERE seen_at > ? GROUP BY page"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 863,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM visits"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 864,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM visits WHERE is_new = 1"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 865,
+   "api": "query",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM visits WHERE created_at >= ‹$day0›"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 866,
+   "api": "closure",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT page k, COUNT(*) c FROM visits GROUP BY page"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 867,
+   "api": "closure",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT page k, COUNT(*) c FROM visits WHERE created_at >= ? GROUP BY page"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 868,
+   "api": "closure",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "strftime",
+    "group_by_ordinal",
+    "count_star",
+    "unixepoch_modifier"
+   ],
+   "sql": "SELECT strftime('%Y-%m-%d', created_at, 'unixepoch') k, COUNT(*) c FROM visits WHERE created_at > ? GROUP BY 1"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 872,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT * FROM questions WHERE status = 'new' ORDER BY count DESC, last_at DESC LIMIT 500"
+  },
+  {
+   "file": "platform/php-edition/api/index.php",
+   "line": 878,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE questions SET status = 'done' WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 25,
+   "api": "exec",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA foreign_keys = ON"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 26,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [
+    "sqlite_master"
+   ],
+   "sql": "SELECT name FROM sqlite_master WHERE type='table' AND name='user_carriers'"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 47,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT status FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 51,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE orders SET status = ? WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 88,
+   "api": "query",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT id, carrier_code, public_id, base_url, updated_at FROM user_carriers WHERE is_active=1 AND user_id=‹SHIPX_USER›"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 130,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM orders WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 145,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "like_wildcard",
+    "string_concat_||",
+    "trim_fn"
+   ],
+   "sql": "UPDATE orders SET note = TRIM(note || ' ' || ?) WHERE id = ? AND note NOT LIKE '%🚚%'"
+  },
+  {
+   "file": "platform/php-edition/shipping/integration.php",
+   "line": 156,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [
+    "replace_fn",
+    "trim_fn"
+   ],
+   "sql": "UPDATE orders SET note = TRIM(REPLACE(note, ?, '')) WHERE id = ?"
+  },
+  {
+   "file": "platform/php-edition/shipping/bootstrap.php",
+   "line": 21,
+   "api": "exec",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA foreign_keys = ON"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 31,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 6,
+   "features": [],
+   "sql": "UPDATE user_carriers SET credentials_enc=?, key_id=?, base_url=?, webhook_token_hash=?, is_active=1, updated_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 33,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM carrier_profiles WHERE connection_id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 37,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 9,
+   "features": [],
+   "sql": "INSERT INTO user_carriers (public_id,user_id,carrier_code,credentials_enc,key_id,base_url,webhook_token_hash,is_active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,1,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 45,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT * FROM user_carriers WHERE user_id=? AND carrier_code=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 53,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM user_carriers WHERE public_id=? AND is_active=1"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 59,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE user_carriers SET is_active=0, updated_at=? WHERE user_id=? AND carrier_code=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 80,
+   "api": "exec",
+   "kind": "dynamic",
+   "verb": "?",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "create_table"
+   ],
+   "sql": "‹$my ?›CREATE TABLE IF NOT EXISTS carrier_profiles (connection_id BIGINT UNSIGNED NOT NULL, profile_json MEDIUMTEXT NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (connection_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4‹:›CREATE TABLE IF NOT EXISTS carrier_profiles (connection_id INTEGER PRIMARY KEY, profile_json TEXT NOT NULL, updated_at TEXT NOT NULL)"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 89,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT profile_json FROM carrier_profiles WHERE connection_id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 101,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT id, carrier_code FROM user_carriers WHERE user_id=? AND is_active=1"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 121,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE carrier_profiles SET profile_json=?, updated_at=? WHERE connection_id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 122,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "INSERT INTO carrier_profiles (connection_id,profile_json,updated_at) VALUES (?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 129,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT id,user_id,carrier_code,credentials_enc,key_id FROM user_carriers"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ConnectionRepository.php",
+   "line": 132,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE user_carriers SET credentials_enc=?, key_id=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 22,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 7,
+   "features": [],
+   "sql": "INSERT INTO shipments (connection_id,user_id,order_ref,carrier_code,tracking,status,cod_amount,created_at) VALUES (?,?,?,?,NULL,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 25,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT tracking FROM shipments WHERE connection_id=? AND order_ref=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 31,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM shipments WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 32,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": true,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM shipments WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 33,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE shipments SET tracking=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 56,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT id,status,order_ref,carrier_code FROM shipments WHERE connection_id=? AND tracking=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 58,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT id,status,order_ref,carrier_code FROM shipments WHERE connection_id=? AND order_ref=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 62,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": true,
+   "params": 5,
+   "features": [],
+   "sql": "INSERT INTO shipment_events (shipment_id,raw_status,status,event_hash,created_at) VALUES (?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 66,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": true,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE shipments SET status=?, raw_status=?, last_event_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/src/ShippingService.php",
+   "line": 74,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": true,
+   "params": 3,
+   "features": [
+    "join",
+    "count_star",
+    "order_by_limit"
+   ],
+   "sql": "SELECT s.carrier_code AS carrier, e.raw_status AS raw, COUNT(*) AS n FROM shipment_events e JOIN shipments s ON s.id=e.shipment_id WHERE s.user_id=? AND e.status=? AND e.created_at >= ? GROUP BY s.carrier_code, e.raw_status ORDER BY n DESC LIMIT 50"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/bootstrap.php",
+   "line": 23,
+   "api": "exec",
+   "kind": "static",
+   "verb": "PRAGMA",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "pragma"
+   ],
+   "sql": "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/bootstrap.php",
+   "line": 24,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "sqlite_master"
+   ],
+   "sql": "SELECT name FROM sqlite_master WHERE name='gw_tenants'"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/admin.php",
+   "line": 14,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_plans SET price_dzd=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/admin.php",
+   "line": 15,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT t.id,t.name,t.email,t.plan,t.status,(SELECT COUNT(*) FROM gw_orders o WHERE o.tenant_id=t.id) AS orders FROM gw_tenants t"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/admin.php",
+   "line": 16,
+   "api": "query",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT tenant_id,day,kind,n FROM gw_usage ORDER BY day DESC LIMIT 60"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 76,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 2,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT * FROM gw_orders WHERE tenant_id=? AND reference=? ORDER BY id DESC LIMIT 1"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 81,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT carrier_code, public_id, updated_at FROM user_carriers WHERE user_id=? AND is_active=1"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 205,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 8,
+   "features": [],
+   "sql": "INSERT INTO gw_orders (tenant_id,courier,reference,tracking,status,via,request_hash,created_at,updated_at) VALUES (?,?,?,NULL,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 207,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 3,
+   "features": [],
+   "sql": "SELECT * FROM gw_orders WHERE tenant_id=? AND courier=? AND reference=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 213,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": false,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM gw_orders WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 226,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE gw_orders SET tracking=?, response_json=?, updated_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 247,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 3,
+   "features": [],
+   "sql": "SELECT * FROM gw_orders WHERE tenant_id=? AND courier=? AND tracking=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 277,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*) FROM user_carriers WHERE user_id=? AND is_active=1"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 300,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE gw_orders SET status=?, raw_status=?, updated_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 312,
+   "api": "query",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT plan FROM gw_tenants WHERE id=‹$tid›"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 316,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 3,
+   "features": [],
+   "sql": "SELECT * FROM gw_orders WHERE tenant_id=? AND courier=? AND tracking=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 325,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT * FROM gw_orders WHERE via='vault' AND tracking IS NOT NULL AND status NOT IN ('delivered','returned','cancelled') ORDER BY updated_at ASC LIMIT $syncLimit"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 332,
+   "api": "query",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 0,
+   "features": [],
+   "sql": "SELECT plan FROM gw_tenants WHERE id=‹(int)$row[›tenant_id‹]›"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/GatewayApp.php",
+   "line": 333,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_orders SET updated_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 15,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 5,
+   "features": [],
+   "sql": "INSERT INTO gw_tenants (name,email,plan,status,created_at) VALUES (?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 24,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 6,
+   "features": [],
+   "sql": "INSERT INTO gw_keys (tenant_id,prefix,key_hash,mode,label,created_at) VALUES (?,?,?,?,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 28,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_keys SET revoked_at=? WHERE id=? AND revoked_at IS NULL"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 29,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_tenants SET status=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 30,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_tenants SET plan=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 36,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM gw_keys WHERE key_hash=? AND revoked_at IS NULL"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 38,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM gw_tenants WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 40,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_keys SET last_used_at=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 45,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT * FROM gw_plans WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 51,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE gw_tenants SET webhook_url=?, webhook_secret_enc=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 54,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE gw_tenants SET webhook_url=NULL, webhook_secret_enc=NULL WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Tenants.php",
+   "line": 59,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "SELECT webhook_url, webhook_secret_enc FROM gw_tenants WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 18,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT n FROM gw_usage WHERE tenant_id=? AND day=? AND kind='order'"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 28,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 2,
+   "features": [
+    "count_star"
+   ],
+   "sql": "SELECT COUNT(*), MIN(t) FROM gw_rl WHERE k=? AND t>?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 30,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "INSERT INTO gw_rl (k,t) VALUES (?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 31,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "DELETE",
+   "in_package": false,
+   "params": 1,
+   "features": [
+    "delete"
+   ],
+   "sql": "DELETE FROM gw_rl WHERE t<?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 37,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 3,
+   "features": [
+    "upsert"
+   ],
+   "sql": "INSERT INTO gw_usage (tenant_id,day,kind,n) VALUES (?,?,?,1) ON CONFLICT(tenant_id,day,kind) DO UPDATE SET n=n+1"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Limiter.php",
+   "line": 43,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "SELECT kind,n FROM gw_usage WHERE tenant_id=? AND day=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 19,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "INSERT",
+   "in_package": false,
+   "params": 7,
+   "features": [],
+   "sql": "INSERT INTO gw_events (tenant_id,order_id,type,payload,state,attempts,next_at,created_at) VALUES (?,?,?,?,?,0,?,?)"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 28,
+   "api": "prepare",
+   "kind": "dynamic",
+   "verb": "SELECT",
+   "in_package": false,
+   "params": 1,
+   "features": [
+    "order_by_limit"
+   ],
+   "sql": "SELECT * FROM gw_events WHERE state='pending' AND next_at<=? ORDER BY id LIMIT $limit"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 32,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 1,
+   "features": [],
+   "sql": "UPDATE gw_events SET state='failed', last_error='no_webhook' WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 37,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 2,
+   "features": [],
+   "sql": "UPDATE gw_events SET state='sent', attempts=?, last_error=NULL WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 39,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 3,
+   "features": [],
+   "sql": "UPDATE gw_events SET state='failed', attempts=?, last_error=? WHERE id=?"
+  },
+  {
+   "file": "platform/php-edition/shipping/gateway/src/Dispatcher.php",
+   "line": 40,
+   "api": "prepare",
+   "kind": "static",
+   "verb": "UPDATE",
+   "in_package": false,
+   "params": 4,
+   "features": [],
+   "sql": "UPDATE gw_events SET attempts=?, next_at=?, last_error=? WHERE id=?"
+  }
+ ]
+}

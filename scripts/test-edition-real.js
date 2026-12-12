@@ -46,13 +46,13 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
   const { p, errs } = await open({ viewport: { width: 1280, height: 800 } });
   const vis = () => p.evaluate(() => { const v = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && (r.width > 0 || r.height > 0); }; return { groups: v(document.getElementById("nav-groups")), nav: [...document.querySelectorAll(".side-nav .nav-btn")].filter(v).map(b => (b.getAttribute("onclick") || "").slice(0, 40)), cls: document.documentElement.className.split(" ").filter(c => /^ed-/.test(c)), ed: AdminEdition.edition() }; });
   console.log("قبل:", JSON.stringify(await vis()).slice(0, 300));
-  await p.evaluate(() => Admin.tab("store", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'store'")))); await p.waitForTimeout(1500);
-  ok("البطاقة ظاهرة", await p.evaluate(() => !!document.querySelector('#stores-app input[name="stp-edition"]')));
+  await p.evaluate(() => Admin.tab("gset", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'gset'")))); await p.waitForTimeout(1500);
+  ok("البطاقة ظاهرة (في «إعدادات عامة»)", await p.evaluate(() => !!document.querySelector('#gset-app input[name="stp-edition"]')));
   await p.evaluate(() => document.querySelector('input[name="stp-edition"][value="design"]').click()); await p.waitForTimeout(1200);
   const d = await vis(); console.log("design:", JSON.stringify(d).slice(0, 500));
   ok("design: الصنف ed-design", d.cls.includes("ed-design"));
   ok("design: شريط المجموعات مخفي", d.groups === false);
-  ok("design: أزرار قليلة", d.nav.length > 0 && d.nav.length <= 8, d.nav.length);
+  ok("design: أزرار قليلة (≤10 بعد إضافة «SEO الموقع» و«إعدادات عامة» v1.89.1606)", d.nav.length > 0 && d.nav.length <= 10, d.nav.length);
   await p.evaluate(() => Admin.tab("team", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'team'")))); await p.waitForTimeout(2500);
   const tm = await p.evaluate(() => { const h = document.getElementById("rl"); return h ? h.textContent : ""; });
   ok("design: الفريق والأمان بلا أشياء المتجر (أمان فقط)", /المصادقة الثنائية/.test(tm) && !/فريق العمل|نشاط الفريق|الأهداف|الطلبات|سجلّ النشاط/.test(tm), tm.slice(0, 200));
