@@ -1,7 +1,0 @@
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:66: NOTICE:  trigger "saas_setting_log_immutable" for relation "public.saas_setting_log" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:75: NOTICE:  policy "saas admin read" for relation "public.saas_setting_defs" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:77: NOTICE:  policy "saas admin read" for relation "public.saas_setting_log" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:79: NOTICE:  policy "saas admin read" for relation "public.saas_site_setting_overrides" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:81: NOTICE:  policy "saas admin read" for relation "public.saas_setting_delivery" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:193: NOTICE:  trigger "saas_sites_demo_guard" for relation "public.saas_sites" does not exist, skipping
-psql:/home/user/alyssumdz/platform/supabase/shared-settings-test/out/apply.sql:203: NOTICE:  trigger "saas_customers_demo_guard" for relation "public.saas_customers" does not exist, skipping
