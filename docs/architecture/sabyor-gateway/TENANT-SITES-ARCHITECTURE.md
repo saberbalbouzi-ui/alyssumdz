@@ -14,7 +14,7 @@
 | منع تكرار النطاق | فهارس فريدة على `host` و`sub` (ترحيل §10) | `schema.sql` |
 | باقات | `saas_plans(plan, label, inactive_days, period_days, credits, price, active)` | حي |
 | دورة حياة + تنبيهات | `saas_lifecycle_run()` + `_saas_deadline()` + `_saas_queue()` + `saas_outbox` + قوالب `saas_settings.templates` + `warn_days [7,3,1]` و`delete_warn_days [7,1]` | `pg_get_functiondef` |
-| لوحة واحدة لكل العملاء | `admin.html` + `assets/js/admin-*.js` تصل الجميع عبر `shared-files.json` (477 مشترك، 3+ملفات `owner_only`، 4 `local`) | `shared-files.json` |
+| لوحة واحدة لكل العملاء | `admin.html` + `assets/js/admin-*.js` تصل الجميع عبر `shared-files.json` (478 مشترك، 3+ملفات `owner_only`، 4 `local`) | `shared-files.json` |
 | فصل هوية أليسوم عن العملاء | `owner_only` + `make-template.py` (قائمة `SCRUB` وفحص `bad` يفشل لو ظهر أثر للهوية) + `tests/package-audit.py` | `make-template.py` |
 | لوحة بهوية متجر العميل | `CONFIG.SITE.name/panelName/domain` في `config.js` (محلي لكل موقع)، و`CONFIG.SELLER` يُحذف من حزم العملاء | `config.js` |
 | نسخ اللوحة | `AdminEdition` (pro/basic/design/digital) | `admin-edition.js` |
