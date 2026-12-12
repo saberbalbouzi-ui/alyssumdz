@@ -418,7 +418,7 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'order_id', c.order_id, 'token', c.token, 'name', c.name, 'phone', c.phone, 'pack', c.pack,
-      'order_at', c.order_at, 'active', c.active,
+      'order_at', c.order_at, 'active', c.active, 'manual', c.order_id like 'manual-%',
       'days', (select count(*) from public.ruqya_fu_days d where d.case_id = c.id),
       'last_day', (select max(d.day) from public.ruqya_fu_days d where d.case_id = c.id),
       'submitted', (select count(*) from public.ruqya_fu_days d where d.case_id = c.id and d.status = 'submitted'),
@@ -441,6 +441,22 @@ begin
 end $$;
 revoke all on function public.ruqya_fu_case_id(text) from public, anon;
 grant execute on function public.ruqya_fu_case_id(text) to authenticated;
+
+-- إنشاء حالة يدوياً من الشيخ (بلا طلب): اسم المريض والباقة، ورمز الرابط يُولَّد تلقائياً. تظهر فوراً في «المتابعة» وتصلح للعرض.
+-- order_id بصيغة manual-<عشوائي> فلا تمسّها مزامنة الطلبات (التي تقرأ orders فقط وتطابق order_id)
+create or replace function public.ruqya_fu_create_case(p_name text, p_phone text default '', p_pack text default 'pack13') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c public.ruqya_fu_cases; n text := btrim(coalesce(p_name, ''));
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if char_length(n) < 1 or char_length(n) > 120 then raise exception 'bad_name'; end if;
+  if p_pack is null or p_pack not in ('pack4', 'pack13') then raise exception 'bad_pack'; end if;
+  insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at)
+    values ('manual-' || replace(gen_random_uuid()::text, '-', ''), n, left(btrim(coalesce(p_phone, '')), 20), p_pack, now()) returning * into c;
+  return jsonb_build_object('id', c.id, 'token', c.token, 'name', c.name, 'phone', c.phone, 'pack', c.pack, 'manual', true);
+end $$;
+revoke all on function public.ruqya_fu_create_case(text, text, text) from public, anon;
+grant execute on function public.ruqya_fu_create_case(text, text, text) to authenticated;
 
 -- تعريف خفيف للمريض (اسمه والباقة) لتحيّته؛ بلا هاتف ولا طلب
 create or replace function public.ruqya_fu_info(p_token text) returns jsonb

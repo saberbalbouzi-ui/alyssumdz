@@ -188,18 +188,38 @@ const AdminRuqya = (() => {
     try { await call("rpc/ruqya_fu_sync", { method: "POST", body: "{}" }); S.fu = await call("rpc/ruqya_fu_admin_cases", { method: "POST", body: "{}" }); }
     catch (e) { S.fuErr = e.message; S.fu = S.fu || []; }
   }
+  /* إنشاء صفحة متابعة يدوياً: اسم المريض (+ هاتف اختياري) والباقة، ثم «حفظ ونشر» فتصبح قابلة للعرض برابطها فوراً */
+  function fuFormHtml() {
+    if (!S.fuForm) return '<div style="margin:0 0 12px"><button class="btn" data-rq="funew">＋ صفحة متابعة جديدة</button></div>';
+    return '<div class="card" style="padding:14px;margin:0 0 12px"><h3 style="margin:0 0 8px">صفحة متابعة جديدة</h3>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">' +
+      '<div><label style="font-weight:700">اسم المريض</label><input id="fu-name" maxlength="120" placeholder="الاسم الكامل"></div>' +
+      '<div><label style="font-weight:700">الهاتف (اختياري)</label><input id="fu-phone" type="tel" dir="ltr" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX"></div>' +
+      '<div><label style="font-weight:700">الباقة</label><select id="fu-pack"><option value="pack13">الباقة الكاملة</option><option value="pack4">باقة الأدوية الأربعة</option></select></div></div>' +
+      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-rq="fusave">حفظ ونشر</button><button class="btn gray" data-rq="fucancel">إلغاء</button></div></div>';
+  }
+  async function fuCreate() {
+    const g = id => ($(id) || {}).value || "", name = g("fu-name").trim();
+    if (!name) { S.fuErr = "اكتب اسم المريض أولاً."; draw(); return; }
+    try {
+      const r = await call("rpc/ruqya_fu_create_case", { method: "POST", body: JSON.stringify({ p_name: name, p_phone: g("fu-phone").trim(), p_pack: g("fu-pack") || "pack13" }) });
+      S.fuForm = false; S.fuNewTok = r && r.token; S.fuErr = ""; await fuLoad(); draw();
+    } catch (e) { S.fuErr = e.message === "bad_name" ? "الاسم غير صالح." : e.message; draw(); }
+  }
   function fuHtml() {
     const L = S.fu || [];
-    let h = '<div class="hint" style="margin:0 0 10px">لكل طلب «باقة الأدوية الأربعة» أو «الباقة الكاملة» صفحة متابعة تُنشأ تلقائياً باسم صاحب الطلب، ولها رابط خاص يُرسل إليه فيتفاعل دون تسجيل. افتح كل صفحة وحدها لتردّ على ملاحظاته وتصادق على يومه.</div>';
+    let h = fuFormHtml() + '<div class="hint" style="margin:0 0 10px">لكل طلب «باقة الأدوية الأربعة» أو «الباقة الكاملة» صفحة متابعة تُنشأ تلقائياً باسم صاحب الطلب، ولها رابط خاص: انسخه وأرسله إليه بالطريقة التي تفضّلها (مسنجر أو غيره) فيتفاعل دون تسجيل. افتح كل صفحة وحدها لتردّ على ملاحظاته وتصادق على يومه.</div>';
     if (S.fuErr) h += '<div class="warn" style="margin:8px 0">' + esc(S.fuErr) + '</div>';
     if (!L.length) return h + '<div class="hint">لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.</div>';
     L.forEach(c => {
-      const url = fuUrl(c.token), wa = "https://wa.me/213" + String(c.phone || "").replace(/[^0-9]/g, "").replace(/^0/, "") + "?text=" + encodeURIComponent("السلام عليكم " + c.name + "، هذا رابط صفحة متابعتك الخاصة في البرنامج العلاجي. افتحه وتابع مراحل يومك وسجّل ملاحظاتك:\n" + url);
-      h += '<div class="rq-card' + (c.active ? "" : " rq-s-cancelled") + '"><div class="rq-top"><b>' + esc(c.name) + '</b><span class="rq-st">' + esc(FU_PACK[c.pack] || c.pack) + (c.active ? "" : " · الطلب ملغى") + '</span></div>' +
+      const url = fuUrl(c.token);
+      h += '<div class="rq-card' + (c.active ? "" : " rq-s-cancelled") + '"><div class="rq-top"><b>' + esc(c.name) + '</b><span class="rq-st">' + esc(FU_PACK[c.pack] || c.pack) + (c.manual ? " · يدوية" : "") + (c.active ? "" : (c.manual ? " · موقوفة" : " · الطلب ملغى")) + '</span></div>' +
+        (S.fuNewTok === c.token ? '<div class="hint" style="margin:6px 0;color:var(--g-mint,#2e7d32)">تم إنشاء الصفحة ونشرها: انسخ الرابط وأرسله للمريض.</div>' : '') +
         '<div class="rq-info"><div class="rq-r"><span>الهاتف</span><b><bdi dir="ltr">' + esc(c.phone || "—") + '</bdi></b></div>' +
         '<div class="rq-r"><span>أيام مسجّلة</span><b>' + esc(c.days) + '</b></div><div class="rq-r"><span>نقاط معتمدة</span><b>' + esc(c.points) + '</b></div>' +
         (Number(c.submitted) ? '<div class="rq-r"><span>بانتظار المصادقة</span><b>' + esc(c.submitted) + '</b></div>' : '') + (Number(c.unanswered) ? '<div class="rq-r"><span>ملاحظات بلا جواب</span><b>' + esc(c.unanswered) + '</b></div>' : '') + '</div>' +
-        '<div class="rq-acts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button><a class="btn gray" target="_blank" rel="noopener" href="' + wa + '">إرسال عبر واتساب</a></div></div>';
+        '<div class="rq-acts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button>' +
+          (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") + '</div></div>';
     });
     return h;
   }
@@ -263,6 +283,10 @@ const AdminRuqya = (() => {
     const b = e.target.closest && e.target.closest("[data-rq]"); if (!b || !$("ruqya-content") || !$("ruqya-content").contains(b)) return;
     const a = b.getAttribute("data-rq");
     if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); if (S.filter === "fu") { await fuLoad(); draw(); } }
+    else if (a === "funew") { S.fuForm = true; S.fuErr = ""; draw(); const i = $("fu-name"); if (i) i.focus(); }
+    else if (a === "fucancel") { S.fuForm = false; S.fuErr = ""; draw(); }
+    else if (a === "fusave") { b.disabled = true; await fuCreate(); }
+    else if (a === "fuoff") { try { await call("ruqya_fu_cases?id=eq." + encodeURIComponent(b.getAttribute("data-id")), { method: "PATCH", body: JSON.stringify({ active: b.getAttribute("data-v") === "1" }) }); await fuLoad(); draw(); } catch (er) { S.fuErr = er.message; draw(); } }
     else if (a === "fucopy") { const u = fuUrl(b.getAttribute("data-t")); try { await navigator.clipboard.writeText(u); b.textContent = "تم النسخ"; } catch (_) { try { window.prompt("انسخ الرابط", u); } catch (e2) { } } }
     else if (a === "imp") { const fi = $("rq-file"); if (fi) fi.click(); }
     else if (a === "pat") { e.preventDefault(); openPatient(b.getAttribute("data-id")); }

@@ -251,6 +251,19 @@ begin
   perform ck('الرمز لا يطابق رمز آخر: رمز أ لا يقرأ يوم ب', (select public.ruqya_fu_state(ta) ->> 'prog_day') is not null and (select count(*) from public.ruqya_fu_days where case_id = b_bk) <= 1);
   perform ck('الأدوار القديمة اختفت: لا دالة _fu_booking ولا جداول البوابة مطلوبة', not exists (select 1 from pg_proc where proname = '_fu_booking'));
   perform ck('الدوال الداخلية لا تُستدعى من الزائر', try('anon', '{"role":"anon"}', format('select public._fu_state(%s, current_date, false)', a_bk)) like 'permission denied%' and try('anon', '{"role":"anon"}', format('select public._fu_case(%L)', ta)) like 'permission denied%');
+  -- (11) إنشاء حالة يدوياً من الشيخ
+  o_sum := (select md5(string_agg(o::text, '|' order by id)) from public.orders o);
+  perform ck('create_case: لغير الشيخ ممنوعة', try('anon', '{"role":"anon"}', $q$select public.ruqya_fu_create_case('x', '', 'pack4')$q$) like 'permission denied%' and try('authenticated', ca, $q$select public.ruqya_fu_create_case('x', '', 'pack4')$q$) = 'forbidden');
+  perform ck('create_case: اسم فارغ/باقة غير صحيحة مرفوضان', try('authenticated', cs, $q$select public.ruqya_fu_create_case('   ', '', 'pack4')$q$) = 'bad_name' and try('authenticated', cs, $q$select public.ruqya_fu_create_case('س', '', 'pack7')$q$) = 'bad_pack'
+     and try('authenticated', cs, format('select public.ruqya_fu_create_case(%L, %L, %L)', repeat('a', 121), '', 'pack4')) = 'bad_name');
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_create_case('  مريض يدوي  ', '0552223344', 'pack13'); reset role;
+  perform ck('create_case: ينشئ حالة باسم منظَّف ورمز 64 خانة', j ->> 'name' = 'مريض يدوي' and j ->> 'token' ~ '^[0-9a-f]{64}$' and j ->> 'pack' = 'pack13' and (select count(*) from public.ruqya_fu_cases where order_id like 'manual-%') = 1, j::text);
+  perform ck('create_case: المريض يفتح الصفحة بالرمز فوراً', try('anon', '{"role":"anon"}', format('select public.ruqya_fu_info(%L)', j ->> 'token')) = 'OK' and (select public.ruqya_fu_info(j ->> 'token')) = jsonb_build_object('name', 'مريض يدوي', 'pack', 'pack13'));
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('create_case: المزامنة لا تعطّل ولا تحذف الحالة اليدوية', (select active from public.ruqya_fu_cases where order_id like 'manual-%') and (select count(*) from public.ruqya_fu_cases) = 5);
+  perform pg_temp_as('authenticated', cs); n := (select count(*) from jsonb_array_elements(public.ruqya_fu_admin_cases()) x where (x ->> 'manual')::boolean and x ->> 'name' = 'مريض يدوي'); reset role;
+  perform ck('admin_cases: تُعلَّم الحالة اليدوية manual وغيرها لا', n = 1 and (select count(*) from public.ruqya_fu_cases where order_id not like 'manual-%') = 4);
+  perform ck('create_case: لا يمسّ جدول orders', o_sum = (select md5(string_agg(o::text, '|' order by id)) from public.orders o), 'orders تغيّرت');
 end $T$;
 select (case when ok then 'PASS' else 'FAIL' end) || '  ' || name || case when ok then '' else '   ← ' || info end as r from t_res;
 select count(*) filter (where not ok) as failed, count(*) as total, (count(*) filter (where not ok) > 0) as bad from t_res \gset
