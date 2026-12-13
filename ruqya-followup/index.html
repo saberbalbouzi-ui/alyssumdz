@@ -92,7 +92,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .dt{display:flex;gap:8px;margin:4px 0 8px}.dt label{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700}.dt label.on{border-color:var(--g);background:var(--ok)}.dt label.off{opacity:.45;cursor:not-allowed}.dt input{accent-color:var(--g)}
 .ord{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}.ord .oh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.ord ul{margin:6px 0;padding-inline-start:20px}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr 1fr;gap:8px}.dt{flex-direction:column}}
-body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:none!important}#edtop{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 14px;background:#fff;border-bottom:1.5px solid var(--line);box-shadow:0 4px 18px rgba(20,40,30,.12)}#edtop .grow{flex:1}#edtop .btn{width:auto;padding:6px 18px;min-height:0}#edtop b{white-space:nowrap}#edtop #edst{font-size:.8rem;color:var(--mut)}#edtop #edst:empty{display:none}@media(max-width:560px){#edtop #edst{order:9;flex-basis:100%}}#edtop #edst.ok{color:var(--g)}#edtop #edst.err{color:#b3261e}
+body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:none!important}body.sheikh #az{display:none!important}#edtop{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 14px;background:#fff;border-bottom:1.5px solid var(--line);box-shadow:0 4px 18px rgba(20,40,30,.12)}#edtop .grow{flex:1}#edtop .btn{width:auto;padding:6px 18px;min-height:0}#edtop b{white-space:nowrap}#edtop #edst{font-size:.8rem;color:var(--mut)}#edtop #edst:empty{display:none}@media(max-width:560px){#edtop #edst{order:9;flex-basis:100%}}#edtop #edst.ok{color:var(--g)}#edtop #edst.err{color:#b3261e}
 #edhint{max-width:760px;margin:10px auto 0;padding:10px 16px;font-size:.85rem;color:var(--mut);line-height:1.7;background:#fff;border:1px dashed var(--line);border-radius:12px}
 .exe{outline:1.5px dashed rgba(46,125,50,0);border-radius:6px;cursor:text;min-width:1ch}.exe:hover{outline-color:rgba(46,125,50,.5);background:rgba(46,125,50,.06)}.exe:focus{outline:2px solid var(--g);background:#fff}
 .edbar{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:.78rem;color:var(--mut)}.edbar span{flex:1}.edbar button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:26px;cursor:pointer;line-height:1;padding:0;font:inherit}.st>.edbar{margin:0 0 4px}label.ex>.edbar{margin:0 8px 0 0}.smm{font-weight:800;padding:4px 0}
@@ -384,7 +384,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(EDIT){ if(ad) await startEdit(); else msg(ERR.forbidden, "err"); return; }
     if(ad){
       $("login").classList.add("hide"); $("so").classList.toggle("hide", !load());   // «خروج» لجلسة هذه الصفحة فقط؛ جلسة اللوحة تُغلق من اللوحة
-      A.adm = true; A.day = algiersToday();
+      A.adm = true; A.day = algiersToday(); document.body.classList.add("sheikh");   // وضع الشيخ: بلا قسم الأذكار (للمريض فقط)
       if(CT){   // رابط حالة بعينها: يفتحها الشيخ للرد والمصادقة
         try{ var ci = await rpc("ruqya_fu_case_id", { p_token: CT }); $("sub0").textContent = "وضع الشيخ: صفحة " + ci.name; aDraw(); await aOpen(ci.case_id); }catch(e){ msg(errTxt(e), "err"); }
         return; }

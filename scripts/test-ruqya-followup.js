@@ -198,6 +198,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   console.log("\n[7] وضع الشيخ");
   const cS = await mk(), pS = await cS.newPage(); watch(pS, "S"); await login(pS, "sheikh@test.local", "password3"); await pS.waitForSelector('[data-act="a-open"]');
   ok(/وضع الشيخ/.test(await pS.locator("body").innerText()), "وضع الشيخ يظهر لحساب الشيخ فقط");
+  ok(await pS.evaluate(() => { const a = document.getElementById("az"); return !a || getComputedStyle(a).display === "none"; }), "وضع الشيخ: قسم الأذكار مخفيّ (للمريض فقط)");
   ok((await pS.locator('.pt:not(.sp)[data-act="a-open"]').count()) === 1 && /بانتظار المصادقة/.test(await pS.locator('.pt:not(.sp)[data-act="a-open"]').innerText()) && /1 بلا جواب/.test(await pS.locator('.pt:not(.sp)[data-act="a-open"]').innerText()), "القائمة: مريض واحد بانتظار المصادقة وتعليق بلا جواب", await pS.locator('.pt:not(.sp)[data-act="a-open"]').innerText());
   { const sil = pS.locator("details.sil"); const n = await sil.count();
     if (n) { const g = await sil.evaluate((d) => ({ open: d.open, h: Math.round(d.getBoundingClientRect().height), sum: d.querySelector("summary").textContent, names: d.querySelectorAll(".sp").length })); ok(g.open === false && g.h < 70 && /^لم يبدؤوا في هذا اليوم \(\d+\)$/.test(g.sum) && g.names > 0, "«لم يبدؤوا» قائمة منسدلة مطويّة وفيها أسماء قابلة للفتح", g);
