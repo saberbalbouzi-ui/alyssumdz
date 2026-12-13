@@ -456,3 +456,7 @@ revoke all on function public.portal_account(boolean), public.portal_rename_site
 grant execute on function public.portal_account(boolean), public.portal_rename_site(uuid, text), public.saas_touch_activity(uuid, text), public.portal_site_lifecycle(uuid),
   public.portal_restore_site(uuid), public.saas_site_set_obligations(uuid, int), public.saas_tenant_lifecycle_run(timestamptz) to authenticated;   -- الأخيرتان: فحص الصلاحية داخل الدالة
 revoke all on function public.tenancy_resolve_label(text) from authenticated;                                                                          -- الموزّع بدور الخدمة فقط
+
+-- 16) دوال مساعدة غير مميّزة: تثبيت search_path (طُبّق حياً كترحيل tenancy_core_v1_search_path).
+alter function public._tenancy_events_immutable() set search_path = public;
+alter function public._tenancy_addr_format(text) set search_path = public;
