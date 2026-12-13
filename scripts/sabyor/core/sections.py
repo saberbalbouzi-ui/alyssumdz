@@ -108,7 +108,7 @@ def platform(c, A, ctx):
     pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in p["points"])
     return f'''<section class="sec band plat" id="platform" aria-labelledby="h-platform"><div class="wrap"><div class="plat-card rv">
 <div class="pl-copy"><span class="plat-badge">{esc(p["badge"])}</span><p class="eyebrow">{esc(p["eyebrow"])}</p><h2 class="h2" id="h-platform">{em(p["title"])}</h2><p class="lead">{esc(p["lead"])}</p>
-<div class="pl-hl rv"><span class="hl-badge">{esc(h["badge"])}</span><h3>{esc(h["t"])}</h3><p>{esc(h["d"])}</p></div>
+<div class="pl-hl rv"><span class="hl-badge">{esc(h["badge"])}</span><h3>{esc(h["t"])}</h3><p>{esc(h["d"])}</p><ul class="hl-chips">{"".join("<li>" + esc(x) + "</li>" for x in h["chips"])}</ul><p class="hl-all">{esc(h["all"])}</p></div>
 <ul class="checks">{pts}</ul>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
 <figure class="pl-fig pl-store"><img src="{A}img/plat-store.webp" width="860" height="615" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></figure></div></div></section>'''

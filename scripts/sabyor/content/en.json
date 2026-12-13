@@ -620,7 +620,13 @@
     "hl": {
       "badge": "Key feature",
       "t": "Advanced order form",
-      "d": "A smart order form built into order management, with colors and look you can customize to match your store's design."
+      "d": "A smart order form built into order management, with colors and look you can customize to match your store's design.",
+      "chips": [
+        "Smart landing pages",
+        "Ready-made sites",
+        "40+ ready-made add-ons"
+      ],
+      "all": "All ready from day one: no coding, no designer, and everything works together in one store."
     },
     "altCard": "An online store on a laptop and a phone: a home page with products and an “Order now” button"
   },

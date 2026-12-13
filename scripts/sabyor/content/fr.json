@@ -620,7 +620,13 @@
     "hl": {
       "badge": "Fonction clé",
       "t": "Formulaire de commande avancé",
-      "d": "Un formulaire de commande intelligent, intégré à la gestion des commandes, dont les couleurs et l'apparence se personnalisent pour s'accorder au design de votre boutique."
+      "d": "Un formulaire de commande intelligent, intégré à la gestion des commandes, dont les couleurs et l'apparence se personnalisent pour s'accorder au design de votre boutique.",
+      "chips": [
+        "Pages d’atterrissage intelligentes",
+        "Sites prêts à l’emploi",
+        "Plus de 40 modules prêts à l’emploi"
+      ],
+      "all": "Tout est prêt dès le premier jour : sans code ni graphiste, et tout fonctionne ensemble dans une seule boutique."
     },
     "altCard": "Une boutique en ligne sur ordinateur et téléphone : une page d’accueil avec des produits et un bouton « Commander »"
   },
