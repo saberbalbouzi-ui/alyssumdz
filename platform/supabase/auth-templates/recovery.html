@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Reset your password · إعادة تعيين كلمة المرور · Réinitialisation</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;">
+<!--
+  قالب بريد «Reset password» (Supabase Auth recovery) — ثلاث لغات في رسالة واحدة.
+  الزر والرابط يستعملان {{ .ConfirmationURL }} فقط: صفحة /account/reset/ تقرأ الجلسة من الرابط (type=recovery) ولا تطلب رمزاً.
+  لا JS ولا صور ولا موارد خارجية؛ أنماط مضمَّنة لتوافق عملاء البريد. الأزرار الأساسية ليمونية (#effe17) بنص #1f2123.
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e5ea;border-radius:14px;">
+<tr><td style="padding:22px 28px;background:#14161a;border-radius:14px 14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;letter-spacing:1px;color:#effe17;">SABYOR</td></tr>
+<tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;color:#14161a;">
+
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">Reset your password</p>
+<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#4b5563;">We received a request to reset your password. Use the button below to choose a new one.</p>
+
+<p style="margin:0 0 20px;text-align:center;">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;border-radius:14px;background:#effe17;color:#1f2123;font-size:16px;font-weight:700;text-decoration:none;">Reset password · Réinitialiser · إعادة التعيين</a>
+</p>
+
+<p style="margin:0 0 20px;font-size:13px;color:#6b7280;">If you did not ask for this, ignore this message: your password stays the same.</p>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:0 0 18px;">
+
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">Réinitialisez votre mot de passe</p>
+<p style="margin:0 0 6px;font-size:15px;line-height:1.55;color:#4b5563;">Nous avons reçu une demande de réinitialisation de votre mot de passe. Utilisez le bouton ci-dessus pour en choisir un nouveau. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.</p>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:18px 0;">
+
+<div dir="rtl" style="text-align:right;">
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;">إعادة تعيين كلمة المرور</p>
+<p style="margin:0 0 6px;font-size:15px;line-height:1.7;color:#4b5563;">وصلنا طلب لإعادة تعيين كلمة مرورك. استعمل الزر أعلاه لاختيار كلمة مرور جديدة. وإن لم تطلب ذلك فتجاهل هذه الرسالة، فكلمة مرورك لن تتغيّر.</p>
+</div>
+
+<hr style="border:0;border-top:1px solid #e1e5ea;margin:18px 0;">
+
+<p style="margin:0 0 4px;font-size:13px;line-height:1.55;color:#6b7280;">If the button does not work, open this link / Si le bouton ne fonctionne pas, ouvrez ce lien / إن لم يعمل الزر افتح هذا الرابط:</p>
+<p style="margin:0 0 22px;font-size:13px;line-height:1.55;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#2563eb;">{{ .ConfirmationURL }}</a></p>
+
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
