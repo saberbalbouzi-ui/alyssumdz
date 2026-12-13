@@ -9,7 +9,7 @@ import json
 import posixpath
 
 from .config import API_URL, API_KEY, NAME, SOCIAL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to
-from .components import esc, rel, logo_mk, FAV
+from .components import esc, rel, brand_img, icon_links
 from .account import SPRITE, _ic, _csp, ORDER, NOSCRIPT, acct_url
 
 # رموز الصفحة (viewBox 24؛ خطّية بـcurrentColor). تُحقن مرة واحدة وتُستدعى بـ<use href="#w-…"> من HTML ومن JS.
@@ -55,8 +55,8 @@ def _w(name, cls="wi"):
     return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#w-{name}"/></svg>'
 
 def _brand(href, label, A):
-    """شعار Sabyor: سداسي + «Sabyor» + «Sabyor» (لاتيني دائماً، LTR)."""
-    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{logo_mk(A)}<span class="wm"><b>SABYOR</b><i>COMMERCE</i></span></a>'
+    """شعار Sabyor: الكلمة الشعارية (صورة) + «COMMERCE» (لاتيني دائماً، LTR)."""
+    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}<span class="wm"><i>COMMERCE</i></span></a>'
 
 def _chrome(page, lang, current):
     """مكوّنات القشرة المشتركة: (A, L, home_rel, account, menu قائمة الحساب، bar الشريط السفلي، metas، i18n، lang-chips، theme-chips)."""
@@ -96,7 +96,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 <meta name="theme-color" content="#060b0c">
 <meta name="color-scheme" content="dark light">
 {k["mt"]}
-{FAV(A)}
+{icon_links(A)}
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <script src="{A}js/portal-theme.js?v={ver_acct}"></script>
 <link rel="stylesheet" href="{A}css/workspace.css?v={ver_acct}">

@@ -125,6 +125,8 @@ _t = re.sub(r"<!--RUQYA:start-->.*?<!--RUQYA:end-->\n?", "", _t, flags=re.S); _t
 for _f in ("assets/js/admin-waqs.js", "assets/js/admin-waqs-lib.js", "assets/js/admin-waqs-inbox.js", "supabase/owner-inbox.sql", "supabase/owner-inbox-ingest.sql", "supabase/tests/owner-inbox-test.sql", "assets/js/admin-ruqya.js", "assets/data/ruqya-avis.json", "assets/data/names-fr.json", "supabase/ruqya.sql"): (OUT / _f).unlink(missing_ok=True)
 # ملفات قاعدة البيانات الخاصة بمزوّد المنصة/صاحب الموقع لا تدخل حزمة العميل (apply-pending يحوي بريد المالك، وhub.sql لمشروع المزوّد)
 for _f in ("supabase/apply-pending.sql", "supabase/hub.sql"): (OUT / _f).unlink(missing_ok=True)
+# متابعة حالة مرضى الرقية (ruqya_fu_*) خاصة بالمالك: SQL واختباراته لا تصل أي حزمة عميل
+for _f in ("supabase/ruqya-followup.sql", "supabase/ruqya-followup-v2-migrate.sql", "supabase/tests/ruqya-followup-stubs.sql", "supabase/tests/ruqya-followup-test.sql", "supabase/tests/ruqya-followup-test.sh"): (OUT / _f).unlink(missing_ok=True)
 # دالتا ruqya_lookup وruqya_book في hardening-v01b.sql وسطر ruqya في اختبار RLS: تُحذفان من حزمة العميل (الرقية للبائع فقط)
 _hs = OUT / "supabase/hardening-v01b.sql"
 if _hs.exists():

@@ -6,7 +6,7 @@ import hashlib, os
 from urllib.parse import urlparse
 
 from .config import HERE, NAME, API_URL, API_KEY
-from .components import esc
+from .components import esc, icon_links
 
 ENABLED = os.environ.get("SABYOR_DASHBOARD", "1") == "1"
 ENV_LABEL = os.environ.get("SABYOR_ENV_LABEL", "")
@@ -43,7 +43,7 @@ def render_dashboard(ver):
 <meta name="theme-color" content="#080e10">
 <meta name="color-scheme" content="dark">
 {metas}
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png"><link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+{icon_links('../assets/')}
 <link rel="preload" href="../assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/dashboard.css?v={ver}">
 </head>

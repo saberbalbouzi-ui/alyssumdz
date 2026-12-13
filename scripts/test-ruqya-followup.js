@@ -19,9 +19,7 @@ process.on("exit", dbStop);
 
 /* ---------- المستخدمون التجريبيون ---------- */
 const USERS = {
-  "a@test.local": { pw: "password1", sub: crypto.randomUUID() },       // مريض مربوط
-  "u@test.local": { pw: "password2", sub: crypto.randomUUID() },       // حساب غير مربوط
-  "sheikh@test.local": { pw: "password3", sub: crypto.randomUUID() }   // الشيخ
+  "sheikh@test.local": { pw: "password3", sub: crypto.randomUUID() }   // الشيخ فقط: المرضى بلا حسابات (رابط خاص)
 };
 const tokOf = (e) => "tok." + Buffer.from(JSON.stringify({ sub: USERS[e].sub, email: e })).toString("base64url");
 const ANON = "anon-key";
@@ -79,7 +77,10 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const psql = (f) => sh(`su postgres -c "${BIN}/psql -h ${DIR} -p ${DB_PORT} -d postgres -q -v ON_ERROR_STOP=1 -f ${f}"`);
   psql(path.join(ROOT, "platform/supabase/tests/ruqya-followup-stubs.sql")); psql(path.join(ROOT, "platform/supabase/ruqya-followup.sql"));
   pool = new pg.Pool({ host: DIR, port: DB_PORT, user: "postgres", database: "postgres", max: 4 });
-  await pool.query("insert into public.ruqya_portal_accounts values ($1, (select id from public.ruqya_bookings where phone = '0551110001'), 'email')", [USERS["a@test.local"].sub]);
+  const SHEIKH = { role: "authenticated", claims: { sub: USERS["sheikh@test.local"].sub, email: "sheikh@test.local", role: "authenticated" } };
+  const syn = await asRole(SHEIKH, (c) => c.query("select public.ruqya_fu_sync() as r")); const SYNC1 = syn.rows[0].r;
+  const CASES = {}; (await pool.query("select token, name, pack, active, order_id from public.ruqya_fu_cases")).rows.forEach((r) => { CASES[r.order_id] = r; });
+  const TOK_A = CASES["o-a"].token, TOK_B = CASES["o-b"].token, TOK_D = CASES["o-d"].token;
   await new Promise((r) => server.listen(WEB_PORT, "127.0.0.1", r));
 
   const br = await chromium.launch(), errs = [];
@@ -108,18 +109,26 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.click('.azc[data-id="salat"]'); ok((await pA.locator(".azc.on svg").count()) === 1, "أيقونة غير معرّفة (Prayer) تسقط إلى أيقونة افتراضية كما في الأصل");
   await pA.click(".azx");
 
-  /* ===== 2) الدخول ===== */
-  console.log("\n[2] الدخول بالبريد وكلمة المرور");
-  await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "wrongpass1"); await pA.click("#bgo"); await pA.waitForSelector("#msg .err");
-  ok(/غير صحيحة/.test(await txt(pA, "#msg")), "كلمة مرور خاطئة ← رسالة عربية واضحة", await txt(pA, "#msg"));
+  /* ===== 2) الدخول بالرابط الخاص (بلا تسجيل مريض) ===== */
+  console.log("\n[2] الرابط الخاص بلا تسجيل");
+  ok(SYNC1 && Number(SYNC1.created) === 3, "المزامنة أنشأت ثلاث حالات من الطلبات (pack4/pack13، بما فيها الملغى)", JSON.stringify(SYNC1));
+  ok(!!CASES["o-a"] && !!CASES["o-b"] && !CASES["o-c"] && !CASES["o-e"], "الحالات من طلبات الباقتين فقط: لا حالة لطلب زيت التدليك ولا للبنود المعطوبة");
+  ok(CASES["o-b"].pack === "pack13", "طلب فيه الباقتان ← الباقة الكاملة 13", CASES["o-b"].pack);
+  ok(CASES["o-d"].active === false, "الطلب الملغى ← رابط غير فعّال");
+  ok(/^[0-9a-f]{64}$/.test(TOK_A) && TOK_A !== TOK_B, "الرمز 64 خانة سداسية ومختلف لكل حالة");
+  ok(/افتح رابط متابعتك الخاص/.test(await txt(pA, "#nolink")) && (await pA.locator("#login:not(.hide)").count()) === 1, "بلا رمز: رسالة «افتح رابطك» + دخول الشيخ فقط");
+  ok((await pA.locator("#tup, #bg, #bfg, #tin").count()) === 0, "لا تسجيل ولا Google ولا نسيت كلمة المرور في الصفحة");
+  await pA.fill("#em", "sheikh@test.local"); await pA.fill("#pw", "wrongpass1"); await pA.click("#bgo"); await pA.waitForSelector("#msg .err");
+  ok(/غير صحيحة/.test(await txt(pA, "#msg")), "كلمة مرور خاطئة للشيخ ← رسالة عربية واضحة", await txt(pA, "#msg"));
   await pA.fill("#em", "bad"); await pA.click("#bgo"); ok(/بريداً صحيحاً/.test(await txt(pA, "#msg")), "بريد غير صالح مرفوض قبل الإرسال");
-  await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "short"); await pA.click("#bgo"); ok(/8 أحرف/.test(await txt(pA, "#msg")), "كلمة مرور قصيرة مرفوضة");
-  await pA.click("#tup"); await pA.fill("#em", "new@test.local"); await pA.fill("#pw", "password9"); await pA.click("#bgo"); await pA.waitForSelector("#msg .ok");
-  ok(/رابط التأكيد/.test(await txt(pA, "#msg")), "إنشاء حساب ← رسالة تأكيد البريد (بلا جلسة)");
-  await pA.click("#tup"); await pA.fill("#em", "a@test.local"); await pA.fill("#pw", "password1"); await pA.click("#tup"); await pA.click("#tup");
-  await pA.click("#tin"); await pA.fill("#pw", "password1"); await pA.click("#bgo");
-  await pA.waitForSelector(".st");
-  ok(await pA.locator("#login.hide").count() === 1, "تسجيل الدخول يُخفي النموذج");
+  await pA.goto(URL_ + "?c=" + "a".repeat(64)); await pA.waitForSelector("#unlinked:not(.hide)");
+  ok(/الرابط غير صالح/.test(await txt(pA, "#unlinked")) && (await pA.locator("#app:not(.hide)").count()) === 0, "رمز غير موجود ← «الرابط غير صالح» بلا برنامج");
+  await pA.goto(URL_ + "?c=" + TOK_D); await pA.waitForSelector("#unlinked:not(.hide)");
+  ok(/الرابط غير صالح/.test(await txt(pA, "#unlinked")), "رابط طلب ملغى ← غير صالح");
+  await pA.goto(URL_ + "?c=" + "xyz"); await pA.waitForTimeout(400); ok((await pA.locator(".st").count()) === 0, "رمز بصيغة خاطئة لا يفتح شيئاً");
+  await pA.goto(URL_ + "?c=" + TOK_A); await pA.waitForSelector(".st");
+  ok((await pA.locator("#login:not(.hide)").count()) === 0 && (await pA.locator("#so:not(.hide)").count()) === 0, "المريض بالرابط: لا نموذج دخول ولا زر خروج");
+  ok(/مريض أ/.test(await txt(pA, "#sub0")), "تحية باسم صاحب الطلب", await txt(pA, "#sub0"));
 
   /* ===== 3) البرنامج والسلسلة ===== */
   console.log("\n[3] مراحل البرنامج");
@@ -134,8 +143,11 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.click('.st[data-k="fajr"] [data-act="open"][data-s="done"]'); await pA.waitForSelector("#edt");
   ok(/^\d\d:\d\d$/.test(await pA.inputValue("#edt")), "حقل الساعة مملوء بالوقت الحالي", await pA.inputValue("#edt"));
   await pA.click('[data-act="pick"][data-s="missed"]'); ok((await pA.locator("#edt").count()) === 0, "«لم أنجزها» تُخفي حقل الساعة");
-  await pA.click('[data-act="pick"][data-s="done"]'); await pA.fill("#edt", "23:59"); await pA.click('[data-act="save"]'); await pA.waitForSelector("#msg .err");
-  ok(/لم تحن بعد/.test(await txt(pA, "#msg")), "ساعة مستقبلية مرفوضة برسالة عربية", await txt(pA, "#msg"));
+  await pA.click('[data-act="pick"][data-s="done"]');
+  const nA = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Algiers" })), fm = nA.getHours() * 60 + nA.getMinutes() + 20;   // ساعة بعد 20 دقيقة (الخادم يسمح بسماح 5 دقائق)
+  if(fm < 1440){ await pA.fill("#edt", String(Math.floor(fm / 60)).padStart(2, "0") + ":" + String(fm % 60).padStart(2, "0")); await pA.click('[data-act="save"]'); await pA.waitForSelector("#msg .err");
+    ok(/لم تحن بعد/.test(await txt(pA, "#msg")), "ساعة مستقبلية مرفوضة برسالة عربية", await txt(pA, "#msg")); }
+  else ok(true, "ساعة مستقبلية مرفوضة (تُختبر في SQL: لا مستقبل ممكن قبيل منتصف الليل)");
   await pA.click('[data-act="pick"][data-s="postponed"]'); await pA.fill("#edt", "23:00"); await pA.click('[data-act="save"]'); await pA.waitForSelector('.st[data-k="fajr"].postponed');
   ok(/مؤجّلة · 23:00/.test(await pA.locator('.st[data-k="fajr"]').innerText()), "مرحلة مؤجّلة بساعتها");
   ok((await pA.locator('.st[data-k="azkar_am"] [data-act="open"]').count()) === 3, "المؤجَّلة تفتح التالية");
@@ -232,8 +244,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pS.fill('textarea[data-tx="page_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok"); await pA.reload(); await pA.waitForSelector(".st");
   ok(await txt(pA, "h1") === "متابعة الحالة", "إفراغ الخانة يستعيد النص الأصلي");
   /* غير الشيخ لا يملك المحرّر */
-  const wr = await pA.evaluate(async () => { const t = JSON.parse(localStorage.getItem("alyssum_pt_session")).access_token; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_stages?key=eq.fajr", { method: "PATCH", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ title: "اختراق" }) }); return { s: r.status, b: await r.json().catch(() => null) }; });
-  ok(Array.isArray(wr.b) ? wr.b.length === 0 : wr.s >= 400, "مريض يحاول تعديل مراحل البرنامج مباشرة: لا أثر (RLS)", JSON.stringify(wr));
+  const wr = await pA.evaluate(async () => { const t = CONFIG.SUPABASE_ANON_KEY; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_stages?key=eq.fajr", { method: "PATCH", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ title: "اختراق" }) }); return { s: r.status, b: await r.json().catch(() => null) }; });
+  ok(Array.isArray(wr.b) ? wr.b.length === 0 : wr.s >= 400, "صاحب رابط يحاول تعديل مراحل البرنامج مباشرة: لا أثر (RLS)", JSON.stringify(wr));
   ok((await pool.query("select title from public.ruqya_fu_stages where key = 'fajr'")).rows[0].title === "صلاة الفجر في وقتها مع المداومة", "عنوان الفجر لم يتغيّر في القاعدة");
 
   /* ===== 8ب) المتجر المصغّر: سلة بالأعلى + ولايات نموذج الطلب + واتساب ===== */
@@ -296,8 +308,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   /* خصوصية الطلبات */
   const rd = await pB.evaluate(async () => { const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY } }); return { s: r.status, b: await r.text() }; });
   ok(rd.s >= 400 || rd.b === "[]", "الزائر لا يقرأ الطلبات مباشرة", rd.s + " " + rd.b.slice(0, 60));
-  const rp = await pA.evaluate(async () => { const t = JSON.parse(localStorage.getItem("alyssum_pt_session")).access_token; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t } }); return { s: r.status, b: await r.text() }; });
-  ok(rp.s >= 400 || rp.b === "[]", "المريض العادي لا يقرأ طلبات الآخرين (RLS)", rp.s + " " + rp.b.slice(0, 60));
+  const rp = await pA.evaluate(async () => { const t = CONFIG.SUPABASE_ANON_KEY; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t } }); return { s: r.status, b: await r.text() }; });
+  ok(rp.s >= 400 || rp.b === "[]", "صاحب الرابط لا يقرأ طلبات المتجر مباشرة (RLS)", rp.s + " " + rp.b.slice(0, 60));
   /* الشيخ: تعديل منتج وإدارة الطلبات */
   await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="edit"]'); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
   ok((await pS.locator("[data-pe]").count()) === 14, "الشيخ يرى المنتجات الأربعة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
@@ -319,21 +331,21 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pB.reload(); await pB.waitForSelector(".prod"); await pB.waitForFunction(() => document.getElementById("shopt").textContent === "متجر الشيخ صابر"); ok(true, "عنوان المتجر من وضع التحرير");
   await pS.fill('textarea[data-tx="shop_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok");
 
-  /* ===== 9) حساب غير مربوط + استعادة كلمة المرور ===== */
-  console.log("\n[9] حساب غير مربوط وكلمة المرور");
-  const cU = await mk(), pU = await cU.newPage(); watch(pU, "U"); await login(pU, "u@test.local", "password2"); await pU.waitForSelector("#unlinked:not(.hide)");
-  ok(/غير مربوط/.test(await txt(pU, "#unlinked")) && (await pU.locator('#unlinked a[href="../ruqya-patient/"]').count()) === 1, "حساب غير مربوط ← رابط إلى صفحة ربط الملف");
-  ok((await pU.locator("#app:not(.hide)").count()) === 0, "لا يظهر برنامج لغير المربوط");
-  const cR = await mk(), pR = await cR.newPage(); watch(pR, "R"); const tk = tokOf("u@test.local");
-  await pR.goto(URL_ + "#access_token=" + tk + "&refresh_token=r&expires_in=3600&type=recovery"); await pR.waitForSelector("#newpw:not(.hide)");
-  ok(!/access_token/.test(pR.url()), "الرمز يُزال من العنوان بعد القراءة");
-  await pR.fill("#np", "123"); await pR.click("#npgo"); ok(/8 أحرف/.test(await txt(pR, "#msg")), "كلمة مرور جديدة قصيرة مرفوضة");
-  await pR.fill("#np", "newpassword1"); await pR.click("#npgo"); await pR.waitForSelector("#unlinked:not(.hide)"); ok(USERS["u@test.local"].pw === "newpassword1", "تعيين كلمة مرور جديدة بعد رابط الاستعادة");
-  const reqs = []; pR.on("request", (r) => reqs.push(r.url())); await pR.goto(URL_ + "?t=" + "A".repeat(32)); await pR.waitForURL(/ruqya-patient/); ok(reqs.some((u) => /\/ruqya-patient\/\?t=A{32}/.test(u)), "رابط الربط ?t= يُحوَّل إلى صفحة ملفي", reqs.slice(0, 4).join(" | "));
+  /* ===== 9) عزل الحالات + فتح حالة من الشيخ + التحويل القديم ===== */
+  console.log("\n[9] عزل الحالات وفتح صفحة حالة للشيخ");
+  const cB2 = await mk(), pB2 = await cB2.newPage(); watch(pB2, "B2"); await pB2.goto(URL_ + "?c=" + TOK_B); await pB2.waitForSelector(".st");
+  ok(/مريض ب/.test(await txt(pB2, "#sub0")) && !/مريض أ/.test(await pB2.locator("body").innerText()), "صفحة المريض ب باسمه ولا تعرض بيانات أ");
+  ok(!/أنجزتها بعد الشروق/.test(await pB2.locator("body").innerText()), "تعليق المريض أ لا يظهر في صفحة ب");
+  const xs = await pB2.evaluate(async (tk) => { const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/rpc/ruqya_fu_admin_cases", { method: "POST", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" }, body: "{}" }); return r.status; });
+  ok(xs >= 400, "صاحب الرابط لا يستدعي قائمة الحالات (للشيخ فقط)", xs);
+  await pS.goto(URL_ + "?c=" + TOK_A); await pS.waitForSelector('textarea[id^="rp-"]');
+  ok(/وضع الشيخ: صفحة مريض أ/.test(await txt(pS, "#sub0")) && /مريض أ/.test(await pS.locator("body").innerText()), "الشيخ يفتح صفحة حالة بعينها برابطها");
+  ok((await pS.locator("#so:not(.hide)").count()) === 1, "الشيخ بجلسة هذه الصفحة: زر خروج ظاهر");
+  const reqs = []; pB2.on("request", (r) => reqs.push(r.url())); await pB2.goto(URL_ + "?t=" + "A".repeat(32)); await pB2.waitForURL(/ruqya-patient/); ok(reqs.some((u) => /\/ruqya-patient\/\?t=A{32}/.test(u)), "رابط الربط القديم ?t= ما زال يُحوَّل إلى صفحة ملفي", reqs.slice(0, 4).join(" | "));
 
   /* ===== 10) الهاتف ===== */
   console.log("\n[10] الهاتف 390px");
-  const cM = await mk({ width: 390, height: 800 }), pM = await cM.newPage(); watch(pM, "M"); await login(pM, "a@test.local", "password1"); await pM.waitForSelector(".st");
+  const cM = await mk({ width: 390, height: 800 }), pM = await cM.newPage(); watch(pM, "M"); await pM.goto(URL_ + "?c=" + TOK_A); await pM.waitForSelector(".st");
   ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي في صفحة المريض", await pM.evaluate(() => document.documentElement.scrollWidth));
   await pM.click('.azc[data-id="morning-azkar"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع قائمة الأذكار مفتوحة");
   ok(await pM.evaluate(() => { const r = document.querySelector(".azk .ct").getBoundingClientRect(); return r.width >= 90 && r.right <= innerWidth; }), "عمود العدّاد ظاهر داخل الشاشة");

@@ -1,0 +1,71 @@
+/* اختبار خانة «المتابعة» في صفحة مواعيد الرقية بلوحة التحكم (assets/js/admin-ruqya.js): صفحة هيكل صغيرة تحمّل الملف الحقيقي
+   وتحاكي واجهة REST. لا اتصال بأي خدمة. التشغيل (من جذر المستودع): NODE_PATH=/opt/node-tools/node_modules node scripts/test-ruqya-fu-admin.js */
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, ".."); let PASS = 0, FAIL = 0;
+const ok = (c, n, i) => { if(c){ PASS++; console.log("  ✓ " + n); } else { FAIL++; console.log("  ✗ " + n + (i !== undefined ? "   ← " + i : "")); } };
+const CASES = [
+  { id: 1, order_id: "o1", token: "a".repeat(64), name: "مريض أ", phone: "0551110001", pack: "pack4", order_at: "2026-12-10T10:00:00Z", active: true, days: 2, last_day: "2026-12-11", submitted: 1, points: 85, unanswered: 2 },
+  { id: 2, order_id: "o2", token: "b".repeat(64), name: "مريضة <b>ب</b>", phone: "0551110002", pack: "pack13", order_at: "2026-12-09T10:00:00Z", active: false, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }
+];
+const calls = [];
+const bodies = [];
+const srv = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x"), p = u.pathname; let raw = ""; req.on("data", (d) => raw += d);
+  req.on("end", () => handle(req, res, u, p, raw));
+});
+function handle(req, res, u, p, raw) {
+  if(p === "/t"){ res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(`<!doctype html><meta charset=utf-8><body dir=rtl><div id="tab-ruqya"><div id="ruqya-content"></div></div>
+<script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
+  if(p.startsWith("/rest/v1/rpc/")){ const fn = p.slice(13); calls.push(fn); let out = fn === "ruqya_fu_admin_cases" ? CASES : { created: 0, toggled: 0 };
+    if(fn === "ruqya_fu_create_case"){ const b = JSON.parse(raw || "{}"); bodies.push(b); const c = { id: 3, order_id: "manual-x", token: "c".repeat(64), name: b.p_name, phone: b.p_phone, pack: b.p_pack, order_at: null, active: true, manual: true, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }; CASES.unshift(c); out = { id: 3, token: c.token, name: c.name, pack: c.pack, manual: true }; }
+    res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(out)); }
+  if(p.startsWith("/rest/v1/ruqya_fu_cases") && req.method === "PATCH"){ const b = JSON.parse(raw || "{}"); calls.push("PATCH:" + u.search + ":" + JSON.stringify(b)); CASES.forEach((c) => { if("?id=eq." + c.id === u.search) c.active = b.active; }); res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); }
+  if(p.startsWith("/rest/v1/")){ res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); }
+  const f = path.join(ROOT, decodeURIComponent(p)); if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "Content-Type": p.endsWith(".js") ? "application/javascript" : "text/plain" }); fs.createReadStream(f).pipe(res);
+}
+(async () => {
+  await new Promise((r) => srv.listen(8767, "127.0.0.1", r));
+  const br = await chromium.launch(), errs = [];
+  const ctx = await br.newContext({ viewport: { width: 390, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }), pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await pg.goto("http://127.0.0.1:8767/t"); await pg.evaluate(() => AdminRuqya.render()); await pg.waitForSelector('[data-rq="f"][data-k="fu"]');
+  ok((await pg.locator('[data-rq="f"][data-k="fu"]').innerText()).trim() === "المتابعة", "زر «المتابعة» ضمن مرشحات صفحة المواعيد");
+  ok(!calls.includes("ruqya_fu_sync"), "لا مزامنة قبل فتح الخانة");
+  await pg.click('[data-rq="f"][data-k="fu"]'); await pg.waitForSelector(".rq-card");
+  ok(calls.includes("ruqya_fu_sync") && calls.includes("ruqya_fu_admin_cases") && calls.indexOf("ruqya_fu_sync") < calls.indexOf("ruqya_fu_admin_cases"), "فتح الخانة يزامن الطلبات ثم يجلب الحالات", calls.join(","));
+  ok((await pg.locator(".rq-card").count()) === 2, "صفحة متابعة لكل حالة", await pg.locator(".rq-card").count());
+  ok(/المتابعة \(2\)/.test((await pg.locator('[data-rq="f"][data-k="fu"]').innerText())), "العدّاد على الزر");
+  const t0 = await pg.locator(".rq-card").first().innerText();
+  ok(/مريض أ/.test(t0) && /باقة الأدوية الأربعة/.test(t0) && /85/.test(t0) && /بانتظار المصادقة/.test(t0) && /ملاحظات بلا جواب/.test(t0), "بطاقة الحالة: الاسم والباقة والنقاط والمصادقة والملاحظات", t0.replace(/\s+/g, " "));
+  const t1 = await pg.locator(".rq-card").nth(1).innerText(); ok(/الباقة الكاملة/.test(t1) && /الطلب ملغى/.test(t1), "الباقة الكاملة + وسم الطلب الملغى");
+  ok((await pg.locator(".rq-card b b").count()) === 0, "اسم يحوي وسوماً يُهرَّب ولا يُنفَّذ");
+  const href = await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href");
+  ok(href === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64), "رابط فتح الصفحة برمز الحالة", href);
+  ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("target") === "_blank", "تفتح كل صفحة وحدها في تبويب مستقل");
+  ok((await pg.locator('.rq-card a[href*="wa.me"]').count()) === 0 && !/واتساب/.test(await pg.locator(".rq-card").first().innerText()), "لا زر واتساب: الرابط يُنسخ فقط ويُرسل بالطريقة التي يختارها المالك");
+  await pg.locator('[data-rq="fucopy"]').first().click(); await pg.waitForTimeout(200);
+  ok(await pg.evaluate(() => navigator.clipboard.readText()) === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64), "نسخ الرابط إلى الحافظة");
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف 390px");
+  /* إنشاء صفحة متابعة يدوياً */
+  ok((await pg.locator('[data-rq="funew"]').innerText()).trim() === "＋ صفحة متابعة جديدة" && (await pg.locator("#fu-name").count()) === 0, "زر «＋ صفحة متابعة جديدة» والنموذج مخفي");
+  await pg.click('[data-rq="funew"]'); await pg.waitForSelector("#fu-name");
+  ok((await pg.locator("#fu-pack option").count()) === 2 && (await pg.locator("#fu-pack").inputValue()) === "pack13", "النموذج: الاسم والهاتف والباقة (الكاملة افتراضياً)");
+  await pg.click('[data-rq="fusave"]'); ok(/اكتب اسم المريض/.test(await pg.locator("#ruqya-content").innerText()) && !calls.includes("ruqya_fu_create_case"), "حفظ بلا اسم مرفوض قبل الإرسال");
+  await pg.click('[data-rq="funew"]').catch(() => {}); await pg.fill("#fu-name", "  مريضة جديدة  "); await pg.fill("#fu-phone", "0552223344"); await pg.selectOption("#fu-pack", "pack4"); await pg.click('[data-rq="fusave"]');
+  await pg.waitForFunction(() => document.querySelectorAll(".rq-card").length === 3);
+  ok(bodies.length === 1 && bodies[0].p_name === "مريضة جديدة" && bodies[0].p_phone === "0552223344" && bodies[0].p_pack === "pack4", "«حفظ ونشر» يرسل الاسم المنظَّف والهاتف والباقة", JSON.stringify(bodies));
+  const tn = await pg.locator(".rq-card").first().innerText();
+  ok(/مريضة جديدة/.test(tn) && /باقة الأدوية الأربعة/.test(tn) && /يدوية/.test(tn) && /تم إنشاء الصفحة ونشرها/.test(tn), "الصفحة الجديدة تظهر أولاً، موسومة «يدوية» مع رسالة النشر", tn.replace(/\s+/g, " "));
+  ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href") === "http://127.0.0.1:8767/ruqya-followup/?c=" + "c".repeat(64), "رابط الصفحة الجديدة برمزها، قابل للعرض فوراً");
+  ok((await pg.locator("#fu-name").count()) === 0, "النموذج يُغلق بعد الحفظ");
+  ok((await pg.locator('.rq-card').nth(1).locator('[data-rq="fuoff"]').count()) === 0, "زر الإيقاف للحالات اليدوية فقط");
+  await pg.locator(".rq-card").first().locator('[data-rq="fuoff"]').click(); await pg.waitForFunction(() => /موقوفة/.test(document.querySelector(".rq-card").innerText));
+  ok(calls.some((c) => c === 'PATCH:?id=eq.3:{"active":false}'), "إيقاف الرابط يحدّث active=false", calls.filter((c) => /PATCH/.test(c)).join(","));
+  await pg.locator(".rq-card").first().locator('[data-rq="fuoff"]').click(); await pg.waitForFunction(() => !/موقوفة/.test(document.querySelector(".rq-card").innerText)); ok(true, "تفعيل الرابط من جديد");
+  await pg.click('[data-rq="funew"]'); await pg.click('[data-rq="fucancel"]'); ok((await pg.locator("#fu-name").count()) === 0, "إلغاء النموذج");
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع النموذج");
+  await pg.click('[data-rq="f"][data-k="up"]'); ok((await pg.locator(".rq-card").count()) === 0 && /لا توجد حجوزات/.test(await pg.locator("#ruqya-content").innerText()), "العودة للقادمة تُخفي المتابعة");
+  ok(errs.length === 0, "لا أخطاء JavaScript", errs.slice(0, 3).join(" | "));
+  await br.close(); srv.close(); console.log(`\nPASS=${PASS} FAIL=${FAIL}`); process.exit(FAIL ? 1 : 0);
+})().catch((e) => { console.error(e); srv.close(); process.exit(3); });
