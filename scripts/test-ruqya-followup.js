@@ -84,7 +84,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await new Promise((r) => server.listen(WEB_PORT, "127.0.0.1", r));
 
   const br = await chromium.launch(), errs = [];
-  const mk = async (vp) => { const c = await br.newContext({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }); return c; };
+  const SITE = { pack13: 9000, pack4: 3000, "tachouih-pack": 3000, "pack-djin-el-achiq": 3000, "massage-oil": 500, "tachouih-el-jamal": 900, "creme-tachouih": 1000, "anti-chute": 1000, henna: 1000, ithmed: 1000, eczema: 900, hemorroides: 1000, tarkiz: 1500 };   // أسعار كتالوج الموقع (assets/js/data.js) في الاختبار؛ ماء الورد غير موجود فلا يُزامَن
+  const mk = async (vp) => { const c = await br.newContext({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }); await c.route(/\/assets\/js\/data\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: "var CATEGORIES={};var PRODUCTS=" + JSON.stringify(Object.keys(SITE).map((k) => ({ slug: k, price: SITE[k] }))) + ";" })); return c; };
   const watch = (page, tag) => { page.on("pageerror", (e) => errs.push(tag + ": " + e.message)); page.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource|status of 4/.test(m.text())) errs.push(tag + ": " + m.text()); }); };
 
   /* ===== 1) زائر: الأذكار أعلى الصفحة (منقولة من رقاة) + نصوص افتراضية ===== */
@@ -302,7 +303,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(await txt(pB, "#shopt") === "متجر الرقية الشرعية", "عنوان المتجر الافتراضي");
   ok((await pB.locator("#cartbar.hide").count()) === 1, "شريط السلة مخفي والسلة فارغة");
   ok((await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر")) [data-sh="add"]').count()) === 0 && /يُباع ضمن الباقات/.test(await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر"))').innerText()), "ماء الورد (سعر صفر) لا يُطلب منفرداً");
-  { const g = await pB.evaluate(() => { const im = document.querySelector(".prod img"), ir = im.getBoundingClientRect(), pr = document.querySelector(".prod .pr bdi"), cs = getComputedStyle(im); return { fit: cs.objectFit, h: Math.round(ir.height), w: Math.round(ir.width), bdi: !!pr, dir: pr && pr.getAttribute("dir"), txt: pr && pr.textContent }; }); ok(g.fit === "contain" && g.h <= 140 && g.bdi && g.dir === "ltr" && /^\d+( \d{3})*$/.test(g.txt || ""), "صور المنتجات كاملة (contain) وصغيرة، والمبلغ كتلة LTR واحدة «3 000» ثم دج", g); }
+  { const g = await pB.evaluate(() => { const im = document.querySelector(".prod img"), ir = im.getBoundingClientRect(), pr = document.querySelector(".prod .pr bdi"), cs = getComputedStyle(im); return { fit: cs.objectFit, h: Math.round(ir.height), w: Math.round(ir.width), bdi: !!pr, dir: pr && pr.getAttribute("dir"), txt: pr && pr.textContent }; }); ok(g.fit === "contain" && Math.abs(g.h - g.w) <= 2 && g.w <= 260 && g.bdi && g.dir === "ltr" && /^\d+( \d{3})*$/.test(g.txt || ""), "صور المنتجات مربّعة وكاملة (contain)، والمبلغ كتلة LTR واحدة «3 000» ثم دج", g); }
   await pB.locator(".prod img").first().scrollIntoViewIfNeeded(); await pB.waitForFunction(() => document.querySelector(".prod img").naturalWidth > 0).catch(() => {}); ok(await pB.evaluate(() => document.querySelector(".prod img").naturalWidth > 0), "صور المنتجات تُحمَّل من مسارات الموقع");
   ok(await pB.evaluate(() => { const l = document.getElementById("shop").compareDocumentPosition(document.getElementById("so")); return !!(l & Node.DOCUMENT_POSITION_FOLLOWING); }), "المتجر في آخر الصفحة (قبل زر الخروج)");
   await pB.click('[data-sh="add"][data-k="pack4"]');
@@ -360,8 +361,14 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="prods"]'); await pS.click('[data-act="a-tab"][data-t="prods"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
   ok((await pS.locator("[data-pe]").count()) === 14, "الشيخ يرى المنتجات الأربعة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
   await pS.locator('[data-pe="pack4"]').locator("xpath=..").locator("summary").click();
-  await pS.locator('[data-pe="pack4"] [data-f="price"]').fill("-5"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); ok(/السعر رقم صحيح/.test(await txt(pS, "#msg")), "سعر سالب مرفوض");
-  await pS.locator('[data-pe="pack4"] [data-f="price"]').fill("3500"); await pS.locator('[data-pe="pack4"] [data-f="descr"]').fill("وصف جديد للباقة"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
+  ok(await pS.locator('[data-pe="pack4"] [data-f="price"]').getAttribute("readonly") !== null && /من أسعار الموقع/.test(await pS.locator('[data-pe="pack4"]').innerText()), "سعر منتج موجود في الموقع للقراءة فقط وموسوم «من أسعار الموقع»");
+  await pS.locator('[data-pe="rose-water"]').locator("xpath=..").locator("summary").click();
+  ok(await pS.locator('[data-pe="rose-water"] [data-f="price"]').getAttribute("readonly") === null, "منتج غير موجود في الموقع يبقى سعره قابلاً للتحرير");
+  await pS.locator('[data-pe="rose-water"] [data-f="price"]').fill("-5"); await pS.click('[data-pe="rose-water"] [data-sh="psave"]'); ok(/السعر رقم صحيح/.test(await txt(pS, "#msg")), "سعر سالب مرفوض");
+  await pS.locator('[data-pe="pack4"] [data-f="descr"]').fill("وصف جديد للباقة"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
+  SITE.pack4 = 3500;   // الموقع غيّر السعر: تُزامَن عند فتح لسان المنتجات
+  await pS.click('[data-act="a-tab"][data-t="orders"]'); await pS.waitForSelector(".ord, .sub", { state: "attached" }); await pS.click('[data-act="a-tab"][data-t="prods"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" }); await pS.locator('[data-pe="pack4"]').locator("xpath=..").locator("summary").click();
+  ok(await pS.locator('[data-pe="pack4"] [data-f="price"]').inputValue() === "3500", "فتح لسان المنتجات يزامن السعر الجديد من الموقع", await pS.locator('[data-pe="pack4"] [data-f="price"]').inputValue());
   await pB.reload(); await pB.waitForSelector(".prod"); ok(/3 500 دج/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()) && /وصف جديد للباقة/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()), "بعد حفظ الشيخ: المتجر يعرض السعر والوصف الجديدين للزبائن");
   await pS.locator('[data-pe="henna"]').locator("xpath=..").locator("summary").click(); await pS.locator('[data-pe="henna"] [data-f="active"]').uncheck(); await pS.click('[data-pe="henna"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
   await pB.reload(); await pB.waitForSelector(".prod"); ok((await pB.locator(".prod").count()) === 13, "منتج مخفيّ لا يظهر في المتجر");
