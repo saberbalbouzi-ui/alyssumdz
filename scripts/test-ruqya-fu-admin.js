@@ -8,6 +8,11 @@ const CASES = [
   { id: 2, order_id: "o2", token: "b".repeat(64), name: "مريضة <b>ب</b>", phone: "0551110002", pack: "pack13", order_at: "2026-12-09T10:00:00Z", active: false, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }
 ];
 const calls = [], TXS = { page_title: "عنوان قديم" };
+const DB = {
+  ruqya_fu_stages: [{ key: "fajr", pos: 1, grp: "قبل الفجر", title: "صلاة الفجر", body: "في وقتها" }, { key: "adhkar_am", pos: 2, grp: "بعد الفجر", title: "أذكار الصباح", body: "" }, { key: "honey_am", pos: 3, grp: "بعد الفجر", title: "ملعقة عسل", body: "ملعقة متوسطة" }],
+  ruqya_fu_extras: [{ key: "fast", pos: 1, title: "الصوم", body: "الاثنين والخميس" }, { key: "alms", pos: 2, title: "الصدقة", body: "" }],
+  ruqya_fu_guides: [{ key: "p1", pos: 1, kind: "pack", title: "زيت الشعر", body: "اغسلي شعرك" }, { key: "p2", pos: 2, kind: "pack", title: "المسك", body: "قبل النوم" }, { key: "f1", pos: 3, kind: "forbid", title: "الموسيقى", body: "" }, { key: "c1", pos: 4, kind: "closing", title: "شفى الله كل مريض", body: "" }]
+};
 const bodies = [];
 const srv = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x"), p = u.pathname; let raw = ""; req.on("data", (d) => raw += d);
@@ -18,6 +23,12 @@ function handle(req, res, u, p, raw) {
 <script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
   if(p === "/rest/v1/rpc/ruqya_fu_texts"){ calls.push("ruqya_fu_texts"); res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(TXS)); }
   if(p === "/rest/v1/ruqya_fu_texts" && (req.method === "POST" || req.method === "DELETE")){ if(req.method === "POST") JSON.parse(raw || "[]").forEach((x) => { TXS[x.key] = x.value; }); else { const m = /key=in\.\((.*)\)/.exec(decodeURIComponent(u.search)); (m ? m[1].split(",") : []).forEach((k) => { delete TXS[k]; }); } calls.push("TX:" + req.method + ":" + decodeURIComponent(u.search) + ":" + raw.slice(0, 200)); res.writeHead(204); return res.end(); }
+  const dbm = /^\/rest\/v1\/(ruqya_fu_(?:stages|extras|guides))$/.exec(p);
+  if(dbm){ const rows = DB[dbm[1]];
+    if(req.method === "GET"){ res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(rows.slice().sort((a, b) => a.pos - b.pos))); }
+    if(req.method === "PATCH"){ const k = decodeURIComponent((/key=eq\.(.*)$/.exec(u.search) || [])[1] || ""), b = JSON.parse(raw || "{}"), r = rows.find((x) => x.key === k);
+      if(r && b.pos !== undefined && rows.some((x) => x !== r && x.pos === b.pos)){ calls.push("DB:CONFLICT:" + dbm[1] + ":" + k); res.writeHead(409, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ message: "duplicate pos" })); }
+      if(r) Object.assign(r, b); calls.push("DB:PATCH:" + dbm[1] + ":" + k + ":" + JSON.stringify(b)); res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); } }
   if(p.startsWith("/rest/v1/rpc/")){ const fn = p.slice(13); calls.push(fn); let out = fn === "ruqya_fu_admin_cases" ? CASES : { created: 0, toggled: 0 };
     if(fn === "ruqya_fu_create_case"){ const b = JSON.parse(raw || "{}"); bodies.push(b); const c = { id: 3, order_id: "manual-x", token: "c".repeat(64), name: b.p_name, phone: b.p_phone, pack: b.p_pack, order_at: null, active: true, manual: true, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }; CASES.unshift(c); out = { id: 3, token: c.token, name: c.name, pack: c.pack, manual: true }; }
     res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(out)); }
@@ -71,23 +82,26 @@ function handle(req, res, u, p, raw) {
   await pg.locator(".rq-card").first().locator('[data-rq="fuoff"]').click(); await pg.waitForFunction(() => !/موقوفة/.test(document.querySelector(".rq-card").innerText)); ok(true, "تفعيل الرابط من جديد");
   await pg.click('[data-rq="funew"]'); await pg.click('[data-rq="fucancel"]'); ok((await pg.locator("#fu-name").count()) === 0, "إلغاء النموذج");
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع النموذج");
-  // إعدادات صفحات المتابعة (تسري على كل المرضى)
-  ok((await pg.locator("#fu-set").count()) === 1 && /إعدادات صفحات المتابعة/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «إعدادات صفحات المتابعة» قبل قائمة المرضى");
-  ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator("#rqfu-main .rq-card").count()) >= 2, "الإعدادات في العمود الجانبي وبطاقات المرضى في العمود الرئيسي");
-  const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 26, "26 نصاً قابلاً للتعديل", nTx);
-  const pageKeys = [...fs.readFileSync(path.join(ROOT, "ruqya-followup/index.html"), "utf8").split("var OV = {};")[0].split("var TX = {")[1].matchAll(/(\w+): \["/g)].map((m) => m[1]).sort().join(","), panelKeys = await pg.evaluate(() => [...document.querySelectorAll("[data-futx]")].map((x) => x.getAttribute("data-futx")).sort().join(","));
-  ok(pageKeys === panelKeys, "مفاتيح الإعدادات مطابقة لنصوص صفحة المريض (لا انحراف)", pageKeys.length + " vs " + panelKeys.length);
-  ok(await pg.locator('[data-futx="page_title"]').inputValue() === "عنوان قديم", "النص المعدَّل الحالي يظهر في الخانة");
-  await pg.locator('[data-futx="page_title"]').fill("متابعتك اليومية"); await pg.locator('[data-futx="btn_done"]').fill("أنجزتها"); await pg.locator('[data-futx="btn_post"]').fill("مؤجّلة");   // مؤجّلة = الافتراضي → لا تُحفظ
-  await pg.click('[data-rq="futxsave"]'); await pg.waitForFunction(() => /حُفظت الإعدادات/.test(document.getElementById("fu-set").innerText));
-  const txp = calls.find((c) => /^TX:POST/.test(c)) || "", txd = calls.find((c) => /^TX:DELETE/.test(c)) || "";
-  ok(/متابعتك اليومية/.test(txp) && /أنجزتها/.test(txp) && !/مؤجّلة/.test(txp), "الحفظ يرفع المعدَّل فقط (ما طابق الافتراضي لا يُحفظ)", txp);
-  ok(/btn_post/.test(txd) && !/btn_done/.test(txd), "ما رجع للافتراضي يُحذف من القاعدة", txd);
-  ok(TXS.page_title === "متابعتك اليومية" && TXS.btn_done === "أنجزتها" && !("btn_post" in TXS), "الجدول المشترك صار بالقيم الجديدة (تراها كل صفحات المرضى)", JSON.stringify(TXS));
-  ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الإعدادات تبقى مفتوحة بعد الحفظ");
-  pg.once("dialog", (d) => d.accept()); await pg.click('[data-rq="futxreset"]'); await pg.waitForFunction(() => /استُعيدت النصوص/.test(document.getElementById("fu-set").innerText));
-  ok(Object.keys(TXS).length === 0, "الاستعادة تمسح كل التعديلات", JSON.stringify(TXS));
-  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع الإعدادات");
+  // «صفحة المريض»: بطاقة أعلى القائمة تفتح نسخة الصفحة نفسها للتعديل فوق اللوحة (الحفظ والإغلاق داخل الصفحة)
+  const ph = await pg.evaluate(() => { const st = document.querySelector("#fu-set").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fuopen"]') || document.querySelector('.rq-card a.btn'), a = document.querySelector('.rq-card [data-rq="fucopy"]'), br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(); return { setTop: st.top, cardTop: c0.top, bw: Math.round(br.width), bh: Math.round(br.height), aw: Math.round(ar.width), ah: Math.round(ar.height) }; });
+  ok(ph.setTop < ph.cardTop, "الهاتف: بطاقة «صفحة المريض» تعلو بطاقات المرضى", ph);
+  ok(ph.bh <= 42 && ph.ah <= 42 && ph.bw < 170 && ph.aw < 170, "زرّا «فتح الصفحة» و«نسخ الرابط» صغيران", JSON.stringify(ph));
+  ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator('#fu-set [data-rq="fuedit"]').count()) === 1 && (await pg.locator("#fu-ed, [data-futx], [data-rq=futxsave]").count()) === 0, "لا محرّر نماذج قديم: زر واحد لفتح صفحة المريض للتعديل");
+  await pg.click('[data-rq="fuedit"]');
+  const ov = await pg.evaluate(() => { const o = document.getElementById("fu-edov"), f = o && o.querySelector("iframe"); return o ? { src: f.getAttribute("src"), w: o.getBoundingClientRect().width, h: o.getBoundingClientRect().height, bg: getComputedStyle(o).backgroundColor, z: getComputedStyle(o).zIndex } : null; });
+  ok(ov && /\/ruqya-followup\/\?edit=1$/.test(ov.src) && ov.w >= 380 && ov.h >= 600 && ov.bg !== "rgba(0, 0, 0, 0)" && ov.bg !== "transparent", "تُفتح طبقة كاملة بخلفية معتمة تحمل صفحة المريض بوضع التعديل", JSON.stringify(ov));
+  await pg.evaluate(() => document.querySelector('[data-rq="fuedit"]').click());   // نقرة ثانية برمجياً: لا نسخة ثانية للطبقة
+  ok((await pg.locator("#fu-edov").count()) === 1, "لا تتكرر الطبقة");
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: location.origin })));
+  ok((await pg.locator("#fu-edov").count()) === 0, "رسالة الإغلاق من الصفحة تُزيل الطبقة");
+  await pg.click('[data-rq="fuedit"]');
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: "https://evil.example" })));
+  ok((await pg.locator("#fu-edov").count()) === 1, "رسالة من أصل آخر لا تُغلق الطبقة");
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: location.origin })));
+  ok((await pg.locator("#fu-edov").count()) === 0, "رسالة من الأصل نفسه تُغلقها");
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع البطاقة");
+  // سطح المكتب: عمودان
+  if (process.env.SHOT) { await pg.setViewportSize({ width: 1200, height: 900 }); await pg.screenshot({ path: process.env.SHOT + "/fu-panel-desktop.png" }); await pg.setViewportSize({ width: 390, height: 844 }); }
   await pg.click('[data-rq="f"][data-k="up"]'); ok((await pg.locator("#ruqya-content .rq-card").count()) === 0 && /لا توجد حجوزات/.test(await pg.locator("#ruqya-content").innerText()), "العودة للقادمة تُخفي المتابعة");
   ok(errs.length === 0, "لا أخطاء JavaScript", errs.slice(0, 3).join(" | "));
   await br.close(); srv.close(); console.log(`\nPASS=${PASS} FAIL=${FAIL}`); process.exit(FAIL ? 1 : 0);
