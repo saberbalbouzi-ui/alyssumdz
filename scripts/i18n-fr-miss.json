@@ -3118,8 +3118,6 @@
  "مرحلة لم تُفتح بعد ({n} = رقم اليوم)": "Étape pas encore ouverte ({n} = numéro du jour)",
  "مرحلة مقفلة": "Étape verrouillée",
  "زر «تحديث الحالة»": "Bouton « Mettre à jour l'état »",
- "اسم زر الرقية (بلا عنوان)": "Nom du bouton de ruqya (sans titre)",
- "وسم الرقية الاختيارية": "Étiquette de la ruqya facultative",
  "عبارة ساعة الإنجاز": "Mention de l'heure d'accomplissement",
  "عبارة ساعة التأجيل": "Mention de l'heure de report",
  "زر «حفظ»": "Bouton « Enregistrer »",

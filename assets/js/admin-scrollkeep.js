@@ -15,7 +15,7 @@
     var el = this, lock = false, y = 0, h = 0, inner = null;
     try {
       app = app || document.getElementById("app");
-      if (Date.now() - window.__admTabAt > 400 && el.isConnected && app && app !== el && app.contains(el) && !skip(el)) { h = el.offsetHeight; if (h >= MIN_H) { lock = true; y = window.scrollY; inner = snapInner(el); if (el.__skT == null) el.__skPrev = el.style.minHeight; el.style.minHeight = h + "px"; } }
+      if (Date.now() - window.__admTabAt > 400 && el.isConnected && app && app !== el && app.contains(el) && !skip(el)) { h = el.offsetHeight; if (h >= MIN_H) { lock = true; y = window.scrollY; inner = snapInner(el); if (el.__skT == null) { el.__skPrev = el.style.minHeight; el.__skAC = el.style.alignContent; } el.style.minHeight = h + "px"; if (/grid/.test(getComputedStyle(el).display)) el.style.alignContent = "start"; }   /* شبكة بحدّ أدنى للارتفاع تمدّد صفوفها فتكبر الأزرار والبطاقات ثم تنكمش عند فكّ التثبيت (قفزة) */ }
     } catch (e) { lock = false; }
     d.set.call(el, v);
     if (!lock) return;
@@ -26,7 +26,7 @@
       }
       /* التثبيت يبقى 1.2 ث: الرسم على خطوتين (هيكل ثم بيانات بعد جلب) لا يُقصّ فيه التمرير بينهما؛ ويُجدَّد مع كل رسم جديد */
       if (el.__skT != null) clearTimeout(el.__skT);
-      el.__skT = setTimeout(function () { el.style.minHeight = el.__skPrev || ""; el.__skT = null; }, 1200);
+      el.__skT = setTimeout(function () { el.style.minHeight = el.__skPrev || ""; el.style.alignContent = el.__skAC || ""; el.__skT = null; }, 1200);
     } catch (e) { }
   } });
 })();

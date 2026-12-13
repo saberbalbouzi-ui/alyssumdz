@@ -22,7 +22,7 @@ const AdminHome = (() => {
   const css = () => {
     if ($("ahome-css")) return;
     const st = document.createElement("style"); st.id = "ahome-css";
-    st.textContent = `body.ah-on #stats{display:none!important}#ahome{display:grid;gap:16px}#ahome *{box-sizing:border-box}
+    st.textContent = `body.ah-on #stats{display:none!important}#ahome{display:grid;gap:16px;align-content:start}#ahome *{box-sizing:border-box}
 #ahome .ah-hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}#ahome .ah-hd h2{margin:0;font-size:1.5rem;color:#fff}#ahome .ah-hd p{margin:.2rem 0 0;color:${MUT};font-size:.92rem}
 #ahome .ah-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #ahome .ah-seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}#ahome .ah-seg button{border:0;background:transparent;color:${MUT};padding:7px 14px;border-radius:999px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;transition:background .2s,color .2s}#ahome .ah-seg button.on{background:rgba(226,254,23,.2);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
