@@ -175,6 +175,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     }
     return panelTok();      // الشيخ مسجَّل في لوحة التحكم (الأصل نفسه): نقرأ جلستها دون تجديدها حتى لا نُبطل رمزها
   }
+  var SHEIKH = /[?&]s=1(?:&|$)/.test(location.search);
   var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
   var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1 };
   async function rpc(name, body){
@@ -391,7 +392,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     var t = await token(), ad = false;
     if(t){ try{ ad = (await rpc("is_admin", {})) === true; }catch(e){} }
     if(EDIT){ if(ad) await startEdit(); else msg(ERR.forbidden, "err"); return; }
-    if(ad){
+    /* رابط المريض يعرض صفحة المريض دائماً حتى لو كان صاحب الرابط مسجّلاً كمدير؛ وضع الشيخ لرابط حالة بعينها يُطلب بـ&s=1 (زر «فتح الصفحة» في اللوحة) */
+    if(ad && (!CT || SHEIKH)){
       $("login").classList.add("hide"); $("so").classList.toggle("hide", !load());   // «خروج» لجلسة هذه الصفحة فقط؛ جلسة اللوحة تُغلق من اللوحة
       A.adm = true; A.day = algiersToday(); document.body.classList.add("sheikh");   // وضع الشيخ: بلا قسم الأذكار (للمريض فقط)
       if(CT){   // رابط حالة بعينها: يفتحها الشيخ للرد والمصادقة

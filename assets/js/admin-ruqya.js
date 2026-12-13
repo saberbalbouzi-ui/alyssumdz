@@ -228,13 +228,13 @@ const AdminRuqya = (() => {
     if (S.fuErr) h += '<div class="warn" style="margin:8px 0">' + esc(S.fuErr) + '</div>';
     if (!L.length) return h + '<div class="hint">لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.</div>';
     L.forEach(c => {
-      const url = fuUrl(c.token);
+      const url = fuUrl(c.token) + "&s=1";   // «فتح الصفحة» = وضع الشيخ (رد ومصادقة)؛ «نسخ الرابط» = رابط المريض بلا s=1
       h += '<div class="rq-card' + (c.active ? "" : " rq-s-cancelled") + '"><div class="rq-top"><b>' + esc(c.name) + '</b><span class="rq-st">' + esc(FU_PACK[c.pack] || c.pack) + (c.manual ? " · يدوية" : "") + (c.active ? "" : (c.manual ? " · موقوفة" : " · الطلب ملغى")) + '</span></div>' +
         (S.fuNewTok === c.token ? '<div class="hint" style="margin:6px 0;color:var(--g-mint,#2e7d32)">تم إنشاء الصفحة ونشرها: انسخ الرابط وأرسله للمريض.</div>' : '') +
         '<div class="rq-info"><div class="rq-r"><span>الهاتف</span><b><bdi dir="ltr">' + esc(c.phone || "—") + '</bdi></b></div>' +
         '<div class="rq-r"><span>أيام مسجّلة</span><b>' + esc(c.days) + '</b></div><div class="rq-r"><span>نقاط معتمدة</span><b>' + esc(c.points) + '</b></div>' +
         (Number(c.submitted) ? '<div class="rq-r"><span>بانتظار المصادقة</span><b>' + esc(c.submitted) + '</b></div>' : '') + (Number(c.unanswered) ? '<div class="rq-r"><span>ملاحظات بلا جواب</span><b>' + esc(c.unanswered) + '</b></div>' : '') + '</div>' +
-        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button>' +
+        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><a class="btn gray" data-rq="fupat" target="_blank" rel="noopener" href="' + esc(fuUrl(c.token)) + '">كما يراها المريض</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button>' +
           (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") + '</div></div>';
     });
     return h;

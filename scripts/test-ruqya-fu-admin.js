@@ -58,7 +58,7 @@ function handle(req, res, u, p, raw) {
   const t1 = await pg.locator(".rq-card").nth(1).innerText(); ok(/الباقة الكاملة/.test(t1) && /الطلب ملغى/.test(t1), "الباقة الكاملة + وسم الطلب الملغى");
   ok((await pg.locator(".rq-card b b").count()) === 0, "اسم يحوي وسوماً يُهرَّب ولا يُنفَّذ");
   const href = await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href");
-  ok(href === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64), "رابط فتح الصفحة برمز الحالة", href);
+  ok(href === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64) + "&s=1", "«فتح الصفحة» برمز الحالة بوضع الشيخ (s=1)", href);
   ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("target") === "_blank", "تفتح كل صفحة وحدها في تبويب مستقل");
   ok((await pg.locator('.rq-card a[href*="wa.me"]').count()) === 0 && !/واتساب/.test(await pg.locator(".rq-card").first().innerText()), "لا زر واتساب: الرابط يُنسخ فقط ويُرسل بالطريقة التي يختارها المالك");
   await pg.locator('[data-rq="fucopy"]').first().click(); await pg.waitForTimeout(200);
@@ -74,7 +74,7 @@ function handle(req, res, u, p, raw) {
   ok(bodies.length === 1 && bodies[0].p_name === "مريضة جديدة" && bodies[0].p_phone === "0552223344" && bodies[0].p_pack === "pack4", "«حفظ ونشر» يرسل الاسم المنظَّف والهاتف والباقة", JSON.stringify(bodies));
   const tn = await pg.locator(".rq-card").first().innerText();
   ok(/مريضة جديدة/.test(tn) && /باقة الأدوية الأربعة/.test(tn) && /يدوية/.test(tn) && /تم إنشاء الصفحة ونشرها/.test(tn), "الصفحة الجديدة تظهر أولاً، موسومة «يدوية» مع رسالة النشر", tn.replace(/\s+/g, " "));
-  ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href") === "http://127.0.0.1:8767/ruqya-followup/?c=" + "c".repeat(64), "رابط الصفحة الجديدة برمزها، قابل للعرض فوراً");
+  ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href") === "http://127.0.0.1:8767/ruqya-followup/?c=" + "c".repeat(64) + "&s=1", "رابط الصفحة الجديدة برمزها، قابل للعرض فوراً");
   ok((await pg.locator("#fu-name").count()) === 0, "النموذج يُغلق بعد الحفظ");
   ok((await pg.locator('.rq-card').nth(1).locator('[data-rq="fuoff"]').count()) === 0, "زر الإيقاف للحالات اليدوية فقط");
   await pg.locator(".rq-card").first().locator('[data-rq="fuoff"]').click(); await pg.waitForFunction(() => /موقوفة/.test(document.querySelector(".rq-card").innerText));
@@ -86,6 +86,7 @@ function handle(req, res, u, p, raw) {
   const ph = await pg.evaluate(() => { const st = document.querySelector("#fu-set").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fuopen"]') || document.querySelector('.rq-card a.btn'), a = document.querySelector('.rq-card [data-rq="fucopy"]'), br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(); return { setTop: st.top, cardTop: c0.top, bw: Math.round(br.width), bh: Math.round(br.height), aw: Math.round(ar.width), ah: Math.round(ar.height) }; });
   if (process.env.SHOT) await pg.locator("#rqfu-main").screenshot({ path: process.env.SHOT + "/fu-cards-mobile.png" });
   { const lay = await pg.evaluate(() => { const c = document.querySelector("#rqfu-main .rq-card"), t = c.querySelector(".rq-top"), r = c.querySelector(".rq-r"), sp = r.querySelector("span").getBoundingClientRect(), b = r.querySelector("b").getBoundingClientRect(); return { topFlex: getComputedStyle(t).display, rFlex: getComputedStyle(r).display, gap: Math.round(Math.abs(sp.left - b.right) > Math.abs(b.left - sp.right) ? Math.abs(sp.left - b.right) : Math.abs(b.left - sp.right)), cardBorder: getComputedStyle(c).borderTopWidth }; }); ok(lay.topFlex === "flex" && lay.rFlex === "flex" && lay.cardBorder !== "0px", "بطاقة المريض: الاسم والباقة في صف، وكل عنوان مفصول عن قيمته", lay); }
+  { const hr = await pg.evaluate(() => { const c = document.querySelector("#rqfu-main .rq-card"), o = [...c.querySelectorAll("a.btn")].map((a) => [a.textContent.trim(), a.getAttribute("href")]); return o; }); ok(hr.length === 2 && /فتح الصفحة/.test(hr[0][0]) && /&s=1$/.test(hr[0][1]) && /كما يراها المريض/.test(hr[1][0]) && !/s=1/.test(hr[1][1]) && /\?c=[0-9a-f]{64}$/.test(hr[1][1]), "«فتح الصفحة» وضع الشيخ (s=1) و«كما يراها المريض» رابط المريض بلا s=1", hr); }
   ok(ph.setTop < ph.cardTop, "الهاتف: بطاقة «صفحة المريض» تعلو بطاقات المرضى", ph);
   ok(ph.bh <= 42 && ph.ah <= 42 && ph.bw < 170 && ph.aw < 170, "زرّا «فتح الصفحة» و«نسخ الرابط» صغيران", JSON.stringify(ph));
   ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator('#fu-set [data-rq="fuedit"]').count()) === 1 && (await pg.locator("#fu-ed, [data-futx], [data-rq=futxsave]").count()) === 0, "لا محرّر نماذج قديم: زر واحد لفتح صفحة المريض للتعديل");
