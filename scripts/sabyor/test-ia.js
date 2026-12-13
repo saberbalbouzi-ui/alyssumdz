@@ -419,6 +419,20 @@ const SMALL_FONT_FN = () => {
         ok(live, `[${lang}] ecommerce: المعاينتان الحيّتان (صفحة الهبوط والنموذج) تجهزان داخل الإطار (is-live)`);
         const f = page.frames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame());
         ok(!!f && f.url().startsWith(base + "/demo/"), `[${lang}] ecommerce: إطار المعاينة من الأصل نفسه`, f && f.url());
+        { /* نموذج الطلب كاملاً داخل إطار الهاتف (بلا تمرير داخلي) + خانة الموقع تعمل في المعاينة */
+          const fit = () => page.$eval("#order .live", (e) => { const s = e.querySelector(".live-s"), d = e.querySelector("iframe").contentDocument; return { s: s.clientHeight, b: Math.ceil(d.body.getBoundingClientRect().height) }; });
+          const a0 = await fit();
+          ok(a0.b > 900 && Math.abs(a0.s - a0.b) <= 4, `[${lang}] ecommerce: إطار نموذج الطلب بارتفاع النموذج كله (من العروض إلى أزرار الطلب) بلا تمرير داخلي`, JSON.stringify(a0));
+          const gp = f && await f.$(".gp-open");
+          ok(!!gp, `[${lang}] ecommerce: خانة «الموقع على الخريطة» ضمن نموذج الطلب`);
+          if (gp) {
+            await gp.click(); await page.waitForTimeout(300);
+            await f.click(".gp-map", { position: { x: 120, y: 80 } }); await page.waitForTimeout(700);
+            const r = await f.evaluate(() => ({ pin: !document.querySelector(".gp-pin").hidden, st: document.querySelector(".gp-st").textContent.trim().length, rm: !document.querySelector(".gp-rm").hidden })), a1 = await fit();
+            ok(r.pin && r.st > 3 && r.rm, `[${lang}] ecommerce: النقر على الخريطة يضع الدبوس ويعرض الحالة وزر الإزالة`, JSON.stringify(r));
+            ok(Math.abs(a1.s - a1.b) <= 4 && a1.b > a0.b, `[${lang}] ecommerce: الإطار يكبر مع فتح الخريطة فيبقى النموذج كاملاً`, JSON.stringify([a0, a1]));
+            await f.click(".gp-rm"); ok(await f.evaluate(() => document.querySelector(".gp-pin").hidden), `[${lang}] ecommerce: زر الإزالة يرفع الدبوس`);
+          } }
         { /* صفحة الهبوط الحقيقية: صفحة مطوّر الصفحات نفسها + نموذج الطلب الحقيقي داخلها، تجربة وإرسال معترَض */
           const lf = page.frames().find((x) => /\/demo\/landing-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame()), nf = lf && lf.childFrames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()));
           ok(!!lf && lf.url().startsWith(base + "/demo/") && !!nf, `[${lang}] ecommerce: صفحة الهبوط الحقيقية تُفتح من الأصل نفسه وفي داخلها إطار نموذج الطلب الحقيقي`, String(lf && lf.url()) + "|" + String(nf && nf.url()));

@@ -450,6 +450,9 @@ html:not(.js) .live-frame{display:none}
 .ph.live figcaption{font-size:.88rem;line-height:1.6}
 .live-note{display:block;color:var(--faint)}
 .ph.live figcaption a,.pv-note a{color:var(--lime);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+/* النموذج كاملاً: يأخذ الإطار ارتفاع النموذج (من العروض إلى أزرار الطلب) فلا تمرير داخلياً، ويبقى نص البطاقة مرافقاً له على الحاسوب */
+.live[data-live=form] .live-s{transition:height .25s ease}
+@media(min-width:981px){#order .sg{align-items:start}#order .stx{position:sticky;top:96px}}
 .ph .demo-open{margin-block-start:.9rem;width:100%;white-space:normal;min-height:52px}
 .pv-note{margin:.6rem 0 0;color:var(--muted);font-size:.85rem;line-height:1.55;text-align:center}
 .demo-dlg{padding:0;border:1px solid var(--line2);border-radius:18px;background:#0a0c0b;color:var(--text);width:min(1180px,calc(100% - 24px));height:min(900px,calc(100dvh - 24px));max-width:none;max-height:none;overflow:hidden;box-shadow:0 40px 120px -20px rgba(0,0,0,.9)}

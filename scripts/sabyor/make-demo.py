@@ -76,6 +76,7 @@ def main():
         write(f"assets/js/{f}", t)
     write("assets/js/data.js", read(AR / "assets/js/data.js")); write("assets/js/data-fr.js", read(FR / "assets/js/data.js"))
     for f in JS_STUB: write(f"assets/js/{f}", "/* وحدة غير مضمَّنة في المعاينة التجريبية */\n")
+    write("assets/js/geo-pin.js", read(HERE / "demo-src" / "geo-pin.js"))   # دبوس الموقع: نسخة المعاينة (خريطة مرسومة بلا شبكة) بدل البديل الفارغ
 
     # CSS والخطوط
     write("assets/css/style.css", read(AR / "assets/css/style.css"))

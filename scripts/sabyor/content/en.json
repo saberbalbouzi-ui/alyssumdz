@@ -120,7 +120,7 @@
         ],
         "bestFor": "Brands that want a lasting organic channel rather than paying for every visit.",
         "provide": "A short interview or briefing, plus subject-matter review where accuracy matters.",
-        "alt": "A writer's desk with a notebook, a keyboard, a tablet showing an article layout and a magnifying glass.",
+        "alt": "A dark desk with a notebook, a keyboard, a magnifying glass and a tablet showing a keyword and competitor analysis checklist with a rising SEO chart.",
         "ft": "SEO blog writing"
       },
       {
@@ -138,7 +138,7 @@
         ],
         "bestFor": "Websites with a library of articles that has stopped performing.",
         "provide": "Read access to your analytics and content, and a current list of services and facts.",
-        "alt": "A stack of older articles beside a laptop showing a rising lime-green performance chart.",
+        "alt": "A laptop showing a product-page editor and an optimization checklist (content, headings, keywords), beside a notebook with a to-do list.",
         "ft": "Article refresh"
       },
       {
@@ -717,6 +717,10 @@
         {
           "t": "Delivery by province",
           "d": "The delivery fee follows the province; the customer picks home delivery or the delivery company's desk, and the fee and total update before confirming."
+        },
+        {
+          "t": "Customer location on a map",
+          "d": "Optional: the customer drops a pin so the courier finds the door faster; the location is saved with the order, with their consent."
         },
         {
           "t": "The order in your dashboard at once",

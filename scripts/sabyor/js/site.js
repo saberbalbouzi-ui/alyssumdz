@@ -188,9 +188,22 @@
         return !!d.querySelector("#offers .offer");
       } catch (e) { return false; }
     }
+    function fit() {       // نموذج الطلب: ارتفاع الإطار = ارتفاع النموذج كاملاً (يتبع فتح خانة الموقع وتغيّر العرض)
+      try {
+        var d = f.contentDocument, s = box.querySelector(".live-s"); if (!d || !d.body || !s) return;
+        var h = Math.ceil(d.body.getBoundingClientRect().height); if (h < 300) return;
+        s.style.height = (h + (s.offsetHeight - s.clientHeight)) + "px";
+      } catch (e) { }
+    }
     function check() {
       if (done) return;
-      if (ready()) { done = true; box.classList.add("is-live"); return; }
+      if (ready()) {
+        done = true; box.classList.add("is-live");
+        if (box.getAttribute("data-live") === "form") {
+          fit(); try { if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(f.contentDocument.body); else setInterval(fit, 700); } catch (e) { }
+        }
+        return;
+      }
       if (Date.now() - t0 < 15000) setTimeout(check, 250);
     }
     f.addEventListener("load", function () { t0 = Date.now(); check(); });
