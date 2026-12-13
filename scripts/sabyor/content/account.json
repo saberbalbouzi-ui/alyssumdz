@@ -48,7 +48,8 @@
    "codePh": "000000",
    "soon": "Not available yet",
    "mysites": "My sites",
-   "backHome": "Back to the public website"
+   "backHome": "Back to the public website",
+   "orWith": "Or continue with"
   },
   "register": {
    "lead": "Your store is reviewed with our team before it opens.",
@@ -66,7 +67,9 @@
     },
     "shop": {
      "label": "Store name",
-     "ph": "e.g. My Store"
+     "ph": "e.g. My Store",
+     "opt": "(optional)",
+     "hint": "You can set it later from your site settings."
     },
     "email": {
      "ph": "name@example.com"
@@ -475,7 +478,8 @@
    "codePh": "000000",
    "soon": "Pas encore disponible",
    "mysites": "Mes sites",
-   "backHome": "Retour au site public"
+   "backHome": "Retour au site public",
+   "orWith": "Ou continuer avec"
   },
   "register": {
    "lead": "Votre boutique est vérifiée avant son ouverture.",
@@ -493,7 +497,9 @@
     },
     "shop": {
      "label": "Nom de la boutique",
-     "ph": "Ex. : Ma Boutique"
+     "ph": "Ex. : Ma Boutique",
+     "opt": "(facultatif)",
+     "hint": "Vous pourrez le définir plus tard dans les paramètres du site."
     },
     "email": {
      "ph": "nom@exemple.com"
@@ -902,7 +908,8 @@
    "codePh": "000000",
    "soon": "غير متاح بعد",
    "mysites": "مواقعي",
-   "backHome": "العودة إلى الصفحة العامة"
+   "backHome": "العودة إلى الصفحة العامة",
+   "orWith": "أو تابع عبر"
   },
   "register": {
    "lead": "يُراجَع متجرك مع فريقنا قبل افتتاحه.",
@@ -920,7 +927,9 @@
     },
     "shop": {
      "label": "اسم المتجر",
-     "ph": "مثال: متجري"
+     "ph": "مثال: متجري",
+     "opt": "(اختياري)",
+     "hint": "يمكنك تعيينه لاحقاً من إعدادات الموقع."
     },
     "email": {
      "ph": "name@example.com"

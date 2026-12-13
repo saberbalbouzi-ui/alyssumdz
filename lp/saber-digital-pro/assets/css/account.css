@@ -154,6 +154,13 @@ html[dir=ltr] .ahero,html[dir=ltr] .acard{direction:ltr}
 
 /* ───────── التسجيل (مرجع المالك): تسمية فوق كل حقل، قائمتان منسدلتان، سطر مساعد وسطر خطأ تحت الحقل ───────── */
 .reg{gap:14px}
+/* شبكة التسجيل (مرجع المالك): هاتف = عمود واحد، لوحي وحاسوب = عمودان (الاسم|الهاتف، المتجر|البريد، الولاية|البلدية)، وكلمة المرور بعرض كامل */
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 14px}
+.rgrid>.fld{min-width:0}
+.lbl .opt{font-style:normal;font-weight:500;color:var(--mute);font-size:.88rem;margin-inline-start:4px}
+.reg .social-after{display:flex;flex-direction:column;gap:12px;margin-block-start:2px}
+.reg .social-after .or{margin-block:0}
+@media (min-width:700px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid>.fld[data-f=password]{grid-column:1/-1}}
 .reg .fld{gap:7px}
 .reg .fld input,.reg .fld select{min-height:52px}
 .reg .lbl{font-size:.98rem}
@@ -236,6 +243,9 @@ html[dir=rtl] .reg .pw input:not(:placeholder-shown){padding-left:54px;padding-r
   .feats li+li{border-inline-start:1px solid var(--line2)}
   .fi{width:40px;height:40px;color:var(--lime-b)}
   .acard{padding:30px 34px 32px}
+  .is-auth .acct:has(.reg){grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr)}   /* التسجيل: بطاقة أعرض ليتّسع العمودان */
+  .rgrid{align-items:start}
+  .rgrid .hint{font-size:.85rem;line-height:1.5}
   .afoot .rm{display:inline}
 }
 @media (max-width:420px){.acct{padding-inline:14px}.acard{padding-inline:16px}.legal{gap:16px}}

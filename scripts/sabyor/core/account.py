@@ -89,6 +89,13 @@ def _social(ui, only=None):
     b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" disabled aria-disabled="true">{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span><small class="soon">{esc(ui["soon"])}</small></button>' for p in sorted(prov, key=lambda x: 0 if x == "apple" else 1))
     return f'<div class="social" data-social>{b}<p class="or"><span>{esc(ui["or"])}</span></p></div>'
 
+def _social_after(ui, only=None):
+    """نفس زر _social لكنه يأتي بعد زر التسجيل مسبوقاً بفاصل «أو تابع عبر» (ترتيب مرجع المالك لصفحة التسجيل)."""
+    prov = [p for p in SOCIAL if only is None or p in only]
+    if not prov: return ""
+    b = "".join(f'<button class="btn out" type="button" data-act="social" data-provider="{p}" disabled aria-disabled="true">{G_LOGO if p == "google" else A_LOGO}<span>{esc(ui[p])}</span><small class="soon">{esc(ui["soon"])}</small></button>' for p in prov)
+    return f'<div class="social social-after" data-social><p class="or"><span>{esc(ui["orWith"])}</span></p>{b}</div>'
+
 def _otp_tpl(a):
     o = a["otp"]
     return (f'<template id="t-otp"><form class="af" novalidate><h1 data-t-login="{esc(o["titleLogin"])}">{esc(o["title"])}</h1><p class="lead">{esc(o["lead"])} <bdi dir="ltr" data-email></bdi></p>{_msg()}'
@@ -97,7 +104,7 @@ def _otp_tpl(a):
             f'<p class="alt"><button class="link" type="button" data-act="otp-resend" data-lbl="{esc(o["resend"])}" data-wait="{esc(o["resendIn"])}">{esc(o["resend"])}</button></p>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-change">{esc(o["change"])}</button></p></form></template>')
 
-def _rf(name, label, ph="", typ="text", ac="", extra="", hint="", eye=None):
+def _rf(name, label, ph="", typ="text", ac="", extra="", hint="", eye=None, opt=""):
     """حقل تسجيل بمرجع المالك: تسمية فوق الحقل، سطر مساعد اختياري، وسطر خطأ (aria-describedby؛ يضبط portal-auth.js حالة aria-invalid). معرّفات r-/e-/h- فريدة لأن قالباً واحداً فقط يُستنسخ."""
     ids = " ".join(x for x in ((f"h-{name}" if hint else ""), f"e-{name}") if x)
     pha = f' placeholder="{esc(ph)}"' if ph else ""
@@ -107,7 +114,8 @@ def _rf(name, label, ph="", typ="text", ac="", extra="", hint="", eye=None):
         inp = (f'<span class="pw">{inp}<button class="eye" type="button" data-act="eye" aria-label="{esc(eye[0])}" data-show="{esc(eye[0])}" '
                f'data-hide="{esc(eye[1])}" aria-pressed="false">{EYE}</button></span>')
     h = f'<p class="hint" id="h-{name}">{esc(hint)}</p>' if hint else ""
-    return f'<div class="fld" data-f="{name}"><label class="lbl" for="r-{name}"><span>{esc(label)}</span></label>{inp}{h}<p class="ferr" id="e-{name}" hidden></p></div>'
+    o = f' <em class="opt">{esc(opt)}</em>' if opt else ""
+    return f'<div class="fld" data-f="{name}"><label class="lbl" for="r-{name}"><span>{esc(label)}</span>{o}</label>{inp}{h}<p class="ferr" id="e-{name}" hidden></p></div>'
 
 def _rsel(name, label, ph, hint="", disabled=False):
     ids = " ".join(x for x in ((f"h-{name}" if hint else ""), f"e-{name}") if x)
@@ -119,18 +127,20 @@ def _register_tpl(a, U):
     """صفحة «أنشئ حسابك» (مرجع المالك، بالترتيب): عنوان، نص فرعي، Google، فاصل «أو»، الاسم، الهاتف، اسم المتجر، البريد، الولاية، البلدية، كلمة المرور، زر التسجيل، رابط الدخول.
     Google وحده (لا Apple). الولاية/البلدية تُملآن من assets/data/geo-dz.json كسولاً؛ بيانات الحقول الجديدة تذهب مع signUp ضمن data (بيانات وصفية للمستخدم) لا غير."""
     r = a["register"]; f = r["f"]; ui = a["ui"]
-    return (f'<template id="t-register"><form class="af reg" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(r["lead"])}</p>' + _social(ui, ("google",))
+    return (f'<template id="t-register"><form class="af reg" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(r["lead"])}</p><div class="rgrid">'
             + _rf("name", f["name"]["label"], f["name"]["ph"], "text", "name", 'required maxlength="120"')
             + _rf("phone", f["phone"]["label"], f["phone"]["ph"], "tel", "tel", 'required inputmode="tel" maxlength="24"')
-            + _rf("shop", f["shop"]["label"], f["shop"]["ph"], "text", "organization", 'required maxlength="120"')
+            + _rf("shop", f["shop"]["label"], f["shop"]["ph"], "text", "organization", 'maxlength="120"', f["shop"]["hint"], None, f["shop"]["opt"])
             + _rf("email", ui["email"], f["email"]["ph"], "email", "email", 'required inputmode="email" maxlength="254" autocapitalize="none" spellcheck="false"')
             + _rsel("wilaya", f["wilaya"]["label"], f["wilaya"]["ph"])
             + _rsel("commune", f["commune"]["label"], f["commune"]["ph"], f["commune"]["hint"], True)
             + _rf("password", ui["password"], f["password"]["ph"], "password", "new-password", 'required minlength="8" maxlength="72"', ui["passwordHint"], (ui["showPw"], ui["hidePw"]))
+            + '</div>'
             + f'<p class="ferr geo-err" data-geo-err hidden><span>{esc(f["geoErr"])}</span> <button class="link" type="button" data-act="geo-retry">{esc(ui["retry"])}</button></p>'
             + _msg()
             + f'<button class="btn primary" type="submit"><span>{esc(r["submit"])}</span>{ARROW}</button>'
-            f'<p class="alt">{esc(r["have"])} <a class="red" data-rt href="{U("login")}">{esc(r["signinLink"])}</a></p></form></template>')
+            + _social_after(ui, ("google",))
+            + f'<p class="alt">{esc(r["have"])} <a class="red" data-rt href="{U("login")}">{esc(r["signinLink"])}</a></p></form></template>')
 
 def _templates(lang, page):
     a = account_content(lang); ui = a["ui"]; P = page["id"]

@@ -376,7 +376,7 @@
     function chk(n, key) { fErr(form, n, key); if (key) bad.push(n); }
     chk("name", !v.name ? "req" : (v.name.length < 2 || v.name.length > 120 ? "bad" : ""));
     chk("phone", !v.rawPhone ? "req" : (v.phone ? "" : "bad"));
-    chk("shop", !v.shop ? "req" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));
+    chk("shop", !v.shop ? "" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));   // اختياري: يُتحقَّق منه فقط إن كُتب (يُعيَّن لاحقاً من إعدادات الموقع)
     chk("email", !v.email ? "req" : (validEmail(v.email) ? "" : "bad"));
     chk("wilaya", v.w ? "" : "req");
     if (v.w) chk("commune", v.c ? "" : "req"); else fErr(form, "commune", "");   // البلدية معطَّلة قبل اختيار الولاية: الخطأ على الولاية وحدها
@@ -401,7 +401,10 @@
       regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: String(v.w.code), commune: v.commune };   // بلا كلمة المرور
       busy(form, true);
       /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP. الحقول الجديدة في data فقط (لا phone على مستوى الحساب كي لا يُنشأ تسجيل هاتفي) */
-      var body = { email: v.email, password: v.pw, data: { full_name: v.name, contact_phone: v.phone, store_name: v.shop, wilaya_code: v.w.code, wilaya: v.w.fr, commune: v.c.fr } };
+      var meta = { full_name: v.name, contact_phone: v.phone };
+      if (v.shop) meta.store_name = v.shop;   // اسم المتجر اختياري: لا يُرسَل فارغاً
+      meta.wilaya_code = v.w.code; meta.wilaya = v.w.fr; meta.commune = v.c.fr;
+      var body = { email: v.email, password: v.pw, data: meta };
       req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: body }).then(function (r) {
         busy(form, false);
         var c = codeOf(r);
