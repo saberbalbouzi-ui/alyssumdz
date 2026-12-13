@@ -284,7 +284,7 @@
           "Plans et échéancier de paiement sur une page",
           "Bouton de contact WhatsApp"
         ],
-        "alt": "Une tablette affichant la page de lancement d'une tour résidentielle avec un plan et un bouton de contact.",
+        "alt": "Exemple illustratif d'une page immobilière : une tablette affichant une tour résidentielle au crépuscule et le plan d'un appartement, avec un bandeau (en arabe) « Résidences : vivez là où la ville rencontre la mer », un bouton « Demander les plans » et les atouts : plans flexibles, images réalistes haute qualité, conception 3D.",
         "mock": {
           "brand": "Résidences",
           "head": "Vivez là où la ville rencontre la mer",
@@ -295,7 +295,8 @@
             "Localisation",
             "Paiement"
           ]
-        }
+        },
+        "baked": "all"
       },
       {
         "id": "clinic",
@@ -307,7 +308,7 @@
           "FAQ patients",
           "Demande de rendez-vous"
         ],
-        "alt": "Un ordinateur et un téléphone affichant une page de service de santé sobre avec un créneau de rendez-vous.",
+        "alt": "Exemple illustratif d'un site de clinique : un ordinateur portable affichant une page de prise de rendez-vous (spécialité, médecin, date, heure), un téléphone confirmant le rendez-vous, et un bandeau (en arabe) « La clinique : à quoi vous attendre lors de votre visite » avec un bouton « Prendre rendez-vous » et les atouts : dossiers patients, gestion des médecins, rappel de rendez-vous, réservation en ligne.",
         "mock": {
           "brand": "Clinique",
           "head": "À quoi s'attendre lors de votre visite",
@@ -318,7 +319,8 @@
             "FAQ",
             "Contact"
           ]
-        }
+        },
+        "baked": "all"
       },
       {
         "id": "ecom",
@@ -330,7 +332,7 @@
           "Livraison et retours visibles dès le départ",
           "Commande sans compte"
         ],
-        "alt": "Un ordinateur et un téléphone affichant une boutique en ligne avec grille de produits et paiement en une étape.",
+        "alt": "Exemple illustratif d'une boutique en ligne : un ordinateur portable affichant la page produits (grille de cartes, panier, catégories), un téléphone montrant la confirmation et le suivi de la commande, et un bandeau (en arabe) « La boutique : tout ce qu'il faut pour votre routine du matin » avec un bouton « Ajouter au panier » et les atouts : produits naturels, paiement sécurisé, retours faciles et qualité garantie, livraison rapide dans toutes les wilayas.",
         "mock": {
           "brand": "Boutique",
           "head": "Tout pour votre rituel du matin",
@@ -341,7 +343,8 @@
             "Retours",
             "Paiement"
           ]
-        }
+        },
+        "baked": "panel"
       },
       {
         "id": "dash",

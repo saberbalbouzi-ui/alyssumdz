@@ -2,7 +2,7 @@
 نص الأقسام منقول حرفياً من build.py القديم (P0)؛ لإضافة قسم جديد: دالة + مدخل في SECTIONS (لا لمس لمنطق الكتابة)."""
 from urllib.parse import quote
 from .config import WA, WA_SHOW, EMAIL, NAME, ACCOUNT, rel_to
-from .components import esc, em, plain, ic, pic, sh
+from .components import esc, em, plain, ic, pic, sh, IMG
 import json, pathlib
 
 def hero(c, A):
@@ -38,7 +38,7 @@ def work(c, A):
     items = ""
     for k, x in enumerate(w["cases"]):
         pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in x["points"])
-        items += f'''<li class="rv"><article class="show" aria-labelledby="h-show-{x["id"]}"><figure class="shot"><span class="demo-chip">{esc(c["ui"]["demoLabel"])}</span>{pic("case-" + x["id"], x["alt"], "(min-width:901px) 52vw, 92vw", A)}<figcaption class="cap"><b>{esc(x["mock"]["brand"])}</b><span class="ch">{esc(x["mock"]["head"])}</span><span class="cs">{esc(x["mock"]["sub"])}</span><span class="cb2">{esc(x["mock"]["cta"])}</span></figcaption></figure>
+        items += f'''<li class="rv"><article class="show" aria-labelledby="h-show-{x["id"]}"><figure class="shot{" baked" if x.get("baked") else ""}{" chip-in" if x.get("baked") == "all" else ""}"{(" style=" + chr(34) + "--r:" + str(IMG["case-" + x["id"]]["w"]) + "/" + str(IMG["case-" + x["id"]]["h"]) + chr(34)) if x.get("baked") else ""}><span class="demo-chip">{esc(c["ui"]["demoLabel"])}</span>{pic("case-" + x["id"], x["alt"], "(min-width:901px) 52vw, 92vw", A)}{"" if x.get("baked") else f'<figcaption class="cap"><b>{esc(x["mock"]["brand"])}</b><span class="ch">{esc(x["mock"]["head"])}</span><span class="cs">{esc(x["mock"]["sub"])}</span><span class="cb2">{esc(x["mock"]["cta"])}</span></figcaption>'}</figure>
 <div class="sx"><span class="tg">{esc(x["tag"])}</span><h3 id="h-show-{x["id"]}">{esc(x["title"])}</h3><p>{esc(x["context"])}</p><ul class="pts">{pts}</ul></div></article></li>'''
     return f'''<section class="sec band" id="work" aria-labelledby="h-work"><div class="wrap">{sh(2, "h-work", w["eyebrow"], w["title"], w["lead"])}<ul class="shows">{items}</ul></div></section>'''
 

@@ -167,6 +167,9 @@ details.dt[open] .pl svg{transform:rotate(45deg)}
 .shows>li:nth-child(even) .shot{order:2}
 .shot{position:relative;margin:0}
 .shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:22px;border:1px solid var(--line2);box-shadow:0 34px 80px -36px #000,0 0 0 1px rgba(255,255,255,.02)}
+/* بطاقة مصمَّمة كاملة (الشارة واللوحة داخل الصورة نفسها بالعربية): تُعرض الصورة بنسبتها الأصلية، وتبقى الشارة نصاً مخفياً بصرياً لقارئات الشاشة بلغة الصفحة */
+.shot.baked img{aspect-ratio:var(--r)}
+.shot.baked.chip-in .demo-chip{width:0;height:0;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .demo-chip{position:absolute;inset-block-start:.9rem;inset-inline-start:.9rem;z-index:2;padding:.32rem .8rem;border-radius:999px;background:rgba(11,14,12,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(201,255,47,.5);font-size:.79rem;font-weight:700;color:var(--lime)}
 .cap{position:absolute;inset-inline:.9rem;inset-block-end:.9rem;display:grid;gap:.15rem;padding:.8rem 1rem;border-radius:14px;background:rgba(9,11,10,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line2)}
 .cap b{font:600 .79rem/1.2 var(--ff-body);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
@@ -355,7 +358,7 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .pl-hl p{color:var(--muted);font-size:1rem;line-height:1.55}
 .pl-hl .hl-chips{display:flex;flex-wrap:wrap;gap:.45rem .5rem;margin-block:.9rem .75rem;padding:0;list-style:none}
 .pl-hl .hl-chips li{padding:.3rem .75rem;border-radius:999px;background:rgba(201,255,47,.14);border:1px solid rgba(201,255,47,.45);color:var(--lime);font-size:.85rem;font-weight:700;line-height:1.35}
-.pl-hl .hl-all{margin:0;font-size:.95rem;color:var(--fg,#f2f5ee)}
+.pl-hl .hl-all{margin:0;font-size:1rem;color:var(--fg,#f2f5ee)}
 @media(max-width:900px){.plat-card{grid-template-columns:1fr}.pl-fig{order:-1}.pl-fig img{max-width:480px}}
 /* ── صفحة العرض الإشهارية: لقطات حقيقية داخل إطار متصفح/هاتف بسيط، وأقسام متناوبة (نص + لقطة) ── */
 .ecom-hero .hl{min-width:0}

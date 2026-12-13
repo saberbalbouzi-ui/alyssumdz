@@ -284,7 +284,7 @@
           "Floor plans and payment plan on one page",
           "WhatsApp enquiry button"
         ],
-        "alt": "A tablet showing a residential tower launch page with a floor plan and an enquiry button.",
+        "alt": "Illustrative example of a real-estate page: a tablet showing a residential tower at dusk and an apartment floor plan, with a banner (in Arabic) reading \"Residences: live where the city meets the sea\", a \"Request the floor plans\" button and highlights: flexible plans, high-quality realistic images, 3D design.",
         "mock": {
           "brand": "Residences",
           "head": "Live where the city meets the sea",
@@ -295,7 +295,8 @@
             "Location",
             "Payment"
           ]
-        }
+        },
+        "baked": "all"
       },
       {
         "id": "clinic",
@@ -307,7 +308,7 @@
           "Patient FAQ",
           "Appointment request"
         ],
-        "alt": "A laptop and a phone showing a calm healthcare service page with an appointment slot.",
+        "alt": "Illustrative example of a clinic website: a laptop showing an appointment-booking page (specialty, doctor, date, time), a phone confirming the booking, and a banner (in Arabic) reading \"The clinic: what to expect on your visit\" with a \"Book an appointment\" button and highlights: patient files, doctor management, appointment reminders, online booking.",
         "mock": {
           "brand": "Clinic",
           "head": "What to expect from your visit",
@@ -318,7 +319,8 @@
             "FAQ",
             "Contact"
           ]
-        }
+        },
+        "baked": "all"
       },
       {
         "id": "ecom",
@@ -330,7 +332,7 @@
           "Delivery and returns visible early",
           "Guest checkout"
         ],
-        "alt": "A laptop and a phone showing an online store with a product grid and a one-step checkout.",
+        "alt": "Illustrative example of an online store: a laptop showing the products page (card grid, cart, categories), a phone showing order confirmation and tracking, and a banner (in Arabic) reading \"The store: everything you need for your morning routine\" with an \"Add to cart\" button and highlights: natural products, secure payment, easy returns and quality guarantee, fast delivery to all provinces.",
         "mock": {
           "brand": "Store",
           "head": "Everything for your morning ritual",
@@ -341,7 +343,8 @@
             "Returns",
             "Payment"
           ]
-        }
+        },
+        "baked": "panel"
       },
       {
         "id": "dash",
