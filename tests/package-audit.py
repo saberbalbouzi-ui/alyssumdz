@@ -68,4 +68,7 @@ finally:
     shutil.rmtree("dist/_upd__pa_upd", ignore_errors=True)
     for d in os.listdir("dist") if os.path.isdir("dist") else []:
         if d.startswith("_upd_"): shutil.rmtree(os.path.join("dist", d), ignore_errors=True)
+# حارس: رقم نسخة admin.html يطابق VERSION، وإلا تظهر شارة «يتوفر تحديث جديد» دائماً (رفع VERSION بلا build-admin-pb.py)
+_m = re.search(r'<meta name="admin-version" content="([^"]+)"', open("admin.html", encoding="utf-8").read())
+check("admin", "admin-version يطابق VERSION", bool(_m) and _m.group(1) == open("VERSION").read().strip(), (_m.group(1) if _m else "؟") + " vs " + open("VERSION").read().strip())
 bad = res.count(False); print(f"\n{len(res) - bad}/{len(res)} PASS — {bad} FAILURES"); sys.exit(1 if bad else 0)

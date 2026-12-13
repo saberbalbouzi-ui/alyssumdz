@@ -1072,7 +1072,7 @@
  "جميع الحقوق محفوظة": "Tous droits réservés",
  "العنوان وأرقام الهاتف (تظهر للمريض في صفحة تأكيد الموعد)": "Adresse et numéros de téléphone (affichés au patient sur la page de confirmation du rendez-vous)",
  "يراها المريض بعد الحجز مع تفاصيل موعده؛ والتأكيد النهائي يبقى من طرفكم على واتساب": "Le patient les voit après la réservation avec les détails de son rendez-vous ; la confirmation finale reste de votre côté sur WhatsApp",
- "تمّ التحديث… جارٍ إعادة فتح المحرر بعملك": "Mise à jour terminée… réouverture de l’éditeur avec votre travail",
+ "تمّ التحديث… جارٍ إعادة فتح المحرر بعملك": "Mise à jour terminée… réouverture de l'éditeur avec votre travail",
  "تمّ التحديث": "Mise à jour terminée",
  "جارٍ إعادة فتح المحرر بعملك": "Réouverture de l’éditeur avec votre travail",
  "تم تحديث الصفحة": "Page mise à jour",
@@ -3009,5 +3009,7 @@
  "تم إنشاء الصفحة ونشرها: انسخ الرابط وأرسله للمريض.": "Page créée et publiée : copiez le lien et envoyez-le au patient.",
  "إيقاف الرابط": "Suspendre le lien",
  "تفعيل الرابط": "Réactiver le lien",
- "الاسم الكامل": "Nom complet"
+ "الاسم الكامل": "Nom complet",
+ "تمّ التحديث… جارٍ فتح اللوحة": "Mise à jour terminée… ouverture du panneau",
+ "ما زلنا نفتح اللوحة… الاتصال بطيء قليلاً": "Ouverture du panneau en cours… la connexion est un peu lente"
 }
