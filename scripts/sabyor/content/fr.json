@@ -749,8 +749,29 @@
         {
           "t": "Aperçu, puis publication",
           "d": "Vérifiez la page sur tous les écrans, puis enregistrez et publiez sans quitter le créateur."
+        },
+        {
+          "t": "Design et images au même endroit",
+          "d": "Le studio Design est intégré : détourez la photo de votre produit, préparez-la et créez vos visuels sans changer d'outil."
+        },
+        {
+          "t": "Animations et affichage adaptatif",
+          "d": "Ajoutez des animations d'apparition et réglez tailles et espacements écran par écran : ordinateur, tablette et téléphone."
+        },
+        {
+          "t": "Contrôle total si besoin",
+          "d": "Ajoutez du code personnalisé pour ce que les éléments prêts à l'emploi ne couvrent pas, et renseignez titre et description de chaque page pour les moteurs de recherche."
         }
-      ]
+      ],
+      "combo": {
+        "items": [
+          "WordPress",
+          "Elementor Pro",
+          "Canva Pro"
+        ],
+        "eq": "un seul outil",
+        "note": "Votre site, votre contenu et vos visuels au même endroit, au lieu de jongler entre trois outils."
+      }
     },
     "more": {
       "eyebrow": "Et ce n'est pas tout",

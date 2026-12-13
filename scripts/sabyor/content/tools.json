@@ -79,15 +79,15 @@
    "id": "protect",
    "ar": {
     "n": "حماية الموقع",
-    "d": "يردع نسخ موقعك ومحتواه وصوره"
+    "d": "يحمي موقعك ومحتواه وصوره من النسخ والقرصنة"
    },
    "fr": {
     "n": "Protection du site",
-    "d": "Dissuade la copie de votre site, de son contenu et de ses images"
+    "d": "Protège votre site, son contenu et ses images contre la copie et le piratage"
    },
    "en": {
     "n": "Site protection",
-    "d": "Deters copying of your site, content and images"
+    "d": "Protects your site, content and images from copying and piracy"
    }
   },
   {

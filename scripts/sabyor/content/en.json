@@ -749,8 +749,29 @@
         {
           "t": "Preview, then publish",
           "d": "Review the page on every screen, then save and publish without leaving the builder."
+        },
+        {
+          "t": "Design and images in the same place",
+          "d": "The Design studio is built in: remove the background from your product photo, prepare it and create visuals without switching tools."
+        },
+        {
+          "t": "Animations and full responsiveness",
+          "d": "Add entrance animations and set sizes and spacing screen by screen: desktop, tablet and phone."
+        },
+        {
+          "t": "Full control when you need it",
+          "d": "Add custom code for what the ready-made elements don't cover, and set each page's title and description for search engines."
         }
-      ]
+      ],
+      "combo": {
+        "items": [
+          "WordPress",
+          "Elementor Pro",
+          "Canva Pro"
+        ],
+        "eq": "one tool",
+        "note": "Your site, content and design in one place, instead of switching between three tools."
+      }
     },
     "more": {
       "eyebrow": "And more",

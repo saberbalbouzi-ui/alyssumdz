@@ -190,7 +190,9 @@ def ecom_order(c, A, ctx):
 def ecom_builder(c, A, ctx):
     p = c["ecom"]["builder"]
     trio = "".join(f'<div class="rv" style="--d:{.06 * k}s"><b>{esc(x["t"])}</b><span>{esc(x["d"])}</span></div>' for k, x in enumerate(p["points"]))
+    cb = p["combo"]; combo = '<i class="bc-plus" aria-hidden="true">+</i>'.join(f'<span class="bc-i">{esc(x)}</span>' for x in cb["items"])
     return f'''<section class="sec ecs esh" id="builder" aria-labelledby="h-builder"><div class="wrap"><div class="center-h">{_txt("h-builder", p["eyebrow"], p["title"], p["lead"])}</div>
+<div class="bcombo rv"><div class="bc-row"><div class="bc-names">{combo}</div><div class="bc-res"><i class="bc-eq" aria-hidden="true">=</i><strong class="bc-one">{esc(cb["eq"])}</strong></div></div><p>{esc(cb["note"])}</p></div>
 <div class="trio">{trio}</div></div></section>'''
 
 def ecom_tools(c, A, ctx):
