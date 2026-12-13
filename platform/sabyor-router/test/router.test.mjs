@@ -1,0 +1,37 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import worker, { lookup, langOf } from "../index.js";
+const env = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_KEY: "pk", PLATFORM_DOMAIN: "sabyor.com" };
+let routes = {}, calls = [], origin = 0; const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, o) => {
+  if (String(u).includes("/rpc/tenancy_route")) { const h = JSON.parse(o.body).p_host; calls.push(h); const v = routes[h]; if (v === "FAIL") return new Response("x", { status: 500 }); return new Response(JSON.stringify(v || { kind: "unknown" }), { status: 200 }); }
+  origin++; return new Response("origin-ok", { status: 200 });
+};
+const get = (u, h = {}) => worker.fetch(new Request(u, { headers: h }), env);
+const reset = () => { routes = {}; calls = []; origin = 0; };
+test("الجذر وwww وorigin يمرّون إلى الأصل بلا بحث", async () => { reset();
+  for (const u of ["https://sabyor.com/", "https://www.sabyor.com/x", "https://origin.sabyor.com/"]) assert.equal(await (await get(u)).text(), "origin-ok");
+  assert.equal(calls.length, 0); assert.equal(origin, 3); });
+test("مضيف مجهول: 404 بلا تخزين ولا فهرسة", async () => { reset(); const r = await get("https://nobody1.sabyor.com/");
+  assert.equal(r.status, 404); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("x-robots-tag"), "noindex"); assert.match(await r.text(), /غير مسجّل/); });
+test("حساب بموقع قيد الطلب: صفحة إعداد 200 ولوحة قيد التجهيز على /dashboard", async () => { reset(); routes["user001.sabyor.com"] = { kind: "account", state: "requested", status: "requested" };
+  const a = await get("https://user001.sabyor.com/"); assert.equal(a.status, 200); assert.match(await a.text(), /قيد الإعداد/);
+  const b = await get("https://user001.sabyor.com/dashboard"); assert.equal(b.status, 200); assert.match(await b.text(), /لوحة التاجر قيد التجهيز/);
+  const c = await get("https://user001.sabyor.com/dashboard/orders"); assert.match(await c.text(), /لوحة التاجر قيد التجهيز/);
+  const d = await get("https://user001.sabyor.com/dashboardx"); assert.match(await d.text(), /قيد الإعداد/); });
+test("الفرنسية عند Accept-Language: fr", async () => { reset(); routes["user001.sabyor.com"] = { kind: "account", state: "requested" };
+  const t = await (await get("https://user001.sabyor.com/dashboard", { "accept-language": "fr-FR,fr;q=0.9" })).text(); assert.match(t, /Tableau de bord en préparation/); assert.match(t, /dir="ltr"/); assert.equal(langOf(new Request("https://a.b/")), "ar"); });
+test("إعادة تسمية: 301 إلى العنوان الجديد مع المسار", async () => { reset(); routes["sook.sabyor.com"] = { kind: "redirect", to: "sook2" };
+  const r = await get("https://sook.sabyor.com/p/1?a=2"); assert.equal(r.status, 301); assert.equal(r.headers.get("location"), "https://sook2.sabyor.com/p/1?a=2"); });
+test("redirect بهدف مشبوه لا يُتّبع", async () => { reset(); routes["a1b.sabyor.com"] = { kind: "redirect", to: "evil.com/x" }; assert.equal((await get("https://a1b.sabyor.com/")).status, 404); });
+test("gone وarchived وclosed ⇒ 410", async () => { reset(); routes["g1x.sabyor.com"] = { kind: "gone" }; routes["a1x.sabyor.com"] = { kind: "site", state: "archived" }; routes["c1x.sabyor.com"] = { kind: "site", state: "closed" };
+  for (const h of ["g1x", "a1x", "c1x"]) assert.equal((await get(`https://${h}.sabyor.com/`)).status, 410); });
+test("فشل البحث ⇒ 503 + retry-after ولا يُخزَّن الفشل", async () => { reset(); routes["fail1.sabyor.com"] = "FAIL";
+  const r = await get("https://fail1.sabyor.com/"); assert.equal(r.status, 503); assert.equal(r.headers.get("retry-after"), "30");
+  routes["fail1.sabyor.com"] = { kind: "site", state: "requested" }; assert.equal((await get("https://fail1.sabyor.com/")).status, 200); });
+test("نطاق خاص معروف يعرض صفحة الإعداد؛ والمجهول 404", async () => { reset(); routes["boutique.com"] = { kind: "site", state: "requested" };
+  assert.equal((await get("https://boutique.com/")).status, 200); assert.equal((await get("https://other-shop.com/")).status, 404); });
+test("ذاكرة قصيرة: طلبان متتاليان = بحث واحد", async () => { reset(); routes["m1.sabyor.com"] = { kind: "site", state: "requested" }; await get("https://m1.sabyor.com/"); await get("https://m1.sabyor.com/x"); assert.equal(calls.filter(h => h === "m1.sabyor.com").length, 1); });
+test("الصفحات لا تعكس اسم المضيف ولا تحوي سكربتاً", async () => { reset(); routes["reflect77.sabyor.com"] = { kind: "site", state: "requested" };
+  for (const u of ["https://reflect77.sabyor.com/", "https://reflect77.sabyor.com/dashboard", "https://nobody77.sabyor.com/"]) { const t = await (await get(u)).text(); assert.ok(!/reflect77|nobody77/.test(t)); assert.ok(!/<script/i.test(t)); } });
+test("lookup يرفض رداً بشكل غير متوقع", async () => { reset(); const f = globalThis.fetch; globalThis.fetch = async () => new Response("[]", { status: 200 }); await assert.rejects(lookup("zz.sabyor.com", env, 1e12)); globalThis.fetch = f; });
+test.after(() => { globalThis.fetch = realFetch; });

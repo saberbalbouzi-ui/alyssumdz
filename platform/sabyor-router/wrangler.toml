@@ -1,0 +1,13 @@
+# موزّع Sabyor — مستقل تماماً عن alyssum-tenant-router (لا يلمسه ولا يشاركه). نشر: cd platform/sabyor-router && npx wrangler deploy
+# يخدم *.sabyor.com (مقبض الحساب أو عنوان الموقع). النطاقات الخاصة تحتاج مساراً */* بعد تعيين المضيف الاحتياطي (انظر README).
+name = "sabyor-router"
+main = "index.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+# (routes قبل [vars] دائماً: بعده يُقرأ كمتغير ولا يُربط المسار)
+routes = [{ pattern = "*.sabyor.com/*", zone_name = "sabyor.com" }]
+
+[vars]
+SUPABASE_URL = "https://qvdaiundlkfbmjlummni.supabase.co"
+SUPABASE_KEY = "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h"   # المفتاح العام فقط؛ الدالة tenancy_route علنية بالتصميم وتعيد النوع والحالة فقط
+PLATFORM_DOMAIN = "sabyor.com"
