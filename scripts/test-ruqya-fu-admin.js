@@ -14,7 +14,7 @@ const srv = http.createServer((req, res) => {
   req.on("end", () => handle(req, res, u, p, raw));
 });
 function handle(req, res, u, p, raw) {
-  if(p === "/t"){ res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(`<!doctype html><meta charset=utf-8><body dir=rtl><div id="tab-ruqya"><div id="ruqya-content"></div></div>
+  if(p === "/t"){ res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(`<!doctype html><meta charset=utf-8><body dir=rtl><div id="tab-ruqya"><div id="ruqya-content"></div></div><div id="tab-rqfu"><div id="rqfu-content"></div></div>
 <script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
   if(p === "/rest/v1/rpc/ruqya_fu_texts"){ calls.push("ruqya_fu_texts"); res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(TXS)); }
   if(p === "/rest/v1/ruqya_fu_texts" && (req.method === "POST" || req.method === "DELETE")){ if(req.method === "POST") JSON.parse(raw || "[]").forEach((x) => { TXS[x.key] = x.value; }); else { const m = /key=in\.\((.*)\)/.exec(decodeURIComponent(u.search)); (m ? m[1].split(",") : []).forEach((k) => { delete TXS[k]; }); } calls.push("TX:" + req.method + ":" + decodeURIComponent(u.search) + ":" + raw.slice(0, 200)); res.writeHead(204); return res.end(); }
@@ -31,13 +31,17 @@ function handle(req, res, u, p, raw) {
   const br = await chromium.launch(), errs = [];
   const ctx = await br.newContext({ viewport: { width: 390, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }), pg = await ctx.newPage();
   pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await pg.goto("http://127.0.0.1:8767/t"); await pg.evaluate(() => AdminRuqya.render()); await pg.waitForSelector('[data-rq="f"][data-k="fu"]');
-  ok((await pg.locator('[data-rq="f"][data-k="fu"]').innerText()).trim() === "المتابعة", "زر «المتابعة» ضمن مرشحات صفحة المواعيد");
+  await pg.goto("http://127.0.0.1:8767/t"); await pg.evaluate(() => AdminRuqya.render()); await pg.waitForSelector('[data-rq="f"][data-k="up"]');
+  ok((await pg.locator('[data-rq="f"][data-k="fu"]').count()) === 0, "«المتابعة» لم تعد مرشّحاً داخل المواعيد (صارت صفحة مستقلة)");
   ok(!calls.includes("ruqya_fu_sync"), "لا مزامنة قبل فتح الخانة");
-  await pg.click('[data-rq="f"][data-k="fu"]'); await pg.waitForSelector(".rq-card");
+  await pg.evaluate(() => AdminRuqya.renderFu()); await pg.waitForSelector("#rqfu-content .rq-card");
   ok(calls.includes("ruqya_fu_sync") && calls.includes("ruqya_fu_admin_cases") && calls.indexOf("ruqya_fu_sync") < calls.indexOf("ruqya_fu_admin_cases"), "فتح الخانة يزامن الطلبات ثم يجلب الحالات", calls.join(","));
   ok((await pg.locator(".rq-card").count()) === 2, "صفحة متابعة لكل حالة", await pg.locator(".rq-card").count());
-  ok(/المتابعة \(2\)/.test((await pg.locator('[data-rq="f"][data-k="fu"]').innerText())), "العدّاد على الزر");
+  await pg.setViewportSize({ width: 1200, height: 900 });
+  const cols = await pg.evaluate(() => getComputedStyle(document.getElementById("rqfu-g")).gridTemplateColumns.split(" ").length), pos = await pg.evaluate(() => { const a = document.getElementById("rqfu-main").getBoundingClientRect(), b = document.getElementById("rqfu-side").getBoundingClientRect(); return { sameRow: Math.abs(a.top - b.top) < 40, sideRight: b.left < a.left }; });
+  ok(cols === 2 && pos.sameRow, "الشاشة عمودان على الحاسوب: صفحات المرضى | الإعدادات", { cols, pos });
+  await pg.setViewportSize({ width: 390, height: 800 });
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById("rqfu-g")).gridTemplateColumns.split(" ").length) === 1, "عمود واحد على الهاتف");
   const t0 = await pg.locator(".rq-card").first().innerText();
   ok(/مريض أ/.test(t0) && /باقة الأدوية الأربعة/.test(t0) && /85/.test(t0) && /بانتظار المصادقة/.test(t0) && /ملاحظات بلا جواب/.test(t0), "بطاقة الحالة: الاسم والباقة والنقاط والمصادقة والملاحظات", t0.replace(/\s+/g, " "));
   const t1 = await pg.locator(".rq-card").nth(1).innerText(); ok(/الباقة الكاملة/.test(t1) && /الطلب ملغى/.test(t1), "الباقة الكاملة + وسم الطلب الملغى");
@@ -53,7 +57,7 @@ function handle(req, res, u, p, raw) {
   ok((await pg.locator('[data-rq="funew"]').innerText()).trim() === "＋ صفحة متابعة جديدة" && (await pg.locator("#fu-name").count()) === 0, "زر «＋ صفحة متابعة جديدة» والنموذج مخفي");
   await pg.click('[data-rq="funew"]'); await pg.waitForSelector("#fu-name");
   ok((await pg.locator("#fu-pack option").count()) === 2 && (await pg.locator("#fu-pack").inputValue()) === "pack13", "النموذج: الاسم والهاتف والباقة (الكاملة افتراضياً)");
-  await pg.click('[data-rq="fusave"]'); ok(/اكتب اسم المريض/.test(await pg.locator("#ruqya-content").innerText()) && !calls.includes("ruqya_fu_create_case"), "حفظ بلا اسم مرفوض قبل الإرسال");
+  await pg.click('[data-rq="fusave"]'); ok(/اكتب اسم المريض/.test(await pg.locator("#rqfu-content").innerText()) && !calls.includes("ruqya_fu_create_case"), "حفظ بلا اسم مرفوض قبل الإرسال");
   await pg.click('[data-rq="funew"]').catch(() => {}); await pg.fill("#fu-name", "  مريضة جديدة  "); await pg.fill("#fu-phone", "0552223344"); await pg.selectOption("#fu-pack", "pack4"); await pg.click('[data-rq="fusave"]');
   await pg.waitForFunction(() => document.querySelectorAll(".rq-card").length === 3);
   ok(bodies.length === 1 && bodies[0].p_name === "مريضة جديدة" && bodies[0].p_phone === "0552223344" && bodies[0].p_pack === "pack4", "«حفظ ونشر» يرسل الاسم المنظَّف والهاتف والباقة", JSON.stringify(bodies));
@@ -69,12 +73,12 @@ function handle(req, res, u, p, raw) {
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع النموذج");
   // إعدادات صفحات المتابعة (تسري على كل المرضى)
   ok((await pg.locator("#fu-set").count()) === 1 && /إعدادات صفحات المتابعة/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «إعدادات صفحات المتابعة» قبل قائمة المرضى");
-  ok(await pg.evaluate(() => document.getElementById("fu-set").compareDocumentPosition(document.querySelector(".rq-card")) & Node.DOCUMENT_POSITION_FOLLOWING), "الإعدادات تسبق بطاقات المرضى");
+  ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator("#rqfu-main .rq-card").count()) >= 2, "الإعدادات في العمود الجانبي وبطاقات المرضى في العمود الرئيسي");
   const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 26, "26 نصاً قابلاً للتعديل", nTx);
   const pageKeys = [...fs.readFileSync(path.join(ROOT, "ruqya-followup/index.html"), "utf8").split("var OV = {};")[0].split("var TX = {")[1].matchAll(/(\w+): \["/g)].map((m) => m[1]).sort().join(","), panelKeys = await pg.evaluate(() => [...document.querySelectorAll("[data-futx]")].map((x) => x.getAttribute("data-futx")).sort().join(","));
   ok(pageKeys === panelKeys, "مفاتيح الإعدادات مطابقة لنصوص صفحة المريض (لا انحراف)", pageKeys.length + " vs " + panelKeys.length);
   ok(await pg.locator('[data-futx="page_title"]').inputValue() === "عنوان قديم", "النص المعدَّل الحالي يظهر في الخانة");
-  await pg.locator("#fu-set summary").click(); await pg.locator('[data-futx="page_title"]').fill("متابعتك اليومية"); await pg.locator('[data-futx="btn_done"]').fill("أنجزتها"); await pg.locator('[data-futx="btn_post"]').fill("مؤجّلة");   // مؤجّلة = الافتراضي → لا تُحفظ
+  await pg.locator('[data-futx="page_title"]').fill("متابعتك اليومية"); await pg.locator('[data-futx="btn_done"]').fill("أنجزتها"); await pg.locator('[data-futx="btn_post"]').fill("مؤجّلة");   // مؤجّلة = الافتراضي → لا تُحفظ
   await pg.click('[data-rq="futxsave"]'); await pg.waitForFunction(() => /حُفظت الإعدادات/.test(document.getElementById("fu-set").innerText));
   const txp = calls.find((c) => /^TX:POST/.test(c)) || "", txd = calls.find((c) => /^TX:DELETE/.test(c)) || "";
   ok(/متابعتك اليومية/.test(txp) && /أنجزتها/.test(txp) && !/مؤجّلة/.test(txp), "الحفظ يرفع المعدَّل فقط (ما طابق الافتراضي لا يُحفظ)", txp);
@@ -84,7 +88,7 @@ function handle(req, res, u, p, raw) {
   pg.once("dialog", (d) => d.accept()); await pg.click('[data-rq="futxreset"]'); await pg.waitForFunction(() => /استُعيدت النصوص/.test(document.getElementById("fu-set").innerText));
   ok(Object.keys(TXS).length === 0, "الاستعادة تمسح كل التعديلات", JSON.stringify(TXS));
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع الإعدادات");
-  await pg.click('[data-rq="f"][data-k="up"]'); ok((await pg.locator(".rq-card").count()) === 0 && /لا توجد حجوزات/.test(await pg.locator("#ruqya-content").innerText()), "العودة للقادمة تُخفي المتابعة");
+  await pg.click('[data-rq="f"][data-k="up"]'); ok((await pg.locator("#ruqya-content .rq-card").count()) === 0 && /لا توجد حجوزات/.test(await pg.locator("#ruqya-content").innerText()), "العودة للقادمة تُخفي المتابعة");
   ok(errs.length === 0, "لا أخطاء JavaScript", errs.slice(0, 3).join(" | "));
   await br.close(); srv.close(); console.log(`\nPASS=${PASS} FAIL=${FAIL}`); process.exit(FAIL ? 1 : 0);
 })().catch((e) => { console.error(e); srv.close(); process.exit(3); });

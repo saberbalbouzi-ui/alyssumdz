@@ -3077,5 +3077,8 @@
  "عدّل العناوين والأزرار والرسائل التي يراها المريض؛ بعد «حفظ الإعدادات» تتغير في كل الصفحات فوراً. اترك الخانة فارغة لاستعمال النص الافتراضي. وتعديل المراحل والإرشادات والمنتجات من الصفحة نفسها بوضع الشيخ: ": "Modifiez les titres, boutons et messages vus par le patient ; après « Enregistrer les réglages », ils changent aussitôt sur toutes les pages. Laissez un champ vide pour le texte par défaut. Les étapes, conseils et produits se modifient depuis la page elle-même en mode cheikh : ",
  "✅ استُعيدت النصوص الافتراضية في كل الصفحات.": "✅ Textes par défaut restaurés sur toutes les pages.",
  "✅ حُفظت الإعدادات وتسري الآن على كل صفحات المرضى.": "✅ Réglages enregistrés, valables maintenant sur toutes les pages des patients.",
- "استعادة النصوص الافتراضية في كل صفحات المرضى؟": "Restaurer les textes par défaut sur toutes les pages des patients ?"
+ "استعادة النصوص الافتراضية في كل صفحات المرضى؟": "Restaurer les textes par défaut sur toutes les pages des patients ?",
+ "متابعة المرضى": "Suivi des patients",
+ "صفحة متابعة لكل مريض وإعدادات نصوصها": "Une page de suivi par patient et le réglage de ses textes",
+ "صفحة متابعة خاصة بكل مريض (برابط خاص)، وإعدادات نصوصها بجانبها تسري على الجميع.": "Une page de suivi par patient (lien privé) ; les réglages de ses textes, à côté, valent pour tous."
 }

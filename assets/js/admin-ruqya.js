@@ -237,7 +237,6 @@ const AdminRuqya = (() => {
   function fuHtml() {
     const L = S.fu || [];
     let h = fuFormHtml() + '<div class="hint" style="margin:0 0 10px">لكل طلب «باقة الأدوية الأربعة» أو «الباقة الكاملة» صفحة متابعة تُنشأ تلقائياً باسم صاحب الطلب، ولها رابط خاص: انسخه وأرسله إليه بالطريقة التي تفضّلها (مسنجر أو غيره) فيتفاعل دون تسجيل. افتح كل صفحة وحدها لتردّ على ملاحظاته وتصادق على يومه.</div>';
-    h += fuSetHtml();
     if (S.fuErr) h += '<div class="warn" style="margin:8px 0">' + esc(S.fuErr) + '</div>';
     if (!L.length) return h + '<div class="hint">لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.</div>';
     L.forEach(c => {
@@ -252,7 +251,17 @@ const AdminRuqya = (() => {
     });
     return h;
   }
+  /* صفحة «المتابعة» مستقلة بمستوى «مواعيد الرقية» (تبويب rqfu): عرض الشاشة عمودان — صفحات المرضى | إعدادات الصفحات (عمود واحد على الهاتف) */
+  function drawFu() {
+    const host = $("rqfu-content"); if (!host) return;
+    host.innerHTML = '<style>#rqfu-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:900px){#rqfu-g{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#rqfu-side{position:sticky;top:12px}}#rqfu-side #fu-set summary{pointer-events:none;cursor:default}#rqfu-side #fu-set textarea{width:100%}</style>' +
+      '<div class="card" style="padding:16px;margin:0 0 12px"><h2 style="margin:0 0 6px">متابعة المرضى</h2><div class="hint">صفحة متابعة خاصة بكل مريض (برابط خاص)، وإعدادات نصوصها بجانبها تسري على الجميع.</div></div>' +
+      '<div id="rqfu-g"><div id="rqfu-main">' + fuHtml() + '</div><aside id="rqfu-side">' + fuSetHtml() + '</aside></div>';
+    const d = $("fu-set"); if (d) d.open = true;
+  }
+  async function renderFu() { const host = $("rqfu-content"); if (!host) return; host.innerHTML = '<div class="hint">جارٍ التحميل…</div>'; await fuLoad(); drawFu(); }
   function draw() {
+    drawFu();
     const host = $("ruqya-content"); if (!host) return;
     if (S.view === "cfg") { host.innerHTML = cfgHtml(); return; }
     if (S.view === "man") { host.innerHTML = manHtml(); return; }
@@ -263,11 +272,9 @@ const AdminRuqya = (() => {
     const f = (k, n) => '<button class="rq-fb' + (S.filter === k ? " on" : "") + '" data-rq="f" data-k="' + k + '">' + n + '</button>';
     let h = '<div class="card" style="padding:16px"><h2 style="margin:0 0 6px">مواعيد الرقية الشرعية</h2><div class="hint">الحجوزات القادمة من صفحة الحجز العامة. اضغط «تأكيد» ثم راسل صاحب الحجز بواتساب.</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><input id="rq-q" type="search" placeholder="🔍 ابحث بالاسم أو رقم الهاتف في كل السجل" value="' + esc(S.q) + '" style="flex:1;min-width:220px"><button class="btn gray" data-rq="cfg">⚙️ الإعدادات والأسعار والمنتجات</button><button class="btn gray" data-rq="ptpage">صفحة المرضى (دخول مباشر)</button><button class="btn" data-rq="mannew">حجز موعد يدوي</button></div>' + (S.msg ? '<div class="hint" style="margin:6px 0">' + esc(S.msg) + '</div>' : '') + (S.found ? '<div class="hint" style="margin:6px 0">نتائج البحث: ' + S.found.length + (S.found.length >= 300 ? ' (أول 300)' : '') + '</div>' : '') +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">' + f("up", "القادمة (" + up.length + ")") + f("pending", "بانتظار التأكيد (" + pend + ")") + f("uv", "واتساب غير مؤكَّد (" + (S.uv || []).length + ")") + f("fu", "المتابعة" + (S.fu ? " (" + S.fu.length + ")" : "")) + f("past", "السابقة") + f("all", "الكل") +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">' + f("up", "القادمة (" + up.length + ")") + f("pending", "بانتظار التأكيد (" + pend + ")") + f("uv", "واتساب غير مؤكَّد (" + (S.uv || []).length + ")") + f("past", "السابقة") + f("all", "الكل") +
       '</div><div class="rq-caps"><label><span>الحجوزات في الساعة الواحدة</span><input type="number" id="rq-cap" min="1" max="20" value="' + S.cap + '"></label><label><span>أقصى جلسات في السبت</span><input type="number" id="rq-max" min="1" max="60" value="' + S.max + '"></label><label><span>جلسات كل فترة (صباحاً / مساءً)</span><input type="number" id="rq-pcap" min="1" max="30" value="' + S.pcap + '"></label><button class="btn" data-rq="cap">حفظ</button></div>';
     if (S.err) h += '<div class="warn" style="margin:8px 0">' + esc(S.err) + '</div>';
-    if (S.filter === "fu" && !S.found) list = [];
-    if (S.filter === "fu" && !S.found) h += fuHtml();
     else if (!list.length) h += '<div class="hint">لا توجد حجوزات هنا.</div>';
     else {
       /* تجميع بالأيام (ترتيب الأيام كما هو) وداخل كل يوم بالساعة تصاعدياً */
@@ -309,9 +316,9 @@ const AdminRuqya = (() => {
   async function warm(done) { if (S._w) return; S._w = 1; await load(); S._loaded = 1; if (done) done(); }
   function queue(o) { S.next = o || null; }
   document.addEventListener("click", async e => {
-    const b = e.target.closest && e.target.closest("[data-rq]"); if (!b || !$("ruqya-content") || !$("ruqya-content").contains(b)) return;
+    const b = e.target.closest && e.target.closest("[data-rq]"); if (!b || !(($("ruqya-content") && $("ruqya-content").contains(b)) || ($("rqfu-content") && $("rqfu-content").contains(b)))) return;
     const a = b.getAttribute("data-rq");
-    if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); if (S.filter === "fu") { await fuLoad(); draw(); } }
+    if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); }
     else if (a === "funew") { S.fuForm = true; S.fuErr = ""; draw(); const i = $("fu-name"); if (i) i.focus(); }
     else if (a === "futxsave") { b.disabled = true; await fuTxSave(false); }
     else if (a === "futxreset") { if (!confirm("استعادة النصوص الافتراضية في كل صفحات المرضى؟")) return; b.disabled = true; await fuTxSave(true); }
@@ -432,8 +439,8 @@ const AdminRuqya = (() => {
   document.addEventListener("DOMContentLoaded", () => {
     if (typeof Admin === "undefined" || Admin._ruqyaTabWrapped) return;
     const original = Admin.tab;
-    Admin.tab = function (t, btn) { const r = original.call(this, t, btn); const el = $("tab-ruqya"); if (el) el.classList.toggle("hidden", t !== "ruqya"); if (t === "ruqya") render(); return r; };
+    Admin.tab = function (t, btn) { const r = original.call(this, t, btn); const el = $("tab-ruqya"); if (el) el.classList.toggle("hidden", t !== "ruqya"); if (t === "ruqya") render(); const e2 = $("tab-rqfu"); if (e2) e2.classList.toggle("hidden", t !== "rqfu"); if (t === "rqfu") renderFu(); return r; };
     Admin._ruqyaTabWrapped = true;
   });
-  return { render, summary, warm, queue, parseIcs, unzipIcs, rows: () => S.rows, pending: () => S.rows.filter(r => r.status === "pending").length };
+  return { render, renderFu, summary, warm, queue, parseIcs, unzipIcs, rows: () => S.rows, pending: () => S.rows.filter(r => r.status === "pending").length };
 })();
