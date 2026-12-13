@@ -1,0 +1,114 @@
+{
+ "at": "2026-12-13T14:40:38.363Z",
+ "total_rows": 9969,
+ "stmts": 9969,
+ "rows_read": 11165,
+ "rows_written": 21239,
+ "req": 205,
+ "seconds": 13.348,
+ "per": {
+  "products": {
+   "rows": 100,
+   "requests": 2,
+   "rows_written": 200,
+   "ms": 364
+  },
+  "customers": {
+   "rows": 200,
+   "requests": 4,
+   "rows_written": 400,
+   "ms": 365
+  },
+  "customer_sessions": {
+   "rows": 50,
+   "requests": 1,
+   "rows_written": 100,
+   "ms": 173
+  },
+  "customer_fails": {
+   "rows": 25,
+   "requests": 1,
+   "rows_written": 50,
+   "ms": 159
+  },
+  "orders": {
+   "rows": 250,
+   "requests": 5,
+   "rows_written": 1250,
+   "ms": 452
+  },
+  "audit_log": {
+   "rows": 750,
+   "requests": 15,
+   "rows_written": 1500,
+   "ms": 871
+  },
+  "promo_codes": {
+   "rows": 30,
+   "requests": 1,
+   "rows_written": 66,
+   "ms": 169
+  },
+  "questions": {
+   "rows": 30,
+   "requests": 1,
+   "rows_written": 52,
+   "ms": 174
+  },
+  "presence": {
+   "rows": 20,
+   "requests": 1,
+   "rows_written": 40,
+   "ms": 170
+  },
+  "webhook_log": {
+   "rows": 50,
+   "requests": 1,
+   "rows_written": 50,
+   "ms": 172
+  },
+  "staff": {
+   "rows": 3,
+   "requests": 1,
+   "rows_written": 6,
+   "ms": 162
+  },
+  "admin_kv": {
+   "rows": 5,
+   "requests": 1,
+   "rows_written": 10,
+   "ms": 262
+  },
+  "visits": {
+   "rows": 8000,
+   "requests": 160,
+   "rows_written": 16000,
+   "ms": 9006
+  },
+  "user_carriers": {
+   "rows": 3,
+   "requests": 1,
+   "rows_written": 12,
+   "ms": 153
+  },
+  "carrier_profiles": {
+   "rows": 3,
+   "requests": 1,
+   "rows_written": 3,
+   "ms": 139
+  },
+  "shipments": {
+   "rows": 150,
+   "requests": 3,
+   "rows_written": 700,
+   "ms": 200
+  },
+  "shipment_events": {
+   "rows": 300,
+   "requests": 6,
+   "rows_written": 800,
+   "ms": 350
+  }
+ },
+ "mismatches": 0
+}

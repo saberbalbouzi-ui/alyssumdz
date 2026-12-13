@@ -16,7 +16,8 @@ echo "حساب=$CLOUDFLARE_ACCOUNT_ID  سيُحذف: worker=$WORKER ثم db=$DB"
 echo "== 1) حذف الـWorker $WORKER (أولاً كي لا تُكتب بيانات أثناء الحذف)"
 run $WR delete --name "$WORKER" --force
 echo "== 2) حذف قاعدة $DB"
-run $WR d1 delete "$DB" -y
+# --config يشير إلى الملف المولَّد (فيه المعرّف الحقيقي): بدونه يقرأ wrangler معرّف wrangler.toml الوهمي ويفشل (ظهر في أول تشغيل حي 2026-12-13).
+run $WR d1 delete "$DB" -y --config "$HERE/wrangler.generated.toml"
 echo "== 3) تنظيف الملفات المحلية المولَّدة"
 if [ "$DRY_RUN" = 1 ]; then echo "[dry-run] rm -f $HERE/wrangler.generated.toml $STATE_DIR/token"; else rm -f "$HERE/wrangler.generated.toml" "$STATE_DIR/token"; fi
 echo "تم."
