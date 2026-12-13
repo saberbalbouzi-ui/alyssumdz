@@ -17,6 +17,8 @@
 - `build.py` — نقطة الدخول (CLI فقط): يولّد الصفحات الثلاث (+ `seo-urls.txt` لخريطة الموقع، يلتقطه `scripts/seo.py`). `python3 scripts/sabyor/build.py --check` يبني في الذاكرة ويقارن مع الملتزم بايتاً ببايت (خروج 0 مطابق / 1 مع قائمة الفروق).
 - `pages.json` — سجلّ الصفحات (`id`، `path` فارغ للرئيسية، `indexable`، `sections`)؛ اليوم `home` فقط. إضافة صفحة لاحقاً = مدخل هنا + دوال أقسامها في `core/sections.py` (`SECTIONS`) دون لمس منطق الكتابة.
 - `core/` — المنطق (إعادة هيكلة P0 بمخرجات مطابقة بايتاً ببايت للنسخة السابقة): `config.py` (مسارات/ثوابت/محمِّل المحتوى/روابط الصفحات)، `components.py` (رموز، head/JSON-LD، ترويسة، تذييل، `pic`)، `sections.py` (أقسام الصفحة)، `render.py` (بناء `{مسار: بايتات}` ثم كتابة/مقارنة).
+- `make-tools.py` — يولّد `content/tools.json` (إضافات المتجر + أدوات ستوديو Design بثلاث لغات) من `assets/data/tools-catalog.json` لقسم «الأدوات» في `/ecommerce/`؛ أي أداة جديدة في الكتالوج تحتاج اسماً إنجليزياً في القاموس داخله وإلا يفشل.
+- `make-landing-demo.py` (+ `make-landing.js` و`demo-src/`) — يولّد صفحة الهبوط التجريبية الحقيقية `demo/landing-{ar,fr}.html` بمُصيِّر مطوّر الصفحات نفسه (`PB.fullHtml`) مع نموذج الطلب الحقيقي داخلها (إطار إلى `demo/form-*.html`)؛ يلزم قبله `make-demo.py` وخادم من جذر المستودع على 8766. لقطتا الهاتف `img/ecom/landing*.webp` تُلتقطان من هذه الصفحة نفسها.
 - `make-images.py` — يحوّل الأصول الخام إلى WebP/AVIF (`python3 scripts/sabyor/make-images.py <مجلد-الأصول>`) ويكتب `images.json`.
 - `og.js` — صور المشاركة 1200×630 (صورة الهيرو خلفية) بنفس الخطوط (تُضمَّن كـ data: URL لأن `setContent` لا يقرأ file://). `test.js` — اختبارات القبول (Playwright + axe).
 - `social.json` — روابط التواصل الاجتماعي للتذييل `{"LinkedIn": "https://…"}`؛ فارغ الآن فلا يظهر شيء (لا روابط وهمية).

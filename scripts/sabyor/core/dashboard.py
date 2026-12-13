@@ -43,7 +43,7 @@ def render_dashboard(ver):
 <meta name="theme-color" content="#080e10">
 <meta name="color-scheme" content="dark">
 {metas}
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png"><link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/dashboard.css?v={ver}">
 </head>

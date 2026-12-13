@@ -24,7 +24,7 @@
 .lgc h1{margin:18px 0 4px;font-size:24px}.lead{margin:0 0 18px;color:var(--mut);font-size:14px}
 .lgl{position:absolute;inset-block-start:14px;inset-inline-end:14px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--lime-a)}
-.brand .mk{width:34px;height:34px}.wm{display:flex;flex-direction:column;line-height:1}.wm b{font-size:18px;letter-spacing:.06em;color:var(--tx)}.wm i{font-style:normal;font-size:12.5px;letter-spacing:.14em;color:var(--lime-a);margin-block-start:3px}
+.brand .mk{width:34px;height:34px;border-radius:22%}.wm{display:flex;flex-direction:column;line-height:1}.wm b{font-size:18px;letter-spacing:.06em;color:var(--tx)}.wm i{font-style:normal;font-size:12.5px;letter-spacing:.14em;color:var(--lime-a);margin-block-start:3px}
 /* الحقول */
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
 .fld{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;min-width:0}.fld.wide{grid-column:1/-1}.fld>span{font-size:13.5px;font-weight:700;color:var(--mut)}.hint{font-size:12.5px;color:var(--mut)}

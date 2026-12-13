@@ -3,7 +3,7 @@
 from urllib.parse import quote
 from .config import WA, WA_SHOW, EMAIL, NAME, ACCOUNT, rel_to
 from .components import esc, em, plain, ic, pic, sh
-import json
+import json, pathlib
 
 def hero(c, A):
     h = c["hero"]; v = h["visual"]
@@ -111,39 +111,21 @@ def platform(c, A, ctx):
 <div class="pl-hl rv"><span class="hl-badge">{esc(h["badge"])}</span><h3>{esc(h["t"])}</h3><p>{esc(h["d"])}</p></div>
 <ul class="checks">{pts}</ul>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
-<figure class="pl-fig pl-phone"><div class="phone"><img src="{A}img/plat-order.webp" width="780" height="1213" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></div></figure></div></div></section>'''
+<figure class="pl-fig pl-store"><img src="{A}img/plat-store.webp" width="860" height="615" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></figure></div></div></section>'''
 
-SHOT_SIZE = {"dash": (1100, 814), "orders": (1100, 542), "pages": (1000, 746), "builder": (1700, 885), "studio": (1000, 982), "addons": (850, 910),
-             "landing": (600, 1577), "form": (600, 1743)}
+SHOT_SIZE = {"landing": (600, 1252), "form": (600, 1743)}
 # أبعاد لقطة النموذج الفرنسية (بطاقات العرض بثلاثة أسطر فتطول قليلاً)
 SHOT_SIZE_FR = {"form": (600, 1775)}
-# مصدر مقرّب للهاتف (التخطيط الطبيعي للوحة على الشاشة الصغيرة، نص مقروء عند عرض 390): <picture> بمصدر ≤700px
-SHOT_SIZE_M = {"dash": (700, 449), "orders": (700, 978), "pages": (700, 781), "builder": (700, 895), "studio": (700, 915), "addons": (700, 844)}
-
-# لقطات الواجهة الفرنسية (-fr) تُستعمل في صفحتي fr وen (لا واجهة إنجليزية للوحة ولا للمتجر)؛ لقطة المحرر عربية فقط (واجهته غير مترجمة)
-AR_ONLY_SHOTS = {"builder"}
+_TOOLS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "content" / "tools.json").read_text(encoding="utf-8"))   # من make-tools.py
 
 def _shot(c, A, key, eager=False, lang="ar"):
-    """لقطة حقيقية من متجر تجريبي محايد: width/height صريحة وalt بلغة الصفحة؛ الأولى eager والباقي lazy؛ لقطات اللوحة <picture> بمصدر مقرّب للهاتف؛ اللقطة بلغة الصفحة (ar أو fr؛ الإنجليزية تأخذ الفرنسية)."""
+    """لقطة صفحة المتجر على الهاتف (تبقى حتى تجهز المعاينة الحيّة): width/height صريحة وalt بلغة الصفحة؛ اللقطة بلغة الصفحة (ar أو fr؛ الإنجليزية تأخذ الفرنسية).
+    لا لقطات من لوحة التحكم في هذه الصفحة (قرار صاحب المتجر)."""
     s = c["ecom"]["shots"][key]
-    sfx = "" if lang == "ar" or key in AR_ONLY_SHOTS else "-fr"
+    sfx = "" if lang == "ar" else "-fr"
     w, h = SHOT_SIZE_FR.get(key, SHOT_SIZE[key]) if sfx else SHOT_SIZE[key]
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
-    img = f'<img src="{A}img/ecom-{key}{sfx}.webp" width="{w}" height="{h}" alt="{esc(s["alt"])}" {load}>'
-    if key in SHOT_SIZE_M:
-        mw, mh = SHOT_SIZE_M[key]
-        img = f'<picture><source media="(max-width:700px)" srcset="{A}img/ecom-{key}-m{sfx}.webp" width="{mw}" height="{mh}">{img}</picture>'
-    return img, s["cap"]
-
-def _bf(c, A, key, eager=False, lang="ar"):
-    """إطار متصفح بسيط (CSS) حول لقطة اللوحة؛ شريط العنوان يحمل اسم الشاشة."""
-    img, cap = _shot(c, A, key, eager, lang)
-    return f'<figure class="bf"><div class="bf-bar" aria-hidden="true"><i></i><i></i><i></i><span>{esc(cap)}</span></div>{img}</figure>'
-
-def _ph(c, A, key, eager=False, tag="", lang="ar"):
-    """إطار هاتف بسيط (CSS) حول لقطة صفحة المتجر على الهاتف."""
-    img, cap = _shot(c, A, key, eager, lang)
-    return f'<figure class="ph"><div class="ph-s">{img}</div><figcaption>{esc(tag or cap)}</figcaption></figure>'
+    return f'<img src="{A}img/ecom-{key}{sfx}.webp" width="{w}" height="{h}" alt="{esc(s["alt"])}" {load}>', s["cap"]
 
 def _txt(hid, eyebrow, title, lead="", rv=True):
     r = " rv" if rv else ""
@@ -161,32 +143,40 @@ def ecom_hero(c, A, ctx):
 <div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-ecom">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div>
 <ul class="tags">{tags}</ul></div>
-<div class="hr"><div class="estage s-hero">{_bf(c, A, "dash", True, lang)}<div class="eov o1">{_ph(c, A, "form", lang=lang)}</div></div></div>
+<div class="hr"><figure class="pl-fig pl-store"><img src="{A}img/plat-store.webp" width="860" height="615" alt="{esc(h["alt"])}" fetchpriority="high" decoding="async"></figure></div>
 </div></div></section>'''
 
 def _demo(A, kind, lang):
-    """رابط صفحة المعاينة التجريبية الثابتة (demo/form-*.html أو demo/tpl-*.html): العربية للعربية، والفرنسية للفرنسية والإنجليزية."""
+    """رابط صفحة المعاينة التجريبية الثابتة (demo/form-*.html أو demo/tpl-*.html أو demo/landing-*.html): العربية للعربية، والفرنسية للفرنسية والإنجليزية."""
     return f'{A[:-len("assets/")]}demo/{kind}-{"ar" if lang == "ar" else "fr"}.html'
 
-def ecom_landing(c, A, ctx):
-    p = c["ecom"]["landing"]; lang = ctx[1]; d = p["dlg"]
-    img, _ = _shot(c, A, "landing", False, lang)
-    btn = (f'<a class="btn primary demo-open" href="{_demo(A, "tpl", lang)}" target="_blank" rel="noopener" data-demo-open="tpl" id="ecom-preview-tpl" data-title="{esc(d["title"])}" data-phone="{esc(d["phone"])}" '
-           f'data-desktop="{esc(d["desktop"])}" data-close="{esc(d["close"])}" data-newtab="{esc(d["newtab"])}" data-frame="{esc(d["frame"])}">{esc(p["preview"])}{ic("arrow","arr")}</a>')
-    phone = f'<figure class="ph"><div class="ph-s">{img}</div><figcaption>{esc(p["sample"])}</figcaption>{btn}<p class="pv-note">{esc(p["previewNote"])}</p></figure>'
-    return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
-<div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
-<div class="svis"><div class="estage s-land">{_bf(c, A, "pages", False, lang)}<div class="eov o2">{phone}</div></div></div>
-</div></div></section>'''
+def _dlg_btn(href, kind, label, dlg, cls, bid):
+    """زر يفتح نافذة المعاينة الحيّة (هاتف/حاسوب)؛ بلا JS يفتح الرابط الصفحة التجريبية في تبويب."""
+    return (f'<a class="btn {cls} demo-open" href="{href}" target="_blank" rel="noopener" data-demo-open="{kind}" id="{bid}" data-title="{esc(dlg["title"])}" data-phone="{esc(dlg["phone"])}" '
+            f'data-desktop="{esc(dlg["desktop"])}" data-close="{esc(dlg["close"])}" data-newtab="{esc(dlg["newtab"])}" data-frame="{esc(dlg["frame"])}">{esc(label)}{ic("arrow","arr")}</a>')
+
+def _live_frame(c, A, lang, kind, src, title, cap, note, openlbl, poster):
+    """معاينة حيّة داخل إطار هاتف: اللقطة تظهر أولاً (وتبقى إن تعذّر التحميل)، والإطار كسول من الأصل نفسه، وsite.js يكشفه بعد جاهزيته (النموذج الحقيقي ظهر فعلاً)."""
+    page = _demo(A, kind, lang)
+    poster = poster.replace("<img ", '<img class="live-poster" ', 1)
+    return (f'<figure class="ph live" data-live="{kind}"><div class="ph-s live-s">{poster}'
+            f'<iframe class="live-frame" src="{page}{src}" title="{esc(title)}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>'
+            f'<figcaption>{esc(cap)} <span class="live-note">{esc(note)}</span> <a href="{page}" target="_blank" rel="noopener">{esc(openlbl)}</a></figcaption></figure>')
 
 def _live(c, A, lang):
-    """معاينة حيّة لنموذج الطلب الحقيقي داخل إطار هاتف: اللقطة تظهر أولاً (وتبقى إن تعذّر التحميل)، والإطار كسول من الأصل نفسه، وsite.js يكشفه بعد جاهزيته."""
-    o = c["ecom"]["order"]; page = _demo(A, "form", lang)
-    img, _ = _shot(c, A, "form", False, lang)
-    img = img.replace("<img ", '<img class="live-poster" ', 1)
-    return (f'<figure class="ph live" data-live><div class="ph-s live-s">{img}'
-            f'<iframe class="live-frame" src="{page}?p=leather-bag&amp;embed=1" title="{esc(o["liveTitle"])}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>'
-            f'<figcaption>{esc(o["liveCap"])} <span class="live-note">{esc(o["liveNote"])}</span> <a href="{page}" target="_blank" rel="noopener">{esc(o["liveOpen"])}</a></figcaption></figure>')
+    """نموذج الطلب الحقيقي وحده داخل إطار هاتف."""
+    o = c["ecom"]["order"]; img, _ = _shot(c, A, "form", False, lang)
+    return _live_frame(c, A, lang, "form", "?p=leather-bag&amp;embed=1", o["liveTitle"], o["liveCap"], o["liveNote"], o["liveOpen"], img)
+
+def ecom_landing(c, A, ctx):
+    p = c["ecom"]["landing"]; lang = ctx[1]; d = p["dlg"]; d2 = {**d, **p["dlg2"]}
+    img, _ = _shot(c, A, "landing", False, lang)
+    btns = (_dlg_btn(_demo(A, "landing", lang), "landing", p["open"], d2, "primary", "ecom-preview-landing")
+            + _dlg_btn(_demo(A, "tpl", lang), "tpl", p["preview"], d, "ghost", "ecom-preview-tpl"))
+    return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
+<div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}<div class="cta-row rv">{btns}</div><p class="pv-note rv">{esc(p["previewNote"])}</p></div>
+<div class="svis rv">{_live_frame(c, A, lang, "landing", "", p["liveTitle"], p["liveCap"], p["liveNote"], p["liveOpen"], img)}</div>
+</div></div></section>'''
 
 def ecom_order(c, A, ctx):
     page, lang = ctx; p = c["ecom"]["order"]
@@ -194,29 +184,28 @@ def ecom_order(c, A, ctx):
     return f'''<section class="sec ecs esh band" id="order" aria-labelledby="h-order"><div class="wrap"><div class="sg rev">
 <div class="stx">{_txt("h-order", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}
 <div class="cta-row rv"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-mid">{esc(p["cta"])}{ic("arrow","arr")}</a></div></div>
-<div class="svis"><div class="duo">{_live(c, A, lang)}<div class="duo-b">{_bf(c, A, "orders", False, lang)}</div></div></div>
+<div class="svis rv">{_live(c, A, lang)}</div>
 </div></div></section>'''
 
 def ecom_builder(c, A, ctx):
-    p = c["ecom"]["builder"]; lang = ctx[1]
+    p = c["ecom"]["builder"]
     trio = "".join(f'<div class="rv" style="--d:{.06 * k}s"><b>{esc(x["t"])}</b><span>{esc(x["d"])}</span></div>' for k, x in enumerate(p["points"]))
     return f'''<section class="sec ecs esh" id="builder" aria-labelledby="h-builder"><div class="wrap"><div class="center-h">{_txt("h-builder", p["eyebrow"], p["title"], p["lead"])}</div>
-<div class="wide rv">{_bf(c, A, "builder", False, lang)}</div><div class="trio">{trio}</div></div></section>'''
+<div class="trio">{trio}</div></div></section>'''
 
-def ecom_studio(c, A, ctx):
-    p = c["ecom"]["studio"]; lang = ctx[1]
-    return f'''<section class="sec ecs esh band" id="studio" aria-labelledby="h-studio"><div class="wrap"><div class="sg">
-<div class="stx">{_txt("h-studio", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
-<div class="svis rv">{_bf(c, A, "studio", False, lang)}</div>
-</div></div></section>'''
-
-def ecom_addons(c, A, ctx):
-    p = c["ecom"]["addons"]; lang = ctx[1]
-    chips = "".join(f"<li>{esc(x)}</li>" for x in p["chips"])
-    return f'''<section class="sec ecs esh" id="addons" aria-labelledby="h-addons"><div class="wrap"><div class="sg rev">
-<div class="stx">{_txt("h-addons", p["eyebrow"], p["title"], p["lead"])}<ul class="chips2 rv">{chips}</ul></div>
-<div class="svis rv">{_bf(c, A, "addons", False, lang)}</div>
-</div></div></section>'''
+def ecom_tools(c, A, ctx):
+    """كل الأدوات المتاحة في المنصة (إضافات المتجر + أدوات ستوديو Design) بنبذة قصيرة لكل منها؛ المصدر content/tools.json (يولّده make-tools.py من كتالوج اللوحة)."""
+    lang = ctx[1]; L = lang if lang in ("ar", "fr") else "en"; p = c["ecom"]["tools"]; g = p["groups"]
+    total = len(_TOOLS["addons"]) + len(_TOOLS["tools"])
+    def card(x, pro):
+        badge = f'<em class="pro">{esc(p["pro"])}</em>' if pro else ""
+        return f'<li><b>{esc(x[L]["n"])}{badge}</b><span>{esc(x[L]["d"])}</span></li>'
+    def grp(key, items, pro_flag):
+        rows = "".join(card(x, pro_flag and x.get("pro")) for x in items)
+        return f'<div class="tg rv"><h3>{esc(g[key])}<small>{len(items)}</small></h3><ul class="tgrid">{rows}</ul></div>'
+    groups = grp("addons", _TOOLS["addons"], False) + "".join(grp(k, [t for t in _TOOLS["tools"] if t["g"] == k], True) for k in ("create", "edit", "scale"))
+    return f'''<section class="sec ecs esh band" id="tools" aria-labelledby="h-tools"><div class="wrap"><div class="center-h">{_txt("h-tools", p["eyebrow"], p["title"], p["lead"].replace("{n}", str(total)))}</div>
+<div class="tgroups">{groups}</div><p class="tnote rv">{esc(p["proNote"])}</p></div></section>'''
 
 def ecom_more(c, A, ctx):
     p = c["ecom"]["more"]
@@ -237,10 +226,10 @@ def ecom_cta(c, A, ctx):
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_studio", "ecom_addons", "ecom_more", "ecom_how", "ecom_cta"}
+CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
-    "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_studio": ecom_studio, "ecom_addons": ecom_addons, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
+    "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
 }

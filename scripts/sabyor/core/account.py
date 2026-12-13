@@ -9,16 +9,17 @@ import json, hashlib, re
 from urllib.parse import urlparse
 
 from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
-from .components import esc, LOGO, rel
+from .components import esc, logo_mk, FAV, rel
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
 ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التصميم المرجعي (EN FR AR)
+BRAND = {f"assets/img/{n}": ("img", n) for n in ("brand-icon-96.webp", "brand-icon-192.webp", "brand-icon-512.webp", "brand-logo.webp", "brand-logo-sm.webp", "apple-touch-icon.png", "favicon-32.png", "favicon-64.png")}
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"),
           "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
-          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-order.webp": ("img", "plat-order.webp"),
-          "assets/img/ecom-dash.webp": ("img", "ecom/dash.webp"), "assets/img/ecom-orders.webp": ("img", "ecom/orders.webp"), "assets/img/ecom-pages.webp": ("img", "ecom/pages.webp"), "assets/img/ecom-builder.webp": ("img", "ecom/builder.webp"), "assets/img/ecom-studio.webp": ("img", "ecom/studio.webp"), "assets/img/ecom-addons.webp": ("img", "ecom/addons.webp"), "assets/img/ecom-landing.webp": ("img", "ecom/landing.webp"), "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-dash-m.webp": ("img", "ecom/dash-m.webp"), "assets/img/ecom-orders-m.webp": ("img", "ecom/orders-m.webp"), "assets/img/ecom-pages-m.webp": ("img", "ecom/pages-m.webp"), "assets/img/ecom-builder-m.webp": ("img", "ecom/builder-m.webp"), "assets/img/ecom-studio-m.webp": ("img", "ecom/studio-m.webp"), "assets/img/ecom-addons-m.webp": ("img", "ecom/addons-m.webp"), "assets/img/ecom-dash-fr.webp": ("img", "ecom/dash-fr.webp"), "assets/img/ecom-orders-fr.webp": ("img", "ecom/orders-fr.webp"), "assets/img/ecom-pages-fr.webp": ("img", "ecom/pages-fr.webp"), "assets/img/ecom-studio-fr.webp": ("img", "ecom/studio-fr.webp"), "assets/img/ecom-addons-fr.webp": ("img", "ecom/addons-fr.webp"), "assets/img/ecom-landing-fr.webp": ("img", "ecom/landing-fr.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp"), "assets/img/ecom-dash-m-fr.webp": ("img", "ecom/dash-m-fr.webp"), "assets/img/ecom-orders-m-fr.webp": ("img", "ecom/orders-m-fr.webp"), "assets/img/ecom-pages-m-fr.webp": ("img", "ecom/pages-m-fr.webp"), "assets/img/ecom-studio-m-fr.webp": ("img", "ecom/studio-m-fr.webp"), "assets/img/ecom-addons-m-fr.webp": ("img", "ecom/addons-m-fr.webp")}
+          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
+          "assets/img/ecom-landing.webp": ("img", "ecom/landing.webp"), "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-landing-fr.webp": ("img", "ecom/landing-fr.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp")}
 
 # رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
 _ICO = {
@@ -33,14 +34,14 @@ _ICO = {
 }
 SPRITE = '<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>' + "".join(f'<symbol id="a-{k}" viewBox="{vb}">{body}</symbol>' for k, (vb, body) in _ICO.items()) + '</defs></svg>'
 def _ic(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#a-{name}"/></svg>'
-def _brand(cls, href, label):
+def _brand(cls, href, label, A):
     """شعار Sabyor: أيقونة سداسية + «Sabyor» + «Sabyor» (لاتيني دائماً، LTR)."""
-    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{_ic("mk", "mk")}<span class="wm"><b>SABYOR</b><i>COMMERCE</i></span></a>'
+    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{logo_mk(A)}<span class="wm"><b>SABYOR</b><i>COMMERCE</i></span></a>'
 
 # قائمة الولايات/البلديات (≈53KB، 18KB مضغوطة): تُحمَّل كسولاً في صفحة التسجيل وحدها، ولا تُشحن إلا في بناء يفتح التسجيل (الافتراضي المغلق لا يحوي شيئاً منها)
 GEO_ASSET = ("assets/data/geo-dz.json", ("data", "geo-dz.json"))
 def _assets():
-    return dict(ASSETS, **({GEO_ASSET[0]: GEO_ASSET[1]} if SIGNUP_OPEN else {}))
+    return dict(ASSETS, **BRAND, **({GEO_ASSET[0]: GEO_ASSET[1]} if SIGNUP_OPEN else {}))
 
 def asset_files():
     return {out: (HERE / d / f).read_bytes() for out, (d, f) in _assets().items()}
@@ -257,15 +258,15 @@ def render_account_page(page, lang, ver_site, ver_acct):
 <meta name="theme-color" content="#080e10">
 <meta name="color-scheme" content="dark">
 {mt}
-<link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
+{FAV(A)}
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A}css/account.css?v={ver_acct}">
 </head>
 <body class="acct-body{" is-account" if P == "account" else " is-auth"}">
 {SPRITE}
-<header class="atop">{_brand("abrand", home_rel, c["ui"]["home"])}<div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}" dir="ltr">{_ic("globe", "gl")}{sw}</div></header>
-<main id="main" class="acct"><section class="ahero">{_brand("alogo", home_rel, c["ui"]["home"])}{"" if P == "account" else _hero(a, A)}</section>
-<div class="acard">{_brand("clogo", home_rel, c["ui"]["home"])}<div id="app" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></div></main>
+<header class="atop">{_brand("abrand", home_rel, c["ui"]["home"], A)}<div class="alang" role="group" aria-label="{esc(a["ui"]["langLabel"])}" dir="ltr">{_ic("globe", "gl")}{sw}</div></header>
+<main id="main" class="acct"><section class="ahero">{_brand("alogo", home_rel, c["ui"]["home"], A)}{"" if P == "account" else _hero(a, A)}</section>
+<div class="acard">{_brand("clogo", home_rel, c["ui"]["home"], A)}<div id="app" aria-live="polite"><noscript><p>{esc(NOSCRIPT[lang])}</p></noscript></div></div></main>
 <footer class="afoot"><p class="cp"><span>{esc(a["ui"]["rights"])}</span> <span class="rm">{esc(a["ui"]["rightsMore"])}</span></p>{_legal(a["ui"])}</footer>
 {_templates(lang, page)}
 <script type="application/json" id="sabyor-i18n">{i18n}</script>

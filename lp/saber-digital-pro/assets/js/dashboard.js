@@ -66,7 +66,7 @@
   };
   function icon(n, cls) { return '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[n] || "") + "</svg>"; }
   SBD.icon = icon;
-  var MARK = '<svg class="mk" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 3.500 42 14v20L24 44.500 6 34V14z" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linejoin="round"/><path d="M14.500 19.500 24 25l9.500-5.500M24 25v10.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var MARK = '<img class="mk" src="../assets/img/brand-icon-96.webp" width="34" height="34" alt="" decoding="async">';
   function brand() { return '<a class="brand" href="#/overview" dir="ltr">' + MARK + '<span class="wm"><b>SABYOR</b><i>' + esc(t("إدارة المنصة")) + "</i></span></a>"; }
 
   /* ───── واجهة مشتركة ───── */

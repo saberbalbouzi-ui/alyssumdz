@@ -59,7 +59,7 @@ html[data-theme=light] .ws-hero{--tx:#f4f7f2;--mute:#c4cfc7;--accent:#e2fe17;--g
 /* ───────── الشريط العلوي: الشعار يساراً (فيزيائياً) والأدوات يميناً، في كل اللغات ───────── */
 .ws-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;direction:ltr;max-width:1180px;width:100%;margin-inline:auto}
 .ws-brand{display:inline-flex;align-items:center;gap:10px;color:var(--tx);line-height:1;min-height:44px}
-.ws-brand .mk{width:46px;height:46px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 8px rgba(226,254,23,.35))}
+.ws-brand .mk{width:46px;height:46px;flex:none;border-radius:22%;color:var(--lime-b);filter:drop-shadow(0 0 8px rgba(226,254,23,.35))}
 .wm{display:block;text-align:start}
 .wm b{display:block;font-size:2rem;font-weight:800;letter-spacing:.01em;line-height:.95}
 .wm i{display:block;font-style:normal;font-size:.8125rem;letter-spacing:.04em;font-weight:700;margin-block-start:.2rem;white-space:nowrap}

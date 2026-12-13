@@ -27,7 +27,11 @@ ICONS = {
 def ic(name, cls="i"):
     return f'<svg class="{cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-{name}"/></svg>'
 SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items()) + '</defs></svg>'
-LOGO = '<svg class="mk" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="10" fill="none" stroke="rgba(255,255,255,.22)"/><path d="M23.200 11.200c-1.900-2.100-7.700-2.200-9.400.9-1.500 2.800 1 4.300 4 5 3.200.8 5.800 2.200 4.400 5.200-1.800 3.300-7.800 3-10 .6" fill="none" stroke="#c9ff2f" stroke-width="2.600" stroke-linecap="round"/><circle cx="26" cy="8" r="2" fill="#c9ff2f"/></svg>'
+def logo_mk(A):
+    """أيقونة Sabyor الرسمية (S) كصورة؛ A = جذر الأصول النسبي للصفحة."""
+    return f'<img class="mk" src="{A}img/brand-icon-96.webp" srcset="{A}img/brand-icon-96.webp 1x, {A}img/brand-icon-192.webp 2x" width="34" height="34" alt="" decoding="async">'
+FAV = lambda A: (f'<link rel="icon" type="image/png" sizes="32x32" href="{A}img/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="{A}img/favicon-64.png">'
+                 f'<link rel="apple-touch-icon" sizes="180x180" href="{A}img/apple-touch-icon.png">')
 
 def rel(lang, page=None):
     """مسارات نسبية من صفحة (لغة + مسار الصفحة في السجل): (جذر الأصول، رابط كل لغة لهذه الصفحة).
@@ -85,7 +89,7 @@ def head(c, lang, ver, page=None):
 <meta property="og:title" content="{esc(m["ogTitle"])}"><meta property="og:description" content="{esc(m["ogDescription"])}">
 <meta property="og:url" content="{page_url(lang, page)}"><meta property="og:image" content="{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(plain(c["hero"]["title"]))}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(m["ogTitle"])}"><meta name="twitter:description" content="{esc(m["ogDescription"])}"><meta name="twitter:image" content="{og}">
-<link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
+{FAV(A)}
 {"".join(f'<link rel="preload" href="{A}fonts/{f}" as="font" type="font/woff2" crossorigin>' for f in pre)}
 <link rel="stylesheet" href="{A}css/site.css?v={ver}">
 <script>document.documentElement.classList.add("js")</script>
@@ -101,7 +105,7 @@ def header(c, lang, page=None):
 {SPRITE}
 <a class="skip" href="#main">{esc(c["ui"]["skip"])}</a>
 <header class="hdr" id="hdr"><div class="wrap in">
-<a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABYOR</b></span></a>
+<a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{logo_mk(A)}<span><b>SABYOR</b></span></a>
 <nav class="nav" aria-label="{esc(c["ui"]["mainNav"])}">{nav}</nav>
 <div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
@@ -135,7 +139,7 @@ def footer(c, lang, page=None):
     nav = "".join(f'<li><a href="{hp}#{i["id"]}">{esc(i["label"])}</a></li>' for i in c["nav"]["items"])
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
-<footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{LOGO}<span><b>SABYOR</b></span></a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
+<footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo flogo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}"><img src="{A}img/brand-logo-sm.webp" srcset="{A}img/brand-logo-sm.webp 1x, {A}img/brand-logo.webp 2x" width="162" height="50" alt="SABYOR" decoding="async" loading="lazy"></a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
 <nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
 <div class="ct"><h4>{esc(f["colContact"])}</h4><ul><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span>{esc(f["whatsapp"])} · <bdi dir="ltr">{WA_SHOW}</bdi></span></a></li><li><a href="mailto:{EMAIL}">{ic("mail")}<span><bdi dir="ltr">{EMAIL}</bdi></span></a></li></ul>{social_html}<p class="avail">{esc(f["availability"])}</p></div></div>
 <nav class="fsvc" aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><div class="fgs">{svc}</div></nav>
