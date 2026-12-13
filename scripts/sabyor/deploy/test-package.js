@@ -41,7 +41,7 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
     await ctx.close();
   }
   const ctx = await b.newContext(); let p = await pg(ctx, "/account/register/"); await p.goto("http://localhost:" + PORT + "/account/register/", { waitUntil: "networkidle" });
-  ok("التسجيل مغلق في الحزمة: لا حقل كلمة مرور للتسجيل", await p.locator('form input[type="password"]').count() === 0 || await p.locator("[data-closed],.closed,.notice").count() > 0, await p.locator('form input[type="password"]').count());
+  ok("التسجيل مفتوح في الحزمة: نموذج التسجيل بحقل بريد وكلمة مرور", await p.locator('form input[type="password"]').count() >= 1 && await p.locator('form input[type="email"]').count() >= 1, await p.locator('form input[type="password"]').count());
   await p.close();
   p = await pg(ctx, "/nope"); const nf = await p.goto("http://localhost:" + PORT + "/nope"); ok("صفحة 404 ثلاثية اللغات", nf.status() === 404 && (await p.content()).includes("Page introuvable") && (await p.content()).includes("الصفحة غير موجودة"));
   await b.close(); srv.close();

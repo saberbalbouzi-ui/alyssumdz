@@ -2,7 +2,7 @@
 """يجهّز حزمة sabyor.com لـCloudflare Pages: dist/sabyor-pages/site (مجلد الرفع) + dist/sabyor-site.zip. لا نشر ولا شبكة.
 التشغيل من جذر المستودع:  python3 scripts/sabyor/deploy/make-package.py
 - يبني الموقع بـSABYOR_BASE=https://sabyor.com وSABYOR_PANEL_URL=https://alyssumdz.com/admin.html (يمرّ عبر build.py --out فلا يلمس المخرجات الحية lp/saber-digital-pro).
-- التسجيل العام يبقى مغلقاً (SABYOR_SIGNUP_OPEN غير مضبوط=0). يضيف robots.txt وsitemap.xml (3 لغات + hreflang) و404.html و_worker.js."""
+- التسجيل العام **مفتوح** في الحزمة (قرار صاحب المنتج 2026-12-13)؛ SABYOR_SIGNUP_OPEN=0 يعيد إغلاقه. النسخة القديمة على alyssumdz.com/lp/saber-digital-pro لا تُلمس. يضيف robots.txt وsitemap.xml (3 لغات + hreflang) و404.html و_worker.js."""
 import os, sys, shutil, subprocess, zipfile, pathlib, re
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -15,7 +15,7 @@ PANEL = "https://alyssumdz.com/admin.html"
 def build():
     if PKG.exists(): shutil.rmtree(PKG)
     env = dict(os.environ, SABYOR_BASE=BASE, SABYOR_PANEL_URL=PANEL)
-    env.pop("SABYOR_SIGNUP_OPEN", None)
+    env["SABYOR_SIGNUP_OPEN"] = os.environ.get("SABYOR_SIGNUP_OPEN", "1")
     r = subprocess.run([sys.executable, str(ROOT / "scripts/sabyor/build.py"), "--out", str(SITE)], env=env, cwd=ROOT, capture_output=True, text=True)
     if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
     print(r.stdout.strip())
