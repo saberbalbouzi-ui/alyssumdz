@@ -35,6 +35,7 @@ input[type=email],input[type=password]{direction:ltr;text-align:left}textarea{mi
 .nt{background:#f6f8f6;border-radius:12px;padding:8px 12px;margin:6px 0;white-space:pre-wrap}.nt b{display:block;font-size:.8rem;color:var(--gd)}.nt.rp{background:#eaf3ff}.nt.rp b{color:#1f3f7a}
 .ed{background:#f7faf8;border:1.5px dashed #bcd0c4;border-radius:14px;padding:10px;margin-top:8px}.ed .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lbl{font-weight:800;color:var(--gd);font-size:.85rem;margin-top:6px}
 .ex{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.ex:last-child{border:0}.ex input{width:22px;height:22px;margin-top:4px;accent-color:var(--g)}.ex b{display:block}.ex small{color:var(--mut)}
+details.gd.sil summary{list-style:none}details.gd.sil summary::-webkit-details-marker{display:none}details.gd.sil summary::after{content:"▾";float:inline-end;color:var(--mut)}details.gd.sil[open] summary::after{content:"▴"}.gd .sl{display:flex;flex-direction:column;gap:6px;white-space:normal;max-height:360px;overflow:auto}.gd .sl .sp{margin:0;width:100%;text-align:start;padding:9px 12px;min-height:0;font-weight:700}
 details.gd{border:1.5px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}details.gd summary{cursor:pointer;padding:10px 14px;font-weight:800;color:var(--gd)}details.gd .gb{padding:0 14px 12px;white-space:pre-wrap}
 ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight:700;color:#a02820}.cl{text-align:center;font-weight:900;color:var(--gd);margin:16px 0 4px}
 .sc{display:flex;gap:12px;align-items:center;background:var(--ok);border:1.5px solid var(--okb);border-radius:16px;padding:12px;margin:10px 0}.sc .n{font-size:2rem;font-weight:900;color:var(--gd);line-height:1}
@@ -297,7 +298,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(!L.rows.length) h += '<p class="sub">لا أحد سجّل شيئاً في هذا اليوم.</p>';
     L.rows.forEach(function(r){ h += '<button type="button" class="pt" data-act="a-open" data-b="' + esc(r.case_id) + '"><span><b>' + esc(r.name) + '</b><br><small>' + esc(r.done) + " تمّت · " + esc(r.postponed) + " مؤجّلة · " + esc(r.missed) + " غير منجزة</small></span><span><span class=\"tag" + (r.status === "approved" ? " g" : r.status === "submitted" ? "" : "") + '">' + esc(SB_[r.status] || r.status) + "</span>" + (Number(r.unanswered) > 0 ? ' <span class="tag r">' + esc(r.unanswered) + " بلا جواب</span>" : "") + "</span></button>"; });
     h += "</div>";
-    if(L.silent && L.silent.length) h += '<div class="card"><h2>لم يبدؤوا في هذا اليوم (' + L.silent.length + ')</h2><p class="sub" style="margin:0">' + L.silent.map(function(r){ return esc(r.name); }).join("، ") + "</p></div>";
+    if(L.silent && L.silent.length) h += '<details class="gd sil"><summary>لم يبدؤوا في هذا اليوم (' + L.silent.length + ')</summary><div class="gb sl">' + L.silent.map(function(r){ return '<button type="button" class="pt sp" data-act="a-open" data-b="' + esc(r.case_id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></details>";
     return h;
   }
   function admDet(){
