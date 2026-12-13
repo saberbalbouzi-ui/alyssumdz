@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """يتحقق من حزمة dist/sabyor-pages/site قبل أي رفع (بلا شبكة). رمز الخروج 0 فقط إن نجحت كل الفحوص."""
-import sys, re, pathlib, json, zipfile
+import os, sys, re, pathlib, json, zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SITE = ROOT / "dist/sabyor-pages/site"; ZIP = ROOT / "dist/sabyor-site.zip"
 BASE = "https://sabyor.com"; PANEL = "https://alyssumdz.com/admin.html"
@@ -54,7 +54,9 @@ rb = (SITE / "robots.txt").read_text(encoding="utf-8")
 ok("robots.txt يشير إلى sitemap ويحجب الحساب واللوحة والمعاينات", "Sitemap: %s/sitemap.xml" % BASE in rb and all(x in rb for x in ("/account/", "/dashboard/", "/demo/")))
 # الدخول والتسجيل
 reg = (SITE / "account/register/index.html").read_text(encoding="utf-8")
-ok("التسجيل العام ما زال مغلقاً في الحزمة", 'sabyor-signup" content="0"' in reg or 'name="sabyor-signup" content="closed"' in reg or "signup-closed" in reg or re.search(r'sabyor-signup[^>]*content="(0|)"', reg) is not None, re.findall(r'<meta name="sabyor-signup[^>]*>', reg)[:1])
+OPEN = os.environ.get("SABYOR_SIGNUP_OPEN", "1") == "1"
+ok("حالة التسجيل في الحزمة مطابقة للمقصود (%s)" % ("مفتوح" if OPEN else "مغلق"), (('type="password"' in reg or 'data-signup-form' in reg or 'sabyor-geo' in reg) if OPEN else ('sabyor-geo' not in reg)), re.findall(r'<meta name="sabyor-[a-z]+"[^>]*>', reg)[:3])
+if OPEN: ok("بيانات الولايات والبلديات موجودة في الحزمة", (SITE / "assets/data/geo-dz.json").is_file())
 login = (SITE / "account/login/index.html").read_text(encoding="utf-8")
 ok("رابط لوحة الإدارة المطلق موجود وهو الوحيد المطلق إلى alyssumdz.com", PANEL in (SITE / "account/account/index.html").read_text(encoding="utf-8"))
 import base64
