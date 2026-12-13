@@ -10,8 +10,9 @@ export default {
     h.set("x-content-type-options", "nosniff");
     h.set("referrer-policy", "strict-origin-when-cross-origin");
     h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
-    h.set("content-security-policy", "frame-ancestors 'none'");          // frame-ancestors لا يعمل داخل meta؛ لا سياسة أخرى هنا (الصفحات تحمل سكربتات/أنماطاً مضمَّنة)
     const p = u.pathname;
+    // frame-ancestors لا يعمل داخل meta؛ لا سياسة أخرى هنا (الصفحات تحمل سكربتات/أنماطاً مضمَّنة). المنع الكامل للتضمين إلا معاينات /demo/ فتُضمَّن من نطاق الموقع نفسه فقط (إطارا نموذج الطلب وصفحة الهبوط في /ecommerce/)
+    h.set("content-security-policy", /^\/demo\//.test(p) ? "frame-ancestors 'self'" : "frame-ancestors 'none'");
     const ct = h.get("content-type") || "";
     if (p.startsWith("/assets/") || p.startsWith("/demo/assets/")) h.set("cache-control", "public, max-age=604800");
     else if (ct.includes("text/html")) h.set("cache-control", "public, max-age=300, must-revalidate");

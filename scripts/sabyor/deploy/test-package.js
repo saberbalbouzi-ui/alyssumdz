@@ -19,6 +19,8 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
   ok("www ← 301 إلى النطاق الأساسي مع المسار والاستعلام", r.status === 301 && r.headers.get("location") === "https://sabyor.com/ar/ecommerce/?x=1", r.headers.get("location"));
   r = await W.fetch(new Request("https://sabyor.com/"), env);
   ok("الرئيسية 200 مع رؤوس الأمان", r.status === 200 && r.headers.get("x-content-type-options") === "nosniff" && r.headers.get("content-security-policy") === "frame-ancestors 'none'" && /permissions-policy/i.test([...r.headers.keys()].join()));
+  r = await W.fetch(new Request("https://sabyor.com/demo/form-ar.html"), env); ok("معاينات /demo/ تُضمَّن من الموقع نفسه فقط (frame-ancestors 'self')", r.headers.get("content-security-policy") === "frame-ancestors 'self'", r.headers.get("content-security-policy"));
+  r = await W.fetch(new Request("https://sabyor.com/ar/account/"), env); ok("غير /demo/ يبقى frame-ancestors 'none'", r.headers.get("content-security-policy") === "frame-ancestors 'none'");
   r = await W.fetch(new Request("https://sabyor.com/account/login/"), env); ok("صفحات الحساب noindex بالرأس", /noindex/.test(r.headers.get("x-robots-tag") || ""));
   r = await W.fetch(new Request("https://sabyor.com/dashboard/"), env); ok("لوحة المدير noindex بالرأس", /noindex/.test(r.headers.get("x-robots-tag") || ""));
   r = await W.fetch(new Request("https://sabyor.com/ar/"), env); ok("الصفحة العامة بلا noindex", !r.headers.get("x-robots-tag"));
