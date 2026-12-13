@@ -183,10 +183,38 @@ const AdminRuqya = (() => {
      ولا حساب للمريض: رابطه الخاص هو بابه. الشيخ يفتح كل صفحة وحدها ويرد ويصادق من الصفحة نفسها (وضع الشيخ بجلسة اللوحة). */
   const FU_PACK = { pack4: "باقة الأدوية الأربعة", pack13: "الباقة الكاملة" };
   const fuUrl = t => location.origin + "/ruqya-followup/?c=" + encodeURIComponent(t);
+  /* إعدادات نصوص صفحات المتابعة (تسري على كل المرضى): تُحفظ في ruqya_fu_texts؛ قائمة المفاتيح مطابقة لـTX في ruqya-followup/index.html ويحرسها test-ruqya-fu-admin.js */
+  const FU_TX = [["page_title", "عنوان الصفحة", "متابعة الحالة"], ["page_sub", "وصف تحت العنوان", "برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة."], ["login_hint", "عبارة صندوق الدخول", "سجّل الدخول لمتابعة برنامجك"], ["az_title", "عنوان قسم الأذكار", "الأذكار والأدعية"], ["unlinked_title", "عنوان «الرابط غير صالح»", "الرابط غير صالح"], ["unlinked_body", "شرح «الرابط غير صالح»", "هذا الرابط غير صحيح أو لم يعد فعّالاً. اطلب من العيادة رابط متابعتك الخاص عبر واتساب."], ["btn_done", "زر «تمّت»", "تمّت"], ["btn_post", "زر «مؤجّلة»", "مؤجّلة"], ["btn_miss", "زر «لم أنجزها»", "لم أنجزها"], ["cm_new", "زر التعليق (لا تعليقات)", "اترك تعليقاً"], ["cm_ph", "نص خانة التعليق", "اكتب تعليقاً أو سؤالاً للشيخ"], ["extras_title", "عنوان المستحبات", "للاستفادة أكثر من البرنامج (يُستحب)"], ["extras_sub", "شرح المستحبات", "اختيارية، ولا تدخل في الدرجة."], ["packs_title", "عنوان طريقة استعمال الباقات", "طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق»"], ["forbid_title", "عنوان الممنوعات", "يُمنع"], ["submit", "زر إنهاء اليوم", "إنهاء اليوم وإرساله إلى الشيخ"], ["resubmit", "زر إعادة الإرسال", "إعادة إرسال اليوم إلى الشيخ"], ["submitted_msg", "رسالة «أُرسل إلى الشيخ»", "أُرسل هذا اليوم إلى الشيخ وبانتظار المصادقة."], ["approved_title", "عبارة مصادقة الشيخ", "صادق الشيخ على هذا اليوم"], ["hist_title", "عنوان الأيام السابقة", "الأيام السابقة"], ["shop_title", "عنوان المتجر", "متجر الرقية الشرعية"], ["shop_sub", "وصف المتجر", "منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة وأكمل طلبك دون مغادرة الصفحة، أو اطلب عبر واتساب."], ["shop_note", "ملاحظة أسفل المتجر", "رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."], ["shop_ck_title", "عنوان نافذة إتمام الطلب", "إتمام الطلب"], ["shop_ok", "رسالة نجاح الطلب", "تم استلام طلبك. سنتصل بك هاتفياً لتأكيده وتحديد رسم التوصيل النهائي."], ["shop_wa", "رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر", ""]];
+  async function fuTxLoad() { try { const j = await call("rpc/ruqya_fu_texts", { method: "POST", body: "{}" }); S.fuTx = j && typeof j === "object" ? j : {}; } catch (_) { S.fuTx = S.fuTx || {}; } }
+  async function fuRest(path, method, body) {
+    const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة، أعد تسجيل الدخول");
+    const r = await fetch(API.sb.url("/rest/v1/" + path), { method, headers: Object.assign(API.sb.headers(t), { Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal" }), body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { const j = await r.json().catch(() => null); throw new Error((j && (j.message || j.hint)) || ("تعذّر الاتصال (" + r.status + ")")); }
+  }
+  function fuSetHtml() {
+    const ov = S.fuTx || {}, n = Object.keys(ov).length;
+    return '<details class="card" style="padding:12px 14px;margin:0 0 12px"' + (S.fuSetOpen ? " open" : "") + ' id="fu-set"><summary style="cursor:pointer;font-weight:800">⚙️ إعدادات صفحات المتابعة <span class="hint" style="font-weight:600">(تسري على صفحات كل المرضى' + (n ? " · " + n + " نص مُعدَّل" : "") + ')</span></summary>' +
+      '<div class="hint" style="margin:8px 0">عدّل العناوين والأزرار والرسائل التي يراها المريض؛ بعد «حفظ الإعدادات» تتغير في كل الصفحات فوراً. اترك الخانة فارغة لاستعمال النص الافتراضي. وتعديل المراحل والإرشادات والمنتجات من الصفحة نفسها بوضع الشيخ: <a href="ruqya-followup/" target="_blank" rel="noopener">فتح صفحة المتابعة</a>.</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">' + FU_TX.map(x => '<div><label style="font-weight:700">' + esc(x[1]) + '</label><textarea data-futx="' + esc(x[0]) + '" rows="' + (x[2].length > 70 ? 3 : 1) + '" maxlength="2000" placeholder="' + esc(x[2]) + '">' + esc(typeof ov[x[0]] === "string" ? ov[x[0]] : "") + '</textarea></div>').join("") + '</div>' +
+      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-rq="futxsave">حفظ الإعدادات</button><button class="btn gray" data-rq="futxreset">استعادة النصوص الافتراضية</button></div>' + (S.fuSetMsg ? '<div class="hint" style="margin-top:8px">' + esc(S.fuSetMsg) + '</div>' : "") + '</details>';
+  }
+  async function fuTxSave(reset) {
+    S.fuSetMsg = ""; S.fuSetOpen = true;
+    try {
+      const up = [], del = [];
+      FU_TX.forEach(x => { const ta = document.querySelector('[data-futx="' + x[0] + '"]'), v = reset || !ta ? "" : ta.value.trim(); if (v === "" || v === x[2]) del.push(x[0]); else up.push({ key: x[0], value: v.slice(0, 2000) }); });
+      if (up.length) await fuRest("ruqya_fu_texts?on_conflict=key", "POST", up);
+      if (del.length) await fuRest("ruqya_fu_texts?key=in.(" + del.map(encodeURIComponent).join(",") + ")", "DELETE");
+      await fuTxLoad(); S.fuSetMsg = reset ? "✅ استُعيدت النصوص الافتراضية في كل الصفحات." : "✅ حُفظت الإعدادات وتسري الآن على كل صفحات المرضى.";
+    } catch (e) { S.fuSetMsg = "❌ " + e.message; }
+    draw();
+  }
+  document.addEventListener("toggle", e => { if (e.target && e.target.id === "fu-set") S.fuSetOpen = e.target.open; }, true);
   async function fuLoad() {
     S.fuErr = "";
     try { await call("rpc/ruqya_fu_sync", { method: "POST", body: "{}" }); S.fu = await call("rpc/ruqya_fu_admin_cases", { method: "POST", body: "{}" }); }
     catch (e) { S.fuErr = e.message; S.fu = S.fu || []; }
+    await fuTxLoad();
   }
   /* إنشاء صفحة متابعة يدوياً: اسم المريض (+ هاتف اختياري) والباقة، ثم «حفظ ونشر» فتصبح قابلة للعرض برابطها فوراً */
   function fuFormHtml() {
@@ -209,6 +237,7 @@ const AdminRuqya = (() => {
   function fuHtml() {
     const L = S.fu || [];
     let h = fuFormHtml() + '<div class="hint" style="margin:0 0 10px">لكل طلب «باقة الأدوية الأربعة» أو «الباقة الكاملة» صفحة متابعة تُنشأ تلقائياً باسم صاحب الطلب، ولها رابط خاص: انسخه وأرسله إليه بالطريقة التي تفضّلها (مسنجر أو غيره) فيتفاعل دون تسجيل. افتح كل صفحة وحدها لتردّ على ملاحظاته وتصادق على يومه.</div>';
+    h += fuSetHtml();
     if (S.fuErr) h += '<div class="warn" style="margin:8px 0">' + esc(S.fuErr) + '</div>';
     if (!L.length) return h + '<div class="hint">لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.</div>';
     L.forEach(c => {
@@ -284,6 +313,8 @@ const AdminRuqya = (() => {
     const a = b.getAttribute("data-rq");
     if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); if (S.filter === "fu") { await fuLoad(); draw(); } }
     else if (a === "funew") { S.fuForm = true; S.fuErr = ""; draw(); const i = $("fu-name"); if (i) i.focus(); }
+    else if (a === "futxsave") { b.disabled = true; await fuTxSave(false); }
+    else if (a === "futxreset") { if (!confirm("استعادة النصوص الافتراضية في كل صفحات المرضى؟")) return; b.disabled = true; await fuTxSave(true); }
     else if (a === "fucancel") { S.fuForm = false; S.fuErr = ""; draw(); }
     else if (a === "fusave") { b.disabled = true; await fuCreate(); }
     else if (a === "fuoff") { try { await call("ruqya_fu_cases?id=eq." + encodeURIComponent(b.getAttribute("data-id")), { method: "PATCH", body: JSON.stringify({ active: b.getAttribute("data-v") === "1" }) }); await fuLoad(); draw(); } catch (er) { S.fuErr = er.message; draw(); } }

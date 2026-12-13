@@ -209,6 +209,7 @@
     "assets/js/admin-pagerater.js",
     "assets/js/admin-paylink.js",
     "assets/js/admin-payments.js",
+    "assets/js/admin-retcheck.js",
     "assets/js/admin-pb.js",
     "assets/js/admin-platform-sync.js",
     "assets/js/admin-profit.js",

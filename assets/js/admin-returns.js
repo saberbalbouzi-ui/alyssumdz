@@ -165,6 +165,7 @@ const AdminReturns = (() => {
     { const fp = $("rt-f-p"), fc = $("rt-f-c"); if (fp) fp.onchange = () => { S.fPeriod = fp.value; draw(); }; if (fc) fc.onchange = () => { S.fCo = fc.value; draw(); }; }
     { const sb = $("rt-bl-set"); if (sb) sb.onclick = () => { if (A().openBlSettings) A().openBlSettings(); }; }
     host.querySelectorAll("[data-block]").forEach(b => b.onclick = () => { const p = b.dataset.block; if (!p || !window.confirm("حظر الرقم " + p + " (والاسم) من الطلب في الموقع؟")) return; A().addBlacklistEntry(p, "حظر يدوي من المرتجعات (" + A().retCount(p) + " إرجاع)", "confirmed"); draw(); });
+    { const rt0=$("rt"); if(rt0 && typeof AdminRetCheck!=="undefined"){ const d0=document.createElement("div"); d0.id="rc-host"; rt0.insertAdjacentElement("afterend", d0); try{ AdminRetCheck.mount(d0); }catch(_){} } }      /* مطابقة الطرود مع الشركة (admin-retcheck.js): خارج #rt حتى لا تلتقط جداولها أدوات تحديد المرتجعات */
     $("rt-new").onclick=()=>{S.adding=true;S.err="";draw();};
     const cancel=$("rt-cancel");if(cancel)cancel.onclick=()=>{resetForm();draw();};
     const back=$("rt-back");if(back)back.onclick=()=>{S.order=null;S.qty={};S.query="";draw();};
@@ -224,7 +225,7 @@ const AdminReturns = (() => {
   /* واجهة للمالية/التقارير (v1.78): المبالغ المستردة المؤكَّدة (حالة «مستردّ المبلغ» + فرق الاستبدال السالب) منذ تاريخ، وتحميل السجل عند الحاجة */
   function refundsSince(since, until) { return S.items.filter(r => { const t = new Date(r.receivedAt || r.date).getTime(); return (!since || t >= since) && (!until || t < until); }).reduce((n, r) => n + (r.status === "refunded" ? Math.max(0, Number(r.amount) || 0) : r.status === "exchanged" ? Math.max(0, -(Number(r.amount) || 0)) : 0), 0); }
   /* شريط التقدّم تحت أداة التحديد: نسبة الصفوف المحدَّدة من كل الطرود الراجعة */
-  function selProg() { const r = $("rt"); if (!r) return; const rows = [...r.querySelectorAll("table tbody tr")].filter(x => x.querySelector(".ts-ck:not([data-all])")), n = rows.length, k = rows.filter(x => x.querySelector(".ts-ck").checked).length, i = r.querySelector(".rts-prog i"); if (i) i.style.width = (n ? Math.round(k / n * 100) : 0) + "%"; }
+  function selProg() { const r = $("rt"); if (!r) return; const rows = [...r.querySelectorAll("table tbody tr")].filter(x => x.querySelector(".ts-ck:not([data-all])") && !x.closest("#rc-host")), n = rows.length, k = rows.filter(x => x.querySelector(".ts-ck").checked).length, i = r.querySelector(".rts-prog i"); if (i) i.style.width = (n ? Math.round(k / n * 100) : 0) + "%"; }
   document.addEventListener("change", e => { if (e.target && e.target.closest && e.target.closest("#rt")) setTimeout(selProg, 60); });
   setInterval(selProg, 1500);
   return { render, redraw: () => { if (S.loaded && $("returns-content") && $("tab-returns") && !$("tab-returns").classList.contains("hidden")) draw(); }, ensure: load, refunds: refundsSince, items: () => S.items, loaded: () => S.loaded };
