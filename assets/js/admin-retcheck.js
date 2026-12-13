@@ -18,6 +18,8 @@ const AdminRetCheck = (() => {
   }
   async function persist() { try { await Priv.set(KEY, S.data); } catch (_) { } }
   function companies() { try { const all = (A().allDeliveryCompanies && A().allDeliveryCompanies()) || {}; return Object.keys(all).map(k => [k, all[k].name || k]); } catch (_) { return []; } }
+  /* الشركة المبدئية: الافتراضية في الإعدادات، وإلا الوحيدة المفعَّلة، وإلا «كل الشركات» */
+  function defaultCo() { try { const cfg = A().deliveryCfg || {}, ks = companies().map(c => c[0]), on = ks.filter(k => (cfg[k] || {}).enabled); const d = on.find(k => (cfg[k] || {}).isDefault); return d || (on.length === 1 ? on[0] : "all"); } catch (_) { return "all"; } }
   function coName(k) { const c = companies().find(x => x[0] === k); return c ? c[1] : k; }
   function parcels() { const Ad = A(); return (Ad.orders || []).map(o => { const t = Ad.trackingOf ? Ad.trackingOf(o) : null; return t && t.tracking ? { o, co: t.company, trk: t.tracking } : null; }).filter(Boolean); }
   /* المقارنة: نقية (تأخذ الطرود وكشوف الدفع وملف المرتجعات) فتُختبر مباشرة */
@@ -70,7 +72,7 @@ const AdminRetCheck = (() => {
     return `<style>#rc-host{display:grid;gap:14px;color:inherit;margin-top:14px;min-width:0}#rc-host .rt-card{padding:16px;border:1px solid rgba(128,128,128,.28);border-radius:18px;background:rgba(128,128,128,.08);min-width:0}#rc-host .rt-head{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}#rc-host .rt-note{opacity:.78;font-size:.88rem;line-height:1.8}#rc-host .rt-btn{padding:9px 14px;border-radius:12px;font:inherit;font-weight:800;color:inherit;background:rgba(128,128,128,.14);border:1px solid rgba(128,128,128,.4);cursor:pointer}#rc-host .rt-btn.rt-primary{background:linear-gradient(#effe17,#e2fe17);color:#1f2123;border-color:#91ac10}#rc-host select,#rc-host input[type=number]{padding:8px 10px;border-radius:10px}#rc-host table{border-collapse:collapse}#rc-host th,#rc-host td{padding:.5rem .6rem;border-bottom:1px solid rgba(128,128,128,.22);text-align:center}</style><section class="rt-card" id="rc-box"><div class="rt-head" style="margin:0 0 8px"><div><b>${T("مطابقة الطرود مع الشركة")}</b><div class="rt-note">${T("ارفع ملف مرتجعات الشركة فتقارنه المنصة بطرودك وبكشوف الدفع المستوردة. الطرد المفقود: مسجَّل عندك ولا يظهر في المدفوعات ولا في المرتجعات.")}</div></div></div>
       <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><select id="rc-co" style="width:auto">${coOpts.map(c => `<option value="${esc(c[0])}"${S.co === c[0] ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select>
         <label class="rt-note" style="display:flex;gap:.3rem;align-items:center">${T("المهلة (أيام)")} <input id="rc-days" type="number" min="1" max="90" value="${S.days}" style="width:70px"></label>
-        <button type="button" class="rt-btn rt-primary" id="rc-imp">${T("📥 استيراد ملف المرتجعات")}</button><input type="file" id="rc-file" accept=".xlsx,.csv" class="hidden" style="display:none"></div>
+        <button type="button" class="rt-btn rt-primary" id="rc-imp">${T("📥 استيراد ملف المرتجعات")}</button></div>
       ${S.msg ? `<p class="rt-note" id="rc-msg">${esc(S.msg)}</p>` : ""}
       ${files.length ? `<div class="rt-note" style="margin-top:8px">${T("ملفات المرتجعات المستوردة")}: ${files.map(f => `<span dir="ltr">${esc(f.file)}</span> (${f.n}) <button type="button" class="rt-btn" data-rcdel="${esc(f.id)}">${T("حذف")}</button>`).join(" · ")}</div>` : `<p class="rt-note" style="margin-top:8px">${T("لا ملف مرتجعات مستورد بعد.")}</p>`}
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:10px 0">${chip(cmp.match, T("مطابق"))}${chip(cmp.missing.length, T("مفقود عند الشركة"), cmp.missing.length ? "#ef4444" : "")}${chip(cmp.fix.length, T("يلزم تعديل حالته"), cmp.fix.length ? "#f59e0b" : "")}${chip(cmp.unknown.length, T("غير معروف"))}</div></section>
@@ -82,10 +84,9 @@ const AdminRetCheck = (() => {
   function redraw() { if (!S.host) return; S.host.innerHTML = html(); wire(); }
   function wire() {
     const h = S.host, $ = s => h.querySelector(s); if (!h) return;
-    $("#rc-co").onchange = e => { S.co = e.target.value; S.msg = ""; redraw(); };
+    $("#rc-co").onchange = e => { S.co = e.target.value; S.coSet = true; S.msg = ""; redraw(); };
     $("#rc-days").onchange = async e => { const n = Math.round(Number(e.target.value)); S.days = n >= 1 && n <= 90 ? n : 10; try { await Priv.set(DKEY, S.days); } catch (_) { } redraw(); };
-    $("#rc-imp").onclick = () => { if (S.co === "all") { S.msg = T("اختر شركة أولاً قبل الاستيراد."); redraw(); return; } $("#rc-file").click(); };
-    $("#rc-file").onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; try { const r = await importFile(f, S.co); S.msg = r ? "✅ " + T("استُوردت") + " " + r.n + " " + T("طرد") + " — " + r.nm : ""; } catch (err) { S.msg = "❌ " + String(err.message || err).slice(0, 160); } redraw(); };
+    $("#rc-imp").onclick = () => { if (S.co === "all") { S.msg = T("اختر شركة أولاً قبل الاستيراد."); redraw(); const sel = h.querySelector("#rc-co"); if (sel) { try { sel.focus(); } catch (_) { } } return; } S.pendCo = S.co; fileInput().click(); };
     h.querySelectorAll("[data-rcdel]").forEach(b => { b.onclick = async () => { if (!confirm(T("حذف ملف المرتجعات هذا من المقارنة؟"))) return; await delFile(b.dataset.rcdel); redraw(); }; });
     const cmp = () => compare(parcels(), A().ydActual || {}, S.data.trk, S.days, S.co, Date.now());
     if ($("#rc-copy")) $("#rc-copy").onclick = () => { const t = cmp().missing.map(x => x.trk).join("\n"); try { navigator.clipboard.writeText(t); S.msg = "✅ " + T("نُسخت أرقام التتبع"); } catch (_) { S.msg = t; } redraw(); };
@@ -93,6 +94,13 @@ const AdminRetCheck = (() => {
     h.querySelectorAll("[data-rcfix]").forEach(b => { b.onclick = () => { const x = cmp().fix.find(y => y.trk === b.dataset.rcfix); if (x && setStatusEchec(x)) { S.msg = "✅ " + T("اعتُمد كمرتجع"); } redraw(); }; });
     if ($("#rc-fixall")) $("#rc-fixall").onclick = () => { const L = cmp().fix; if (!confirm(T("اعتماد كل هذه الطرود كمرتجعة؟") + " (" + L.length + ")")) return; let n = 0; L.forEach(x => { if (setStatusEchec(x)) n++; }); S.msg = "✅ " + T("اعتُمد كمرتجع") + ": " + n; redraw(); };
   }
-  async function mount(host, co) { S.host = host; S.co = co || S.co || "all"; await load(); redraw(); }
+  /* حقل الملف يُنشأ مرة واحدة في body: لا يتأثر بإعادة رسم صفحة المرتجعات أثناء نافذة اختيار الملف */
+  function fileInput() {
+    let f = document.getElementById("rc-file-g"); if (f) return f;
+    f = document.createElement("input"); f.type = "file"; f.id = "rc-file-g"; f.accept = ".xlsx,.csv"; f.hidden = true; document.body.appendChild(f);
+    f.onchange = async e => { const file = f.files && f.files[0], co = S.pendCo || S.co; f.value = ""; if (!file) return; try { const r = await importFile(file, co); S.msg = r ? "✅ " + T("استُوردت") + " " + r.n + " " + T("طرد") + " — " + r.nm : ""; } catch (err) { S.msg = "❌ " + String(err.message || err).slice(0, 160); } redraw(); };
+    return f;
+  }
+  async function mount(host, co) { S.host = host; if (co) S.co = co; else if (!S.coSet) { S.co = defaultCo(); S.coSet = true; } await load(); redraw(); }
   return { mount, compare, importFile, S, _t: { parcels, csvOf } };
 })();

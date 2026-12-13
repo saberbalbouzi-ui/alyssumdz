@@ -3080,5 +3080,7 @@
  "استعادة النصوص الافتراضية في كل صفحات المرضى؟": "Restaurer les textes par défaut sur toutes les pages des patients ?",
  "متابعة المرضى": "Suivi des patients",
  "صفحة متابعة لكل مريض وإعدادات نصوصها": "Une page de suivi par patient et le réglage de ses textes",
- "صفحة متابعة خاصة بكل مريض (برابط خاص)، وإعدادات نصوصها بجانبها تسري على الجميع.": "Une page de suivi par patient (lien privé) ; les réglages de ses textes, à côté, valent pour tous."
+ "صفحة متابعة خاصة بكل مريض (برابط خاص)، وإعدادات نصوصها بجانبها تسري على الجميع.": "Une page de suivi par patient (lien privé) ; les réglages de ses textes, à côté, valent pour tous.",
+ "استيراد ملف المرتجعات": "Importer le fichier des retours",
+ "اختر شركة أولاً قبل الاستيراد": "Choisissez d'abord une société avant l'importation"
 }

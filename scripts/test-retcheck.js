@@ -45,6 +45,19 @@ const { chromium } = require("playwright");
   t("الواجهة: البطاقات وزر الاعتماد بلا فيضان أفقي", R.ui.box && R.ui.miss && R.ui.fixBtn === 1 && R.ui.w, R.ui);
   t("اعتماد O3 يجعل حالته «فشل» (مرتجع)", R.fixed === "echec", R);
   t("تصدير CSV: عنوان + صف للمفقود", R.csv === 2, R);
+  // الضغط الحقيقي على الزر: الشركة الافتراضية مختارة، ونافذة الملفات تُفتح، والاستيراد يعمل حتى لو أُعيد رسم الصفحة أثناء الاختيار
+  await p.evaluate(async () => { Admin.deliveryCfg = { wecan: { enabled: true, isDefault: true }, yalidine: { enabled: true } }; const S = AdminRetCheck.S; S.coSet = false; S.data = { files: [], trk: {} }; await Admin.tab("returns", null); await new Promise(r => setTimeout(r, 800)); });
+  const coNow = await p.evaluate(() => AdminRetCheck.S.co); t("الشركة المبدئية = الافتراضية (لا «كل الشركات»)", coNow === "wecan", coNow);
+  const [chooser] = await Promise.all([p.waitForEvent("filechooser", { timeout: 5000 }).catch(() => null), p.click("#rc-imp")]);
+  t("زر الاستيراد يفتح نافذة اختيار الملف", !!chooser, null);
+  if (chooser) {
+    await p.evaluate(() => { AdminReturns.redraw && AdminReturns.redraw(); });   // إعادة رسم أثناء نافذة الاختيار
+    await chooser.setFiles({ name: "retours.csv", mimeType: "text/csv", buffer: Buffer.from("Order #,Client,Status\nWC-BBB22222,x,Retourne\nWC-ZZZ99999,z,Retourne\n") }); await p.waitForTimeout(900);
+    const imp = await p.evaluate(() => ({ files: AdminRetCheck.S.data.files.length, n: AdminRetCheck.S.data.files[0] && AdminRetCheck.S.data.files[0].n, msg: (document.getElementById("rc-msg") || {}).textContent || "" }));
+    t("الاستيراد ينجح بعد إعادة الرسم: ملف واحد وطرداه ورسالة نجاح", imp.files === 1 && imp.n === 2 && /استُوردت/.test(imp.msg), imp);
+  }
+  const allCo = await p.evaluate(async () => { const S = AdminRetCheck.S; S.co = "all"; AdminRetCheck.S.msg = ""; await AdminRetCheck.mount(document.getElementById("rc-host"), "all"); document.getElementById("rc-imp").click(); await new Promise(r => setTimeout(r, 100)); return (document.getElementById("rc-msg") || {}).textContent || ""; });
+  t("«كل الشركات»: رسالة تطلب اختيار شركة", /اختر شركة/.test(allCo), allCo);
   t("بلا أخطاء JS", errs.length === 0, errs);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

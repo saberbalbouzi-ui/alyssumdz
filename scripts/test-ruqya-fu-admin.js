@@ -72,6 +72,12 @@ function handle(req, res, u, p, raw) {
   await pg.click('[data-rq="funew"]'); await pg.click('[data-rq="fucancel"]'); ok((await pg.locator("#fu-name").count()) === 0, "إلغاء النموذج");
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع النموذج");
   // إعدادات صفحات المتابعة (تسري على كل المرضى)
+  // الهاتف: الإعدادات أعلى القائمة (لا في آخرها)، مطويّة، وتُفتح بنقرة؛ وزرّا الفتح/النسخ صغيران
+  const ph = await pg.evaluate(() => { const sm = document.querySelector("#fu-set summary").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fucopy"]').getBoundingClientRect(), a = document.querySelector('.rq-card a.btn').getBoundingClientRect(); return { sumTop: sm.top, cardTop: c0.top, open: document.getElementById("fu-set").open, bh: Math.round(b.height), bw: Math.round(b.width), ah: Math.round(a.height), aw: Math.round(a.width) }; });
+  ok(ph.sumTop < ph.cardTop, "الهاتف: «إعدادات صفحات المتابعة» تعلو بطاقات المرضى", ph);
+  ok(ph.open === false, "الهاتف: الإعدادات مطويّة افتراضياً", ph);
+  ok(ph.bh <= 42 && ph.ah <= 42 && ph.bw < 170 && ph.aw < 170, "زرّا «فتح الصفحة» و«نسخ الرابط» صغيران", JSON.stringify(ph));
+  await pg.click("#fu-set summary"); ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الهاتف: النقر على العنوان يفتح الإعدادات");
   ok((await pg.locator("#fu-set").count()) === 1 && /إعدادات صفحات المتابعة/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «إعدادات صفحات المتابعة» قبل قائمة المرضى");
   ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator("#rqfu-main .rq-card").count()) >= 2, "الإعدادات في العمود الجانبي وبطاقات المرضى في العمود الرئيسي");
   const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 26, "26 نصاً قابلاً للتعديل", nTx);
