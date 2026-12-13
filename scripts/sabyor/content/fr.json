@@ -246,7 +246,7 @@
         ],
         "bestFor": "Les équipes qui ont besoin d'un point de départ clair avant d'investir davantage.",
         "provide": "Un accès au site ou à un lien de préproduction, et aux statistiques lorsque c'est possible.",
-        "alt": "Un écran incurvé affichant une jauge de performance et une liste de contrôle, avec une loupe sur le bureau.",
+        "alt": "Un écran incurvé affichant un audit technique complet d'un site avec un score de 98 sur 100, une liste de contrôle et des indicateurs de sécurité, de vitesse et d'accessibilité, et une loupe sur le bureau.",
         "ft": "Audits techniques"
       },
       {
@@ -264,7 +264,7 @@
         ],
         "bestFor": "Les entreprises qui reçoivent des demandes répétitives et veulent répondre plus vite.",
         "provide": "Des réponses validées, des règles d'escalade et un responsable désigné pour le contenu de l'assistant.",
-        "alt": "Un ordinateur et un téléphone affichant un assistant de conversation, avec un réseau lumineux de nœuds reliés.",
+        "alt": "Un ordinateur portable et un téléphone affichant un assistant intelligent en conversation, une liste d'automatisations et un flux allant de la réception de la demande à l'achèvement du traitement.",
         "ft": "Assistants IA & automatisation"
       }
     ]

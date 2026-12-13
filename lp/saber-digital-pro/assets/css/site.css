@@ -139,6 +139,9 @@ section{position:relative}
 .ill-w img{object-fit:cover;transition:transform .8s var(--ease)}
 .card:hover .ill-w img{transform:scale(1.04)}
 .bdg{position:absolute;inset-block-start:.8rem;inset-inline-start:.8rem;padding:.3rem .75rem;border-radius:999px;background:var(--lime);color:var(--limeInk);font-size:.79rem;font-weight:700;letter-spacing:.02em}
+/* صورة التدقيق عنوانها في أعلى الصورة: الشارة تنزل إلى أسفلها ولا يُقصّ الأعلى */
+#svc-audit .bdg{inset-block-start:auto;inset-block-end:.8rem}
+#svc-audit .ill-w img{object-position:50% 0}
 .cb{display:flex;flex-direction:column;gap:.85rem;padding:1.2rem 1.3rem 1.4rem;flex:1}
 .cb h4{font-size:1.2rem;font-weight:700;line-height:1.4;text-wrap:balance}
 .cb .sd{color:var(--muted);font-size:1rem;line-height:1.65}
