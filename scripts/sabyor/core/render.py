@@ -44,6 +44,8 @@ def build_site():
         for page in ACCOUNT_PAGES:                            # noindex: لا تدخل seo-urls.txt
             for lang in LANGS:
                 files[page_dir(lang, page) + "/index.html"] = render_account_page(page, lang, ver, aver).encode("utf-8")
+    from .dashboard import dashboard_files            # لوحة المدير العام /dashboard/ (SABYOR_DASHBOARD=1 افتراضياً)
+    files.update(dashboard_files())
     demo = HERE / "demo"                                       # معاينتان حيّتان ثابتتان لصفحة /ecommerce/ (تُجمَّعان بـmake-demo.py): تُنسخ كما هي ويفحصها --check
     if demo.is_dir():
         for p in sorted(demo.rglob("*")):

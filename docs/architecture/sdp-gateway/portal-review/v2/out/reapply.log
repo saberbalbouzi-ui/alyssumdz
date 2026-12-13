@@ -1,0 +1,3 @@
+psql:/home/user/alyssumdz/platform/supabase/portal-core.sql:13: NOTICE:  column "owner_uid" of relation "saas_customers" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/portal-core.sql:14: NOTICE:  column "opened_by" of relation "saas_tickets" already exists, skipping
+psql:/home/user/alyssumdz/platform/supabase/portal-core.sql:20: NOTICE:  relation "saas_tickets_opened_by_idx" already exists, skipping

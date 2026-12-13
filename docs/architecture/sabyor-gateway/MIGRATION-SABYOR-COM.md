@@ -92,3 +92,11 @@
 - **مسار المخرجات الحي بقي كما هو عمداً:** `lp/saber-digital-pro/` والـcanonical الحالية بنطاق alyssumdz.com وsitemap.xml الجذر وslug `static-pages.json`، إلى حين النقل (P4). مصدره الوحيد الآن `scripts/sabyor/out.json` (`out_dir` و`public_base`)، تقرؤه `config.py` وتبنيه الأدوات والاختبارات عبر `cfg.js`.
 - **بريد التواصل (معلَّق):** ثابت واحد `EMAIL` في `scripts/sabyor/core/config.py` (ما زال البريد القديم)، والاختبارات تقرؤه من `cfg.js`. عند تزويد البديل: عدّل الثابت ثم `build.py` فتتحدّث الصفحات المولَّدة.
 - **لم يُغيَّر لأنه يمسّ قاعدة البيانات:** قائمة المقاطع المحجوزة في `platform/supabase/portal.sql` تحوي `'sdp'`؛ يُنصَح بإضافة `'sabyor'` عند أول ترقية مرخَّصة للقاعدة.
+
+
+## 9) حالة التنفيذ، 2026-12-12 (إصلاح NXDOMAIN)
+
+- **السبب:** منطقة `sabyor.com` نشطة بخادمَي Cloudflare الصحيحين لكن بلا أي سجل (لم يُنفَّذ P2). تسجيل النطاق سليم (Cloudflare Registrar، ينتهي 2027-12-11)، DNSSEC معطّل.
+- **المنفَّذ (برمز Pages:Edit وDNS:Edit على المنطقة فقط):** مشروع Pages `sabyor` بصفحة مؤقتة ثلاثية اللغات (`noindex`) منشورة كـ`_worker.js` داخل النشر، وسجلا CNAME بوسيط: `sabyor.com` و`www` ← `sabyor.pages.dev`. لا MX ولا TXT. لا مساس بـALYSSUM.
+- **قيد:** رفع أصول Pages الثابتة عبر الوسيط يفشل (رمز الرفع المؤقت JWT يستبدله الوسيط بترويسة الرمز)؛ لذلك الموقع الكامل يُنشر إما من جهازك (`wrangler pages deploy`) أو من CI برمز سرّي، لا من هذه الجلسة.
+- **غير مفعّل بعد:** إعادة توجيه `alyssumdz.com/lp/saber-digital-pro/*` (P4.3)، Redirect URLs في Supabase (P3)، وضبط SSL Full (strict) (الرمز لا يملك Zone Settings).

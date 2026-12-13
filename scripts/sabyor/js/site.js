@@ -180,7 +180,13 @@
     var f = box.querySelector("iframe"); if (!f) return;
     var done = false, t0 = Date.now();
     function ready() {
-      try { var d = f.contentDocument, w = f.contentWindow; return !!(w && w.__DEMO && d && d.querySelector("#offers .offer")); } catch (e) { return false; }
+      try {
+        var d = f.contentDocument, w = f.contentWindow; if (!(w && w.__DEMO && d)) return false;
+        if (box.getAttribute("data-live") === "landing") {       // صفحة الهبوط: النموذج الحقيقي داخل إطارها الداخلي يجب أن يظهر فعلاً
+          var inner = d.querySelector("iframe.pb-ofr"), id = inner && inner.contentDocument; return !!(id && id.querySelector("#offers .offer"));
+        }
+        return !!d.querySelector("#offers .offer");
+      } catch (e) { return false; }
     }
     function check() {
       if (done) return;
@@ -219,6 +225,7 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault(); last = b;
       if (!dlg) build(b);
+      ttl.textContent = b.getAttribute("data-title"); dlg.setAttribute("aria-label", b.getAttribute("data-title")); fr.title = b.getAttribute("data-frame");   // كل زر بعنوانه (صفحة هبوط أو قالب متجر)
       nt.href = b.href; fr.src = b.href; dev("phone");
       dlg.showModal();
     });

@@ -622,7 +622,7 @@
       "t": "Advanced order form",
       "d": "A smart order form built into order management, with colors and look you can customize to match your store's design."
     },
-    "altCard": "The order form on a phone: name, phone, province, commune, order total and the order button"
+    "altCard": "An online store on a laptop and a phone: a home page with products and an “Order now” button"
   },
   "ecom": {
     "meta": {
@@ -651,14 +651,11 @@
           "builder"
         ],
         [
-          "Design studio",
-          "studio"
-        ],
-        [
-          "Add-ons",
-          "addons"
+          "Tools",
+          "tools"
         ]
-      ]
+      ],
+      "alt": "An online store on a laptop and a phone: storefront with a large headline, an “Order now” button and product cards"
     },
     "landing": {
       "eyebrow": "Landing pages",
@@ -678,9 +675,8 @@
           "d": "Every order coming from a landing page shows in the orders list with the name of the page it came from."
         }
       ],
-      "sample": "Ready-made platform template",
-      "preview": "Live template preview",
-      "previewNote": "Browse the template the way your visitor sees it. The content is sample content, and buttons and links are disabled in the preview.",
+      "preview": "Preview a full store template",
+      "previewNote": "Browse a full store template the way your visitor sees it. The content is a sample, and buttons and links are disabled in the preview.",
       "dlg": {
         "title": "Template preview",
         "phone": "Phone",
@@ -688,6 +684,15 @@
         "close": "Close",
         "newtab": "Open full page",
         "frame": "Live preview of a ready-made platform landing template (the interface is shown in French)"
+      },
+      "open": "Try a real landing page",
+      "liveTitle": "Live preview of a real landing page: scroll and try the order form",
+      "liveCap": "A real landing page with the same order form: scroll inside the phone, pick an offer and try ordering.",
+      "liveNote": "Demo preview: no order is sent.",
+      "liveOpen": "Open full page",
+      "dlg2": {
+        "title": "A real landing page",
+        "frame": "Live preview of a demo landing page with the real order form"
       }
     },
     "order": {
@@ -739,40 +744,6 @@
           "t": "Preview, then publish",
           "d": "Review the page on every screen, then save and publish without leaving the builder."
         }
-      ]
-    },
-    "studio": {
-      "eyebrow": "Design studio",
-      "title": "A *Design* studio and creative tools for your product images.",
-      "lead": "More than 40 image and design tools in one place, each with its own page and explanation.",
-      "points": [
-        {
-          "t": "Cleaner product images",
-          "d": "Background removal, a product studio with a scene and shadow, clothing recoloring and a virtual try-on."
-        },
-        {
-          "t": "Content for ads",
-          "d": "A 360° product view, a video ad and images sized for each platform."
-        },
-        {
-          "t": "Free tools too",
-          "d": "A 3D studio for boxes and packs, and a barcode and QR generator ready to print."
-        }
-      ]
-    },
-    "addons": {
-      "eyebrow": "Add-ons",
-      "title": "Dozens of add-ons and tools, *turn on only what you need*.",
-      "lead": "From the Add-ons tab you turn each add-on on or off, or open its settings.",
-      "chips": [
-        "Page builder",
-        "Image generator",
-        "Smart agent for your customers",
-        "Talking agent",
-        "Site protection",
-        "Floating icons",
-        "Order form",
-        "Site speed"
       ]
     },
     "more": {
@@ -830,38 +801,27 @@
       "waMsg": "Hello Sabyor, I have a question about your services."
     },
     "shots": {
-      "dash": {
-        "alt": "The dashboard order management screen with the order counters and an add-order button (the interface is shown in French)",
-        "cap": "Dashboard · Orders"
-      },
-      "orders": {
-        "alt": "The merchant's order list with customer names, provinces, products, amounts and each order's status (the interface is shown in French)",
-        "cap": "A new order in the merchant dashboard"
-      },
-      "pages": {
-        "alt": "The Pages section of the dashboard: new page button, open generator button and the list of product pages (the interface is shown in French)",
-        "cap": "Dashboard · Pages"
-      },
-      "builder": {
-        "alt": "The page builder showing a product page on desktop with the elements and sections panel (the editor interface is shown in Arabic)",
-        "cap": "Page builder"
-      },
-      "studio": {
-        "alt": "Design studio: image and design tools such as background removal, product studio and 360-degree view (the interface is shown in French)",
-        "cap": "Design studio"
-      },
-      "addons": {
-        "alt": "The Add-ons tab: add-on cards with an on/off switch and open and settings buttons (the interface is shown in French)",
-        "cap": "Dashboard · Add-ons"
-      },
-      "landing": {
-        "alt": "Ready-made platform template on mobile: promo bar, header with logo and cart, big headline and a \"Discover the collection\" button, a watch inside a golden arch (the interface is shown in French)",
-        "cap": "Ready-made platform template"
-      },
       "form": {
         "alt": "The order form on a phone: two offer cards (1 piece, 2 pieces saving 10%), then name, phone, province, commune and the delivery choice (home or the delivery company's desk) with the delivery fee and total (the interface is shown in French)",
         "cap": "The order form on a phone"
+      },
+      "landing": {
+        "alt": "A real landing page on a phone: special offer, a large one-colour headline, a cut-out serum bottle and an “Order now” button (the interface is shown in French)",
+        "cap": "A real landing page"
       }
+    },
+    "tools": {
+      "eyebrow": "Tools",
+      "title": "Everything you need *in one dashboard*: add-ons and the Design studio.",
+      "lead": "{n} tools and add-ons built into the dashboard: turn on only what you need.",
+      "groups": {
+        "addons": "Store add-ons",
+        "create": "Create",
+        "edit": "Edit",
+        "scale": "Automation & scale"
+      },
+      "pro": "PRO",
+      "proNote": "Tools marked PRO use PRO credit; the rest are free."
     }
   }
 }

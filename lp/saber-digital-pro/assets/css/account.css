@@ -23,7 +23,7 @@
 
 /* ───────── الشعار: أيقونة سداسية + Sabyor + Sabyor ───────── */
 .abrand,.alogo,.clogo{display:inline-flex;align-items:center;gap:12px;color:var(--tx);line-height:1}
-.mk{width:60px;height:60px;flex:none;color:var(--lime-b);filter:drop-shadow(0 0 10px rgba(226,254,23,.35))}
+.mk{width:60px;height:60px;flex:none;border-radius:22%;color:var(--lime-b);filter:drop-shadow(0 0 10px rgba(226,254,23,.35))}
 .wm{display:block;text-align:start}
 .brand-img{display:block;height:56px;width:auto;flex:none}
 .wm b{display:block;font-size:2.5rem;font-weight:800;letter-spacing:.01em;line-height:.95}

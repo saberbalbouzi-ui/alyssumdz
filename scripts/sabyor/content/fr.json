@@ -622,7 +622,7 @@
       "t": "Formulaire de commande avancé",
       "d": "Un formulaire de commande intelligent, intégré à la gestion des commandes, dont les couleurs et l'apparence se personnalisent pour s'accorder au design de votre boutique."
     },
-    "altCard": "Le formulaire de commande sur mobile : nom, téléphone, wilaya, commune, total de la commande et bouton de commande"
+    "altCard": "Une boutique en ligne sur ordinateur et téléphone : une page d’accueil avec des produits et un bouton « Commander »"
   },
   "ecom": {
     "meta": {
@@ -651,14 +651,11 @@
           "builder"
         ],
         [
-          "Studio Design",
-          "studio"
-        ],
-        [
-          "Extensions",
-          "addons"
+          "Les outils",
+          "tools"
         ]
-      ]
+      ],
+      "alt": "Une boutique en ligne sur ordinateur portable et mobile : vitrine avec grand titre, bouton « Commander » et cartes produits"
     },
     "landing": {
       "eyebrow": "Pages de vente",
@@ -678,9 +675,8 @@
           "d": "Chaque commande venue d'une page de vente apparaît dans la liste des commandes avec le nom de la page d'origine."
         }
       ],
-      "sample": "Modèle prêt de la plateforme",
-      "preview": "Aperçu en direct du modèle",
-      "previewNote": "Parcourez le modèle comme le verra votre visiteur. Le contenu est un exemple, et les boutons et liens sont désactivés dans l'aperçu.",
+      "preview": "Aperçu d’un modèle de boutique complet",
+      "previewNote": "Parcourez un modèle de boutique complet comme le verra votre visiteur. Le contenu est un exemple, et les boutons et liens sont désactivés dans l’aperçu.",
       "dlg": {
         "title": "Aperçu du modèle",
         "phone": "Mobile",
@@ -688,6 +684,15 @@
         "close": "Fermer",
         "newtab": "Ouvrir en pleine page",
         "frame": "Aperçu en direct d'un modèle de page de vente prêt de la plateforme"
+      },
+      "open": "Essayer une vraie page de vente",
+      "liveTitle": "Aperçu en direct d’une vraie page de vente : faites défiler et essayez le formulaire",
+      "liveCap": "Une vraie page de vente avec le même formulaire de commande : faites défiler dans le téléphone, choisissez l’offre et essayez de commander.",
+      "liveNote": "Aperçu de démonstration : aucune commande n’est envoyée.",
+      "liveOpen": "Ouvrir en pleine page",
+      "dlg2": {
+        "title": "Une vraie page de vente",
+        "frame": "Aperçu en direct d’une page de vente de démonstration avec le vrai formulaire de commande"
       }
     },
     "order": {
@@ -739,40 +744,6 @@
           "t": "Aperçu, puis publication",
           "d": "Vérifiez la page sur tous les écrans, puis enregistrez et publiez sans quitter le créateur."
         }
-      ]
-    },
-    "studio": {
-      "eyebrow": "Studio Design",
-      "title": "Un studio *Design* et des outils créatifs pour vos images produit.",
-      "lead": "Plus de 40 outils d'image et de design au même endroit, chacun avec sa page et son explication.",
-      "points": [
-        {
-          "t": "Des images produit plus propres",
-          "d": "Suppression du fond, studio produit avec décor et ombre, recoloration de vêtements et essayage virtuel."
-        },
-        {
-          "t": "Du contenu pour vos publicités",
-          "d": "Vue 360° du produit, publicité vidéo et images aux formats de chaque plateforme."
-        },
-        {
-          "t": "Des outils gratuits aussi",
-          "d": "Un studio 3D pour boîtes et emballages, et un générateur de codes-barres et de QR prêt à imprimer."
-        }
-      ]
-    },
-    "addons": {
-      "eyebrow": "Extensions",
-      "title": "Des dizaines d'extensions et d'outils, *activez seulement ce qu'il vous faut*.",
-      "lead": "Depuis l'onglet Extensions, vous activez ou désactivez chaque extension, ou ouvrez ses réglages.",
-      "chips": [
-        "Créateur de pages",
-        "Générateur d'images",
-        "Agent intelligent pour vos clients",
-        "Agent parlant",
-        "Protection du site",
-        "Icônes flottantes",
-        "Formulaire de commande",
-        "Vitesse du site"
       ]
     },
     "more": {
@@ -830,38 +801,27 @@
       "waMsg": "Bonjour Sabyor, j'ai une question sur vos services."
     },
     "shots": {
-      "dash": {
-        "alt": "L'écran de gestion des commandes du tableau de bord avec les compteurs et le bouton d'ajout de commande",
-        "cap": "Tableau de bord · Commandes"
-      },
-      "orders": {
-        "alt": "La liste des commandes du marchand avec noms des clients, wilayas, produits, montants et statut de chaque commande",
-        "cap": "Une nouvelle commande dans le tableau de bord du marchand"
-      },
-      "pages": {
-        "alt": "La section Pages du tableau de bord : bouton nouvelle page, bouton d'ouverture du générateur et liste des pages produit",
-        "cap": "Tableau de bord · Pages"
-      },
-      "builder": {
-        "alt": "Le créateur de pages affichant une page produit sur ordinateur avec le panneau des éléments et sections (interface de l'éditeur en arabe)",
-        "cap": "Créateur de pages"
-      },
-      "studio": {
-        "alt": "Studio Design : outils d'image et de design comme la suppression du fond, le studio produit et la vue 360 degrés",
-        "cap": "Studio Design"
-      },
-      "addons": {
-        "alt": "L'onglet Extensions : cartes d'extensions avec interrupteur d'activation et boutons d'ouverture et de réglages",
-        "cap": "Tableau de bord · Extensions"
-      },
-      "landing": {
-        "alt": "Modèle prêt de la plateforme sur mobile : bandeau promo, en-tête avec logo et panier, grand titre et bouton « Découvrir la collection », montre dans une arche dorée",
-        "cap": "Modèle prêt de la plateforme"
-      },
       "form": {
         "alt": "Le formulaire de commande sur téléphone : deux cartes d'offres (1 pièce, 2 pièces avec 10 % d'économie), puis nom, téléphone, wilaya, commune et choix de livraison (à domicile ou au bureau de la société de livraison) avec les frais et le total",
         "cap": "Le formulaire de commande sur téléphone"
+      },
+      "landing": {
+        "alt": "Une vraie page de vente sur mobile : offre spéciale, grand titre d’une seule couleur, flacon de sérum détouré et bouton « Commander maintenant »",
+        "cap": "Une vraie page de vente"
       }
+    },
+    "tools": {
+      "eyebrow": "Les outils",
+      "title": "Tout ce qu’il vous faut *dans un seul tableau de bord* : extensions et studio Design.",
+      "lead": "{n} outils et extensions intégrés au tableau de bord : activez seulement ce dont vous avez besoin.",
+      "groups": {
+        "addons": "Extensions de la boutique",
+        "create": "Création",
+        "edit": "Retouche",
+        "scale": "Automatisation et échelle"
+      },
+      "pro": "PRO",
+      "proNote": "Les outils marqués PRO utilisent le crédit PRO ; les autres sont gratuits."
     }
   }
 }
