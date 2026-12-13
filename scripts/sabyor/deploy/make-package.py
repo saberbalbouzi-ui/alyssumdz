@@ -24,7 +24,7 @@ def static_assets():
     """الأصول الثنائية غير المولَّدة (صور WebP/AVIF وخطوط وصور المشاركة) تُنسخ من المخرجات الملتزمة؛ build.py لا يولّدها."""
     src = ROOT / "lp/saber-digital-pro"
     n = 0
-    for sub in ("assets/img", "assets/fonts"):
+    for sub in ("assets/img", "assets/fonts", "assets/brand"):
         for f in (src / sub).rglob("*"):
             if f.is_file(): d = SITE / f.relative_to(src); d.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(f, d); n += 1
     for f in (src / "assets").glob("og-*.jpg"): shutil.copy2(f, SITE / "assets" / f.name); n += 1

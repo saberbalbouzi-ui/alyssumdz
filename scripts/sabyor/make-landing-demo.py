@@ -15,27 +15,26 @@ spec = importlib.util.spec_from_file_location("make_demo", HERE / "make-demo.py"
 
 # ترجمة نصوص الصفحة الفرنسية (قاموس وقت التشغيل site-i18n: «exact» نص كامل ← ترجمة)
 FR = {
-    "عرض خاص": "Offre spéciale",
-    "ترطيب يدوم طوال اليوم": "Une hydratation qui dure toute la journée",
-    "سيروم خفيف بقوام حريري": "Un sérum léger à la texture soyeuse",
-    "يمنح بشرتك نضارة من أول استعمال، وهو مناسب لكل أنواع البشرة.": "Il donne de l’éclat à votre peau dès la première utilisation et convient à tous les types de peau.",
-    "اطلب الآن — الدفع عند الاستلام": "Commandez maintenant — paiement à la livraison",
+    "عناية طبيعية بالبشرة": "Soin naturel pour la peau",
     "سيروم ترطيب": "Sérum hydratant",
-    "لماذا سيروم ترطيب؟": "Pourquoi ce sérum hydratant ?",
-    "عبوة السيروم بقطارة": "Flacon de sérum avec pipette",
+    "بنضارة تدوم طوال اليوم": "Un éclat qui dure",
+    "سيروم خفيف بقوام حريري يمنح بشرتك نضارة من أول استعمال، ومناسب لجميع أنواع البشرة.": "Un sérum léger à la texture soyeuse, adapté à tous les types de peau.",
+    "اطلب الآن · الدفع عند الاستلام ←": "Commander · payez à la livraison →",
+    "2700 دج + سعر التوصيل": "2700 DA + livraison",
+    "زجاجة سيروم بقطارة": "Flacon de sérum avec pipette",
+    "عناية يومية": "Soin quotidien",
+    "بسيطة": "simple",
+    "دفع عند الاستلام": "Paiement à la livraison",
     "قوام خفيف سريع الامتصاص": "Texture légère à absorption rapide",
     "مناسب لجميع أنواع البشرة": "Adapté à tous les types de peau",
     "عبوة عملية بقطارة": "Flacon pratique avec pipette",
     "تغليف أنيق يصلح هدية": "Emballage élégant, idéal en cadeau",
-    "طريقة الاستعمال: ثلاث خطوات": "Mode d’emploi en trois étapes",
-    "نظّف بشرتك، ضع قطرتين على الوجه، ثم دلّكه برفق حتى يُمتصّ.": "Nettoyez votre peau, déposez deux gouttes sur le visage, puis massez doucement jusqu’à absorption.",
-    "كيف أطلب؟": "Comment commander ?",
-    "اضغط «اطلب الآن»، املأ الاسم والهاتف والولاية والبلدية، ثم أكّد طلبك.": "Appuyez sur « Commander », remplissez le nom, le téléphone, la wilaya et la commune, puis confirmez votre commande.",
-    "هل الدفع عند الاستلام؟": "Le paiement se fait-il à la livraison ?",
-    "نعم، تدفع بعد استلام طلبك ومعاينته.": "Oui, vous payez après avoir reçu et vérifié votre commande.",
-    "كم يستغرق التوصيل؟": "Quel est le délai de livraison ?",
-    "من 24 إلى 72 ساعة حسب الولاية، مع خيار التوصيل إلى المنزل أو إلى مكتب شركة التوصيل.": "De 24 à 72 heures selon la wilaya, avec livraison à domicile ou au bureau du transporteur.",
+    "ولاية يصلها التوصيل": "wilayas desservies",
+    "ساعة أقصى مدة للتوصيل": "heures au maximum pour la livraison",
+    "عرضان للاختيار": "offres au choix",
+    "أكمل طلبك": "Finalisez votre commande",
     "اطلب الآن واستلم في بيتك": "Commandez maintenant et recevez chez vous",
+    "اختر العرض وأدخل بياناتك، وسنتواصل معك لتأكيد الطلب.": "Choisissez l’offre et saisissez vos coordonnées, nous vous contacterons pour confirmer la commande.",
 }
 FRAME_SRC = re.compile(r"frame-src 'none'")
 
@@ -60,8 +59,9 @@ def main():
     if not (DEMO / "assets").is_dir(): sys.exit("FAIL: شغّل make-demo.py أولاً (demo/assets غير موجود)")
     for lang in ("ar", "fr"): (DEMO / f"landing-{lang}.html").write_text(build(raw, lang), encoding="utf-8")
     # المنتج: زجاجة سيروم مقصوصة من صورة المنتج العامة المحايدة skin_serum.webp (بلا خلفية) تُنسخ إلى المعاينة
-    src = HERE / "demo-src/serum-cutout.webp"; dst = DEMO / "assets/img/tpl/serum-cutout.webp"
-    dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)
+    for nm in ("hero-serum.webp",):
+        src = HERE / "demo-src" / nm; dst = DEMO / "assets/img/tpl" / nm
+        dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)
     # عرضان فقط لمنتج الصفحة (قرار صاحب المتجر: لا عرض ثالث في النموذج التجريبي)، يُطبَّق على بيانات المعاينة بعد make-demo
     for fn in ("data.js", "data-fr.js"):
         f = DEMO / "assets/js" / fn; t = f.read_text(encoding="utf-8"); t2 = t.replace(',{"qty":3,"price":5400,"free":1}', "")
@@ -69,7 +69,7 @@ def main():
     # قاموس الفرنسية: يُضاف إلى exact دون المساس بالموجود
     f = DEMO / "assets/data/site-i18n-fr.json"; d = json.loads(f.read_text(encoding="utf-8")); ex = d["exact"]; added = 0
     for k, v in FR.items():
-        if k not in ex: ex[k] = v; added += 1
+        if ex.get(k) != v: ex[k] = v; added += 1
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     bad = [p.name for p in DEMO.glob("landing-*.html") if md.BAN.search(p.read_text(encoding="utf-8"))]
     if bad: sys.exit("FAIL: أثر لهوية البائع في " + ", ".join(bad))

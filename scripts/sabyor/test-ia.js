@@ -423,7 +423,7 @@ const SMALL_FONT_FN = () => {
           const lf = page.frames().find((x) => /\/demo\/landing-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame()), nf = lf && lf.childFrames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()));
           ok(!!lf && lf.url().startsWith(base + "/demo/") && !!nf, `[${lang}] ecommerce: صفحة الهبوط الحقيقية تُفتح من الأصل نفسه وفي داخلها إطار نموذج الطلب الحقيقي`, String(lf && lf.url()) + "|" + String(nf && nf.url()));
           if (lf) { const h1 = await lf.$eval("h1", (e) => e.textContent.trim()).catch(() => ""), btn = await lf.$$eval(".pb-btn", (a) => a.length).catch(() => 0);
-            ok(h1.length > 8 && btn >= 1 && (lang === "ar" ? /ترطيب/.test(h1) : /hydratation/i.test(h1)), `[${lang}] ecommerce: صفحة الهبوط بلغة الصفحة: عنوان كبير وزر اطلب الآن`, h1 + "|" + btn); }
+            ok(h1.length > 8 && btn >= 1 && (lang === "ar" ? /ترطيب/.test(h1) : /hydratant/i.test(h1)), `[${lang}] ecommerce: صفحة الهبوط بلغة الصفحة: عنوان كبير وزر اطلب الآن`, h1 + "|" + btn); }
           if (nf) {
             const tn2 = async () => +(await nf.$eval("#btn-total", (e) => e.textContent)).replace(/\D/g, "");
             const n2 = await nf.$$eval("#offers .offer", (a) => a.length), t0 = await tn2();
