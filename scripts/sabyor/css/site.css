@@ -344,7 +344,7 @@ details.more .row2{padding:.2rem 1rem 1rem}
 :lang(ar) .plat .h2{font-size:clamp(1.8rem,3.2vw,2.8rem)}
 .plat .checks{margin-block-start:1.5rem;width:100%}
 .pl-note{margin-block-start:1.1rem;color:var(--muted);font-size:1rem;line-height:1.5}
-.pl-fig{margin:0}.pl-fig img{display:block;width:100%;height:auto;max-width:620px;margin-inline:auto}.pl-store img{filter:drop-shadow(0 0 28px rgba(201,255,47,.30)) drop-shadow(0 30px 70px rgba(201,255,47,.20))}
+.pl-fig{margin:0}.pl-fig img{display:block;width:100%;height:auto;max-width:620px;margin-inline:auto}.pl-store img{filter:none}
 .plat .cta-row .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.3}
 .pl-hl{margin-block-start:1.4rem;width:100%;padding:1.1rem 1.2rem;border:1px solid rgba(201,255,47,.55);border-radius:var(--r);background:linear-gradient(180deg,rgba(201,255,47,.12),rgba(201,255,47,.04))}
 .pl-hl .hl-badge{display:inline-flex;padding:.18rem .65rem;border-radius:999px;border:1px solid rgba(201,255,47,.6);color:var(--lime);font-size:.8rem;font-weight:600;line-height:1.4;margin-block-end:.55rem}
