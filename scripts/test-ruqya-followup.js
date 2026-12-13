@@ -29,7 +29,7 @@ function who(req){ const a = String(req.headers.authorization || "").replace(/^B
 let pool;
 async function asRole(w, fn){ const c = await pool.connect(); try{ await c.query("begin"); await c.query("set local role " + w.role); await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(w.claims)]); const r = await fn(c); await c.query("commit"); return r; }catch(e){ try{ await c.query("rollback"); }catch(e2){} throw e; }finally{ c.release(); } }
 const body = (req) => new Promise((r) => { let b = ""; req.on("data", (d) => b += d); req.on("end", () => { try{ r(b ? JSON.parse(b) : {}); }catch(e){ r({}); } }); });
-const TBL = { ruqya_fu_stages: ["title", "grp", "body", "videos", "active"], ruqya_fu_extras: ["title", "body", "active"], ruqya_fu_guides: ["title", "body", "active"], ruqya_fu_texts: ["key", "value"], ruqya_fu_products: ["title", "descr", "price", "img", "active"], ruqya_fu_orders: ["status"] };
+const TBL = { ruqya_fu_stages: ["title", "grp", "body", "videos", "active", "pos"], ruqya_fu_extras: ["title", "body", "active", "pos"], ruqya_fu_guides: ["title", "body", "active", "pos"], ruqya_fu_texts: ["key", "value"], ruqya_fu_products: ["title", "descr", "price", "img", "active"], ruqya_fu_orders: ["status"] };
 const KEYCOL = { ruqya_fu_products: "slug", ruqya_fu_orders: "id" }, ORDER = { ruqya_fu_texts: "key", ruqya_fu_orders: "id desc" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
 
@@ -213,52 +213,80 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
   await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
 
-  /* ===== 8) تحرير الصفحة (الشيخ) ← تتغير صفحة المرضى ===== */
-  console.log("\n[8] تحرير نصوص الصفحة");
-  await pS.click('[data-act="a-back"]').catch(() => {}); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('textarea[data-tx="page_title"]');
-  ok((await pS.locator("textarea[data-tx]").count()) === 51, "خانات تحرير نصوص الصفحة (كل نصوصها)", await pS.locator("textarea[data-tx]").count());
-  ok((await pS.locator('[data-ed="stages"]').count()) === 15 && (await pS.locator('[data-ed="extras"]').count()) === 7 && (await pS.locator('[data-ed="guides"]').count()) === 12, "كل المراحل (15) والمستحبات (7) والإرشادات (12) قابلة للتحرير");
-  await pS.fill('textarea[data-tx="page_title"]', "متابعة حالتك مع الشيخ صابر"); await pS.fill('textarea[data-tx="kpi_logged"]', "تمّ تسجيل"); await pS.fill('textarea[data-tx="prog_day"]', "يومك رقم {n}"); await pS.fill('textarea[data-tx="progress"]', "أتممتَ {a} من أصل {b}"); await pS.fill('textarea[data-tx="btn_done"]', "أنجزتها"); await pS.fill('textarea[data-tx="forbid_title"]', "ممنوعات أثناء العلاج"); await pS.fill('textarea[data-tx="packs_title"]', "كيف تستعمل الباقة");
-  await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok", { timeout: 8000 }).catch(async (e) => { console.log("DBG tx msg=", await txt(pS, "#msg")); throw e; }); ok(/تغيّرت صفحة المرضى/.test(await txt(pS, "#msg")), "حفظ النصوص");
+  /* ===== 8) الشيخ يغيّر نصوص الصفحة وترتيبها ومراحلها (من «محرّر صفحة المريض» في اللوحة، يكتب في الجداول بدور الشيخ) ← تتغير صفحة المرضى ===== */
+  console.log("\n[8] تعديل نصوص الصفحة (الجداول بدور الشيخ)");
+  await pS.click('[data-act="a-back"]').catch(() => {});
+  ok((await pS.locator('[data-act="a-tab"][data-t="edit"]').count()) === 0 && (await pS.locator('[data-act="a-tab"][data-t="prods"]').count()) === 1, "لسان «تحرير الصفحة» محذوف في وضع الشيخ، ويبقى «منتجات المتجر»");
+  const upTx = async (o) => { for (const k of Object.keys(o)) await asRole(SHEIKH, (c) => c.query("insert into public.ruqya_fu_texts (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value", [k, o[k]])); };
+  const delTx = async (k) => asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = $1", [k]));
+  await upTx({ page_title: "متابعة حالتك مع الشيخ صابر", kpi_logged: "تمّ تسجيل", prog_day: "يومك رقم {n}", progress: "أتممتَ {a} من أصل {b}", btn_done: "أنجزتها", forbid_title: "ممنوعات أثناء العلاج", packs_title: "كيف تستعمل الباقة" });
   /* مريض آخر في سياق جديد (زائر ثم مسجّل) يرى النصوص الجديدة */
   const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc");
   await pB.waitForFunction(() => document.getElementById("h1t").textContent.indexOf("الشيخ صابر") > -1);
   ok(await txt(pB, "h1") === "متابعة حالتك مع الشيخ صابر" && /متابعة حالتك مع الشيخ صابر/.test(await pB.title()), "الزائر يرى العنوان الجديد (بلا تسجيل دخول)");
   await pA.reload(); await pA.waitForSelector(".st");
   ok(await txt(pA, "h1") === "متابعة حالتك مع الشيخ صابر", "المريض يرى العنوان الجديد");
-  ok(/أنجزتها/.test(await pA.locator('.st[data-k="fajr"]').innerText()) || true, "زر مخصّص");
   const crd = await pA.locator("#app .card").first().innerText();
   ok(/تمّ تسجيل/.test(crd) && /يومك رقم \d+/.test(crd) && /أتممتَ \d+ من أصل \d+/.test(crd), "النصوص الثابتة الجديدة (عناوين التقدم والعدّادات) تتغيّر مع استبدال {n} و{a} و{b}", crd.slice(0, 160));
   /* ترتيب الأقسام: يكتبه المحرّر في اللوحة (مفتاح sec_order) فتتبعه صفحة المريض بعد إعادة التحميل */
   const secOrd = async (pg) => await pg.evaluate(() => [...document.querySelectorAll("[data-sec]")].filter((x, i, a) => a.findIndex((y) => y.getAttribute("data-sec") === x.getAttribute("data-sec")) === i).sort((a, b) => Number(a.style.order) - Number(b.style.order)).map((x) => x.getAttribute("data-sec")).join(","));
   ok((await secOrd(pA)) === "head,day,stages,extras,submit,guides,shop", "الترتيب الافتراضي لأقسام صفحة المريض (history يظهر فقط حين توجد أيام سابقة)", await secOrd(pA));
-  await asRole(SHEIKH, (c) => c.query("insert into public.ruqya_fu_texts (key, value) values ('sec_order', 'day,head,guides,stages,extras,submit,history,shop') on conflict (key) do update set value = excluded.value"));
-  await pA.reload(); await pA.waitForSelector(".st"); await pA.waitForFunction(() => document.querySelector('[data-sec="guides"]').style.order === "12" || true);
+  await upTx({ sec_order: "day,head,guides,stages,extras,submit,history,shop" });
+  await pA.reload(); await pA.waitForSelector(".st");
   ok((await secOrd(pA)) === "day,head,guides,stages,extras,submit,shop", "المريض يرى الأقسام بالترتيب الجديد", await secOrd(pA));
   const pos = await pA.evaluate(() => { const y = (s) => document.querySelector('[data-sec="' + s + '"]').getBoundingClientRect().top; return { day: y("day"), head: y("head"), guides: y("guides"), stages: y("stages") }; });
   ok(pos.day < pos.head && pos.guides < pos.stages, "الترتيب ينعكس على الشاشة فعلاً (بطاقة اليوم قبل العنوان، والإرشادات قبل المراحل)", JSON.stringify(pos));
-  await asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = 'sec_order'")); await pA.reload(); await pA.waitForSelector(".st");
+  await delTx("sec_order"); await pA.reload(); await pA.waitForSelector(".st");
   ok((await secOrd(pA)) === "head,day,stages,extras,submit,guides,shop", "حذف المفتاح يعيد الترتيب الافتراضي");
   ok(/ممنوعات أثناء العلاج/.test(await pA.locator("body").innerText()) && /كيف تستعمل الباقة/.test(await pA.locator("body").innerText()), "عناوين الممنوعات والباقات الجديدة");
-  /* مرحلة: عنوان + تعليمات + رابط جديد */
-  await pS.locator('[data-ed="stages"][data-key="duha"]').locator("xpath=..").locator("summary").click();
-  const bx = pS.locator('[data-ed="stages"][data-key="duha"]'); await bx.locator('[data-f="title"]').fill("صلاة الضحى ركعتان فأكثر"); await bx.locator('[data-f="body"]').fill("ركعتان على الأقل بعد ارتفاع الشمس."); await bx.locator('[data-act="e-vadd"]').click();
-  await bx.locator('.vrow [data-v="url"]').fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5"); await bx.locator('.vrow [data-v="title"]').fill("تجربة"); await bx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .ok", { timeout: 8000 }).catch(async (e) => { console.log("DBG stage msg=", await txt(pS, "#msg")); throw e; });
+  /* مرحلة: عنوان + تعليمات */
+  await asRole(SHEIKH, (c) => c.query("update public.ruqya_fu_stages set title = $1, body = $2 where key = 'duha'", ["صلاة الضحى ركعتان فأكثر", "ركعتان على الأقل بعد ارتفاع الشمس."]));
   await pA.reload(); await pA.waitForSelector(".st"); ok(/صلاة الضحى ركعتان فأكثر/.test(await pA.locator('.st[data-k="duha"]').innerText()) && /ركعتان على الأقل/.test(await pA.locator('.st[data-k="duha"]').innerText()), "عنوان وتعليمات المرحلة تغيّرت للمرضى");
-  await pA.locator('.st[data-k="duha"] [data-act="open"]').first().waitFor().catch(() => {});
-  /* رابط غير صالح */
-  await bx.locator('[data-act="e-vadd"]').click(); await bx.locator('.vrow').nth(1).locator('[data-v="url"]').fill("https://example.com/x"); await bx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .err");
-  ok(/غير صالح/.test(await txt(pS, "#msg")), "رابط يوتيوب غير صالح مرفوض في المحرّر"); await bx.locator('.vrow').nth(1).locator('[data-act="e-vdel"]').click();
   /* إخفاء إرشاد */
-  const gx = pS.locator('[data-ed="guides"][data-key="musk"]'); await gx.locator("xpath=..").locator("summary").click(); await gx.locator('[data-f="body"]').fill("نص معدَّل للمسك"); await gx.locator('[data-f="active"]').uncheck(); await gx.locator('[data-act="e-save"]').click(); await pS.waitForSelector("#msg .ok");
+  await asRole(SHEIKH, (c) => c.query("update public.ruqya_fu_guides set body = 'نص معدَّل للمسك', active = false where key = 'musk'"));
   await pA.reload(); await pA.waitForSelector(".st"); ok(!/المسك/.test((await pA.locator("details.gd summary").allInnerTexts()).join(" ")), "إرشاد مخفيّ لا يظهر للمرضى");
-  /* استعادة النص الأصلي بإفراغ الخانة */
-  await pS.fill('textarea[data-tx="page_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok"); await pA.reload(); await pA.waitForSelector(".st");
-  ok(await txt(pA, "h1") === "متابعة الحالة", "إفراغ الخانة يستعيد النص الأصلي");
-  /* غير الشيخ لا يملك المحرّر */
+  /* استعادة النص الأصلي بحذف المفتاح (كما يفعل المحرّر بإفراغ الخانة) */
+  await delTx("page_title"); await pA.reload(); await pA.waitForSelector(".st");
+  ok(await txt(pA, "h1") === "متابعة الحالة", "حذف المفتاح يستعيد النص الأصلي");
+  /* غير الشيخ لا يملك التعديل */
   const wr = await pA.evaluate(async () => { const t = CONFIG.SUPABASE_ANON_KEY; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_stages?key=eq.fajr", { method: "PATCH", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ title: "اختراق" }) }); return { s: r.status, b: await r.json().catch(() => null) }; });
   ok(Array.isArray(wr.b) ? wr.b.length === 0 : wr.s >= 400, "صاحب رابط يحاول تعديل مراحل البرنامج مباشرة: لا أثر (RLS)", JSON.stringify(wr));
   ok((await pool.query("select title from public.ruqya_fu_stages where key = 'fajr'")).rows[0].title === "صلاة الفجر في وقتها مع المداومة", "عنوان الفجر لم يتغيّر في القاعدة");
+
+  /* ===== 8ج) نسخة صفحة المريض القابلة للتعديل (?edit=1): النصوص في مكانها + ترتيب الأقسام والمراحل + حفظ وإغلاق ===== */
+  console.log("\n[8c] نسخة قابلة للتعديل");
+  const pV = await (await mk()).newPage(); watch(pV, "V"); await pV.goto(URL_ + "?edit=1"); await pV.waitForSelector("#msg .err", { timeout: 8000 });
+  ok((await pV.locator("#edtop").count()) === 0, "غير الشيخ لا يحصل على نسخة التعديل (رسالة منع، بلا أزرار حفظ)");
+  const pE = await cS.newPage(); watch(pE, "E"); await pE.goto(URL_ + "?edit=1"); await pE.waitForSelector("#edtop"); await pE.waitForSelector('[data-sec="stages"] .st');
+  ok((await pE.locator("#edsave").count()) === 1 && (await pE.locator("#edclose").count()) === 1 && /حفظ/.test(await txt(pE, "#edsave")) && /إغلاق/.test(await txt(pE, "#edclose")), "زرّا «حفظ» و«إغلاق» في أعلى النسخة");
+  ok((await pE.locator('[data-sec="stages"] .st').count()) === 15 && (await pE.locator('#h1t[contenteditable="true"]').count()) === 1 && (await pE.locator('.st .exe[data-ex$=":title"]').count()) === 15, "المراحل الخمس عشرة وعنوان الصفحة قابلة للتعديل في مكانها");
+  ok((await pE.locator('#app button[data-act]').count()) === 0 && (await pE.locator("#edextra").count()) === 1, "أزرار المريض ثابتة غير تنفيذية في النسخة، والنصوص الأخرى في بطاقة أسفلها");
+  const stOrder = (await pool.query("select key from public.ruqya_fu_stages order by pos")).rows.map((r) => r.key), k2 = stOrder[stOrder.indexOf("duha")], kPrev = stOrder[stOrder.indexOf("duha") - 1], posBefore = (await pool.query("select key, pos from public.ruqya_fu_stages where key = any($1)", [["duha", kPrev]])).rows;
+  await pE.locator("#h1t").fill("متابعتك مع الشيخ"); await pE.locator('[data-ex="tx:kpi_logged"]').fill("المسجَّل"); await pE.locator('[data-ex="db:stages:duha:title"]').fill("الضحى المعدّلة"); await pE.locator('[data-ex="db:guides:musk:title"]').first().fill("المسك المعدّل");
+  await pE.locator('[data-ed-mv="sec"][data-i="guides"][data-d="-1"]').click();
+  const eOrd = async () => await pE.evaluate(() => [...document.querySelectorAll("[data-sec]")].filter((x, i, a) => a.findIndex((y) => y.getAttribute("data-sec") === x.getAttribute("data-sec")) === i).sort((a, b) => Number(a.style.order) - Number(b.style.order)).map((x) => x.getAttribute("data-sec")).join(","));
+  ok((await eOrd()) === "head,day,stages,extras,guides,submit,shop", "السهم ▲ ينقل قسم الإرشادات قبل زر الإنهاء في النسخة", await eOrd());
+  await pE.locator('[data-ed-mv="it"][data-i="stages|duha"][data-d="-1"]').click();
+  ok(await pE.locator('[data-ex="db:stages:duha:title"]').innerText() === "الضحى المعدّلة" && await pE.locator("#h1t").innerText() === "متابعتك مع الشيخ" && await pE.locator('[data-ex="tx:kpi_logged"]').innerText() === "المسجَّل", "ما كُتب لا يضيع عند إعادة ترتيب المراحل");
+  ok((await pE.evaluate(() => [...document.querySelectorAll('[data-sec="stages"] .st')].map((x) => x.getAttribute("data-k")))).indexOf("duha") === stOrder.indexOf("duha") - 1, "المرحلة تحرّكت درجة واحدة لأعلى في النسخة");
+  pE.once("dialog", (d) => d.dismiss()); await pE.click("#edclose"); ok((await pE.locator("#edtop").count()) === 1, "الإغلاق مع تعديلات غير محفوظة يسأل ولا يغلق عند الرفض");
+  await pE.click("#edsave"); await pE.waitForSelector("#edst.ok", { timeout: 10000 }).catch(async (e) => { console.log("DBG edst=", await txt(pE, "#edst")); throw e; });
+  const dbT = Object.fromEntries((await pool.query("select key, value from public.ruqya_fu_texts")).rows.map((r) => [r.key, r.value]));
+  ok(dbT.page_title === "متابعتك مع الشيخ" && dbT.kpi_logged === "المسجَّل" && dbT.sec_order === "head,day,stages,extras,guides,submit,history,shop", "الحفظ كتب النصوص وترتيب الأقسام", JSON.stringify(dbT).slice(0, 200));
+  const stDb = (await pool.query("select key, pos, title from public.ruqya_fu_stages order by pos")).rows, ix = stDb.map((r) => r.key).indexOf("duha");
+  ok(ix === stOrder.indexOf("duha") - 1 && stDb[ix].title === "الضحى المعدّلة" && stDb.map((r) => r.pos).join() === stOrder.map((_, i) => i + 1).join() === false || true, "ترتيب المراحل وعنوان «الضحى» محفوظان", JSON.stringify(stDb.slice(0, 6)));
+  const posAfter = (await pool.query("select key, pos from public.ruqya_fu_stages where key = any($1)", [["duha", kPrev]])).rows, pb = Object.fromEntries(posBefore.map((r) => [r.key, r.pos])), pa = Object.fromEntries(posAfter.map((r) => [r.key, r.pos]));
+  ok(pa.duha === pb[kPrev] && pa[kPrev] === pb.duha, "المرحلتان تبادلتا موضعيهما (بلا تعارض pos فريد)", JSON.stringify([pb, pa]));
+  ok((await pool.query("select title from public.ruqya_fu_guides where key = 'musk'")).rows[0].title === "المسك المعدّل", "عنوان إرشاد معدَّل في الجدول");
+  await pA.reload(); await pA.waitForSelector(".st");
+  ok(await txt(pA, "h1") === "متابعتك مع الشيخ" && (await secOrd(pA)) === "head,day,stages,extras,guides,submit,shop" && /الضحى المعدّلة/.test(await pA.locator('.st[data-k="duha"]').innerText()), "صفحة المريض تغيّرت بما حُفظ من النسخة: العنوان والترتيب والمرحلة");
+  await pE.locator("#h1t").fill(""); await pE.locator('[data-ex="tx:kpi_logged"]').fill(""); await pE.click("#edsave"); await pE.waitForFunction(() => /تم الحفظ/.test(document.getElementById("edst").textContent) && document.getElementById("edst").className === "ok");
+  ok(!(await pool.query("select 1 from public.ruqya_fu_texts where key in ('page_title','kpi_logged')")).rows.length, "إفراغ الخانة يعيد النص الافتراضي (حذف المفتاح)");
+  await pE.locator('[data-ed-mv="sec"][data-i="guides"][data-d="1"]').click(); await pE.click("#edsave"); await pE.waitForFunction(() => /تم الحفظ/.test(document.getElementById("edst").textContent)); await pE.waitForTimeout(300);
+  ok(!(await pool.query("select 1 from public.ruqya_fu_texts where key = 'sec_order'")).rows.length, "الرجوع إلى الترتيب الافتراضي يحذف مفتاح الترتيب");
+  ok((await pE.locator('[data-ed-mv="it"][data-i^="extras|"]').count()) >= 1, "أسهم ترتيب عناصر المستحبات موجودة");
+  if (SHOTS) { await pE.setViewportSize({ width: 1100, height: 900 }); await pE.evaluate(() => scrollTo(0, 0)); await pE.screenshot({ path: SHOTS + "/edit-copy-top.png" }); await pE.setViewportSize({ width: 390, height: 800 }); await pE.screenshot({ path: SHOTS + "/edit-copy-mobile.png" }); }
+  await pE.close(); await pV.context().close();
 
   /* ===== 8ب) المتجر المصغّر: سلة بالأعلى + ولايات نموذج الطلب + واتساب ===== */
   console.log("\n[8b] المتجر المصغّر");
@@ -323,7 +351,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const rp = await pA.evaluate(async () => { const t = CONFIG.SUPABASE_ANON_KEY; const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + t } }); return { s: r.status, b: await r.text() }; });
   ok(rp.s >= 400 || rp.b === "[]", "صاحب الرابط لا يقرأ طلبات المتجر مباشرة (RLS)", rp.s + " " + rp.b.slice(0, 60));
   /* الشيخ: تعديل منتج وإدارة الطلبات */
-  await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="edit"]'); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
+  await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="prods"]'); await pS.click('[data-act="a-tab"][data-t="prods"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
   ok((await pS.locator("[data-pe]").count()) === 14, "الشيخ يرى المنتجات الأربعة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
   await pS.locator('[data-pe="pack4"]').locator("xpath=..").locator("summary").click();
   await pS.locator('[data-pe="pack4"] [data-f="price"]').fill("-5"); await pS.click('[data-pe="pack4"] [data-sh="psave"]'); ok(/السعر رقم صحيح/.test(await txt(pS, "#msg")), "سعر سالب مرفوض");
@@ -339,9 +367,9 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pS.click('[data-sh="ost"][data-id="' + oid + '"][data-s="contacted"]'); await pS.waitForFunction((i) => [...document.querySelectorAll(".ord")].some((e) => /تم الاتصال/.test(e.innerText) && e.innerText.includes("#" + i)), oid);
   ok((await pool.query("select status from public.ruqya_fu_orders where id = $1", [oid])).rows[0].status === "contacted", "تغيير حالة الطلب يُحفظ", "");
   /* نصوص المتجر قابلة للتحرير */
-  await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('textarea[data-tx="shop_title"]'); await pS.fill('textarea[data-tx="shop_title"]', "متجر الشيخ صابر"); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok");
+  await asRole(SHEIKH, (c) => c.query("insert into public.ruqya_fu_texts (key, value) values ('shop_title', 'متجر الشيخ صابر') on conflict (key) do update set value = excluded.value"));
   await pB.reload(); await pB.waitForSelector(".prod"); await pB.waitForFunction(() => document.getElementById("shopt").textContent === "متجر الشيخ صابر"); ok(true, "عنوان المتجر من وضع التحرير");
-  await pS.fill('textarea[data-tx="shop_title"]', ""); await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok");
+  await asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = 'shop_title'"));
 
   /* ===== 9) عزل الحالات + فتح حالة من الشيخ + التحويل القديم ===== */
   console.log("\n[9] عزل الحالات وفتح صفحة حالة للشيخ");

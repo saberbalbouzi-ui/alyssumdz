@@ -184,117 +184,25 @@ const AdminRuqya = (() => {
   const FU_PACK = { pack4: "باقة الأدوية الأربعة", pack13: "الباقة الكاملة" };
   const fuUrl = t => location.origin + "/ruqya-followup/?c=" + encodeURIComponent(t);
   /* إعدادات نصوص صفحات المتابعة (تسري على كل المرضى): تُحفظ في ruqya_fu_texts؛ قائمة المفاتيح مطابقة لـTX في ruqya-followup/index.html ويحرسها test-ruqya-fu-admin.js */
-  const FU_TX = [["page_title","عنوان الصفحة","متابعة الحالة"],["page_sub","وصف تحت العنوان","برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة."],["login_hint","عبارة صندوق الدخول","سجّل الدخول لمتابعة برنامجك"],["az_title","عنوان قسم الأذكار","الأذكار والأدعية"],["unlinked_title","عنوان «الرابط غير صالح»","الرابط غير صالح"],["unlinked_body","شرح «الرابط غير صالح»","هذا الرابط غير صحيح أو لم يعد فعّالاً. اطلب من العيادة رابط متابعتك الخاص عبر واتساب."],["btn_done","زر «تمّت»","تمّت"],["btn_post","زر «مؤجّلة»","مؤجّلة"],["btn_miss","زر «لم أنجزها»","لم أنجزها"],["cm_new","زر التعليق (لا تعليقات)","اترك تعليقاً"],["cm_ph","نص خانة التعليق","اكتب تعليقاً أو سؤالاً للشيخ"],["extras_title","عنوان المستحبات","للاستفادة أكثر من البرنامج (يُستحب)"],["extras_sub","شرح المستحبات","اختيارية، ولا تدخل في الدرجة."],["packs_title","عنوان طريقة استعمال الباقات","طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق»"],["forbid_title","عنوان الممنوعات","يُمنع"],["submit","زر إنهاء اليوم","إنهاء اليوم وإرساله إلى الشيخ"],["resubmit","زر إعادة الإرسال","إعادة إرسال اليوم إلى الشيخ"],["submitted_msg","رسالة «أُرسل إلى الشيخ»","أُرسل هذا اليوم إلى الشيخ وبانتظار المصادقة."],["approved_title","عبارة مصادقة الشيخ","صادق الشيخ على هذا اليوم"],["hist_title","عنوان الأيام السابقة","الأيام السابقة"],["shop_title","عنوان المتجر","متجر الرقية الشرعية"],["shop_sub","وصف المتجر","منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة وأكمل طلبك دون مغادرة الصفحة، أو اطلب عبر واتساب."],["shop_note","ملاحظة أسفل المتجر","رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."],["shop_ck_title","عنوان نافذة إتمام الطلب","إتمام الطلب"],["shop_ok","رسالة نجاح الطلب","تم استلام طلبك. سنتصل بك هاتفياً لتأكيده وتحديد رسم التوصيل النهائي."],["shop_wa","رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر",""],["day_today","زر «اليوم»","اليوم"],["day_yesterday","زر «أمس»","أمس"],["prog_day","رقم اليوم من البرنامج ({n} = الرقم)","اليوم {n} من برنامجك"],["progress","شريط التقدم ({a} المنجَز، {b} الكل)","أنجزتَ {a} من {b} مراحل"],["kpi_logged","عنوان «سُجّلت»","سُجّلت"],["kpi_points","عنوان «مجموع النقاط»","مجموع النقاط"],["kpi_score","عنوان «درجة اليوم»","درجة اليوم"],["readonly_msg","رسالة «للاطلاع فقط»","هذا اليوم للاطلاع فقط."],["resubmit_hint","تتمة رسالة الإرسال (للتعديل)","يمكنك التعديل وإعادة الإرسال."],["time_window","عبارة «الوقت المناسب»","الوقت المناسب"],["opens_from","مرحلة لم تُفتح بعد ({n} = رقم اليوم)","تُفتح هذه المرحلة من اليوم {n} من برنامجك."],["locked_msg","مرحلة مقفلة","تُفتح بعد حسم المرحلة السابقة."],["btn_update","زر «تحديث الحالة»","تحديث الحالة"],["vid_default","اسم زر الرقية (بلا عنوان)","استمع"],["vid_opt","وسم الرقية الاختيارية","(حسب الحالة)"],["hour_done","عبارة ساعة الإنجاز","الساعة التي أنجزتها فيها"],["hour_post","عبارة ساعة التأجيل","الساعة التي ستنجزها فيها"],["btn_save","زر «حفظ»","حفظ"],["btn_cancel","زر «إلغاء»","إلغاء"],["cm_title","عنوان التعليقات","التعليقات"],["cm_none","عبارة «لا تعليقات»","لا تعليقات بعد."],["cm_send","زر «إرسال» التعليق","إرسال"],["hist_score","«الدرجة» في الأيام السابقة","الدرجة"],["hist_wait","«بانتظار المصادقة»","بانتظار المصادقة"],["hist_draft","«غير مرسَل»","غير مرسَل"]];
-  async function fuTxLoad() { try { const j = await call("rpc/ruqya_fu_texts", { method: "POST", body: "{}" }); S.fuTx = j && typeof j === "object" ? j : {}; } catch (_) { S.fuTx = S.fuTx || {}; } }
   async function fuRest(path, method, body) {
     const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة، أعد تسجيل الدخول");
     const r = await fetch(API.sb.url("/rest/v1/" + path), { method, headers: Object.assign(API.sb.headers(t), { Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal" }), body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) { const j = await r.json().catch(() => null); throw new Error((j && (j.message || j.hint)) || ("تعذّر الاتصال (" + r.status + ")")); }
   }
-  /* ====== محرّر صفحة المريض: نسخة مماثلة لما يراه المريض، كل نصوصها وعناوينها قابلة للتعديل، وأقسامها وعناصرها قابلة لإعادة الترتيب ======
-     النصوص العامة → ruqya_fu_texts (+ مفتاح sec_order لترتيب الأقسام)؛ المراحل/المستحبات/الإرشادات → جداولها ruqya_fu_stages/extras/guides (عناوين ونصوص وترتيب فقط؛ الفيديو والأوزان من «تحرير الصفحة» في وضع الشيخ). */
-  const FU_L = {}; FU_TX.forEach(x => { FU_L[x[0]] = x; });
-  const FU_SEC = ["head", "day", "stages", "extras", "submit", "guides", "history", "shop"];
-  const FU_SECN = { head: "رأس الصفحة: العنوان والوصف", day: "بطاقة اليوم والتقدّم", stages: "مراحل البرنامج", extras: "المستحبات", submit: "زر إنهاء اليوم", guides: "طريقة الاستعمال والممنوعات", history: "الأيام السابقة", shop: "المتجر" };
-  const FU_TBL = { stages: ["ruqya_fu_stages", "key,pos,grp,title,body", 120, 4000], extras: ["ruqya_fu_extras", "key,pos,title,body", 120, 1000], guides: ["ruqya_fu_guides", "key,pos,kind,title,body", 120, 2000] };
-  const fuDefOrd = () => FU_SEC.slice();
-  function fuOrdOf(tx) { const o = String((tx || {}).sec_order || "").split(",").map(x => x.trim()).filter((x, i, a) => FU_SEC.indexOf(x) > -1 && a.indexOf(x) === i); FU_SEC.forEach(x => { if (o.indexOf(x) < 0) o.push(x); }); return o; }
-  async function fuGet(path) {
-    const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة، أعد تسجيل الدخول");
-    const r = await fetch(API.sb.url("/rest/v1/" + path), { headers: API.sb.headers(t) }), j = await r.json().catch(() => null);
-    if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("تعذّر الاتصال (" + r.status + ")")); return j;
-  }
-  /* نسخة العمل: tx = النص الفعلي لكل مفتاح (المعدَّل أو الافتراضي)، ord = ترتيب الأقسام، rows = صفوف الجداول (مع نسخة أصلية للمقارنة) */
-  function fuEdInit(rows) {
-    const ov = S.fuTx || {}, tx = {}; FU_TX.forEach(x => { tx[x[0]] = (typeof ov[x[0]] === "string" && ov[x[0]].trim() !== "") ? ov[x[0]] : x[2]; });
-    const E = { tx, ord: fuOrdOf(ov), rows: {}, orig: {} };
-    Object.keys(FU_TBL).forEach(t => { const l = (rows && rows[t]) || (S.fuEd && S.fuEd.rows[t]) || []; E.rows[t] = l.map(r => Object.assign({}, r)); E.orig[t] = l.map(r => Object.assign({}, r)); });
-    S.fuEd = E;
-  }
-  async function fuEdLoad() {
-    const rows = {};
-    try { for (const t of Object.keys(FU_TBL)) rows[t] = await fuGet(FU_TBL[t][0] + "?select=" + FU_TBL[t][1] + "&order=pos.asc"); S.fuEdErr = ""; }
-    catch (e) { S.fuEdErr = e.message; }
-    fuEdInit(rows);
-  }
-  /* قراءة ما كُتب في الخانات إلى نسخة العمل قبل أي إعادة رسم (فلا يضيع ما لم يُحفظ) */
-  function fuEdRead() {
-    const E = S.fuEd; if (!E || !$("fu-ed")) return;
-    document.querySelectorAll("#fu-ed [data-futx]").forEach(el => { E.tx[el.getAttribute("data-futx")] = el.value; });
-    document.querySelectorAll("#fu-ed [data-fudb]").forEach(el => { const p = el.getAttribute("data-fudb").split("|"), r = (E.rows[p[0]] || []).find(x => x.key === p[1]); if (r) r[p[2]] = el.value; });
-  }
-  const fuTa = (k, rows) => { const x = FU_L[k]; return '<label class="fe-f"><small>' + esc(x[1]) + '</small><textarea data-futx="' + esc(k) + '" rows="' + (rows || (x[2].length > 60 ? 3 : 1)) + '" maxlength="2000" placeholder="' + esc(x[2]) + '">' + esc(S.fuEd.tx[k]) + '</textarea></label>'; };
-  const fuGrid = ks => '<div class="fe-g">' + ks.map(k => fuTa(k)).join("") + '</div>';
-  const fuMv = (kind, id, sec) => '<span class="fe-mv"><button type="button" data-rq="' + kind + '" data-s="' + esc(id) + '" data-d="-1" aria-label="أعلى">▲</button><button type="button" data-rq="' + kind + '" data-s="' + esc(id) + '" data-d="1" aria-label="أسفل">▼</button></span>';
-  function fuItems(t, filter, fields) {
-    const l = S.fuEd.rows[t].filter(filter || (() => true));
-    return l.map(r => '<div class="fe-it"><div class="fe-ith">' + fuMv("fuit", t + "|" + r.key) + (r.grp !== undefined && fields.indexOf("grp") > -1 ? '<input data-fudb="' + t + "|" + esc(r.key) + '|grp" value="' + esc(r.grp) + '" maxlength="60" placeholder="الفترة (مثل: بعد الفجر)" class="fe-grp">' : "") + '</div>' +
-      fields.filter(f => f !== "grp").map(f => f === "title" ? '<input data-fudb="' + t + "|" + esc(r.key) + '|title" value="' + esc(r.title) + '" maxlength="120" class="fe-tt">' : '<textarea data-fudb="' + t + "|" + esc(r.key) + '|body" rows="2" maxlength="' + FU_TBL[t][3] + '" placeholder="الوصف">' + esc(r.body || "") + '</textarea>').join("") + '</div>').join("") || '<div class="hint">لا عناصر.</div>';
-  }
-  function fuSecBody(sec) {
-    if (sec === "head") return fuGrid(["page_title", "page_sub"]);
-    if (sec === "day") return fuGrid(["day_today", "day_yesterday", "prog_day", "progress", "kpi_logged", "kpi_points", "kpi_score", "readonly_msg", "submitted_msg", "resubmit_hint", "approved_title"]);
-    if (sec === "stages") return '<h4 class="fe-h4">المراحل (العنوان والوصف والفترة وترتيبها)</h4>' + fuItems("stages", null, ["grp", "title", "body"]) + '<h4 class="fe-h4">نصوص داخل كل مرحلة</h4>' + fuGrid(["time_window", "opens_from", "locked_msg", "btn_done", "btn_post", "btn_miss", "btn_update", "hour_done", "hour_post", "btn_save", "btn_cancel", "vid_default", "vid_opt", "cm_new", "cm_ph", "cm_title", "cm_none", "cm_send"]);
-    if (sec === "extras") return fuGrid(["extras_title", "extras_sub"]) + fuItems("extras", null, ["title", "body"]);
-    if (sec === "submit") return fuGrid(["submit", "resubmit"]);
-    if (sec === "guides") return fuTa("packs_title") + fuItems("guides", r => r.kind === "pack", ["title", "body"]) + fuTa("forbid_title") + fuItems("guides", r => r.kind === "forbid", ["title"]) + '<h4 class="fe-h4">عبارة الختام</h4>' + fuItems("guides", r => r.kind === "closing", ["title"]);
-    if (sec === "history") return fuGrid(["hist_title", "hist_score", "hist_wait", "hist_draft"]);
-    if (sec === "shop") return fuGrid(["shop_title", "shop_sub", "shop_note", "shop_ck_title", "shop_ok", "shop_wa"]);
-    return "";
-  }
+  /* «صفحة المريض»: نسخة من صفحة المريض نفسها (ruqya-followup/?edit=1) تُعدَّل نصوصها وعناوينها في مكانها وتُرتَّب أقسامها ومراحلها، وتُفتح فوق اللوحة وفيها زرّا «حفظ» و«إغلاق».
+     «حفظ» يكتب النصوص (ruqya_fu_texts + مفتاح sec_order) والمراحل/المستحبات/الإرشادات في جداولها فتتغير صفحات كل المرضى. الجلسة نفسها (الأصل نفسه) فلا دخول ثانٍ. */
   function fuSetHtml() {
-    if (!S.fuEd) fuEdInit(null);
-    const E = S.fuEd, css = '<style>#fu-ed .fe-sec{border:1.5px dashed rgba(127,127,127,.55);border-radius:14px;padding:10px 12px;margin:10px 0}#fu-ed .fe-sh{display:flex;align-items:center;gap:8px;margin-bottom:6px}#fu-ed .fe-sh b{flex:1}#fu-ed .fe-mv{display:inline-flex;gap:4px}#fu-ed .fe-mv button{border:1px solid rgba(127,127,127,.6);background:transparent;color:inherit;border-radius:8px;width:30px;height:28px;cursor:pointer;font:inherit;line-height:1;padding:0}#fu-ed .fe-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}#fu-ed .fe-f{display:block}#fu-ed .fe-f small{display:block;opacity:.7;font-size:.74rem;margin-bottom:2px}#fu-ed textarea,#fu-ed input{width:100%;box-sizing:border-box}#fu-ed .fe-it{border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px;margin:8px 0}#fu-ed .fe-ith{display:flex;gap:8px;align-items:center;margin-bottom:6px}#fu-ed .fe-grp{flex:1}#fu-ed .fe-tt{font-weight:800;margin-bottom:6px}#fu-ed .fe-h4{margin:12px 0 4px;font-size:.9rem;opacity:.85}#fu-ed .fe-fix{opacity:.9}</style>';
-    return css + '<details class="card" style="padding:12px 14px;margin:0 0 12px"' + (S.fuSetOpen ? " open" : "") + ' id="fu-set"><summary style="cursor:pointer;font-weight:800">✏️ محرّر صفحة المريض <span class="hint" style="font-weight:600">(النصوص والعناوين والترتيب، تسري على صفحات كل المرضى)</span></summary>' +
-      '<div class="hint" style="margin:8px 0">هذه نسخة مماثلة لصفحة المريض: عدّل أي نص أو عنوان مباشرة، وغيّر ترتيب الأقسام والعناصر بالسهمين ▲ ▼، ثم «حفظ». الخانة الفارغة تعيد النص الافتراضي. الفيديوهات والأوزان وإضافة مراحل جديدة من «تحرير الصفحة» في وضع الشيخ.</div>' +
-      (S.fuEdErr ? '<div class="warn" style="margin:6px 0">' + esc(S.fuEdErr) + '</div>' : "") +
-      '<div id="fu-ed">' + E.ord.map(sec => '<div class="fe-sec" data-sec="' + sec + '"><div class="fe-sh"><b>' + esc(FU_SECN[sec]) + '</b>' + fuMv("fusec", sec) + '</div>' + fuSecBody(sec) + '</div>').join("") +
-      '<div class="fe-sec fe-fix"><div class="fe-sh"><b>أقسام ثابتة (لا تتحرك)</b></div><div class="hint" style="margin:0 0 6px">قسم الأذكار يبقى أعلى الصفحة دائماً، والحالات الخاصة تظهر عند الحاجة.</div>' + fuGrid(["az_title", "login_hint", "unlinked_title", "unlinked_body"]) + '</div></div>' +
-      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-rq="futxsave">حفظ</button><button class="btn gray" data-rq="futxreset">استعادة النصوص والترتيب الافتراضية</button></div>' + (S.fuSetMsg ? '<div class="hint" style="margin-top:8px">' + esc(S.fuSetMsg) + '</div>' : "") + '</details>';
+    return '<div class="card" id="fu-set" style="padding:14px;margin:0 0 12px"><h3 style="margin:0 0 6px">✏️ صفحة المريض</h3><div class="hint" style="margin:0 0 10px">نسخة من صفحة المريض نفسها: عدّل أي نص أو عنوان في مكانه، وغيّر ترتيب الأقسام والمراحل بالأسهم، ثم «حفظ» فتتغير صفحات كل المرضى.</div><button class="btn" data-rq="fuedit">فتح صفحة المريض للتعديل</button></div>';
   }
-  function fuMove(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return false; const x = arr[i]; arr[i] = arr[j]; arr[j] = x; return true; }
-  function fuMoveSec(sec, d) { fuEdRead(); const o = S.fuEd.ord; fuMove(o, o.indexOf(sec), d); draw(); }
-  function fuMoveItem(id, d) {
-    fuEdRead(); const p = id.split("|"), t = p[0], k = p[1], all = S.fuEd.rows[t], me = all.find(r => r.key === k); if (!me) return;
-    // الحركة داخل مجموعة العنصر نفسه (مثل: الباقات وحدها، الممنوعات وحدها)، وتبقى بقية العناصر في أماكنها
-    const grp = all.filter(r => r.kind === me.kind), gi = grp.indexOf(me), j = gi + d; if (j < 0 || j >= grp.length) return;
-    const other = grp[j], ia = all.indexOf(me), ib = all.indexOf(other); all[ia] = other; all[ib] = me; draw();
+  function fuEditOpen() {
+    if ($("fu-edov")) return; const d = document.createElement("div"); d.id = "fu-edov"; d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:var(--g-ink,#0b0d0c)";
+    d.innerHTML = '<iframe title="' + esc(typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t("محرّر صفحة المريض") : "محرّر صفحة المريض") + '" src="' + location.origin + '/ruqya-followup/?edit=1" style="width:100%;height:100%;border:0"></iframe>'; document.body.appendChild(d);
   }
-  async function fuEdSave(reset) {
-    S.fuSetMsg = ""; S.fuSetOpen = true;
-    try {
-      if (!reset) fuEdRead(); const E = S.fuEd, up = [], del = [];
-      FU_TX.forEach(x => { const v = reset ? "" : String(E.tx[x[0]] == null ? "" : E.tx[x[0]]).trim(); if (v === "" || v === x[2]) del.push(x[0]); else up.push({ key: x[0], value: v.slice(0, 2000) }); });
-      const ord = reset ? fuDefOrd() : E.ord; if (ord.join(",") === fuDefOrd().join(",")) del.push("sec_order"); else up.push({ key: "sec_order", value: ord.join(",") });
-      // تحقق أطوال الجداول قبل أي كتابة
-      if (!reset) Object.keys(FU_TBL).forEach(t => E.rows[t].forEach(r => { if (String(r.title || "").trim().length < (t === "guides" ? 1 : 2) || String(r.title).length > FU_TBL[t][2]) throw new Error("عنوان فارغ أو أطول من " + FU_TBL[t][2] + " حرفاً"); if (String(r.body || "").length > FU_TBL[t][3]) throw new Error("نص أطول من " + FU_TBL[t][3] + " حرفاً"); }));
-      if (up.length) await fuRest("ruqya_fu_texts?on_conflict=key", "POST", up);
-      if (del.length) await fuRest("ruqya_fu_texts?key=in.(" + del.map(encodeURIComponent).join(",") + ")", "DELETE");
-      if (!reset) {
-        for (const t of Object.keys(FU_TBL)) {
-          const cur = E.rows[t], org = E.orig[t];
-          // 1) تعديل النصوص لما تغيّر فقط
-          for (const r of cur) { const o = org.find(x => x.key === r.key); if (!o) continue; const ch = {}; ["grp", "title", "body"].forEach(f => { if (r[f] !== undefined && r[f] !== o[f]) ch[f] = String(r[f]).trim(); }); if (Object.keys(ch).length) await fuRest(FU_TBL[t][0] + "?key=eq." + encodeURIComponent(r.key), "PATCH", ch); }
-          // 2) إعادة الترتيب: كل مجموعة تحتفظ بمجموعة مواضعها الأصلية وتوزّعها بالترتيب الجديد (مرحلتان لتفادي تعارض pos الفريد)
-          const kinds = t === "guides" ? ["pack", "forbid", "closing"] : [null], moves = [];
-          kinds.forEach(kd => { const a = org.filter(r => kd == null || r.kind === kd), b = cur.filter(r => kd == null || r.kind === kd), pos = a.map(r => r.pos).sort((x, y) => x - y); b.forEach((r, i) => { const o = org.find(x => x.key === r.key); if (o && o.pos !== pos[i]) moves.push({ key: r.key, pos: pos[i] }); }); });
-          if (moves.length) {
-            const mx = Math.max.apply(null, org.map(r => r.pos)); if (mx > 90 - moves.length) throw new Error("مواضع العناصر مرتفعة، تعذّر تغيير الترتيب هنا");
-            for (let i = 0; i < moves.length; i++) await fuRest(FU_TBL[t][0] + "?key=eq." + encodeURIComponent(moves[i].key), "PATCH", { pos: 90 + i });
-            for (const m of moves) await fuRest(FU_TBL[t][0] + "?key=eq." + encodeURIComponent(m.key), "PATCH", { pos: m.pos });
-          }
-        }
-      }
-      await fuTxLoad(); await fuEdLoad(); S.fuSetMsg = reset ? "✅ استُعيدت النصوص والترتيب الافتراضية في كل الصفحات." : "✅ حُفظ، وتسري الآن على كل صفحات المرضى.";
-    } catch (e) { S.fuSetMsg = "❌ " + e.message; }
-    draw();
-  }
-  document.addEventListener("toggle", e => { if (e.target && e.target.id === "fu-set") S.fuSetOpen = e.target.open; }, true);
+  window.addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fuEd === "close") { const o = $("fu-edov"); if (o) o.remove(); } });
   async function fuLoad() {
     S.fuErr = "";
     try { await call("rpc/ruqya_fu_sync", { method: "POST", body: "{}" }); S.fu = await call("rpc/ruqya_fu_admin_cases", { method: "POST", body: "{}" }); }
     catch (e) { S.fuErr = e.message; S.fu = S.fu || []; }
-    await fuTxLoad(); await fuEdLoad();
   }
   /* إنشاء صفحة متابعة يدوياً: اسم المريض (+ هاتف اختياري) والباقة، ثم «حفظ ونشر» فتصبح قابلة للعرض برابطها فوراً */
   function fuFormHtml() {
@@ -333,11 +241,10 @@ const AdminRuqya = (() => {
   }
   /* صفحة «المتابعة» مستقلة بمستوى «مواعيد الرقية» (تبويب rqfu): عرض الشاشة عمودان — صفحات المرضى | إعدادات الصفحات (عمود واحد على الهاتف) */
   function drawFu() {
-    const host = $("rqfu-content"); if (!host) return; fuEdRead();
-    host.innerHTML = '<style>#rqfu-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}#rqfu-side{order:-1}#rqfu-side #fu-set summary{cursor:pointer;font-weight:800}@media(min-width:900px){#rqfu-g{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#rqfu-side{order:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}#rqfu-side #fu-set summary{pointer-events:none;cursor:default}}#rqfu-side #fu-set textarea{width:100%}</style>' +
+    const host = $("rqfu-content"); if (!host) return;
+    host.innerHTML = '<style>#rqfu-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}#rqfu-side{order:-1}@media(min-width:900px){#rqfu-g{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#rqfu-side{order:0;position:sticky;top:12px}}#rqfu-content .rq-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#rqfu-content .rq-acts .btn{width:auto;min-height:0;padding:5px 14px;font-size:.85rem;border-radius:10px;flex:0 0 auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}</style>' +
       '<div class="card" style="padding:16px;margin:0 0 12px"><h2 style="margin:0 0 6px">متابعة المرضى</h2><div class="hint">صفحة متابعة خاصة بكل مريض (برابط خاص)، وإعدادات نصوصها بجانبها تسري على الجميع.</div></div>' +
       '<div id="rqfu-g"><div id="rqfu-main">' + fuHtml() + '</div><aside id="rqfu-side">' + fuSetHtml() + '</aside></div>';
-    const d = $("fu-set"); if (d) d.open = window.innerWidth >= 900 || !!S.fuSetOpen;   // الهاتف: الإعدادات أعلى الصفحة مطويّة وتُفتح بنقرة؛ الحاسوب: عمود جانبي مفتوح
   }
   async function renderFu() { const host = $("rqfu-content"); if (!host) return; host.innerHTML = '<div class="hint">جارٍ التحميل…</div>'; await fuLoad(); drawFu(); }
   function draw() {
@@ -400,10 +307,7 @@ const AdminRuqya = (() => {
     const a = b.getAttribute("data-rq");
     if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); }
     else if (a === "funew") { S.fuForm = true; S.fuErr = ""; draw(); const i = $("fu-name"); if (i) i.focus(); }
-    else if (a === "fusec") { fuMoveSec(b.getAttribute("data-s"), Number(b.getAttribute("data-d"))); }
-    else if (a === "fuit") { fuMoveItem(b.getAttribute("data-s"), Number(b.getAttribute("data-d"))); }
-    else if (a === "futxsave") { b.disabled = true; await fuEdSave(false); }
-    else if (a === "futxreset") { if (!confirm("استعادة النصوص والترتيب الافتراضية في كل صفحات المرضى؟")) return; b.disabled = true; await fuEdSave(true); }
+    else if (a === "fuedit") { fuEditOpen(); }
     else if (a === "fucancel") { S.fuForm = false; S.fuErr = ""; draw(); }
     else if (a === "fusave") { b.disabled = true; await fuCreate(); }
     else if (a === "fuoff") { try { await call("ruqya_fu_cases?id=eq." + encodeURIComponent(b.getAttribute("data-id")), { method: "PATCH", body: JSON.stringify({ active: b.getAttribute("data-v") === "1" }) }); await fuLoad(); draw(); } catch (er) { S.fuErr = er.message; draw(); } }

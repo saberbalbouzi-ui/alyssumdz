@@ -3129,5 +3129,8 @@
  "زر «إرسال» التعليق": "Bouton « Envoyer » du commentaire",
  "«الدرجة» في الأيام السابقة": "« Note » dans les jours précédents",
  "«بانتظار المصادقة»": "« En attente de validation »",
- "«غير مرسَل»": "« Non envoyé »"
+ "«غير مرسَل»": "« Non envoyé »",
+ "✏️ صفحة المريض": "Page du patient",
+ "نسخة من صفحة المريض نفسها: عدّل أي نص أو عنوان في مكانه، وغيّر ترتيب الأقسام والمراحل بالأسهم، ثم «حفظ» فتتغير صفحات كل المرضى.": "Une copie de la page du patient : modifiez chaque texte ou titre à sa place, changez l'ordre des sections et des étapes avec les flèches, puis « Enregistrer » : les pages de tous les patients changent.",
+ "فتح صفحة المريض للتعديل": "Ouvrir la page du patient pour la modifier"
 }

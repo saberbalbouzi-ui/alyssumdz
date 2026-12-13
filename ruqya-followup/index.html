@@ -91,6 +91,11 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .dt{display:flex;gap:8px;margin:4px 0 8px}.dt label{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700}.dt label.on{border-color:var(--g);background:var(--ok)}.dt label.off{opacity:.45;cursor:not-allowed}.dt input{accent-color:var(--g)}
 .ord{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}.ord .oh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.ord ul{margin:6px 0;padding-inline-start:20px}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr 1fr;gap:8px}.dt{flex-direction:column}}
+body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:none!important}#edtop{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 14px;background:#fff;border-bottom:1.5px solid var(--line);box-shadow:0 4px 18px rgba(20,40,30,.12)}#edtop .grow{flex:1}#edtop .btn{width:auto;padding:6px 18px;min-height:0}#edtop b{white-space:nowrap}#edtop #edst{font-size:.8rem;color:var(--mut)}#edtop #edst:empty{display:none}@media(max-width:560px){#edtop #edst{order:9;flex-basis:100%}}#edtop #edst.ok{color:var(--g)}#edtop #edst.err{color:#b3261e}
+#edhint{max-width:760px;margin:10px auto 0;padding:10px 16px;font-size:.85rem;color:var(--mut);line-height:1.7;background:#fff;border:1px dashed var(--line);border-radius:12px}
+.exe{outline:1.5px dashed rgba(46,125,50,0);border-radius:6px;cursor:text;min-width:1ch}.exe:hover{outline-color:rgba(46,125,50,.5);background:rgba(46,125,50,.06)}.exe:focus{outline:2px solid var(--g);background:#fff}
+.edbar{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:.78rem;color:var(--mut)}.edbar span{flex:1}.edbar button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:26px;cursor:pointer;line-height:1;padding:0;font:inherit}.st>.edbar{margin:0 0 4px}label.ex>.edbar{margin:0 8px 0 0}.smm{font-weight:800;padding:4px 0}
+#edextra textarea{width:100%;box-sizing:border-box}
 </style></head><body>
 <div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></div>
 <section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt" id="azt">الأذكار والأدعية</h2><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></section>
@@ -141,6 +146,10 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   var SEC = ["head", "day", "stages", "extras", "submit", "guides", "history", "shop"];
   function secOrder(){ var o = String(OV.sec_order || "").split(",").map(function(x){ return x.trim(); }).filter(function(x, i, a){ return SEC.indexOf(x) > -1 && a.indexOf(x) === i; }); SEC.forEach(function(x){ if(o.indexOf(x) < 0) o.push(x); }); return o; }
   function applyOrder(){ var o = secOrder(), l = document.querySelectorAll("[data-sec]"); for(var i = 0; i < l.length; i++) l[i].style.order = String(10 + o.indexOf(l[i].getAttribute("data-sec"))); }
+  var EDIT = /[?&]edit=1(?:&|$)/.test(location.search);   // نسخة صفحة المريض القابلة للتعديل (للشيخ فقط): تُفتح من اللوحة
+  function X(v, ref){ return EDIT ? '<span class="exe" contenteditable="true" spellcheck="false" data-ex="' + esc(ref) + '">' + esc(v) + "</span>" : esc(v); }
+  function TE(k){ return X(T(k), "tx:" + k); }
+  function TNE(k, v){ return EDIT ? TE(k) : esc(TN(k, v)); }
   function TN(k, v){ var t = T(k); for(var x in (v || {})) t = t.split("{" + x + "}").join(String(v[x])); return t; }
   function T(k){ var v = OV[k]; return (typeof v === "string" && v.trim() !== "") ? v : TX[k][1]; }
   function applyTexts(){ try{ shopTx(); }catch(e){}  $("h1t").textContent = T("page_title"); document.title = T("page_title") + " — الرقية الشرعية · أليسوم"; $("azt").textContent = T("az_title"); $("loginHint").textContent = T("login_hint"); $("ult").textContent = T("unlinked_title"); $("ulb").textContent = T("unlinked_body"); if(!A.adm) $("sub0").textContent = (GREET ? GREET + ". " : "") + T("page_sub"); applyOrder(); }
@@ -203,7 +212,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function addDays(day, n){ var d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
   function validVid(id){ return /^[A-Za-z0-9_-]{11}$/.test(String(id || "")); }
   function vidsHtml(s){ var v = (s.videos || []).filter(function(x){ return x && validVid(x.id); }); if(!v.length) return "";
-    return '<div class="vids">' + v.map(function(x){ return '<button type="button" class="btn sm" data-act="vid" data-id="' + esc(x.id) + '" data-t="' + esc(x.title || s.title) + '">▶ ' + esc(x.title || T("vid_default")) + (x.optional ? " " + esc(T("vid_opt")) : "") + "</button>"; }).join("") + "</div>"; }
+    return '<div class="vids">' + v.map(function(x){ return '<button type="button" class="btn sm" data-act="vid" data-id="' + esc(x.id) + '" data-t="' + esc(x.title || s.title) + '">▶ ' + esc(x.title || T("vid_default")) + (x.optional ? " " + TE("vid_opt") : "") + "</button>"; }).join("") + "</div>"; }
   function editHtml(s){
     var E = S.edit, st = E.status, lg = s.log || {};
     return '<div class="ed" id="ed"><div class="chips">' + ["done", "postponed", "missed"].map(function(k){ return '<button type="button" class="chip' + (st === k ? " on" : "") + '" data-act="pick" data-s="' + k + '">' + ST[k] + "</button>"; }).join("") + "</div>" +
@@ -213,52 +222,52 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function when(at){ try{ return new Date(at).toLocaleString("ar-DZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } }
   function bubbles(c, mine, can){ return c.map(function(x){ var p = x.by === "patient"; return '<div class="bb ' + (p ? "p" : "s") + '"><small>' + (p ? (mine ? "أنت" : "المريض") : (mine ? "الشيخ" : "أنت (الشيخ)")) + " · " + esc(when(x.at)) + "</small>" + esc(x.body) + (p && mine && can ? ' <button type="button" data-act="cmdel" data-id="' + esc(x.id) + '">حذف</button>' : "") + "</div>"; }).join(""); }
   function cmHtml(s, can){
-    var c = s.comments || [], open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? T("cm_title") : (can ? T("cm_new") : T("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
+    var c = s.comments || [], open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? TE("cm_title") : (can ? TE("cm_new") : TE("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
     if(!open) return h;
-    h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">' + esc(T("cm_none")) + '</p>');
-    if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">' + esc(T("cm_send")) + '</button></div>';
+    h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">' + TE("cm_none") + '</p>');
+    if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">' + TE("cm_send") + '</button></div>';
     return h + "</div>";
   }
   function stageHtml(s, i, can){
-    var lg = s.log, locked = !lg && !s.open, cls = lg ? lg.status : (s.available && s.open ? "" : "lock"), h = '<div class="st ' + cls + '" data-k="' + esc(s.key) + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + esc(s.title);
+    var lg = s.log, locked = !lg && !s.open, cls = lg ? lg.status : (s.available && s.open ? "" : "lock"), h = '<div class="st ' + cls + '" data-k="' + esc(s.key) + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + X(s.title, "db:stages:" + s.key + ":title");
     if(lg) h += '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>"; h += "</h3>";
-    if(s.from && s.to) h += '<p style="margin:0">' + esc(T("time_window")) + ': ' + esc(hm(s.from)) + " – " + esc(hm(s.to)) + "</p>";
-    if(s.body) h += "<p>" + esc(s.body) + "</p>";
-    if(!s.available) return h + "<p>" + esc(TN("opens_from", { n: s.from_day })) + "</p></div></div>";
-    if(locked) h += "<p>" + esc(T("locked_msg")) + "</p>";
+    if(s.from && s.to) h += '<p style="margin:0">' + TE("time_window") + ': ' + esc(hm(s.from)) + " – " + esc(hm(s.to)) + "</p>";
+    if(s.body || EDIT) h += "<p>" + X(s.body || "", "db:stages:" + s.key + ":body") + "</p>";
+    if(!s.available) return h + "<p>" + TNE("opens_from", { n: s.from_day }) + "</p></div></div>";
+    if(locked) h += "<p>" + TE("locked_msg") + "</p>";
     else{
       h += vidsHtml(s);
       if(can){
         if(S.edit && S.edit.key === s.key) h += editHtml(s);
-        else if(!lg) h += '<div class="acts"><button type="button" class="btn dn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="done">' + esc(T("btn_done")) + '</button><button type="button" class="btn po sm" data-act="open" data-k="' + esc(s.key) + '" data-s="postponed">' + esc(T("btn_post")) + '</button><button type="button" class="btn ms sm" data-act="open" data-k="' + esc(s.key) + '" data-s="missed">' + esc(T("btn_miss")) + '</button></div>';
-        else h += '<div class="acts"><button type="button" class="btn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="' + esc(lg.status) + '">' + esc(T("btn_update")) + '</button></div>';
+        else if(!lg) h += '<div class="acts"><button type="button" class="btn dn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="done">' + TE("btn_done") + '</button><button type="button" class="btn po sm" data-act="open" data-k="' + esc(s.key) + '" data-s="postponed">' + TE("btn_post") + '</button><button type="button" class="btn ms sm" data-act="open" data-k="' + esc(s.key) + '" data-s="missed">' + TE("btn_miss") + '</button></div>';
+        else h += '<div class="acts"><button type="button" class="btn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="' + esc(lg.status) + '">' + TE("btn_update") + '</button></div>';
       }
     }
     return h + cmHtml(s, can) + "</div></div>";
   }
   function guidesHtml(g){
     var pk = g.filter(function(x){ return x.kind === "pack"; }), fb = g.filter(function(x){ return x.kind === "forbid"; }), cl = g.filter(function(x){ return x.kind === "closing"; }), h = "";
-    if(pk.length){ h += '<div class="card"><h2>' + esc(T("packs_title")) + '</h2>' + pk.map(function(x){ return '<details class="gd"><summary>' + esc(x.title) + '</summary><div class="gb">' + esc(x.body) + "</div></details>"; }).join("") + "</div>"; }
-    if(fb.length){ h += '<div class="card"><h2>' + esc(T("forbid_title")) + '</h2><ul class="fb">' + fb.map(function(x){ return "<li>" + esc(x.title) + "</li>"; }).join("") + "</ul></div>"; }
-    if(cl.length) h += '<p class="cl">' + esc(cl[0].title) + "</p>";
+    if(pk.length){ h += '<div class="card"><h2>' + TE("packs_title") + '</h2>' + pk.map(function(x){ return '<details class="gd"><summary>' + X(x.title, "db:guides:" + x.key + ":title") + '</summary><div class="gb">' + X(x.body || "", "db:guides:" + x.key + ":body") + "</div></details>"; }).join("") + "</div>"; }
+    if(fb.length){ h += '<div class="card"><h2>' + TE("forbid_title") + '</h2><ul class="fb">' + fb.map(function(x){ return "<li>" + X(x.title, "db:guides:" + x.key + ":title") + "</li>"; }).join("") + "</ul></div>"; }
+    if(cl.length) h += '<p class="cl">' + X(cl[0].title, "db:guides:" + cl[0].key + ":title") + "</p>";
     return h;
   }
   function render(){
     readDrafts(); var d = S.d, can = !!d.editable, av = d.stages.filter(function(s){ return s.available; }), nd = av.filter(function(s){ return s.log && s.log.status === "done"; }).length, nl = av.filter(function(s){ return s.log; }).length, pct = av.length ? Math.round(nd * 100 / av.length) : 0;
-    var h = '<div class="card" data-sec="day"><div class="top"><div><b style="font-size:1.1rem">' + esc(dayTxt(d.day)) + '</b><div class="sub" style="margin:0">' + esc(TN("prog_day", { n: d.prog_day })) + "</div></div><div class=\"chips\">" +
-      '<button type="button" class="chip' + (d.day === d.today ? " on" : "") + '" data-act="day" data-d="' + esc(d.today) + '">' + esc(T("day_today")) + '</button><button type="button" class="chip' + (d.day === addDays(d.today, -1) ? " on" : "") + '" data-act="day" data-d="' + esc(addDays(d.today, -1)) + '">' + esc(T("day_yesterday")) + '</button></div></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="sub" style="margin:0">' + esc(TN("progress", { a: nd, b: av.length })) + "</div>" +
-      '<div class="kpis"><div class="kpi"><b>' + nl + "/" + av.length + '</b><small>' + esc(T("kpi_logged")) + '</small></div><div class="kpi"><b>' + esc(d.points_total) + '</b><small>' + esc(T("kpi_points")) + '</small></div><div class="kpi"><b>' + (d.status === "approved" ? esc(d.score) : "—") + "</b><small>" + esc(T("kpi_score")) + "</small></div></div>";
+    var h = '<div class="card" data-sec="day"><div class="top"><div><b style="font-size:1.1rem">' + esc(dayTxt(d.day)) + '</b><div class="sub" style="margin:0">' + TNE("prog_day", { n: d.prog_day }) + "</div></div><div class=\"chips\">" +
+      '<button type="button" class="chip' + (d.day === d.today ? " on" : "") + '" data-act="day" data-d="' + esc(d.today) + '">' + TE("day_today") + '</button><button type="button" class="chip' + (d.day === addDays(d.today, -1) ? " on" : "") + '" data-act="day" data-d="' + esc(addDays(d.today, -1)) + '">' + TE("day_yesterday") + '</button></div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="sub" style="margin:0">' + TNE("progress", { a: nd, b: av.length }) + "</div>" +
+      '<div class="kpis"><div class="kpi"><b>' + nl + "/" + av.length + '</b><small>' + TE("kpi_logged") + '</small></div><div class="kpi"><b>' + esc(d.points_total) + '</b><small>' + TE("kpi_points") + '</small></div><div class="kpi"><b>' + (d.status === "approved" ? esc(d.score) : "—") + "</b><small>" + TE("kpi_score") + "</small></div></div>";
     if(d.status === "approved") h += '<div class="sc"><div class="n">' + esc(d.score) + '</div><div><b>' + esc(T("approved_title")) + '</b>' + (d.sheikh_note ? '<div style="white-space:pre-wrap">' + esc(d.sheikh_note) + "</div>" : "") + "</div></div>";
     else if(d.status === "submitted") h += '<div class="msg inf">' + esc(T("submitted_msg")) + (can ? " " + esc(T("resubmit_hint")) : "") + "</div>";
     else if(!can) h += '<div class="msg inf">' + esc(T("readonly_msg")) + '</div>';
     h += "</div>";
-    var last = "", n = 0; h += '<div data-sec="stages">'; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + esc(s.grp) + "</div>"; } h += stageHtml(s, i, can); n++; }); h += "</div>";
-    if((d.extras || []).length){ h += '<div class="card" data-sec="extras"><h2>' + esc(T("extras_title")) + '</h2><p class="sub" style="margin:0 0 4px">' + esc(T("extras_sub")) + '</p>' + d.extras.map(function(x){ return '<label class="ex"><input type="checkbox" data-act="extra" data-k="' + esc(x.key) + '"' + (x.on ? " checked" : "") + (can ? "" : " disabled") + '><span><b>' + esc(x.title) + "</b>" + (x.body ? "<small>" + esc(x.body) + "</small>" : "") + "</span></label>"; }).join("") + "</div>"; }
-    if(can && d.status !== "approved") h += '<div data-sec="submit"><button type="button" class="btn pri blk" data-act="submit">' + esc(d.status === "submitted" ? T("resubmit") : T("submit")) + "</button></div>";
+    var last = "", n = 0; h += '<div data-sec="stages">'; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + X(s.grp, "db:stages:" + s.key + ":grp") + "</div>"; } h += stageHtml(s, i, can); n++; }); h += "</div>";
+    if((d.extras || []).length){ h += '<div class="card" data-sec="extras"><h2>' + TE("extras_title") + '</h2><p class="sub" style="margin:0 0 4px">' + TE("extras_sub") + '</p>' + d.extras.map(function(x){ return '<label class="ex"><input type="checkbox" data-act="extra" data-k="' + esc(x.key) + '"' + (x.on ? " checked" : "") + (can ? "" : " disabled") + '><span><b>' + X(x.title, "db:extras:" + x.key + ":title") + "</b>" + ((x.body || EDIT) ? "<small>" + X(x.body || "", "db:extras:" + x.key + ":body") + "</small>" : "") + "</span></label>"; }).join("") + "</div>"; }
+    if(can && d.status !== "approved") h += '<div data-sec="submit"><button type="button" class="btn pri blk" data-act="submit">' + (EDIT ? TE("submit") : esc(d.status === "submitted" ? T("resubmit") : T("submit"))) + "</button></div>";
     h += '<div data-sec="guides">' + guidesHtml(d.guides || []) + "</div>";
-    if((d.history || []).length){ h += '<div class="card" data-sec="history"><h2>' + esc(T("hist_title")) + '</h2><div class="hs">' + d.history.map(function(x){ return '<button type="button" data-act="day" data-d="' + esc(x.day) + '">' + esc(dayTxt(x.day)) + "<small>" + (x.status === "approved" ? esc(T("hist_score")) + " " + esc(x.score) : x.status === "submitted" ? esc(T("hist_wait")) : esc(T("hist_draft"))) + "</small></button>"; }).join("") + "</div></div>"; }
-    $("app").innerHTML = h; $("app").classList.remove("hide"); applyOrder();
+    if((d.history || []).length){ h += '<div class="card" data-sec="history"><h2>' + TE("hist_title") + '</h2><div class="hs">' + d.history.map(function(x){ return '<button type="button" data-act="day" data-d="' + esc(x.day) + '">' + esc(dayTxt(x.day)) + "<small>" + (x.status === "approved" ? TE("hist_score") + " " + esc(x.score) : x.status === "submitted" ? TE("hist_wait") : TE("hist_draft")) + "</small></button>"; }).join("") + "</div></div>"; }
+    $("app").innerHTML = EDIT ? edConv(h) : h; $("app").classList.remove("hide"); applyOrder(); if(EDIT) edDecorate();
   }
   async function loadDay(day){ try{ S.d = await rpc("ruqya_fu_state", { p_day: day || null }); S.day = S.d.day; S.edit = null; render(); }catch(e){ var m = String(e && e.message || e); if(m === "not_found"){ $("app").classList.add("hide"); $("unlinked").classList.remove("hide"); } else msg(errTxt(e), "err"); } }
   async function act(fn){ if(S.busy) return; S.busy = true; msg(""); try{ var r = await fn(); if(r && r.stages){ S.d = r; S.edit = null; render(); } }catch(e){ msg(errTxt(e), "err"); } S.busy = false; }
@@ -278,9 +287,9 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function algiersToday(){ try{ return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Algiers" }); }catch(e){ return new Date().toISOString().slice(0, 10); } }
   var SB_ = { open: "قيد التنفيذ", submitted: "بانتظار المصادقة", approved: "صودق عليه" };
   function admHtml(){
-    var tabs = '<div class="tabs" style="margin-top:12px"><button type="button" class="btn' + (A.tab === "follow" ? " on" : "") + '" data-act="a-tab" data-t="follow">متابعة المرضى</button><button type="button" class="btn' + (A.tab === "edit" ? " on" : "") + '" data-act="a-tab" data-t="edit">تحرير الصفحة</button><button type="button" class="btn' + (A.tab === "orders" ? " on" : "") + '" data-act="a-tab" data-t="orders">طلبات المتجر' + (ordNew() ? " (" + ordNew() + ")" : "") + '</button></div>';
+    var tabs = '<div class="tabs" style="margin-top:12px"><button type="button" class="btn' + (A.tab === "follow" ? " on" : "") + '" data-act="a-tab" data-t="follow">متابعة المرضى</button><button type="button" class="btn' + (A.tab === "prods" ? " on" : "") + '" data-act="a-tab" data-t="prods">منتجات المتجر</button><button type="button" class="btn' + (A.tab === "orders" ? " on" : "") + '" data-act="a-tab" data-t="orders">طلبات المتجر' + (ordNew() ? " (" + ordNew() + ")" : "") + '</button></div>';
     if(A.tab === "orders") return '<div class="card"><b>وضع الشيخ</b> <span class="tag">طلبات المتجر</span>' + tabs + "</div>" + ordHtml();
-    if(A.tab === "edit") return '<div class="card"><b>وضع الشيخ</b> <span class="tag">تحرير الصفحة</span>' + tabs + '</div>' + (A.ed ? edHtml() : '<p class="sub">جارٍ التحميل…</p>');
+    if(A.tab === "prods") return '<div class="card"><b>وضع الشيخ</b> <span class="tag">منتجات المتجر</span>' + tabs + '</div>' + (A.ed ? prodEd(A.ed) : '<p class="sub">جارٍ التحميل…</p>');
     var h = '<div class="card"><b>وضع الشيخ</b> <span class="tag">متابعة الحالة</span>' + tabs + '<div class="row2" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="date" id="ad" value="' + esc(A.day) + '" style="margin:0"><button type="button" class="btn pri sm" data-act="a-go">عرض</button></div></div>';
     if(A.det) return h + admDet();
     var L = A.list; if(!L) return h;
@@ -310,43 +319,14 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   async function aAct(fn, okTxt){ if(A.busy) return; A.busy = true; msg(""); try{ var rr = await fn(); if(okTxt && rr !== false) msg(okTxt, "ok"); }catch(e){ msg(errTxt(e), "err"); } A.busy = false; }
 
 
-  /* ---------- تحرير الصفحة (الشيخ): نصوص الصفحة والمراحل والمستحبات والإرشادات؛ ما يُحفظ يظهر لكل المرضى ---------- */
+  /* ---------- طلبات المتجر ومنتجاته (الشيخ): نصوص الصفحة والمراحل والمستحبات والإرشادات تُحرَّر الآن من «محرّر صفحة المريض» في اللوحة ---------- */
   async function rest(path, opt){ opt = opt || {}; var t = await token(); if(!t) throw new Error("not_signed_in");
     var h = hdr(t); if(opt.method && opt.method !== "GET") h.Prefer = opt.prefer || "return=representation";
     var r = await fetch(SB + "/rest/v1/" + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined }), j = await r.json().catch(function(){ return null; });
     if(!r.ok) throw new Error((j && (j.message || j.msg)) || ("HTTP " + r.status)); return j; }
-  function ytId(v){ v = String(v || "").trim(); if(/^[A-Za-z0-9_-]{11}$/.test(v)) return v; var m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/.exec(v); return m ? m[1] : ""; }
-  function vrow(v){ v = v || {}; return '<div class="vrow"><input type="text" data-v="url" dir="ltr" placeholder="رابط يوتيوب أو معرّفه" value="' + esc(v.id ? "https://youtu.be/" + v.id : "") + '"><input type="text" data-v="title" maxlength="120" placeholder="عنوان الزر" value="' + esc(v.title || "") + '"><label><input type="checkbox" data-v="opt"' + (v.optional ? " checked" : "") + '> حسب الحالة</label><button type="button" class="btn sm" data-act="e-vdel">حذف</button></div>'; }
-  function edHtml(){
-    var E = A.ed, h = '<div class="card"><h2>نصوص الصفحة</h2><p class="sub" style="margin:0 0 6px">عدّل أي نص ثم اضغط «حفظ النصوص»: تتغير صفحة المرضى فوراً. اترك الخانة فارغة لاستعادة النص الأصلي.</p>';
-    Object.keys(TX).forEach(function(k){ h += '<div class="lbl">' + esc(TX[k][0]) + '</div><textarea data-tx="' + esc(k) + '" rows="' + (TX[k][1].length > 70 ? 3 : 1) + '" maxlength="2000" placeholder="' + esc(TX[k][1]) + '">' + esc(OV[k] || "") + "</textarea>"; });
-    h += '<div class="acts"><button type="button" class="btn pri sm" data-act="e-tx">حفظ النصوص</button></div></div>';
-    h += '<div class="card ed2"><h2>مراحل البرنامج</h2><p class="sub" style="margin:0 0 6px">العنوان والتعليمات وروابط الاستماع. «إخفاء» يخفي المرحلة عن المرضى دون حذف سجلّاتهم. ترتيب المراحل وإضافة مراحل جديدة لا يتغيّران من هنا.</p>';
-    E.stages.forEach(function(x){ h += '<details class="gd"><summary>' + esc(x.pos) + ". " + esc(x.title) + (x.active ? "" : "<small>(مخفية)</small>") + '</summary><div class="gb" data-ed="stages" data-key="' + esc(x.key) + '"><div class="lbl">العنوان</div><input type="text" data-f="title" maxlength="120" value="' + esc(x.title) + '"><div class="lbl">عنوان المجموعة (الفترة)</div><input type="text" data-f="grp" maxlength="60" value="' + esc(x.grp) + '"><div class="lbl">التعليمات</div><textarea data-f="body" rows="4" maxlength="4000">' + esc(x.body) + '</textarea><div class="lbl">روابط الاستماع (يوتيوب)</div><div data-vids>' + (x.videos || []).map(vrow).join("") + '</div><button type="button" class="btn sm" data-act="e-vadd">إضافة رابط</button><label class="chk"><input type="checkbox" data-f="active"' + (x.active ? " checked" : "") + '> ظاهرة للمرضى</label><div class="acts"><button type="button" class="btn pri sm" data-act="e-save" data-t="stages" data-key="' + esc(x.key) + '">حفظ هذه المرحلة</button></div></div></details>'; });
-    h += '</div><div class="card ed2"><h2>المستحبات</h2>';
-    E.extras.forEach(function(x){ h += '<details class="gd"><summary>' + esc(x.title) + (x.active ? "" : "<small>(مخفي)</small>") + '</summary><div class="gb" data-ed="extras" data-key="' + esc(x.key) + '"><div class="lbl">العنوان</div><input type="text" data-f="title" maxlength="120" value="' + esc(x.title) + '"><div class="lbl">توضيح</div><textarea data-f="body" rows="2" maxlength="1000">' + esc(x.body) + '</textarea><label class="chk"><input type="checkbox" data-f="active"' + (x.active ? " checked" : "") + '> ظاهر للمرضى</label><div class="acts"><button type="button" class="btn pri sm" data-act="e-save" data-t="extras" data-key="' + esc(x.key) + '">حفظ</button></div></div></details>'; });
-    h += '</div><div class="card ed2"><h2>الإرشادات تحت البرنامج</h2><p class="sub" style="margin:0 0 6px">طريقة استعمال الباقات، والممنوعات، وعبارة الدعاء.</p>';
-    var KIND = { pack: "باقة", forbid: "ممنوع", closing: "خاتمة" };
-    E.guides.forEach(function(x){ h += '<details class="gd"><summary>' + esc(x.title) + "<small>" + esc(KIND[x.kind] || "") + (x.active ? "" : " · مخفي") + '</small></summary><div class="gb" data-ed="guides" data-key="' + esc(x.key) + '"><div class="lbl">العنوان</div><input type="text" data-f="title" maxlength="120" value="' + esc(x.title) + '"><div class="lbl">النص</div><textarea data-f="body" rows="6" maxlength="2000">' + esc(x.body) + '</textarea><label class="chk"><input type="checkbox" data-f="active"' + (x.active ? " checked" : "") + '> ظاهر للمرضى</label><div class="acts"><button type="button" class="btn pri sm" data-act="e-save" data-t="guides" data-key="' + esc(x.key) + '">حفظ</button></div></div></details>'; });
-    h += "</div>"; return h + prodEd(E);
-  }
-  async function edLoad(){ try{ var r = await Promise.all([rest("ruqya_fu_stages?select=*&order=pos"), rest("ruqya_fu_extras?select=*&order=pos"), rest("ruqya_fu_guides?select=*&order=pos"), rest("ruqya_fu_products?select=*&order=pos")]); A.ed = { stages: r[0], extras: r[1], guides: r[2], products: r[3] }; aDraw(); }catch(e){ msg(errTxt(e), "err"); } }
-  function edSave(tbl, key, box){
-    var body = { title: box.querySelector('[data-f="title"]').value.trim(), active: box.querySelector('[data-f="active"]').checked }, tt = box.querySelector('[data-f="body"]'); if(tt) body.body = tt.value.trim(); var gp = box.querySelector('[data-f="grp"]'); if(gp) body.grp = gp.value.trim();
-    if(body.title.length < (tbl === "guides" ? 1 : 2)){ msg("العنوان قصير جداً.", "err"); return null; }
-    if(tbl === "stages"){ var rows = box.querySelectorAll(".vrow"), vids = []; for(var i = 0; i < rows.length; i++){ var u = rows[i].querySelector('[data-v="url"]').value.trim(); if(!u) continue; var id = ytId(u); if(!id){ msg("رابط يوتيوب غير صالح: " + u, "err"); return null; }
-        var o = { id: id, title: rows[i].querySelector('[data-v="title"]').value.trim().slice(0, 120) }; if(rows[i].querySelector('[data-v="opt"]').checked) o.optional = true; vids.push(o); } if(vids.length > 6){ msg("حدّ الروابط ستة.", "err"); return null; } body.videos = vids; }
-    return rest("ruqya_fu_" + tbl + "?key=eq." + encodeURIComponent(key), { method: "PATCH", body: body }).then(function(r){ if(!r || !r.length) throw new Error("forbidden"); var arr = A.ed[tbl]; for(var j = 0; j < arr.length; j++) if(arr[j].key === key) arr[j] = r[0]; return r[0]; });
-  }
-  async function txSave(){
-    var tas = document.querySelectorAll("#adm textarea[data-tx]"), up = [], del = [];
-    for(var i = 0; i < tas.length; i++){ var k = tas[i].getAttribute("data-tx"), v = tas[i].value.trim(); if(v === "" || v === TX[k][1]) del.push(k); else up.push({ key: k, value: v.slice(0, 2000) }); }
-    if(up.length) await rest("ruqya_fu_texts?on_conflict=key", { method: "POST", body: up, prefer: "resolution=merge-duplicates,return=minimal" });
-    if(del.length) await rest("ruqya_fu_texts?key=in.(" + del.map(encodeURIComponent).join(",") + ")", { method: "DELETE", prefer: "return=minimal" });
-    var j = await rpc("ruqya_fu_texts", {}); OV = (j && typeof j === "object") ? j : {}; applyTexts();
-  }
+  async function prLoad(){ try{ A.ed = { products: await rest("ruqya_fu_products?select=*&order=pos") }; aDraw(); }catch(e){ msg(errTxt(e), "err"); } }
   document.addEventListener("click", function(ev){
-    var t = ev.target.closest && ev.target.closest("[data-act]"); if(!t || t.tagName === "INPUT") return; var a = t.getAttribute("data-act");
+    var t = ev.target.closest && ev.target.closest("[data-act]"); if(!t || t.tagName === "INPUT" || EDIT) return; var a = t.getAttribute("data-act");
     if(a === "open"){ readEd(); S.edit = { key: t.getAttribute("data-k"), status: t.getAttribute("data-s") }; render(); var e = $("edt") || $("edn"); if(e) e.focus(); }
     else if(a === "pick"){ readEd(); S.edit.status = t.getAttribute("data-s"); if(S.edit.status === "done" && S.edit.time && S.edit.time > nowHM()) S.edit.time = ""; render(); }
     else if(a === "cancel"){ S.edit = null; render(); }
@@ -357,11 +337,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     else if(a === "cmsend"){ readDrafts(); var ck = t.getAttribute("data-k"), tx = (S.draft[ck] || "").trim(); if(!tx){ msg(ERR.bad_comment, "err"); return; } act(async function(){ var r = await rpc("ruqya_fu_comment", { p_day: S.d.day, p_stage: ck, p_body: tx.slice(0, 1000) }); S.draft[ck] = ""; var ta0 = document.querySelector('#app textarea[data-cm="' + ck + '"]'); if(ta0) ta0.value = ""; S.cm[ck] = true; return r; }); }
     else if(a === "cmdel"){ var cid = Number(t.getAttribute("data-id")); act(function(){ return rpc("ruqya_fu_comment_del", { p_id: cid }); }); }
     else if(a === "vid") openVid(t.getAttribute("data-id"), t.getAttribute("data-t"));
-    else if(a === "a-tab"){ A.tab = t.getAttribute("data-t"); if(A.tab === "edit" && !A.ed) edLoad(); else if(A.tab === "orders") ordLoad(); else aDraw(); }
-    else if(a === "e-tx") aAct(txSave, "حُفظت النصوص وتغيّرت صفحة المرضى.");
-    else if(a === "e-vadd"){ var vb = t.parentNode.querySelector("[data-vids]"); vb.insertAdjacentHTML("beforeend", vrow()); }
-    else if(a === "e-vdel"){ var rw = t.closest(".vrow"); if(rw) rw.parentNode.removeChild(rw); }
-    else if(a === "e-save"){ var bx = t.closest("[data-ed]"), tb = t.getAttribute("data-t"), kk = t.getAttribute("data-key"); aAct(async function(){ var p = edSave(tb, kk, bx); if(!p) return false; await p; var sm = bx.parentNode.querySelector("summary"); if(sm) sm.firstChild.textContent = (tb === "stages" ? (A.ed.stages.filter(function(x){ return x.key === kk; })[0].pos + ". ") : "") + bx.querySelector('[data-f="title"]').value.trim(); }, "حُفظ، وتغيّرت صفحة المرضى."); }
+    else if(a === "a-tab"){ A.tab = t.getAttribute("data-t"); if(A.tab === "prods" && !A.ed) prLoad(); else if(A.tab === "orders") ordLoad(); else aDraw(); }
     else if(a === "a-go"){ A.day = $("ad").value || A.day; if(CT && A.cid) aOpen(A.cid); else aList(); }
     else if(a === "a-open") aOpen(t.getAttribute("data-b"));
     else if(a === "a-back"){ if(CT){ location.href = location.pathname; } else { A.det = null; aDraw(); aList(); } }
@@ -404,6 +380,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     if(!SB || !KEY){ msg("الخدمة غير مهيّأة.", "err"); return; }
     var t = await token(), ad = false;
     if(t){ try{ ad = (await rpc("is_admin", {})) === true; }catch(e){} }
+    if(EDIT){ if(ad) await startEdit(); else msg(ERR.forbidden, "err"); return; }
     if(ad){
       $("login").classList.add("hide"); $("so").classList.toggle("hide", !load());   // «خروج» لجلسة هذه الصفحة فقط؛ جلسة اللوحة تُغلق من اللوحة
       A.adm = true; A.day = algiersToday();
@@ -433,7 +410,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     Object.keys(SH.cart).forEach(function(k){ var q = Math.floor(Number(SH.cart[k])), p = pOf(k); if(!p || !(p.price > 0) || !(q >= 1)) delete SH.cart[k]; else SH.cart[k] = Math.min(20, q); }); cartSave(); }
   function cartCount(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ n += SH.cart[k]; }); return n; }
   function cartSub(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) n += p.price * SH.cart[k]; }); return n; }
-  function shopTx(){ $("shopt").textContent = T("shop_title"); $("shops").textContent = T("shop_sub"); $("shopn").textContent = T("shop_note"); if(K && !K.done){ var b = $("ckb").querySelector("[data-ckt]"); if(b) b.textContent = T("shop_ck_title"); } }
+  function shopTx(){ $("shopt").textContent = T("shop_title"); $("shops").textContent = T("shop_sub"); $("shopn").textContent = T("shop_note"); if(K && !K.done){ var b = $("ckb").querySelector("[data-ckt]"); if(b) b.textContent = T("shop_ck_title"); } if(EDIT) edMark(); }
   function barDraw(){ var n = cartCount(); $("cartbar").classList.toggle("hide", !n); $("cbn").textContent = n; $("cbt").textContent = fmtD(cartSub()); }
   function shopDraw(){
     var h = ""; SH.prods.forEach(function(p){ var q = SH.cart[p.slug] || 0, im = imgSrc(p);
@@ -552,8 +529,93 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     return h; }
   function ordStatus(id, st){ if(!OS[st]) return; aAct(async function(){ var r = await rest("ruqya_fu_orders?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: st } }); if(!r || !r.length) throw new Error("forbidden"); for(var i = 0; i < SH.orders.length; i++) if(String(SH.orders[i].id) === String(id)) SH.orders[i] = r[0]; aDraw(); }); }
 
-  azLoad();
-  loadTexts();
+
+  /* ====== وضع التعديل (?edit=1، للشيخ فقط): نسخة من صفحة المريض نفسها تُعدَّل نصوصها وعناوينها في مكانها، وتُرتَّب أقسامها وعناصرها، و«حفظ» يغيّر صفحات كل المرضى ====== */
+  var SECN = { head: "العنوان والوصف", day: "بطاقة اليوم والتقدّم", stages: "مراحل البرنامج", extras: "المستحبات", submit: "زر إنهاء اليوم", guides: "طريقة الاستعمال والممنوعات", history: "الأيام السابقة", shop: "المتجر" };
+  var EXTRA_TX = ["login_hint", "unlinked_title", "unlinked_body", "cm_ph", "vid_default", "hour_done", "hour_post", "btn_save", "btn_cancel", "resubmit", "submitted_msg", "approved_title", "resubmit_hint", "readonly_msg", "hist_title", "hist_score", "hist_wait", "hist_draft", "shop_ck_title", "shop_ok", "shop_wa"];
+  var ED = { ord: [], rows: { stages: [], extras: [], guides: [] }, orig: { stages: [], extras: [], guides: [] }, dirty: false, busy: false };
+  var TBL = { stages: ["ruqya_fu_stages", 120, 4000], extras: ["ruqya_fu_extras", 120, 1000], guides: ["ruqya_fu_guides", 120, 2000] };
+  function edConv(h){ return h.replace(/<button\b/g, '<div role="button"').replace(/<\/button>/g, "</div>").replace(/<details\b/g, "<div").replace(/<\/details>/g, "</div>").replace(/<summary\b/g, '<div class="smm"').replace(/<\/summary>/g, "</div>"); }
+  function edNow(){ var o = secOrder(); return o; }
+  function edMark(){ [["h1t", "page_title"], ["sub0", "page_sub"], ["azt", "az_title"], ["shopt", "shop_title"], ["shops", "shop_sub"], ["shopn", "shop_note"]].forEach(function(x){ var e = $(x[0]); if(!e) return; e.setAttribute("contenteditable", "true"); e.setAttribute("data-ex", "tx:" + x[1]); e.classList.add("exe"); e.spellcheck = false; }); }
+  function edRead(){
+    var l = document.querySelectorAll("[data-ex]");
+    for(var i = 0; i < l.length; i++){ var el = l[i], ref = el.getAttribute("data-ex"), v = (el.tagName === "TEXTAREA" || el.tagName === "INPUT") ? el.value : String(el.innerText || "").replace(/ /g, " ").replace(/\n+$/, "");
+      if(ref.indexOf("tx:") === 0){ var k = ref.slice(3); if(TX[k]) OV[k] = v; }
+      else{ var q = ref.split(":"), r = (ED.rows[q[1]] || []).filter(function(y){ return y.key === q[2]; })[0]; if(r) r[q[3]] = v; } }
+  }
+  function edBar(kind, id, name){ return '<div class="edbar" contenteditable="false"><span>' + esc(name || "") + '</span><button type="button" data-ed-mv="' + kind + '" data-i="' + esc(id) + '" data-d="-1" aria-label="أعلى">▲</button><button type="button" data-ed-mv="' + kind + '" data-i="' + esc(id) + '" data-d="1" aria-label="أسفل">▼</button></div>'; }
+  function edDecorate(){
+    var old = document.querySelectorAll(".edbar"); for(var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    var seen = {}, els = document.querySelectorAll("[data-sec]");
+    for(i = 0; i < els.length; i++){ var sec = els[i].getAttribute("data-sec"); if(seen[sec]) continue; seen[sec] = 1; els[i].insertAdjacentHTML("beforebegin", edBar("sec", sec, SECN[sec])); var bar = els[i].previousElementSibling; if(bar) bar.style.order = els[i].style.order; }
+    var st = document.querySelectorAll('[data-sec="stages"] .st'); for(i = 0; i < st.length; i++) st[i].insertAdjacentHTML("afterbegin", edBar("it", "stages|" + st[i].getAttribute("data-k"), "المرحلة"));
+    var ex = document.querySelectorAll('[data-sec="extras"] label.ex'); for(i = 0; i < ex.length; i++){ var xk = ex[i].querySelector('[data-act="extra"]'); if(xk) ex[i].insertAdjacentHTML("afterbegin", edBar("it", "extras|" + xk.getAttribute("data-k"), "")); }
+  }
+  function edMoveSec(sec, d){ edRead(); var o = ED.ord, i = o.indexOf(sec), j = i + d; if(i < 0 || j < 0 || j >= o.length) return; var x = o[i]; o[i] = o[j]; o[j] = x; OV.sec_order = o.join(","); ED.dirty = true; applyOrder(); edDecorate(); }
+  function edMoveItem(id, d){ edRead(); var p = id.split("|"), a = ED.rows[p[0]], i = a.map(function(r){ return r.key; }).indexOf(p[1]), j = i + d; if(i < 0 || j < 0 || j >= a.length) return; var x = a[i]; a[i] = a[j]; a[j] = x; ED.dirty = true; edRender(); }
+  function edRender(){
+    var today = algiersToday(), y = addDays(today, -1), now = new Date().toISOString();
+    var stages = ED.rows.stages.map(function(r, i){ return { key: r.key, title: r.title, grp: r.grp, body: r.body, from: r.from_time, to: r.to_time, from_day: r.from_day, available: true, open: true, videos: r.videos || [],
+      log: i === 0 ? { status: "done", at_time: "05:10" } : (i === 1 ? { status: "postponed" } : null), comments: i === 0 ? [{ id: 1, by: "patient", body: "تعليق تجريبي من المريض", at: now }, { id: 2, by: "sheikh", body: "ردّ تجريبي من الشيخ", at: now }] : [] }; });
+    S.d = { day: today, today: today, prog_day: 3, status: "open", editable: true, points_total: 120, score: null, stages: stages, extras: ED.rows.extras.map(function(r, i){ return { key: r.key, title: r.title, body: r.body, on: i === 0 }; }), guides: ED.rows.guides,
+      history: [] };
+    S.day = today; S.cm = { [stages.length ? stages[0].key : "x"]: true }; render(); edMark(); edExtra();
+  }
+  function edExtra(){
+    var h = '<div class="card" id="edextra" contenteditable="false"><h2>نصوص أخرى في الصفحة (لا تظهر في العرض أعلاه)</h2><p class="sub" style="margin:0 0 6px">رسائل الدخول والرابط غير الصالح وحالات الإرسال والمصادقة ونوافذ الطلب. اترك الخانة فارغة لاستعمال النص الافتراضي.</p>';
+    EXTRA_TX.forEach(function(k){ h += '<label class="lbl">' + esc(TX[k][0]) + '</label><textarea data-ex="tx:' + k + '" rows="' + (T(k).length > 70 ? 3 : 1) + '" maxlength="2000" placeholder="' + esc(TX[k][1]) + '">' + esc(OV[k] != null && String(OV[k]).trim() !== "" ? OV[k] : "") + "</textarea>"; });
+    var o = $("edextra"); if(o) o.parentNode.removeChild(o); $("shop").insertAdjacentHTML("afterend", h + "</div>");
+    var e = $("edextra"); if(e) e.style.order = "98";
+  }
+  function edPad(){ var b = $("edtop"); if(b) document.body.style.paddingTop = b.offsetHeight + "px"; }
+  function edMsg(t, k){ var m = $("edst"); if(m){ m.textContent = t || ""; m.className = k || ""; } edPad(); }
+  async function edLoad(){
+    var r = await Promise.all([rest("ruqya_fu_stages?select=*&order=pos"), rest("ruqya_fu_extras?select=*&order=pos"), rest("ruqya_fu_guides?select=*&order=pos")]);
+    ED.rows = { stages: r[0], extras: r[1], guides: r[2] }; ED.orig = { stages: r[0].map(function(x){ return Object.assign({}, x); }), extras: r[1].map(function(x){ return Object.assign({}, x); }), guides: r[2].map(function(x){ return Object.assign({}, x); }) };
+    ED.ord = secOrder(); OV.sec_order = ED.ord.join(",");
+  }
+  async function edSave(){
+    if(ED.busy) return; ED.busy = true; edMsg("جارٍ الحفظ…", "");
+    try{
+      edRead();
+      var up = [], del = [], rows = ED.rows;
+      Object.keys(TX).forEach(function(k){ if(k === "sec_order") return; var v = String(OV[k] == null ? "" : OV[k]).trim(); if(v === "" || v === TX[k][1]) del.push(k); else up.push({ key: k, value: v.slice(0, 2000) }); });
+      var ord = ED.ord.join(","); if(ord === SEC.join(",")) del.push("sec_order"); else up.push({ key: "sec_order", value: ord });
+      Object.keys(TBL).forEach(function(t){ rows[t].forEach(function(r){ var tt = String(r.title || "").trim(); if(tt.length < (t === "guides" ? 1 : 2) || tt.length > TBL[t][1]) throw new Error("عنوان فارغ أو أطول من " + TBL[t][1] + " حرفاً"); if(String(r.body || "").length > TBL[t][2]) throw new Error("نص أطول من " + TBL[t][2] + " حرفاً"); }); });
+      if(up.length) await rest("ruqya_fu_texts?on_conflict=key", { method: "POST", body: up, prefer: "resolution=merge-duplicates,return=minimal" });
+      if(del.length) await rest("ruqya_fu_texts?key=in.(" + del.map(encodeURIComponent).join(",") + ")", { method: "DELETE", prefer: "return=minimal" });
+      var tk = Object.keys(TBL);
+      for(var a = 0; a < tk.length; a++){ var t = tk[a], cur = rows[t], org = ED.orig[t], i, o;
+        for(i = 0; i < cur.length; i++){ var r = cur[i]; o = org.filter(function(x){ return x.key === r.key; })[0]; if(!o) continue; var ch = {}; ["grp", "title", "body"].forEach(function(f){ if(r[f] !== undefined && r[f] !== o[f]) ch[f] = String(r[f]).trim(); }); if(Object.keys(ch).length) await rest(TBL[t][0] + "?key=eq." + encodeURIComponent(r.key), { method: "PATCH", body: ch, prefer: "return=minimal" }); }
+        var kinds = t === "guides" ? ["pack", "forbid", "closing"] : [null], moves = [];
+        kinds.forEach(function(kd){ var A1 = org.filter(function(x){ return kd == null || x.kind === kd; }), B1 = cur.filter(function(x){ return kd == null || x.kind === kd; }), pos = A1.map(function(x){ return x.pos; }).sort(function(m, n){ return m - n; }); B1.forEach(function(x, ix){ var oo = org.filter(function(z){ return z.key === x.key; })[0]; if(oo && oo.pos !== pos[ix]) moves.push({ key: x.key, pos: pos[ix] }); }); });
+        if(moves.length){ var mx = Math.max.apply(null, org.map(function(x){ return x.pos; })); if(mx > 90 - moves.length) throw new Error("مواضع العناصر مرتفعة، تعذّر تغيير الترتيب هنا");
+          for(i = 0; i < moves.length; i++) await rest(TBL[t][0] + "?key=eq." + encodeURIComponent(moves[i].key), { method: "PATCH", body: { pos: 90 + i }, prefer: "return=minimal" });
+          for(i = 0; i < moves.length; i++) await rest(TBL[t][0] + "?key=eq." + encodeURIComponent(moves[i].key), { method: "PATCH", body: { pos: moves[i].pos }, prefer: "return=minimal" }); } }
+      await edLoad(); ED.dirty = false; applyTexts(); edRender(); edMsg("تم الحفظ، وتغيّرت صفحات كل المرضى.", "ok");
+    }catch(e){ edMsg("تعذّر الحفظ: " + (e && e.message || e), "err"); }
+    ED.busy = false;
+  }
+  function edClose(){
+    if(ED.dirty && !confirm("لديك تعديلات غير محفوظة. إغلاق دون حفظ؟")) return;
+    try{ if(window.parent !== window){ window.parent.postMessage({ fuEd: "close" }, location.origin); return; } }catch(e){}
+    window.close(); setTimeout(function(){ location.href = "../admin.html"; }, 300);
+  }
+  async function startEdit(){
+    await TXP; $("login").classList.add("hide"); $("so").classList.add("hide"); document.body.classList.add("editmode");
+    document.body.insertAdjacentHTML("afterbegin", '<div id="edtop" contenteditable="false"><b>محرّر صفحة المريض</b><span id="edst" role="status"></span><span class="grow"></span><button type="button" class="btn pri sm" id="edsave">حفظ</button><button type="button" class="btn sm" id="edclose">إغلاق</button></div><div id="edhint" contenteditable="false">هذه نسخة من صفحة المريض: انقر على أي نص أو عنوان لتعديله، وغيّر ترتيب الأقسام والمراحل بالسهمين ▲ ▼، ثم «حفظ» فتتغير صفحات كل المرضى. الأرقام تُكتب بين أقواس: {n} {a} {b}.</div>');
+    $("edsave").onclick = edSave; $("edclose").onclick = edClose; edPad(); window.addEventListener("resize", edPad);
+    document.addEventListener("input", function(ev){ if(ev.target && ev.target.closest && ev.target.closest("[data-ex]")) ED.dirty = true; });
+    document.addEventListener("paste", function(ev){ var t = ev.target; if(t && t.closest && t.closest(".exe") && ev.clipboardData){ ev.preventDefault(); document.execCommand("insertText", false, ev.clipboardData.getData("text/plain")); } });
+    document.addEventListener("keydown", function(ev){ if((ev.ctrlKey || ev.metaKey) && String(ev.key || "").toLowerCase() === "s"){ ev.preventDefault(); edSave(); } if(ev.key === "Enter" && ev.target && ev.target.closest && ev.target.closest("h1.exe, h3 .exe, .grp .exe, .smm .exe, li .exe")) ev.preventDefault(); });
+    document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-ed-mv]"); if(!b) return; ev.preventDefault(); var d = Number(b.getAttribute("data-d")); if(b.getAttribute("data-ed-mv") === "sec") edMoveSec(b.getAttribute("data-i"), d); else edMoveItem(b.getAttribute("data-i"), d); });
+    window.addEventListener("beforeunload", function(ev){ if(ED.dirty){ ev.preventDefault(); ev.returnValue = ""; } });
+    try{ await edLoad(); edMark(); edRender(); edDecorate(); }catch(e){ msg(errTxt(e), "err"); }
+  }
+
+  if(!EDIT) azLoad();
+  var TXP = loadTexts();
   shopInit();
   start();
 })();

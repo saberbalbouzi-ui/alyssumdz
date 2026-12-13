@@ -82,52 +82,26 @@ function handle(req, res, u, p, raw) {
   await pg.locator(".rq-card").first().locator('[data-rq="fuoff"]').click(); await pg.waitForFunction(() => !/موقوفة/.test(document.querySelector(".rq-card").innerText)); ok(true, "تفعيل الرابط من جديد");
   await pg.click('[data-rq="funew"]'); await pg.click('[data-rq="fucancel"]'); ok((await pg.locator("#fu-name").count()) === 0, "إلغاء النموذج");
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع النموذج");
-  // إعدادات صفحات المتابعة (تسري على كل المرضى)
-  // الهاتف: الإعدادات أعلى القائمة (لا في آخرها)، مطويّة، وتُفتح بنقرة؛ وزرّا الفتح/النسخ صغيران
-  const ph = await pg.evaluate(() => { const sm = document.querySelector("#fu-set summary").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fucopy"]').getBoundingClientRect(), a = document.querySelector('.rq-card a.btn').getBoundingClientRect(); return { sumTop: sm.top, cardTop: c0.top, open: document.getElementById("fu-set").open, bh: Math.round(b.height), bw: Math.round(b.width), ah: Math.round(a.height), aw: Math.round(a.width) }; });
-  ok(ph.sumTop < ph.cardTop, "الهاتف: «محرّر صفحة المريض» يعلو بطاقات المرضى", ph);
-  ok(ph.open === false, "الهاتف: الإعدادات مطويّة افتراضياً", ph);
+  // «صفحة المريض»: بطاقة أعلى القائمة تفتح نسخة الصفحة نفسها للتعديل فوق اللوحة (الحفظ والإغلاق داخل الصفحة)
+  const ph = await pg.evaluate(() => { const st = document.querySelector("#fu-set").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fuopen"]') || document.querySelector('.rq-card a.btn'), a = document.querySelector('.rq-card [data-rq="fucopy"]'), br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(); return { setTop: st.top, cardTop: c0.top, bw: Math.round(br.width), bh: Math.round(br.height), aw: Math.round(ar.width), ah: Math.round(ar.height) }; });
+  ok(ph.setTop < ph.cardTop, "الهاتف: بطاقة «صفحة المريض» تعلو بطاقات المرضى", ph);
   ok(ph.bh <= 42 && ph.ah <= 42 && ph.bw < 170 && ph.aw < 170, "زرّا «فتح الصفحة» و«نسخ الرابط» صغيران", JSON.stringify(ph));
-  await pg.click("#fu-set summary"); ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الهاتف: النقر على العنوان يفتح الإعدادات");
-  ok((await pg.locator("#fu-set").count()) === 1 && /محرّر صفحة المريض/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «محرّر صفحة المريض» قبل قائمة المرضى");
-  ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator("#rqfu-main .rq-card").count()) >= 2, "الإعدادات في العمود الجانبي وبطاقات المرضى في العمود الرئيسي");
-  const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 51, "كل نصوص الصفحة (51) قابلة للتعديل في المحرر", nTx);
-  const pageKeys = [...fs.readFileSync(path.join(ROOT, "ruqya-followup/index.html"), "utf8").split("var OV = {};")[0].split("var TX = {")[1].matchAll(/(\w+): \["/g)].map((m) => m[1]).sort().join(","), panelKeys = await pg.evaluate(() => [...document.querySelectorAll("[data-futx]")].map((x) => x.getAttribute("data-futx")).sort().join(","));
-  ok(pageKeys === panelKeys, "مفاتيح الإعدادات مطابقة لنصوص صفحة المريض (لا انحراف)", pageKeys.length + " vs " + panelKeys.length);
-  ok(await pg.locator('[data-futx="page_title"]').inputValue() === "عنوان قديم", "النص المعدَّل الحالي يظهر في الخانة");
-  await pg.locator('[data-futx="page_title"]').fill("متابعتك اليومية"); await pg.locator('[data-futx="btn_done"]').fill("أنجزتها"); await pg.locator('[data-futx="btn_post"]').fill("مؤجّلة");   // مؤجّلة = الافتراضي → لا تُحفظ
-  await pg.click('[data-rq="futxsave"]'); await pg.waitForFunction(() => /حُفظ، وتسري/.test(document.getElementById("fu-set").innerText));
-  const txp = calls.find((c) => /^TX:POST/.test(c)) || "", txd = calls.find((c) => /^TX:DELETE/.test(c)) || "";
-  ok(/متابعتك اليومية/.test(txp) && /أنجزتها/.test(txp) && !/مؤجّلة/.test(txp), "الحفظ يرفع المعدَّل فقط (ما طابق الافتراضي لا يُحفظ)", txp);
-  ok(/btn_post/.test(txd) && !/btn_done/.test(txd), "ما رجع للافتراضي يُحذف من القاعدة", txd);
-  ok(TXS.page_title === "متابعتك اليومية" && TXS.btn_done === "أنجزتها" && !("btn_post" in TXS), "الجدول المشترك صار بالقيم الجديدة (تراها كل صفحات المرضى)", JSON.stringify(TXS));
-  ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الإعدادات تبقى مفتوحة بعد الحفظ");
-  // محرّر الصفحة: ترتيب الأقسام والعناصر وتعديل عناوين المراحل
-  if (process.env.SHOT) { await pg.setViewportSize({ width: 1200, height: 1000 }); await pg.screenshot({ path: process.env.SHOT + "/fu-editor-desktop.png" }); await pg.locator("#rqfu-side").screenshot({ path: process.env.SHOT + "/fu-editor-side.png" }); await pg.setViewportSize({ width: 390, height: 800 }); await pg.screenshot({ path: process.env.SHOT + "/fu-editor-phone.png", fullPage: false }); }
-  const ordNow = () => pg.evaluate(() => [...document.querySelectorAll("#fu-ed .fe-sec[data-sec]")].map((x) => x.getAttribute("data-sec")).join(","));
-  ok((await ordNow()) === "head,day,stages,extras,submit,guides,history,shop", "الترتيب الافتراضي لأقسام الصفحة", await ordNow());
-  ok((await pg.locator('#fu-ed [data-fudb^="stages|"]').count()) === 9 && (await pg.locator('#fu-ed [data-fudb^="guides|"]').count()) === 6, "مراحل ومستحبات وإرشادات الصفحة تظهر في المحرر قابلة للتعديل");
-  await pg.locator('[data-futx="btn_done"]').fill("خلصتها");
-  await pg.click('[data-rq="fusec"][data-s="guides"][data-d="-1"]');
-  ok((await ordNow()) === "head,day,stages,extras,guides,submit,history,shop", "السهم ▲ ينقل قسم الإرشادات قبل زر الإنهاء", await ordNow());
-  ok(await pg.locator('[data-futx="btn_done"]').inputValue() === "خلصتها", "ما كُتب لا يضيع عند إعادة الترتيب");
-  await pg.locator('[data-fudb="stages|adhkar_am|title"]').fill("أذكار الصباح (معدّلة)");
-  await pg.click('[data-rq="fuit"][data-s="stages|adhkar_am"][data-d="-1"]');
-  ok((await pg.evaluate(() => [...document.querySelectorAll('#fu-ed [data-fudb$="|title"][data-fudb^="stages|"]')].map((x) => x.getAttribute("data-fudb").split("|")[1]).join(","))) === "adhkar_am,fajr,honey_am", "ترتيب المراحل بعد ▲");
-  ok(await pg.locator('[data-fudb="stages|adhkar_am|title"]').inputValue() === "أذكار الصباح (معدّلة)", "العنوان المعدَّل يبقى بعد الترتيب");
-  await pg.click('[data-rq="fuit"][data-s="guides|p2"][data-d="-1"]');
-  await pg.click('[data-rq="futxsave"]'); for (let i = 0; i < 60 && !calls.some((c) => /^DB:PATCH:ruqya_fu_guides:p1:\{"pos":2/.test(c)); i++) await pg.waitForTimeout(100);
-  await pg.waitForFunction(() => /حُفظ، وتسري/.test(document.getElementById("fu-set").innerText)); await pg.waitForTimeout(300);
-  ok(TXS.sec_order === "head,day,stages,extras,guides,submit,history,shop", "ترتيب الأقسام محفوظ في الجدول المشترك", TXS.sec_order);
-  const by = (k) => DB.ruqya_fu_stages.find((x) => x.key === k), gb = (k) => DB.ruqya_fu_guides.find((x) => x.key === k);
-  ok(by("adhkar_am").pos === 1 && by("fajr").pos === 2 && by("honey_am").pos === 3 && by("adhkar_am").title === "أذكار الصباح (معدّلة)", "ترتيب المراحل وعنوانها محفوظان في جدولها", JSON.stringify(DB.ruqya_fu_stages.map((x) => x.key + ":" + x.pos)));
-  ok(gb("p2").pos === 1 && gb("p1").pos === 2 && gb("f1").pos === 3 && gb("c1").pos === 4, "الإرشادات: الباقتان تبدّلتا وبقية المجموعات في مواضعها", JSON.stringify(DB.ruqya_fu_guides.map((x) => x.key + ":" + x.pos)));
-  ok(!calls.some((c) => /^DB:CONFLICT/.test(c)), "إعادة الترتيب بمرحلتين بلا تعارض في المواضع الفريدة");
-  ok(!calls.some((c) => /^DB:PATCH:ruqya_fu_extras/.test(c)), "ما لم يتغيّر لا يُكتب (المستحبات)");
-  ok((await ordNow()) === "head,day,stages,extras,guides,submit,history,shop" && (await pg.locator('#fu-ed [data-fudb^="stages|"]').first().getAttribute("data-fudb")).startsWith("stages|adhkar_am"), "المحرر يعيد قراءة الترتيب المحفوظ");
-  pg.once("dialog", (d) => d.accept()); await pg.click('[data-rq="futxreset"]'); await pg.waitForFunction(() => /استُعيدت النصوص/.test(document.getElementById("fu-set").innerText));
-  ok(Object.keys(TXS).length === 0, "الاستعادة تمسح كل التعديلات", JSON.stringify(TXS));
-  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع الإعدادات");
+  ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator('#fu-set [data-rq="fuedit"]').count()) === 1 && (await pg.locator("#fu-ed, [data-futx], [data-rq=futxsave]").count()) === 0, "لا محرّر نماذج قديم: زر واحد لفتح صفحة المريض للتعديل");
+  await pg.click('[data-rq="fuedit"]');
+  const ov = await pg.evaluate(() => { const o = document.getElementById("fu-edov"), f = o && o.querySelector("iframe"); return o ? { src: f.getAttribute("src"), w: o.getBoundingClientRect().width, h: o.getBoundingClientRect().height, bg: getComputedStyle(o).backgroundColor, z: getComputedStyle(o).zIndex } : null; });
+  ok(ov && /\/ruqya-followup\/\?edit=1$/.test(ov.src) && ov.w >= 380 && ov.h >= 600 && ov.bg !== "rgba(0, 0, 0, 0)" && ov.bg !== "transparent", "تُفتح طبقة كاملة بخلفية معتمة تحمل صفحة المريض بوضع التعديل", JSON.stringify(ov));
+  await pg.evaluate(() => document.querySelector('[data-rq="fuedit"]').click());   // نقرة ثانية برمجياً: لا نسخة ثانية للطبقة
+  ok((await pg.locator("#fu-edov").count()) === 1, "لا تتكرر الطبقة");
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: location.origin })));
+  ok((await pg.locator("#fu-edov").count()) === 0, "رسالة الإغلاق من الصفحة تُزيل الطبقة");
+  await pg.click('[data-rq="fuedit"]');
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: "https://evil.example" })));
+  ok((await pg.locator("#fu-edov").count()) === 1, "رسالة من أصل آخر لا تُغلق الطبقة");
+  await pg.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { fuEd: "close" }, origin: location.origin })));
+  ok((await pg.locator("#fu-edov").count()) === 0, "رسالة من الأصل نفسه تُغلقها");
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع البطاقة");
+  // سطح المكتب: عمودان
+  if (process.env.SHOT) { await pg.setViewportSize({ width: 1200, height: 900 }); await pg.screenshot({ path: process.env.SHOT + "/fu-panel-desktop.png" }); await pg.setViewportSize({ width: 390, height: 844 }); }
   await pg.click('[data-rq="f"][data-k="up"]'); ok((await pg.locator("#ruqya-content .rq-card").count()) === 0 && /لا توجد حجوزات/.test(await pg.locator("#ruqya-content").innerText()), "العودة للقادمة تُخفي المتابعة");
   ok(errs.length === 0, "لا أخطاء JavaScript", errs.slice(0, 3).join(" | "));
   await br.close(); srv.close(); console.log(`\nPASS=${PASS} FAIL=${FAIL}`); process.exit(FAIL ? 1 : 0);
