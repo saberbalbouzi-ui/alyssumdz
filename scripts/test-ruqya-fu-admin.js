@@ -8,6 +8,11 @@ const CASES = [
   { id: 2, order_id: "o2", token: "b".repeat(64), name: "مريضة <b>ب</b>", phone: "0551110002", pack: "pack13", order_at: "2026-12-09T10:00:00Z", active: false, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }
 ];
 const calls = [], TXS = { page_title: "عنوان قديم" };
+const DB = {
+  ruqya_fu_stages: [{ key: "fajr", pos: 1, grp: "قبل الفجر", title: "صلاة الفجر", body: "في وقتها" }, { key: "adhkar_am", pos: 2, grp: "بعد الفجر", title: "أذكار الصباح", body: "" }, { key: "honey_am", pos: 3, grp: "بعد الفجر", title: "ملعقة عسل", body: "ملعقة متوسطة" }],
+  ruqya_fu_extras: [{ key: "fast", pos: 1, title: "الصوم", body: "الاثنين والخميس" }, { key: "alms", pos: 2, title: "الصدقة", body: "" }],
+  ruqya_fu_guides: [{ key: "p1", pos: 1, kind: "pack", title: "زيت الشعر", body: "اغسلي شعرك" }, { key: "p2", pos: 2, kind: "pack", title: "المسك", body: "قبل النوم" }, { key: "f1", pos: 3, kind: "forbid", title: "الموسيقى", body: "" }, { key: "c1", pos: 4, kind: "closing", title: "شفى الله كل مريض", body: "" }]
+};
 const bodies = [];
 const srv = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x"), p = u.pathname; let raw = ""; req.on("data", (d) => raw += d);
@@ -18,6 +23,12 @@ function handle(req, res, u, p, raw) {
 <script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
   if(p === "/rest/v1/rpc/ruqya_fu_texts"){ calls.push("ruqya_fu_texts"); res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(TXS)); }
   if(p === "/rest/v1/ruqya_fu_texts" && (req.method === "POST" || req.method === "DELETE")){ if(req.method === "POST") JSON.parse(raw || "[]").forEach((x) => { TXS[x.key] = x.value; }); else { const m = /key=in\.\((.*)\)/.exec(decodeURIComponent(u.search)); (m ? m[1].split(",") : []).forEach((k) => { delete TXS[k]; }); } calls.push("TX:" + req.method + ":" + decodeURIComponent(u.search) + ":" + raw.slice(0, 200)); res.writeHead(204); return res.end(); }
+  const dbm = /^\/rest\/v1\/(ruqya_fu_(?:stages|extras|guides))$/.exec(p);
+  if(dbm){ const rows = DB[dbm[1]];
+    if(req.method === "GET"){ res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(rows.slice().sort((a, b) => a.pos - b.pos))); }
+    if(req.method === "PATCH"){ const k = decodeURIComponent((/key=eq\.(.*)$/.exec(u.search) || [])[1] || ""), b = JSON.parse(raw || "{}"), r = rows.find((x) => x.key === k);
+      if(r && b.pos !== undefined && rows.some((x) => x !== r && x.pos === b.pos)){ calls.push("DB:CONFLICT:" + dbm[1] + ":" + k); res.writeHead(409, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ message: "duplicate pos" })); }
+      if(r) Object.assign(r, b); calls.push("DB:PATCH:" + dbm[1] + ":" + k + ":" + JSON.stringify(b)); res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); } }
   if(p.startsWith("/rest/v1/rpc/")){ const fn = p.slice(13); calls.push(fn); let out = fn === "ruqya_fu_admin_cases" ? CASES : { created: 0, toggled: 0 };
     if(fn === "ruqya_fu_create_case"){ const b = JSON.parse(raw || "{}"); bodies.push(b); const c = { id: 3, order_id: "manual-x", token: "c".repeat(64), name: b.p_name, phone: b.p_phone, pack: b.p_pack, order_at: null, active: true, manual: true, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }; CASES.unshift(c); out = { id: 3, token: c.token, name: c.name, pack: c.pack, manual: true }; }
     res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(out)); }
@@ -74,23 +85,46 @@ function handle(req, res, u, p, raw) {
   // إعدادات صفحات المتابعة (تسري على كل المرضى)
   // الهاتف: الإعدادات أعلى القائمة (لا في آخرها)، مطويّة، وتُفتح بنقرة؛ وزرّا الفتح/النسخ صغيران
   const ph = await pg.evaluate(() => { const sm = document.querySelector("#fu-set summary").getBoundingClientRect(), c0 = document.querySelector("#rqfu-main .rq-card").getBoundingClientRect(), b = document.querySelector('.rq-card [data-rq="fucopy"]').getBoundingClientRect(), a = document.querySelector('.rq-card a.btn').getBoundingClientRect(); return { sumTop: sm.top, cardTop: c0.top, open: document.getElementById("fu-set").open, bh: Math.round(b.height), bw: Math.round(b.width), ah: Math.round(a.height), aw: Math.round(a.width) }; });
-  ok(ph.sumTop < ph.cardTop, "الهاتف: «إعدادات صفحات المتابعة» تعلو بطاقات المرضى", ph);
+  ok(ph.sumTop < ph.cardTop, "الهاتف: «محرّر صفحة المريض» يعلو بطاقات المرضى", ph);
   ok(ph.open === false, "الهاتف: الإعدادات مطويّة افتراضياً", ph);
   ok(ph.bh <= 42 && ph.ah <= 42 && ph.bw < 170 && ph.aw < 170, "زرّا «فتح الصفحة» و«نسخ الرابط» صغيران", JSON.stringify(ph));
   await pg.click("#fu-set summary"); ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الهاتف: النقر على العنوان يفتح الإعدادات");
-  ok((await pg.locator("#fu-set").count()) === 1 && /إعدادات صفحات المتابعة/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «إعدادات صفحات المتابعة» قبل قائمة المرضى");
+  ok((await pg.locator("#fu-set").count()) === 1 && /محرّر صفحة المريض/.test(await pg.locator("#fu-set summary").innerText()), "بطاقة «محرّر صفحة المريض» قبل قائمة المرضى");
   ok((await pg.locator("#rqfu-side #fu-set").count()) === 1 && (await pg.locator("#rqfu-main .rq-card").count()) >= 2, "الإعدادات في العمود الجانبي وبطاقات المرضى في العمود الرئيسي");
-  const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 26, "26 نصاً قابلاً للتعديل", nTx);
+  const nTx = await pg.evaluate(() => document.querySelectorAll("[data-futx]").length); ok(nTx === 51, "كل نصوص الصفحة (51) قابلة للتعديل في المحرر", nTx);
   const pageKeys = [...fs.readFileSync(path.join(ROOT, "ruqya-followup/index.html"), "utf8").split("var OV = {};")[0].split("var TX = {")[1].matchAll(/(\w+): \["/g)].map((m) => m[1]).sort().join(","), panelKeys = await pg.evaluate(() => [...document.querySelectorAll("[data-futx]")].map((x) => x.getAttribute("data-futx")).sort().join(","));
   ok(pageKeys === panelKeys, "مفاتيح الإعدادات مطابقة لنصوص صفحة المريض (لا انحراف)", pageKeys.length + " vs " + panelKeys.length);
   ok(await pg.locator('[data-futx="page_title"]').inputValue() === "عنوان قديم", "النص المعدَّل الحالي يظهر في الخانة");
   await pg.locator('[data-futx="page_title"]').fill("متابعتك اليومية"); await pg.locator('[data-futx="btn_done"]').fill("أنجزتها"); await pg.locator('[data-futx="btn_post"]').fill("مؤجّلة");   // مؤجّلة = الافتراضي → لا تُحفظ
-  await pg.click('[data-rq="futxsave"]'); await pg.waitForFunction(() => /حُفظت الإعدادات/.test(document.getElementById("fu-set").innerText));
+  await pg.click('[data-rq="futxsave"]'); await pg.waitForFunction(() => /حُفظ، وتسري/.test(document.getElementById("fu-set").innerText));
   const txp = calls.find((c) => /^TX:POST/.test(c)) || "", txd = calls.find((c) => /^TX:DELETE/.test(c)) || "";
   ok(/متابعتك اليومية/.test(txp) && /أنجزتها/.test(txp) && !/مؤجّلة/.test(txp), "الحفظ يرفع المعدَّل فقط (ما طابق الافتراضي لا يُحفظ)", txp);
   ok(/btn_post/.test(txd) && !/btn_done/.test(txd), "ما رجع للافتراضي يُحذف من القاعدة", txd);
   ok(TXS.page_title === "متابعتك اليومية" && TXS.btn_done === "أنجزتها" && !("btn_post" in TXS), "الجدول المشترك صار بالقيم الجديدة (تراها كل صفحات المرضى)", JSON.stringify(TXS));
   ok(await pg.evaluate(() => document.getElementById("fu-set").open), "الإعدادات تبقى مفتوحة بعد الحفظ");
+  // محرّر الصفحة: ترتيب الأقسام والعناصر وتعديل عناوين المراحل
+  if (process.env.SHOT) { await pg.setViewportSize({ width: 1200, height: 1000 }); await pg.screenshot({ path: process.env.SHOT + "/fu-editor-desktop.png" }); await pg.locator("#rqfu-side").screenshot({ path: process.env.SHOT + "/fu-editor-side.png" }); await pg.setViewportSize({ width: 390, height: 800 }); await pg.screenshot({ path: process.env.SHOT + "/fu-editor-phone.png", fullPage: false }); }
+  const ordNow = () => pg.evaluate(() => [...document.querySelectorAll("#fu-ed .fe-sec[data-sec]")].map((x) => x.getAttribute("data-sec")).join(","));
+  ok((await ordNow()) === "head,day,stages,extras,submit,guides,history,shop", "الترتيب الافتراضي لأقسام الصفحة", await ordNow());
+  ok((await pg.locator('#fu-ed [data-fudb^="stages|"]').count()) === 9 && (await pg.locator('#fu-ed [data-fudb^="guides|"]').count()) === 6, "مراحل ومستحبات وإرشادات الصفحة تظهر في المحرر قابلة للتعديل");
+  await pg.locator('[data-futx="btn_done"]').fill("خلصتها");
+  await pg.click('[data-rq="fusec"][data-s="guides"][data-d="-1"]');
+  ok((await ordNow()) === "head,day,stages,extras,guides,submit,history,shop", "السهم ▲ ينقل قسم الإرشادات قبل زر الإنهاء", await ordNow());
+  ok(await pg.locator('[data-futx="btn_done"]').inputValue() === "خلصتها", "ما كُتب لا يضيع عند إعادة الترتيب");
+  await pg.locator('[data-fudb="stages|adhkar_am|title"]').fill("أذكار الصباح (معدّلة)");
+  await pg.click('[data-rq="fuit"][data-s="stages|adhkar_am"][data-d="-1"]');
+  ok((await pg.evaluate(() => [...document.querySelectorAll('#fu-ed [data-fudb$="|title"][data-fudb^="stages|"]')].map((x) => x.getAttribute("data-fudb").split("|")[1]).join(","))) === "adhkar_am,fajr,honey_am", "ترتيب المراحل بعد ▲");
+  ok(await pg.locator('[data-fudb="stages|adhkar_am|title"]').inputValue() === "أذكار الصباح (معدّلة)", "العنوان المعدَّل يبقى بعد الترتيب");
+  await pg.click('[data-rq="fuit"][data-s="guides|p2"][data-d="-1"]');
+  await pg.click('[data-rq="futxsave"]'); for (let i = 0; i < 60 && !calls.some((c) => /^DB:PATCH:ruqya_fu_guides:p1:\{"pos":2/.test(c)); i++) await pg.waitForTimeout(100);
+  await pg.waitForFunction(() => /حُفظ، وتسري/.test(document.getElementById("fu-set").innerText)); await pg.waitForTimeout(300);
+  ok(TXS.sec_order === "head,day,stages,extras,guides,submit,history,shop", "ترتيب الأقسام محفوظ في الجدول المشترك", TXS.sec_order);
+  const by = (k) => DB.ruqya_fu_stages.find((x) => x.key === k), gb = (k) => DB.ruqya_fu_guides.find((x) => x.key === k);
+  ok(by("adhkar_am").pos === 1 && by("fajr").pos === 2 && by("honey_am").pos === 3 && by("adhkar_am").title === "أذكار الصباح (معدّلة)", "ترتيب المراحل وعنوانها محفوظان في جدولها", JSON.stringify(DB.ruqya_fu_stages.map((x) => x.key + ":" + x.pos)));
+  ok(gb("p2").pos === 1 && gb("p1").pos === 2 && gb("f1").pos === 3 && gb("c1").pos === 4, "الإرشادات: الباقتان تبدّلتا وبقية المجموعات في مواضعها", JSON.stringify(DB.ruqya_fu_guides.map((x) => x.key + ":" + x.pos)));
+  ok(!calls.some((c) => /^DB:CONFLICT/.test(c)), "إعادة الترتيب بمرحلتين بلا تعارض في المواضع الفريدة");
+  ok(!calls.some((c) => /^DB:PATCH:ruqya_fu_extras/.test(c)), "ما لم يتغيّر لا يُكتب (المستحبات)");
+  ok((await ordNow()) === "head,day,stages,extras,guides,submit,history,shop" && (await pg.locator('#fu-ed [data-fudb^="stages|"]').first().getAttribute("data-fudb")).startsWith("stages|adhkar_am"), "المحرر يعيد قراءة الترتيب المحفوظ");
   pg.once("dialog", (d) => d.accept()); await pg.click('[data-rq="futxreset"]'); await pg.waitForFunction(() => /استُعيدت النصوص/.test(document.getElementById("fu-set").innerText));
   ok(Object.keys(TXS).length === 0, "الاستعادة تمسح كل التعديلات", JSON.stringify(TXS));
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف مع الإعدادات");

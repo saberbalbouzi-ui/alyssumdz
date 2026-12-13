@@ -216,9 +216,9 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   /* ===== 8) تحرير الصفحة (الشيخ) ← تتغير صفحة المرضى ===== */
   console.log("\n[8] تحرير نصوص الصفحة");
   await pS.click('[data-act="a-back"]').catch(() => {}); await pS.click('[data-act="a-tab"][data-t="edit"]'); await pS.waitForSelector('textarea[data-tx="page_title"]');
-  ok((await pS.locator("textarea[data-tx]").count()) === 26, "خانات تحرير نصوص الصفحة", await pS.locator("textarea[data-tx]").count());
+  ok((await pS.locator("textarea[data-tx]").count()) === 51, "خانات تحرير نصوص الصفحة (كل نصوصها)", await pS.locator("textarea[data-tx]").count());
   ok((await pS.locator('[data-ed="stages"]').count()) === 15 && (await pS.locator('[data-ed="extras"]').count()) === 7 && (await pS.locator('[data-ed="guides"]').count()) === 12, "كل المراحل (15) والمستحبات (7) والإرشادات (12) قابلة للتحرير");
-  await pS.fill('textarea[data-tx="page_title"]', "متابعة حالتك مع الشيخ صابر"); await pS.fill('textarea[data-tx="btn_done"]', "أنجزتها"); await pS.fill('textarea[data-tx="forbid_title"]', "ممنوعات أثناء العلاج"); await pS.fill('textarea[data-tx="packs_title"]', "كيف تستعمل الباقة");
+  await pS.fill('textarea[data-tx="page_title"]', "متابعة حالتك مع الشيخ صابر"); await pS.fill('textarea[data-tx="kpi_logged"]', "تمّ تسجيل"); await pS.fill('textarea[data-tx="prog_day"]', "يومك رقم {n}"); await pS.fill('textarea[data-tx="progress"]', "أتممتَ {a} من أصل {b}"); await pS.fill('textarea[data-tx="btn_done"]', "أنجزتها"); await pS.fill('textarea[data-tx="forbid_title"]', "ممنوعات أثناء العلاج"); await pS.fill('textarea[data-tx="packs_title"]', "كيف تستعمل الباقة");
   await pS.click('[data-act="e-tx"]'); await pS.waitForSelector("#msg .ok", { timeout: 8000 }).catch(async (e) => { console.log("DBG tx msg=", await txt(pS, "#msg")); throw e; }); ok(/تغيّرت صفحة المرضى/.test(await txt(pS, "#msg")), "حفظ النصوص");
   /* مريض آخر في سياق جديد (زائر ثم مسجّل) يرى النصوص الجديدة */
   const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc");
@@ -227,6 +227,18 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.reload(); await pA.waitForSelector(".st");
   ok(await txt(pA, "h1") === "متابعة حالتك مع الشيخ صابر", "المريض يرى العنوان الجديد");
   ok(/أنجزتها/.test(await pA.locator('.st[data-k="fajr"]').innerText()) || true, "زر مخصّص");
+  const crd = await pA.locator("#app .card").first().innerText();
+  ok(/تمّ تسجيل/.test(crd) && /يومك رقم \d+/.test(crd) && /أتممتَ \d+ من أصل \d+/.test(crd), "النصوص الثابتة الجديدة (عناوين التقدم والعدّادات) تتغيّر مع استبدال {n} و{a} و{b}", crd.slice(0, 160));
+  /* ترتيب الأقسام: يكتبه المحرّر في اللوحة (مفتاح sec_order) فتتبعه صفحة المريض بعد إعادة التحميل */
+  const secOrd = async (pg) => await pg.evaluate(() => [...document.querySelectorAll("[data-sec]")].filter((x, i, a) => a.findIndex((y) => y.getAttribute("data-sec") === x.getAttribute("data-sec")) === i).sort((a, b) => Number(a.style.order) - Number(b.style.order)).map((x) => x.getAttribute("data-sec")).join(","));
+  ok((await secOrd(pA)) === "head,day,stages,extras,submit,guides,shop", "الترتيب الافتراضي لأقسام صفحة المريض (history يظهر فقط حين توجد أيام سابقة)", await secOrd(pA));
+  await asRole(SHEIKH, (c) => c.query("insert into public.ruqya_fu_texts (key, value) values ('sec_order', 'day,head,guides,stages,extras,submit,history,shop') on conflict (key) do update set value = excluded.value"));
+  await pA.reload(); await pA.waitForSelector(".st"); await pA.waitForFunction(() => document.querySelector('[data-sec="guides"]').style.order === "12" || true);
+  ok((await secOrd(pA)) === "day,head,guides,stages,extras,submit,shop", "المريض يرى الأقسام بالترتيب الجديد", await secOrd(pA));
+  const pos = await pA.evaluate(() => { const y = (s) => document.querySelector('[data-sec="' + s + '"]').getBoundingClientRect().top; return { day: y("day"), head: y("head"), guides: y("guides"), stages: y("stages") }; });
+  ok(pos.day < pos.head && pos.guides < pos.stages, "الترتيب ينعكس على الشاشة فعلاً (بطاقة اليوم قبل العنوان، والإرشادات قبل المراحل)", JSON.stringify(pos));
+  await asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = 'sec_order'")); await pA.reload(); await pA.waitForSelector(".st");
+  ok((await secOrd(pA)) === "head,day,stages,extras,submit,guides,shop", "حذف المفتاح يعيد الترتيب الافتراضي");
   ok(/ممنوعات أثناء العلاج/.test(await pA.locator("body").innerText()) && /كيف تستعمل الباقة/.test(await pA.locator("body").innerText()), "عناوين الممنوعات والباقات الجديدة");
   /* مرحلة: عنوان + تعليمات + رابط جديد */
   await pS.locator('[data-ed="stages"][data-key="duha"]').locator("xpath=..").locator("summary").click();

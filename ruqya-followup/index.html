@@ -7,7 +7,7 @@
 @font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(../assets/fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{--bg:#f5f7f4;--card:#fff;--ink:#16221c;--mut:#5b6b62;--line:#dfe6e0;--g:#157a55;--gd:#0f5a3e;--ok:#e8f6ee;--okb:#2f9d6b;--wn:#fff3d6;--wnb:#d9a21b;--er:#fdeceb;--erb:#d4574d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 70px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 70px;display:flex;flex-direction:column}#app{display:contents}.wrap>#msg,.wrap>#login,.wrap>#nolink,.wrap>#unlinked,.wrap>#adm{order:1}.wrap>#so{order:99;align-self:flex-start}
 h1{font-size:1.45rem;margin:.4rem 0 .2rem;color:var(--gd)}h2{font-size:1.1rem;margin:0 0 6px;color:var(--gd)}.sub{color:var(--mut);margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 22px rgba(20,40,30,.05)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:0 16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
@@ -95,8 +95,8 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 <div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></div>
 <section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt" id="azt">الأذكار والأدعية</h2><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></section>
 <div class="wrap">
-<div class="top"><h1 id="h1t">متابعة الحالة</h1></div>
-<p class="sub" id="sub0">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
+<div class="top" data-sec="head"><h1 id="h1t">متابعة الحالة</h1></div>
+<p class="sub" id="sub0" data-sec="head">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
 <div id="msg"></div>
 <div id="login" class="card hide">
   <b id="loginHint">دخول الشيخ</b>
@@ -109,7 +109,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 <div id="unlinked" class="card hide"><b id="ult">الرابط غير صالح</b><p class="sub" id="ulb">هذا الرابط غير صحيح أو لم يعد فعّالاً. اطلب من العيادة رابط متابعتك الخاص عبر واتساب.</p></div>
 <div id="app" class="hide"></div>
 <div id="adm" class="hide"></div>
-<section class="card shop hide" id="shop" aria-label="متجر الرقية"><h2 id="shopt">متجر الرقية الشرعية</h2><p class="sub" id="shops"></p><div class="pgrid" id="pgrid"></div><p class="sub" id="shopn" style="margin-top:10px"></p></section>
+<section class="card shop hide" id="shop" data-sec="shop" aria-label="متجر الرقية"><h2 id="shopt">متجر الرقية الشرعية</h2><p class="sub" id="shops"></p><div class="pgrid" id="pgrid"></div><p class="sub" id="shopn" style="margin-top:10px"></p></section>
 <button class="out hide" id="so" type="button">تسجيل الخروج</button>
 </div>
 <div id="ov" class="ov hide" role="dialog" aria-modal="true" aria-label="تشغيل الرقية"><div class="bx"><div class="top" style="margin-bottom:8px"><b id="ovt"></b><button class="btn sm" id="ovx" type="button">إغلاق</button></div><div class="vf" id="ovf"></div><p class="sub" style="margin:8px 0 0">اضغط زر التشغيل في المشغّل. التشغيل من يوتيوب مباشرة. <a id="ovl" class="lnk" target="_blank" rel="noopener noreferrer" href="#">فتح في يوتيوب</a></p></div></div>
@@ -131,9 +131,19 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   Object.assign(TX, { shop_title: ["عنوان المتجر", "متجر الرقية الشرعية"], shop_sub: ["وصف المتجر", "منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة وأكمل طلبك دون مغادرة الصفحة، أو اطلب عبر واتساب."],
     shop_note: ["ملاحظة أسفل المتجر", "رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."], shop_ck_title: ["عنوان نافذة إتمام الطلب", "إتمام الطلب"],
     shop_ok: ["رسالة نجاح الطلب", "تم استلام طلبك. سنتصل بك هاتفياً لتأكيده وتحديد رسم التوصيل النهائي."], shop_wa: ["رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر", ""] });
-  var OV = {};
+  Object.assign(TX, { day_today: ["زر «اليوم»", "اليوم"], day_yesterday: ["زر «أمس»", "أمس"], prog_day: ["رقم اليوم من البرنامج ({n} = الرقم)", "اليوم {n} من برنامجك"], progress: ["شريط التقدم ({a} المنجَز، {b} الكل)", "أنجزتَ {a} من {b} مراحل"],
+    kpi_logged: ["عنوان «سُجّلت»", "سُجّلت"], kpi_points: ["عنوان «مجموع النقاط»", "مجموع النقاط"], kpi_score: ["عنوان «درجة اليوم»", "درجة اليوم"], readonly_msg: ["رسالة «للاطلاع فقط»", "هذا اليوم للاطلاع فقط."], resubmit_hint: ["تتمة رسالة الإرسال (للتعديل)", "يمكنك التعديل وإعادة الإرسال."],
+    time_window: ["عبارة «الوقت المناسب»", "الوقت المناسب"], opens_from: ["مرحلة لم تُفتح بعد ({n} = رقم اليوم)", "تُفتح هذه المرحلة من اليوم {n} من برنامجك."], locked_msg: ["مرحلة مقفلة", "تُفتح بعد حسم المرحلة السابقة."], btn_update: ["زر «تحديث الحالة»", "تحديث الحالة"],
+    vid_default: ["اسم زر الرقية (بلا عنوان)", "استمع"], vid_opt: ["وسم الرقية الاختيارية", "(حسب الحالة)"], hour_done: ["عبارة ساعة الإنجاز", "الساعة التي أنجزتها فيها"], hour_post: ["عبارة ساعة التأجيل", "الساعة التي ستنجزها فيها"], btn_save: ["زر «حفظ»", "حفظ"], btn_cancel: ["زر «إلغاء»", "إلغاء"],
+    cm_title: ["عنوان التعليقات", "التعليقات"], cm_none: ["عبارة «لا تعليقات»", "لا تعليقات بعد."], cm_send: ["زر «إرسال» التعليق", "إرسال"], hist_score: ["«الدرجة» في الأيام السابقة", "الدرجة"], hist_wait: ["«بانتظار المصادقة»", "بانتظار المصادقة"], hist_draft: ["«غير مرسَل»", "غير مرسَل"] });
+  var OV = {}, GREET = "";   // GREET: «مرحباً <الاسم>» تبقى فوق الوصف حتى لو وصلت النصوص بعد معلومات المريض
+  /* ترتيب أقسام الصفحة (يحرّره المالك من اللوحة): head,day,stages,extras,submit,guides,history,shop */
+  var SEC = ["head", "day", "stages", "extras", "submit", "guides", "history", "shop"];
+  function secOrder(){ var o = String(OV.sec_order || "").split(",").map(function(x){ return x.trim(); }).filter(function(x, i, a){ return SEC.indexOf(x) > -1 && a.indexOf(x) === i; }); SEC.forEach(function(x){ if(o.indexOf(x) < 0) o.push(x); }); return o; }
+  function applyOrder(){ var o = secOrder(), l = document.querySelectorAll("[data-sec]"); for(var i = 0; i < l.length; i++) l[i].style.order = String(10 + o.indexOf(l[i].getAttribute("data-sec"))); }
+  function TN(k, v){ var t = T(k); for(var x in (v || {})) t = t.split("{" + x + "}").join(String(v[x])); return t; }
   function T(k){ var v = OV[k]; return (typeof v === "string" && v.trim() !== "") ? v : TX[k][1]; }
-  function applyTexts(){ try{ shopTx(); }catch(e){}  $("h1t").textContent = T("page_title"); document.title = T("page_title") + " — الرقية الشرعية · أليسوم"; $("azt").textContent = T("az_title"); $("loginHint").textContent = T("login_hint"); $("ult").textContent = T("unlinked_title"); $("ulb").textContent = T("unlinked_body"); if(!A.adm) $("sub0").textContent = T("page_sub"); }
+  function applyTexts(){ try{ shopTx(); }catch(e){}  $("h1t").textContent = T("page_title"); document.title = T("page_title") + " — الرقية الشرعية · أليسوم"; $("azt").textContent = T("az_title"); $("loginHint").textContent = T("login_hint"); $("ult").textContent = T("unlinked_title"); $("ulb").textContent = T("unlinked_body"); if(!A.adm) $("sub0").textContent = (GREET ? GREET + ". " : "") + T("page_sub"); applyOrder(); }
   async function loadTexts(){ try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_texts", { method: "POST", headers: hdr(), body: "{}" }); if(r.ok){ var j = await r.json(); if(j && typeof j === "object") OV = j; } }catch(e){} applyTexts(); }
   var ST = { done: "تمّت", postponed: "مؤجّلة", missed: "غير منجزة" };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -193,35 +203,35 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   function addDays(day, n){ var d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
   function validVid(id){ return /^[A-Za-z0-9_-]{11}$/.test(String(id || "")); }
   function vidsHtml(s){ var v = (s.videos || []).filter(function(x){ return x && validVid(x.id); }); if(!v.length) return "";
-    return '<div class="vids">' + v.map(function(x){ return '<button type="button" class="btn sm" data-act="vid" data-id="' + esc(x.id) + '" data-t="' + esc(x.title || s.title) + '">▶ ' + esc(x.title || "استمع") + (x.optional ? " (حسب الحالة)" : "") + "</button>"; }).join("") + "</div>"; }
+    return '<div class="vids">' + v.map(function(x){ return '<button type="button" class="btn sm" data-act="vid" data-id="' + esc(x.id) + '" data-t="' + esc(x.title || s.title) + '">▶ ' + esc(x.title || T("vid_default")) + (x.optional ? " " + esc(T("vid_opt")) : "") + "</button>"; }).join("") + "</div>"; }
   function editHtml(s){
     var E = S.edit, st = E.status, lg = s.log || {};
     return '<div class="ed" id="ed"><div class="chips">' + ["done", "postponed", "missed"].map(function(k){ return '<button type="button" class="chip' + (st === k ? " on" : "") + '" data-act="pick" data-s="' + k + '">' + ST[k] + "</button>"; }).join("") + "</div>" +
-      (st === "missed" ? "" : '<div class="lbl">' + (st === "done" ? "الساعة التي أنجزتها فيها" : "الساعة التي ستنجزها فيها") + '</div><input type="time" id="edt" value="' + esc(E.time || ((st === "done" && (!hm(lg.at_time) || hm(lg.at_time) > nowHM())) ? nowHM() : (hm(lg.at_time) || nowHM()))) + '">') +
-      '<div class="acts"><button type="button" class="btn pri sm" data-act="save" data-k="' + esc(s.key) + '">حفظ</button><button type="button" class="btn sm" data-act="cancel">إلغاء</button></div></div>';
+      (st === "missed" ? "" : '<div class="lbl">' + esc(st === "done" ? T("hour_done") : T("hour_post")) + '</div><input type="time" id="edt" value="' + esc(E.time || ((st === "done" && (!hm(lg.at_time) || hm(lg.at_time) > nowHM())) ? nowHM() : (hm(lg.at_time) || nowHM()))) + '">') +
+      '<div class="acts"><button type="button" class="btn pri sm" data-act="save" data-k="' + esc(s.key) + '">' + esc(T("btn_save")) + '</button><button type="button" class="btn sm" data-act="cancel">' + esc(T("btn_cancel")) + '</button></div></div>';
   }
   function when(at){ try{ return new Date(at).toLocaleString("ar-DZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } }
   function bubbles(c, mine, can){ return c.map(function(x){ var p = x.by === "patient"; return '<div class="bb ' + (p ? "p" : "s") + '"><small>' + (p ? (mine ? "أنت" : "المريض") : (mine ? "الشيخ" : "أنت (الشيخ)")) + " · " + esc(when(x.at)) + "</small>" + esc(x.body) + (p && mine && can ? ' <button type="button" data-act="cmdel" data-id="' + esc(x.id) + '">حذف</button>' : "") + "</div>"; }).join(""); }
   function cmHtml(s, can){
-    var c = s.comments || [], open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? "التعليقات" : (can ? T("cm_new") : "التعليقات")) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
+    var c = s.comments || [], open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? T("cm_title") : (can ? T("cm_new") : T("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
     if(!open) return h;
-    h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">لا تعليقات بعد.</p>');
-    if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">إرسال</button></div>';
+    h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">' + esc(T("cm_none")) + '</p>');
+    if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">' + esc(T("cm_send")) + '</button></div>';
     return h + "</div>";
   }
   function stageHtml(s, i, can){
     var lg = s.log, locked = !lg && !s.open, cls = lg ? lg.status : (s.available && s.open ? "" : "lock"), h = '<div class="st ' + cls + '" data-k="' + esc(s.key) + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + esc(s.title);
     if(lg) h += '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>"; h += "</h3>";
-    if(s.from && s.to) h += '<p style="margin:0">الوقت المناسب: ' + esc(hm(s.from)) + " – " + esc(hm(s.to)) + "</p>";
+    if(s.from && s.to) h += '<p style="margin:0">' + esc(T("time_window")) + ': ' + esc(hm(s.from)) + " – " + esc(hm(s.to)) + "</p>";
     if(s.body) h += "<p>" + esc(s.body) + "</p>";
-    if(!s.available) return h + '<p>تُفتح هذه المرحلة من اليوم ' + esc(s.from_day) + " من برنامجك.</p></div></div>";
-    if(locked) h += "<p>تُفتح بعد حسم المرحلة السابقة.</p>";
+    if(!s.available) return h + "<p>" + esc(TN("opens_from", { n: s.from_day })) + "</p></div></div>";
+    if(locked) h += "<p>" + esc(T("locked_msg")) + "</p>";
     else{
       h += vidsHtml(s);
       if(can){
         if(S.edit && S.edit.key === s.key) h += editHtml(s);
         else if(!lg) h += '<div class="acts"><button type="button" class="btn dn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="done">' + esc(T("btn_done")) + '</button><button type="button" class="btn po sm" data-act="open" data-k="' + esc(s.key) + '" data-s="postponed">' + esc(T("btn_post")) + '</button><button type="button" class="btn ms sm" data-act="open" data-k="' + esc(s.key) + '" data-s="missed">' + esc(T("btn_miss")) + '</button></div>';
-        else h += '<div class="acts"><button type="button" class="btn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="' + esc(lg.status) + '">تحديث الحالة</button></div>';
+        else h += '<div class="acts"><button type="button" class="btn sm" data-act="open" data-k="' + esc(s.key) + '" data-s="' + esc(lg.status) + '">' + esc(T("btn_update")) + '</button></div>';
       }
     }
     return h + cmHtml(s, can) + "</div></div>";
@@ -235,20 +245,20 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
   }
   function render(){
     readDrafts(); var d = S.d, can = !!d.editable, av = d.stages.filter(function(s){ return s.available; }), nd = av.filter(function(s){ return s.log && s.log.status === "done"; }).length, nl = av.filter(function(s){ return s.log; }).length, pct = av.length ? Math.round(nd * 100 / av.length) : 0;
-    var h = '<div class="card"><div class="top"><div><b style="font-size:1.1rem">' + esc(dayTxt(d.day)) + '</b><div class="sub" style="margin:0">اليوم ' + esc(d.prog_day) + " من برنامجك</div></div><div class=\"chips\">" +
-      '<button type="button" class="chip' + (d.day === d.today ? " on" : "") + '" data-act="day" data-d="' + esc(d.today) + '">اليوم</button><button type="button" class="chip' + (d.day === addDays(d.today, -1) ? " on" : "") + '" data-act="day" data-d="' + esc(addDays(d.today, -1)) + '">أمس</button></div></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="sub" style="margin:0">أنجزتَ ' + nd + " من " + av.length + " مراحل</div>" +
-      '<div class="kpis"><div class="kpi"><b>' + nl + "/" + av.length + '</b><small>سُجّلت</small></div><div class="kpi"><b>' + esc(d.points_total) + '</b><small>مجموع النقاط</small></div><div class="kpi"><b>' + (d.status === "approved" ? esc(d.score) : "—") + "</b><small>درجة اليوم</small></div></div>";
+    var h = '<div class="card" data-sec="day"><div class="top"><div><b style="font-size:1.1rem">' + esc(dayTxt(d.day)) + '</b><div class="sub" style="margin:0">' + esc(TN("prog_day", { n: d.prog_day })) + "</div></div><div class=\"chips\">" +
+      '<button type="button" class="chip' + (d.day === d.today ? " on" : "") + '" data-act="day" data-d="' + esc(d.today) + '">' + esc(T("day_today")) + '</button><button type="button" class="chip' + (d.day === addDays(d.today, -1) ? " on" : "") + '" data-act="day" data-d="' + esc(addDays(d.today, -1)) + '">' + esc(T("day_yesterday")) + '</button></div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="sub" style="margin:0">' + esc(TN("progress", { a: nd, b: av.length })) + "</div>" +
+      '<div class="kpis"><div class="kpi"><b>' + nl + "/" + av.length + '</b><small>' + esc(T("kpi_logged")) + '</small></div><div class="kpi"><b>' + esc(d.points_total) + '</b><small>' + esc(T("kpi_points")) + '</small></div><div class="kpi"><b>' + (d.status === "approved" ? esc(d.score) : "—") + "</b><small>" + esc(T("kpi_score")) + "</small></div></div>";
     if(d.status === "approved") h += '<div class="sc"><div class="n">' + esc(d.score) + '</div><div><b>' + esc(T("approved_title")) + '</b>' + (d.sheikh_note ? '<div style="white-space:pre-wrap">' + esc(d.sheikh_note) + "</div>" : "") + "</div></div>";
-    else if(d.status === "submitted") h += '<div class="msg inf">' + esc(T("submitted_msg")) + (can ? " يمكنك التعديل وإعادة الإرسال." : "") + "</div>";
-    else if(!can) h += '<div class="msg inf">هذا اليوم للاطلاع فقط.</div>';
+    else if(d.status === "submitted") h += '<div class="msg inf">' + esc(T("submitted_msg")) + (can ? " " + esc(T("resubmit_hint")) : "") + "</div>";
+    else if(!can) h += '<div class="msg inf">' + esc(T("readonly_msg")) + '</div>';
     h += "</div>";
-    var last = "", n = 0; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + esc(s.grp) + "</div>"; } h += stageHtml(s, i, can); n++; });
-    if((d.extras || []).length){ h += '<div class="card"><h2>' + esc(T("extras_title")) + '</h2><p class="sub" style="margin:0 0 4px">' + esc(T("extras_sub")) + '</p>' + d.extras.map(function(x){ return '<label class="ex"><input type="checkbox" data-act="extra" data-k="' + esc(x.key) + '"' + (x.on ? " checked" : "") + (can ? "" : " disabled") + '><span><b>' + esc(x.title) + "</b>" + (x.body ? "<small>" + esc(x.body) + "</small>" : "") + "</span></label>"; }).join("") + "</div>"; }
-    if(can && d.status !== "approved") h += '<button type="button" class="btn pri blk" data-act="submit">' + esc(d.status === "submitted" ? T("resubmit") : T("submit")) + "</button>";
-    h += guidesHtml(d.guides || []);
-    if((d.history || []).length){ h += '<div class="card"><h2>' + esc(T("hist_title")) + '</h2><div class="hs">' + d.history.map(function(x){ return '<button type="button" data-act="day" data-d="' + esc(x.day) + '">' + esc(dayTxt(x.day)) + "<small>" + (x.status === "approved" ? "الدرجة " + esc(x.score) : x.status === "submitted" ? "بانتظار المصادقة" : "غير مرسَل") + "</small></button>"; }).join("") + "</div></div>"; }
-    $("app").innerHTML = h; $("app").classList.remove("hide");
+    var last = "", n = 0; h += '<div data-sec="stages">'; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + esc(s.grp) + "</div>"; } h += stageHtml(s, i, can); n++; }); h += "</div>";
+    if((d.extras || []).length){ h += '<div class="card" data-sec="extras"><h2>' + esc(T("extras_title")) + '</h2><p class="sub" style="margin:0 0 4px">' + esc(T("extras_sub")) + '</p>' + d.extras.map(function(x){ return '<label class="ex"><input type="checkbox" data-act="extra" data-k="' + esc(x.key) + '"' + (x.on ? " checked" : "") + (can ? "" : " disabled") + '><span><b>' + esc(x.title) + "</b>" + (x.body ? "<small>" + esc(x.body) + "</small>" : "") + "</span></label>"; }).join("") + "</div>"; }
+    if(can && d.status !== "approved") h += '<div data-sec="submit"><button type="button" class="btn pri blk" data-act="submit">' + esc(d.status === "submitted" ? T("resubmit") : T("submit")) + "</button></div>";
+    h += '<div data-sec="guides">' + guidesHtml(d.guides || []) + "</div>";
+    if((d.history || []).length){ h += '<div class="card" data-sec="history"><h2>' + esc(T("hist_title")) + '</h2><div class="hs">' + d.history.map(function(x){ return '<button type="button" data-act="day" data-d="' + esc(x.day) + '">' + esc(dayTxt(x.day)) + "<small>" + (x.status === "approved" ? esc(T("hist_score")) + " " + esc(x.score) : x.status === "submitted" ? esc(T("hist_wait")) : esc(T("hist_draft"))) + "</small></button>"; }).join("") + "</div></div>"; }
+    $("app").innerHTML = h; $("app").classList.remove("hide"); applyOrder();
   }
   async function loadDay(day){ try{ S.d = await rpc("ruqya_fu_state", { p_day: day || null }); S.day = S.d.day; S.edit = null; render(); }catch(e){ var m = String(e && e.message || e); if(m === "not_found"){ $("app").classList.add("hide"); $("unlinked").classList.remove("hide"); } else msg(errTxt(e), "err"); } }
   async function act(fn){ if(S.busy) return; S.busy = true; msg(""); try{ var r = await fn(); if(r && r.stages){ S.d = r; S.edit = null; render(); } }catch(e){ msg(errTxt(e), "err"); } S.busy = false; }
@@ -405,7 +415,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
       $("so").classList.add("hide");
-      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name) $("sub0").textContent = "مرحباً " + inf.name + ". برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة."; }catch(e){}
+      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name){ GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
       await loadDay(""); return;
     }
     $("nolink").classList.remove("hide");
