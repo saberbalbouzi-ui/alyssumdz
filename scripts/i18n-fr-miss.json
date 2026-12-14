@@ -3140,5 +3140,20 @@
  "أُرسلت هذه الطلبات وسجّلت الشركة أرقام تتبّعها، لكن": "Ces commandes ont été envoyées et la société a enregistré leurs numéros de suivi, mais",
  "لم تظهر لها حالة": "aucun statut ne s'affiche pour elles",
  "بعد (قد تنتظر تأكيد فريقها):": "pour l'instant (elles attendent peut-être la confirmation de son équipe) :",
- "سيُعاد فحصها تلقائياً مع كل تحديث لحالات الشحن، ويظهر تنبيه «لا حالة من الشركة» إن طال الانتظار.": "Elles seront revérifiées automatiquement à chaque actualisation des statuts d'expédition, et l'alerte « Aucun statut de la société » s'affichera si l'attente se prolonge."
+ "سيُعاد فحصها تلقائياً مع كل تحديث لحالات الشحن، ويظهر تنبيه «لا حالة من الشركة» إن طال الانتظار.": "Elles seront revérifiées automatiquement à chaque actualisation des statuts d'expédition, et l'alerte « Aucun statut de la société » s'affichera si l'attente se prolonge.",
+ "الطلب الأصلي المُسلَّم (يُملأ منه الزبون)": "Commande initiale livrée (le client en est repris)",
+ "— اختر الطلب الأصلي —": "— Choisir la commande initiale —",
+ "لا طلب مُسلَّم مُرسَل عبر WeCan في اللوحة بعد: أدخل بيانات الزبون يدوياً.": "Aucune commande livrée envoyée via WeCan dans le panneau : saisissez les données du client manuellement.",
+ "WeCan تنشئ طردين: الجديد (قابل للطباعة) وطرد استرجاع القطعة من الزبون (ECH، غير قابل للطباعة)": "WeCan crée deux colis : le nouveau (imprimable) et le colis de récupération de l'article chez le client (ECH, non imprimable)",
+ "⚠️ اختر الطلب الأصلي المُسلَّم للاستبدال (WeCan تشترطه)": "⚠️ Choisissez la commande initiale livrée pour l'échange (exigé par WeCan)",
+ "🔄 استبدال WeCan يُنشأ من لوحتهم": "🔄 L'échange WeCan se crée depuis leur tableau de bord",
+ "📋 نسخ الملخص": "📋 Copier le résumé",
+ "✅ نُسخ الملخص": "✅ Résumé copié",
+ "لم يُرسَل الطلب": "La commande n'a pas été envoyée :",
+ ": الاستبدال عند WeCan مسار مستقل يتطلب طلباً أصلياً مُسلَّماً، وإرسال خانة الاستبدال بلا طلب أصلي لا يُنشئ استبدالاً فعلياً. أنشِئه من لوحتهم (": ": l'échange chez WeCan est un parcours distinct qui exige une commande initiale livrée ; envoyer la case échange sans commande initiale ne crée pas un vrai échange. Créez-le depuis leur tableau de bord (",
+ ") بهذه البيانات:": ") avec ces données :",
+ "ينشئ عندهم طردين:": "Cela crée deux colis chez eux :",
+ "(الجديد، قابل للطباعة) و": "(le nouveau, imprimable) et",
+ "(استرجاع القطعة من الزبون، غير قابل للطباعة). بعد إنشائه اربط رقم": "(récupération de l'article chez le client, non imprimable). Après sa création, liez le numéro",
+ "بهذا الطلب من «ربط برقم التتبع».": "à cette commande via « Lier un numéro de suivi »."
 }
