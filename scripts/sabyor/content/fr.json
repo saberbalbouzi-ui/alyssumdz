@@ -840,7 +840,7 @@
         "cap": "Le formulaire de commande sur téléphone"
       },
       "landing": {
-        "alt": "Une vraie page de vente sur mobile : offre spéciale, grand titre d’une seule couleur, flacon de sérum détouré et bouton « Commander maintenant »",
+        "alt": "Une vraie page de vente sur mobile : grand titre, texte court, bouton « Commander » et prix bien visible",
         "cap": "Une vraie page de vente"
       }
     },

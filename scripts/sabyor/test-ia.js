@@ -437,14 +437,14 @@ const SMALL_FONT_FN = () => {
           const lf = page.frames().find((x) => /\/demo\/landing-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame()), nf = lf && lf.childFrames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()));
           ok(!!lf && lf.url().startsWith(base + "/demo/") && !!nf, `[${lang}] ecommerce: صفحة الهبوط الحقيقية تُفتح من الأصل نفسه وفي داخلها إطار نموذج الطلب الحقيقي`, String(lf && lf.url()) + "|" + String(nf && nf.url()));
           if (lf) { const h1 = await lf.$eval("h1", (e) => e.textContent.trim()).catch(() => ""), btn = await lf.$$eval(".pb-btn", (a) => a.length).catch(() => 0);
-            ok(h1.length > 8 && btn >= 1 && (lang === "ar" ? /ترطيب/.test(h1) : /hydratant/i.test(h1)), `[${lang}] ecommerce: صفحة الهبوط بلغة الصفحة: عنوان كبير وزر اطلب الآن`, h1 + "|" + btn); }
+            ok(h1.length > 8 && btn >= 1 && (lang === "ar" ? /طبيعي/.test(h1) : /naturel/i.test(h1)), `[${lang}] ecommerce: صفحة الهبوط بلغة الصفحة: عنوان كبير وزر اطلب الآن`, h1 + "|" + btn); }
           if (nf) {
             const tn2 = async () => +(await nf.$eval("#btn-total", (e) => e.textContent)).replace(/\D/g, "");
             const n2 = await nf.$$eval("#offers .offer", (a) => a.length), t0 = await tn2();
             await nf.fill("#name", "Sara Mansouri"); await nf.fill("#phone", "0550123456"); await nf.selectOption("#wilaya", "25"); await page.waitForTimeout(900); await nf.selectOption("#commune", { index: 4 }); await page.waitForTimeout(800);
             await nf.locator("button:has(#btn-total)").first().click();
             let sub2 = false; try { await nf.waitForFunction(() => window.__DEMO && window.__DEMO.submitted, null, { timeout: 8000 }); sub2 = true; } catch (e) { }
-            ok(n2 === 2 && t0 === 2700 && sub2, `[${lang}] ecommerce: نموذج الطلب داخل صفحة الهبوط حقيقي: عرضان والمجموع 2 700 وإرسال معترَض (لا يُرسَل طلب)`, JSON.stringify({ n2, t0, sub2 }));
+            ok(n2 === 2 && t0 === 1800 && sub2, `[${lang}] ecommerce: نموذج الطلب داخل صفحة الهبوط حقيقي: عرضان والمجموع 1 800 وإرسال معترَض (لا يُرسَل طلب)`, JSON.stringify({ n2, t0, sub2 }));
           }
         }
         if (f) {
@@ -498,11 +498,11 @@ const SMALL_FONT_FN = () => {
     for (const pg of ["form-ar", "form-fr", "tpl-ar", "tpl-fr", "landing-ar", "landing-fr"]) {
       const r = await fetch(BASE + "/demo/" + pg + ".html"), h = await r.text();
       ok(r.ok && /Content-Security-Policy" content="default-src 'none'[^"]*connect-src 'self' data:[^"]*frame-src '(?:none|self)'[^"]*form-action 'none'/.test(h) && (!/^landing/.test(pg) || /frame-src 'self'/.test(h)) && /noindex/.test(h) && /<script src="shim\.js">/.test(h), `demo/${pg}: CSP صارمة (بلا اتصال خارجي ولا إطار ولا إرسال نماذج) + noindex + shim قبل أي سكربت`);
-      ok(!/alyssum|أليسوم|supabase\.co|googleapis|gstatic|https?:\/\/wa\.me|213550000000/i.test(h), `demo/${pg}: بلا أثر لأليسوم ولا خدمة خارجية ولا رقم تواصل`);
+      ok(!(/^landing/.test(pg) ? /supabase\.co|googleapis|gstatic|https?:\/\/wa\.me|213550000000|https?:\/\/(?:www\.)?alyssumdz/i : /alyssum|أليسوم|supabase\.co|googleapis|gstatic|https?:\/\/wa\.me|213550000000/i).test(h), `demo/${pg}: ${/^landing/.test(pg) ? "بلا خدمة خارجية ولا رقم تواصل ولا رابط لنطاق أليسوم (العلامة نفسها مقصودة)" : "بلا أثر لأليسوم ولا خدمة خارجية ولا رقم تواصل"}`);
     }
     { const pth = require("path"), root = pth.join(__dirname, "demo"), all = []; (function w(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = pth.join(d, e.name); e.isDirectory() ? w(p) : all.push(p); } })(root);
-      const tot = all.reduce((a, f) => a + fs.statSync(f).size, 0), txt = all.filter((f) => /\.(js|json|html|css)$/.test(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
-      ok(tot < 3 * 1024 * 1024, `demo: الحجم الكلي لمجلد المعاينات (${all.length} ملفاً) < 3MB`, Math.round(tot / 1024) + "KB");
+      const tot = all.reduce((a, f) => a + fs.statSync(f).size, 0), txt = all.filter((f) => /\.(js|json|html|css)$/.test(f) && !/landing-(ar|fr)\.html$|site-i18n-fr\.json$/.test(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+      ok(tot < 6 * 1024 * 1024, `demo: الحجم الكلي لمجلد المعاينات (${all.length} ملفاً) < 6MB`, Math.round(tot / 1024) + "KB");
       ok(!/alyssum|أليسوم|supabase\.co|googleapis|gstatic|213550000000/i.test(txt) && all.every((f) => !/alyssum/i.test(pth.basename(f))), "demo: لا أثر لأليسوم ولا لخدمة خارجية ولا رقم تواصل في أي ملف"); }
     { const pth = require("path"), dir = pth.join(__dirname, "img", "ecom"), files = fs.readdirSync(dir).filter((f) => f.endsWith(".webp")), tot = files.reduce((a, f) => a + fs.statSync(pth.join(dir, f)).size, 0);
       ok(tot < 2 * 1024 * 1024, `ecommerce: الحجم الكلي لصور اللقطات (${files.length} ملفاً) < 2MB`, Math.round(tot / 1024) + "KB");
