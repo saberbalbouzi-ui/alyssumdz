@@ -3163,5 +3163,19 @@
  "رُفض الطلب. الردّ أعلاه يبيّن الحقل الناقص أو غير المقبول فأرسله لي لتصحيح الإرسال.": "Demande refusée. La réponse ci-dessus indique le champ manquant ou refusé : envoyez-la-moi pour corriger l'envoi.",
  "تعذّر العثور على الطلب الأصلي ": "Commande d'origine introuvable chez WeCan : ",
  "رُبط الرقم ": "Numéro lié : ",
- "⚠️ أنشأت WeCan طلباً لكنه ليس من نوع «استبدال»": "⚠️ WeCan a créé une commande qui n'est pas de type « échange »"
+ "⚠️ أنشأت WeCan طلباً لكنه ليس من نوع «استبدال»": "⚠️ WeCan a créé une commande qui n'est pas de type « échange »",
+ "➕ طلب جديد": "➕ Nouvelle commande",
+ "طلب عادي لزبون جديد": "Commande ordinaire pour un nouveau client",
+ "🔄 طلب استبدال": "🔄 Commande d'échange",
+ "اختر الطلب المُسلَّم المُسترجَع أولاً ثم أضف الطلب الجديد": "Choisissez d'abord la commande livrée à récupérer, puis ajoutez la nouvelle commande",
+ "يُنشئ بوردرو ثانياً لاسترجاع القطعة من الزبون": "Crée un second bordereau pour récupérer la pièce chez le client",
+ "الطلب الأصلي (المُسلَّم)": "Commande initiale (livrée)",
+ "طلبات مُسلَّمة. اختيار أحدها يملأ بيانات الزبون.": "Commandes livrées. En sélectionner une remplit les coordonnées du client.",
+ "🔄 الاستبدال": "🔄 Échange",
+ "اختر الطلب المُسلَّم الذي يستبدله الزبون": "Choisissez la commande livrée que le client échange",
+ "المنتجات المراد استرجاعها (اختياري)": "Produits à récupérer (facultatif)",
+ "ما يستلمه المندوب من الزبون. إن تُرك فارغاً تُستعمل منتجات الطلب الأصلي.": "Ce que le livreur récupère. Si ce champ est vide, les articles de la commande initiale sont utilisés.",
+ "القطعة التي تُسترجع من الزبون.": "La pièce récupérée chez le client.",
+ "المنتج الجديد": "Nouveau produit",
+ "منتجات الطلب الأصلي": "Articles de la commande initiale"
 }

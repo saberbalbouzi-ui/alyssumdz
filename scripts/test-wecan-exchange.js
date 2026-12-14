@@ -19,9 +19,13 @@ const { chromium, devices } = require("playwright");
     /* 1) النموذج */
     ManualOrder.open({ mode: "copy", order: Admin.orders[3] }); await sl(800);
     const $ = id => document.getElementById(id), xch = $("mo-xch"); out.hasXch = !!xch;
+    { const bs = [...document.querySelectorAll("#mo-xt [data-xt]")], card = $("mo-xchw"), nm = $("mo-name"), first = document.querySelector("#mo-bg .modal h3");
+      out.ui = { btns: bs.map(b => b.dataset.xt), hiddenAtStart: card.classList.contains("hidden"), cardBeforeCustomer: !!(card.compareDocumentPosition(nm) & Node.DOCUMENT_POSITION_FOLLOWING), chooserBeforeCard: !!(document.getElementById("mo-xt").compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING), oldRowGone: !document.querySelector("#mo-bg [id=mo-xch][type=checkbox]:not([hidden])") };
+      bs[1].click(); await sl(100); out.ui.afterX = { shown: !card.classList.contains("hidden"), on: bs[1].classList.contains("on") && !bs[0].classList.contains("on"), checked: xch.checked, ttl: first.textContent, prod: $("mo-prodt").textContent, selBeforeCustomer: !!($("mo-xcho").compareDocumentPosition(nm) & Node.DOCUMENT_POSITION_FOLLOWING) };
+      bs[0].click(); await sl(100); out.ui.afterN = { hidden: card.classList.contains("hidden"), checked: xch.checked, ttl: first.textContent, prod: $("mo-prodt").textContent }; }
     if (xch) { xch.checked = true; xch.onchange(); }
     const sel = $("mo-xcho"); out.sel = !!sel; out.opts = sel ? [...sel.options].map(o => o.textContent) : [];
-    if (sel) { sel.value = "D1"; sel.onchange(); await sl(600); out.filled = { name: $("mo-name").value, phone: $("mo-phone").value, wil: $("mo-wil").value, com: $("mo-com").value, xcht: $("mo-xcht").value }; }
+    if (sel) { sel.value = "D1"; sel.onchange(); await sl(600); out.filled = { name: $("mo-name").value, phone: $("mo-phone").value, wil: $("mo-wil").value, com: $("mo-com").value, xcht: $("mo-xcht").value, ph: $("mo-xcht").placeholder }; }
     /* الحفظ بلا اختيار أصلي مرفوض */
     if (sel) { sel.value = ""; $("mo-xcht").value = "قطعة"; await sl(300); $("mo-save").click(); await sl(600); out.err = ($("mo-err") || {}).textContent || ""; }
     const bgm = document.querySelector(".modal-bg.open"); if (bgm) bgm.remove();
@@ -44,7 +48,9 @@ const { chromium, devices } = require("playwright");
     return out;
   });
   t("خانة استبدال WeCan تعرض قائمة «الطلب الأصلي» بالمُسلَّمة عبر WeCan فقط (لا ياليدين)", r.hasXch && r.sel && r.opts.length === 2 && /WS-ALY-jGne2EBV/.test(r.opts[1]), r.opts);
-  t("اختيار الأصلي يملأ الاسم والهاتف والولاية ويقترح القطعة المرتجعة", r.filled && r.filled.name === "عبد الغني" && r.filled.phone === "0659073414" && r.filled.wil === "Alger" && /عسل/.test(r.filled.xcht), r.filled);
+  t("الشكل كواجهة WeCan: خياران «طلب جديد» و«طلب استبدال» في أعلى النموذج، وبطاقة الاستبدال (القائمة أولاً) قبل بيانات الزبون ومخفية افتراضياً", JSON.stringify(r.ui.btns) === '["new","xch"]' && r.ui.hiddenAtStart && r.ui.cardBeforeCustomer && r.ui.chooserBeforeCard && r.ui.oldRowGone, r.ui);
+  t("اختيار «طلب استبدال» يُظهر البطاقة ويغيّر العنوان إلى «المنتج الجديد»، والرجوع لـ«طلب جديد» يخفيها ويعيد العناوين", r.ui.afterX.shown && r.ui.afterX.on && r.ui.afterX.checked && /استبدال/.test(r.ui.afterX.ttl) && r.ui.afterX.prod === "المنتج الجديد" && r.ui.afterX.selBeforeCustomer && r.ui.afterN.hidden && !r.ui.afterN.checked && !/استبدال/.test(r.ui.afterN.ttl) && r.ui.afterN.prod === "المنتجات", r.ui);
+  t("اختيار الأصلي يملأ الاسم والهاتف والولاية، و«المنتجات المراد استرجاعها» اختيارية (تبقى فارغة ويظهر منتج الأصلي مقترحاً)", r.filled && r.filled.name === "عبد الغني" && r.filled.phone === "0659073414" && r.filled.wil === "Alger" && r.filled.xcht === "" && /عسل/.test(r.filled.ph), r.filled);
   t("الحفظ بلا طلب أصلي مرفوض برسالة واضحة", /اختر الطلب الأصلي/.test(r.err || ""), r.err);
   const okp = r.ok.posts[0] && r.ok.posts[0].body && r.ok.posts[0].body.data && r.ok.posts[0].body.data.attributes;
   t("نجاح: يبحث عن الأصلي ثم يرسل POST /orders بـorder_type=exchange وoriginal_order=UUID وproduct_to_collect", r.ok.ok === true && r.ok.posts.length === 1 && /\/orders$/.test(r.ok.posts[0].url) && okp && okp.order_type === "exchange" && okp.original_order === "u-1" && okp.product_to_collect === "عسل قديم" && okp.total_amount === 2000, r.ok);
