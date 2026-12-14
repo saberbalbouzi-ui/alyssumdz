@@ -25,10 +25,20 @@ const { chromium, devices } = require("playwright");
     /* الحفظ بلا اختيار أصلي مرفوض */
     if (sel) { sel.value = ""; $("mo-xcht").value = "قطعة"; await sl(300); $("mo-save").click(); await sl(600); out.err = ($("mo-err") || {}).textContent || ""; }
     const bgm = document.querySelector(".modal-bg.open"); if (bgm) bgm.remove();
-    /* 2) الإرسال: استبدال WeCan لا يُرسل */
-    let calls = 0; Admin.courierFetch = async () => { calls++; return { ok: true, status: 200, text: "{}" }; };
+    /* 2) الإرسال: إنشاء الاستبدال آلياً عبر الواجهة (بمحاكاة ردود WeCan) */
+    const saved = []; Admin.saveTracking = (o, c, tk) => saved.push(c + ":" + tk); Admin.setShipRaw = () => { };
+    let calls = 0, posts = [], mode = "ok"; const J = (o, st = 200) => ({ ok: st < 300, status: st, text: JSON.stringify(o) });
+    Admin.courierFetch = async req => {
+      calls++;
+      if (req.method === "GET" && /filter%5Bsearch%5D/.test(req.url)) return mode === "noorig" ? J({ data: [] }) : J({ data: [{ id: "u-1", attributes: { uuid: "u-1", tracking_number: "WS-ALY-jGne2EBV" } }] });
+      if (req.method === "GET") return J({}, 404);
+      if (req.method === "POST") { posts.push({ url: req.url, body: JSON.parse(req.body) }); const at = mode === "ok" ? { order_type: "exchange", original_order_id: 7, order_number: "WS-ALY-NEW123" } : mode === "plain" ? { order_type: "normal", order_number: "WS-ALY-ZZZ" } : null; return mode === "reject" ? J({ message: "The product to collect field is required.", errors: { shipping_option: ["required"] } }, 422) : J({ data: { id: "n-1", attributes: at } }, 201); }
+      return J({});
+    };
     Admin.deliveryCfg = Object.assign({}, Admin.deliveryCfg, { wecan: Object.assign({}, (Admin.deliveryCfg || {}).wecan, { enabled: true }) });
-    N.length = 0; out.sendX = await Admin._sendOrderToDelivery(2, "wecan"); out.callsX = calls; out.noticeX = N[0] || null;
+    const run = async m => { mode = m; N.length = 0; calls = 0; posts = []; saved.length = 0; const ok = await Admin._sendOrderToDelivery(2, "wecan"); return { ok, calls, posts: posts.slice(), saved: saved.slice(), n: N.map(x => x.ti + " | " + x.h).join(" ## ") }; };
+    out.ok = await run("ok"); out.rej = await run("reject"); out.plain = await run("plain"); out.noorig = await run("noorig");
+    out.sendX = out.ok.ok; out.callsX = out.ok.calls; out.noticeX = null;
     /* 3) طلب عادي لا يُمنع بسبب الاستبدال (لا يصل لحاجز الاستبدال) */
     N.length = 0; calls = 0; try { await Admin._sendOrderToDelivery(3, "wecan"); } catch (e) { } out.normalNoticeIsXch = N.some(n => /استبدال WeCan/.test(n.ti));
     return out;
@@ -36,7 +46,12 @@ const { chromium, devices } = require("playwright");
   t("خانة استبدال WeCan تعرض قائمة «الطلب الأصلي» بالمُسلَّمة عبر WeCan فقط (لا ياليدين)", r.hasXch && r.sel && r.opts.length === 2 && /WS-ALY-jGne2EBV/.test(r.opts[1]), r.opts);
   t("اختيار الأصلي يملأ الاسم والهاتف والولاية ويقترح القطعة المرتجعة", r.filled && r.filled.name === "عبد الغني" && r.filled.phone === "0659073414" && r.filled.wil === "Alger" && /عسل/.test(r.filled.xcht), r.filled);
   t("الحفظ بلا طلب أصلي مرفوض برسالة واضحة", /اختر الطلب الأصلي/.test(r.err || ""), r.err);
-  t("إرسال استبدال WeCan: لا طلب إلى الشركة، يُعرض ملخص للنسخ باسم الأصلي والقطعة المرتجعة", r.sendX === false && r.callsX === 0 && r.noticeX && /استبدال WeCan/.test(r.noticeX.ti) && /WS-ALY-jGne2EBV/.test(r.noticeX.h) && /عسل قديم/.test(r.noticeX.h) && /ECH-ALY/.test(r.noticeX.h) && !/NaN/.test(r.noticeX.h), r.noticeX);
+  const okp = r.ok.posts[0] && r.ok.posts[0].body && r.ok.posts[0].body.data && r.ok.posts[0].body.data.attributes;
+  t("نجاح: يبحث عن الأصلي ثم يرسل POST /orders بـorder_type=exchange وoriginal_order=UUID وproduct_to_collect", r.ok.ok === true && r.ok.posts.length === 1 && /\/orders$/.test(r.ok.posts[0].url) && okp && okp.order_type === "exchange" && okp.original_order === "u-1" && okp.product_to_collect === "عسل قديم" && okp.total_amount === 2000, r.ok);
+  t("نجاح: يربط رقم الطلب الجديد ولا يمرّ على /parcels", JSON.stringify(r.ok.saved) === '["wecan:WS-ALY-NEW123"]' && !r.ok.posts.some(x => /parcels/.test(x.url)), r.ok);
+  t("رفض 422: لا يربط رقماً، ويعرض الردّ الخام مع الملخص اليدوي", r.rej.ok === false && r.rej.saved.length === 0 && /422/.test(r.rej.n) && /product to collect/.test(r.rej.n) && /استبدال WeCan/.test(r.rej.n), r.rej);
+  t("طلب أُنشئ لكنه ليس exchange: لا يُربط ويُحذَّر بحذفه", r.plain.ok === false && r.plain.saved.length === 0 && /احذفه/.test(r.plain.n), r.plain);
+  t("الأصل غير موجود عند WeCan: لا POST أبداً", r.noorig.ok === false && r.noorig.posts.length === 0 && /تعذّر العثور/.test(r.noorig.n), r.noorig);
   t("الطلب العادي لا يُحجب بحاجز الاستبدال", r.normalNoticeIsXch === false, r);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

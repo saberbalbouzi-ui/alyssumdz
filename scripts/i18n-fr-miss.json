@@ -3155,5 +3155,13 @@
  "ينشئ عندهم طردين:": "Cela crée deux colis chez eux :",
  "(الجديد، قابل للطباعة) و": "(le nouveau, imprimable) et",
  "(استرجاع القطعة من الزبون، غير قابل للطباعة). بعد إنشائه اربط رقم": "(récupération de l'article chez le client, non imprimable). Après sa création, liez le numéro",
- "بهذا الطلب من «ربط برقم التتبع».": "à cette commande via « Lier un numéro de suivi »."
+ "بهذا الطلب من «ربط برقم التتبع».": "à cette commande via « Lier un numéro de suivi ».",
+ "⏳ جارِ إنشاء طلب الاستبدال #": "⏳ Création de la commande d'échange #",
+ "🔄 أُنشئ استبدال WeCan للطلب ": "🔄 Échange WeCan créé pour la commande ",
+ "محاولة الإنشاء الآلي لم تكتمل:": "La création automatique n'a pas abouti :",
+ "ردّ WeCan: ": "Réponse WeCan : ",
+ "رُفض الطلب. الردّ أعلاه يبيّن الحقل الناقص أو غير المقبول فأرسله لي لتصحيح الإرسال.": "Demande refusée. La réponse ci-dessus indique le champ manquant ou refusé : envoyez-la-moi pour corriger l'envoi.",
+ "تعذّر العثور على الطلب الأصلي ": "Commande d'origine introuvable chez WeCan : ",
+ "رُبط الرقم ": "Numéro lié : ",
+ "⚠️ أنشأت WeCan طلباً لكنه ليس من نوع «استبدال»": "⚠️ WeCan a créé une commande qui n'est pas de type « échange »"
 }
