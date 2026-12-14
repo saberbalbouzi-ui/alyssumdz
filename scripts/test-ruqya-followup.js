@@ -391,7 +391,10 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(!/أنجزتها بعد الشروق/.test(await pB2.locator("body").innerText()), "تعليق المريض أ لا يظهر في صفحة ب");
   const xs = await pB2.evaluate(async (tk) => { const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/rpc/ruqya_fu_admin_cases", { method: "POST", headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" }, body: "{}" }); return r.status; });
   ok(xs >= 400, "صاحب الرابط لا يستدعي قائمة الحالات (للشيخ فقط)", xs);
-  await pS.goto(URL_ + "?c=" + TOK_A); await pS.waitForSelector('textarea[id^="rp-"]');
+  /* مدير مسجَّل يفتح رابط المريض نفسه (بلا s=1): يرى صفحة المريض لا وضع الشيخ */
+  await pS.goto(URL_ + "?c=" + TOK_A); await pS.waitForSelector(".st");
+  ok(await pS.evaluate(() => !document.body.classList.contains("sheikh") && document.getElementById("adm").classList.contains("hide") && !/وضع الشيخ/.test(document.body.innerText) && getComputedStyle(document.getElementById("az")).display !== "none"), "مدير مسجَّل يفتح رابط المريض: تظهر صفحة المريض (بالأذكار) لا وضع الشيخ");
+  await pS.goto(URL_ + "?c=" + TOK_A + "&s=1"); await pS.waitForSelector('textarea[id^="rp-"]');
   ok(/وضع الشيخ: صفحة مريض أ/.test(await txt(pS, "#sub0")) && /مريض أ/.test(await pS.locator("body").innerText()), "الشيخ يفتح صفحة حالة بعينها برابطها");
   ok((await pS.locator("#so:not(.hide)").count()) === 1, "الشيخ بجلسة هذه الصفحة: زر خروج ظاهر");
   const reqs = []; pB2.on("request", (r) => reqs.push(r.url())); await pB2.goto(URL_ + "?t=" + "A".repeat(32)); await pB2.waitForURL(/ruqya-patient/); ok(reqs.some((u) => /\/ruqya-patient\/\?t=A{32}/.test(u)), "رابط الربط القديم ?t= ما زال يُحوَّل إلى صفحة ملفي", reqs.slice(0, 4).join(" | "));
