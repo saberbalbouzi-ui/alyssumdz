@@ -40,7 +40,7 @@ const AdminOrdersPlus = (() => {
     const b = bar(); if (!b) return; css(); const c = cur(), custom = load();
     const chip = (v, i, own) => `<button type="button" class="opv${same(resolve(v.f), c) && (c.q || c.status || c.wilaya || c.dateFrom || c.dateTo) ? " on" : ""}" data-v="${own ? "c" : "b"}${i}">${esc(v.n)}${own ? '<i data-del="' + i + '" title="حذف العرض">×</i>' : ""}</button>`;
     b.innerHTML = `<div id="op-views"><button type="button" class="opv${!(c.q || c.status || c.wilaya || c.dateFrom || c.dateTo) ? " on" : ""}" data-v="all">كل الطلبات</button>${BUILT.map((v, i) => chip(v, i, false)).join("")}${custom.map((v, i) => chip(v, i, true)).join("")}<button type="button" class="opb gh" data-sv="1" title="يحفظ البحث والفلاتر الحالية كعرض باسم تختاره">+ حفظ العرض الحالي</button></div>
-<div id="op-bulk" class="${sel.size ? "on" : ""}"><span>محدَّد: <b>${sel.size}</b></span><button type="button" class="opb" data-b="confirm" title="يؤكّد الطلبات الجديدة من المحدَّد دفعة واحدة، ويرسلها لشركة التوصيل إن كان الإرسال التلقائي مفعّلاً">✅ تأكيد المحدد</button><button type="button" class="opb" data-b="send" title="يرسل الطلبات المؤكَّدة غير المرسَلة من المحدَّد إلى شركة التوصيل بالتتابع">🚚 إرسال المحدد للشركة</button>${actionMenu()}</div>`;
+<div id="op-bulk" class="${sel.size ? "on" : ""}"><span>محدَّد: <b>${sel.size}</b></span><button type="button" class="opb gh" data-b="clear" title="إلغاء التحديد" aria-label="إلغاء التحديد">✕</button><button type="button" class="opb" data-b="confirm" title="يؤكّد الطلبات الجديدة من المحدَّد دفعة واحدة، ويرسلها لشركة التوصيل إن كان الإرسال التلقائي مفعّلاً">✅ تأكيد المحدد</button><button type="button" class="opb" data-b="send" title="يرسل الطلبات المؤكَّدة غير المرسَلة من المحدَّد إلى شركة التوصيل بالتتابع">🚚 إرسال المحدد للشركة</button>${actionMenu()}</div>`;
     b.onclick = e => {
       const t = e.target.closest("button,i"); if (!t) return;
       if (t.dataset.del !== undefined) { e.stopPropagation(); const v = load(); if (confirm("حذف العرض «" + v[+t.dataset.del].n + "»؟")) { v.splice(+t.dataset.del, 1); save(v); drawBar(); } return; }
@@ -63,7 +63,8 @@ const AdminOrdersPlus = (() => {
   function bulk(a) {
     if (a === "menu") return;
     if (a === "allf") { (A().getFilteredOrders() || []).forEach(x => sel.add(String(x.o.id))); A().renderOrders(); return; }
-    const L = chosen(); if (!L.length) return;
+    if (a === "clear") { sel.clear(); A().renderOrders(); return; }
+    const L = chosen(); if (!L.length) { if (sel.size) { sel.clear(); try { A().renderOrders(); } catch (e) { } } return; }
     if (a === "print-invoice" || a === "print-waybill") { if (typeof AdminOrderDocs !== "undefined") AdminOrderDocs.print(a === "print-invoice" ? "invoice" : "waybill", L); return; }
     if (a === "print-table") { window.TableSel && window.TableSel.printRows("الطلبات المحددة", ORD_HEAD, ordRows(L)); return; }
     if (a === "xls") { window.TableSel && window.TableSel.downloadRows("xls", "orders-selected", ORD_HEAD, ordRows(L)); return; }
@@ -82,7 +83,8 @@ const AdminOrdersPlus = (() => {
   function decorate() {
     const t = $("orders-table"), ad = A(); if (!t || !ad.getFilteredOrders) return;
     const rows = [...t.querySelectorAll("tr")]; if (rows.length < 2 || !rows[0].querySelector("th")) return;
-    const f = ad.getFilteredOrders(), st = (ad.orderPage - 1) * ad.ORDER_PAGE_SIZE, page = f.slice(st, st + ad.ORDER_PAGE_SIZE).map(x => x.o);
+    const f = ad.getFilteredOrders(); { const live = new Set(f.map(x => String(x.o.id))); [...sel].forEach(id => { if (!live.has(id)) sel.delete(id); }); }
+    const st = (ad.orderPage - 1) * ad.ORDER_PAGE_SIZE, page = f.slice(st, st + ad.ORDER_PAGE_SIZE).map(x => x.o);
     const allOn = page.length && page.every(o => sel.has(String(o.id)));
     const th = document.createElement("th"); th.className = "op-c"; th.innerHTML = `<input type="checkbox" class="op-ck" data-all="1" ${allOn ? "checked" : ""} title="تحديد كل طلبات هذه الصفحة">`; rows[0].insertBefore(th, rows[0].firstChild);
     rows.slice(1).forEach((tr, k) => { const o = page[k]; if (!o) return; const td = document.createElement("td"); td.className = "op-c"; td.innerHTML = `<input type="checkbox" class="op-ck" data-id="${esc(o.id)}" ${sel.has(String(o.id)) ? "checked" : ""}>`; tr.insertBefore(td, tr.firstChild); if (sel.has(String(o.id))) tr.classList.add("op-sel"); });

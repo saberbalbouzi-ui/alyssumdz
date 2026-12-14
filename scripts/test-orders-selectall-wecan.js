@@ -23,6 +23,12 @@ const { chromium, devices } = require("playwright");
     out.reAll = { rows: rows().filter(x => x.checked).length, head: head().checked };
     head().click(); await new Promise(r => setTimeout(r, 400));
     out.none = { rows: rows().filter(x => x.checked).length, head: head().checked, bar: document.getElementById("op-bulk").classList.contains("on") };
+    /* معرّف «شبح» في التحديد (طلب لم يعد موجوداً): لا شريط ولا عدّاد بعد الرسم */
+    AdminOrdersPlus.sel.add("ghost-9"); Admin.renderOrders(); await new Promise(r => setTimeout(r, 400));
+    out.ghost = { size: AdminOrdersPlus.sel.size, bar: document.getElementById("op-bulk").classList.contains("on") };
+    /* زر ✕ بجانب العدّاد يلغي التحديد */
+    rows()[0].click(); await new Promise(r => setTimeout(r, 300)); const xb = document.querySelector('#op-bulk [data-b="clear"]'); out.xbtn = { has: !!xb, before: AdminOrdersPlus.sel.size };
+    if (xb) { xb.click(); await new Promise(r => setTimeout(r, 400)); } out.xbtn.after = AdminOrdersPlus.sel.size; out.xbtn.rows = rows().filter(x => x.checked).length; out.xbtn.bar = document.getElementById("op-bulk").classList.contains("on");
     /* WeCan 429 */
     const ra = Admin._courierRaw; let calls = 0; Admin._rl = {};
     Admin._courierRaw = async () => { calls++; return calls < 3 ? { ok: false, status: 429, text: '{"errors":[{"status":"429","detail":"Rate limit exceeded: 60 requests per minute. Try again in 1 seconds."}]}' } : { ok: true, status: 200, text: '{"ok":1}' }; };
@@ -40,5 +46,7 @@ const { chromium, devices } = require("playwright");
   t("غير WeCan: 429 يُرجَع كما هو بمحاولة واحدة (بلا تغيير)", r.other.status === 429 && r.other.calls === 1, r.other);
   t("WeCan بلا 429: طلب واحد فقط", r.fine.ok === true && r.fine.calls === 1, r.fine);
   await p.screenshot({ path: "/tmp/selectall.png" });
+  t("معرّف طلب غير موجود في التحديد يُنظَّف: لا عدّاد ولا شريط", r.ghost.size === 0 && r.ghost.bar === false, r.ghost);
+  t("زر ✕ يلغي التحديد ويُخفي الشريط ويفرغ الخانات", r.xbtn.has && r.xbtn.before === 1 && r.xbtn.after === 0 && r.xbtn.rows === 0 && r.xbtn.bar === false, r.xbtn);
   await b.close(); process.exit(bad ? 1 : 0);
 })();
