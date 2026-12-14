@@ -92,7 +92,8 @@ const AdminOrdersPlus = (() => {
       decorateRefresh();
     };
   }
-  function decorateRefresh() { drawBar(); const t = $("orders-table"); if (!t) return; t.querySelectorAll("tr").forEach(tr => { const c = tr.querySelector("input.op-ck[data-id]"); if (c) tr.classList.toggle("op-sel", c.checked); }); const all = t.querySelector("input[data-all]"); if (all) { const ids = [...t.querySelectorAll("input.op-ck[data-id]")]; all.checked = ids.length && ids.every(c => c.checked); } }
+  /* تُزامَن خانات الصفوف مع التحديد المحفوظ (sel) قبل حساب خانة الرأس: كان «تحديد الكل» يسجّل الطلبات في sel دون أن يُعلّم الصفوف، فتُلغي خانة الرأس نفسها ولا تظهر ✓ */
+  function decorateRefresh() { drawBar(); const t = $("orders-table"); if (!t) return; t.querySelectorAll("tr").forEach(tr => { const c = tr.querySelector("input.op-ck[data-id]"); if (c) { c.checked = sel.has(String(c.dataset.id)); tr.classList.toggle("op-sel", c.checked); } }); const all = t.querySelector("input[data-all]"); if (all) { const ids = [...t.querySelectorAll("input.op-ck[data-id]")], n = ids.filter(c => c.checked).length; all.checked = !!ids.length && n === ids.length; all.indeterminate = n > 0 && n < ids.length; } }
   function init() {
     const a = A(); if (!a || a.__opWrap || typeof a.renderOrders !== "function") return setTimeout(init, 400);
     a.__opWrap = 1; const o = a.renderOrders;
