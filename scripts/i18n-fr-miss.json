@@ -3131,5 +3131,14 @@
  "✏️ صفحة المريض": "Page du patient",
  "نسخة من صفحة المريض نفسها: عدّل أي نص أو عنوان في مكانه، وغيّر ترتيب الأقسام والمراحل بالأسهم، ثم «حفظ» فتتغير صفحات كل المرضى.": "Une copie de la page du patient : modifiez chaque texte ou titre à sa place, changez l'ordre des sections et des étapes avec les flèches, puis « Enregistrer » : les pages de tous les patients changent.",
  "فتح صفحة المريض للتعديل": "Ouvrir la page du patient pour la modifier",
- "كما يراها المريض": "Comme la voit le patient"
+ "كما يراها المريض": "Comme la voit le patient",
+ "بانتظار التحقق من الشركة": "En attente de vérification par la société",
+ "أُرسلت هذه الطلبات لكنها": "Ces commandes ont été envoyées mais elles sont",
+ "غير موجودة عند الشركة": "introuvables chez la société",
+ "(محذوفة أو مسوّدة):": "(supprimées ou en brouillon) :",
+ "أعدها إلى «التجهيز» من زر «🧹 إعادة» في «تحديث حالات الشحن» ثم أرسلها من جديد.": "Remettez-les en « Préparation » avec le bouton « 🧹 Remettre » dans « Actualiser les statuts d'expédition », puis renvoyez-les.",
+ "أُرسلت هذه الطلبات وسجّلت الشركة أرقام تتبّعها، لكن": "Ces commandes ont été envoyées et la société a enregistré leurs numéros de suivi, mais",
+ "لم تظهر لها حالة": "aucun statut ne s'affiche pour elles",
+ "بعد (قد تنتظر تأكيد فريقها):": "pour l'instant (elles attendent peut-être la confirmation de son équipe) :",
+ "سيُعاد فحصها تلقائياً مع كل تحديث لحالات الشحن، ويظهر تنبيه «لا حالة من الشركة» إن طال الانتظار.": "Elles seront revérifiées automatiquement à chaque actualisation des statuts d'expédition, et l'alerte « Aucun statut de la société » s'affichera si l'attente se prolonge."
 }
