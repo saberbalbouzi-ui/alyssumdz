@@ -1,13 +1,27 @@
 """بناء الموقع كقاموس {مسار نسبي من جذر المخرجات: بايتات} ثم الكتابة/المقارنة. لا I/O أثناء التوليد، لذا يُستعمل نفسه في --check."""
 import hashlib, re
 
-from .config import HERE, LANGS, ACCOUNT, ACCOUNT_PAGES, content, page_url, page_dir, pages
+from .config import HERE, OUT, LANGS, ACCOUNT, ACCOUNT_PAGES, content, page_url, page_dir, pages
 from .components import head, header, footer, rel
 from .sections import SECTIONS, CTX_SECTIONS
 
 
 def version(css, js):
     return hashlib.md5((css + js).encode()).hexdigest()[:8]
+
+_IMG_REF = re.compile(r"(?P<pre>assets/)?img/(?P<f>[A-Za-z0-9_.-]+\.(?:webp|avif|png|jpe?g|svg))(?![A-Za-z0-9_.?-])")
+_IMG_HASH = {}
+
+def stamp_imgs(html_):
+    """يضيف بصمة محتوى ?v=… لكل رابط صورة محلية: ملفات الصور تُخدَّم بكاش أسبوع، فاستبدال صورة بالاسم نفسه كان يبقى قديماً عند الزائر.
+    البصمة من بايتات الملف في <المخرج>/assets/img، فلا تتغير إلا إذا تغيّرت الصورة (والبناء يبقى حتمياً ويطابقه --check)."""
+    def one(m):
+        f = m.group("f"); h = _IMG_HASH.get(f)
+        if h is None:
+            fp = OUT / "assets" / "img" / f
+            h = _IMG_HASH[f] = hashlib.md5(fp.read_bytes()).hexdigest()[:8] if fp.is_file() else ""
+        return m.group(0) + ("?v=" + h if h else "")
+    return _IMG_REF.sub(one, html_)
 
 def rtl_fixups(page):
     """مقابل إنجليزي بين قوسين داخل نص عربي: كتلة LTR مستقلة كي لا تنقسم الأقواس/تنعكس عند التفاف السطر (RTL)."""
@@ -23,6 +37,7 @@ def render_page(page, lang, ver, aver=None):
     if aver:                                                  # حساب التاجر مفعَّل: رابط دخول/حسابي (يُحقن قبل إصلاحات RTL كي يمرّ بها)
         from .account import inject_public
         html_ = inject_public(html_, lang, page, aver)
+    html_ = stamp_imgs(html_)
     return rtl_fixups(html_) if lang == "ar" else html_
 
 def build_site():
