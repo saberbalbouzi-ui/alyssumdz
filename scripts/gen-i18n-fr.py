@@ -233,6 +233,8 @@ PATTERNS += [[r'^يُعرض (\d+) من (\d+) طلباً$', r'\1 sur \2 commandes
 
 PAIRS.update({'بحث في القوالب': 'Rechercher dans les modèles', 'القوالب': 'Modèles', 'المكتبة': 'Bibliothèque', 'تحميل قالب': 'Charger un modèle', 'قوالبي (0)': 'Mes modèles (0)'})
 PATTERNS += [[r'^قوالبي \((\d+)\)$', r'Mes modèles (\1)']]
+PATTERNS += [[r'^كل أخطاء التحقق \((\d+)\):$', r'Toutes les erreurs de validation (\1) :']]
+PATTERNS += [[r'^⚠️ لم تصل (\d+) طلب إلى شركة التوصيل$', r'⚠️ \1 commande(s) non arrivée(s) chez le transporteur'], [r'^⏳ (\d+) طلب لم تُرجع الشركة حالته بعد$', r'⏳ \1 commande(s) sans statut de la société pour l\'instant']]
 
 PAIRS.update({
  'المثبَّتة:': 'Installées :', 'المفعّلة:': 'Activées :', 'المعطّلة:': 'Désactivées :', 'المفعّلة': 'Activées', 'المعطّلة': 'Désactivées', 'الكل': 'Tous',
