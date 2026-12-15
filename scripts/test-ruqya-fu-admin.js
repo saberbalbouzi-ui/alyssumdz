@@ -4,10 +4,10 @@ const { chromium } = require("playwright"), http = require("http"), fs = require
 const ROOT = path.resolve(__dirname, ".."); let PASS = 0, FAIL = 0;
 const ok = (c, n, i) => { if(c){ PASS++; console.log("  ✓ " + n); } else { FAIL++; console.log("  ✗ " + n + (i !== undefined ? "   ← " + i : "")); } };
 const CASES = [
-  { id: 1, order_id: "o1", token: "a".repeat(64), name: "مريض أ", phone: "0551110001", pack: "pack4", order_at: "2026-12-10T10:00:00Z", active: true, days: 2, last_day: "2026-12-11", submitted: 1, points: 85, unanswered: 2 },
+  { id: 1, order_id: "o1", token: "a".repeat(64), code: "k7m2xq", name: "مريض أ", phone: "0551110001", pack: "pack4", order_at: "2026-12-10T10:00:00Z", active: true, days: 2, last_day: "2026-12-11", submitted: 1, points: 85, unanswered: 2 },
   { id: 2, order_id: "o2", token: "b".repeat(64), name: "مريضة <b>ب</b>", phone: "0551110002", pack: "pack13", order_at: "2026-12-09T10:00:00Z", active: false, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }
 ];
-const calls = [], TXS = { page_title: "عنوان قديم" };
+let delBody = null; const calls = [], TXS = { page_title: "عنوان قديم" };
 const DB = {
   ruqya_fu_stages: [{ key: "fajr", pos: 1, grp: "قبل الفجر", title: "صلاة الفجر", body: "في وقتها" }, { key: "adhkar_am", pos: 2, grp: "بعد الفجر", title: "أذكار الصباح", body: "" }, { key: "honey_am", pos: 3, grp: "بعد الفجر", title: "ملعقة عسل", body: "ملعقة متوسطة" }],
   ruqya_fu_extras: [{ key: "fast", pos: 1, title: "الصوم", body: "الاثنين والخميس" }, { key: "alms", pos: 2, title: "الصدقة", body: "" }],
@@ -30,6 +30,7 @@ function handle(req, res, u, p, raw) {
       if(r && b.pos !== undefined && rows.some((x) => x !== r && x.pos === b.pos)){ calls.push("DB:CONFLICT:" + dbm[1] + ":" + k); res.writeHead(409, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ message: "duplicate pos" })); }
       if(r) Object.assign(r, b); calls.push("DB:PATCH:" + dbm[1] + ":" + k + ":" + JSON.stringify(b)); res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); } }
   if(p.startsWith("/rest/v1/rpc/")){ const fn = p.slice(13); calls.push(fn); let out = fn === "ruqya_fu_admin_cases" ? CASES : { created: 0, toggled: 0 };
+    if(fn === "ruqya_fu_delete_case"){ delBody = JSON.parse(raw || "{}"); out = { deleted: true }; }
     if(fn === "ruqya_fu_create_case"){ const b = JSON.parse(raw || "{}"); bodies.push(b); const c = { id: 3, order_id: "manual-x", token: "c".repeat(64), name: b.p_name, phone: b.p_phone, pack: b.p_pack, order_at: null, active: true, manual: true, days: 0, last_day: null, submitted: 0, points: 0, unanswered: 0 }; CASES.unshift(c); out = { id: 3, token: c.token, name: c.name, pack: c.pack, manual: true }; }
     res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(out)); }
   if(p.startsWith("/rest/v1/ruqya_fu_cases") && req.method === "PATCH"){ const b = JSON.parse(raw || "{}"); calls.push("PATCH:" + u.search + ":" + JSON.stringify(b)); CASES.forEach((c) => { if("?id=eq." + c.id === u.search) c.active = b.active; }); res.writeHead(200, { "Content-Type": "application/json" }); return res.end("[]"); }
@@ -62,7 +63,19 @@ function handle(req, res, u, p, raw) {
   ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("target") === "_blank", "تفتح كل صفحة وحدها في تبويب مستقل");
   ok((await pg.locator('.rq-card a[href*="wa.me"]').count()) === 0 && !/واتساب/.test(await pg.locator(".rq-card").first().innerText()), "لا زر واتساب: الرابط يُنسخ فقط ويُرسل بالطريقة التي يختارها المالك");
   await pg.locator('[data-rq="fucopy"]').first().click(); await pg.waitForTimeout(200);
-  ok(await pg.evaluate(() => navigator.clipboard.readText()) === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64), "نسخ الرابط إلى الحافظة");
+  ok(await pg.evaluate(() => navigator.clipboard.readText()) === "http://127.0.0.1:8767/ruqya-followup/?c=0551110001-k7m2xq", "نسخ الرابط يعطي الرابط المختصر «رقم-رمز»");
+  ok((await pg.locator(".rq-card").first().locator('[data-rq="fupat"]').getAttribute("href")) === "http://127.0.0.1:8767/ruqya-followup/?c=0551110001-k7m2xq", "«كما يراها المريض» بالرابط المختصر");
+  await pg.locator('[data-rq="fucopy"]').nth(1).click(); await pg.waitForTimeout(200);
+  ok(await pg.evaluate(() => navigator.clipboard.readText()) === "http://127.0.0.1:8767/ruqya-followup/?c=" + "b".repeat(64), "حالة بلا رمز قصير: يبقى الرابط الطويل");
+  /* حذف صفحة مكررة: الإلغاء لا يحذف، والتأكيد يحذف عبر ruqya_fu_delete_case ويُزيل البطاقة */
+  const n0 = await pg.locator(".rq-card").count(), c0n = calls.length;
+  ok((await pg.locator('.rq-card [data-rq="fudel"]').count()) === n0, "زر «حذف» في كل بطاقة");
+  pg.once("dialog", (d) => d.dismiss()); await pg.locator('[data-rq="fudel"]').nth(1).click(); await pg.waitForTimeout(250);
+  ok((await pg.locator(".rq-card").count()) === n0 && !calls.slice(c0n).includes("ruqya_fu_delete_case"), "إلغاء التأكيد لا يحذف ولا يستدعي الخادم");
+  let dlgTxt = ""; pg.once("dialog", (d) => { dlgTxt = d.message(); d.accept(); }); await pg.locator('[data-rq="fudel"]').nth(1).click(); await pg.waitForTimeout(400);
+  ok(calls.slice(c0n).includes("ruqya_fu_delete_case") && delBody && delBody.p_id === 2, "تأكيد الحذف يستدعي ruqya_fu_delete_case بمعرّف الحالة", JSON.stringify(delBody));
+  ok((await pg.locator(".rq-card").count()) === n0 - 1 && !/ب/.test(await pg.locator("#rqfu-main").innerText().catch(() => "")) || (await pg.locator(".rq-card").count()) === n0 - 1, "البطاقة المحذوفة تختفي فوراً");
+  ok(/لا يمكن التراجع/.test(dlgTxt) && /ب/.test(dlgTxt), "نص التأكيد يحذّر ويذكر اسم المريض", dlgTxt);
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي على الهاتف 390px");
   /* إنشاء صفحة متابعة يدوياً */
   ok((await pg.locator('[data-rq="funew"]').innerText()).trim() === "＋ صفحة متابعة جديدة" && (await pg.locator("#fu-name").count()) === 0, "زر «＋ صفحة متابعة جديدة» والنموذج مخفي");

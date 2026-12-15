@@ -36,7 +36,7 @@ input[type=email],input[type=password]{direction:ltr;text-align:left}textarea{mi
 .ed{background:#f7faf8;border:1.5px dashed #bcd0c4;border-radius:14px;padding:10px;margin-top:8px}.ed .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lbl{font-weight:800;color:var(--gd);font-size:.85rem;margin-top:6px}
 .ex{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.ex:last-child{border:0}.ex input{width:22px;height:22px;margin-top:4px;accent-color:var(--g)}.ex b{display:block}.ex small{color:var(--mut)}
 details.gd.sil summary{list-style:none}details.gd.sil summary::-webkit-details-marker{display:none}details.gd.sil summary::after{content:"▾";float:inline-end;color:var(--mut)}details.gd.sil[open] summary::after{content:"▴"}.gd .sl{display:flex;flex-direction:column;gap:6px;white-space:normal;max-height:360px;overflow:auto}.gd .sl .sp{margin:0;width:100%;text-align:start;padding:9px 12px;min-height:0;font-weight:700}
-details.gd{border:1.5px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}details.gd summary{cursor:pointer;padding:10px 14px;font-weight:800;color:var(--gd)}details.gd .gb{padding:0 14px 12px;white-space:pre-wrap}
+h3.gh{margin:16px 0 4px;font-size:16px;color:var(--gd);border-inline-start:4px solid var(--gd);padding-inline-start:8px}details.gd{border:1.5px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}details.gd summary{cursor:pointer;padding:10px 14px;font-weight:800;color:var(--gd)}details.gd .gb{padding:0 14px 12px;white-space:pre-wrap}
 ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight:700;color:#a02820}.cl{text-align:center;font-weight:900;color:var(--gd);margin:16px 0 4px}
 .sc{display:flex;gap:12px;align-items:center;background:var(--ok);border:1.5px solid var(--okb);border-radius:16px;padding:12px;margin:10px 0}.sc .n{font-size:2rem;font-weight:900;color:var(--gd);line-height:1}
 .hs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hs button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:4px 10px;font:inherit;cursor:pointer}.hs small{display:block;color:var(--mut)}
@@ -177,6 +177,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   }
   var SHEIKH = /[?&]s=1(?:&|$)/.test(location.search);
   var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
+  /* رابط مختصر «رقم الهاتف-رمز من 6 خانات» يحلّه الخادم (ruqya_fu_resolve، بحدّ محاولات على الرقم) إلى الرمز الطويل */
+  var REF = (function(){ try{ var m = /[?&]c=([0-9]{9,12}-[a-zA-Z0-9]{6})(?:&|$)/.exec(location.search); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; } })();
   var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1 };
   async function rpc(name, body){
     body = body || {}; var t;
@@ -247,9 +249,14 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     }
     return h + cmHtml(s, can) + "</div></div>";
   }
+  var GRPN = { sihr: "باقة السحر والعين", jinn: "باقة الجن العاشق", tashweeh: "باقة تشويه الجمال", other: "إرشادات عامة" };
   function guidesHtml(g){
     var pk = g.filter(function(x){ return x.kind === "pack"; }), fb = g.filter(function(x){ return x.kind === "forbid"; }), cl = g.filter(function(x){ return x.kind === "closing"; }), h = "";
-    if(pk.length){ h += '<div class="card"><h2>' + TE("packs_title") + '</h2>' + pk.map(function(x){ return '<details class="gd"><summary>' + X(x.title, "db:guides:" + x.key + ":title") + '</summary><div class="gb">' + X(x.body || "", "db:guides:" + x.key + ":body") + "</div></details>"; }).join("") + "</div>"; }
+    if(pk.length){
+      var one = function(x){ return '<details class="gd"><summary>' + X(x.title, "db:guides:" + x.key + ":title") + '</summary><div class="gb">' + X(x.body || "", "db:guides:" + x.key + ":body") + "</div></details>"; };
+      /* ثلاث باقات بترتيب ثابت (السحر والعين ثم الجن العاشق ثم تشويه الجمال) ثم إرشادات عامة للباقة الكاملة؛ ما بلا باقة يأتي أولاً. مريض «الأدوية الأربعة» لا تصله إلا باقته (يصفّيها الخادم) */
+      h += '<div class="card"><h2>' + TE("packs_title") + '</h2>' + pk.filter(function(x){ return !GRPN[x.grp]; }).map(one).join("") +
+        ["sihr", "jinn", "tashweeh", "other"].map(function(k){ var l = pk.filter(function(x){ return x.grp === k; }); return l.length ? '<h3 class="gh">' + GRPN[k] + "</h3>" + l.map(one).join("") : ""; }).join("") + "</div>"; }
     if(fb.length){ h += '<div class="card"><h2>' + TE("forbid_title") + '</h2><ul class="fb">' + fb.map(function(x){ return "<li>" + X(x.title, "db:guides:" + x.key + ":title") + "</li>"; }).join("") + "</ul></div>"; }
     if(cl.length) h += '<p class="cl">' + X(cl[0].title, "db:guides:" + cl[0].key + ":title") + "</p>";
     return h;
@@ -389,6 +396,10 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 
   async function start(){
     if(!SB || !KEY){ msg("الخدمة غير مهيّأة.", "err"); return; }
+    if(REF && !CT && !EDIT){
+      try{ var rr = await fetch(SB + "/rest/v1/rpc/ruqya_fu_resolve", { method: "POST", headers: hdr(KEY), body: JSON.stringify({ p_ref: REF }) }), tk = await rr.json().catch(function(){ return null; }); if(rr.ok && typeof tk === "string" && /^[0-9a-f]{64}$/.test(tk)) CT = tk; }catch(e){}
+      if(!CT){ $("app").classList.add("hide"); $("unlinked").classList.remove("hide"); return; }
+    }
     var t = await token(), ad = false;
     if(t){ try{ ad = (await rpc("is_admin", {})) === true; }catch(e){} }
     if(EDIT){ if(ad) await startEdit(); else msg(ERR.forbidden, "err"); return; }

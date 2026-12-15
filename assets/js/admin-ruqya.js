@@ -183,6 +183,9 @@ const AdminRuqya = (() => {
      ولا حساب للمريض: رابطه الخاص هو بابه. الشيخ يفتح كل صفحة وحدها ويرد ويصادق من الصفحة نفسها (وضع الشيخ بجلسة اللوحة). */
   const FU_PACK = { pack4: "باقة الأدوية الأربعة", pack13: "الباقة الكاملة" };
   const fuUrl = t => location.origin + "/ruqya-followup/?c=" + encodeURIComponent(t);
+  /* رابط المريض المختصر «رقم الهاتف-رمز من 6 خانات» (يطابق ruqya_fu_resolve في الخادم)؛ بلا هاتف صالح أو رمز فالرابط الطويل بالرمز السري */
+  function fuPhoneNorm(v) { let d = String(v || "").replace(/\D/g, ""); if (/^213[567]\d{8}$/.test(d)) d = "0" + d.slice(3); else if (/^[567]\d{8}$/.test(d)) d = "0" + d; return d; }
+  function fuShort(c) { const ph = fuPhoneNorm(c.phone), code = String(c.code || "").toLowerCase(); return ph.length >= 9 && ph.length <= 12 && /^[a-z0-9]{6}$/.test(code) ? fuUrl(ph + "-" + code) : fuUrl(c.token); }
   /* إعدادات نصوص صفحات المتابعة (تسري على كل المرضى): تُحفظ في ruqya_fu_texts؛ قائمة المفاتيح مطابقة لـTX في ruqya-followup/index.html ويحرسها test-ruqya-fu-admin.js */
   async function fuRest(path, method, body) {
     const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة، أعد تسجيل الدخول");
@@ -234,8 +237,9 @@ const AdminRuqya = (() => {
         '<div class="rq-info"><div class="rq-r"><span>الهاتف</span><b><bdi dir="ltr">' + esc(c.phone || "—") + '</bdi></b></div>' +
         '<div class="rq-r"><span>أيام مسجّلة</span><b>' + esc(c.days) + '</b></div><div class="rq-r"><span>نقاط معتمدة</span><b>' + esc(c.points) + '</b></div>' +
         (Number(c.submitted) ? '<div class="rq-r"><span>بانتظار المصادقة</span><b>' + esc(c.submitted) + '</b></div>' : '') + (Number(c.unanswered) ? '<div class="rq-r"><span>ملاحظات بلا جواب</span><b>' + esc(c.unanswered) + '</b></div>' : '') + '</div>' +
-        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><a class="btn gray" data-rq="fupat" target="_blank" rel="noopener" href="' + esc(fuUrl(c.token)) + '">كما يراها المريض</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button>' +
-          (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") + '</div></div>';
+        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><a class="btn gray" data-rq="fupat" target="_blank" rel="noopener" href="' + esc(fuShort(c)) + '">كما يراها المريض</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '" data-u="' + esc(fuShort(c)) + '">نسخ الرابط</button>' +
+          (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") +
+          '<button class="btn red" data-rq="fudel" data-id="' + esc(c.id) + '" data-n="' + esc(c.name) + '">حذف</button></div></div>';
     });
     return h;
   }
@@ -311,7 +315,14 @@ const AdminRuqya = (() => {
     else if (a === "fucancel") { S.fuForm = false; S.fuErr = ""; draw(); }
     else if (a === "fusave") { b.disabled = true; await fuCreate(); }
     else if (a === "fuoff") { try { await call("ruqya_fu_cases?id=eq." + encodeURIComponent(b.getAttribute("data-id")), { method: "PATCH", body: JSON.stringify({ active: b.getAttribute("data-v") === "1" }) }); await fuLoad(); draw(); } catch (er) { S.fuErr = er.message; draw(); } }
-    else if (a === "fucopy") { const u = fuUrl(b.getAttribute("data-t")); try { await navigator.clipboard.writeText(u); b.textContent = "تم النسخ"; } catch (_) { try { window.prompt("انسخ الرابط", u); } catch (e2) { } } }
+    else if (a === "fudel") {
+      const nm = b.getAttribute("data-n") || "";
+      if (!window.confirm((typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t("حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات.") : "حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات.") + "\n" + nm)) return;
+      b.disabled = true;
+      try { await call("rpc/ruqya_fu_delete_case", { method: "POST", body: JSON.stringify({ p_id: Number(b.getAttribute("data-id")) }) }); S.fuErr = ""; S.fu = (S.fu || []).filter(x => String(x.id) !== b.getAttribute("data-id")); draw(); }
+      catch (er) { b.disabled = false; S.fuErr = er.message; draw(); }
+    }
+    else if (a === "fucopy") { const u = b.getAttribute("data-u") || fuUrl(b.getAttribute("data-t")); try { await navigator.clipboard.writeText(u); b.textContent = "تم النسخ"; } catch (_) { try { window.prompt("انسخ الرابط", u); } catch (e2) { } } }
     else if (a === "imp") { const fi = $("rq-file"); if (fi) fi.click(); }
     else if (a === "pat") { e.preventDefault(); openPatient(b.getAttribute("data-id")); }
     else if (a === "pinv") {

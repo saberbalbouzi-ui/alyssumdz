@@ -68,6 +68,8 @@ create table if not exists public.ruqya_fu_guides (
   body text not null default '' check (length(body) <= 2000),
   active boolean not null default true
 );
+-- باقة الإرشاد: sihr = السحر والعين (باقة الأدوية الأربعة) · jinn = الجن العاشق · tashweeh = تشويه الجمال · other = عام للباقة الكاملة فقط؛ فارغة = تظهر للجميع. مريض «الأدوية الأربعة» لا يرى إلا sihr
+alter table public.ruqya_fu_guides add column if not exists grp text check (grp in ('sihr', 'jinn', 'tashweeh', 'other'));
 alter table public.ruqya_fu_guides enable row level security;
 revoke all on public.ruqya_fu_guides from anon, authenticated;
 grant select, insert, update, delete on public.ruqya_fu_guides to authenticated;
@@ -166,6 +168,44 @@ begin
   return v;
 end $$;
 
+-- 1ج) رابط مختصر للمريض: «رقم الهاتف-رمز قصير» (مثل 0550123456-k7m2xq) بدل الرمز الطويل. الرقم وحده لا يكفي (يُخمَّن): الرمز القصير سرّي (6 خانات من 31 = نحو 30 بتاً)
+--     والمحاولات الخاطئة محدودة لكل رقم (8 في الساعة ثم حجب ساعة). الرمز الطويل القديم يبقى يعمل كما هو. الصفحة تستدعي ruqya_fu_resolve لتحويل المختصر إلى الرمز الطويل ثم تكمل بدوالها المعتادة.
+alter table public.ruqya_fu_cases add column if not exists code text;
+create or replace function public._fu_gen_code() returns text language plpgsql volatile set search_path = public as $$
+declare a constant text := 'abcdefghjkmnpqrstuvwxyz23456789'; b bytea := decode(replace(gen_random_uuid()::text, '-', ''), 'hex'); r text := ''; i int;      -- بلا 0/1/i/l/o لتفادي الالتباس
+begin for i in 0..5 loop r := r || substr(a, 1 + (get_byte(b, i) % 31), 1); end loop; return r; end $$;
+update public.ruqya_fu_cases set code = public._fu_gen_code() where code is null;
+alter table public.ruqya_fu_cases alter column code set default public._fu_gen_code();
+alter table public.ruqya_fu_cases alter column code set not null;
+-- رقم الهاتف بصيغة موحَّدة (0XXXXXXXXX): يقبل +213… و213… و9 أرقام بلا صفر
+create or replace function public._fu_norm_phone(p text) returns text language sql immutable as $$
+  select case when d ~ '^213[567][0-9]{8}$' then '0' || substr(d, 4) when d ~ '^[567][0-9]{8}$' then '0' || d else d end
+  from (select regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g') as d) x $$;
+create table if not exists public.ruqya_fu_throttle (
+  phone text primary key, fails int not null default 0, since timestamptz not null default now(), blocked_until timestamptz);
+alter table public.ruqya_fu_throttle enable row level security;
+revoke all on public.ruqya_fu_throttle from anon, authenticated;
+-- يحوّل «رقم-رمز» إلى الرمز الطويل (أو null: خطأ/معطَّل/محجوب بلا تفريق بينها، فلا يُكشف وجود الرقم). يعيد null ولا يرمي استثناءً كي تُحفظ عدّادات الفشل.
+create or replace function public.ruqya_fu_resolve(p_ref text) returns text
+language plpgsql security definer set search_path = public as $$
+declare m text[] := regexp_match(lower(btrim(coalesce(p_ref, ''))), '^([0-9]{9,12})-([a-z0-9]{6})$'); ph text; v public.ruqya_fu_cases; th public.ruqya_fu_throttle;
+begin
+  if m is null then return null; end if;
+  ph := public._fu_norm_phone(m[1]);
+  if random() < 0.02 then delete from public.ruqya_fu_throttle where since < now() - interval '1 day' and (blocked_until is null or blocked_until < now()); end if;
+  select * into th from public.ruqya_fu_throttle where phone = ph;
+  if found and th.blocked_until is not null and th.blocked_until > now() then return null; end if;
+  select * into v from public.ruqya_fu_cases c where public._fu_norm_phone(c.phone) = ph and c.code = m[2] and c.active order by c.id limit 1;
+  if found then delete from public.ruqya_fu_throttle where phone = ph; return v.token; end if;
+  insert into public.ruqya_fu_throttle as t (phone, fails, since) values (ph, 1, now())
+    on conflict (phone) do update set fails = case when t.since < now() - interval '1 hour' then 1 else t.fails + 1 end,
+      since = case when t.since < now() - interval '1 hour' then now() else t.since end,
+      blocked_until = case when (case when t.since < now() - interval '1 hour' then 1 else t.fails + 1 end) >= 8 then now() + interval '1 hour' else null end;
+  return null;
+end $$;
+revoke all on function public.ruqya_fu_resolve(text) from public;
+grant execute on function public.ruqya_fu_resolve(text) to anon, authenticated;
+
 -- درجة مقترحة = مجموع أوزان المنجَز + نصف وزن المؤجَّل، من مجموع أوزان المراحل (المصادقة النهائية للشيخ)
 create or replace function public._fu_suggest(p_day_id bigint) returns int language sql stable security definer set search_path = public as $$
   select coalesce(round(100.0 * sum(case l.status when 'done' then s.weight when 'postponed' then s.weight * 0.5 else 0 end) / nullif(sum(s.weight), 0))::int, 0)
@@ -178,8 +218,9 @@ $$;
 -- حالة يوم لمريض: المراحل مرتبةً مع سجل كل منها، والمفتوح منها (سلسلة: لا تفتح مرحلة قبل أن تُحسم التي تسبقها)
 create or replace function public._fu_state(p_case bigint, p_day date, p_admin boolean) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare gd jsonb; d public.ruqya_fu_days; ex jsonb; prev_done boolean := true; st jsonb := '[]'::jsonb; r record; l public.ruqya_fu_logs; op boolean; hist jsonb; tot int; pd int := public._fu_progday(p_case, p_day); av boolean;
+declare gd jsonb; d public.ruqya_fu_days; ex jsonb; prev_done boolean := true; st jsonb := '[]'::jsonb; r record; l public.ruqya_fu_logs; op boolean; hist jsonb; tot int; pd int := public._fu_progday(p_case, p_day); av boolean; v_pack text;
 begin
+  select pack into v_pack from public.ruqya_fu_cases where id = p_case;
   select * into d from public.ruqya_fu_days where case_id = p_case and day = p_day;
   for r in select * from public.ruqya_fu_stages where active order by pos loop
     l := null; if d.id is not null then select * into l from public.ruqya_fu_logs where day_id = d.id and stage_key = r.key; end if;
@@ -193,7 +234,8 @@ begin
   end loop;
   select coalesce(jsonb_agg(jsonb_build_object('key', e.key, 'title', e.title, 'body', e.body, 'on', coalesce(e.key = any (d.extras), false)) order by e.pos), '[]'::jsonb)
     into ex from public.ruqya_fu_extras e where e.active and (e.weekdays is null or extract(isodow from p_day)::int = any (e.weekdays));
-  select coalesce(jsonb_agg(jsonb_build_object('key', g.key, 'kind', g.kind, 'title', g.title, 'body', g.body) order by g.pos), '[]'::jsonb) into gd from public.ruqya_fu_guides g where g.active;
+  select coalesce(jsonb_agg(jsonb_build_object('key', g.key, 'kind', g.kind, 'grp', g.grp, 'title', g.title, 'body', g.body) order by g.pos), '[]'::jsonb) into gd from public.ruqya_fu_guides g
+    where g.active and (g.kind <> 'pack' or g.grp is null or g.grp = 'sihr' or v_pack = 'pack13');
   select coalesce(jsonb_agg(jsonb_build_object('day', x.day, 'status', x.status, 'score', x.score) order by x.day desc), '[]'::jsonb)
     into hist from (select day, status, score from public.ruqya_fu_days where case_id = p_case and day < p_day order by day desc limit 14) x;
   select coalesce(sum(score), 0) into tot from public.ruqya_fu_days where case_id = p_case and status = 'approved';
@@ -389,6 +431,14 @@ grant execute on function public.ruqya_fu_reopen(bigint) to authenticated;
 
 -- مزامنة الحالات من طلبات الباقتين: قراءة orders فقط (لا كتابة عليها). تُنشئ حالة لكل طلب غير ملغى فيه pack4 أو pack13،
 -- وتعطّل حالة الطلب الملغى (فيبطل رابطها). تُستدعى حين يفتح الشيخ خانة «المتابعة».
+-- صفحات حذفها الشيخ من طلبات المتجر: لا تُعاد المزامنة إنشاءها (الحذف النهائي لا يُلغى بفتح خانة المتابعة)
+create table if not exists public.ruqya_fu_dismissed (
+  order_id text primary key,
+  dismissed_at timestamptz not null default now()
+);
+alter table public.ruqya_fu_dismissed enable row level security;
+revoke all on public.ruqya_fu_dismissed from anon, authenticated;
+
 create or replace function public.ruqya_fu_sync() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare n_new int; n_off int;
@@ -398,7 +448,7 @@ begin
     select o.id, o.name, o.phone, o.created_at, o.status,
            case when bool_or(e ->> 'slug' = 'pack13') then 'pack13' else 'pack4' end as pack
     from public.orders o, lateral jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) e
-    where e ->> 'slug' in ('pack4', 'pack13')
+    where e ->> 'slug' in ('pack4', 'pack13') and o.id not in (select d.order_id from public.ruqya_fu_dismissed d)
     group by o.id, o.name, o.phone, o.created_at, o.status
   ), ins as (
     insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at, active)
@@ -412,12 +462,29 @@ end $$;
 revoke all on function public.ruqya_fu_sync() from public, anon;
 grant execute on function public.ruqya_fu_sync() to authenticated;
 
+-- حذف صفحة متابعة (للشيخ فقط): يحذف الحالة وكل أيامها وملاحظاتها؛ وإن كانت من طلب متجر تُسجَّل كمحذوفة فلا تعود بالمزامنة
+create or replace function public.ruqya_fu_delete_case(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_order text;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select order_id into v_order from public.ruqya_fu_cases where id = p_id;
+  if v_order is null then raise exception 'not_found'; end if;
+  delete from public.ruqya_fu_cases where id = p_id;
+  if v_order not like 'manual-%' then
+    insert into public.ruqya_fu_dismissed (order_id) values (v_order) on conflict do nothing;
+  end if;
+  return jsonb_build_object('deleted', true, 'id', p_id);
+end $$;
+revoke all on function public.ruqya_fu_delete_case(bigint) from public, anon;
+grant execute on function public.ruqya_fu_delete_case(bigint) to authenticated;
+
 -- قائمة كل الحالات للشيخ (آخر نشاط وعدد الأيام ونقاط كل حالة) + رابط المريض
 create or replace function public.ruqya_fu_admin_cases() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'order_id', c.order_id, 'token', c.token, 'name', c.name, 'phone', c.phone, 'pack', c.pack,
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'order_id', c.order_id, 'token', c.token, 'code', c.code, 'name', c.name, 'phone', c.phone, 'pack', c.pack,
       'order_at', c.order_at, 'active', c.active, 'manual', c.order_id like 'manual-%',
       'days', (select count(*) from public.ruqya_fu_days d where d.case_id = c.id),
       'last_day', (select max(d.day) from public.ruqya_fu_days d where d.case_id = c.id),
@@ -453,7 +520,7 @@ begin
   if p_pack is null or p_pack not in ('pack4', 'pack13') then raise exception 'bad_pack'; end if;
   insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at)
     values ('manual-' || replace(gen_random_uuid()::text, '-', ''), n, left(btrim(coalesce(p_phone, '')), 20), p_pack, now()) returning * into c;
-  return jsonb_build_object('id', c.id, 'token', c.token, 'name', c.name, 'phone', c.phone, 'pack', c.pack, 'manual', true);
+  return jsonb_build_object('id', c.id, 'token', c.token, 'code', c.code, 'name', c.name, 'phone', c.phone, 'pack', c.pack, 'manual', true);
 end $$;
 revoke all on function public.ruqya_fu_create_case(text, text, text) from public, anon;
 grant execute on function public.ruqya_fu_create_case(text, text, text) to authenticated;
@@ -509,8 +576,20 @@ insert into public.ruqya_fu_guides (key, pos, kind, title, body) values
   ('f_sins', 9, 'forbid', 'الإصرار على المعاصي', ''),
   ('f_halls', 10, 'forbid', 'الذهاب إلى قاعات الحفلات', ''),
   ('f_tabarruj', 11, 'forbid', 'الإفراط في التبرّج والتعطّر وغيرها', ''),
-  ('closing', 12, 'closing', 'شفى الله كل مريض ومريضة', '')
+  ('closing', 12, 'closing', 'شفى الله كل مريض ومريضة', ''),
+  ('sihr_honey', 13, 'pack', 'عسل الشفاء من كل سحر وداء', 'ملعقة متوسطة بعد الفجر، وأخرى بعد العصر، وأخرى قبل النوم. يمكن حلّها في فنجان ماء.'),
+  ('sihr_herb', 14, 'pack', 'العشبة الخضراء (التيزان)', 'ملعقة متوسطة في كأس ماء على شكل تيزان بعد صلاة الفجر، لإخراج السحر من الأمعاء.'),
+  ('sihr_bath', 15, 'pack', 'مطهّرة الجسد', 'الاغتسال بها بعد العصر من آثار السحر والحسد. يمكن استعمال ماء مرقيّ وتسخينه، ويمكن تركه يذهب في المجاري.'),
+  ('sihr_burn', 16, 'pack', 'الزيت الحارقة للشياطين', 'دهن جميع الجسد بها بعد العصر أو بعد المغرب أو بعد العشاء، ثم قراءة سورة البقرة بعد الدهن.'),
+  ('jinn_kohl', 17, 'pack', 'كحل الإثمد الأصلي', ''),
+  ('jinn_henna', 18, 'pack', 'حنّة الشفاء', '')
 on conflict (key) do nothing;
+-- توزيع افتراضي لباقات الإرشاد (يُعدَّل لاحقاً؛ لا يُكتب إلا حيث لم تُحدَّد الباقة)
+update public.ruqya_fu_guides g set grp = m.grp
+from (values ('sihr_honey', 'sihr'), ('sihr_herb', 'sihr'), ('sihr_bath', 'sihr'), ('sihr_burn', 'sihr'),
+             ('wash_tizan', 'sihr'), ('musk', 'jinn'), ('jinn_kohl', 'jinn'), ('jinn_henna', 'jinn'), ('spray', 'other'),
+             ('hair_oil', 'tashweeh'), ('rose', 'tashweeh'), ('oil_tashweeh', 'tashweeh'), ('cream', 'tashweeh')) as m(key, grp)
+where g.key = m.key and g.grp is null;
 
 -- المستحبات «للاستفادة أكثر من البرنامج»: قائمة اختيارية خارج السلسلة ولا تدخل في الدرجة المقترحة (يقدّر الشيخ أثرها عند المصادقة)
 insert into public.ruqya_fu_extras (key, pos, title, body, weekdays) values

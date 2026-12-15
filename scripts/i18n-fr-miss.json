@@ -3178,5 +3178,7 @@
  "القطعة التي تُسترجع من الزبون.": "La pièce récupérée chez le client.",
  "المنتج الجديد": "Nouveau produit",
  "منتجات الطلب الأصلي": "Articles de la commande initiale",
- "إنشاء الاستبدال آلياً (تجريبي): اكتب 1 للتفعيل، فارغ = يُنشأ يدوياً من لوحة WeCan": "Création automatique de l'échange (expérimental) : tapez 1 pour activer, vide = création manuelle depuis le tableau WeCan"
+ "إنشاء الاستبدال آلياً (تجريبي): اكتب 1 للتفعيل، فارغ = يُنشأ يدوياً من لوحة WeCan": "Création automatique de l'échange (expérimental) : tapez 1 pour activer, vide = création manuelle depuis le tableau WeCan",
+ "حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات.": "Supprimer définitivement cette page de suivi avec tous ses jours et notes ? Irréversible, et elle ne reviendra pas depuis les commandes.",
+ "حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات": "Supprimer définitivement cette page de suivi avec tous ses jours et notes ? Irréversible, et elle ne reviendra pas depuis les commandes"
 }

@@ -34,7 +34,7 @@ begin
   tdone := case when nowt > time '00:30' then time '00:10' else time '00:00' end;      -- ساعة إنجاز ماضية دائماً
   perform ck('seed: 15 مرحلة', (select count(*) from public.ruqya_fu_stages) = 15 and (select count(*) from public.ruqya_fu_extras) = 7);
 
-  perform ck('seed: 12 إرشاداً (7 باقات + 4 ممنوعات + خاتمة)', (select count(*) from public.ruqya_fu_guides where kind = 'pack') = 7 and (select count(*) from public.ruqya_fu_guides where kind = 'forbid') = 4 and (select count(*) from public.ruqya_fu_guides where kind = 'closing') = 1);
+  perform ck('seed: 18 إرشاداً (13 باقة: 5 سحر وعين + 3 جن عاشق + 4 تشويه جمال + 1 عام، و4 ممنوعات وخاتمة)', (select count(*) from public.ruqya_fu_guides where kind = 'pack') = 13 and (select count(*) from public.ruqya_fu_guides where grp = 'sihr') = 5 and (select count(*) from public.ruqya_fu_guides where grp = 'other') = 1 and (select array_agg(key order by key) from public.ruqya_fu_guides where grp = 'jinn') = array['jinn_henna', 'jinn_kohl', 'musk'] and (select count(*) from public.ruqya_fu_guides where grp = 'jinn') = 3 and (select count(*) from public.ruqya_fu_guides where grp = 'tashweeh') = 4 and (select array_agg(key order by key) from public.ruqya_fu_guides where grp = 'tashweeh') = array['cream', 'hair_oil', 'oil_tashweeh', 'rose'] and (select count(*) from public.ruqya_fu_guides where kind = 'forbid') = 4 and (select count(*) from public.ruqya_fu_guides where kind = 'closing') = 1);
   perform ck('seed: خطوات زيت الشعر الخمس كاملة', (select body from public.ruqya_fu_guides where key = 'hair_oil') like '%5. كرّري%');
 
   perform ck('seed: رقية عامة بثلاثة روابط (اثنان حسب الحالة) والحرق برابط وتعليمات', jsonb_array_length((select videos from public.ruqya_fu_stages where key = 'ruqya_general')) = 3 and (select videos -> 1 ->> 'optional' from public.ruqya_fu_stages where key = 'ruqya_general') = 'true' and (select videos -> 0 ->> 'id' from public.ruqya_fu_stages where key = 'ruqya_burn') = 'dCAG7XUxjUg' and (select body from public.ruqya_fu_stages where key = 'ruqya_burn') like '%ثعباناً%');
@@ -63,7 +63,7 @@ begin
   perform ck('state: 15 مرحلة منها 14 متاحة (الحرق مقفلة)', jsonb_array_length(j -> 'stages') = 15 and (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 14, j ->> 'prog_day');
   perform ck('state: الأولى فقط مفتوحة', (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'open')::boolean) = 1 and (j -> 'stages' -> 0 ->> 'open')::boolean);
   perform ck('state: يوم 1 وقابل للتعديل', (j ->> 'prog_day')::int = 1 and (j ->> 'editable')::boolean);
-  perform ck('state: يحمل الإرشادات مرتّبة (باقات ثم ممنوعات ثم خاتمة)', jsonb_array_length(j -> 'guides') = 12 and j -> 'guides' -> 0 ->> 'kind' = 'pack' and j -> 'guides' -> 11 ->> 'kind' = 'closing' and j -> 'guides' -> 7 ->> 'kind' = 'forbid');
+  perform ck('state: يحمل إرشادات باقته (مريض الأدوية الأربعة: 5 سحر وعين + 4 ممنوعات + خاتمة)', jsonb_array_length(j -> 'guides') = 10 and (select count(*) from jsonb_array_elements(j -> 'guides') g where g ->> 'kind' = 'pack') = 5 and (select count(*) from jsonb_array_elements(j -> 'guides') g where g ->> 'kind' = 'forbid') = 4 and (select count(*) from jsonb_array_elements(j -> 'guides') g where g ->> 'kind' = 'closing') = 1);
   r := try('authenticated', ca, $q$update public.ruqya_fu_guides set body = 'x'$q$);
   perform ck('الإرشادات: المريض لا يعدّلها (RLS يمنع بلا أثر)', r = 'OK' and (select count(*) from public.ruqya_fu_guides where body = 'x') = 0, r);
   r := try('authenticated', cs, $q$update public.ruqya_fu_guides set body = 'نص جديد' where key = 'musk'$q$);
@@ -73,7 +73,7 @@ begin
   perform ck('الحرق مقفلة في اليوم الأول', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_burn', 'done', %L)$q$, ta, today, tdone)) = 'stage_not_yet');
   perform ck('حالة خاطئة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'maybe', %L)$q$, ta, today, tdone)) = 'bad_status');
   perform ck('done بلا ساعة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', null)$q$, ta, today)) = 'time_required');
-  if nowt < time '23:50' then perform ck('ساعة إنجاز في المستقبل مرفوضة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today, nowt + interval '30 minutes')) = 'future_time'); end if;
+  if nowt < time '23:20' then perform ck('ساعة إنجاز في المستقبل مرفوضة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today, nowt + interval '30 minutes')) = 'future_time'); end if;
   perform ck('يوم الغد مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today + 1, tdone)) = 'day_locked');
   perform ck('قبل أمس مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'fajr', 'done', %L)$q$, ta, today - 2, tdone)) = 'day_locked');
 
@@ -264,6 +264,68 @@ begin
   perform pg_temp_as('authenticated', cs); n := (select count(*) from jsonb_array_elements(public.ruqya_fu_admin_cases()) x where (x ->> 'manual')::boolean and x ->> 'name' = 'مريض يدوي'); reset role;
   perform ck('admin_cases: تُعلَّم الحالة اليدوية manual وغيرها لا', n = 1 and (select count(*) from public.ruqya_fu_cases where order_id not like 'manual-%') = 4);
   perform ck('create_case: لا يمسّ جدول orders', o_sum = (select md5(string_agg(o::text, '|' order by id)) from public.orders o), 'orders تغيّرت');
+  -- (12) رابط مختصر «رقم-رمز» (ruqya_fu_resolve)
+  o_sum := (select md5(string_agg(o::text, '|' order by id)) from public.orders o);
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_create_case('مريض الرابط', '0550123456', 'pack4'); reset role;
+  perform ck('short: لكل حالة رمز من 6 خانات بأبجدية بلا التباس (حتى الحالات القديمة بعد التعبئة)', (select count(*) from public.ruqya_fu_cases where code !~ '^[a-hjkmnp-z2-9]{6}$') = 0 and (j ->> 'code') ~ '^[a-hjkmnp-z2-9]{6}$', j::text);
+  perform ck('short: رموز الحالات متفرقة (لا تكرار بين 3+ حالات)', (select count(distinct code) from public.ruqya_fu_cases) = (select count(*) from public.ruqya_fu_cases));
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_resolve('0550123456-' || (j ->> 'code')); reset role;
+  perform ck('short: رقم+رمز صحيح يعيد الرمز الطويل للزائر بلا حساب', r = j ->> 'token', r);
+  perform pg_temp_as('anon', '{"role":"anon"}');
+  perform ck('short: يقبل 213… و9 أرقام بلا صفر وحرفاً كبيراً', public.ruqya_fu_resolve('213550123456-' || upper(j ->> 'code')) = j ->> 'token' and public.ruqya_fu_resolve('550123456-' || (j ->> 'code')) = j ->> 'token');
+  perform ck('short: رمز خاطئ/رقم غير موجود/نص عشوائي ⟵ null بلا استثناء', public.ruqya_fu_resolve('0550123456-aaaaaa') is null and public.ruqya_fu_resolve('0699999999-' || (j ->> 'code')) is null and public.ruqya_fu_resolve('abc') is null and public.ruqya_fu_resolve(null) is null and public.ruqya_fu_resolve('0550123456-' || (j ->> 'code') || 'x') is null);
+  reset role;
+  perform ck('short: الرمز الناتج يفتح الصفحة (ruqya_fu_info) ويعمل الرمز الطويل القديم كما هو', (select public.ruqya_fu_info(r)) = jsonb_build_object('name', 'مريض الرابط', 'pack', 'pack4') and (select public.ruqya_fu_info(j ->> 'token')) = jsonb_build_object('name', 'مريض الرابط', 'pack', 'pack4'));
+  -- حجب المحاولات: 8 خاطئة لنفس الرقم ثم الصحيح مرفوض حتى ينتهي الحجب
+  delete from public.ruqya_fu_throttle;
+  perform pg_temp_as('anon', '{"role":"anon"}'); for n in 1..8 loop perform public.ruqya_fu_resolve('0550123456-aaaaaa'); end loop; r := public.ruqya_fu_resolve('0550123456-' || (j ->> 'code')); reset role;
+  perform ck('short: بعد 8 محاولات خاطئة يُحجب الرقم حتى الصحيح مرفوض', r is null and (select blocked_until > now() from public.ruqya_fu_throttle where phone = '0550123456'), r);
+  perform ck('short: الحجب خاص بالرقم (رقم آخر لا يتأثر)', (select count(*) from public.ruqya_fu_throttle) = 1);
+  update public.ruqya_fu_throttle set blocked_until = now() - interval '1 minute', since = now() - interval '2 hours' where phone = '0550123456';
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_resolve('0550123456-' || (j ->> 'code')); reset role;
+  perform ck('short: بعد انتهاء الحجب يعمل الصحيح ويُصفَّر العدّاد', r = j ->> 'token' and not exists (select 1 from public.ruqya_fu_throttle where phone = '0550123456'), r);
+  update public.ruqya_fu_cases set active = false where id = (j ->> 'id')::bigint;
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_resolve('0550123456-' || (j ->> 'code')); reset role;
+  perform ck('short: الحالة المعطَّلة لا تُفتح بالمختصر', r is null, r);
+  update public.ruqya_fu_cases set active = true where id = (j ->> 'id')::bigint;
+  perform ck('short: الزائر لا يقرأ جدول الحجب ولا الحالات (الرمز القصير سرّي)', try('anon', '{"role":"anon"}', 'select count(*) from public.ruqya_fu_throttle') like 'permission denied%' and try('anon', '{"role":"anon"}', 'select code from public.ruqya_fu_cases') like 'permission denied%');
+  perform pg_temp_as('authenticated', ca); n := (select count(*) from public.ruqya_fu_cases); reset role;
+  perform ck('short: مستخدم عادي (غير الشيخ) لا يرى أي حالة ولا رمزها القصير', n = 0, n::text);
+  perform pg_temp_as('authenticated', cs); n := (select count(*) from jsonb_array_elements(public.ruqya_fu_admin_cases()) x where x ->> 'code' ~ '^[a-hjkmnp-z2-9]{6}$'); reset role;
+  perform ck('short: «admin_cases» يعيد الرمز القصير لكل حالة للشيخ', n = (select count(*) from public.ruqya_fu_cases), n::text);
+  perform ck('short: لا يمسّ جدول orders', o_sum = (select md5(string_agg(o::text, '|' order by id)) from public.orders o), 'orders تغيّرت');
+  -- (13) حذف صفحة متابعة (ruqya_fu_delete_case)
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_create_case('صفحة مكررة', '0661000111', 'pack4'); reset role;
+  insert into public.ruqya_fu_days (case_id, day) values ((j ->> 'id')::bigint, current_date);
+  insert into public.orders (id, name, phone, items, status) values ('o-dup', 'مريض مكرر', '0661000222', '[{"slug":"pack4","qty":1}]', 'nouvelle');
+  o_sum := (select md5(string_agg(o::text, '|' order by id)) from public.orders o);
+  perform ck('del: غير الشيخ والزائر لا يحذفان', try('authenticated', ca, format('select public.ruqya_fu_delete_case(%s)', (j ->> 'id'))) = 'forbidden' and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_delete_case(%s)', (j ->> 'id'))) like 'permission denied%');
+  perform ck('del: الحالة ويومها باقيان بعد محاولات المنع', exists (select 1 from public.ruqya_fu_cases where id = (j ->> 'id')::bigint) and exists (select 1 from public.ruqya_fu_days where case_id = (j ->> 'id')::bigint));
+  perform pg_temp_as('authenticated', cs); r := public.ruqya_fu_delete_case((j ->> 'id')::bigint)::text; reset role;
+  perform ck('del: الشيخ يحذف الصفحة اليدوية وتُحذف أيامها معها', not exists (select 1 from public.ruqya_fu_cases where id = (j ->> 'id')::bigint) and not exists (select 1 from public.ruqya_fu_days where case_id = (j ->> 'id')::bigint), r);
+  perform ck('del: اليدوية لا تدخل قائمة المحذوفات ولا يفتح رمزها بعد الحذف', (select count(*) from public.ruqya_fu_dismissed) = 0 and try('anon', '{"role":"anon"}', format('select public.ruqya_fu_state(%L)', j ->> 'token')) = 'not_found');
+  perform ck('del: حذف صفحة غير موجودة ⟵ not_found', try('authenticated', cs, 'select public.ruqya_fu_delete_case(999999)') = 'not_found');
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  select id, token into n, r from public.ruqya_fu_cases where order_id = 'o-dup';
+  perform ck('del: المزامنة أنشأت صفحة طلب o-dup', n is not null);
+  perform pg_temp_as('authenticated', cs); perform public.ruqya_fu_delete_case(n); reset role;
+  perform try('authenticated', cs, 'select public.ruqya_fu_sync()');
+  perform ck('del: صفحة الطلب المحذوفة لا تعود بالمزامنة', not exists (select 1 from public.ruqya_fu_cases where order_id = 'o-dup') and (select count(*) from public.ruqya_fu_dismissed where order_id = 'o-dup') = 1);
+  perform ck('del: الزائر لا يقرأ جدول المحذوفات', try('anon', '{"role":"anon"}', 'select count(*) from public.ruqya_fu_dismissed') like 'permission denied%');
+  perform ck('del: لا يمسّ جدول orders', o_sum = (select md5(string_agg(o::text, '|' order by id)) from public.orders o), 'orders تغيّرت');
+  -- (14) باقات الإرشاد: مريض «الأدوية الأربعة» لا يرى إلا باقة السحر والعين، والكاملة ترى الثلاث
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_create_case('مريض أربعة', '0661000333', 'pack4'); reset role;
+  perform set_config('t.p4', j ->> 'token', false);
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_state(j ->> 'token')::text; reset role;
+  perform ck('guides: باقة الأدوية الأربعة ترى إرشادات السحر والعين فقط (5) ولا ترى الجن العاشق ولا تشويه الجمال ولا العام', (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'kind' = 'pack') = 5 and not exists (select 1 from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'grp' in ('jinn', 'tashweeh', 'other')) and not exists (select 1 from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'key' in ('musk', 'hair_oil', 'cream', 'oil_tashweeh', 'rose', 'spray', 'jinn_kohl', 'jinn_henna')), left(r, 200));
+  perform ck('guides: الممنوعات والخاتمة تبقى لكل مريض (5)', (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'kind' in ('forbid', 'closing')) = 5);
+  perform pg_temp_as('authenticated', cs); j := public.ruqya_fu_create_case('مريض كامل', '0661000444', 'pack13'); reset role;
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_state(j ->> 'token')::text; reset role;
+  perform ck('guides: الباقة الكاملة ترى الباقات كلها (5+3+4+1) مع حقل grp', (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'grp' = 'sihr') = 5 and (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'grp' = 'jinn') = 3 and (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'grp' = 'tashweeh') = 4 and (select count(*) from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'grp' = 'other') = 1);
+  update public.ruqya_fu_guides set grp = null where key = 'musk';
+  perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_state(current_setting('t.p4'))::text; reset role;
+  perform ck('guides: إرشاد بلا باقة (grp فارغ) يظهر لمريض الأربعة أيضاً', exists (select 1 from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'key' = 'musk'));
+  update public.ruqya_fu_guides set grp = 'jinn' where key = 'musk';
 end $T$;
 select (case when ok then 'PASS' else 'FAIL' end) || '  ' || name || case when ok then '' else '   ← ' || info end as r from t_res;
 select count(*) filter (where not ok) as failed, count(*) as total, (count(*) filter (where not ok) > 0) as bad from t_res \gset

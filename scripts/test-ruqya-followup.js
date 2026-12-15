@@ -131,6 +131,22 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok((await pA.locator("#login:not(.hide)").count()) === 0 && (await pA.locator("#so:not(.hide)").count()) === 0, "المريض بالرابط: لا نموذج دخول ولا زر خروج");
   ok(/مريض أ/.test(await txt(pA, "#sub0")), "تحية باسم صاحب الطلب", await txt(pA, "#sub0"));
 
+  /* رابط مختصر «رقم-رمز»: يفتح صفحة صاحبه، والخاطئ يرفضه، وباقات الإرشاد تُعرض حسب باقة المريض */
+  const SH = (await pool.query("select phone, code from public.ruqya_fu_cases where order_id = 'o-a'")).rows[0];
+  await pA.goto(URL_ + "?c=" + SH.phone + "-" + SH.code); await pA.waitForSelector(".st");
+  ok(/مريض أ/.test(await txt(pA, "#sub0")), "الرابط المختصر (رقم-رمز) يفتح صفحة صاحبه", await txt(pA, "#sub0"));
+  await pA.goto(URL_ + "?c=" + SH.phone + "-aaaaaa"); await pA.waitForSelector("#unlinked:not(.hide)");
+  ok(/الرابط غير صالح/.test(await txt(pA, "#unlinked")) && (await pA.locator(".st").count()) === 0, "رمز قصير خاطئ ← «الرابط غير صالح»");
+  await pA.goto(URL_ + "?c=0699999999-" + SH.code); await pA.waitForSelector("#unlinked:not(.hide)");
+  ok((await pA.locator(".st").count()) === 0, "رقم غير موجود برمز صحيح ← لا يفتح شيئاً");
+  await pA.goto(URL_ + "?c=" + TOK_A); await pA.waitForSelector(".st");
+  const gh4 = await pA.locator("h3.gh").allInnerTexts();
+  ok(gh4.length === 1 && gh4[0] === "باقة السحر والعين" && (await pA.locator("[data-sec=guides] details.gd").count()) === 5, "مريض الأدوية الأربعة: باقة السحر والعين فقط (5 إرشادات)", JSON.stringify(gh4));
+  const pG = await (await mk()).newPage(); watch(pG, "G"); await pG.goto(URL_ + "?c=" + TOK_B); await pG.waitForSelector(".st");
+  const gh13 = await pG.locator("h3.gh").allInnerTexts();
+  ok(JSON.stringify(gh13) === JSON.stringify(["باقة السحر والعين", "باقة الجن العاشق", "باقة تشويه الجمال", "إرشادات عامة"]) && (await pG.locator("[data-sec=guides] details.gd").count()) === 13, "الباقة الكاملة: الباقات الثلاث بالترتيب + العامة (13 إرشاداً)", JSON.stringify(gh13));
+  ok(/مسك/.test(await pG.locator("[data-sec=guides]").innerText()) && !/مسك/.test(await pA.locator("[data-sec=guides]").innerText()), "إرشاد الجن العاشق (المسك) للكاملة فقط");
+
   /* ===== 3) البرنامج والسلسلة ===== */
   console.log("\n[3] مراحل البرنامج");
   ok((await pA.locator(".st").count()) === 15, "15 مرحلة", await pA.locator(".st").count());
@@ -187,8 +203,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   console.log("\n[6] المستحبات والإرشادات وإرسال اليوم");
   const exBefore = await pA.locator(".ex").count(); ok(exBefore >= 6 && exBefore <= 7, "المستحبات (الصوم يظهر الاثنين والخميس فقط)", exBefore);
   await pA.locator('.ex input[data-k="sadaqa"]').check(); await pA.waitForFunction(() => document.querySelector('.ex input[data-k="sadaqa"]').checked); ok(true, "تعليم مستحب محفوظ");
-  const packs = await pA.locator("details.gd summary").allInnerTexts(); ok(packs.length === 7 && packs[0].trim() === "زيت الشعر" && packs[6].trim() === "الاغتسال والتيزان", "7 باقات تحت البرنامج", packs.join(" | "));
-  await pA.locator("details.gd summary").first().click(); ok(/5\. كرّري العملية/.test(await pA.locator("details.gd .gb").first().innerText()), "خطوات زيت الشعر الخمس");
+  const packs = await pA.locator("details.gd summary").allInnerTexts(); ok(packs.length === 5 && packs.some((x) => x.trim() === "الاغتسال والتيزان") && packs.some((x) => x.trim() === "مطهّرة الجسد") && !packs.some((x) => x.trim() === "زيت الشعر"), "5 إرشادات باقة السحر والعين فقط تحت البرنامج (مريض الأربعة)", packs.join(" | "));
+  await pG.locator("details.gd", { hasText: "زيت الشعر" }).first().locator("summary").click(); ok(/5\. كرّري العملية/.test(await pG.locator("details.gd", { hasText: "زيت الشعر" }).first().locator(".gb").innerText()), "خطوات زيت الشعر الخمس (الباقة الكاملة، باقة تشويه الجمال)");
   const fbs = await pA.locator("ul.fb li").allInnerTexts(); ok(fbs.length === 4 && /للموسيقى/.test(fbs.join(" ")), "الممنوعات الأربعة", JSON.stringify(fbs));
   ok(/شفى الله كل مريض ومريضة/.test(await txt(pA, ".cl")), "عبارة الدعاء في آخر الصفحة");
   ok(await pA.evaluate(() => { const g = document.querySelector("details.gd"), l = document.querySelector(".st:last-of-type, .st[data-k=honey_sleep]"); return g.compareDocumentPosition(document.querySelector('.st[data-k="honey_sleep"]')) & Node.DOCUMENT_POSITION_PRECEDING; }), "الإرشادات تحت المراحل");
