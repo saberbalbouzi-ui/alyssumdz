@@ -35,6 +35,7 @@ const { chromium, devices } = require("playwright");
     Admin.courierFetch = async req => {
       calls++;
       if (req.method === "GET" && /filter%5Bsearch%5D/.test(req.url)) return mode === "noorig" ? J({ data: [] }) : J({ data: [{ id: "u-1", attributes: { uuid: "u-1", tracking_number: "WS-ALY-jGne2EBV" } }] });
+      if (req.method === "GET" && /locations\/states/.test(req.url)) return J({ data: [{ id: 16, attributes: { code: "16", name: "Alger" } }, { id: 9, attributes: { code: "09", name: "Blida" } }] });
       if (req.method === "GET") return J({}, 404);
       if (req.method === "POST") { posts.push({ url: req.url, body: JSON.parse(req.body) }); const at = mode === "ok" ? { order_type: "exchange", original_order_id: 7, order_number: "WS-ALY-NEW123" } : mode === "plain" ? { order_type: "normal", order_number: "WS-ALY-ZZZ" } : null; return mode === "reject" ? J({ message: "The product to collect field is required.", errors: { shipping_option: ["required"] } }, 422) : J({ data: { id: "n-1", attributes: at } }, 201); }
       return J({});
@@ -53,7 +54,7 @@ const { chromium, devices } = require("playwright");
   t("اختيار الأصلي يملأ الاسم والهاتف والولاية، و«المنتجات المراد استرجاعها» اختيارية (تبقى فارغة ويظهر منتج الأصلي مقترحاً)", r.filled && r.filled.name === "عبد الغني" && r.filled.phone === "0659073414" && r.filled.wil === "Alger" && r.filled.xcht === "" && /عسل/.test(r.filled.ph), r.filled);
   t("الحفظ بلا طلب أصلي مرفوض برسالة واضحة", /اختر الطلب الأصلي/.test(r.err || ""), r.err);
   const okp = r.ok.posts[0] && r.ok.posts[0].body && r.ok.posts[0].body.data && r.ok.posts[0].body.data.attributes;
-  t("نجاح: يبحث عن الأصلي ثم يرسل POST /orders بـorder_type=exchange وoriginal_order=UUID وproduct_to_collect", r.ok.ok === true && r.ok.posts.length === 1 && /\/orders$/.test(r.ok.posts[0].url) && okp && okp.order_type === "exchange" && okp.original_order === "u-1" && okp.product_to_collect === "عسل قديم" && okp.total_amount === 2000 && okp.commune_name === "Bab El Oued" && okp.wilaya_name === "Alger" && !("commune" in okp), r.ok);
+  t("نجاح: يبحث عن الأصلي ثم يرسل POST /orders بـorder_type=exchange وoriginal_order=UUID وproduct_to_collect", r.ok.ok === true && r.ok.posts.length === 1 && /\/orders$/.test(r.ok.posts[0].url) && okp && okp.order_type === "exchange" && okp.original_order === "u-1" && okp.product_to_collect === "عسل قديم" && okp.total_amount === 2000 && okp.commune_name === "Bab El Oued" && okp.wilaya_name === "Alger" && !("commune" in okp) && okp.wilaya_code === "16" && okp.payment_method === "cod", r.ok);
   t("نجاح: يربط رقم الطلب الجديد ولا يمرّ على /parcels", JSON.stringify(r.ok.saved) === '["wecan:WS-ALY-NEW123"]' && !r.ok.posts.some(x => /parcels/.test(x.url)), r.ok);
   t("رفض 422: لا يربط رقماً، ويعرض الردّ الخام مع الملخص اليدوي", r.rej.ok === false && r.rej.saved.length === 0 && /422/.test(r.rej.n) && /product to collect/.test(r.rej.n) && /كل أخطاء التحقق \(1\)/.test(r.rej.n) && /shipping_option/.test(r.rej.n) && /استبدال WeCan/.test(r.rej.n), r.rej);
   t("طلب أُنشئ لكنه ليس exchange: لا يُربط ويُحذَّر بحذفه", r.plain.ok === false && r.plain.saved.length === 0 && /احذفه/.test(r.plain.n), r.plain);
