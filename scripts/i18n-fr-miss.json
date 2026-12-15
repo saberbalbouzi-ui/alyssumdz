@@ -3177,5 +3177,6 @@
  "ما يستلمه المندوب من الزبون. إن تُرك فارغاً تُستعمل منتجات الطلب الأصلي.": "Ce que le livreur récupère. Si ce champ est vide, les articles de la commande initiale sont utilisés.",
  "القطعة التي تُسترجع من الزبون.": "La pièce récupérée chez le client.",
  "المنتج الجديد": "Nouveau produit",
- "منتجات الطلب الأصلي": "Articles de la commande initiale"
+ "منتجات الطلب الأصلي": "Articles de la commande initiale",
+ "إنشاء الاستبدال آلياً (تجريبي): اكتب 1 للتفعيل، فارغ = يُنشأ يدوياً من لوحة WeCan": "Création automatique de l'échange (expérimental) : tapez 1 pour activer, vide = création manuelle depuis le tableau WeCan"
 }
