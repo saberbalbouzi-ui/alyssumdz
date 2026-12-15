@@ -444,7 +444,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function cartSet(slug, q){ var p = pOf(slug); if(!p || !(p.price > 0)) return; q = Math.max(0, Math.min(20, Math.floor(q))); if(q) SH.cart[slug] = q; else delete SH.cart[slug]; cartSave(); barDraw(); shopDraw(); if(K && !K.done){ if(!cartCount()) ckClose(); else { ckLines(); ckSum(); } } }
   async function shopInit(){
     try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_shop", { method: "POST", headers: hdr(), body: "{}" }); var j = await r.json(); if(r.ok && Array.isArray(j)) SH.prods = j.filter(function(p){ return p && /^[a-z0-9-]{1,60}$/.test(String(p.slug || "")) && Number(p.price) >= 0; }).map(function(p){ return { slug: p.slug, title: String(p.title || ""), descr: String(p.descr || ""), price: Math.max(0, Math.floor(Number(p.price) || 0)), img: String(p.img || "") }; }); }catch(e){}
-    cartLoad(); shopTx(); shopDraw(); barDraw(); if(window.RQShip) RQShip.load("../");
+    cartLoad(); shopTx(); shopDraw(); barDraw(); if(window.RQShip){ RQShip.useZones(true); RQShip.load("../"); }   /* التوصيل بالمناطق: أسعار الولايات كما في الموقع وصفحة الهبوط */
   }
   /* --- نافذة إتمام الطلب --- */
   function vl(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
@@ -455,7 +455,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
       h += '<div class="cl2">' + (im ? '<img src="' + esc(im) + '" alt="" width="52" height="52">' : "") + '<div class="t"><b>' + esc(p.title) + "</b><small>" + amt(p.price) + ' × ' + SH.cart[k] + '</small></div><div class="qty"><button type="button" data-sh="dec" data-k="' + esc(k) + '" aria-label="إنقاص">−</button><b>' + SH.cart[k] + '</b><button type="button" data-sh="inc" data-k="' + esc(k) + '" aria-label="زيادة">+</button></div></div>'; });
     $("ck-lines").innerHTML = h; }
   function ckSum(){
-    var sub = cartSub(), w = ckW(), c = vl("ck-c"), t = ckType(), q = (w && window.RQShip) ? RQShip.quote(w, c, t, sub) : null; K.q = q;
+    var sub = cartSub(), w = ckW(), c = vl("ck-c"), t = ckType(), q = (w && window.RQShip) ? RQShip.quote(w, c, t, sub, Object.keys(SH.cart).filter(function(k){ return SH.cart[k] > 0 && pOf(k); })) : null; K.q = q;
     var h = '<div><span>مجموع المنتجات</span><b>' + amt(sub) + "</b></div>";
     if(!w) h += '<div><span>التوصيل</span><span>اختر الولاية</span></div><div class="tt"><span>الإجمالي</span><b>' + amt(sub) + "</b></div>";
     else if(q && q.blocked) h += '<div class="msg err" style="margin:6px 0">' + esc(q.msg) + "</div>";

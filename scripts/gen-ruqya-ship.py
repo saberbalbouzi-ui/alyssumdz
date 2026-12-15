@@ -37,6 +37,7 @@ function __load(base){
   var b = fetch(base + "assets/data/checkout.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(cfg=>{ if(!cfg) return; try{ const fs = cfg.flatShip, nn = v=>(v === undefined || v === null || v === "" || !isFinite(Number(v)) || Number(v) < 0) ? null : Number(v); __FLATSHIP = (fs && typeof fs === "object" && fs.on && (nn(fs.home) !== null || nn(fs.stop) !== null)) ? { on:true, home:nn(fs.home), stop:nn(fs.stop) } : null; }catch(e){ __FLATSHIP = null; } window.RQ_WA = String(cfg.waNumber || "").replace(/[^\d]/g, ""); }).catch(()=>{});
   return Promise.all([a, b]);
 }
+let __PRODS = {}, __ZONES = false;
 var API = {
   load: __load,
   wilayas: function(){ return (typeof WILAYAS === "undefined" ? [] : WILAYAS).filter(function(w){ return !w.hide; }); },
@@ -45,7 +46,18 @@ var API = {
   desks: function(w, commune){ if(!w) return []; var all = shipDesks(w, null), d0 = commune ? all.filter(function(d){ return d.commune === commune; }) : all; return cheapDesks(preferDesks(d0), w); },
   deskAddr: deskAddrOf,
   blocked: shipBlocked,
-  quote: function(w, commune, type, sub){ return shipQuote(w, commune, type, sub, "", null, null); },
+  /* إعدادات توصيل منتجات الكتالوج (مثل app.js: cartShipCo/cartShipPf/cartShipAdj): المنتج قد يحدّد مصدر تسعيره (zones أو free أو شركة) وأسعاراً حرّة وخصماً؛ تُمرَّر شرائح السلة فيطابق الرسم رسم الموقع */
+  setProducts: function(m){ __PRODS = m || {}; },
+  /* قرار المالك: متجر صفحة المتابعة يعتمد توصيل المناطق (أسعار الولايات من إعداد الموقع) لكل السلة، لا تعريفة شركة ولا إعداد المنتج */
+  useZones: function(on){ __ZONES = !!on; },
+  quote: function(w, commune, type, sub, slugs){
+    if(__ZONES) return shipQuote(w, commune, type, sub, "zones", null, null);
+    var P = __PRODS || {}, ss = (slugs || []).filter(Boolean), num = function(v){ return (v === undefined || v === null || v === "" || isNaN(Number(v))) ? null : Number(v); };
+    var set = {}, co = ""; ss.forEach(function(k){ set[(P[k] && P[k].co) || ""] = 1; }); if(Object.keys(set).length === 1) co = Object.keys(set)[0];
+    var one = (function(){ var u = {}; ss.forEach(function(k){ u[k] = 1; }); var ks = Object.keys(u); return ks.length === 1 ? (P[ks[0]] || null) : null; })(), pf = null, pa = null;
+    if(one){ if(one.co === "free"){ var f = { home: num(one.fh), stop: num(one.fs) }; pf = (f.home === null && f.stop === null) ? null : f; } var a = num(one.adj); pa = a === null ? null : Math.round(a); }
+    return shipQuote(w, commune, type, sub, co, pf, pa);
+  },
   noStop: function(){ return __SHIPNOSTOP; }
 };
 window.RQShip = API;
