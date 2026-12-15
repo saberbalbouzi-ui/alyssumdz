@@ -3689,3 +3689,7 @@
 ## v1.89.1789 — استبدال WeCan: `wilaya_code` و`payment_method` (الحقلان المتبقيان من ردّ 422)
 
 التجربة الحقيقية الثانية: قبلت WeCan `wilaya_name`/`commune_name` وبقي حقلان إلزاميان: `data.attributes.wilaya_code` و`data.attributes.payment_method`. صارت اللوحة تجلب `wilaya_code` من قائمة ولاياتهم (`GET /locations/states`، بالنوع الذي يعيدونه) وإلا من رقم الولاية في اللوحة، وترسل `payment_method:"cod"` (القيمة الظاهرة في مواصفاتهم: الدفع عند الاستلام). الاختبار `scripts/test-wecan-exchange.js` 11/11.
+
+## v1.89.1790 — استبدال WeCan: قراءة الردّ بلا غلاف `data` (الطلب أُنشئ لكن لم يُربط)
+
+التجربة الحقيقية الثالثة: `POST /orders` ردّ **201** وأنشأ الطلب (`WS-ALY-…`، حالة `confirmed`)، لكن اللوحة أعلنت «ليس استبدالاً» ولم تربط الرقم لأنها قرأت الحقول من جذر الردّ، وردّ WeCan مورد مباشر `{id,type,attributes}` بلا `data`. صارت القراءة تقبل المورد مباشراً أو داخل `data`، ومن `attributes` دائماً؛ ويُعرض سطر تشخيص بالحقول الحاسمة (`order_type`, `original_order_id`, `has_exchange`, `product_to_collect`, `status`…) ومقتطف الردّ الخام 1800 حرف. الاختبار `scripts/test-wecan-exchange.js` 12/12 (يشمل ردّاً بلا غلاف).

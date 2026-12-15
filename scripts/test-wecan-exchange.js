@@ -37,12 +37,12 @@ const { chromium, devices } = require("playwright");
       if (req.method === "GET" && /filter%5Bsearch%5D/.test(req.url)) return mode === "noorig" ? J({ data: [] }) : J({ data: [{ id: "u-1", attributes: { uuid: "u-1", tracking_number: "WS-ALY-jGne2EBV" } }] });
       if (req.method === "GET" && /locations\/states/.test(req.url)) return J({ data: [{ id: 16, attributes: { code: "16", name: "Alger" } }, { id: 9, attributes: { code: "09", name: "Blida" } }] });
       if (req.method === "GET") return J({}, 404);
-      if (req.method === "POST") { posts.push({ url: req.url, body: JSON.parse(req.body) }); const at = mode === "ok" ? { order_type: "exchange", original_order_id: 7, order_number: "WS-ALY-NEW123" } : mode === "plain" ? { order_type: "normal", order_number: "WS-ALY-ZZZ" } : null; return mode === "reject" ? J({ message: "The product to collect field is required.", errors: { shipping_option: ["required"] } }, 422) : J({ data: { id: "n-1", attributes: at } }, 201); }
+      if (req.method === "POST") { posts.push({ url: req.url, body: JSON.parse(req.body) }); if (mode === "flat") return J({ id: "n-2", type: "orders", attributes: { order_type: "exchange", original_order_id: 7, order_number: "WS-ALY-FLAT1", status: "confirmed" } }, 201); const at = mode === "ok" ? { order_type: "exchange", original_order_id: 7, order_number: "WS-ALY-NEW123" } : mode === "plain" ? { order_type: "normal", order_number: "WS-ALY-ZZZ" } : null; return mode === "reject" ? J({ message: "The product to collect field is required.", errors: { shipping_option: ["required"] } }, 422) : J({ data: { id: "n-1", attributes: at } }, 201); }
       return J({});
     };
     Admin.deliveryCfg = Object.assign({}, Admin.deliveryCfg, { wecan: Object.assign({}, (Admin.deliveryCfg || {}).wecan, { enabled: true }) });
     const run = async m => { mode = m; N.length = 0; calls = 0; posts = []; saved.length = 0; const ok = await Admin._sendOrderToDelivery(2, "wecan"); return { ok, calls, posts: posts.slice(), saved: saved.slice(), n: N.map(x => x.ti + " | " + x.h).join(" ## ") }; };
-    out.ok = await run("ok"); out.rej = await run("reject"); out.plain = await run("plain"); out.noorig = await run("noorig");
+    out.ok = await run("ok"); out.rej = await run("reject"); out.plain = await run("plain"); out.noorig = await run("noorig"); out.flat = await run("flat");
     out.sendX = out.ok.ok; out.callsX = out.ok.calls; out.noticeX = null;
     /* 3) طلب عادي لا يُمنع بسبب الاستبدال (لا يصل لحاجز الاستبدال) */
     N.length = 0; calls = 0; try { await Admin._sendOrderToDelivery(3, "wecan"); } catch (e) { } out.normalNoticeIsXch = N.some(n => /استبدال WeCan/.test(n.ti));
@@ -58,6 +58,7 @@ const { chromium, devices } = require("playwright");
   t("نجاح: يربط رقم الطلب الجديد ولا يمرّ على /parcels", JSON.stringify(r.ok.saved) === '["wecan:WS-ALY-NEW123"]' && !r.ok.posts.some(x => /parcels/.test(x.url)), r.ok);
   t("رفض 422: لا يربط رقماً، ويعرض الردّ الخام مع الملخص اليدوي", r.rej.ok === false && r.rej.saved.length === 0 && /422/.test(r.rej.n) && /product to collect/.test(r.rej.n) && /كل أخطاء التحقق \(1\)/.test(r.rej.n) && /shipping_option/.test(r.rej.n) && /استبدال WeCan/.test(r.rej.n), r.rej);
   t("طلب أُنشئ لكنه ليس exchange: لا يُربط ويُحذَّر بحذفه", r.plain.ok === false && r.plain.saved.length === 0 && /احذفه/.test(r.plain.n), r.plain);
+  t("ردّ بلا غلاف data ({id,type,attributes}) كما يعيده WeCan فعلاً: يُقرأ order_type من attributes ويُربط الرقم", r.flat.ok === true && JSON.stringify(r.flat.saved) === '["wecan:WS-ALY-FLAT1"]' && /order_type=(&quot;|")exchange/.test(r.flat.n), r.flat);
   t("الأصل غير موجود عند WeCan: لا POST أبداً", r.noorig.ok === false && r.noorig.posts.length === 0 && /تعذّر العثور/.test(r.noorig.n), r.noorig);
   t("الطلب العادي لا يُحجب بحاجز الاستبدال", r.normalNoticeIsXch === false, r);
   await b.close(); process.exit(bad ? 1 : 0);
