@@ -3,6 +3,8 @@
 <title>متابعة الحالة — الرقية الشرعية · أليسوم</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://qvdaiundlkfbmjlummni.supabase.co" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/cairo-arabic.woff2">
 <style>
 @font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(../assets/fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{--bg:#f5f7f4;--card:#fff;--ink:#16221c;--mut:#5b6b62;--line:#dfe6e0;--g:#157a55;--gd:#0f5a3e;--ok:#e8f6ee;--okb:#2f9d6b;--wn:#fff3d6;--wnb:#d9a21b;--er:#fdeceb;--erb:#d4574d}
@@ -121,8 +123,6 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 <div id="ov" class="ov hide" role="dialog" aria-modal="true" aria-label="تشغيل الرقية"><div class="bx"><div class="top" style="margin-bottom:8px"><b id="ovt"></b><button class="btn sm" id="ovx" type="button">إغلاق</button></div><div class="vf" id="ovf"></div><p class="sub" style="margin:8px 0 0">اضغط زر التشغيل في المشغّل. التشغيل من يوتيوب مباشرة. <a id="ovl" class="lnk" target="_blank" rel="noopener noreferrer" href="#">فتح في يوتيوب</a></p></div></div>
 <div id="cko" class="ov ck hide" role="dialog" aria-modal="true" aria-label="إتمام الطلب"><div class="bx" id="ckb"></div></div>
 <script src="../assets/js/config.js"></script>
-<script src="../assets/js/wilayas.js"></script>
-<script src="ship.js"></script>
 <script>
 (function(){
   var SB = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_URL) || "", KEY = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_ANON_KEY) || "", SK = "alyssum_pt_session";
@@ -416,8 +416,9 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
       $("so").classList.add("hide");
-      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
-      await loadDay(""); return;
+      var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
+      try{ var inf = await pInf; if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
+      await pDay; return;
     }
     $("nolink").classList.remove("hide");
     $("login").classList.remove("hide");
@@ -447,9 +448,14 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     $("pgrid").innerHTML = h; $("shop").classList.toggle("hide", !SH.prods.length); offDraw(); }
   function offDraw(){ var o = $("shopo"); if(!o) return; var n = cartCount(), d = cartDisc(); o.innerHTML = esc(offTxt()) + (n === 1 ? "<small>أضف منتجاً آخر لتوفّر " + amt(DISC) + ".</small>" : (d ? '<small>تم تطبيق التخفيض على سلتك: <b>-' + amt(d) + "</b></small>" : "")); }
   function cartSet(slug, q){ var p = pOf(slug); if(!p || !(p.price > 0)) return; q = Math.max(0, Math.min(20, Math.floor(q))); if(q) SH.cart[slug] = q; else delete SH.cart[slug]; cartSave(); barDraw(); shopDraw(); if(K && !K.done){ if(!cartCount()) ckClose(); else { ckLines(); ckSum(); } } }
+  /* التوصيل بالمناطق (قائمة الولايات + أسعار الشركات ≈ 50KB) لا يلزم عرض الصفحة: يُحمَّل عند الخمول أو عند أول «إتمام الطلب» */
+  var SHIPP = null;
+  function jsLoad(src){ return new Promise(function(ok, no){ var e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = function(){ no(new Error("load " + src)); }; document.head.appendChild(e); }); }
+  function shipReady(){ if(window.RQShip && SHIPP) return SHIPP; SHIPP = jsLoad("../assets/js/wilayas.js").then(function(){ return jsLoad("ship.js"); }).then(function(){ RQShip.useZones(true); return RQShip.load("../"); }).catch(function(){ SHIPP = null; }); return SHIPP; }
+  function idle(fn, ms){ if(window.requestIdleCallback) requestIdleCallback(fn, { timeout: ms || 3000 }); else setTimeout(fn, 800); }
   async function shopInit(){
     try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_shop", { method: "POST", headers: hdr(), body: "{}" }); var j = await r.json(); if(r.ok && Array.isArray(j)) SH.prods = j.filter(function(p){ return p && /^[a-z0-9-]{1,60}$/.test(String(p.slug || "")) && Number(p.price) >= 0; }).map(function(p){ return { slug: p.slug, title: String(p.title || ""), descr: String(p.descr || ""), price: Math.max(0, Math.floor(Number(p.price) || 0)), img: String(p.img || "") }; }); }catch(e){}
-    cartLoad(); shopTx(); shopDraw(); barDraw(); if(window.RQShip){ RQShip.useZones(true); RQShip.load("../"); }   /* التوصيل بالمناطق: أسعار الولايات كما في الموقع وصفحة الهبوط */
+    cartLoad(); shopTx(); shopDraw(); barDraw(); idle(shipReady, 4000);   /* التوصيل بالمناطق: أسعار الولايات كما في الموقع وصفحة الهبوط (تحميل عند الخمول) */
   }
   /* --- نافذة إتمام الطلب --- */
   function vl(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
@@ -479,7 +485,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     var keepD = vl("ck-d"), dh = '<option value="">— اختر أقرب مكتب —</option>'; ds.forEach(function(d){ dh += '<option value="' + esc(d.name) + '">' + esc(d.name + (d.commune ? " — " + d.commune : "")) + "</option>"; }); $("ck-d").innerHTML = dh; if(keepD) $("ck-d").value = keepD;
     ckSum(); }
   function ckOpen(){
-    if(!cartCount()) return; K = { done: null, busy: false, q: null };
+    if(!cartCount()) return;
+    if(!window.RQShip){ shipReady().then(function(){ if(window.RQShip) ckOpen(); }); return; } K = { done: null, busy: false, q: null };
     var ws = window.RQShip ? RQShip.wilayas() : [], wo = '<option value="">— اختر الولاية —</option>';
     ws.forEach(function(w){ wo += '<option value="' + esc(w.id) + '"' + (w.xw ? " disabled" : "") + ">" + ("0" + w.id).slice(-2) + " - " + esc(w.name) + (w.xw ? " (غير متوفر)" : "") + "</option>"; });
     $("ckb").innerHTML = '<div class="top" style="margin-bottom:8px"><b data-ckt>' + esc(T("shop_ck_title")) + '</b><button class="btn sm" type="button" data-sh="close">إغلاق</button></div><div id="ck-main"><div id="ck-lines"></div>' +
@@ -638,7 +645,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     try{ await edLoad(); edMark(); edRender(); edDecorate(); }catch(e){ msg(errTxt(e), "err"); }
   }
 
-  if(!EDIT) azLoad();
+  if(!EDIT) idle(azLoad, 1500);
   var TXP = loadTexts();
   shopInit();
   start();
