@@ -290,7 +290,9 @@
    "resent": "If this address is waiting for confirmation, a new code has been sent.",
    "hint": "Check your spam folder if you do not see it.",
    "titleLogin": "Enter your sign-in code",
-   "resentLogin": "If this address has an account, a new code has been sent."
+   "resentLogin": "If this address has an account, a new code has been sent.",
+   "noMail": "No email after a minute? This address may already have an account: sign in or reset your password.",
+   "noMailLink": "Go to sign in"
   },
   "hero": {
    "a": "Your ready-made platform",
@@ -720,7 +722,9 @@
    "resent": "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé.",
    "hint": "Pensez à vérifier vos courriers indésirables.",
    "titleLogin": "Saisissez votre code de connexion",
-   "resentLogin": "Si cette adresse a un compte, un nouveau code vient d'être envoyé."
+   "resentLogin": "Si cette adresse a un compte, un nouveau code vient d'être envoyé.",
+   "noMail": "Aucun e-mail après une minute ? Cette adresse a peut-être déjà un compte : connectez-vous ou réinitialisez votre mot de passe.",
+   "noMailLink": "Aller à la connexion"
   },
   "hero": {
    "a": "Votre plateforme prête",
@@ -1150,7 +1154,9 @@
    "resent": "إن كان هذا البريد بانتظار التأكيد فقد أُرسل إليه رمز جديد.",
    "hint": "تحقّق من مجلد الرسائل غير المرغوبة إن لم تجده.",
    "titleLogin": "أدخل رمز الدخول",
-   "resentLogin": "إن كان لهذا البريد حساب فقد أُرسل إليه رمز جديد."
+   "resentLogin": "إن كان لهذا البريد حساب فقد أُرسل إليه رمز جديد.",
+   "noMail": "لم يصل بريد خلال دقيقة؟ قد يكون لهذا البريد حساب مسجَّل مسبقاً: سجّل دخولك أو أعد تعيين كلمة المرور.",
+   "noMailLink": "الذهاب إلى تسجيل الدخول"
   },
   "hero": {
    "a": "منصتك الجاهزة",

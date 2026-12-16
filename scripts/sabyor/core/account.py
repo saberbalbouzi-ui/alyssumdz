@@ -100,7 +100,7 @@ def _otp_tpl(a):
     o = a["otp"]
     return (f'<template id="t-otp"><form class="af" novalidate><h1 data-t-login="{esc(o["titleLogin"])}">{esc(o["title"])}</h1><p class="lead">{esc(o["lead"])} <bdi dir="ltr" data-email></bdi></p>{_msg()}'
             + _fld(o["code"], "code", "text", "one-time-code", 'required inputmode="numeric" maxlength="10" pattern="[0-9]*" autocapitalize="none" spellcheck="false" class="otp"')
-            + f'<p class="hint">{esc(o["hint"])}</p><button class="btn primary" type="submit"><span>{esc(o["submit"])}</span>{ARROW}</button>'
+            + f'<p class="hint">{esc(o["hint"])}</p><p class="hint nomail" data-signup-only>{esc(o["noMail"])} <a class="tl" href="#" data-login-link>{esc(o["noMailLink"])}</a></p><button class="btn primary" type="submit"><span>{esc(o["submit"])}</span>{ARROW}</button>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-resend" data-lbl="{esc(o["resend"])}" data-wait="{esc(o["resendIn"])}">{esc(o["resend"])}</button></p>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-change">{esc(o["change"])}</button></p></form></template>')
 

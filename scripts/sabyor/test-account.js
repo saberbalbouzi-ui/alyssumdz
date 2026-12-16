@@ -228,6 +228,8 @@ const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أ�
     ok(await page.$("#app b") === null && (await txt()).includes(email), `${tag} نص الزبون لا يُحقَن كـHTML وخطوة الرمز تعرض البريد`);
     ok(await page.evaluate((p) => [localStorage, sessionStorage].every((s) => { let all = ""; for (let i = 0; i < s.length; i++) all += s.key(i) + "=" + s.getItem(s.key(i)) + ";"; return !all.includes(p) && !/sabyor_session/.test(all); }), pw), `${tag} كلمة المرور لا تُحفَظ في أي تخزين ولا جلسة قبل التأكيد`);
     ok(await page.$("input[name=code]") !== null && await page.$eval("input[name=code]", (i) => i.autocomplete) === "one-time-code", `${tag} حقل رمز بـone-time-code`);
+    { const nm = await page.$eval("[data-signup-only]", (e) => ({ vis: !e.hidden && e.getBoundingClientRect().height > 0, link: (e.querySelector("[data-login-link]") || {}).getAttribute ? e.querySelector("[data-login-link]").getAttribute("href") : "", t: e.textContent.trim().length })).catch(() => null);
+      ok(!!nm && nm.vis && /login\/?$/.test(nm.link) && nm.t > 30, `${tag} خطوة الرمز بعد التسجيل: سطر «لم يصل بريد؟ قد يكون للبريد حساب» ظاهر وفيه رابط الدخول`, JSON.stringify(nm)); }
     const resendTxt = await page.$eval('[data-act="otp-resend"]', (b) => b.textContent); ok(/\d/.test(resendTxt) || lang === "ar", `${tag} إعادة الإرسال بعدّاد`, resendTxt);
     ok(await page.$eval('[data-act="otp-resend"]', (b) => b.disabled), `${tag} الإرسال معطَّل أثناء العدّاد`);
     await shot(page, `otp-${lang}-${vname}`); await noOverflow("otp");
@@ -404,6 +406,7 @@ const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أ�
     const otpLogin = async (em) => { await freshLogin(page, lang); await page.click('[data-act="login-otp"]'); await page.waitForSelector("#app input[name=email]:not([name=password])"); await page.fill("input[name=email]", em); await page.click("button[type=submit]"); await page.waitForSelector("input[name=code]"); };
     await otpLogin("admin@test.local");
     ok(await page.$("input[name=password]") === null && await page.evaluate(() => { const h = document.querySelector("#app h1"); return h.textContent.length > 3 && h.textContent === h.getAttribute("data-t-login"); }), `${tag} شاشة الرمز بعنوان الدخول (لا «تأكيد البريد»)`);
+    ok(await page.$eval("[data-signup-only]", (e) => e.hidden).catch(() => false), `${tag} دخول برمز: سطر «لم يصل بريد؟ قد يكون للبريد حساب» مخفي (خاص بالتسجيل)`);
     const codeA = (await mock("/__mock/otp?email=admin%40test.local")).code;
     ok(codeA === "246810", `${tag} طلب الرمز غيّر الرمز (محاكاة /auth/v1/otp)`, String(codeA));
     await page.fill("input[name=code]", "000000"); await page.click("button[type=submit]"); await page.waitForSelector(".msg.bad"); ok(true, `${tag} رمز دخول خاطئ ⇒ رسالة`);

@@ -251,6 +251,8 @@
     var root = mount("t-otp"); if (!root) return;
     var form = $("form", root), em = $("[data-email]", form); if (em) em.textContent = email;
     if (otpMode === "email") { var h1 = $("h1", form); if (h1 && h1.getAttribute("data-t-login")) h1.textContent = h1.getAttribute("data-t-login"); }
+    /* التسجيل ببريد له حساب مؤكَّد لا يرسل Supabase رسالة (حماية من كشف الحسابات) وتبقى الصفحة محايدة عمداً: السطر يشرح الاحتمال ويقود إلى الدخول */
+    var nm = $("[data-signup-only]", form); if (nm) { if (otpMode === "email") nm.hidden = true; else { var ll = $("[data-login-link]", nm), lu = meta("sabyor-url-login"); if (ll && lu) ll.setAttribute("href", lu); else nm.hidden = true; } }
     focusFirst(form);
     tick($('[data-act="otp-resend"]', form), justSent ? 60 : 0);
     form.addEventListener("submit", function (ev) {
