@@ -655,7 +655,7 @@ create policy "admin fu orders" on public.ruqya_fu_orders for all to authenticat
 
 -- إرسال طلب: الأسعار تُعاد من الجدول (لا يُصدَّق سعر العميل)؛ رسم التوصيل تقديري من تعريفة الموقع ويُؤكَّد هاتفياً
 -- p_order = {name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, fee, items:[{slug,qty}], hp}
--- تخفيض الكمية: عند طلب قطعتين فأكثر يُخصم 200 دج عن كل قطعة (لا يتجاوز سعر القطعة)؛ يُحسب خادمياً ولا يُقبل من العميل
+-- تخفيض الكمية: 200 دج عن كل قطعة ابتداءً من الثانية (الأولى بلا تخفيض، ولا يتجاوز المجموع)؛ يُحسب خادمياً ولا يُقبل من العميل
 alter table public.ruqya_fu_orders add column if not exists discount int not null default 0 check (discount >= 0);
 create or replace function public.ruqya_fu_order(p_order jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -680,9 +680,9 @@ begin
     v_seen := v_seen || (r.e->>'slug');
     select * into strict r from public.ruqya_fu_products where slug = (r.e->>'slug') and active and price > 0;
     v_it := v_it || jsonb_build_array(jsonb_build_object('slug', r.slug, 'title', r.title, 'price', r.price, 'qty', v_q));
-    v_sub := v_sub + r.price * v_q; v_units := v_units + v_q; v_disc := v_disc + least(200, r.price) * v_q;
+    v_sub := v_sub + r.price * v_q; v_units := v_units + v_q;
   end loop;
-  if v_units < 2 then v_disc := 0; end if;
+  v_disc := case when v_units >= 2 then least(200 * (v_units - 1), v_sub) else 0 end;
   begin v_fee := coalesce(nullif(p_order->>'fee', '')::int, 0); exception when others then raise exception 'bad_fee'; end;
   if v_fee < 0 or v_fee > 5000 then raise exception 'bad_fee'; end if;
   insert into public.ruqya_fu_orders (name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, items, subtotal, discount, fee, total)

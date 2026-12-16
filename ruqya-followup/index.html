@@ -135,7 +135,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     extras_title: ["عنوان المستحبات", "للاستفادة أكثر من البرنامج (يُستحب)"], extras_sub: ["شرح المستحبات", "اختيارية، ولا تدخل في الدرجة."], packs_title: ["عنوان طريقة استعمال الباقات", "طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق»"], forbid_title: ["عنوان الممنوعات", "يُمنع"],
     submit: ["زر إنهاء اليوم", "إنهاء اليوم وإرساله إلى الشيخ"], resubmit: ["زر إعادة الإرسال", "إعادة إرسال اليوم إلى الشيخ"], submitted_msg: ["رسالة «أُرسل إلى الشيخ»", "أُرسل هذا اليوم إلى الشيخ وبانتظار المصادقة."], approved_title: ["عبارة مصادقة الشيخ", "صادق الشيخ على هذا اليوم"], hist_title: ["عنوان الأيام السابقة", "الأيام السابقة"] };
   Object.assign(TX, { shop_title: ["عنوان المتجر", "متجر الرقية الشرعية"], shop_sub: ["وصف المتجر", "منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة وأكمل طلبك دون مغادرة الصفحة، أو اطلب عبر واتساب."],
-    shop_offer: ["عرض التخفيض (أعلى المنتجات)", "عرض خاص: اطلب أكثر من منتج ويُخصم {n} دج عن كل منتج."], shop_note: ["ملاحظة أسفل المتجر", "رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."], shop_ck_title: ["عنوان نافذة إتمام الطلب", "إتمام الطلب"],
+    shop_offer: ["عرض التخفيض (أعلى المنتجات)", "عرض خاص: اطلب أكثر من منتج ويُخصم {n} دج عن كل منتج ابتداءً من المنتج الثاني."], shop_note: ["ملاحظة أسفل المتجر", "رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."], shop_ck_title: ["عنوان نافذة إتمام الطلب", "إتمام الطلب"],
     shop_ok: ["رسالة نجاح الطلب", "تم استلام طلبك. سنتصل بك هاتفياً لتأكيده وتحديد رسم التوصيل النهائي."], shop_wa: ["رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر", ""] });
   Object.assign(TX, { day_today: ["زر «اليوم»", "اليوم"], day_yesterday: ["زر «أمس»", "أمس"], prog_day: ["رقم اليوم من البرنامج ({n} = الرقم)", "اليوم {n} من برنامجك"], progress: ["شريط التقدم ({a} المنجَز، {b} الكل)", "أنجزتَ {a} من {b} مراحل"],
     kpi_logged: ["عنوان «سُجّلت»", "سُجّلت"], kpi_points: ["عنوان «مجموع النقاط»", "مجموع النقاط"], kpi_score: ["عنوان «درجة اليوم»", "درجة اليوم"], readonly_msg: ["رسالة «للاطلاع فقط»", "هذا اليوم للاطلاع فقط."], resubmit_hint: ["تتمة رسالة الإرسال (للتعديل)", "يمكنك التعديل وإعادة الإرسال."],
@@ -434,8 +434,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     Object.keys(SH.cart).forEach(function(k){ var q = Math.floor(Number(SH.cart[k])), p = pOf(k); if(!p || !(p.price > 0) || !(q >= 1)) delete SH.cart[k]; else SH.cart[k] = Math.min(20, q); }); cartSave(); }
   function cartCount(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ n += SH.cart[k]; }); return n; }
   function cartSub(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) n += p.price * SH.cart[k]; }); return n; }
-  var DISC = 200;   /* تخفيض الكمية: عند طلب أكثر من منتج (قطعتين فأكثر) يُخصم 200 دج عن كل قطعة — يُعاد حسابه ويُطبَّق خادمياً أيضاً */
-  function cartDisc(){ if(cartCount() < 2) return 0; var n = 0; Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) n += Math.min(DISC, p.price) * SH.cart[k]; }); return n; }
+  var DISC = 200;   /* تخفيض الكمية: 200 دج عن كل قطعة ابتداءً من الثانية (الأولى بلا تخفيض) — يُعاد حسابه ويُطبَّق خادمياً أيضاً */
+  function cartDisc(){ var n = cartCount(); return n < 2 ? 0 : Math.min(DISC * (n - 1), cartSub()); }
   function offTxt(){ return String(T("shop_offer") || "").replace(/\{n\}/g, String(DISC)); }
   function shopTx(){ $("shopo").textContent = offTxt(); $("shopo").classList.toggle("hide", !offTxt()); $("shopt").textContent = T("shop_title"); $("shops").textContent = T("shop_sub"); $("shopn").textContent = T("shop_note"); if(K && !K.done){ var b = $("ckb").querySelector("[data-ckt]"); if(b) b.textContent = T("shop_ck_title"); } if(EDIT) edMark(); }
   function barDraw(){ var n = cartCount(); $("cartbar").classList.toggle("hide", !n); var d = cartDisc(); $("cbn").textContent = n; $("cbt").innerHTML = amt(cartSub() - d) + (d ? ' <small class="disc">(وفّرت ' + amt(d) + ")</small>" : ""); }
@@ -444,7 +444,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
       h += '<div class="prod">' + (im ? '<img src="' + esc(im) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" width="400" height="400">' : "") + '<div class="pb"><h3>' + esc(p.title) + "</h3>" + (p.descr ? "<p>" + esc(p.descr) + "</p>" : "") +
         (p.price > 0 ? '<div class="pr">' + amt(p.price) + "</div>" + (q ? '<div class="qty"><button type="button" data-sh="dec" data-k="' + esc(p.slug) + '" aria-label="إنقاص">−</button><b>' + q + '</b><button type="button" data-sh="inc" data-k="' + esc(p.slug) + '" aria-label="زيادة">+</button></div>' : '<button type="button" class="btn pri blk" data-sh="add" data-k="' + esc(p.slug) + '">اطلبه الآن</button>') : '<div class="pr"><span class="tag">يُباع ضمن الباقات</span></div>') + "</div></div>"; });
     $("pgrid").innerHTML = h; $("shop").classList.toggle("hide", !SH.prods.length); offDraw(); }
-  function offDraw(){ var o = $("shopo"); if(!o) return; var n = cartCount(), d = cartDisc(); o.innerHTML = esc(offTxt()) + (n === 1 ? "<small>أضف منتجاً آخر لتوفّر " + amt(DISC * 2) + ".</small>" : (d ? '<small>تم تطبيق التخفيض على سلتك: <b>-' + amt(d) + "</b></small>" : "")); }
+  function offDraw(){ var o = $("shopo"); if(!o) return; var n = cartCount(), d = cartDisc(); o.innerHTML = esc(offTxt()) + (n === 1 ? "<small>أضف منتجاً آخر لتوفّر " + amt(DISC) + ".</small>" : (d ? '<small>تم تطبيق التخفيض على سلتك: <b>-' + amt(d) + "</b></small>" : "")); }
   function cartSet(slug, q){ var p = pOf(slug); if(!p || !(p.price > 0)) return; q = Math.max(0, Math.min(20, Math.floor(q))); if(q) SH.cart[slug] = q; else delete SH.cart[slug]; cartSave(); barDraw(); shopDraw(); if(K && !K.done){ if(!cartCount()) ckClose(); else { ckLines(); ckSum(); } } }
   async function shopInit(){
     try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_shop", { method: "POST", headers: hdr(), body: "{}" }); var j = await r.json(); if(r.ok && Array.isArray(j)) SH.prods = j.filter(function(p){ return p && /^[a-z0-9-]{1,60}$/.test(String(p.slug || "")) && Number(p.price) >= 0; }).map(function(p){ return { slug: p.slug, title: String(p.title || ""), descr: String(p.descr || ""), price: Math.max(0, Math.floor(Number(p.price) || 0)), img: String(p.img || "") }; }); }catch(e){}
@@ -460,7 +460,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     $("ck-lines").innerHTML = h; }
   function ckSum(){
     var sub = cartSub(), w = ckW(), c = vl("ck-c"), t = ckType(), q = (w && window.RQShip) ? RQShip.quote(w, c, t, sub, Object.keys(SH.cart).filter(function(k){ return SH.cart[k] > 0 && pOf(k); })) : null; K.q = q;
-    var dc = cartDisc(), net = sub - dc, h = '<div><span>مجموع المنتجات</span><b>' + amt(sub) + "</b></div>" + (dc ? '<div class="disc"><span>تخفيض الكمية (' + cartCount() + " × " + DISC + ' دج)</span><b>-' + amt(dc) + "</b></div>" : (cartCount() === 1 ? '<div><small>أضف منتجاً آخر لتوفّر ' + amt(DISC * 2) + "</small></div>" : ""));
+    var dc = cartDisc(), net = sub - dc, h = '<div><span>مجموع المنتجات</span><b>' + amt(sub) + "</b></div>" + (dc ? '<div class="disc"><span>تخفيض الكمية (' + (cartCount() - 1) + " × " + DISC + ' دج)</span><b>-' + amt(dc) + "</b></div>" : (cartCount() === 1 ? '<div><small>أضف منتجاً آخر لتوفّر ' + amt(DISC) + "</small></div>" : ""));
     if(!w) h += '<div><span>التوصيل</span><span>اختر الولاية</span></div><div class="tt"><span>الإجمالي</span><b>' + amt(net) + "</b></div>";
     else if(q && q.blocked) h += '<div class="msg err" style="margin:6px 0">' + esc(q.msg) + "</div>";
     else { var fee = q && q.fee != null ? q.fee : 0; h += '<div><span>التوصيل (تقديري)</span><b>' + (q && q.free ? "مجاني" : amt(fee)) + '</b></div><div class="tt"><span>الإجمالي</span><b>' + amt(net + fee) + "</b></div>"; }
@@ -508,7 +508,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     var L = ["طلب جديد من صفحة متابعة الحالة", "", "الاسم: " + d.name, "الهاتف: " + d.phone, "الولاية: " + d.w.name, "البلدية: " + d.commune, "التوصيل: " + (d.dtype === "stop" ? "إلى مكتب — " + d.desk : "إلى المنزل — " + d.address)];
     if(d.note) L.push("ملاحظة: " + d.note); L.push("", "المنتجات:");
     Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) L.push("- " + p.title + " × " + SH.cart[k] + " = " + fmtD(p.price * SH.cart[k])); });
-    var sub = cartSub(), dc = cartDisc(); L.push("", "المجموع: " + fmtD(sub)); if(dc) L.push("تخفيض الكمية (" + cartCount() + " × " + DISC + "): -" + fmtD(dc)); L.push("التوصيل (تقديري): " + (K.q && K.q.free ? "مجاني" : fmtD(d.fee)), "الإجمالي: " + fmtD(sub - dc + d.fee)); return L.join("\n"); }
+    var sub = cartSub(), dc = cartDisc(); L.push("", "المجموع: " + fmtD(sub)); if(dc) L.push("تخفيض الكمية (" + (cartCount() - 1) + " × " + DISC + "): -" + fmtD(dc)); L.push("التوصيل (تقديري): " + (K.q && K.q.free ? "مجاني" : fmtD(d.fee)), "الإجمالي: " + fmtD(sub - dc + d.fee)); return L.join("\n"); }
   async function ckSend(){
     if(!K || K.busy) return; var d = ckData(); if(!d) return; K.busy = true; $("ck-send").disabled = true; ckMsg("");
     var items = Object.keys(SH.cart).map(function(k){ return { slug: k, qty: SH.cart[k] }; });

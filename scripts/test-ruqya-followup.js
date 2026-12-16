@@ -324,14 +324,14 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(await pB.evaluate(() => { const l = document.getElementById("shop").compareDocumentPosition(document.getElementById("so")); return !!(l & Node.DOCUMENT_POSITION_FOLLOWING); }), "المتجر في آخر الصفحة (قبل زر الخروج)");
   await pB.click('[data-sh="add"][data-k="pack4"]');
   ok((await pB.locator("#cartbar:not(.hide)").count()) === 1 && await txt(pB, "#cbn") === "1" && await txt(pB, "#cbt") === "3 000 دج", "«اطلبه الآن» يضيف إلى سلة بالأعلى بالعدد والمجموع", await txt(pB, "#cartbar"));
-  ok(/عرض خاص: اطلب أكثر من منتج ويُخصم 200 دج عن كل منتج/.test(await txt(pB, "#shopo")) && /أضف منتجاً آخر لتوفّر 400 دج/.test(await txt(pB, "#shopo")) && (await pB.evaluate(() => document.getElementById("shopo").compareDocumentPosition(document.getElementById("pgrid")) & Node.DOCUMENT_POSITION_FOLLOWING)) > 0, "العرض ظاهر أعلى المنتجات مع تنبيه «أضف منتجاً آخر» لقطعة واحدة", await txt(pB, "#shopo"));
+  ok(/عرض خاص: اطلب أكثر من منتج ويُخصم 200 دج عن كل منتج ابتداءً من المنتج الثاني/.test(await txt(pB, "#shopo")) && /أضف منتجاً آخر لتوفّر 200 دج/.test(await txt(pB, "#shopo")) && (await pB.evaluate(() => document.getElementById("shopo").compareDocumentPosition(document.getElementById("pgrid")) & Node.DOCUMENT_POSITION_FOLLOWING)) > 0, "العرض ظاهر أعلى المنتجات مع تنبيه «أضف منتجاً آخر» لقطعة واحدة", await txt(pB, "#shopo"));
   await pB.click('[data-sh="inc"][data-k="pack4"]'); await pB.click('[data-sh="inc"][data-k="pack4"]'); await pB.click('[data-sh="add"][data-k="massage-oil"]');
-  ok(await txt(pB, "#cbn") === "4" && /^8 700 دج/.test(await txt(pB, "#cbt")) && /800 دج/.test(await txt(pB, "#cbt")) && /تم تطبيق التخفيض على سلتك/.test(await txt(pB, "#shopo")), "4 قطع: 9500 − (4×200) = 8700 وتظهر قيمة التوفير في السلة والعرض", await txt(pB, "#cartbar"));
+  ok(await txt(pB, "#cbn") === "4" && /^8 900 دج/.test(await txt(pB, "#cbt")) && /600 دج/.test(await txt(pB, "#cbt")) && /تم تطبيق التخفيض على سلتك/.test(await txt(pB, "#shopo")), "4 قطع: 9500 − (3×200) = 8900 وتظهر قيمة التوفير في السلة والعرض", await txt(pB, "#cartbar"));
   await pB.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await pB.evaluate(() => document.getElementById("cartbar").getBoundingClientRect().top <= 1), "السلة ثابتة أعلى الشاشة أثناء التمرير إلى آخر الصفحة");
   await pB.reload(); await pB.waitForSelector(".prod"); ok(await txt(pB, "#cbn") === "4", "السلة تبقى بعد إعادة تحميل الصفحة");
   await pB.click("#cbo"); await pB.waitForSelector("#cko:not(.hide) #ck-w");
   ok((await pB.locator(".cl2").count()) === 2 && (await pB.locator("#ck-w option").count()) > 50, "نافذة الطلب: بندان وقائمة ولايات الموقع كاملة", await pB.locator("#ck-w option").count());
-  ok(/الإجمالي/.test(await txt(pB, "#ck-sum")) && /9 500 دج/.test(await txt(pB, "#ck-sum")) && /تخفيض الكمية \(4 × 200 دج\)/.test(await txt(pB, "#ck-sum")) && /-\s?800 دج/.test(await txt(pB, "#ck-sum")) && /8 700 دج/.test(await txt(pB, "#ck-sum")), "الملخص قبل اختيار الولاية: المجموع والتخفيض بوضوح والإجمالي 8700 بلا رسم توصيل", await txt(pB, "#ck-sum"));
+  ok(/الإجمالي/.test(await txt(pB, "#ck-sum")) && /9 500 دج/.test(await txt(pB, "#ck-sum")) && /تخفيض الكمية \(3 × 200 دج\)/.test(await txt(pB, "#ck-sum")) && /-\s?600 دج/.test(await txt(pB, "#ck-sum")) && /8 900 دج/.test(await txt(pB, "#ck-sum")), "الملخص قبل اختيار الولاية: المجموع والتخفيض بوضوح والإجمالي 8900 بلا رسم توصيل", await txt(pB, "#ck-sum"));
   await pB.click("#ck-send"); ok(/اكتب اسمك الكامل/.test(await txt(pB, "#ck-msg")), "اسم فارغ مرفوض");
   await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "123"); await pB.click("#ck-send"); ok(/رقم الهاتف غير صحيح/.test(await txt(pB, "#ck-msg")), "هاتف غير جزائري مرفوض");
   await pB.fill("#ck-p", "+213 550 12 34 56"); await pB.click("#ck-send"); ok(/اختر الولاية/.test(await txt(pB, "#ck-msg")), "الولاية مطلوبة");
@@ -339,13 +339,13 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pB.click("#ck-send"); ok(/اختر البلدية/.test(await txt(pB, "#ck-msg")), "البلدية مطلوبة");
   const comm = await pB.locator("#ck-c option").nth(1).getAttribute("value"); await pB.selectOption("#ck-c", comm);
   const qh = await sumFee(pB, 35, comm, "home", 9500), sumTxt = await txt(pB, "#ck-sum");
-  ok(!qh.blocked && sumTxt.includes(qh.free ? "مجاني" : fmt(qh.fee)) && sumTxt.includes(fmt(8700 + qh.fee)), "رسم التوصيل والإجمالي بنفس منطق نموذج الطلب للموقع", sumTxt + " | " + JSON.stringify(qh));
+  ok(!qh.blocked && sumTxt.includes(qh.free ? "مجاني" : fmt(qh.fee)) && sumTxt.includes(fmt(8900 + qh.fee)), "رسم التوصيل والإجمالي بنفس منطق نموذج الطلب للموقع", sumTxt + " | " + JSON.stringify(qh));
   await pB.click("#ck-send"); ok(/اكتب عنوانك/.test(await txt(pB, "#ck-msg")), "العنوان مطلوب للتوصيل إلى المنزل");
   await pB.fill("#ck-a", "حي النصر رقم 5"); await pB.click("#ck-send"); await pB.waitForSelector("#ck-main .msg.ok");
   ok(/تم استلام طلبك/.test(await txt(pB, "#ck-main")) && /رقم طلبك/.test(await txt(pB, "#ck-main")), "نجاح الطلب مع رقمه");
   ok((await pB.locator("#cartbar.hide").count()) === 1, "السلة تُفرَّغ بعد الإرسال");
   const o1 = (await pool.query("select * from public.ruqya_fu_orders order by id desc limit 1")).rows[0];
-  ok(o1 && o1.name === "محمد علي" && o1.phone === "0550123456" && o1.wilaya_id === 35 && o1.commune === comm && o1.dtype === "home" && o1.address === "حي النصر رقم 5" && o1.subtotal === 9500 && o1.fee === qh.fee && o1.discount === 800 && o1.total === 8700 + qh.fee && o1.status === "new" && o1.items.length === 2, "الطلب في القاعدة: هاتف مُطبَّع وأسعار الخادم والحالة جديد", JSON.stringify(o1));
+  ok(o1 && o1.name === "محمد علي" && o1.phone === "0550123456" && o1.wilaya_id === 35 && o1.commune === comm && o1.dtype === "home" && o1.address === "حي النصر رقم 5" && o1.subtotal === 9500 && o1.fee === qh.fee && o1.discount === 600 && o1.total === 8900 + qh.fee && o1.status === "new" && o1.items.length === 2, "الطلب في القاعدة: هاتف مُطبَّع وأسعار الخادم والحالة جديد", JSON.stringify(o1));
   const fnSrc = (await pool.query("select string_agg(prosrc, ' ') s from pg_proc where proname in ('ruqya_fu_order', 'ruqya_fu_shop')")).rows[0].s; ok(!/(^|[^a-z_])orders([^a-z_]|$)/.test(fnSrc), "دوال الطلب لا تلمس جدول orders الخاص بالمتجر");
   await pB.click('[data-sh="close"]'); ok((await pB.locator("#cko.hide").count()) === 1, "إغلاق النافذة بعد النجاح");
   /* فخّ الروبوت */
@@ -358,7 +358,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
   await pB.click('[data-sh="wa"]'); const wa = await pB.evaluate(() => window.__wa); const waT = wa ? decodeURIComponent(wa.split("text=")[1] || "") : "";
   ok(wa && wa.startsWith("https://wa.me/213541138189?text="), "زر واتساب يفتح رقم المتجر من إعدادات نموذج الطلب", wa);
-  ok(/أحمد/.test(waT) && /0770123456/.test(waT) && /حنة الشفاء × 1/.test(waT) && /الإجمالي/.test(waT) && /الجزائر|Alger/i.test(waT) && /تخفيض الكمية \(2 × 200\): -400 دج/.test(waT), "نص رسالة واتساب: الاسم والهاتف والمنتجات والإجمالي والولاية", waT);
+  ok(/أحمد/.test(waT) && /0770123456/.test(waT) && /حنة الشفاء × 1/.test(waT) && /الإجمالي/.test(waT) && /الجزائر|Alger/i.test(waT) && /تخفيض الكمية \(1 × 200\): -200 دج/.test(waT), "نص رسالة واتساب: الاسم والهاتف والمنتجات والإجمالي والولاية", waT);
   ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "واتساب لا يكتب في القاعدة");
   /* مكتب Stop Desk */
   const dk = await pB.evaluate(() => { for(const w of RQShip.wilayas()){ for(const c of RQShip.communes(w)){ if(!c.off && !c.kid && RQShip.desks(w, c.name).length) return { id: w.id, c: c.name, n: RQShip.desks(w, c.name).length }; } } return null; });
