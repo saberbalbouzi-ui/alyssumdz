@@ -44,6 +44,7 @@ const server = http.createServer(async (req, res) => {
     if(p === "/auth/v1/signup"){ const b = await body(req); if(USERS[b.email]) return send(200, { user: { identities: [] } }); USERS[b.email] = { pw: b.password, sub: crypto.randomUUID() }; return send(200, { user: { identities: [{}] } }); }
     if(p === "/auth/v1/recover") return send(200, {});
     if(p === "/auth/v1/user" && req.method === "PUT"){ const b = await body(req), w = who(req); const e = Object.keys(USERS).filter((k) => USERS[k].sub === w.claims.sub)[0]; if(!e) return send(401, { msg: "no" }); USERS[e].pw = b.password; return send(200, {}); }
+    if(p.startsWith("/rest/v1/") && String(req.headers.authorization || "").replace(/^Bearer\s+/, "") === ANON && req.headers.authorization){ return send(401, { code: "PGRST301", message: "Expected 3 parts in JWT; got 1" }); }   /* كالخادم الحقيقي: مفتاح sb_publishable ليس JWT فلا يجوز وضعه في Authorization */
     if(p.startsWith("/rest/v1/rpc/")){
       const fn = p.slice(13); if(!/^[a-z_]+$/.test(fn)) return send(404, {}); const b = await body(req), ks = Object.keys(b); if(ks.some((k) => !/^p_[a-z_]+$/.test(k))) return send(400, { message: "bad_args" });
       const vals = ks.map((k) => b[k] === null ? null : typeof b[k] === "object" ? JSON.stringify(b[k]) : String(b[k]));

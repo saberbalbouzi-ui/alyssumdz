@@ -162,7 +162,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function save(s){ try{ if(s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); }catch(e){} }
   /* رابط ربط الملف ?t= مكانه صفحة ملفي: نحوّله إليها كما هو */
   (function(){ try{ if(/[?&]t=[A-Za-z0-9]{20,80}/.test(location.search)) location.replace("../ruqya-patient/" + location.search); }catch(e){} })();
-  function hdr(tok){ return { apikey: KEY, Authorization: "Bearer " + (tok || KEY), "Content-Type": "application/json" }; }
+  function hdr(tok){ var h = { apikey: KEY, "Content-Type": "application/json" }; if(tok && tok !== KEY) h.Authorization = "Bearer " + tok; return h; }   /* مفتاح sb_publishable ليس JWT: يُرسَل في apikey فقط، والترويسة Authorization لجلسة حقيقية فقط (وإلا ردّ الخادم 401) */
   function panelTok(){ try{ var p = JSON.parse(localStorage.getItem("alyssum_sb_session") || "null"); return (p && p.access_token && Number(p.expires_at) > Date.now()) ? p.access_token : null; }catch(e){ return null; } }
   async function token(){
     var s = load();
