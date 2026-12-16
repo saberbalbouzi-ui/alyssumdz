@@ -214,6 +214,18 @@ const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أ�
     ok(sg0.length === 1 && d0 && !("store_name" in d0) && d0.full_name === "Sara", `${tag} signUp بلا اسم متجر: يُقبل ولا يُرسَل store_name`, JSON.stringify(d0));
     n0 = (await mock("/__mock/signups")).length;
 
+    /* (ج2) بريد مسجَّل ومؤكَّد ⇒ رسالة «يوجد حساب بهذا البريد» وزر الدخول (قرار صاحب المنصة)، بلا خطوة رمز */
+    { const ex = "exists-" + lang + vname + "@test.local", H = { "Content-Type": "application/json" };
+      await fetch(MOCK + "/auth/v1/signup", { method: "POST", headers: H, body: JSON.stringify({ email: ex, password: "Passw0rd!x" }) });
+      const cx = (await mock("/__mock/otp?email=" + encodeURIComponent(ex))).code; await fetch(MOCK + "/auth/v1/verify", { method: "POST", headers: H, body: JSON.stringify({ type: "signup", email: ex, token: cx }) });
+      await page.goto(regUrl); await page.waitForSelector("#app form"); await geoReady();
+      await page.fill("#r-name", "Sara"); await page.fill("#r-phone", "0550123456"); await page.fill("#r-email", ex); await page.selectOption("#r-wilaya", "16"); await page.selectOption("#r-commune", { index: 3 });
+      await page.fill("#r-password", pw); await submit(); await page.waitForSelector("[data-exists-login]");
+      const xr = await page.evaluate(() => { const a = document.querySelector("[data-exists-login]"), m = document.querySelector("#app .msg"); return { href: a.getAttribute("href"), vis: a.getBoundingClientRect().height > 0, msg: m.textContent, code: !!document.querySelector("input[name=code]"), pw: document.querySelector("#r-password").value }; });
+      ok(!xr.code && xr.vis && /login\/?\?email=/.test(xr.href) && xr.href.includes(encodeURIComponent(ex)) && xr.msg.length > 20 && xr.pw === "", `${tag} بريد مسجَّل: رسالة صريحة + زر دخول بالبريد، بلا خطوة رمز، وكلمة المرور تُمسَح`, JSON.stringify(xr));
+      await page.click("[data-exists-login]"); await page.waitForSelector("input[name=email]");
+      ok(await page.$eval("input[name=email]", (i) => i.value) === ex, `${tag} زر الدخول يملأ البريد في صفحة الدخول`); n0 = (await mock("/__mock/signups")).length; }
+
     /* (د) إرسال صحيح: بيانات الحقول الجديدة ضمن data فقط، بلا شيء في الرابط ولا في التخزين، ونص الزبون لا يُحقَن */
     await page.goto(regUrl); await page.waitForSelector("#app form"); await geoReady();
     const NM = "Sara <b>Benali</b>";

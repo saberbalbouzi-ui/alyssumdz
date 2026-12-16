@@ -317,7 +317,7 @@
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
     });
   }
-  function pLogin() { if (current()) { afterLogin(); return; } showLogin(""); }
+  function pLogin() { if (current()) { afterLogin(); return; } var qe = ""; try { qe = String(new URLSearchParams(location.search).get("email") || ""); } catch (e) { qe = ""; } showLogin(validEmail(qe) ? qe : ""); }   // email=… يملأ الخانة (قادم من «يوجد حساب بهذا البريد»)
 
   /* ───── التسجيل: الاسم/الهاتف/اسم المتجر/البريد/الولاية/البلدية/كلمة المرور ─────
      الحقول الجديدة تُرسَل مع signUp ضمن data (بيانات وصفية للمستخدم) فقط؛ كلمة المرور لا تُحفَظ في أي تخزين، ولا بيانات في الرابط.
@@ -403,14 +403,21 @@
       regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: String(v.w.code), commune: v.commune };   // بلا كلمة المرور
       busy(form, true);
       /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP. الحقول الجديدة في data فقط (لا phone على مستوى الحساب كي لا يُنشأ تسجيل هاتفي) */
-      var meta = { full_name: v.name, contact_phone: v.phone };
-      if (v.shop) meta.store_name = v.shop;   // اسم المتجر اختياري: لا يُرسَل فارغاً
-      meta.wilaya_code = v.w.code; meta.wilaya = v.w.fr; meta.commune = v.c.fr;
-      var body = { email: v.email, password: v.pw, data: meta };
+      var udata = { full_name: v.name, contact_phone: v.phone };
+      if (v.shop) udata.store_name = v.shop;   // اسم المتجر اختياري: لا يُرسَل فارغاً
+      udata.wilaya_code = v.w.code; udata.wilaya = v.w.fr; udata.commune = v.c.fr;
+      var body = { email: v.email, password: v.pw, data: udata };
       req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: body }).then(function (r) {
         busy(form, false);
         var c = codeOf(r);
-        /* رسالة محايدة: لا نكشف إن كان البريد مسجَّلاً مسبقاً — خطوة الرمز تظهر دائماً */
+        /* قرار صاحب المنصة: بريد مسجَّل ومؤكَّد ⇒ رسالة صريحة وزر دخول (Supabase يردّ identities فارغة ولا يرسل بريداً) */
+        var idn = r.j && (r.j.identities || (r.j.user && r.j.user.identities));
+        if (r.ok && Array.isArray(idn) && idn.length === 0) {
+          byName(form, "password").value = ""; showMsg(form, tr("err.exists"), "bad");
+          var lu0 = meta("sabyor-url-login"), mm = $(".msg", form);
+          if (mm && lu0) { var la = doc.createElement("a"); la.className = "btn out"; la.href = lu0 + (lu0.indexOf("?") < 0 ? "?" : "&") + "email=" + encodeURIComponent(v.email); la.textContent = tr("err.existsLogin"); la.setAttribute("data-exists-login", ""); la.style.marginTop = "10px"; mm.appendChild(la); }
+          return;
+        }
         if (r.ok || (c === "generic" && r.j && /already|registered|exists/i.test(String(r.j.msg || r.j.message || r.j.error_code || "")))) { byName(form, "password").value = ""; showOtp(v.email, true); return; }
         showMsg(form, errText(c), "bad");
       }).catch(function (e) { busy(form, false); showMsg(form, errText(e.code || "generic"), "bad"); });
