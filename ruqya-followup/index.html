@@ -134,9 +134,9 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     btn_done: ["زر «تمّت»", "تمّت"], btn_post: ["زر «مؤجّلة»", "مؤجّلة"], btn_miss: ["زر «لم أنجزها»", "لم أنجزها"], cm_new: ["زر التعليق (لا تعليقات)", "اترك تعليقاً"], cm_ph: ["نص خانة التعليق", "اكتب تعليقاً أو سؤالاً للشيخ"],
     extras_title: ["عنوان المستحبات", "للاستفادة أكثر من البرنامج (يُستحب)"], extras_sub: ["شرح المستحبات", "اختيارية، ولا تدخل في الدرجة."], packs_title: ["عنوان طريقة استعمال الباقات", "طريقة استعمال باقتي «تشويه الجمال» و«الجن العاشق»"], forbid_title: ["عنوان الممنوعات", "يُمنع"],
     submit: ["زر إنهاء اليوم", "إنهاء اليوم وإرساله إلى الشيخ"], resubmit: ["زر إعادة الإرسال", "إعادة إرسال اليوم إلى الشيخ"], submitted_msg: ["رسالة «أُرسل إلى الشيخ»", "أُرسل هذا اليوم إلى الشيخ وبانتظار المصادقة."], approved_title: ["عبارة مصادقة الشيخ", "صادق الشيخ على هذا اليوم"], hist_title: ["عنوان الأيام السابقة", "الأيام السابقة"] };
-  Object.assign(TX, { shop_title: ["عنوان المتجر", "متجر الرقية الشرعية"], shop_sub: ["وصف المتجر", "منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة وأكمل طلبك دون مغادرة الصفحة، أو اطلب عبر واتساب."],
+  Object.assign(TX, { shop_title: ["عنوان المتجر", "متجر الرقية الشرعية"], shop_sub: ["وصف المتجر", "منتجات مرقية بإشراف الشيخ. أضف ما تريد إلى السلة ثم أرسل طلبك عبر المسنجر أو واتساب دون مغادرة الصفحة."],
     shop_offer: ["عرض التخفيض (أعلى المنتجات)", "عرض خاص: اطلب أكثر من منتج ويُخصم {n} دج عن كل منتج ابتداءً من المنتج الثاني."], shop_note: ["ملاحظة أسفل المتجر", "رسم التوصيل تقديري بحسب ولايتك وبلديتك، ويؤكّد الشيخ أو فريقه الطلب هاتفياً قبل الشحن."], shop_ck_title: ["عنوان نافذة إتمام الطلب", "إتمام الطلب"],
-    shop_ok: ["رسالة نجاح الطلب", "تم استلام طلبك. سنتصل بك هاتفياً لتأكيده وتحديد رسم التوصيل النهائي."], shop_wa: ["رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر", ""] });
+    shop_msgr: ["اسم صفحة المسنجر (من رابط m.me)", "saberalyssumdz"], shop_wa: ["رقم واتساب الطلبات (أرقام مع رمز الدولة، مثل 213541138189)؛ فارغ = رقم المتجر", ""] });
   Object.assign(TX, { day_today: ["زر «اليوم»", "اليوم"], day_yesterday: ["زر «أمس»", "أمس"], prog_day: ["رقم اليوم من البرنامج ({n} = الرقم)", "اليوم {n} من برنامجك"], progress: ["شريط التقدم ({a} المنجَز، {b} الكل)", "أنجزتَ {a} من {b} مراحل"],
     kpi_logged: ["عنوان «سُجّلت»", "سُجّلت"], kpi_points: ["عنوان «مجموع النقاط»", "مجموع النقاط"], kpi_score: ["عنوان «درجة اليوم»", "درجة اليوم"], readonly_msg: ["رسالة «للاطلاع فقط»", "هذا اليوم للاطلاع فقط."], resubmit_hint: ["تتمة رسالة الإرسال (للتعديل)", "يمكنك التعديل وإعادة الإرسال."],
     time_window: ["عبارة «الوقت المناسب»", "الوقت المناسب"], opens_from: ["مرحلة لم تُفتح بعد ({n} = رقم اليوم)", "تُفتح هذه المرحلة من اليوم {n} من برنامجك."], locked_msg: ["مرحلة مقفلة", "تُفتح بعد حسم المرحلة السابقة."], btn_update: ["زر «تحديث الحالة»", "تحديث الحالة"],
@@ -465,7 +465,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(!w) h += '<div><span>التوصيل</span><span>اختر الولاية</span></div><div class="tt"><span>الإجمالي</span><b>' + amt(net) + "</b></div>";
     else if(q && q.blocked) h += '<div class="msg err" style="margin:6px 0">' + esc(q.msg) + "</div>";
     else { var fee = q && q.fee != null ? q.fee : 0; h += '<div><span>التوصيل (تقديري)</span><b>' + (q && q.free ? "مجاني" : amt(fee)) + '</b></div><div class="tt"><span>الإجمالي</span><b>' + amt(net + fee) + "</b></div>"; }
-    $("ck-sum").innerHTML = h; var sb = $("ck-send"); if(sb) sb.disabled = !!(q && q.blocked) || K.busy; }
+    $("ck-sum").innerHTML = h; var sb = $("ck-msgr"); if(sb) sb.disabled = !!(q && q.blocked); }
   function ckFillCommunes(keep){
     var w = ckW(), sel = $("ck-c"), h = '<option value="">— اختر البلدية —</option>';
     if(w && window.RQShip) RQShip.communes(w).forEach(function(x){ h += '<option value="' + esc(x.name) + '"' + (x.kid ? ' data-w="' + esc(x.kid) + '"' : "") + (x.off ? " disabled" : "") + ">" + esc(x.label) + "</option>"; });
@@ -489,8 +489,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
       '<div class="lbl">نوع التوصيل</div><div class="dt"><label class="on"><input type="radio" name="ck-dt" value="home" checked>إلى المنزل</label><label><input type="radio" name="ck-dt" value="stop">إلى مكتب (Stop Desk)</label></div>' +
       '<div id="ck-dw" class="hide"><div class="lbl">المكتب</div><select id="ck-d"><option value="">— اختر أقرب مكتب —</option></select></div>' +
       '<div id="ck-aw"><div class="lbl">العنوان</div><input type="text" id="ck-a" maxlength="240" autocomplete="street-address"></div>' +
-      '<div class="lbl">ملاحظة (اختياري)</div><textarea id="ck-t" rows="2" maxlength="400"></textarea><input class="hpf" id="ck-h" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<div class="sum" id="ck-sum"></div><div id="ck-msg"></div><div class="acts"><button type="button" class="btn pri" id="ck-send" data-sh="send">إرسال الطلب</button>' + (waNum() ? '<button type="button" class="btn" data-sh="wa">اطلب عبر واتساب</button>' : "") + '</div></div>';
+      '<div class="lbl">ملاحظة (اختياري)</div><textarea id="ck-t" rows="2" maxlength="400"></textarea>' +
+      '<div class="sum" id="ck-sum"></div><div id="ck-msg"></div><div class="acts"><button type="button" class="btn pri" id="ck-msgr" data-sh="msgr">اطلب عبر المسنجر</button>' + (waNum() ? '<button type="button" class="btn" data-sh="wa">اطلب عبر واتساب</button>' : "") + '</div></div>';
     $("cko").classList.remove("hide"); ckLines(); ckAfter(); var n = $("ck-n"); if(n) n.focus(); }
   function ckClose(){ $("cko").classList.add("hide"); $("ckb").innerHTML = ""; K = null; }
   function ckMsg(t){ $("ck-msg").innerHTML = t ? '<div class="msg err" role="alert">' + esc(t) + "</div>" : ""; }
@@ -511,20 +511,19 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(d.note) L.push("ملاحظة: " + d.note); L.push("", "المنتجات:");
     Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) L.push("- " + p.title + " — " + fmtD(p.price) + " × " + SH.cart[k] + " = " + fmtD(p.price * SH.cart[k])); });
     var sub = cartSub(), dc = cartDisc(); L.push("", "المجموع: " + fmtD(sub)); if(dc) L.push("تخفيض الكمية (" + (cartCount() - 1) + " × " + DISC + "): -" + fmtD(dc)); L.push("التوصيل (تقديري): " + (K.q && K.q.free ? "مجاني" : fmtD(d.fee)), "الإجمالي: " + fmtD(sub - dc + d.fee)); return L.join("\n"); }
-  async function ckSend(){
-    if(!K || K.busy) return; var d = ckData(); if(!d) return; K.busy = true; $("ck-send").disabled = true; ckMsg("");
-    var items = Object.keys(SH.cart).map(function(k){ return { slug: k, qty: SH.cart[k] }; });
-    try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_order", { method: "POST", headers: hdr(), body: JSON.stringify({ p_order: { name: d.name, phone: d.phone, wilaya_id: d.w.id, wilaya: d.w.name, commune: d.commune, dtype: d.dtype, desk: d.desk, address: d.dtype === "home" ? d.address : "", note: d.note, fee: d.fee, items: items, hp: vl("ck-h") } }) });
-      var j = await r.json().catch(function(){ return null; }); if(!r.ok) throw new Error((j && (j.message || j.msg)) || ("HTTP " + r.status));
-      K.done = j || {}; SH.cart = {}; cartSave(); barDraw(); shopDraw();
-      $("ck-main").innerHTML = '<div class="msg ok" role="status">' + esc(T("shop_ok")) + '</div><p class="sub">' + (j && j.id ? "رقم طلبك: <b>" + esc(j.id) + "</b>. " : "") + (j && j.total != null ? "الإجمالي التقديري: <b>" + amt(j.total) + "</b>." : "") + '</p><div class="acts"><button type="button" class="btn pri" data-sh="close">تمّ</button></div>';
-    }catch(e){ K.busy = false; $("ck-send").disabled = false; ckMsg(errTxt(e)); }
+  /* الطلب عبر مسنجر الصفحة: يُنسخ نص الطلب إلى الحافظة ثم تُفتح محادثة المسنجر فيلصقه المريض ويرسله (رابط m.me لا يقبل نصاً جاهزاً) */
+  function msgrName(){ var a = String(T("shop_msgr") || "").trim().replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com)\//i, "").replace(/[\/?#].*$/, ""); return /^[A-Za-z0-9.\-_]{3,80}$/.test(a) ? a : "saberalyssumdz"; }
+  async function ckMsgr(){
+    if(!K) return; var d = ckData(); if(!d) return; var txt = waText(d), okc = false;
+    try{ await navigator.clipboard.writeText(txt); okc = true; }catch(e){ try{ var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); okc = document.execCommand("copy"); document.body.removeChild(ta); }catch(e2){} }
+    var a = document.createElement("a"); a.href = "https://m.me/" + msgrName(); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    $("ck-msg").innerHTML = '<div class="msg ok" role="status">' + (okc ? "تم نسخ طلبك. فتحنا محادثة المسنجر: الصق الرسالة فيها (اضغط مطولاً ثم «لصق») وأرسلها." : "فتحنا محادثة المسنجر. انسخ نص الطلب أدناه والصقه في المحادثة.") + '</div>' + (okc ? "" : '<textarea readonly rows="8" style="width:100%;margin-top:8px" onfocus="this.select()">' + esc(txt) + "</textarea>");
   }
   function ckWa(){ if(!K) return; var d = ckData(); if(!d) return; var n = waNum(); if(!n) return; var a = document.createElement("a"); a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(waText(d)); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
   document.addEventListener("click", function(ev){
     var t = ev.target.closest && ev.target.closest("[data-sh]"); if(!t) return; var a = t.getAttribute("data-sh"), k = t.getAttribute("data-k");
     if(a === "add") cartSet(k, 1); else if(a === "inc") cartSet(k, (SH.cart[k] || 0) + 1); else if(a === "dec") cartSet(k, (SH.cart[k] || 0) - 1);
-    else if(a === "open") ckOpen(); else if(a === "close") ckClose(); else if(a === "send") ckSend(); else if(a === "wa") ckWa();
+    else if(a === "open") ckOpen(); else if(a === "close") ckClose(); else if(a === "msgr") ckMsgr(); else if(a === "wa") ckWa();
     else if(a === "psave") prodSave(t); else if(a === "ost") ordStatus(t.getAttribute("data-id"), t.getAttribute("data-s"));
   });
   document.addEventListener("change", function(ev){ var t = ev.target; if(!t || !K || !$("cko") || $("cko").classList.contains("hide")) return;
@@ -562,7 +561,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 
   /* ====== وضع التعديل (?edit=1، للشيخ فقط): نسخة من صفحة المريض نفسها تُعدَّل نصوصها وعناوينها في مكانها، وتُرتَّب أقسامها وعناصرها، و«حفظ» يغيّر صفحات كل المرضى ====== */
   var SECN = { head: "العنوان والوصف", day: "بطاقة اليوم والتقدّم", stages: "مراحل البرنامج", extras: "المستحبات", submit: "زر إنهاء اليوم", guides: "طريقة الاستعمال والممنوعات", history: "الأيام السابقة", shop: "المتجر" };
-  var EXTRA_TX = ["login_hint", "unlinked_title", "unlinked_body", "cm_ph", "vid_default", "hour_done", "hour_post", "btn_save", "btn_cancel", "resubmit", "submitted_msg", "approved_title", "resubmit_hint", "readonly_msg", "hist_title", "hist_score", "hist_wait", "hist_draft", "shop_ck_title", "shop_ok", "shop_wa"];
+  var EXTRA_TX = ["login_hint", "unlinked_title", "unlinked_body", "cm_ph", "vid_default", "hour_done", "hour_post", "btn_save", "btn_cancel", "resubmit", "submitted_msg", "approved_title", "resubmit_hint", "readonly_msg", "hist_title", "hist_score", "hist_wait", "hist_draft", "shop_ck_title", "shop_msgr", "shop_wa"];
   var ED = { ord: [], rows: { stages: [], extras: [], guides: [] }, orig: { stages: [], extras: [], guides: [] }, dirty: false, busy: false };
   var TBL = { stages: ["ruqya_fu_stages", 120, 4000], extras: ["ruqya_fu_extras", 120, 1000], guides: ["ruqya_fu_guides", 120, 2000] };
   function edConv(h){ return h.replace(/<button\b/g, '<div role="button"').replace(/<\/button>/g, "</div>").replace(/<details\b/g, "<div").replace(/<\/details>/g, "</div>").replace(/<summary\b/g, '<div class="smm"').replace(/<\/summary>/g, "</div>"); }
