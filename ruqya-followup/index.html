@@ -7,7 +7,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/cairo-arabic.woff2">
 <style>
 @font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(../assets/fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-:root{--bg:#f5f7f4;--card:#fff;--ink:#16221c;--mut:#5b6b62;--line:#dfe6e0;--g:#157a55;--gd:#0f5a3e;--ok:#e8f6ee;--okb:#2f9d6b;--wn:#fff3d6;--wnb:#d9a21b;--er:#fdeceb;--erb:#d4574d}
+:root{--bg:#f5f7f4;--card:#fff;--ink:#000;--mut:#2a3730;--line:#dfe6e0;--g:#157a55;--gd:#0f5a3e;--ok:#e8f6ee;--okb:#2f9d6b;--wn:#fff3d6;--wnb:#d9a21b;--er:#fdeceb;--erb:#d4574d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 70px;display:flex;flex-direction:column}#app{display:contents}.wrap>#msg,.wrap>#login,.wrap>#nolink,.wrap>#unlinked,.wrap>#adm{order:1}.wrap>#so{order:99;align-self:flex-start}
 h1{font-size:1.45rem;margin:.4rem 0 .2rem;color:var(--gd)}h2{font-size:1.1rem;margin:0 0 6px;color:var(--gd)}.sub{color:var(--mut);margin:0 0 12px}
@@ -72,7 +72,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 /* التعليقات تحت المراحل */
 .cmb{background:none;border:0;color:var(--g);font:inherit;font-weight:800;cursor:pointer;padding:4px 0;margin-top:4px}.cmb i{font-style:normal;background:var(--g);color:#fff;border-radius:99px;padding:0 8px;margin-inline-start:6px;font-size:.8rem}
 .cm{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}.cmt{display:flex;flex-direction:column;gap:6px}.bb{max-width:92%;border-radius:14px;padding:6px 12px;white-space:pre-wrap;word-break:break-word}
-.bb small{display:block;font-size:.72rem;opacity:.75}.bb.p{align-self:flex-start;background:#e8f6ee;border:1px solid #cfe8da}.bb.s{align-self:flex-end;background:#eaf3ff;border:1px solid #cfe0f7}
+.bb small{display:block;font-size:.72rem;color:#1d2a23;font-weight:700}.bb{color:#000;font-weight:600}textarea,input[type=text],input[type=email],input[type=password],input[type=time],input[type=date],input[type=number],select{color:#000;-webkit-text-fill-color:#000;font-weight:600}::placeholder{color:#4a5850;opacity:1;font-weight:500}.bb.p{align-self:flex-start;background:#e8f6ee;border:1px solid #cfe8da}.bb.s{align-self:flex-end;background:#eaf3ff;border:1px solid #cfe0f7}
 .bb button{background:none;border:0;color:#a02820;font:inherit;font-size:.75rem;cursor:pointer;padding:0;text-decoration:underline}
 .cmf{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.cmf textarea{min-height:44px;margin:0}
 @media(max-width:520px){.ed .row{grid-template-columns:1fr}.kpis{gap:6px}}
