@@ -230,11 +230,12 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pS.fill("#rp-fajr", "بارك الله فيك، واصل"); await pS.click('[data-act="a-cm"][data-k="fajr"]'); await pS.waitForSelector('.st:has(#rp-fajr) .bb.s');
   ok(/بارك الله فيك/.test(await pS.locator('.st:has(#rp-fajr) .bb.s').innerText()), "ردّ الشيخ يظهر في السلسلة");
   const sug = Number(await pS.inputValue("#asc")); ok(sug > 0 && sug <= 100, "الدرجة المقترحة مملوءة تلقائياً", sug);
-  await pS.fill("#asc", "85"); await pS.fill("#asn", "ثبّتك الله"); await pS.click('[data-act="a-approve"]'); await pS.waitForSelector('[data-act="a-reopen"]', { timeout: 8000 }).catch(async (e) => { console.log("DBG approve msg=", await txt(pS, "#msg")); throw e; });
+  await pA.reload(); await pA.waitForSelector(".st"); const pAuto = await pA.locator(".sc").first().innerText(); ok(/درجة التزامك اليوم \(آلية\)/.test(pAuto) && (await pA.locator(".sc .n").first().innerText()) === String(sug), "المريض يرى درجته الآلية قبل المصادقة", pAuto.slice(0, 60));
+  ok(/آلية/.test(await pS.locator("#adm .sc").first().innerText()) && (await pS.locator('#adm [id="asc"]').count()) === 1 && (await pS.locator("#adm input[type=number]").count()) === 0, "الشيخ: الدرجة آلية بلا حقل إدخال");
+  await pS.fill("#asn", "ثبّتك الله"); await pS.click('[data-act="a-approve"]'); await pS.waitForSelector('[data-act="a-reopen"]', { timeout: 8000 }).catch(async (e) => { console.log("DBG approve msg=", await txt(pS, "#msg")); throw e; });
   ok(/صودق عليه/.test(await pS.locator("body").innerText()), "المصادقة على اليوم");
-  await pS.fill("#asc", "150"); await pS.click('[data-act="a-approve"]'); ok(/بين 0 و100/.test(await txt(pS, "#msg")), "درجة خارج المدى مرفوضة");
   await pA.reload(); await pA.waitForSelector(".st");
-  ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === "85" && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
+  ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === String(sug) && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
   ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "ردّ الشيخ يظهر بعد فتح المحادثة (مطويّة افتراضياً)") ; await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "المريض يقرأ ردّ الشيخ");
   ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
   await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
