@@ -176,6 +176,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     return panelTok();      // الشيخ مسجَّل في لوحة التحكم (الأصل نفسه): نقرأ جلستها دون تجديدها حتى لا نُبطل رمزها
   }
   var SHEIKH = /[?&]s=1(?:&|$)/.test(location.search);
+  var PCASE = { name: "", link: "" };   /* صاحب صفحة المتابعة ورابطها: يُضافان إلى رسالة واتساب للطلب */
   var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
   /* رابط مختصر «رقم الهاتف-رمز من 6 خانات» يحلّه الخادم (ruqya_fu_resolve، بحدّ محاولات على الرقم) إلى الرمز الطويل */
   var REF = (function(){ try{ var m = /[?&]c=([0-9]{9,12}-[a-zA-Z0-9]{6})(?:&|$)/.exec(location.search); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; } })();
@@ -408,14 +409,14 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
       $("login").classList.add("hide"); $("so").classList.toggle("hide", !load());   // «خروج» لجلسة هذه الصفحة فقط؛ جلسة اللوحة تُغلق من اللوحة
       A.adm = true; A.day = algiersToday(); document.body.classList.add("sheikh");   // وضع الشيخ: بلا قسم الأذكار (للمريض فقط)
       if(CT){   // رابط حالة بعينها: يفتحها الشيخ للرد والمصادقة
-        try{ var ci = await rpc("ruqya_fu_case_id", { p_token: CT }); $("sub0").textContent = "وضع الشيخ: صفحة " + ci.name; aDraw(); await aOpen(ci.case_id); }catch(e){ msg(errTxt(e), "err"); }
+        try{ var ci = await rpc("ruqya_fu_case_id", { p_token: CT }); PCASE.name = String(ci.name || ""); PCASE.link = location.origin + location.pathname + "?c=" + CT; $("sub0").textContent = "وضع الشيخ: صفحة " + ci.name; aDraw(); await aOpen(ci.case_id); }catch(e){ msg(errTxt(e), "err"); }
         return; }
       $("sub0").textContent = "وضع الشيخ: صفحات المتابعة المنشأة من طلبات الباقتين.";
       aDraw(); await aList(); priceSync().then(function(n){ if(n) msg("تمّت مزامنة أسعار المتجر المصغّر مع أسعار الموقع (" + n + " منتجاً).", "ok"); }).catch(function(){}); return;
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
       $("so").classList.add("hide");
-      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name){ GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
+      try{ var inf = await rpc("ruqya_fu_info", {}); if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
       await loadDay(""); return;
     }
     $("nolink").classList.remove("hide");
@@ -505,9 +506,10 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     ckMsg(""); d.fee = K.q && K.q.fee != null ? Math.max(0, Math.round(K.q.fee)) : 0; return d; }
   function waNum(){ var a = String(T("shop_wa") || "").replace(/[^\d]/g, ""); return a || String(window.RQ_WA || ""); }
   function waText(d){
-    var L = ["طلب جديد من صفحة متابعة الحالة", "", "الاسم: " + d.name, "الهاتف: " + d.phone, "الولاية: " + d.w.name, "البلدية: " + d.commune, "التوصيل: " + (d.dtype === "stop" ? "إلى مكتب — " + d.desk : "إلى المنزل — " + d.address)];
+    var L = ["طلب جديد من صفحة متابعة الحالة"]; if(PCASE.name) L.push("المريض (صفحة المتابعة): " + PCASE.name); if(PCASE.link) L.push("رابط صفحة المتابعة: " + PCASE.link);
+    L.push("", "الاسم: " + d.name, "الهاتف: " + d.phone, "الولاية: " + d.w.name, "البلدية: " + d.commune, "التوصيل: " + (d.dtype === "stop" ? "إلى مكتب — " + d.desk : "إلى المنزل — " + d.address));
     if(d.note) L.push("ملاحظة: " + d.note); L.push("", "المنتجات:");
-    Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) L.push("- " + p.title + " × " + SH.cart[k] + " = " + fmtD(p.price * SH.cart[k])); });
+    Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) L.push("- " + p.title + " — " + fmtD(p.price) + " × " + SH.cart[k] + " = " + fmtD(p.price * SH.cart[k])); });
     var sub = cartSub(), dc = cartDisc(); L.push("", "المجموع: " + fmtD(sub)); if(dc) L.push("تخفيض الكمية (" + (cartCount() - 1) + " × " + DISC + "): -" + fmtD(dc)); L.push("التوصيل (تقديري): " + (K.q && K.q.free ? "مجاني" : fmtD(d.fee)), "الإجمالي: " + fmtD(sub - dc + d.fee)); return L.join("\n"); }
   async function ckSend(){
     if(!K || K.busy) return; var d = ckData(); if(!d) return; K.busy = true; $("ck-send").disabled = true; ckMsg("");

@@ -358,7 +358,14 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
   await pB.click('[data-sh="wa"]'); const wa = await pB.evaluate(() => window.__wa); const waT = wa ? decodeURIComponent(wa.split("text=")[1] || "") : "";
   ok(wa && wa.startsWith("https://wa.me/213541138189?text="), "زر واتساب يفتح رقم المتجر من إعدادات نموذج الطلب", wa);
-  ok(/أحمد/.test(waT) && /0770123456/.test(waT) && /حنة الشفاء × 1/.test(waT) && /الإجمالي/.test(waT) && /الجزائر|Alger/i.test(waT) && /تخفيض الكمية \(1 × 200\): -200 دج/.test(waT), "نص رسالة واتساب: الاسم والهاتف والمنتجات والإجمالي والولاية", waT);
+  ok(/أحمد/.test(waT) && /0770123456/.test(waT) && /حنة الشفاء — 1 000 دج × 1 = 1 000 دج/.test(waT) && /الإجمالي/.test(waT) && /الجزائر|Alger/i.test(waT) && /تخفيض الكمية \(1 × 200\): -200 دج/.test(waT), "نص رسالة واتساب: الاسم والهاتف والمنتجات والإجمالي والولاية", waT);
+  /* رسالة واتساب من صفحة المريض: اسم صاحب الصفحة ورابطها مع المنتجات وأسعارها */
+  await pA.goto(URL_ + "?c=" + SH.phone + "-" + SH.code); await pA.waitForSelector(".st"); await pA.waitForSelector('[data-sh="add"][data-k="henna"]');
+  await pA.click('[data-sh="add"][data-k="henna"]'); await pA.click("#cbo"); await pA.fill("#ck-n", "قريب المريض"); await pA.fill("#ck-p", "0770123456"); await pA.selectOption("#ck-w", "16"); await pA.selectOption("#ck-c", { index: 1 }); await pA.fill("#ck-a", "شارع الاستقلال");
+  await pA.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
+  await pA.click('[data-sh="wa"]'); const waA = await pA.evaluate(() => window.__wa), waTA = waA ? decodeURIComponent(waA.split("text=")[1] || "") : "";
+  ok(/المريض \(صفحة المتابعة\): مريض أ/.test(waTA) && waTA.includes("رابط صفحة المتابعة: " + URL_ + "?c=" + SH.phone + "-" + SH.code) && /حنة الشفاء — 1 000 دج × 1 = 1 000 دج/.test(waTA) && /الإجمالي/.test(waTA), "واتساب من صفحة المريض: اسم صاحب الصفحة + رابطها + المنتجات وأسعارها", waTA);
+  ok(!/المريض \(صفحة المتابعة\)/.test(waT), "الزائر بلا صفحة: لا اسم مريض ولا رابط في الرسالة");
   ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "واتساب لا يكتب في القاعدة");
   /* مكتب Stop Desk */
   const dk = await pB.evaluate(() => { for(const w of RQShip.wilayas()){ for(const c of RQShip.communes(w)){ if(!c.off && !c.kid && RQShip.desks(w, c.name).length) return { id: w.id, c: c.name, n: RQShip.desks(w, c.name).length }; } } return null; });
