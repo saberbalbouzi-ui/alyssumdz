@@ -188,7 +188,11 @@ begin
   perform ck('anon لا يقرأ الطلبات', try('anon', '{}', 'select * from public.ruqya_fu_orders') like '%permission denied%');
   r := try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"0551234567","wilaya_id":35,"wilaya":"Boumerdes","commune":"Hammadi","dtype":"home","address":"حي 1","fee":600,"items":[{"slug":"pack4","qty":2},{"slug":"massage-oil","qty":1}]}'::jsonb)$q$);
   perform ck('طلب صحيح يُقبل', r = 'OK', r);
-  perform ck('الأسعار من الجدول: 2×3000+500=6500 + رسم 600', (select subtotal = 6500 and fee = 600 and total = 7100 and status = 'new' from public.ruqya_fu_orders order by id desc limit 1));
+  perform ck('الأسعار من الجدول + تخفيض الكمية: 6500 − (3 قطع × 200) + رسم 600', (select subtotal = 6500 and discount = 600 and fee = 600 and total = 6500 and status = 'new' from public.ruqya_fu_orders order by id desc limit 1));
+  r := try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"0551234567","wilaya_id":35,"dtype":"home","fee":600,"discount":99999,"items":[{"slug":"pack4","qty":1}]}'::jsonb)$q$);
+  perform ck('قطعة واحدة: بلا تخفيض، والعميل لا يفرض خصماً', r = 'OK' and (select discount = 0 and total = subtotal + 600 from public.ruqya_fu_orders order by id desc limit 1), r);
+  r := try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"0551234567","wilaya_id":35,"dtype":"home","fee":0,"items":[{"slug":"pack4","qty":2}]}'::jsonb)$q$);
+  perform ck('قطعتان من المنتج نفسه: تخفيض 400', r = 'OK' and (select discount = 400 and total = subtotal - 400 from public.ruqya_fu_orders order by id desc limit 1), r);
   r := try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"س","phone":"0551234567","wilaya_id":35,"items":[{"slug":"pack4","qty":1}]}'::jsonb)$q$);
   perform ck('اسم قصير مرفوض', r like '%bad_name%', r);
   r := try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"12345","wilaya_id":35,"items":[{"slug":"pack4","qty":1}]}'::jsonb)$q$);

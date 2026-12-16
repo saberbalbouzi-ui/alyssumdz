@@ -655,12 +655,14 @@ create policy "admin fu orders" on public.ruqya_fu_orders for all to authenticat
 
 -- إرسال طلب: الأسعار تُعاد من الجدول (لا يُصدَّق سعر العميل)؛ رسم التوصيل تقديري من تعريفة الموقع ويُؤكَّد هاتفياً
 -- p_order = {name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, fee, items:[{slug,qty}], hp}
+-- تخفيض الكمية: عند طلب قطعتين فأكثر يُخصم 200 دج عن كل قطعة (لا يتجاوز سعر القطعة)؛ يُحسب خادمياً ولا يُقبل من العميل
+alter table public.ruqya_fu_orders add column if not exists discount int not null default 0 check (discount >= 0);
 create or replace function public.ruqya_fu_order(p_order jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   v_ph text := regexp_replace(coalesce(p_order->>'phone', ''), '[^0-9+]', '', 'g');
   v_name text := btrim(coalesce(p_order->>'name', ''));
-  v_it jsonb := '[]'::jsonb; v_sub int := 0; v_fee int; v_wid int; v_id bigint;
+  v_it jsonb := '[]'::jsonb; v_sub int := 0; v_fee int; v_wid int; v_id bigint; v_disc int := 0; v_units int := 0;
   r record; v_q int; v_n int := 0; v_seen text[] := '{}';
 begin
   if coalesce(p_order->>'hp', '') <> '' then return jsonb_build_object('ok', true, 'id', 0); end if;   -- فخّ آلي: يتظاهر بالنجاح
@@ -678,16 +680,17 @@ begin
     v_seen := v_seen || (r.e->>'slug');
     select * into strict r from public.ruqya_fu_products where slug = (r.e->>'slug') and active and price > 0;
     v_it := v_it || jsonb_build_array(jsonb_build_object('slug', r.slug, 'title', r.title, 'price', r.price, 'qty', v_q));
-    v_sub := v_sub + r.price * v_q;
+    v_sub := v_sub + r.price * v_q; v_units := v_units + v_q; v_disc := v_disc + least(200, r.price) * v_q;
   end loop;
+  if v_units < 2 then v_disc := 0; end if;
   begin v_fee := coalesce(nullif(p_order->>'fee', '')::int, 0); exception when others then raise exception 'bad_fee'; end;
   if v_fee < 0 or v_fee > 5000 then raise exception 'bad_fee'; end if;
-  insert into public.ruqya_fu_orders (name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, items, subtotal, fee, total)
+  insert into public.ruqya_fu_orders (name, phone, wilaya_id, wilaya, commune, dtype, desk, address, note, items, subtotal, discount, fee, total)
   values (v_name, v_ph, v_wid, left(coalesce(p_order->>'wilaya', ''), 80), left(coalesce(p_order->>'commune', ''), 80),
     case when p_order->>'dtype' = 'stop' then 'stop' else 'home' end, left(coalesce(p_order->>'desk', ''), 160),
-    left(coalesce(p_order->>'address', ''), 240), left(coalesce(p_order->>'note', ''), 400), v_it, v_sub, v_fee, v_sub + v_fee)
+    left(coalesce(p_order->>'address', ''), 240), left(coalesce(p_order->>'note', ''), 400), v_it, v_sub, v_disc, v_fee, v_sub - v_disc + v_fee)
   returning id into v_id;
-  return jsonb_build_object('ok', true, 'id', v_id, 'subtotal', v_sub, 'fee', v_fee, 'total', v_sub + v_fee);
+  return jsonb_build_object('ok', true, 'id', v_id, 'subtotal', v_sub, 'discount', v_disc, 'fee', v_fee, 'total', v_sub - v_disc + v_fee);
 exception when no_data_found or too_many_rows then raise exception 'bad_items';
 end $$;
 revoke all on function public.ruqya_fu_order(jsonb) from public;
