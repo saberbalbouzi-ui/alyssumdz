@@ -94,14 +94,15 @@ begin
   -- تعليقات المريض تحت المراحل
   r := try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', '  الحمد لله  ')$q$, ta, today));
   perform ck('تعليق المريض تحت مرحلة (يُقصّ الفراغ)', r = 'OK' and (select body from public.ruqya_fu_comments where stage_key = 'fajr' and author = 'patient') = 'الحمد لله', r);
-  perform ck('تعليق على مرحلة لم تُسجَّل بعد مسموح (متاحة)', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'qiyam', 'سؤال قبل أن أبدأ')$q$, ta, today)) = 'OK');
+  perform ck('تعليق على مرحلة لم تُسجَّل حالتها مرفوض (log_required)', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'qiyam', 'سؤال قبل أن أبدأ')$q$, ta, today)) = 'log_required' and not exists (select 1 from public.ruqya_fu_comments where stage_key = 'qiyam'));
+  perform ck('تعليق على مرحلة سُجّلت حالتها (غير منجزة) مسموح', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'herb', 'سؤال بعد تسجيل الحالة')$q$, ta, today)) = 'OK');
   perform ck('تعليق فارغ مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', '   ')$q$, ta, today)) = 'bad_comment');
   perform ck('تعليق أطول من 1000 مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', %L)$q$, ta, today, repeat('ا', 1001))) = 'bad_comment');
   perform ck('تعليق على مرحلة خاطئة', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'nope', 'x')$q$, ta, today)) = 'bad_stage');
   perform ck('تعليق على الحرق قبل يومها', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'ruqya_burn', 'x')$q$, ta, today)) = 'stage_not_yet');
   perform ck('تعليق على قبل أمس مرفوض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'fajr', 'x')$q$, ta, today - 2)) = 'day_locked');
   perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
-  perform ck('state: التعليقات داخل المرحلة مرتّبة', jsonb_array_length(j -> 'stages' -> 0 -> 'comments') = 1 and j -> 'stages' -> 0 -> 'comments' -> 0 ->> 'by' = 'patient' and jsonb_array_length(j -> 'stages' -> 12 -> 'comments') = 1);
+  perform ck('state: التعليقات داخل المرحلة مرتّبة', jsonb_array_length(j -> 'stages' -> 0 -> 'comments') = 1 and j -> 'stages' -> 0 -> 'comments' -> 0 ->> 'by' = 'patient' and (select jsonb_array_length(st -> 'comments') from jsonb_array_elements(j -> 'stages') st where st ->> 'key' = 'herb') = 1);
   perform ck('الحدّ الأقصى 40 تعليقاً للمرحلة', (select bool_and(try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'azkar_am', 'c')$q$, ta, today)) = 'OK') from generate_series(1, 40)) and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_comment(%L, %L, 'azkar_am', 'c')$q$, ta, today)) = 'too_many');
   delete from public.ruqya_fu_comments where stage_key = 'azkar_am';
   perform ck('مفتاح مرحلة خاطئ', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'nope', 'done', %L)$q$, ta, today, tdone)) = 'bad_stage');
@@ -142,7 +143,7 @@ begin
   perform ck('الشيخ: تعليق على يوم بلا صف مرفوض', try('authenticated', cs, format($q$select public.ruqya_fu_admin_comment(%s, %L, 'fajr', 'x')$q$, a_bk, date '2020-01-01')) = 'not_found');
   perform ck('الشيخ: تعليق فارغ مرفوض', try('authenticated', cs, format($q$select public.ruqya_fu_admin_comment(%s, %L, 'fajr', '  ')$q$, a_bk, today)) = 'bad_comment');
   -- حذف المريض لتعليقه الخاص فقط
-  select id into lid from public.ruqya_fu_comments where stage_key = 'qiyam' and author = 'patient';
+  select id into lid from public.ruqya_fu_comments where stage_key = 'herb' and author = 'patient';
   perform ck('ب لا يحذف تعليق أ', try('anon', '{"role":"anon"}', format('select public.ruqya_fu_comment_del(%L, %s)', tb, lid)) = 'not_found');
   r := try('anon', '{"role":"anon"}', format('select public.ruqya_fu_comment_del(%L, %s)', ta, lid));
   perform ck('أ يحذف تعليقه', r = 'OK' and not exists (select 1 from public.ruqya_fu_comments where id = lid), r);

@@ -183,12 +183,11 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.click('.st[data-k="fajr"] [data-act="cm"]'); await pA.fill('textarea[data-cm="fajr"]', "السلام عليكم، أنجزتها بعد الشروق"); await pA.click('[data-act="cmsend"][data-k="fajr"]');
   await pA.waitForSelector('.st[data-k="fajr"] .bb.p');
   ok(/أنجزتها بعد الشروق/.test(await pA.locator('.st[data-k="fajr"] .bb.p').innerText()) && (await pA.locator('.st[data-k="fajr"] .cmb i').innerText()) === "1", "تعليق المريض يظهر مع العدّاد");
-  await pA.click('.st[data-k="qiyam"] [data-act="cm"]'); ok((await pA.locator('textarea[data-cm="qiyam"]').count()) === 1, "التعليق متاح حتى على مرحلة لم يحن حسمها");
-  await pA.fill('textarea[data-cm="qiyam"]', "سؤال: هل أصلّي بعد العشاء؟"); await pA.click('.st[data-k="fajr"] [data-act="cm"]');   // يطوي الفجر ويحفظ مسودة قيام
-  ok((await pA.locator('textarea[data-cm="qiyam"]').inputValue()) === "سؤال: هل أصلّي بعد العشاء؟", "المسودة غير المرسلة تبقى عند إعادة الرسم");
-  await pA.click('[data-act="cmsend"][data-k="qiyam"]'); await pA.waitForSelector('.st[data-k="qiyam"] .bb.p');
-  await pA.click('.st[data-k="qiyam"] .bb.p [data-act="cmdel"]'); await pA.waitForFunction(() => !document.querySelector('.st[data-k="qiyam"] .bb.p')); ok(true, "حذف المريض لتعليقه");
-  await pA.click('[data-act="cmsend"][data-k="qiyam"]').catch(() => {});
+  ok((await pA.locator('.st[data-k="qiyam"] .cmreq').count()) === 1 && /اضغط أولاً أحد الأزرار/.test(await pA.locator('.st[data-k="qiyam"] .cmreq').innerText()) && (await pA.locator('textarea[data-cm="qiyam"]').count()) === 0 && (await pA.locator('.st[data-k="qiyam"] [data-act="cm"]').count()) === 0, "لا تعليق على مرحلة لم تُسجَّل حالتها: تنبيه بدل الحقل");
+  await pA.fill('textarea[data-cm="fajr"]', "سؤال: هل أصلّي بعد العشاء؟"); await pA.click('.st[data-k="fajr"] [data-act="cm"]'); await pA.click('.st[data-k="fajr"] [data-act="cm"]');   // يطوي ثم يفتح: تبقى المسودة
+  ok((await pA.locator('textarea[data-cm="fajr"]').inputValue()) === "سؤال: هل أصلّي بعد العشاء؟", "المسودة غير المرسلة تبقى عند إعادة الرسم");
+  await pA.click('[data-act="cmsend"][data-k="fajr"]'); await pA.waitForFunction(() => document.querySelectorAll('.st[data-k="fajr"] .bb.p').length === 2);
+  await pA.click('.st[data-k="fajr"] .bb.p:last-of-type [data-act="cmdel"]'); await pA.waitForFunction(() => document.querySelectorAll('.st[data-k="fajr"] .bb.p').length === 1); ok(true, "حذف المريض لتعليقه");
 
   /* ===== 5) روابط الرقية (تشغيل حقيقي من يوتيوب) ===== */
   console.log("\n[5] روابط الرقية");

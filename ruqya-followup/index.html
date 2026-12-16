@@ -144,7 +144,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     kpi_logged: ["عنوان «سُجّلت»", "سُجّلت"], kpi_points: ["عنوان «مجموع النقاط»", "مجموع النقاط"], kpi_score: ["عنوان «درجة اليوم»", "درجة اليوم"], readonly_msg: ["رسالة «للاطلاع فقط»", "هذا اليوم للاطلاع فقط."], resubmit_hint: ["تتمة رسالة الإرسال (للتعديل)", "يمكنك التعديل وإعادة الإرسال."],
     time_window: ["عبارة «الوقت المناسب»", "الوقت المناسب"], opens_from: ["مرحلة لم تُفتح بعد ({n} = رقم اليوم)", "تُفتح هذه المرحلة من اليوم {n} من برنامجك."], locked_msg: ["مرحلة مقفلة", "تُفتح بعد حسم المرحلة السابقة."], btn_update: ["زر «تحديث الحالة»", "تحديث الحالة"],
     vid_default: ["اسم زر الرقية (بلا عنوان)", "استمع"], vid_opt: ["وسم الرقية الاختيارية", "(حسب الحالة)"], hour_done: ["عبارة ساعة الإنجاز", "الساعة التي أنجزتها فيها"], hour_post: ["عبارة ساعة التأجيل", "الساعة التي ستنجزها فيها"], btn_save: ["زر «حفظ»", "حفظ"], btn_cancel: ["زر «إلغاء»", "إلغاء"],
-    cm_title: ["عنوان التعليقات", "التعليقات"], cm_none: ["عبارة «لا تعليقات»", "لا تعليقات بعد."], cm_send: ["زر «إرسال» التعليق", "إرسال"], hist_score: ["«الدرجة» في الأيام السابقة", "الدرجة"], hist_wait: ["«بانتظار المصادقة»", "بانتظار المصادقة"], hist_draft: ["«غير مرسَل»", "غير مرسَل"] });
+    cm_title: ["عنوان التعليقات", "التعليقات"], cm_none: ["عبارة «لا تعليقات»", "لا تعليقات بعد."], cm_need: ["تنبيه: التعليق بعد تسجيل الحالة", "لكتابة تعليق اضغط أولاً أحد الأزرار: تمّت أو مؤجّلة أو غير منجزة."], cm_send: ["زر «إرسال» التعليق", "إرسال"], hist_score: ["«الدرجة» في الأيام السابقة", "الدرجة"], hist_wait: ["«بانتظار المصادقة»", "بانتظار المصادقة"], hist_draft: ["«غير مرسَل»", "غير مرسَل"] });
   var OV = {}, GREET = "";   // GREET: «مرحباً <الاسم>» تبقى فوق الوصف حتى لو وصلت النصوص بعد معلومات المريض
   /* ترتيب أقسام الصفحة (يحرّره المالك من اللوحة): head,day,stages,extras,submit,guides,history,shop */
   var SEC = ["head", "day", "stages", "extras", "submit", "guides", "history", "shop"];
@@ -191,7 +191,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     var r = await fetch(SB + "/rest/v1/rpc/" + name, { method: "POST", headers: hdr(t), body: JSON.stringify(body) }); var j = await r.json().catch(function(){ return null; });
     if(!r.ok) throw new Error((j && (j.message || j.msg)) || ("HTTP " + r.status)); return j; }
   var ERR = { not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.", not_found: "الرابط غير صالح أو لم يعد فعّالاً.", day_locked: "هذا اليوم مُغلق للتعديل (يُعدَّل اليوم وأمس فقط، ولا يُعدَّل بعد المصادقة).",
-    bad_stage: "المرحلة غير موجودة.", stage_not_yet: "هذه المرحلة لم يحن وقتها بعد.", previous_pending: "أتمّ المرحلة السابقة أولاً (تمّت أو مؤجّلة أو غير منجزة) ثم انتقل إلى هذه.", time_required: "حدّد الساعة.",
+    bad_stage: "المرحلة غير موجودة.", log_required: "سجّل حالة المرحلة أولاً (تمّت أو مؤجّلة أو غير منجزة) ثم اكتب تعليقك.", stage_not_yet: "هذه المرحلة لم يحن وقتها بعد.", previous_pending: "أتمّ المرحلة السابقة أولاً (تمّت أو مؤجّلة أو غير منجزة) ثم انتقل إلى هذه.", time_required: "حدّد الساعة.",
     future_time: "الساعة لم تحن بعد. اختر ساعة مضت، أو اجعل المرحلة «مؤجّلة».", bad_status: "حالة غير صحيحة.", bad_extra: "غير متاح لهذا اليوم.", not_found: "غير موجود.", forbidden: "هذه الصفحة للشيخ فقط.", bad_score: "الدرجة بين 0 و100.", bad_comment: "اكتب تعليقاً (حتى 1000 حرف).", too_many: "وصلت الحدّ الأقصى لتعليقات هذه المرحلة." };
   function errTxt(e){ var m = String(e && e.message || e); return ERR[m] || ("تعذّر الإكمال: " + m); }
 
@@ -230,10 +230,13 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function when(at){ try{ return new Date(at).toLocaleString("ar-DZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } }
   function bubbles(c, mine, can){ return c.map(function(x){ var p = x.by === "patient"; return '<div class="bb ' + (p ? "p" : "s") + '"><small>' + (p ? (mine ? "أنت" : "المريض") : (mine ? "الشيخ" : "أنت (الشيخ)")) + " · " + esc(when(x.at)) + "</small>" + esc(x.body) + (p && mine && can ? ' <button type="button" data-act="cmdel" data-id="' + esc(x.id) + '">حذف</button>' : "") + "</div>"; }).join(""); }
   function cmHtml(s, can){
-    var c = s.comments || [], open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? TE("cm_title") : (can ? TE("cm_new") : TE("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
+    var c = s.comments || [];
+    if(can && !s.log && !c.length) return '<p class="sub cmreq" style="margin:8px 0 0">' + TE("cm_need") + "</p>";   /* التعليق بعد تسجيل الحالة بأحد الأزرار */
+    var open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? TE("cm_title") : (can ? TE("cm_new") : TE("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
     if(!open) return h;
     h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">' + TE("cm_none") + '</p>');
-    if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">' + TE("cm_send") + '</button></div>';
+    if(can && !s.log) h += '<p class="sub cmreq" style="margin:8px 0 0">' + TE("cm_need") + "</p>";
+    else if(can) h += '<div class="cmf"><textarea data-cm="' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="' + esc(T("cm_ph")) + '">' + esc(S.draft[s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="cmsend" data-k="' + esc(s.key) + '">' + TE("cm_send") + '</button></div>';
     return h + "</div>";
   }
   function stageHtml(s, i, can){
