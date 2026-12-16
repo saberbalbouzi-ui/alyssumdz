@@ -319,6 +319,7 @@ begin
   insert into public.ruqya_fu_days (case_id, day) values (b, p_day) on conflict (case_id, day) do nothing;
   select * into d from public.ruqya_fu_days where case_id = b and day = p_day for update;
   if d.status = 'approved' then raise exception 'day_locked'; end if;
+  if not exists (select 1 from public.ruqya_fu_logs where day_id = d.id and stage_key = s.key) then raise exception 'log_required'; end if;   -- لا تعليق قبل تسجيل الحالة بأحد الأزرار (تمّت/مؤجّلة/غير منجزة)
   if (select count(*) from public.ruqya_fu_comments where day_id = d.id and stage_key = s.key) >= 40 then raise exception 'too_many'; end if;
   insert into public.ruqya_fu_comments (day_id, stage_key, author, body) values (d.id, s.key, 'patient', t);
   return public._fu_state(b, p_day, false);

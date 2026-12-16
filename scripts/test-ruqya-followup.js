@@ -44,6 +44,7 @@ const server = http.createServer(async (req, res) => {
     if(p === "/auth/v1/signup"){ const b = await body(req); if(USERS[b.email]) return send(200, { user: { identities: [] } }); USERS[b.email] = { pw: b.password, sub: crypto.randomUUID() }; return send(200, { user: { identities: [{}] } }); }
     if(p === "/auth/v1/recover") return send(200, {});
     if(p === "/auth/v1/user" && req.method === "PUT"){ const b = await body(req), w = who(req); const e = Object.keys(USERS).filter((k) => USERS[k].sub === w.claims.sub)[0]; if(!e) return send(401, { msg: "no" }); USERS[e].pw = b.password; return send(200, {}); }
+    if(p.startsWith("/rest/v1/") && String(req.headers.authorization || "").replace(/^Bearer\s+/, "") === ANON && req.headers.authorization){ return send(401, { code: "PGRST301", message: "Expected 3 parts in JWT; got 1" }); }   /* كالخادم الحقيقي: مفتاح sb_publishable ليس JWT فلا يجوز وضعه في Authorization */
     if(p.startsWith("/rest/v1/rpc/")){
       const fn = p.slice(13); if(!/^[a-z_]+$/.test(fn)) return send(404, {}); const b = await body(req), ks = Object.keys(b); if(ks.some((k) => !/^p_[a-z_]+$/.test(k))) return send(400, { message: "bad_args" });
       const vals = ks.map((k) => b[k] === null ? null : typeof b[k] === "object" ? JSON.stringify(b[k]) : String(b[k]));
@@ -140,6 +141,9 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.goto(URL_ + "?c=0699999999-" + SH.code); await pA.waitForSelector("#unlinked:not(.hide)");
   ok((await pA.locator(".st").count()) === 0, "رقم غير موجود برمز صحيح ← لا يفتح شيئاً");
   await pA.goto(URL_ + "?c=" + TOK_A); await pA.waitForSelector(".st");
+  /* لا نص رمادي باهت في صفحة المريض (طلب صاحب المتجر: الخط أسود): كل نص ظاهر خارج الأزرار يجب ألا يكون رمادياً (قنوات متقاربة ولمعان متوسط) ولا شفافاً */
+  const greys = await pA.evaluate(() => { const bad = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const t = (n.nodeValue || "").trim(); if(!t) continue; const e = n.parentElement; if(!e || e.closest("button,script,style,.btn,textarea,[hidden],.hide")) continue; const r = e.getBoundingClientRect(); if(!r.width || !r.height) continue; const cs = getComputedStyle(e); const m = /rgba?\((\d+), (\d+), (\d+)/.exec(cs.color); if(!m) continue; const a = [+m[1], +m[2], +m[3]], mx = Math.max.apply(null, a), mn = Math.min.apply(null, a); let op = 1; for(let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity); if((mx - mn <= 40 && mx > 55 && mx < 235) || op < 0.85) bad.push(cs.color + " op" + op.toFixed(2) + " " + (e.className || e.tagName) + ": " + t.slice(0, 24)); } return bad; });
+  ok(greys.length === 0, "صفحة المريض: لا نص رمادي باهت", greys.slice(0, 6).join(" | "));
   const gh4 = await pA.locator("h3.gh").allInnerTexts();
   ok(gh4.length === 1 && gh4[0] === "باقة السحر والعين" && (await pA.locator("[data-sec=guides] details.gd").count()) === 5, "مريض الأدوية الأربعة: باقة السحر والعين فقط (5 إرشادات)", JSON.stringify(gh4));
   const pG = await (await mk()).newPage(); watch(pG, "G"); await pG.goto(URL_ + "?c=" + TOK_B); await pG.waitForSelector(".st");
@@ -179,12 +183,11 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.click('.st[data-k="fajr"] [data-act="cm"]'); await pA.fill('textarea[data-cm="fajr"]', "السلام عليكم، أنجزتها بعد الشروق"); await pA.click('[data-act="cmsend"][data-k="fajr"]');
   await pA.waitForSelector('.st[data-k="fajr"] .bb.p');
   ok(/أنجزتها بعد الشروق/.test(await pA.locator('.st[data-k="fajr"] .bb.p').innerText()) && (await pA.locator('.st[data-k="fajr"] .cmb i').innerText()) === "1", "تعليق المريض يظهر مع العدّاد");
-  await pA.click('.st[data-k="qiyam"] [data-act="cm"]'); ok((await pA.locator('textarea[data-cm="qiyam"]').count()) === 1, "التعليق متاح حتى على مرحلة لم يحن حسمها");
-  await pA.fill('textarea[data-cm="qiyam"]', "سؤال: هل أصلّي بعد العشاء؟"); await pA.click('.st[data-k="fajr"] [data-act="cm"]');   // يطوي الفجر ويحفظ مسودة قيام
-  ok((await pA.locator('textarea[data-cm="qiyam"]').inputValue()) === "سؤال: هل أصلّي بعد العشاء؟", "المسودة غير المرسلة تبقى عند إعادة الرسم");
-  await pA.click('[data-act="cmsend"][data-k="qiyam"]'); await pA.waitForSelector('.st[data-k="qiyam"] .bb.p');
-  await pA.click('.st[data-k="qiyam"] .bb.p [data-act="cmdel"]'); await pA.waitForFunction(() => !document.querySelector('.st[data-k="qiyam"] .bb.p')); ok(true, "حذف المريض لتعليقه");
-  await pA.click('[data-act="cmsend"][data-k="qiyam"]').catch(() => {});
+  ok((await pA.locator('.st[data-k="qiyam"] .cmreq').count()) === 1 && /اضغط أولاً أحد الأزرار/.test(await pA.locator('.st[data-k="qiyam"] .cmreq').innerText()) && (await pA.locator('textarea[data-cm="qiyam"]').count()) === 0 && (await pA.locator('.st[data-k="qiyam"] [data-act="cm"]').count()) === 0, "لا تعليق على مرحلة لم تُسجَّل حالتها: تنبيه بدل الحقل");
+  await pA.fill('textarea[data-cm="fajr"]', "سؤال: هل أصلّي بعد العشاء؟"); await pA.click('.st[data-k="fajr"] [data-act="cm"]'); await pA.click('.st[data-k="fajr"] [data-act="cm"]');   // يطوي ثم يفتح: تبقى المسودة
+  ok((await pA.locator('textarea[data-cm="fajr"]').inputValue()) === "سؤال: هل أصلّي بعد العشاء؟", "المسودة غير المرسلة تبقى عند إعادة الرسم");
+  await pA.click('[data-act="cmsend"][data-k="fajr"]'); await pA.waitForFunction(() => document.querySelectorAll('.st[data-k="fajr"] .bb.p').length === 2);
+  await pA.click('.st[data-k="fajr"] .bb.p:last-of-type [data-act="cmdel"]'); await pA.waitForFunction(() => document.querySelectorAll('.st[data-k="fajr"] .bb.p').length === 1); ok(true, "حذف المريض لتعليقه");
 
   /* ===== 5) روابط الرقية (تشغيل حقيقي من يوتيوب) ===== */
   console.log("\n[5] روابط الرقية");
@@ -226,11 +229,12 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pS.fill("#rp-fajr", "بارك الله فيك، واصل"); await pS.click('[data-act="a-cm"][data-k="fajr"]'); await pS.waitForSelector('.st:has(#rp-fajr) .bb.s');
   ok(/بارك الله فيك/.test(await pS.locator('.st:has(#rp-fajr) .bb.s').innerText()), "ردّ الشيخ يظهر في السلسلة");
   const sug = Number(await pS.inputValue("#asc")); ok(sug > 0 && sug <= 100, "الدرجة المقترحة مملوءة تلقائياً", sug);
-  await pS.fill("#asc", "85"); await pS.fill("#asn", "ثبّتك الله"); await pS.click('[data-act="a-approve"]'); await pS.waitForSelector('[data-act="a-reopen"]', { timeout: 8000 }).catch(async (e) => { console.log("DBG approve msg=", await txt(pS, "#msg")); throw e; });
+  await pA.reload(); await pA.waitForSelector(".st"); const pAuto = await pA.locator(".sc").first().innerText(); ok(/درجة التزامك اليوم \(آلية\)/.test(pAuto) && (await pA.locator(".sc .n").first().innerText()) === String(sug), "المريض يرى درجته الآلية قبل المصادقة", pAuto.slice(0, 60));
+  ok(/آلية/.test(await pS.locator("#adm .sc").first().innerText()) && (await pS.locator('#adm [id="asc"]').count()) === 1 && (await pS.locator("#adm input[type=number]").count()) === 0, "الشيخ: الدرجة آلية بلا حقل إدخال");
+  await pS.fill("#asn", "ثبّتك الله"); await pS.click('[data-act="a-approve"]'); await pS.waitForSelector('[data-act="a-reopen"]', { timeout: 8000 }).catch(async (e) => { console.log("DBG approve msg=", await txt(pS, "#msg")); throw e; });
   ok(/صودق عليه/.test(await pS.locator("body").innerText()), "المصادقة على اليوم");
-  await pS.fill("#asc", "150"); await pS.click('[data-act="a-approve"]'); ok(/بين 0 و100/.test(await txt(pS, "#msg")), "درجة خارج المدى مرفوضة");
   await pA.reload(); await pA.waitForSelector(".st");
-  ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === "85" && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
+  ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === String(sug) && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
   ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "ردّ الشيخ يظهر بعد فتح المحادثة (مطويّة افتراضياً)") ; await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "المريض يقرأ ردّ الشيخ");
   ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
   await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
