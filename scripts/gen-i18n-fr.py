@@ -233,6 +233,11 @@ PATTERNS += [[r'^يُعرض (\d+) من (\d+) طلباً$', r'\1 sur \2 commandes
 
 PAIRS.update({'بحث في القوالب': 'Rechercher dans les modèles', 'القوالب': 'Modèles', 'المكتبة': 'Bibliothèque', 'تحميل قالب': 'Charger un modèle', 'قوالبي (0)': 'Mes modèles (0)'})
 PATTERNS += [[r'^قوالبي \((\d+)\)$', r'Mes modèles (\1)']]
+# متابعة المرضى: إشعار «تنتظر تدخلك»
+PATTERNS += [[r'^تنتظر تدخلك: (\d+) من (\d+)$', r'À traiter par vous : \1 sur \2'],
+ [r'^تنتظر تدخلك: (\d+) يوم بانتظار المصادقة · (\d+) ملاحظة بلا جواب$', r'À traiter par vous : \1 jour(s) à valider · \2 remarque(s) sans réponse'],
+ [r'^تنتظر تدخلك: (\d+) يوم بانتظار المصادقة$', r'À traiter par vous : \1 jour(s) à valider'],
+ [r'^تنتظر تدخلك: (\d+) ملاحظة بلا جواب$', r'À traiter par vous : \1 remarque(s) sans réponse']]
 PATTERNS += [[r'^كل أخطاء التحقق \((\d+)\):$', r'Toutes les erreurs de validation (\1) :']]
 PATTERNS += [[r'^⚠️ لم تصل (\d+) طلب إلى شركة التوصيل$', r'⚠️ \1 commande(s) non arrivée(s) chez le transporteur'], [r'^⏳ (\d+) طلب لم تُرجع الشركة حالته بعد$', r'⏳ \1 commande(s) sans statut de la société pour l\'instant']]
 

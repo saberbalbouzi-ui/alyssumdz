@@ -20,7 +20,7 @@ const srv = http.createServer((req, res) => {
 });
 function handle(req, res, u, p, raw) {
   if(p === "/t"){ res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(`<!doctype html><meta charset=utf-8><body dir=rtl><div id="tab-ruqya"><div id="ruqya-content"></div></div><div id="tab-rqfu"><div id="rqfu-content"></div></div>
-<script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
+<span id="nb-rqfu" class="nb hidden"></span><script>var Admin={tab:function(){},setBadge:function(id,n){var el=document.getElementById(id);if(!el)return;el.textContent=n>99?"99+":n;el.classList.toggle("hidden",!(n>0));}};</script><script>var API={sb:{token:async()=>"tok",url:p=>location.origin+p,headers:t=>({Authorization:"Bearer "+t,"Content-Type":"application/json"})}};</script><script src="/assets/js/admin-ruqya.js"></script>`); }
   if(p === "/rest/v1/rpc/ruqya_fu_texts"){ calls.push("ruqya_fu_texts"); res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(TXS)); }
   if(p === "/rest/v1/ruqya_fu_texts" && (req.method === "POST" || req.method === "DELETE")){ if(req.method === "POST") JSON.parse(raw || "[]").forEach((x) => { TXS[x.key] = x.value; }); else { const m = /key=in\.\((.*)\)/.exec(decodeURIComponent(u.search)); (m ? m[1].split(",") : []).forEach((k) => { delete TXS[k]; }); } calls.push("TX:" + req.method + ":" + decodeURIComponent(u.search) + ":" + raw.slice(0, 200)); res.writeHead(204); return res.end(); }
   const dbm = /^\/rest\/v1\/(ruqya_fu_(?:stages|extras|guides))$/.exec(p);
@@ -58,6 +58,17 @@ function handle(req, res, u, p, raw) {
   ok(/مريض أ/.test(t0) && /باقة الأدوية الأربعة/.test(t0) && /85/.test(t0) && /بانتظار المصادقة/.test(t0) && /ملاحظات بلا جواب/.test(t0), "بطاقة الحالة: الاسم والباقة والنقاط والمصادقة والملاحظات", t0.replace(/\s+/g, " "));
   const t1 = await pg.locator(".rq-card").nth(1).innerText(); ok(/الباقة الكاملة/.test(t1) && /الطلب ملغى/.test(t1), "الباقة الكاملة + وسم الطلب الملغى");
   ok((await pg.locator(".rq-card b b").count()) === 0, "اسم يحوي وسوماً يُهرَّب ولا يُنفَّذ");
+  /* إشعار «تنتظر تدخلك» */
+  ok((await pg.locator(".rq-card.rq-needs").count()) === 1 && /تنتظر تدخلك: 1 يوم بانتظار المصادقة · 2 ملاحظة بلا جواب/.test(await pg.locator(".rq-card").first().locator(".rq-need").innerText()), "شريط «تنتظر تدخلك» على البطاقة بأعداد المصادقة والملاحظات", await pg.locator(".rq-card").first().innerText());
+  ok(/تنتظر تدخلك: 1 من 2/.test(await pg.locator(".rq-fusum").innerText()) && (await pg.locator("#nb-rqfu").innerText()) === "1" && !(await pg.locator("#nb-rqfu").evaluate((e) => e.classList.contains("hidden"))), "ملخص العدد + شارة القائمة = 1");
+  ok((await pg.locator(".rq-card.rq-s-cancelled .rq-need").count()) === 0, "الصفحة الملغاة لا تُنذَر");
+  await pg.click('[data-rq="fufilter"][data-f="need"]'); ok((await pg.locator(".rq-card").count()) === 1, "فلتر «تنتظر تدخلي» يعرض الصفحات المنتظِرة فقط");
+  await pg.click('[data-rq="fufilter"][data-f="all"]'); ok((await pg.locator(".rq-card").count()) === 2, "«الكل» يعيد كل الصفحات");
+  CASES[0].submitted = 0; CASES[0].unanswered = 0; CASES[0].last_day = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Algiers" });
+  await pg.evaluate(() => AdminRuqya.renderFu()); await pg.waitForSelector(".rq-card");
+  ok((await pg.locator(".rq-card .rq-live").count()) === 1 && (await pg.locator(".rq-card.rq-needs").count()) === 0 && /لا شيء ينتظر تدخلك/.test(await pg.locator(".rq-fusum").innerText()) && (await pg.locator("#nb-rqfu").evaluate((e) => e.classList.contains("hidden"))), "نشاط اليوم بلا انتظار: «سجّل المريض نشاطاً اليوم» والشارة مخفية");
+  CASES[0].submitted = 1; CASES[0].unanswered = 2; CASES[0].last_day = "2026-12-11";
+  await pg.evaluate(() => AdminRuqya.renderFu()); await pg.waitForSelector(".rq-card");
   const href = await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("href");
   ok(href === "http://127.0.0.1:8767/ruqya-followup/?c=" + "a".repeat(64) + "&s=1", "«فتح الصفحة» برمز الحالة بوضع الشيخ (s=1)", href);
   ok(await pg.locator(".rq-card").first().locator('a:has-text("فتح الصفحة")').getAttribute("target") === "_blank", "تفتح كل صفحة وحدها في تبويب مستقل");
