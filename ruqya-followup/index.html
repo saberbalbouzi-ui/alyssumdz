@@ -75,6 +75,9 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .bb small{display:block;font-size:.72rem;color:#1d2a23;font-weight:700}.bb{color:#000;font-weight:600}textarea,input[type=text],input[type=email],input[type=password],input[type=time],input[type=date],input[type=number],select{color:#000;-webkit-text-fill-color:#000;font-weight:600}::placeholder{color:#4a5850;opacity:1;font-weight:500}.bb.p{align-self:flex-start;background:#e8f6ee;border:1px solid #cfe8da}.bb.s{align-self:flex-end;background:#eaf3ff;border:1px solid #cfe0f7}
 .bb button{background:none;border:0;color:#a02820;font:inherit;font-size:.75rem;cursor:pointer;padding:0;text-decoration:underline}
 .cmf{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.cmf textarea{min-height:44px;margin:0}
+/* زر «إرسال الرد»: باهت وهو فارغ الحقل، ويصير أخضر فاقعاً بمجرد الكتابة */
+.cmf .btn.pri{background:#0f9d58;border-color:#0a7a43;color:#fff;box-shadow:0 3px 10px rgba(15,157,88,.32)}
+@supports selector(:has(a)){.cmf:not(:has(textarea:not(:placeholder-shown))) .btn.pri{background:#8fbfab;border-color:#8fbfab;box-shadow:none}}
 @media(max-width:520px){.ed .row{grid-template-columns:1fr}.kpis{gap:6px}}
 #msg{position:sticky;top:60px;z-index:30}
 /* المتجر المصغّر */
