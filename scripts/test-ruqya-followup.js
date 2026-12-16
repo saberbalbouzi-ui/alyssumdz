@@ -332,25 +332,23 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pB.click("#cbo"); await pB.waitForSelector("#cko:not(.hide) #ck-w");
   ok((await pB.locator(".cl2").count()) === 2 && (await pB.locator("#ck-w option").count()) > 50, "نافذة الطلب: بندان وقائمة ولايات الموقع كاملة", await pB.locator("#ck-w option").count());
   ok(/الإجمالي/.test(await txt(pB, "#ck-sum")) && /9 500 دج/.test(await txt(pB, "#ck-sum")) && /تخفيض الكمية \(3 × 200 دج\)/.test(await txt(pB, "#ck-sum")) && /-\s?600 دج/.test(await txt(pB, "#ck-sum")) && /8 900 دج/.test(await txt(pB, "#ck-sum")), "الملخص قبل اختيار الولاية: المجموع والتخفيض بوضوح والإجمالي 8900 بلا رسم توصيل", await txt(pB, "#ck-sum"));
-  await pB.click("#ck-msgr"); ok(/اكتب اسمك الكامل/.test(await txt(pB, "#ck-msg")), "اسم فارغ مرفوض");
-  await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "123"); await pB.click("#ck-msgr"); ok(/رقم الهاتف غير صحيح/.test(await txt(pB, "#ck-msg")), "هاتف غير جزائري مرفوض");
-  await pB.fill("#ck-p", "+213 550 12 34 56"); await pB.click("#ck-msgr"); ok(/اختر الولاية/.test(await txt(pB, "#ck-msg")), "الولاية مطلوبة");
+  await pB.click('[data-sh="wa"]'); ok(/اكتب اسمك الكامل/.test(await txt(pB, "#ck-msg")), "اسم فارغ مرفوض");
+  await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "123"); await pB.click('[data-sh="wa"]'); ok(/رقم الهاتف غير صحيح/.test(await txt(pB, "#ck-msg")), "هاتف غير جزائري مرفوض");
+  await pB.fill("#ck-p", "+213 550 12 34 56"); await pB.click('[data-sh="wa"]'); ok(/اختر الولاية/.test(await txt(pB, "#ck-msg")), "الولاية مطلوبة");
   await pB.selectOption("#ck-w", "35"); ok((await pB.locator("#ck-c option").count()) > 5, "بلديات الولاية تُملأ من بيانات الموقع", await pB.locator("#ck-c option").count());
-  await pB.click("#ck-msgr"); ok(/اختر البلدية/.test(await txt(pB, "#ck-msg")), "البلدية مطلوبة");
+  await pB.click('[data-sh="wa"]'); ok(/اختر البلدية/.test(await txt(pB, "#ck-msg")), "البلدية مطلوبة");
   const comm = await pB.locator("#ck-c option").nth(1).getAttribute("value"); await pB.selectOption("#ck-c", comm);
   const qh = await sumFee(pB, 35, comm, "home", 9500), sumTxt = await txt(pB, "#ck-sum");
   ok(!qh.blocked && sumTxt.includes(qh.free ? "مجاني" : fmt(qh.fee)) && sumTxt.includes(fmt(8900 + qh.fee)), "رسم التوصيل والإجمالي بنفس منطق نموذج الطلب للموقع", sumTxt + " | " + JSON.stringify(qh));
-  await pB.click("#ck-msgr"); ok(/اكتب عنوانك/.test(await txt(pB, "#ck-msg")), "العنوان مطلوب للتوصيل إلى المنزل");
-  await pB.evaluate(() => { window.__open = []; window.__cp = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/m\.me|wa\.me/.test(this.href)){ window.__open.push(this.href); return; } return o.call(this); }; try{ Object.defineProperty(navigator, "clipboard", { value: { writeText: async (x) => { window.__cp = x; } }, configurable: true }); }catch(e){} });
+  await pB.click('[data-sh="wa"]'); ok(/اكتب عنوانك/.test(await txt(pB, "#ck-msg")), "العنوان مطلوب للتوصيل إلى المنزل");
+  await pB.evaluate(() => { window.__open = []; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/m\.me|wa\.me/.test(this.href)){ window.__open.push(this.href); return; } return o.call(this); }; });
   const nOrd0 = Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c);
-  await pB.fill("#ck-a", "حي النصر رقم 5"); await pB.click("#ck-msgr"); await pB.waitForSelector("#ck-msg .msg.ok");
+  await pB.fill("#ck-a", "حي النصر رقم 5");
   if (process.env.SHOT) { await pB.locator("#ck-msgr").scrollIntoViewIfNeeded(); await pB.screenshot({ path: process.env.SHOT + "/fu-msgr-checkout.png" }); }
-  const opened = await pB.evaluate(() => window.__open), cp = await pB.evaluate(() => window.__cp);
-  ok(opened.length === 1 && opened[0] === "https://m.me/saberalyssumdz", "«اطلب عبر المسنجر» يفتح محادثة صفحة المسنجر", JSON.stringify(opened));
-  ok(cp && /محمد علي/.test(cp) && /0550123456|\+213/.test(cp) && /حي النصر رقم 5/.test(cp) && /— 3 000 دج × 3 = 9 000 دج/.test(cp) && /تخفيض الكمية \(3 × 200\): -600 دج/.test(cp) && /الإجمالي/.test(cp), "نص الطلب يُنسخ كاملاً: الاسم والعنوان والمنتجات بأسعارها والتخفيض والإجمالي", cp);
-  ok(/تم نسخ طلبك/.test(await txt(pB, "#ck-msg")) && (await pB.locator("#ck-send").count()) === 0, "رسالة توجيه المريض للصق النص، ولا زر «إرسال الطلب» المباشر");
+  await pB.click("#ck-msgr"); const opened = await pB.evaluate(() => window.__open);
+  ok(opened.length === 1 && opened[0] === "https://m.me/saberalyssumdz", "«اطلب عبر المسنجر» يفتح محادثة المسنجر مباشرة بلا نص ولا نسخ", JSON.stringify(opened));
+  ok((await pB.locator("#ck-msg .msg").count()) === 0 && (await pB.locator("#ck-send").count()) === 0 && (await pB.locator("#ck-msgr").count()) === 1, "لا رسالة توجيه ولا زر «إرسال الطلب» المباشر");
   ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "المسنجر لا يكتب في القاعدة");
-  ok((await pB.locator("#cartbar.hide").count()) === 0, "السلة تبقى حتى يرسل المريض طلبه");
   await pB.click('[data-sh="close"]'); ok((await pB.locator("#cko.hide").count()) === 1, "إغلاق النافذة");
   await pB.evaluate(() => { try{ localStorage.removeItem("alyssum_fu_cart"); }catch(e){} }); await pB.reload(); await pB.waitForSelector(".prod");
   /* واتساب */
@@ -373,10 +371,10 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   if(dk){ await pB.selectOption("#ck-w", String(dk.id)); await pB.selectOption("#ck-c", dk.c); await pB.check('input[name="ck-dt"][value="stop"]');
     ok((await pB.locator("#ck-dw:not(.hide)").count()) === 1 && (await pB.locator("#ck-aw.hide").count()) === 1 && (await pB.locator("#ck-d option").count()) === dk.n + 1, "اختيار مكتب: قائمة المكاتب تظهر والعنوان يختفي", dk.n);
     const qs = await sumFee(pB, dk.id, dk.c, "stop", 1000), st2 = await txt(pB, "#ck-sum"); ok(st2.includes(qs.free ? "مجاني" : fmt(qs.fee)), "رسم المكتب من تعريفة المكتب", st2 + " | " + JSON.stringify(qs));
-    await pB.click("#ck-msgr"); ok(/اختر مكتب الاستلام/.test(await txt(pB, "#ck-msg")), "المكتب مطلوب");
-    await pB.evaluate(() => { window.__cp = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/m\.me/.test(this.href)){ return; } return o.call(this); }; try{ Object.defineProperty(navigator, "clipboard", { value: { writeText: async (x) => { window.__cp = x; } }, configurable: true }); }catch(e){} });
-    await pB.selectOption("#ck-d", { index: 1 }); await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "0550123456"); await pB.click("#ck-msgr"); await pB.waitForSelector("#ck-msg .msg.ok");
-    const cp2 = await pB.evaluate(() => window.__cp); ok(cp2 && /إلى مكتب/.test(cp2) && !/إلى المنزل/.test(cp2), "طلب المكتب: نص الطلب فيه المكتب لا عنوان المنزل", cp2); }
+    await pB.click('[data-sh="wa"]'); ok(/اختر مكتب الاستلام/.test(await txt(pB, "#ck-msg")), "المكتب مطلوب");
+    await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
+    await pB.selectOption("#ck-d", { index: 1 }); await pB.fill("#ck-n", "محمد علي"); await pB.fill("#ck-p", "0550123456"); await pB.click('[data-sh="wa"]');
+    const cp2 = decodeURIComponent(((await pB.evaluate(() => window.__wa)) || "").split("text=")[1] || ""); ok(/إلى مكتب/.test(cp2) && !/إلى المنزل/.test(cp2), "طلب المكتب: نص الطلب فيه المكتب لا عنوان المنزل", cp2); }
   /* خصوصية الطلبات */
   const rd = await pB.evaluate(async () => { const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/ruqya_fu_orders", { headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY } }); return { s: r.status, b: await r.text() }; });
   ok(rd.s >= 400 || rd.b === "[]", "الزائر لا يقرأ الطلبات مباشرة", rd.s + " " + rd.b.slice(0, 60));

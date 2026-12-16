@@ -465,7 +465,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(!w) h += '<div><span>التوصيل</span><span>اختر الولاية</span></div><div class="tt"><span>الإجمالي</span><b>' + amt(net) + "</b></div>";
     else if(q && q.blocked) h += '<div class="msg err" style="margin:6px 0">' + esc(q.msg) + "</div>";
     else { var fee = q && q.fee != null ? q.fee : 0; h += '<div><span>التوصيل (تقديري)</span><b>' + (q && q.free ? "مجاني" : amt(fee)) + '</b></div><div class="tt"><span>الإجمالي</span><b>' + amt(net + fee) + "</b></div>"; }
-    $("ck-sum").innerHTML = h; var sb = $("ck-msgr"); if(sb) sb.disabled = !!(q && q.blocked); }
+    $("ck-sum").innerHTML = h; }
   function ckFillCommunes(keep){
     var w = ckW(), sel = $("ck-c"), h = '<option value="">— اختر البلدية —</option>';
     if(w && window.RQShip) RQShip.communes(w).forEach(function(x){ h += '<option value="' + esc(x.name) + '"' + (x.kid ? ' data-w="' + esc(x.kid) + '"' : "") + (x.off ? " disabled" : "") + ">" + esc(x.label) + "</option>"; });
@@ -511,14 +511,9 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     if(d.note) L.push("ملاحظة: " + d.note); L.push("", "المنتجات:");
     Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) L.push("- " + p.title + " — " + fmtD(p.price) + " × " + SH.cart[k] + " = " + fmtD(p.price * SH.cart[k])); });
     var sub = cartSub(), dc = cartDisc(); L.push("", "المجموع: " + fmtD(sub)); if(dc) L.push("تخفيض الكمية (" + (cartCount() - 1) + " × " + DISC + "): -" + fmtD(dc)); L.push("التوصيل (تقديري): " + (K.q && K.q.free ? "مجاني" : fmtD(d.fee)), "الإجمالي: " + fmtD(sub - dc + d.fee)); return L.join("\n"); }
-  /* الطلب عبر مسنجر الصفحة: يُنسخ نص الطلب إلى الحافظة ثم تُفتح محادثة المسنجر فيلصقه المريض ويرسله (رابط m.me لا يقبل نصاً جاهزاً) */
+  /* الطلب عبر المسنجر: يفتح محادثة صفحة المسنجر مباشرة (بلا نسخ نص) */
   function msgrName(){ var a = String(T("shop_msgr") || "").trim().replace(/^https?:\/\/(www\.)?(m\.me|facebook\.com)\//i, "").replace(/[\/?#].*$/, ""); return /^[A-Za-z0-9.\-_]{3,80}$/.test(a) ? a : "saberalyssumdz"; }
-  async function ckMsgr(){
-    if(!K) return; var d = ckData(); if(!d) return; var txt = waText(d), okc = false;
-    try{ await navigator.clipboard.writeText(txt); okc = true; }catch(e){ try{ var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); okc = document.execCommand("copy"); document.body.removeChild(ta); }catch(e2){} }
-    var a = document.createElement("a"); a.href = "https://m.me/" + msgrName(); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    $("ck-msg").innerHTML = '<div class="msg ok" role="status">' + (okc ? "تم نسخ طلبك. فتحنا محادثة المسنجر: الصق الرسالة فيها (اضغط مطولاً ثم «لصق») وأرسلها." : "فتحنا محادثة المسنجر. انسخ نص الطلب أدناه والصقه في المحادثة.") + '</div>' + (okc ? "" : '<textarea readonly rows="8" style="width:100%;margin-top:8px" onfocus="this.select()">' + esc(txt) + "</textarea>");
-  }
+  function ckMsgr(){ ckMsg(""); var a = document.createElement("a"); a.href = "https://m.me/" + msgrName(); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
   function ckWa(){ if(!K) return; var d = ckData(); if(!d) return; var n = waNum(); if(!n) return; var a = document.createElement("a"); a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(waText(d)); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
   document.addEventListener("click", function(ev){
     var t = ev.target.closest && ev.target.closest("[data-sh]"); if(!t) return; var a = t.getAttribute("data-sh"), k = t.getAttribute("data-k");
