@@ -181,8 +181,8 @@ begin
   perform ck('الشيخ يعدّل المراحل (is_admin)', r = 'OK' and (select videos -> 0 ->> 'id' from public.ruqya_fu_stages where key = 'fajr') = 'dQw4w9WgXcQ', r);
   perform ck('حذف مرحلة عليها سجلات مرفوض', try('authenticated', cs, $q$delete from public.ruqya_fu_stages where key = 'fajr'$q$) like '%violates foreign key%');
   -- (9) المتجر المصغّر: منتجات + طلب مبدئي (لا يلمس orders)
-  perform ck('shop seed: 14 منتجاً وماء الورد بسعر صفر', (select count(*) from public.ruqya_fu_products) = 14 and (select price from public.ruqya_fu_products where slug = 'rose-water') = 0);
-  j := public.ruqya_fu_shop(); perform ck('ruqya_fu_shop تعرض النشطة فقط بلا حقول زائدة', jsonb_array_length(j) = 14 and not (j -> 0) ? 'active');
+  perform ck('shop seed: 15 منتجاً (مع المسك الأسود والأبيض 1600) وماء الورد بسعر صفر', (select count(*) from public.ruqya_fu_products) = 15 and (select price from public.ruqya_fu_products where slug = 'misk-noir') = 1600 and (select price from public.ruqya_fu_products where slug = 'rose-water') = 0);
+  j := public.ruqya_fu_shop(); perform ck('ruqya_fu_shop تعرض النشطة فقط بلا حقول زائدة', jsonb_array_length(j) = 15 and not (j -> 0) ? 'active');
   perform ck('anon يقرأ المنتجات عبر الدالة', try('anon', '{}', 'select public.ruqya_fu_shop()') = 'OK');
   perform ck('anon لا يقرأ جدول المنتجات مباشرة', try('anon', '{}', 'select * from public.ruqya_fu_products') like '%permission denied%');
   perform ck('anon لا يقرأ الطلبات', try('anon', '{}', 'select * from public.ruqya_fu_orders') like '%permission denied%');
@@ -221,7 +221,7 @@ begin
   r := try('authenticated', cs, $q$update public.ruqya_fu_products set img = '../../etc/passwd' where slug = 'pack4'$q$);
   perform ck('مسار صورة خارجي مرفوض', r like '%violates check%', r);
   r := try('authenticated', cs, $q$update public.ruqya_fu_products set active = false where slug = 'henna'$q$);
-  perform ck('منتج معطّل لا يظهر ولا يُطلب', jsonb_array_length(public.ruqya_fu_shop()) = 13 and try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"0551234567","wilaya_id":35,"items":[{"slug":"henna","qty":1}]}'::jsonb)$q$) like '%bad_items%');
+  perform ck('منتج معطّل لا يظهر ولا يُطلب', jsonb_array_length(public.ruqya_fu_shop()) = 14 and try('anon', '{}', $q$select public.ruqya_fu_order('{"name":"محمد علي","phone":"0551234567","wilaya_id":35,"items":[{"slug":"henna","qty":1}]}'::jsonb)$q$) like '%bad_items%');
   perform pg_temp_as('authenticated', ca); n := (select count(*) from public.ruqya_fu_orders); reset role;
   perform ck('مريض عادي لا يرى أي طلب (RLS)', n = 0, n::text);
   r := try('authenticated', ca, $q$update public.ruqya_fu_orders set status = 'done'$q$);

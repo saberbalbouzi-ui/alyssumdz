@@ -84,7 +84,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await new Promise((r) => server.listen(WEB_PORT, "127.0.0.1", r));
 
   const br = await chromium.launch(), errs = [];
-  const SITE = { pack13: 9000, pack4: 3000, "tachouih-pack": 3000, "pack-djin-el-achiq": 3000, "massage-oil": 500, "tachouih-el-jamal": 900, "creme-tachouih": 1000, "anti-chute": 1000, henna: 1000, ithmed: 1000, eczema: 900, hemorroides: 1000, tarkiz: 1500 };   // أسعار كتالوج الموقع (assets/js/data.js) في الاختبار؛ ماء الورد غير موجود فلا يُزامَن
+  const SITE = { pack13: 9000, pack4: 3000, "tachouih-pack": 3000, "pack-djin-el-achiq": 3000, "massage-oil": 500, "tachouih-el-jamal": 900, "creme-tachouih": 1000, "anti-chute": 1000, henna: 1000, ithmed: 1000, eczema: 900, hemorroides: 1000, tarkiz: 1500, "misk-noir": 1600 };   // أسعار كتالوج الموقع (assets/js/data.js) في الاختبار؛ ماء الورد غير موجود فلا يُزامَن
   const mk = async (vp) => { const c = await br.newContext({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }); await c.route(/\/assets\/js\/data\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: "var CATEGORIES={};var PRODUCTS=" + JSON.stringify(Object.keys(SITE).map((k) => ({ slug: k, price: SITE[k] }))) + ";" })); return c; };
   const watch = (page, tag) => { page.on("pageerror", (e) => errs.push(tag + ": " + e.message)); page.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource|status of 4/.test(m.text())) errs.push(tag + ": " + m.text()); }); };
 
@@ -315,7 +315,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " دج";
   const sumFee = async (page, id, commune, type, sub) => page.evaluate(([i, c, t, su]) => { const q = RQShip.quote(RQShip.byId(i), c, t, su); return { fee: q.fee, free: q.free, blocked: q.blocked }; }, [id, commune, type, sub]);
   await pB.reload(); await pB.waitForSelector(".prod");
-  ok((await pB.locator(".prod").count()) === 14, "14 منتجاً للزائر بلا تسجيل دخول", await pB.locator(".prod").count());
+  ok((await pB.locator(".prod").count()) === 15, "15 منتجاً للزائر بلا تسجيل دخول (مع المسك الأسود)", await pB.locator(".prod").count());
   ok(await txt(pB, "#shopt") === "متجر الرقية الشرعية", "عنوان المتجر الافتراضي");
   ok((await pB.locator("#cartbar.hide").count()) === 1, "شريط السلة مخفي والسلة فارغة");
   ok((await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر")) [data-sh="add"]').count()) === 0 && /يُباع ضمن الباقات/.test(await pB.locator('.prod:has(h3:text-is("ماء الورد المقطّر"))').innerText()), "ماء الورد (سعر صفر) لا يُطلب منفرداً");
@@ -375,7 +375,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(rp.s >= 400 || rp.b === "[]", "صاحب الرابط لا يقرأ طلبات المتجر مباشرة (RLS)", rp.s + " " + rp.b.slice(0, 60));
   /* الشيخ: تعديل منتج وإدارة الطلبات */
   await pS.reload(); await pS.waitForSelector('[data-act="a-tab"][data-t="prods"]'); await pS.click('[data-act="a-tab"][data-t="prods"]'); await pS.waitForSelector('[data-pe="pack4"]', { state: "attached" });
-  ok((await pS.locator("[data-pe]").count()) === 14, "الشيخ يرى المنتجات الأربعة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
+  ok((await pS.locator("[data-pe]").count()) === 15, "الشيخ يرى المنتجات الخمسة عشر في وضع التحرير", await pS.locator("[data-pe]").count());
   await pS.locator('[data-pe="pack4"]').locator("xpath=..").locator("summary").click();
   ok(await pS.locator('[data-pe="pack4"] [data-f="price"]').getAttribute("readonly") !== null && /من أسعار الموقع/.test(await pS.locator('[data-pe="pack4"]').innerText()), "سعر منتج موجود في الموقع للقراءة فقط وموسوم «من أسعار الموقع»");
   await pS.locator('[data-pe="rose-water"]').locator("xpath=..").locator("summary").click();
@@ -387,7 +387,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(await pS.locator('[data-pe="pack4"] [data-f="price"]').inputValue() === "3500", "فتح لسان المنتجات يزامن السعر الجديد من الموقع", await pS.locator('[data-pe="pack4"] [data-f="price"]').inputValue());
   await pB.reload(); await pB.waitForSelector(".prod"); ok(/3 500 دج/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()) && /وصف جديد للباقة/.test(await pB.locator('.prod:has(h3:text-is("الباقة الرباعية للرقية الشرعية 4x"))').innerText()), "بعد حفظ الشيخ: المتجر يعرض السعر والوصف الجديدين للزبائن");
   await pS.locator('[data-pe="henna"]').locator("xpath=..").locator("summary").click(); await pS.locator('[data-pe="henna"] [data-f="active"]').uncheck(); await pS.click('[data-pe="henna"] [data-sh="psave"]'); await pS.waitForSelector("#msg .ok");
-  await pB.reload(); await pB.waitForSelector(".prod"); ok((await pB.locator(".prod").count()) === 13, "منتج مخفيّ لا يظهر في المتجر");
+  await pB.reload(); await pB.waitForSelector(".prod"); ok((await pB.locator(".prod").count()) === 14, "منتج مخفيّ لا يظهر في المتجر");
   await pS.click('[data-act="a-tab"][data-t="orders"]'); await pS.waitForSelector(".ord");
   const nOrd = Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c);
   ok((await pS.locator(".ord").count()) === nOrd && nOrd >= 2, "تبويب طلبات المتجر يعرض كل الطلبات", nOrd + "/" + await pS.locator(".ord").count());
