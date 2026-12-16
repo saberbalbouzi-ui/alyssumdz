@@ -35,7 +35,7 @@ def brand_img(A, cls="logo-img"):
 def icon_links(A):
     """أيقونة العلامة: favicon (ico/png) + apple-touch-icon."""
     return (f'<link rel="icon" href="{A}brand/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="{A}brand/icon-32.png" type="image/png" sizes="32x32">'
-            f'<link rel="icon" href="{A}brand/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{A}brand/apple-touch-icon.png" sizes="180x180">')
+            f'<link rel="icon" href="{A}brand/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{A}brand/apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="{A}brand/sabyor.webmanifest">')
 
 LOGO = '<svg class="mk" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="10" fill="none" stroke="rgba(255,255,255,.22)"/><path d="M23.200 11.200c-1.900-2.100-7.700-2.200-9.400.9-1.500 2.800 1 4.300 4 5 3.200.8 5.800 2.200 4.400 5.200-1.800 3.300-7.800 3-10 .6" fill="none" stroke="#c9ff2f" stroke-width="2.600" stroke-linecap="round"/><circle cx="26" cy="8" r="2" fill="#c9ff2f"/></svg>'
 

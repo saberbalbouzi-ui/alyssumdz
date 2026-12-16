@@ -71,4 +71,20 @@ if __name__ == "__main__":
         ic.resize((s, s), Image.LANCZOS).save(OUT / n, optimize=True)
     sq.resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon.png", optimize=True)   # بلا شفافية: iOS يدوّر الزوايا بنفسه
     ic.resize((48, 48), Image.LANCZOS).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    # أيقونة «قابلة للقناع» (Android adaptive): مربع معتم بلا شفافية يملأ المساحة كلها ← النظام يقصّه بدائرة/مربع مدوّر دون دائرة بيضاء؛
+    # المحتوى (الحرف S) داخل المنطقة الآمنة (دائرة بقطر 80%)؛ نقصّ 3% من كل حافة لإزالة هالة الحافة ثم نُصغّر قليلاً فوق خلفية سوداء مطابقة
+    from PIL import ImageStat, ImageDraw, ImageFilter
+    # نقصّ المنطقة الداخلية (6%–94%) فقط (الحرف وما حوله) بلا حافة الأيقونة الأصلية، ونمزجها بحواف ناعمة فوق لون الخلفية الفعلي ← لا إطار ظاهر
+    w0, h0 = sq.size; i0 = round(w0 * 0.06); core = sq.crop((i0, i0, w0 - i0, h0 - i0))
+    edge = Image.new("L", core.size, 0); ImageDraw.Draw(edge).rectangle((0, 0, core.width - 1, core.height - 1), outline=255, width=max(4, core.width // 40))
+    bgc = tuple(round(v) for v in ImageStat.Stat(core, mask=edge).mean)
+    for size, nm in ((512, "icon-maskable-512.png"), (192, "icon-maskable-192.png")):
+        can = Image.new("RGB", (size, size), bgc); k = round(size * 0.686); f = max(3, size // 30)
+        m = Image.new("L", (k, k), 0); ImageDraw.Draw(m).rectangle((f, f, k - f - 1, k - f - 1), fill=255); m = m.filter(ImageFilter.GaussianBlur(f / 2))
+        can.paste(core.resize((k, k), Image.LANCZOS), ((size - k) // 2, (size - k) // 2), m); can.save(OUT / nm, optimize=True)
+    import json
+    man = {"name": "Sabyor", "short_name": "Sabyor", "start_url": "../../", "scope": "../../", "display": "standalone", "background_color": "#000000", "theme_color": "#090b0a",
+           "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                     {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}, {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    (OUT / "sabyor.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p in sorted(OUT.iterdir()): print(p.name, p.stat().st_size)
