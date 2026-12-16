@@ -141,6 +141,9 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   await pA.goto(URL_ + "?c=0699999999-" + SH.code); await pA.waitForSelector("#unlinked:not(.hide)");
   ok((await pA.locator(".st").count()) === 0, "رقم غير موجود برمز صحيح ← لا يفتح شيئاً");
   await pA.goto(URL_ + "?c=" + TOK_A); await pA.waitForSelector(".st");
+  /* لا نص رمادي باهت في صفحة المريض (طلب صاحب المتجر: الخط أسود): كل نص ظاهر خارج الأزرار يجب ألا يكون رمادياً (قنوات متقاربة ولمعان متوسط) ولا شفافاً */
+  const greys = await pA.evaluate(() => { const bad = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const t = (n.nodeValue || "").trim(); if(!t) continue; const e = n.parentElement; if(!e || e.closest("button,script,style,.btn,textarea,[hidden],.hide")) continue; const r = e.getBoundingClientRect(); if(!r.width || !r.height) continue; const cs = getComputedStyle(e); const m = /rgba?\((\d+), (\d+), (\d+)/.exec(cs.color); if(!m) continue; const a = [+m[1], +m[2], +m[3]], mx = Math.max.apply(null, a), mn = Math.min.apply(null, a); let op = 1; for(let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity); if((mx - mn <= 40 && mx > 55 && mx < 235) || op < 0.85) bad.push(cs.color + " op" + op.toFixed(2) + " " + (e.className || e.tagName) + ": " + t.slice(0, 24)); } return bad; });
+  ok(greys.length === 0, "صفحة المريض: لا نص رمادي باهت", greys.slice(0, 6).join(" | "));
   const gh4 = await pA.locator("h3.gh").allInnerTexts();
   ok(gh4.length === 1 && gh4[0] === "باقة السحر والعين" && (await pA.locator("[data-sec=guides] details.gd").count()) === 5, "مريض الأدوية الأربعة: باقة السحر والعين فقط (5 إرشادات)", JSON.stringify(gh4));
   const pG = await (await mk()).newPage(); watch(pG, "G"); await pG.goto(URL_ + "?c=" + TOK_B); await pG.waitForSelector(".st");
