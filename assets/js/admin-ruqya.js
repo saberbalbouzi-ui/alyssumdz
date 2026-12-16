@@ -183,6 +183,9 @@ const AdminRuqya = (() => {
      ولا حساب للمريض: رابطه الخاص هو بابه. الشيخ يفتح كل صفحة وحدها ويرد ويصادق من الصفحة نفسها (وضع الشيخ بجلسة اللوحة). */
   const FU_PACK = { pack4: "باقة الأدوية الأربعة", pack13: "الباقة الكاملة" };
   const fuUrl = t => location.origin + "/ruqya-followup/?c=" + encodeURIComponent(t);
+  /* رابط المريض المختصر «رقم الهاتف-رمز من 6 خانات» (يطابق ruqya_fu_resolve في الخادم)؛ بلا هاتف صالح أو رمز فالرابط الطويل بالرمز السري */
+  function fuPhoneNorm(v) { let d = String(v || "").replace(/\D/g, ""); if (/^213[567]\d{8}$/.test(d)) d = "0" + d.slice(3); else if (/^[567]\d{8}$/.test(d)) d = "0" + d; return d; }
+  function fuShort(c) { const ph = fuPhoneNorm(c.phone), code = String(c.code || "").toLowerCase(); return ph.length >= 9 && ph.length <= 12 && /^[a-z0-9]{6}$/.test(code) ? fuUrl(ph + "-" + code) : fuUrl(c.token); }
   /* إعدادات نصوص صفحات المتابعة (تسري على كل المرضى): تُحفظ في ruqya_fu_texts؛ قائمة المفاتيح مطابقة لـTX في ruqya-followup/index.html ويحرسها test-ruqya-fu-admin.js */
   async function fuRest(path, method, body) {
     const t = await API.sb.token(); if (!t) throw new Error("انتهت الجلسة، أعد تسجيل الدخول");
@@ -199,10 +202,18 @@ const AdminRuqya = (() => {
     d.innerHTML = '<iframe title="' + esc(typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t("محرّر صفحة المريض") : "محرّر صفحة المريض") + '" src="' + location.origin + '/ruqya-followup/?edit=1" style="width:100%;height:100%;border:0"></iframe>'; document.body.appendChild(d);
   }
   window.addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fuEd === "close") { const o = $("fu-edov"); if (o) o.remove(); } });
+  /* تنتظر تدخل الشيخ: يوم مُرسَل للمصادقة أو ملاحظة مريض بلا جواب؛ «نشاط اليوم» = آخر يوم مسجَّل هو اليوم (بتوقيت الجزائر) */
+  function fuNeed(c) { return Number(c.submitted) > 0 || Number(c.unanswered) > 0; }
+  function fuToday() { try { return new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Algiers" }); } catch (e) { return ""; } }
+  function fuBadge() {
+    const n = (S.fu || []).filter(c => c.active && fuNeed(c)).length;
+    if (typeof Admin !== "undefined" && Admin.setBadge) { try { Admin.setBadge("nb-rqfu", n); } catch (e) {} }
+  }
   async function fuLoad() {
     S.fuErr = "";
     try { await call("rpc/ruqya_fu_sync", { method: "POST", body: "{}" }); S.fu = await call("rpc/ruqya_fu_admin_cases", { method: "POST", body: "{}" }); }
     catch (e) { S.fuErr = e.message; S.fu = S.fu || []; }
+    fuBadge();
   }
   /* إنشاء صفحة متابعة يدوياً: اسم المريض (+ هاتف اختياري) والباقة، ثم «حفظ ونشر» فتصبح قابلة للعرض برابطها فوراً */
   function fuFormHtml() {
@@ -223,19 +234,27 @@ const AdminRuqya = (() => {
     } catch (e) { S.fuErr = e.message === "bad_name" ? "الاسم غير صالح." : e.message; draw(); }
   }
   function fuHtml() {
-    const L = S.fu || [];
+    const L0 = S.fu || [], nNeed = L0.filter(c => c.active && fuNeed(c)).length, tdy = fuToday();
+    const L = (S.fuF === "need" ? L0.filter(fuNeed) : L0.slice()).sort((a, b) => { const w = c => (S.fuNewTok && c.token === S.fuNewTok ? 2 : (c.active && fuNeed(c) ? 1 : 0)); return w(b) - w(a); });   /* الجديدة المنشأة أولاً ثم المنتظِرة تدخلك */
     let h = fuFormHtml() + '<div class="hint" style="margin:0 0 10px">لكل طلب «باقة الأدوية الأربعة» أو «الباقة الكاملة» صفحة متابعة تُنشأ تلقائياً باسم صاحب الطلب، ولها رابط خاص: انسخه وأرسله إليه بالطريقة التي تفضّلها (مسنجر أو غيره) فيتفاعل دون تسجيل. افتح كل صفحة وحدها لتردّ على ملاحظاته وتصادق على يومه.</div>';
     if (S.fuErr) h += '<div class="warn" style="margin:8px 0">' + esc(S.fuErr) + '</div>';
-    if (!L.length) return h + '<div class="hint">لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.</div>';
+    if (L0.length) h += '<div class="rq-fusum" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px"><b>' + (nNeed ? 'تنتظر تدخلك: ' + nNeed + ' من ' + L0.length : 'لا شيء ينتظر تدخلك') + '</b>' +
+      '<button class="btn small' + (S.fuF === "need" ? "" : " gray") + '" data-rq="fufilter" data-f="need">تنتظر تدخلي</button><button class="btn small' + (S.fuF === "need" ? " gray" : "") + '" data-rq="fufilter" data-f="all">الكل</button></div>';
+    if (!L.length) return h + '<div class="hint">' + (L0.length ? 'لا توجد صفحات تنتظر تدخلك الآن.' : 'لا توجد صفحات متابعة بعد. تظهر هنا عند وصول طلب يحوي إحدى الباقتين.') + '</div>';
     L.forEach(c => {
       const url = fuUrl(c.token) + "&s=1";   // «فتح الصفحة» = وضع الشيخ (رد ومصادقة)؛ «نسخ الرابط» = رابط المريض بلا s=1
-      h += '<div class="rq-card' + (c.active ? "" : " rq-s-cancelled") + '"><div class="rq-top"><b>' + esc(c.name) + '</b><span class="rq-st">' + esc(FU_PACK[c.pack] || c.pack) + (c.manual ? " · يدوية" : "") + (c.active ? "" : (c.manual ? " · موقوفة" : " · الطلب ملغى")) + '</span></div>' +
+      const need = c.active && fuNeed(c), live = c.active && !need && tdy && String(c.last_day || "").slice(0, 10) === tdy;
+      const alert = need ? '<div class="rq-need" style="border:1px solid rgba(255,170,0,.55);background:rgba(255,170,0,.14);border-radius:12px;padding:8px 12px;font-weight:800">تنتظر تدخلك: ' +
+          [Number(c.submitted) ? c.submitted + ' يوم بانتظار المصادقة' : '', Number(c.unanswered) ? c.unanswered + ' ملاحظة بلا جواب' : ''].filter(Boolean).join(' · ') + '</div>'
+        : (live ? '<div class="rq-live" style="border-radius:12px;padding:6px 12px;background:rgba(var(--g-mint-rgb,226,254,23),.14);font-weight:700">سجّل المريض نشاطاً اليوم</div>' : '');
+      h += '<div class="rq-card' + (c.active ? "" : " rq-s-cancelled") + (need ? " rq-needs" : "") + '"><div class="rq-top"><b>' + esc(c.name) + '</b><span class="rq-st">' + esc(FU_PACK[c.pack] || c.pack) + (c.manual ? " · يدوية" : "") + (c.active ? "" : (c.manual ? " · موقوفة" : " · الطلب ملغى")) + '</span></div>' + alert +
         (S.fuNewTok === c.token ? '<div class="hint" style="margin:6px 0;color:var(--g-mint,#2e7d32)">تم إنشاء الصفحة ونشرها: انسخ الرابط وأرسله للمريض.</div>' : '') +
         '<div class="rq-info"><div class="rq-r"><span>الهاتف</span><b><bdi dir="ltr">' + esc(c.phone || "—") + '</bdi></b></div>' +
         '<div class="rq-r"><span>أيام مسجّلة</span><b>' + esc(c.days) + '</b></div><div class="rq-r"><span>نقاط معتمدة</span><b>' + esc(c.points) + '</b></div>' +
         (Number(c.submitted) ? '<div class="rq-r"><span>بانتظار المصادقة</span><b>' + esc(c.submitted) + '</b></div>' : '') + (Number(c.unanswered) ? '<div class="rq-r"><span>ملاحظات بلا جواب</span><b>' + esc(c.unanswered) + '</b></div>' : '') + '</div>' +
-        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><a class="btn gray" data-rq="fupat" target="_blank" rel="noopener" href="' + esc(fuUrl(c.token)) + '">كما يراها المريض</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '">نسخ الرابط</button>' +
-          (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") + '</div></div>';
+        '<div class="rq-acts rq-fuacts"><a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">فتح الصفحة</a><a class="btn gray" data-rq="fupat" target="_blank" rel="noopener" href="' + esc(fuShort(c)) + '">كما يراها المريض</a><button class="btn gray" data-rq="fucopy" data-t="' + esc(c.token) + '" data-u="' + esc(fuShort(c)) + '">نسخ الرابط</button>' +
+          (c.manual ? '<button class="btn gray" data-rq="fuoff" data-id="' + esc(c.id) + '" data-v="' + (c.active ? "0" : "1") + '">' + (c.active ? "إيقاف الرابط" : "تفعيل الرابط") + '</button>' : "") +
+          '<button class="btn red" data-rq="fudel" data-id="' + esc(c.id) + '" data-n="' + esc(c.name) + '">حذف</button></div></div>';
     });
     return h;
   }
@@ -308,10 +327,18 @@ const AdminRuqya = (() => {
     if (a === "f") { S.filter = b.getAttribute("data-k"); S.q = ""; S.found = null; S.pat = null; draw(); }
     else if (a === "funew") { S.fuForm = true; S.fuErr = ""; draw(); const i = $("fu-name"); if (i) i.focus(); }
     else if (a === "fuedit") { fuEditOpen(); }
+    else if (a === "fufilter") { S.fuF = b.getAttribute("data-f") === "need" ? "need" : ""; draw(); }
     else if (a === "fucancel") { S.fuForm = false; S.fuErr = ""; draw(); }
     else if (a === "fusave") { b.disabled = true; await fuCreate(); }
     else if (a === "fuoff") { try { await call("ruqya_fu_cases?id=eq." + encodeURIComponent(b.getAttribute("data-id")), { method: "PATCH", body: JSON.stringify({ active: b.getAttribute("data-v") === "1" }) }); await fuLoad(); draw(); } catch (er) { S.fuErr = er.message; draw(); } }
-    else if (a === "fucopy") { const u = fuUrl(b.getAttribute("data-t")); try { await navigator.clipboard.writeText(u); b.textContent = "تم النسخ"; } catch (_) { try { window.prompt("انسخ الرابط", u); } catch (e2) { } } }
+    else if (a === "fudel") {
+      const nm = b.getAttribute("data-n") || "";
+      if (!window.confirm((typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t("حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات.") : "حذف صفحة المتابعة نهائياً مع كل أيامها وملاحظاتها؟ لا يمكن التراجع، ولن تعود من الطلبات.") + "\n" + nm)) return;
+      b.disabled = true;
+      try { await call("rpc/ruqya_fu_delete_case", { method: "POST", body: JSON.stringify({ p_id: Number(b.getAttribute("data-id")) }) }); S.fuErr = ""; S.fu = (S.fu || []).filter(x => String(x.id) !== b.getAttribute("data-id")); fuBadge(); draw(); }
+      catch (er) { b.disabled = false; S.fuErr = er.message; draw(); }
+    }
+    else if (a === "fucopy") { const u = b.getAttribute("data-u") || fuUrl(b.getAttribute("data-t")); try { await navigator.clipboard.writeText(u); b.textContent = "تم النسخ"; } catch (_) { try { window.prompt("انسخ الرابط", u); } catch (e2) { } } }
     else if (a === "imp") { const fi = $("rq-file"); if (fi) fi.click(); }
     else if (a === "pat") { e.preventDefault(); openPatient(b.getAttribute("data-id")); }
     else if (a === "pinv") {
