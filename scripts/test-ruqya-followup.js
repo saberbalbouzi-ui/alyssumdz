@@ -86,7 +86,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
 
   const br = await chromium.launch(), errs = [];
   const SITE = { pack13: 9000, pack4: 3000, "tachouih-pack": 3000, "pack-djin-el-achiq": 3000, "massage-oil": 500, "tachouih-el-jamal": 900, "creme-tachouih": 1000, "anti-chute": 1000, henna: 1000, ithmed: 1000, eczema: 900, hemorroides: 1000, tarkiz: 1500, "misk-noir": 1600 };   // أسعار كتالوج الموقع (assets/js/data.js) في الاختبار؛ ماء الورد غير موجود فلا يُزامَن
-  const mk = async (vp) => { const c = await br.newContext({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }); await c.route(/\/assets\/js\/data\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: "var CATEGORIES={};var PRODUCTS=" + JSON.stringify(Object.keys(SITE).map((k) => ({ slug: k, price: SITE[k] }))) + ";" })); return c; };
+  const mk = async (vp, extra) => { const c = await br.newContext(Object.assign({ viewport: vp || { width: 1100, height: 900 }, timezoneId: "Africa/Algiers", locale: "ar-DZ" }, extra || {})); await c.route(/\/assets\/js\/data\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: "var CATEGORIES={};var PRODUCTS=" + JSON.stringify(Object.keys(SITE).map((k) => ({ slug: k, price: SITE[k] }))) + ";" })); return c; };
   const watch = (page, tag) => { page.on("pageerror", (e) => errs.push(tag + ": " + e.message)); page.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource|status of 4/.test(m.text())) errs.push(tag + ": " + m.text()); }); };
 
   /* ===== 1) زائر: الأذكار أعلى الصفحة (منقولة من رقاة) + نصوص افتراضية ===== */
@@ -146,6 +146,31 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(greys.length === 0, "صفحة المريض: لا نص رمادي باهت", greys.slice(0, 6).join(" | "));
   const gh4 = await pA.locator("h3.gh").allInnerTexts();
   ok(gh4.length === 1 && gh4[0] === "باقة السحر والعين" && (await pA.locator("[data-sec=guides] details.gd").count()) === 5, "مريض الأدوية الأربعة: باقة السحر والعين فقط (5 إرشادات)", JSON.stringify(gh4));
+  const hw = await pA.evaluate(() => { const e = document.getElementById("howto"); if(!e) return null; const r = e.getBoundingClientRect(), sub = document.getElementById("sub0").getBoundingClientRect(), st = document.querySelector(".st").getBoundingClientRect(); return { items: e.querySelectorAll("li").length, txt: e.innerText, below: r.top >= sub.bottom - 1, aboveStages: r.bottom <= st.top + 1, visible: r.height > 40 }; });
+  ok(hw && hw.items === 5 && hw.visible && hw.below && hw.aboveStages && /تمّت/.test(hw.txt) && /تعليقاً/.test(hw.txt) && /أعراض/.test(hw.txt), "طريقة الاستعمال: 5 خطوات أعلى الصفحة (تحت الوصف وقبل المراحل) تشرح المراحل والانتقال والتعليق", JSON.stringify(hw).slice(0, 200));
+  /* ===== تثبيت الصفحة على الهاتف ===== */
+  console.log("\n[3b] تثبيت الصفحة على الهاتف");
+  const AND = { userAgent: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36", isMobile: true, hasTouch: true };
+  const pI = await (await mk({ width: 390, height: 800 }, AND)).newPage(); watch(pI, "I"); await pI.goto(URL_ + "?c=" + TOK_A); await pI.waitForSelector(".st"); await pI.waitForSelector("#inst:not(.hide)");
+  ok(/اضغط ⋮/.test(await pI.locator("#inst").innerText()) && (await pI.locator('[data-act="inst-go"]').count()) === 0, "أندرويد بلا حدث تثبيت: تعليمات الإضافة اليدوية");
+  const mf = await pI.evaluate(async () => { const l = document.querySelector('link[rel=manifest]'); if(!l) return null; const j = await (await fetch(l.href)).json(); return { s: j.start_url, id: j.id, scope: j.scope, d: j.display, ic: j.icons.length, here: location.origin + location.pathname + location.search }; });
+  ok(mf && mf.s === mf.here && mf.id === mf.here && mf.d === "standalone" && mf.ic === 3 && /\/ruqya-followup\/$/.test(mf.scope), "manifest خاص بالمريض: رابط التشغيل رابطه الشخصي", JSON.stringify(mf));
+  ok(await pI.evaluate(async () => { try{ await navigator.serviceWorker.ready; return true; }catch(e){ return false; } }), "عامل الخدمة المبسَّط يُسجَّل");
+  await pI.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = () => { window.__pr = (window.__pr || 0) + 1; return Promise.resolve(); }; e.userChoice = Promise.resolve({ outcome: "accepted" }); window.dispatchEvent(e); });
+  await pI.waitForSelector('[data-act="inst-go"]'); ok(/ثبّت صفحتك/.test(await pI.locator("#inst").innerText()), "مع حدث التثبيت: زر «تثبيت الآن»");
+  await pI.click('[data-act="inst-go"]'); await pI.waitForSelector("#inst.hide", { state: "attached" });
+  ok((await pI.evaluate(() => window.__pr)) === 1 && (await pI.evaluate(() => localStorage.getItem("rqfu_inst"))) === "1", "زر التثبيت يستدعي نافذة المتصفح ويحفظ أنها ثُبّتت");
+  await pI.reload(); await pI.waitForSelector(".st"); ok(await pI.locator("#inst.hide").count() === 1, "بعد التثبيت لا تظهر النافذة ثانية");
+  const pL = await (await mk({ width: 390, height: 800 }, AND)).newPage(); watch(pL, "L"); await pL.goto(URL_ + "?c=" + TOK_A); await pL.waitForSelector("#inst:not(.hide)");
+  await pL.click('[data-act="inst-later"]'); ok((await pL.locator("#inst.hide").count()) === 1, "«لاحقاً» تُخفيها في هذه الجلسة");
+  const pL2 = await (await mk({ width: 390, height: 800 }, AND)).newPage(); watch(pL2, "L2"); await pL2.goto(URL_ + "?c=" + TOK_A); await pL2.waitForSelector("#inst:not(.hide)"); ok(true, "تعود في الزيارة التالية حتى يثبّتها");
+  const pS2 = await (await mk({ width: 390, height: 800 }, Object.assign({}, AND, { userAgent: AND.userAgent + " FBAV/430.0 [FB_IAB/Orca-Android]" }))).newPage(); await pS2.goto(URL_ + "?c=" + TOK_A); await pS2.waitForSelector("#inst:not(.hide)");
+  ok(/فتح في المتصفح/.test(await pS2.locator("#inst").innerText()), "داخل متصفح ماسنجر/فيسبوك: تطلب فتحها في المتصفح أولاً");
+  const pIO = await (await mk({ width: 390, height: 800 }, { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", isMobile: true, hasTouch: true })).newPage(); await pIO.goto(URL_ + "?c=" + TOK_A); await pIO.waitForSelector("#inst:not(.hide)");
+  ok(/إضافة إلى الشاشة الرئيسية/.test(await pIO.locator("#inst").innerText()), "آيفون: تعليمات المشاركة ثم إضافة إلى الشاشة الرئيسية");
+  const cSt = await mk({ width: 390, height: 800 }, AND); await cSt.addInitScript(() => { Object.defineProperty(navigator, "standalone", { get: () => true }); }); const pST = await cSt.newPage(); await pST.goto(URL_ + "?c=" + TOK_A); await pST.waitForSelector(".st");
+  ok((await pST.locator("#inst.hide").count()) === 1 && (await pST.locator('link[rel=manifest]').count()) === 0, "داخل التطبيق المثبَّت: لا نافذة");
+  ok((await pA.locator("#inst.hide").count()) === 1, "حاسوب بلا حدث تثبيت: لا نافذة");
   const pG = await (await mk()).newPage(); watch(pG, "G"); await pG.goto(URL_ + "?c=" + TOK_B); await pG.waitForSelector(".st");
   const gh13 = await pG.locator("h3.gh").allInnerTexts();
   ok(JSON.stringify(gh13) === JSON.stringify(["باقة السحر والعين", "باقة الجن العاشق", "باقة تشويه الجمال", "إرشادات عامة"]) && (await pG.locator("[data-sec=guides] details.gd").count()) === 13, "الباقة الكاملة: الباقات الثلاث بالترتيب + العامة (13 إرشاداً)", JSON.stringify(gh13));

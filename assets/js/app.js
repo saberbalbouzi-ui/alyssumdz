@@ -235,6 +235,7 @@ const Cart = {
     if(!sm && feeEl){ sm = document.createElement("div"); sm.id = "cart-ship-msg"; sm.style.cssText = "color:var(--red,#c0392b);font-size:.85rem;margin:.3rem 0;font-weight:700"; (feeEl.closest("div")||feeEl.parentNode).appendChild(sm); }
     if(sm) sm.textContent = items.length ? sq.msg : "";
     try{ if(window.Upsell && Upsell.ready()){ const tb = totEl && (totEl.closest(".tot") || totEl.parentNode); if(tb) Upsell.cartSync(tb); } }catch(e){}   // Order Bump في السلة
+    try{ if(window.AddMore){ const tb = totEl && (totEl.closest(".tot") || totEl.parentNode); if(tb) AddMore.cartSync(tb); } }catch(e){}   // «أضف منتجاً آخر» (extra_fixed) في السلة
   },
   fee(){
     const _all = Cart.all(); if(_all.length && (_all.every(cartItemFreeShip) || couponFreeShip())) return 0;   // كل منتجات السلة بشحن مجاني
@@ -494,6 +495,12 @@ async function initTheme(){
 /* ════════ نموذج الطلب (واتساب/الأزرار/الحقول الإضافية/الألوان/العروض) — تُدار من لوحة التحكم ⟵ نموذج الطلب ════════
    تُقرأ من assets/data/checkout.json وتُطبَّق على كل صفحة (رقم واتساب، إظهار/إخفاء الأزرار، النصوص، الألوان)؛
    حقول «العروض» و«الحقول الإضافية» و«تسميات الحقول» تُطبَّق داخل initProduct() لأنها خاصة بصفحة المنتج فقط. */
+/* زر الطلب الثابت أسفل الشاشة في صفحة المنتج (الشريط .sticky-cta على الهاتف): من إعداد المتجر «نموذج الطلب ← تنسيق» (cfg.stk === false يخفيه، cfg.stkt نص الزر) */
+function __stickyOrder(cfg){
+  const bar = cfg && document.querySelector(".sticky-cta"); if(!bar || /[?&]embed=1/.test(location.search)) return;
+  if(cfg.stk === false){ bar.style.setProperty("display", "none", "important"); document.documentElement.classList.add("no-stkcta"); return; }
+  const t = String(cfg.stkt || "").trim(), a = bar.querySelector("a.btn, a"); if(t && a && a.textContent !== t) a.textContent = t;
+}
 let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
@@ -633,6 +640,7 @@ function applyCheckout(cfg){
     }
     const cartBtn = document.getElementById("add-cart");
     if(cartBtn && cfg.cartBtnText) cartBtn.textContent = cfg.cartBtnText;
+    __stickyOrder(cfg);
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;
@@ -1026,11 +1034,23 @@ function currentCouponDiscount(subtotal, items){
 
 /* Automatic discounts (FR-DSC-3). Pure calculation is kept independent of the DOM. */
 const AutoDisc = {
-  rules: [],
+  rules: [], loaded: false,
+  /* «تخفيض المنتجات الإضافية» (extra_fixed): المنتج الأول بسعره الكامل، وكل منتج مختلف بعده ينقص rule.value (لا يتجاوز سعر بنده)؛ تكرار نفس المنتج بكميات ليس «منتجاً إضافياً»؛ بنود Order Bump (up) خارج الحساب */
+  extraLines(items, rule) {
+    const seen = new Set(), out = [], pct = !!rule && rule.mode === "percent", val = pct ? Math.min(100, Math.max(0, Number(rule && rule.value) || 0)) : Math.max(0, Math.round(Number(rule && rule.value) || 0));
+    (Array.isArray(items) ? items : []).forEach(it => {
+      const slug = String(it.slug || ""), qty = Math.max(0, Math.floor(Number(it.qty) || 0));
+      if (!slug || !qty || it.up || seen.has(slug)) return;
+      seen.add(slug);
+      const line = Math.round(qty * Math.max(0, Number(it.price) || 0));
+      if (seen.size > 1) out.push({ slug, discount: pct ? Math.round(line * val / 100) : Math.min(val, line) });
+    });
+    return out;
+  },
   compute(cart, rules, coupon) {
     const now = new Date();
     const items = (Array.isArray(cart) ? cart : []).map(it => ({
-      slug: String(it.slug || ""), cat: String(it.cat || ""),
+      slug: String(it.slug || ""), cat: String(it.cat || ""), up: !!it.up,
       qty: Math.max(0, Math.floor(Number(it.qty) || 0)),
       price: Math.max(0, Number(it.price) || (Number(it.qty) ? Number(it.amount || 0) / Number(it.qty) : 0))
     })).filter(it => it.qty > 0);
@@ -1062,6 +1082,8 @@ const AutoDisc = {
           free -= n;
           if (!free) break;
         }
+      } else if (rule.kind === "extra_fixed") {
+        amount = AutoDisc.extraLines(items.filter(it => eligible(it, rule)), rule).reduce((n, x) => n + x.discount, 0);
       } else {
         const base = items.filter(it => eligible(it, rule)).reduce((n, it) => n + it.qty * it.price, 0);
         amount = rule.kind === "auto_percent"
@@ -1085,8 +1107,8 @@ const AutoDisc = {
   },
   load() {
     fetch((typeof REL!=="undefined"?REL:"") + "assets/data/autodisc.json", { cache: "no-store" }).then(r => r.ok ? r.json() : [])
-      .then(data => { this.rules = Array.isArray(data) ? data : []; if (typeof Cart !== "undefined") Cart.render(); })
-      .catch(() => { this.rules = []; });
+      .then(data => { this.rules = Array.isArray(data) ? data : []; this.loaded = true; try{ document.dispatchEvent(new Event("autodisc:ready")); }catch(e){} if (typeof Cart !== "undefined") Cart.render(); })
+      .catch(() => { this.rules = []; this.loaded = true; });
   }
 };
 AutoDisc.load();
@@ -1470,17 +1492,19 @@ function initProduct(slug){
   const feeEl = document.getElementById("fee"), totEl = document.getElementById("grand");
   let bumpSel = null, bumpCtl = null;                                  // Order Bump المختار (خانة قبل زر التأكيد) — راجع assets/js/upsell.js
   const bumpAmt = ()=> bumpSel ? bumpSel.price * bumpSel.qty : 0;
+  let amCtl = null;                                                      // «أضف منتجاً آخر» (تخفيض extra_fixed عن كل منتج إضافي) — راجع assets/js/addmore.js
+  const amCur = ()=> amCtl ? amCtl.current() : null, amNet = ()=>{ const c = amCur(); return c ? c.net : 0; };
   function update(){
     const freeShip = offerFreeShip(p, state.offer) || couponFreeShip();
-    const sq = (state.wilaya && !p.digital) ? shipQuote(state.wilaya, communeSel ? communeSel.value : "", state.dtype, state.offer.price, pshipCo(p), prodShipPf(p), prodShipAdj(p)) : null;
+    const sq = (state.wilaya && !p.digital) ? shipQuote(state.wilaya, communeSel ? communeSel.value : "", state.dtype, state.offer.price + amNet(), pshipCo(p), prodShipPf(p), prodShipAdj(p)) : null;
     const fee = p.digital ? 0 : (freeShip ? 0 : (sq ? sq.fee : null));
-    if(!p.digital && state.wilaya) labelCommunes(communeSel, state.wilaya, (ww, c)=>{ const q = shipQuote(ww, c, state.dtype, state.offer.price, pshipCo(p), prodShipPf(p), prodShipAdj(p)); return q.blocked ? null : ((freeShip || q.free) ? 0 : q.fee); });
+    if(!p.digital && state.wilaya) labelCommunes(communeSel, state.wilaya, (ww, c)=>{ const q = shipQuote(ww, c, state.dtype, state.offer.price + amNet(), pshipCo(p), prodShipPf(p), prodShipAdj(p)); return q.blocked ? null : ((freeShip || q.free) ? 0 : q.fee); });
     feeEl.textContent = p.digital ? "—" : freeShip ? "مجاني 🚚" : (sq && sq.blocked ? "غير متاح ⛔" : (sq && sq.free ? "مجاني 🚚" : (fee!=null ? fmt(fee) : "اختر الولاية")));
     let sm = document.getElementById("ship-msg");
     if(!sm){ sm = document.createElement("div"); sm.id = "ship-msg"; sm.style.cssText = "color:var(--red,#c0392b);font-size:.88rem;margin:.4rem 0;font-weight:700"; const tb = feeEl.closest(".total-box"); if(tb) tb.parentNode.insertBefore(sm, tb); }
     sm.textContent = (!freeShip && sq) ? sq.msg : "";
     const discount = currentCouponDiscount(state.offer.price, [{slug:p.slug,cat:p.cat,qty:state.offer.qty,free:state.offer.free,amount:state.offer.price}]);
-    const total = Math.max(0, state.offer.price - discount) + bumpAmt() + (fee||0);
+    const total = Math.max(0, state.offer.price - discount) + bumpAmt() + amNet() + (fee||0);
     totEl.textContent = fmt(total);
     const st = document.getElementById("sticky-price");
     if(st) st.textContent = fmt(total);
@@ -1489,6 +1513,7 @@ function initProduct(slug){
     const bt = document.querySelector("#order-form #btn-total, .order-wide #btn-total") || document.getElementById("btn-total");
     if(bt){ bt.textContent = fmt(total); const pn = bt.previousSibling; if(pn && pn.nodeType === 3 && !/الإجمالي|الاجمالي/.test(pn.textContent)) pn.textContent = pn.textContent.replace(/—\s*$/, "— الإجمالي: "); }
     if(bumpCtl) bumpCtl.refresh();      // تغيّر العرض/الكمية قد يغيّر أهلية الـOrder Bump
+    if(amCtl) amCtl.refresh();          // ملخص المنتجات الإضافية والتخفيض يتبع العرض المختار
   }
   if(p.digital){ const __dm = ()=>{ try{ DigitalCheckout.mount(p); update(); }catch(e){} }; if(window.DigitalCheckout) __dm(); else document.addEventListener("digital:ready", __dm, { once:true }); }   // منتج رقمي: بلا توصيل، بريد + دفع مسبق (assets/js/digital-checkout.js)
   update();
@@ -1499,6 +1524,9 @@ function initProduct(slug){
   // Order Bump: منتج مكمّل بسعر خاص بخانة اختيار قبل الإجمالي (القواعد من لوحة التحكم ⟵ العروض الإضافية)
   const mountBump = ()=>{ if(bumpCtl || !totalBoxEl || !window.Upsell) return; try{ bumpCtl = Upsell.mountBump(totalBoxEl, ()=>({ slugs:[p.slug], cats:[p.cat], total: state.offer.price }), sel=>{ bumpSel = sel; update(); }); }catch(e){} };
   if(window.Upsell && Upsell.ready()) mountBump(); else document.addEventListener("upsell:ready", mountBump, { once:true });
+  // «أضف منتجاً آخر واستفد من تخفيض X دج عن كل منتج إضافي»: شريط صريح قبل تأكيد الطلب ونافذة اختيار المنتجات (القاعدة extra_fixed في autodisc.json)
+  const mountAM = ()=>{ if(amCtl || !totalBoxEl || !window.AddMore || p.digital || p.mpId || outOfStock) return; try{ amCtl = AddMore.mountForm(totalBoxEl, ()=>({ slug:p.slug, qty:state.offer.qty, total:state.offer.price }), ()=>update()); update(); }catch(e){} };
+  if(window.AddMore) mountAM(); else document.addEventListener("addmore:ready", mountAM, { once:true });
 
   // بنود الطلب حسب نوع المنتج (المتغيّر: عنوان التنويع داخل الاسم؛ المجمّع: بند لكل منتج بكمية)
   function orderItems(){
@@ -1524,7 +1552,7 @@ function initProduct(slug){
     if(type==="variable" && !state.variation){ toast("اختر " + (missingAttrs().join(" و ") || "خياراً متوفراً")); const vb = document.getElementById("variants"); if(vb) vb.scrollIntoView({behavior:"smooth", block:"center"}); return }
     if(type==="grouped" && !(state.offer && state.offer.qty>0)){ toast("اختر كمية منتج واحد على الأقل"); const gb = document.getElementById("group-box"); if(gb) gb.scrollIntoView({behavior:"smooth", block:"center"}); return }
     if(!p.digital && !state.wilaya){ toast("يرجى اختيار الولاية"); sel.focus(); return }
-    const __sq = p.digital ? { fee:0 } : shipQuote(state.wilaya, communeSel ? communeSel.value : "", state.dtype, state.offer.price, pshipCo(p), prodShipPf(p), prodShipAdj(p)); if(!p.digital && __sq.blocked && !offerFreeShip(p, state.offer)){ toast(__sq.msg); return }
+    const __sq = p.digital ? { fee:0 } : shipQuote(state.wilaya, communeSel ? communeSel.value : "", state.dtype, state.offer.price + amNet(), pshipCo(p), prodShipPf(p), prodShipAdj(p)); if(!p.digital && __sq.blocked && !offerFreeShip(p, state.offer)){ toast(__sq.msg); return }
     if(!p.digital && state.dtype==="stop" && deskSel && !deskSel.value){ toast("يرجى اختيار المكتب"); deskSel.focus(); return }
     // جمع قيم الحقول الإضافية المخصّصة (لوحة التحكم ⟵ نموذج الطلب) — تُرفق في رسالة واتساب وفي الطلب المُسجَّل
     const extraValues = {};
@@ -1538,7 +1566,8 @@ function initProduct(slug){
     const fee = (offerFreeShip(p, state.offer) || couponFreeShip()) ? 0 : __sq.fee;
     const discount = currentCouponDiscount(state.offer.price, [{slug:p.slug,cat:p.cat,qty:state.offer.qty,free:state.offer.free,amount:state.offer.price}]);
     const bumpPrice = bumpAmt();
-    const total = Math.max(0, state.offer.price - discount) + bumpPrice + fee;
+    const __am = amCur(), amN = __am ? __am.net : 0;                       // المنتجات الإضافية بعد تخفيضها
+    const total = Math.max(0, state.offer.price - discount) + bumpPrice + amN + fee;
     if(p.digital){       // مسار المنتج الرقمي: لا توصيل؛ طلب + دفع مسبق (BaridiMob/CCP/بطاقة) ثم تسليم تلقائي — assets/js/digital-checkout.js
       if(!window.DigitalCheckout){ toast("حاول بعد لحظات"); return }
       const __dOrder = { name, phone, wilaya:"رقمي", commune:"", dtype:"home", desk:"", items: orderItems().map(x=>Object.assign({}, x, { vid: (type!=="grouped" && state.variation) ? state.variation.id : "" })), subtotal: state.offer.price, fee:0, total: Math.max(0, state.offer.price - discount),
@@ -1554,10 +1583,10 @@ function initProduct(slug){
     const __order = {
       name, phone, wilaya: state.wilaya.name, commune,
       dtype: state.dtype, desk,
-      items: orderItems().concat(bumpSel ? [{ slug: bumpSel.slug, title: bumpSel.title, qty: bumpSel.qty, price: bumpSel.price }] : []),
-      subtotal: state.offer.price + bumpPrice, fee, total,
+      items: orderItems().concat(bumpSel ? [{ slug: bumpSel.slug, title: bumpSel.title, qty: bumpSel.qty, price: bumpSel.price }] : []).concat(__am ? __am.items.map(it=>({ slug: it.slug, title: it.title, qty: 1, price: it.net })) : []),
+      subtotal: state.offer.price + bumpPrice + amN, fee, total,
       coupon: AppliedCoupon.record ? AppliedCoupon.code : "", discount, promo: (AppliedCoupon.record && AppliedCoupon.record.__promo) ? AppliedCoupon.code : undefined,
-      extra: Object.assign({}, couponGiftTitle() ? { "🎁 هدية": couponGiftTitle() } : {}, (state.offer.qty > 1 || state.offer.free) ? { "🎁 العرض": "عرض " + state.offer.qty + " قطع" + (state.offer.free ? " (" + (state.offer.qty - state.offer.free) + " + " + state.offer.free + " مجاناً)" : "") + " بسعر " + fmt(state.offer.price) } : {}, extraValues, bumpSel ? { "➕ إضافة سريعة": bumpSel.rule.title || bumpSel.title, "🆔 قاعدة العرض": bumpSel.rule.id } : {}, __grp ? { "🧺 مجموعة": __grp } : {}, { "📄 الصفحة": PageSrc || ("p/" + slug) }, (fee > 0 && __sq.sup > 0 && fee === __sq.fee) ? { "🚚 تفصيل التوصيل": (fee - __sq.sup) + "+" + __sq.sup } : {}, (fee > 0 && __sq.adj && fee === __sq.fee) ? { "🎁 دعم الشحن": String(__sq.adj) } : {}, Attrib),
+      extra: Object.assign({}, couponGiftTitle() ? { "🎁 هدية": couponGiftTitle() } : {}, (state.offer.qty > 1 || state.offer.free) ? { "🎁 العرض": "عرض " + state.offer.qty + " قطع" + (state.offer.free ? " (" + (state.offer.qty - state.offer.free) + " + " + state.offer.free + " مجاناً)" : "") + " بسعر " + fmt(state.offer.price) } : {}, extraValues, bumpSel ? { "➕ إضافة سريعة": bumpSel.rule.title || bumpSel.title, "🆔 قاعدة العرض": bumpSel.rule.id } : {}, (__am && __am.count) ? { "🎁 تخفيض المنتجات الإضافية": "-" + fmt(__am.discount) + " (" + __am.count + " منتج × " + fmt(AddMore.amount()) + ")" } : {}, __grp ? { "🧺 مجموعة": __grp } : {}, { "📄 الصفحة": PageSrc || ("p/" + slug) }, (fee > 0 && __sq.sup > 0 && fee === __sq.fee) ? { "🚚 تفصيل التوصيل": (fee - __sq.sup) + "+" + __sq.sup } : {}, (fee > 0 && __sq.adj && fee === __sq.fee) ? { "🎁 دعم الشحن": String(__sq.adj) } : {}, Attrib),
     };
     if(desk){ const __da = deskAddrOf(state.wilaya, desk, commune); if(__da) __order.extra["📍 عنوان المكتب"] = __da; }
     const __pfr = window.PFOrder ? PFOrder.prep(__order) : "";
@@ -1583,6 +1612,7 @@ function initProduct(slug){
       ? [state.group.kids.map((c,i)=> state.group.qty[i] ? __line(c.title, `${state.group.qty[i]} × ${waM(c.price)}`, waM(state.group.qty[i]*c.price), __tail) : "").filter(Boolean).join("\n")]
       : [__line(p.title + (state.variation ? " — " + variationLabel(p, state.variation) : ""), waQtyText(state.offer), waM(state.offer.price), __tail, state.offer.free ? waOfferLine(state.offer) : null)];
     if(bumpSel) __blocks.push(__line(bumpSel.title + " (إضافة سريعة)", "1 × " + waM(bumpSel.price), waM(bumpSel.price)));
+    if(__am) __am.items.forEach(it=>__blocks.push(__line(it.title + " (منتج إضافي)", "1 × " + waM(it.price), waM(it.price), it.discount ? { "الخصم": `\n  🎁 تخفيض المنتج الإضافي: -${waM(it.discount)}` } : null)));
     const msg = waFill(waTpl("o"), {
       "الموقع": SITE_NAME, "المنتجات": __blocks.join("\n\n"),
       "نوع_التوصيل": state.dtype==="stop"?"مكتب Stop Desk":"إلى المنزل", "الولاية": state.wilaya.name, "البلدية": commune?"، "+commune:"", "المكتب": desk?" — المكتب: "+desk:"",
@@ -1590,7 +1620,7 @@ function initProduct(slug){
       "الحقول_الإضافية": Object.entries(extraValues).map(([label,val])=>`\n${label}: ${val}`).join("")
     });
     if(waAutoOn()) Guard.openWa(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, __pre);
-    Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: state.wilaya.name, commune, dtype: state.dtype, desk }, slugs: __order.items.map(x=>x.slug), cats:[p.cat], total, grp: __grp, page: PageSrc || ("p/" + slug) }, lines: (type==="grouped" ? state.group.kids.filter((c,i)=>state.group.qty[i]).map(c=>c.title) : [p.title + (state.offer.qty>1?" ×"+state.offer.qty:"")]).concat(bumpSel ? [bumpSel.title] : []), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
+    Thanks.show({ name, total, up: { customer:{ name, phone, wilaya: state.wilaya.name, commune, dtype: state.dtype, desk }, slugs: __order.items.map(x=>x.slug), cats:[p.cat], total, grp: __grp, page: PageSrc || ("p/" + slug) }, lines: (type==="grouped" ? state.group.kids.filter((c,i)=>state.group.qty[i]).map(c=>c.title) : [p.title + (state.offer.qty>1?" ×"+state.offer.qty:"")]).concat(bumpSel ? [bumpSel.title] : []).concat(__am ? __am.items.map(it=>it.title) : []), wa: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` });
   });
 
   // أضف إلى السلة
@@ -2455,6 +2485,7 @@ const PhoneDZ = {
   /* إعدادات نموذج الطلب القادمة من عنصر «نموذج الطلب» في مطوّر الصفحات (متغيّر oc): ألوان وعنوان ونص الزر */
   let oc = null; try{ const m = location.search.match(/[?&]oc=([^&]+)/); if(m) oc = JSON.parse(decodeURIComponent(m[1])); }catch(e){}
   if(oc && typeof oc === "object"){
+    if(oc.xd && typeof oc.xd === "object") window.__OCXD = oc.xd;      /* تخفيض المنتجات الإضافية لهذه الصفحة فقط (يتقدّم على إعداد المتجر؛ يقرؤه addmore.js) */
     if(oc.sc === "zones") __OCSC = "zones"; else if(oc.sc === "def") __OCSC = "";
     else if(oc.sc === "free"){ const nn = v=>(v === undefined || v === null || v === "" || isNaN(Number(v)) || Number(v) < 0) ? null : Math.round(Number(v)); __OCSC = "free"; __OCPF = { home:nn(oc.sh), stop:nn(oc.ss) }; }      /* سعر حر ثابت لهذه الصفحة فقط */
     else if(typeof oc.sc === "string" && /^[a-z0-9_]{2,24}$/i.test(oc.sc)) __OCSC = oc.sc;      /* مفتاح شركة توصيل (تعريفتها من ship-co.json) لهذه الصفحة فقط */
@@ -2568,6 +2599,8 @@ __lazyLoad(function(){ var s=document.createElement('script'); s.src=(typeof REL
 __lazyLoad(function(){ var s=document.createElement('script'); s.src=(typeof REL!=='undefined'?REL:'')+'assets/js/platform-order.js?v=1'; s.async=false; document.head.appendChild(s); });
 document.addEventListener('upsell:ready',function(){ try{ Cart.render(); }catch(e){} });
 __lazyLoad(function(){ var s=document.createElement('script'); s.src=(typeof REL!=='undefined'?REL:'')+'assets/js/upsell.js?v=2'; s.async=true; document.head.appendChild(s); });
+document.addEventListener('addmore:ready',function(){ try{ Cart.render(); }catch(e){} });
+__lazyLoad(function(){ var s=document.createElement('script'); s.src=(typeof REL!=='undefined'?REL:'')+'assets/js/addmore.js?v=1'; s.async=true; document.head.appendChild(s); });
 /* التقاط السلة المتروكة (يعمل فقط إن ضُبط PLATFORM_CART_KEY في config.js) */
 __lazyLoad(function(){ var s=document.createElement('script'); s.src=(typeof REL!=='undefined'?REL:'')+'assets/js/abandoned-cart.js?v=1'; s.async=true; document.head.appendChild(s); });
 /* «جرّب عليك» لمنتجات الأزياء (يعمل فقط إن ضُبط PLATFORM_TRYON_KEY ومنتج فيه tryon:true) */

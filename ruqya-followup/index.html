@@ -3,6 +3,8 @@
 <title>متابعة الحالة — الرقية الشرعية · أليسوم</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#157a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="متابعة الحالة">
 <link rel="preconnect" href="https://qvdaiundlkfbmjlummni.supabase.co" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/cairo-arabic.woff2">
 <style>
@@ -10,7 +12,7 @@
 :root{--bg:#f5f7f4;--card:#fff;--ink:#000;--mut:#000;--line:#dfe6e0;--g:#157a55;--gd:#0f5a3e;--ok:#e8f6ee;--okb:#2f9d6b;--wn:#fff3d6;--wnb:#d9a21b;--er:#fdeceb;--erb:#d4574d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 70px;display:flex;flex-direction:column}#app{display:contents}.wrap>#msg,.wrap>#login,.wrap>#nolink,.wrap>#unlinked,.wrap>#adm{order:1}.wrap>#so{order:99;align-self:flex-start}
-h1{font-size:1.45rem;margin:.4rem 0 .2rem;color:var(--gd)}h2{font-size:1.1rem;margin:0 0 6px;color:var(--gd)}.sub{color:var(--mut);margin:0 0 12px}
+h1{font-size:1.45rem;margin:.4rem 0 .2rem;color:var(--gd)}h2{font-size:1.1rem;margin:0 0 6px;color:var(--gd)}.sub{color:var(--mut);margin:0 0 12px}.howto{border-inline-start:5px solid var(--g,#0f9d58)}.howto h2{margin:0 0 8px}.howto ol{margin:0;padding-inline-start:22px;line-height:1.9;font-weight:600}.howto li{margin:0 0 4px}body.sheikh:not(.editmode) .howto{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 22px rgba(20,40,30,.05)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:0 16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
 .btn.blk{display:flex;width:100%}.btn:hover{border-color:var(--g)}.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn.sm{min-height:38px;padding:0 12px;font-size:.9rem;border-radius:11px}
@@ -75,6 +77,11 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .bb small{display:block;font-size:.72rem;color:#1d2a23;font-weight:700}.bb{color:#000;font-weight:600}textarea,input[type=text],input[type=email],input[type=password],input[type=time],input[type=date],input[type=number],select{color:#000;-webkit-text-fill-color:#000;font-weight:600}::placeholder{color:#4a5850;opacity:1;font-weight:500}.bb.p{align-self:flex-start;background:#e8f6ee;border:1px solid #cfe8da}.bb.s{align-self:flex-end;background:#eaf3ff;border:1px solid #cfe0f7}
 .bb button{background:none;border:0;color:#a02820;font:inherit;font-size:.75rem;cursor:pointer;padding:0;text-decoration:underline}
 .cmf{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.cmf textarea{min-height:44px;margin:0}
+/* نافذة «ثبّت صفحتك على الهاتف» أسفل الصفحة (للمريض فقط) */
+#inst{position:fixed;inset-inline:10px;bottom:10px;z-index:60;max-width:560px;margin:0 auto;background:#fff;border:2px solid #0f9d58;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:12px 14px;color:#000}
+#inst b{display:block;font-size:1rem;font-weight:900;margin-bottom:2px}#inst p{margin:0 0 8px;font-weight:600;line-height:1.7;font-size:.92rem;color:#000}
+#inst .ia{display:flex;gap:8px;flex-wrap:wrap}#inst .ia .btn{min-height:40px}#inst .ig{background:#0f9d58;border-color:#0a7a43;color:#fff}
+body.hasinst{padding-bottom:150px}
 /* زر «إرسال الرد»: باهت وهو فارغ الحقل، ويصير أخضر فاقعاً بمجرد الكتابة */
 .cmf .btn.pri{background:#0f9d58;border-color:#0a7a43;color:#fff;box-shadow:0 3px 10px rgba(15,157,88,.32)}
 @supports selector(:has(a)){.cmf:not(:has(textarea:not(:placeholder-shown))) .btn.pri{background:#8fbfab;border-color:#8fbfab;box-shadow:none}}
@@ -103,11 +110,13 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 .edbar{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:.78rem;color:var(--mut)}.edbar span{flex:1}.edbar button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:26px;cursor:pointer;line-height:1;padding:0;font:inherit}.st>.edbar{margin:0 0 4px}label.ex>.edbar{margin:0 8px 0 0}.smm{font-weight:800;padding:4px 0}
 #edextra textarea{width:100%;box-sizing:border-box}
 </style></head><body>
+<div id="inst" class="hide" role="region" aria-label="تثبيت الصفحة"></div>
 <div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></div>
 <section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt" id="azt">الأذكار والأدعية</h2><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></section>
 <div class="wrap">
 <div class="top" data-sec="head"><h1 id="h1t">متابعة الحالة</h1></div>
 <p class="sub" id="sub0" data-sec="head">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
+<section class="card howto" id="howto" data-sec="head" aria-labelledby="howt"><h2 id="howt">طريقة استعمال الصفحة</h2><ol><li id="how1"></li><li id="how2"></li><li id="how3"></li><li id="how4"></li><li id="how5"></li></ol></section>
 <div id="msg"></div>
 <div id="login" class="card hide">
   <b id="loginHint">دخول الشيخ</b>
@@ -145,6 +154,12 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     time_window: ["عبارة «الوقت المناسب»", "الوقت المناسب"], opens_from: ["مرحلة لم تُفتح بعد ({n} = رقم اليوم)", "تُفتح هذه المرحلة من اليوم {n} من برنامجك."], locked_msg: ["مرحلة مقفلة", "تُفتح بعد حسم المرحلة السابقة."], btn_update: ["زر «تحديث الحالة»", "تحديث الحالة"],
     vid_default: ["اسم زر الرقية (بلا عنوان)", "استمع"], vid_opt: ["وسم الرقية الاختيارية", "(حسب الحالة)"], hour_done: ["عبارة ساعة الإنجاز", "الساعة التي أنجزتها فيها"], hour_post: ["عبارة ساعة التأجيل", "الساعة التي ستنجزها فيها"], btn_save: ["زر «حفظ»", "حفظ"], btn_cancel: ["زر «إلغاء»", "إلغاء"],
     cm_title: ["عنوان التعليقات", "التعليقات"], cm_none: ["عبارة «لا تعليقات»", "لا تعليقات بعد."], cm_need: ["تنبيه: التعليق بعد تسجيل الحالة", "لكتابة تعليق اضغط أولاً أحد الأزرار: تمّت أو مؤجّلة أو غير منجزة."], cm_send: ["زر «إرسال» التعليق", "إرسال"], hist_score: ["«الدرجة» في الأيام السابقة", "الدرجة"], hist_wait: ["«بانتظار المصادقة»", "بانتظار المصادقة"], hist_draft: ["«غير مرسَل»", "غير مرسَل"] });
+  Object.assign(TX, { howto_title: ["عنوان «طريقة استعمال الصفحة»", "طريقة استعمال الصفحة"],
+    howto_1: ["الخطوة 1", "ابدأ كل يوم من أول مرحلة وسِر بالترتيب؛ تُفتح المرحلة التالية بعد حسم التي قبلها."],
+    howto_2: ["الخطوة 2", "عند كل مرحلة اضغط «تمّت» إن أنجزتها، أو «مؤجّلة» إن ستؤديها لاحقاً، أو «لم أنجزها»؛ ويُحسب تقدّمك ودرجتك تلقائياً."],
+    howto_3: ["الخطوة 3", "بعد حسم المرحلة تنتقل إلى التي تليها؛ وبعض المراحل تُفتح في يوم معيّن من البرنامج فلا تقلق إن وجدتها مقفلة."],
+    howto_4: ["الخطوة 4", "إن ظهرت أعراض خاصة أو كان عندك استفسار فاكتب تعليقاً تحت المرحلة (بعد الضغط على أحد الأزرار) وسيردّ عليك الشيخ."],
+    howto_5: ["الخطوة 5", "في آخر اليوم اضغط «إنهاء اليوم وإرساله إلى الشيخ» ليراجعه ويصادق عليه."] });
   var OV = {}, GREET = "";   // GREET: «مرحباً <الاسم>» تبقى فوق الوصف حتى لو وصلت النصوص بعد معلومات المريض
   /* ترتيب أقسام الصفحة (يحرّره المالك من اللوحة): head,day,stages,extras,submit,guides,history,shop */
   var SEC = ["head", "day", "stages", "extras", "submit", "guides", "history", "shop"];
@@ -156,7 +171,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function TNE(k, v){ return EDIT ? TE(k) : esc(TN(k, v)); }
   function TN(k, v){ var t = T(k); for(var x in (v || {})) t = t.split("{" + x + "}").join(String(v[x])); return t; }
   function T(k){ var v = OV[k]; return (typeof v === "string" && v.trim() !== "") ? v : TX[k][1]; }
-  function applyTexts(){ try{ shopTx(); }catch(e){}  $("h1t").textContent = T("page_title"); document.title = T("page_title") + " — الرقية الشرعية · أليسوم"; $("azt").textContent = T("az_title"); $("loginHint").textContent = T("login_hint"); $("ult").textContent = T("unlinked_title"); $("ulb").textContent = T("unlinked_body"); if(!A.adm) $("sub0").textContent = (GREET ? GREET + ". " : "") + T("page_sub"); applyOrder(); }
+  function applyTexts(){ try{ shopTx(); }catch(e){}  $("h1t").textContent = T("page_title"); document.title = T("page_title") + " — الرقية الشرعية · أليسوم"; $("azt").textContent = T("az_title"); $("howt").textContent = T("howto_title"); for(var hi = 1; hi <= 5; hi++) $("how" + hi).textContent = T("howto_" + hi); $("loginHint").textContent = T("login_hint"); $("ult").textContent = T("unlinked_title"); $("ulb").textContent = T("unlinked_body"); if(!A.adm) $("sub0").textContent = (GREET ? GREET + ". " : "") + T("page_sub"); applyOrder(); }
   async function loadTexts(){ try{ var r = await fetch(SB + "/rest/v1/rpc/ruqya_fu_texts", { method: "POST", headers: hdr(), body: "{}" }); if(r.ok){ var j = await r.json(); if(j && typeof j === "object") OV = j; } }catch(e){} applyTexts(); }
   var ST = { done: "تمّت", postponed: "مؤجّلة", missed: "غير منجزة" };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -401,6 +416,41 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   });
   async function azLoad(){ try{ var r = await fetch("azkar.json"); if(!r.ok) throw new Error("HTTP " + r.status); AZ.data = await r.json(); azGrid(); }catch(e){ $("azg").innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#fff">تعذّر تحميل الأذكار. <button type="button" class="lnk" style="color:#f1d27b" id="azretry">إعادة المحاولة</button></p>'; var b = $("azretry"); if(b) b.onclick = azLoad; } }
 
+  /* ---------- تثبيت الصفحة على شاشة الهاتف (للمريض فقط): بطاقة بأسفل الصفحة تبقى في كل زيارة حتى يثبّتها ---------- */
+  var INST = { ev: null };
+  function isStandalone(){ try{ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }catch(e){ return false; } }
+  function instHide(){ var b = $("inst"); if(b){ b.classList.add("hide"); b.innerHTML = ""; } document.body.classList.remove("hasinst"); }
+  function instDraw(){
+    var b = $("inst"); if(!b) return;
+    try{ if(isStandalone() || localStorage.getItem("rqfu_inst") === "1" || sessionStorage.getItem("rqfu_instlater") === "1") return instHide(); }catch(e){ if(isStandalone()) return instHide(); }
+    var ua = navigator.userAgent || "", mobile = /Android|iPhone|iPad|iPod|Mobi/i.test(ua), inapp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Line\/|Snapchat/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua), go = "", tx = "";
+    if(!mobile && !INST.ev) return instHide();
+    if(inapp){ tx = "افتح هذه الصفحة في متصفح الهاتف أولاً: اضغط ⋮ أو ⋯ في الأعلى ثم «فتح في المتصفح»، وبعدها ثبّتها."; }
+    else if(INST.ev){ tx = "ثبّت صفحتك على شاشة هاتفك لتفتحها بضغطة واحدة كل يوم دون البحث عن الرابط."; go = '<button type="button" class="btn ig sm" data-act="inst-go">تثبيت الآن</button>'; }
+    else if(ios){ tx = "لتثبيتها: اضغط زر المشاركة (مربع بسهم) في أسفل المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية»."; }
+    else { tx = "لتثبيتها: اضغط ⋮ في أعلى المتصفح ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."; }
+    b.innerHTML = "<b>ثبّت صفحة متابعتك على هاتفك</b><p>" + esc(tx) + '</p><div class="ia">' + go + '<button type="button" class="btn sm" data-act="inst-later">لاحقاً</button></div>';
+    b.classList.remove("hide"); document.body.classList.add("hasinst");
+  }
+  function installInit(){
+    if(isStandalone()) return;
+    var url = location.origin + location.pathname + location.search, base = location.origin + location.pathname.replace(/[^\/]*$/, ""), ic = function(f){ return new URL("../assets/img/" + f, location.href).href; };
+    try{   /* manifest خاص بهذا المريض: رابط التشغيل هو رابطه الشخصي نفسه، فيفتح التطبيق المثبَّت صفحته مباشرة */
+      var m = { name: "متابعة الحالة — الرقية الشرعية", short_name: "متابعة الحالة", id: url, start_url: url, scope: base, display: "standalone", dir: "rtl", lang: "ar", background_color: "#f5f7f4", theme_color: "#157a55",
+        icons: [{ src: ic("icon-192.png"), sizes: "192x192", type: "image/png", purpose: "any" }, { src: ic("icon-512.png"), sizes: "512x512", type: "image/png", purpose: "any" }, { src: ic("icon-maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable" }] };
+      var l = document.createElement("link"); l.rel = "manifest"; l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" })); document.head.appendChild(l);
+    }catch(e){}
+    if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+    window.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); INST.ev = ev; instDraw(); });
+    window.addEventListener("appinstalled", function(){ try{ localStorage.setItem("rqfu_inst", "1"); }catch(e){} instHide(); });
+    instDraw();
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest && ev.target.closest("[data-act^=inst-]"); if(!t) return; var a = t.getAttribute("data-act");
+    if(a === "inst-later"){ try{ sessionStorage.setItem("rqfu_instlater", "1"); }catch(e){} instHide(); }
+    else if(a === "inst-go" && INST.ev){ var e0 = INST.ev; INST.ev = null; try{ e0.prompt(); Promise.resolve(e0.userChoice).then(function(c){ if(c && c.outcome === "accepted"){ try{ localStorage.setItem("rqfu_inst", "1"); }catch(e){} instHide(); } else instDraw(); }); }catch(e){ instDraw(); } }
+  });
+
   async function start(){
     if(!SB || !KEY){ msg("الخدمة غير مهيّأة.", "err"); return; }
     if(REF && !CT && !EDIT){
@@ -421,7 +471,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
       aDraw(); await aList(); priceSync().then(function(n){ if(n) msg("تمّت مزامنة أسعار المتجر المصغّر مع أسعار الموقع (" + n + " منتجاً).", "ok"); }).catch(function(){}); return;
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
-      $("so").classList.add("hide");
+      $("so").classList.add("hide"); installInit();
       var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
       try{ var inf = await pInf; if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
       await pDay; return;
@@ -574,7 +624,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   var TBL = { stages: ["ruqya_fu_stages", 120, 4000], extras: ["ruqya_fu_extras", 120, 1000], guides: ["ruqya_fu_guides", 120, 2000] };
   function edConv(h){ return h.replace(/<button\b/g, '<div role="button"').replace(/<\/button>/g, "</div>").replace(/<details\b/g, "<div").replace(/<\/details>/g, "</div>").replace(/<summary\b/g, '<div class="smm"').replace(/<\/summary>/g, "</div>"); }
   function edNow(){ var o = secOrder(); return o; }
-  function edMark(){ [["h1t", "page_title"], ["sub0", "page_sub"], ["azt", "az_title"], ["shopt", "shop_title"], ["shops", "shop_sub"], ["shopn", "shop_note"], ["shopo", "shop_offer"]].forEach(function(x){ var e = $(x[0]); if(!e) return; e.setAttribute("contenteditable", "true"); e.setAttribute("data-ex", "tx:" + x[1]); e.classList.add("exe"); e.spellcheck = false; }); }
+  function edMark(){ [["h1t", "page_title"], ["sub0", "page_sub"], ["howt", "howto_title"], ["how1", "howto_1"], ["how2", "howto_2"], ["how3", "howto_3"], ["how4", "howto_4"], ["how5", "howto_5"], ["azt", "az_title"], ["shopt", "shop_title"], ["shops", "shop_sub"], ["shopn", "shop_note"], ["shopo", "shop_offer"]].forEach(function(x){ var e = $(x[0]); if(!e) return; e.setAttribute("contenteditable", "true"); e.setAttribute("data-ex", "tx:" + x[1]); e.classList.add("exe"); e.spellcheck = false; }); }
   function edRead(){
     var l = document.querySelectorAll("[data-ex]");
     for(var i = 0; i < l.length; i++){ var el = l[i], ref = el.getAttribute("data-ex"), v = (el.tagName === "TEXTAREA" || el.tagName === "INPUT") ? el.value : String(el.innerText || "").replace(/ /g, " ").replace(/\n+$/, "");

@@ -25,6 +25,8 @@ create table if not exists public.ruqya_fu_stages (
   weight int not null default 10 check (weight between 0 and 100),         -- وزنها في درجة اليوم
   active boolean not null default true
 );
+-- مفتاح المرحلة التي تفتح هذه المرحلة (بدل «السابقة في الترتيب»): الاستماع للرقيات يُفتح بعد الدهن بالزيت ويبقى مفتوحاً، وترتيبه يبقى بعد سورة البقرة
+alter table public.ruqya_fu_stages add column if not exists unlock_after text;
 
 -- المستحبات (اختيارية): weekdays = أيام ظهورها (1=الاثنين … 7=الأحد بحسب ISO)، null = كل يوم
 create table if not exists public.ruqya_fu_extras (
@@ -218,19 +220,22 @@ $$;
 -- حالة يوم لمريض: المراحل مرتبةً مع سجل كل منها، والمفتوح منها (سلسلة: لا تفتح مرحلة قبل أن تُحسم التي تسبقها)
 create or replace function public._fu_state(p_case bigint, p_day date, p_admin boolean) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare gd jsonb; d public.ruqya_fu_days; ex jsonb; prev_done boolean := true; st jsonb := '[]'::jsonb; r record; l public.ruqya_fu_logs; op boolean; hist jsonb; tot int; pd int := public._fu_progday(p_case, p_day); av boolean; v_pack text;
+declare gd jsonb; d public.ruqya_fu_days; ex jsonb; prev_done boolean := true; st jsonb := '[]'::jsonb; r record; l public.ruqya_fu_logs; op boolean; hist jsonb; tot int; pd int := public._fu_progday(p_case, p_day); av boolean; v_pack text; gate boolean;
 begin
   select pack into v_pack from public.ruqya_fu_cases where id = p_case;
   select * into d from public.ruqya_fu_days where case_id = p_case and day = p_day;
   for r in select * from public.ruqya_fu_stages where active order by pos loop
     l := null; if d.id is not null then select * into l from public.ruqya_fu_logs where day_id = d.id and stage_key = r.key; end if;
     av := r.from_day <= pd;                                                 -- مرحلة لم يحن يومها (مثل رقية الحرق بعد 3 أيام): تظهر مقفلة ولا تدخل في السلسلة
-    op := av and (prev_done or l.id is not null);                           -- مفتوحة إن حُسمت السابقة (منجزة/لم تُنجَز/مؤجَّلة) أو سُجِّلت هي
+    if r.unlock_after is not null then                                      -- بوابة خاصة: تُفتح بتسجيل مرحلة بعينها (مثل الدهن بالزيت) لا بالسابقة في الترتيب
+      gate := d.id is not null and exists (select 1 from public.ruqya_fu_logs g where g.day_id = d.id and g.stage_key = r.unlock_after);
+    else gate := prev_done; end if;
+    op := av and (gate or l.id is not null);                                -- مفتوحة إن حُسمت السابقة (منجزة/لم تُنجَز/مؤجَّلة) أو سُجِّلت هي
     st := st || jsonb_build_array(jsonb_build_object('key', r.key, 'pos', r.pos, 'title', r.title, 'grp', r.grp, 'from', r.from_time, 'to', r.to_time, 'body', r.body,
       'videos', r.videos, 'weight', r.weight, 'open', op, 'available', av, 'from_day', r.from_day,
       'log', case when l.id is null then null else jsonb_build_object('id', l.id, 'status', l.status, 'at_time', l.at_time) end,
       'comments', case when d.id is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'by', c.author, 'body', c.body, 'at', c.created_at) order by c.created_at, c.id), '[]'::jsonb) from public.ruqya_fu_comments c where c.day_id = d.id and c.stage_key = r.key) end));
-    if av then prev_done := l.id is not null; end if;
+    if av then prev_done := (l.id is not null) and (r.unlock_after is null or prev_done); end if;   -- ما بعد مرحلة ببوابة خاصة ينتظر حسمها وحسم ما قبلها في الترتيب
   end loop;
   select coalesce(jsonb_agg(jsonb_build_object('key', e.key, 'title', e.title, 'body', e.body, 'on', coalesce(e.key = any (d.extras), false)) order by e.pos), '[]'::jsonb)
     into ex from public.ruqya_fu_extras e where e.active and (e.weekdays is null or extract(isodow from p_day)::int = any (e.weekdays));
@@ -278,8 +283,10 @@ begin
   if d.status = 'approved' then raise exception 'day_locked'; end if;
   select * into ex from public.ruqya_fu_logs where day_id = d.id and stage_key = s.key;
   if ex.id is null then                                                       -- السلسلة: لا تُسجَّل مرحلة قبل حسم التي تسبقها
-    select * into prev from public.ruqya_fu_stages where active and pos < s.pos and from_day <= public._fu_progday(b, p_day) order by pos desc limit 1;
-    if found and not exists (select 1 from public.ruqya_fu_logs where day_id = d.id and stage_key = prev.key) then raise exception 'previous_pending'; end if;
+    if s.unlock_after is not null then                                        -- بوابة خاصة (الاستماع للرقيات): يكفي تسجيل المرحلة التي تفتحها
+      if not exists (select 1 from public.ruqya_fu_logs where day_id = d.id and stage_key = s.unlock_after) then raise exception 'previous_pending'; end if;
+    elsif exists (select 1 from public.ruqya_fu_stages pr where pr.active and pr.pos < s.pos and pr.from_day <= public._fu_progday(b, p_day)
+                    and not exists (select 1 from public.ruqya_fu_logs lg where lg.day_id = d.id and lg.stage_key = pr.key)) then raise exception 'previous_pending'; end if;
   end if;
   insert into public.ruqya_fu_logs (day_id, stage_key, status, at_time) values (d.id, s.key, p_status, p_time)
     on conflict (day_id, stage_key) do update set status = excluded.status, at_time = excluded.at_time, updated_at = now();
@@ -450,6 +457,8 @@ begin
            case when bool_or(e ->> 'slug' = 'pack13') then 'pack13' else 'pack4' end as pack
     from public.orders o, lateral jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) e
     where e ->> 'slug' in ('pack4', 'pack13') and o.id not in (select d.order_id from public.ruqya_fu_dismissed d)
+      -- طلب استبدال (ينشئه المتجر لتعويض قطعة مرتجعة) ليس شراءً جديداً فلا صفحة متابعة له
+      and not exists (select 1 from jsonb_object_keys(case when jsonb_typeof(o.extra) = 'object' then o.extra else '{}'::jsonb end) k where k like '%الطلب الأصلي%')
     group by o.id, o.name, o.phone, o.created_at, o.status
   ), ins as (
     insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at, active)
@@ -556,6 +565,9 @@ insert into public.ruqya_fu_stages (key, pos, title, grp, from_day, body, weight
   ('azkar_sleep', 14, 'أذكار النوم', 'قبل النوم', 1, '', 10),
   ('honey_sleep', 15, 'عسل الشفاء', 'قبل النوم', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء.', 10)
 on conflict (key) do nothing;
+
+-- الاستماع للرقيات (العامة والحرق) يُفتح بعد الدهن بالزيت ويبقى مفتوحاً، وتبقى في الترتيب بعد سورة البقرة
+update public.ruqya_fu_stages set unlock_after = 'oil' where key in ('ruqya_general', 'ruqya_burn') and unlock_after is null;
 
 -- روابط الرقية (تشغيل حقيقي من يوتيوب داخل الصفحة) وتعليمات رقية الحرق؛ لا تمسّ مرحلة عدّلها الشيخ (videos غير فارغة)
 update public.ruqya_fu_stages set videos = '[{"id":"kzLA6mAeKyo","title":"الرقية العامة للمسّ والسحر والعين"},{"id":"CXNY6vOtsS0","title":"رقية الجن العاشق","optional":true},{"id":"iRDNMA7qNlA","title":"رقية تعطيل الزواج","optional":true}]'::jsonb

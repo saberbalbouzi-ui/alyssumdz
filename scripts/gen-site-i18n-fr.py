@@ -40,6 +40,17 @@ pat = [
     [r"^صورة (\d+)$", r"Image \1"],
     [r"^رأي زبون (\d+)$", r"Avis client \1"],
     [r"^مكوّن (\d+)$", r"Ingrédient \1"],
+    [r"^أضف منتجاً آخر واستفد من تخفيض ([\d\s.,]+) دج عن كل منتج إضافي$", r"Ajoutez un autre produit et profitez de \1 DA de remise par produit supplémentaire"],
+    [r"^تخفيض ([\d\s.,]+) دج عن كل منتج إضافي$", r"\1 DA de remise par produit supplémentaire"],
+    [r"^أضف منتجاً آخر واستفد من تخفيض ([\d.,]+)% عن كل منتج إضافي$", r"Ajoutez un autre produit et profitez de \1 % de remise par produit supplémentaire"],
+    [r"^تخفيض ([\d.,]+)% عن كل منتج إضافي$", r"\1 % de remise par produit supplémentaire"],
+    [r"^مجموع التخفيض \((\d+) × ([\d.,]+)%\)$", r"Total de la remise (\1 × \2 %)"],
+    [r"^المنتجات الإضافية \((\d+)\)$", r"Produits supplémentaires (\1)"],
+    [r"^مجموع التخفيض \((\d+) × ([\d\s.,]+) دج\)$", r"Total de la remise (\1 × \2 DA)"],
+    [r"^تأكيد \((\d+)\)$", r"Valider (\1)"],
+    [r"^([−–-])\s*([\d\s.,]+)\s*دج$", r"\1 \2 DA"],
+    [r"^تمت إضافة (\d+) منتج إلى السلة( ✓)?$", r"\1 produit(s) ajouté(s) au panier\2"],
+    [r"^🎉 (.+) — خصم ([\d\s.,]+) دج$", r"🎉 ‹\1› — remise \2 DA"],
 ]
 if "--check" in sys.argv:
     ar = json.load(open(D + "ar-templates.json", encoding="utf-8")); miss = [a for a in ar if a not in ex and not any(re.search(p[0], a) for p in pat)]
