@@ -495,6 +495,12 @@ async function initTheme(){
 /* ════════ نموذج الطلب (واتساب/الأزرار/الحقول الإضافية/الألوان/العروض) — تُدار من لوحة التحكم ⟵ نموذج الطلب ════════
    تُقرأ من assets/data/checkout.json وتُطبَّق على كل صفحة (رقم واتساب، إظهار/إخفاء الأزرار، النصوص، الألوان)؛
    حقول «العروض» و«الحقول الإضافية» و«تسميات الحقول» تُطبَّق داخل initProduct() لأنها خاصة بصفحة المنتج فقط. */
+/* زر الطلب الثابت أسفل الشاشة في صفحة المنتج (الشريط .sticky-cta على الهاتف): من إعداد المتجر «نموذج الطلب ← تنسيق» (cfg.stk === false يخفيه، cfg.stkt نص الزر) */
+function __stickyOrder(cfg){
+  const bar = cfg && document.querySelector(".sticky-cta"); if(!bar || /[?&]embed=1/.test(location.search)) return;
+  if(cfg.stk === false){ bar.style.setProperty("display", "none", "important"); document.documentElement.classList.add("no-stkcta"); return; }
+  const t = String(cfg.stkt || "").trim(), a = bar.querySelector("a.btn, a"); if(t && a && a.textContent !== t) a.textContent = t;
+}
 let __checkoutCache = null;
 /* فتح واتساب تلقائياً بعد تسجيل الطلب (الافتراضي مفعّل؛ يُطفأ من «نموذج الطلب» في اللوحة: waAuto=false). زر «إرسال الطلب على واتساب» في صفحة الشكر يبقى. */
 function waAutoOn(){ return !(__checkoutCache && __checkoutCache.waAuto === false); }
@@ -634,6 +640,7 @@ function applyCheckout(cfg){
     }
     const cartBtn = document.getElementById("add-cart");
     if(cartBtn && cfg.cartBtnText) cartBtn.textContent = cfg.cartBtnText;
+    __stickyOrder(cfg);
     // نصوص وإظهار عناصر النموذج العامة (cfg.oc من «نموذج الطلب» في اللوحة) — في صفحات المنتج؛ التضمين يدمجها في ‎__ocMerge
     if(cfg.oc && typeof cfg.oc === "object" && !/[?&]embed=1/.test(location.search) && !window.__ocGlobal){
       window.__ocGlobal = 1;

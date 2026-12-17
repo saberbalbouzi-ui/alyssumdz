@@ -2446,5 +2446,12 @@
   "k": "remise produits supplémentaires ajoutez un autre produit 200 DA offre pourcentage activer désactiver formulaire de commande panier تخفيض المنتجات الاضافية اضف منتجا اخر 200 دج عرض خصم عن كل منتج اضافي نسبة تفعيل تعطيل نموذج الطلب السلة",
   "a": "Dans **Formulaire de commande → Contenu**, la carte **« Remise sur les produits supplémentaires »** permet d'activer ou de désactiver l'offre « Ajoutez un autre produit », de choisir une remise en **montant fixe (DA)** ou en **pourcentage (%)** et d'en fixer la valeur, puis de cliquer sur **« Enregistrer et publier »**.\n\nLe client voit l'offre avant de confirmer sa commande, dans le formulaire produit, les pages d'atterrissage et le panier : le premier produit au prix plein, et chaque **autre** produit ajouté ensuite bénéficie de la remise (sans dépasser son prix), avec une liste de choix (photos, noms, prix) et un récapitulatif du total des remises puis du total général. Augmenter la quantité du même produit n'est pas compté comme un produit supplémentaire, et la remise se cumule avec les codes promo. Désactivée, l'offre disparaît complètement.\n\n**Pour une page d'atterrissage précise :** dans l'éditeur de pages, ouvrez l'élément « Formulaire de commande » → « Remise sur les produits supplémentaires » et choisissez « Activé sur cette page » (avec son type et sa valeur) ou « Désactivé sur cette page » ; cela ne concerne que cette page, et ce que vous réglez ici reste la valeur par défaut du reste du site. Republiez la page après le changement.",
   "go": "checkout"
+ },
+ {
+  "id": "sticky-order",
+  "t": "Bouton de commande fixe en bas de l'écran",
+  "k": "bouton fixe barre commander maintenant bas écran sticky formulaire de commande activer désactiver texte زر الطلب الثابت شريط اطلب الان اسفل الشاشة sticky نموذج الطلب تفعيل تعطيل نص الزر",
+  "a": "Dans **Formulaire de commande → Style → « Bouton de commande fixe en bas de l'écran »**, choisissez : **pages produit uniquement** (par défaut), **pages produit et pages d'atterrissage**, ou **désactivé**, modifiez au besoin le **texte du bouton**, puis cliquez sur **« Enregistrer et publier »**.\n\nPour une page d'atterrissage précise : dans l'éditeur, ouvrez l'élément « Formulaire de commande » → « Bouton de commande fixe en bas de l'écran » et choisissez « Selon le réglage de la boutique », « Activé » ou « Désactivé sur cette page » ; cela ne concerne que cette page. Republiez la page d'atterrissage après avoir modifié le réglage général.",
+  "go": "checkout"
  }
 ]

@@ -3211,5 +3211,13 @@
  "🌙 داكن": "🌙 Sombre",
  "🍂 دافئ": "🍂 Chaud",
  "اختر قالباً ثم عدّل أي لون بعده بذوقك.": "Choisissez un modèle, puis modifiez ensuite n'importe quelle couleur à votre goût.",
- "الطلب بمراحل": "Commande par étapes"
+ "الطلب بمراحل": "Commande par étapes",
+ "زر الطلب الثابت أسفل الشاشة": "Bouton de commande fixe en bas de l'écran",
+ "شريط «اطلب الآن» الثابت أسفل الشاشة على الهاتف. هذا هو الإعداد الافتراضي للمتجر؛ ويمكن تخصيصه لصفحة هبوط بعينها من إعدادات عنصر «نموذج الطلب» في المطوّر (أعد نشر الصفحة بعد التغيير).": "La barre fixe « Commander maintenant » en bas de l'écran sur mobile. C'est le réglage par défaut de la boutique ; il peut être personnalisé pour une page d'atterrissage précise depuis les réglages de l'élément « Formulaire de commande » de l'éditeur (republiez la page après le changement).",
+ "ظهور الزر الثابت": "Affichage du bouton fixe",
+ "في صفحات المنتجات فقط (الافتراضي)": "Pages produit uniquement (par défaut)",
+ "في صفحات المنتجات وصفحات الهبوط": "Pages produit et pages d'atterrissage",
+ "نص الزر (فارغ = النص الأصلي)": "Texte du bouton (vide = texte d'origine)",
+ "زر طلب ثابت أسفل الشاشة (يظهر أثناء التمرير ويختفي عند ظهور النموذج) — في هذه الصفحة فقط": "Bouton de commande fixe en bas de l'écran (visible pendant le défilement, masqué quand le formulaire apparaît) — cette page uniquement",
+ "نص الزر الثابت (فارغ = نص المتجر أو نص زر النموذج)": "Texte du bouton fixe (vide = texte de la boutique ou du bouton du formulaire)"
 }
