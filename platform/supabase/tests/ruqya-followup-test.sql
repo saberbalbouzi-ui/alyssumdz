@@ -25,6 +25,7 @@ begin
   r := try('authenticated', cs, 'select public.ruqya_fu_sync()');
   perform ck('sync: الشيخ ينشئ حالات الطلبات الحاملة للباقتين (3 منها ملغى معطَّل)', r = 'OK' and (select count(*) from public.ruqya_fu_cases) = 3 and (select count(*) from public.ruqya_fu_cases where active) = 2, (select count(*) from public.ruqya_fu_cases)::text);
   perform ck('sync: الباقة المختارة 13 إن وُجدت مع غيرها', (select pack from public.ruqya_fu_cases where order_id = 'o-b') = 'pack13' and (select pack from public.ruqya_fu_cases where order_id = 'o-a') = 'pack4');
+  perform ck('sync: لا حالة لطلب استبدال (extra فيه «الطلب الأصلي»)', not exists (select 1 from public.ruqya_fu_cases where order_id = 'o-x'));
   perform ck('sync: لا حالة لطلب بلا باقة', not exists (select 1 from public.ruqya_fu_cases where order_id in ('o-c', 'o-e')));
   perform ck('sync: الرمز 64 خانة سداسية وفريد', (select count(distinct token) from public.ruqya_fu_cases where token ~ '^[0-9a-f]{64}$') = 3);
   perform ck('sync: إعادة التشغيل لا تكرّر ولا تغيّر الرمز', (select token from public.ruqya_fu_cases where order_id = 'o-a') = (select token from public.ruqya_fu_cases where order_id = 'o-a')

@@ -457,6 +457,8 @@ begin
            case when bool_or(e ->> 'slug' = 'pack13') then 'pack13' else 'pack4' end as pack
     from public.orders o, lateral jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) e
     where e ->> 'slug' in ('pack4', 'pack13') and o.id not in (select d.order_id from public.ruqya_fu_dismissed d)
+      -- طلب استبدال (ينشئه المتجر لتعويض قطعة مرتجعة) ليس شراءً جديداً فلا صفحة متابعة له
+      and not exists (select 1 from jsonb_object_keys(case when jsonb_typeof(o.extra) = 'object' then o.extra else '{}'::jsonb end) k where k like '%الطلب الأصلي%')
     group by o.id, o.name, o.phone, o.created_at, o.status
   ), ins as (
     insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at, active)
