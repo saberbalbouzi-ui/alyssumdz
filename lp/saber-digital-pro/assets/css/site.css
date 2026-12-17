@@ -206,19 +206,19 @@ details.dt[open] .pl svg{transform:rotate(45deg)}
 @media(max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.steps{grid-template-columns:1fr}}
 /* why */
-.why-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,2.4vw,32px);align-items:stretch}
-.why-fig{position:relative;margin:0;min-height:360px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#0b0e0c}
+.why-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:stretch}
+.why-fig{position:relative;margin:0;aspect-ratio:21/8;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#0b0e0c}
 .why-fig picture,.why-fig img{position:absolute;inset:0;display:block;width:100%;height:100%}
-.why-fig img{object-fit:cover;object-position:24% 50%}
-.why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.why-fig img{object-fit:cover;object-position:50% 50%}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .why-grid li{padding:1.5rem 1.4rem;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);display:grid;gap:.7rem;align-content:start;transition:border-color .35s,transform .45s var(--ease)}
 .why-grid li:hover{border-color:rgba(201,255,47,.4);transform:translateY(-3px)}
 .why-grid .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(201,255,47,.1);border:1px solid rgba(201,255,47,.3);color:var(--lime)}
 .why-grid .ic svg{width:24px;height:24px}
 .why-grid h3{font-size:1.2rem;font-weight:700;line-height:1.35}
 .why-grid p{color:var(--muted);font-size:1rem;line-height:1.65}
-@media(max-width:980px){.why-wrap{grid-template-columns:1fr}.why-fig{min-height:0;aspect-ratio:16/10}}
-@media(max-width:620px){.why-grid{grid-template-columns:1fr}}
+@media(max-width:980px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.why-fig{aspect-ratio:2.2/1}}
+@media(max-width:620px){.why-grid{grid-template-columns:1fr}.why-fig{aspect-ratio:16/9}}
 .why-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin-block-start:1rem;align-items:start}
 .why-foot>div{padding:1.3rem 1.4rem;border:1px solid var(--line2);border-radius:var(--r);background:var(--glass)}
 .spc ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
