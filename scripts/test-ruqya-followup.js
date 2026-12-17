@@ -146,6 +146,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(greys.length === 0, "صفحة المريض: لا نص رمادي باهت", greys.slice(0, 6).join(" | "));
   const gh4 = await pA.locator("h3.gh").allInnerTexts();
   ok(gh4.length === 1 && gh4[0] === "باقة السحر والعين" && (await pA.locator("[data-sec=guides] details.gd").count()) === 5, "مريض الأدوية الأربعة: باقة السحر والعين فقط (5 إرشادات)", JSON.stringify(gh4));
+  const hw = await pA.evaluate(() => { const e = document.getElementById("howto"); if(!e) return null; const r = e.getBoundingClientRect(), sub = document.getElementById("sub0").getBoundingClientRect(), st = document.querySelector(".st").getBoundingClientRect(); return { items: e.querySelectorAll("li").length, txt: e.innerText, below: r.top >= sub.bottom - 1, aboveStages: r.bottom <= st.top + 1, visible: r.height > 40 }; });
+  ok(hw && hw.items === 5 && hw.visible && hw.below && hw.aboveStages && /تمّت/.test(hw.txt) && /تعليقاً/.test(hw.txt) && /أعراض/.test(hw.txt), "طريقة الاستعمال: 5 خطوات أعلى الصفحة (تحت الوصف وقبل المراحل) تشرح المراحل والانتقال والتعليق", JSON.stringify(hw).slice(0, 200));
   /* ===== تثبيت الصفحة على الهاتف ===== */
   console.log("\n[3b] تثبيت الصفحة على الهاتف");
   const AND = { userAgent: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36", isMobile: true, hasTouch: true };
