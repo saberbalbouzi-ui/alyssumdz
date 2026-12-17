@@ -186,6 +186,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const [h, n] of [["overview", "الرئيسية"], ["accounts", "التجار"], ["sites", "المواقع"], ["settings", "الإعدادات"]]) { await mp.evaluate(x => { location.hash = x; }, "#/" + h); await sleep(900); await noscroll(n); await small(n); await mp.screenshot({ path: path.join(SHOTS, "m-" + h + ".png") }); }
   await mp.evaluate(x => { location.hash = x; }, "#/accounts/" + cid("amal@merchant.test")); await sleep(1000); await noscroll("تفاصيل تاجر"); await small("تفاصيل تاجر"); await mp.screenshot({ path: path.join(SHOTS, "m-account-detail.png") });
   await mp.click(".mb"); await sleep(400); ok(await mp.evaluate(() => { const r = document.querySelector("#sb").getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; }), "الهاتف: زر القائمة يفتح الشريط الجانبي"); await mp.screenshot({ path: path.join(SHOTS, "m-menu.png") });
+  /* بطاقات القوائم على الهاتف: مطويّة (الاسم + سهم) وتُفتح بالضغط وفيها زر «فتح التفاصيل» */
+  await mp.evaluate(() => { location.hash = "#/accounts"; }); await sleep(900); await mp.waitForSelector("tr.xc");
+  const xs = await mp.evaluate(() => { const tr = document.querySelector("tr.xc"), vis = (e) => e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== "none"; return { closed: [...tr.children].map((c) => vis(c)), xp: vis(tr.querySelector(".xp")), h: Math.round(tr.getBoundingClientRect().height) }; });
+  ok(xs.closed[0] && xs.closed.slice(1).every((v) => !v) && xs.xp && xs.h < 90, "الهاتف: بطاقة التاجر مطويّة (الاسم + سهم فقط)", JSON.stringify(xs));
+  const hashBefore = await mp.evaluate(() => location.hash); await mp.click("tr.xc .xp"); await sleep(250);
+  const xo = await mp.evaluate(() => { const tr = document.querySelector("tr.xc"), vis = (e) => e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== "none"; return { open: tr.classList.contains("open"), cells: [...tr.children].filter(vis).length, total: tr.children.length, aria: tr.querySelector(".xp").getAttribute("aria-expanded"), go: vis(tr.querySelector(".xgo a")), hash: location.hash }; });
+  ok(xo.open && xo.cells === xo.total && xo.aria === "true" && xo.go && xo.hash === hashBefore, "الهاتف: السهم يفتح البطاقة كاملة ولا ينتقل", JSON.stringify(xo));
+  await noscroll("بطاقة مفتوحة"); await mp.click("tr.xc .xp"); await sleep(250); ok(await mp.evaluate(() => !document.querySelector("tr.xc").classList.contains("open")), "الهاتف: السهم يطوي البطاقة");
+  await mp.click("tr.xc .nm"); await sleep(250); ok(await mp.evaluate(() => document.querySelector("tr.xc").classList.contains("open")), "الهاتف: الضغط على الاسم يفتح البطاقة");
+  await mp.click("tr.xc .xgo a"); await sleep(900); ok(/#\/accounts\/[0-9a-f-]{36}$/.test(await mp.evaluate(() => location.hash)), "الهاتف: «فتح التفاصيل» ينتقل لصفحة التاجر");
   ok(merr.length === 0, "الهاتف: لا أخطاء JS" + (merr.length ? " — " + merr[0] : ""));
 
   ok(errs.length === 0, "لا أخطاء JS/console في الصفحة" + (errs.length ? " — " + errs.slice(0, 3).join(" | ").slice(0, 300) : ""));

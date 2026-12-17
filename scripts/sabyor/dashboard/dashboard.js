@@ -117,7 +117,9 @@
       (cfg.filters || []).map(function (f) { return '<label class="sl"><span class="vh">' + esc(f.label) + '</span><select data-flt="' + key + "|" + f.k + '"><option value="">' + esc(f.label) + "</option>" + f.opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(st[f.k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>"; }).join("") +
       '<span class="cnt">' + esc(t("{n} من {m}", { n: num(rows.length), m: num(items.length) })) + '</span><span class="sp"></span>' + (cfg.extra || "") + '<button class="btn g sm" type="button" data-a="csv" data-v="' + key + '">' + icon("dl") + "<span>" + esc(t("تصدير CSV")) + "</span></button></div>";
     var body = table(cfg.cols.map(function (c) { return c.h; }), cur.map(function (x) {
-      return "<tr" + (cfg.go ? ' class="row" tabindex="0" data-go="' + esc(cfg.go(x)) + '"' : "") + ">" + cfg.cols.map(function (c) { return "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + c.f(x) + "</td>"; }).join("") + "</tr>";
+      /* هاتف: بطاقة مطويّة (الاسم + سهم) تُفتح بالضغط؛ زر «فتح التفاصيل» داخلها يقود إلى صفحة التفاصيل. سطح المكتب لا يتأثر (.xp/.xgo مخفيان) */
+      var xc = !!cfg.go && cfg.cols.length > 3;
+      return "<tr" + (cfg.go ? ' class="row' + (xc ? " xc" : "") + '" tabindex="0" data-go="' + esc(cfg.go(x)) + '"' : "") + ">" + cfg.cols.map(function (c, i) { return "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + (xc && i === 0 ? '<span class="nm">' + c.f(x) + '</span><button class="xp" type="button" aria-expanded="false" aria-label="' + esc(t("إظهار التفاصيل")) + '">' + icon("down") + "</button>" : c.f(x)) + "</td>"; }).join("") + (xc ? '<td class="xgo"><a class="btn g sm" href="' + esc(cfg.go(x)) + '">' + esc(t("فتح التفاصيل")) + "</a></td>" : "") + "</tr>";
     }), cfg.empty);
     var pg = pages > 1 ? '<div class="pager"><button class="btn g sm" type="button" data-a="pg" data-v="' + key + "|" + (st.pg - 1) + '"' + (st.pg <= 1 ? " disabled" : "") + ">‹</button><span>" + st.pg + " / " + pages + '</span><button class="btn g sm" type="button" data-a="pg" data-v="' + key + "|" + (st.pg + 1) + '"' + (st.pg >= pages ? " disabled" : "") + ">›</button></div>" : "";
     return h + body + pg;
@@ -282,6 +284,11 @@
     if (e.target.closest("#gres a")) { var q = $("gq"); if (q) q.value = ""; }
     var el = e.target.closest("[data-a]");
     if (el) { if (el.tagName !== "INPUT") e.preventDefault(); var fn = el.tagName === "INPUT" ? null : A[el.dataset.a]; if (fn) { var r = fn(el.dataset.v, el); if (r && r.catch) r.catch(function (x) { toast(t("تعذّرت العملية"), SBD.errText(x), true); }); } return; }
+    var xr = e.target.closest("tr.xc");
+    if (xr && window.matchMedia("(max-width:700px)").matches) {   /* هاتف: الضغط على الاسم أو السهم يطوي/يفتح البطاقة ولا ينتقل؛ الانتقال عبر «فتح التفاصيل» */
+      if (!e.target.closest("a,input,select,label") && (e.target.closest("td:first-child") || e.target.closest(".xp"))) { var on = xr.classList.toggle("open"), xb = xr.querySelector(".xp"); if (xb) xb.setAttribute("aria-expanded", on ? "true" : "false"); }
+      return;
+    }
     var go = e.target.closest("[data-go]"); if (go && !e.target.closest("a,button,input,select,label")) { location.hash = go.dataset.go; return; }
     if (e.target === $("mod")) closeModal();
   });
