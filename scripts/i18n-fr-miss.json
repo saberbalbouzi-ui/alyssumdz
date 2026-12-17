@@ -3219,5 +3219,8 @@
  "في صفحات المنتجات وصفحات الهبوط": "Pages produit et pages d'atterrissage",
  "نص الزر (فارغ = النص الأصلي)": "Texte du bouton (vide = texte d'origine)",
  "زر طلب ثابت أسفل الشاشة (يظهر أثناء التمرير ويختفي عند ظهور النموذج) — في هذه الصفحة فقط": "Bouton de commande fixe en bas de l'écran (visible pendant le défilement, masqué quand le formulaire apparaît) — cette page uniquement",
- "نص الزر الثابت (فارغ = نص المتجر أو نص زر النموذج)": "Texte du bouton fixe (vide = texte de la boutique ou du bouton du formulaire)"
+ "نص الزر الثابت (فارغ = نص المتجر أو نص زر النموذج)": "Texte du bouton fixe (vide = texte de la boutique ou du bouton du formulaire)",
+ "نصوص العروض": "Textes des offres",
+ "سطر لكل نص بصيغة «العنوان: النص» — عدّل النص بعد النقطتين فقط (لا تغيّر العنوان). حذف سطر أو تركه كما هو = النص الافتراضي.": "Une ligne par texte au format « Titre : texte » — modifiez uniquement le texte après les deux-points (ne changez pas le titre). Supprimer une ligne ou la laisser telle quelle = texte par défaut.",
+ "نصوص العروض (سطر لكل نص بصيغة «العنوان: النص» — عدّل النص بعد النقطتين فقط، وفارغ = الافتراضي)": "Textes des offres (une ligne par texte au format « Titre : texte » — modifiez uniquement le texte après les deux-points ; vide = par défaut)"
 }
