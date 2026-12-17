@@ -331,6 +331,29 @@ begin
   perform pg_temp_as('anon', '{"role":"anon"}'); r := public.ruqya_fu_state(current_setting('t.p4'))::text; reset role;
   perform ck('guides: إرشاد بلا باقة (grp فارغ) يظهر لمريض الأربعة أيضاً', exists (select 1 from jsonb_array_elements(r::jsonb -> 'guides') x where x ->> 'key' = 'musk'));
   update public.ruqya_fu_guides set grp = 'jinn' where key = 'musk';
+  -- الاستماع للرقيات: يُفتح بعد الدهن بالزيت ويبقى مفتوحاً، وترتيبه بعد سورة البقرة
+  declare ut text; kk text; jj jsonb;
+  begin
+    insert into public.ruqya_fu_cases (order_id, name, pack) values ('__unlock_test__', 'اختبار الفتح', 'pack13') returning token into ut;
+    foreach kk in array array['fajr', 'azkar_am', 'honey_am', 'herb', 'duha', 'azkar_pm', 'honey_pm', 'wash'] loop
+      perform ck('فتح: تسجيل ' || kk, try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, %L, 'missed', null)$q$, ut, today, kk)) = 'OK');
+    end loop;
+    perform ck('الرقية العامة مقفلة قبل الدهن بالزيت', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_general', 'done', %L)$q$, ut, today, tdone)) = 'previous_pending');
+    perform ck('الدهن بالزيت', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'oil', 'missed', null)$q$, ut, today)) = 'OK');
+    perform pg_temp_as('anon', '{"role":"anon"}'); jj := public.ruqya_fu_state(ut); reset role;
+    perform ck('بعد الدهن: الرقية العامة مفتوحة والبقرة مفتوحة', (select (st ->> 'open')::boolean from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'ruqya_general')
+      and (select (st ->> 'open')::boolean from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'baqara'));
+    perform ck('ترتيب الرقية العامة بعد سورة البقرة', (select (st ->> 'pos')::int from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'ruqya_general') > (select (st ->> 'pos')::int from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'baqara'));
+    perform ck('القيام مقفل ما دامت البقرة والرقية لم تُحسما', not (select (st ->> 'open')::boolean from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'qiyam'));
+    perform ck('تسجيل الرقية العامة قبل البقرة مسموح', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_general', 'done', %L)$q$, ut, today, tdone)) = 'OK');
+    perform ck('القيام ما زال مقفلاً (البقرة لم تُحسم)', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'qiyam', 'missed', null)$q$, ut, today)) = 'previous_pending');
+    perform ck('تسجيل البقرة بعد الرقية', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'baqara', 'missed', null)$q$, ut, today)) = 'OK');
+    perform ck('القيام يُفتح بعد حسم البقرة والرقية', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'qiyam', 'missed', null)$q$, ut, today)) = 'OK');
+    perform pg_temp_as('anon', '{"role":"anon"}'); jj := public.ruqya_fu_state(ut); reset role;
+    perform ck('الرقية العامة تبقى مفتوحة بعد تسجيلها (تعديل الحالة ممكن)', (select (st ->> 'open')::boolean from jsonb_array_elements(jj -> 'stages') st where st ->> 'key' = 'ruqya_general')
+      and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_general', 'postponed', %L)$q$, ut, today, tdone)) = 'OK');
+    delete from public.ruqya_fu_cases where order_id = '__unlock_test__';
+  end;
 end $T$;
 select (case when ok then 'PASS' else 'FAIL' end) || '  ' || name || case when ok then '' else '   ← ' || info end as r from t_res;
 select count(*) filter (where not ok) as failed, count(*) as total, (count(*) filter (where not ok) > 0) as bad from t_res \gset
