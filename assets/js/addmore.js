@@ -12,17 +12,25 @@
 
   /** القاعدة المفعّلة (أو null) من قواعد AutoDisc */
   function rule() {
-    var rs = (typeof AutoDisc !== "undefined" && AutoDisc.rules) || [], now = Date.now(), i, r;
-    for (i = 0; i < rs.length; i++) {
+    var rs = (typeof AutoDisc !== "undefined" && AutoDisc.rules) || [], now = Date.now(), i, r, base = null, ov = window.__OCXD;
+    if (ov && ov.on === false) return null;                  // معطَّل في هذه الصفحة (إعداد عنصر «نموذج الطلب» في المطوّر)
+    for (i = 0; i < rs.length && !base; i++) {
       r = rs[i];
       if (!r || r.kind !== "extra_fixed" || r.active === false || !(Number(r.value) > 0)) continue;
       if (r.from && new Date(r.from + "T00:00:00").getTime() > now) continue;
       if (r.to && new Date(r.to + "T23:59:59").getTime() < now) continue;
-      return r;
+      base = r;
     }
-    return null;
+    if (ov && ov.on) {                                       // مفعَّل/مخصَّص لهذه الصفحة فقط: يتقدّم على إعداد المتجر (ولو كان معطّلاً فيه)
+      var pct = ov.m === "percent", v = Number(ov.v) > 0 ? Number(ov.v) : (base && (base.mode === "percent") === pct ? Number(base.value) : (pct ? 10 : 200));
+      return Object.assign({ id: "extra_pg", kind: "extra_fixed", name: "تخفيض المنتجات الإضافية", stack: true, active: true }, base || {}, { mode: pct ? "percent" : "fixed", value: v });
+    }
+    return base;
   }
-  function amount() { var r = rule(); return r ? Math.max(0, Math.round(Number(r.value) || 0)) : 0; }
+  function amount() { var r = rule(); return r ? Math.max(0, r.mode === "percent" ? Math.min(100, Number(r.value) || 0) : Math.round(Number(r.value) || 0)) : 0; }
+  /** نص قيمة التخفيض («200 دج» أو «20%») وخصم سعر واحد */
+  function lbl() { var r = rule(); return r && r.mode === "percent" ? amount() + "%" : fmtP(amount()); }
+  function offOf(pr) { var r = rule(), a = amount(); return r && r.mode === "percent" ? Math.round(pr * a / 100) : Math.min(a, pr); }
 
   /** lines: [{slug, qty, price(للوحدة)}] → {discount, per:{slug:خصم}} عبر AutoDisc نفسها */
   function calc(lines) {
@@ -83,13 +91,13 @@
   function openPicker(o) {
     if (document.getElementById("am-ov")) return false;
     css();
-    var amt = amount(), list = eligible(o.exclude), chosen = {}, prev = document.activeElement, i;
+    var list = eligible(o.exclude), chosen = {}, prev = document.activeElement, i;
     (o.selected || []).forEach(function (s) { chosen[s] = 1; });
     var inl = !!o.host, ov = document.createElement("div"); ov.id = "am-ov"; ov.className = inl ? "am-inl" : "am-ov";
     ov.innerHTML = '<div class="am-sheet" role="dialog" aria-modal="true" aria-labelledby="am-ttl">' +
-      '<div class="am-top"><div><h3 id="am-ttl">اختر منتجات إضافية</h3><p>تخفيض ' + esc(fmtP(amt)) + ' عن كل منتج إضافي</p></div><button type="button" class="am-c" aria-label="إغلاق">×</button></div>' +
+      '<div class="am-top"><div><h3 id="am-ttl">اختر منتجات إضافية</h3><p>تخفيض ' + esc(lbl()) + ' عن كل منتج إضافي</p></div><button type="button" class="am-c" aria-label="إغلاق">×</button></div>' +
       '<div class="am-grid">' + (list.length ? list.map(function (p) {
-        var pr = Number(p.price) || 0, net = Math.max(0, pr - amt), im = img(p);
+        var pr = Number(p.price) || 0, net = Math.max(0, pr - offOf(pr)), im = img(p);
         return '<button type="button" class="am-card' + (chosen[p.slug] ? " on" : "") + '" data-s="' + esc(p.slug) + '" aria-pressed="' + (chosen[p.slug] ? "true" : "false") + '">' +
           '<span class="am-k">' + (chosen[p.slug] ? "✓" : "") + '</span>' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : "") +
           '<span class="am-t">' + esc(p.title) + '</span><span class="am-p">' + esc(fmtP(net)) + '<s>' + esc(fmtP(pr)) + '</s></span></button>';
@@ -155,16 +163,16 @@
       if (picking) return;                                   // الاختيار مفتوح داخل الصندوق: لا تُعِد رسمه أثناء ذلك
       var rl = rule();
       if (!rl) { box.hidden = true; return; }
-      var amt = amount(), cur = current();
+      var cur = current();
       box.classList.toggle("on", cur.count > 0);
-      var h = '<div class="am-head"><span class="am-ttl">أضف منتجاً آخر واستفد من تخفيض ' + esc(fmtP(amt)) + ' عن كل منتج إضافي</span><button type="button" class="am-btn">' + (cur.count ? "تعديل الاختيار" : "＋ اختر المنتجات") + '</button></div>';
+      var h = '<div class="am-head"><span class="am-ttl">أضف منتجاً آخر واستفد من تخفيض ' + esc(lbl()) + ' عن كل منتج إضافي</span><button type="button" class="am-btn">' + (cur.count ? "تعديل الاختيار" : "＋ اختر المنتجات") + '</button></div>';
       if (cur.count) {
         h += '<div class="am-rows">' + cur.items.map(function (it) {
           return '<div class="am-row">' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : "") + '<span class="am-t">' + esc(it.title) + '</span>' +
             '<span class="am-p">' + esc(fmtP(it.net)) + (it.discount ? '<s>' + esc(fmtP(it.price)) + '</s>' : "") + '</span><button type="button" class="am-x" data-r="' + esc(it.slug) + '" aria-label="إزالة">×</button></div>';
         }).join("") + '</div><div class="am-sum"><div><span>المنتج الأساسي</span><span>' + esc(fmtP(cur.main)) + '</span></div>' +
           '<div><span>المنتجات الإضافية (' + cur.count + ')</span><span>' + esc(fmtP(cur.items.reduce(function (s, it) { return s + it.price; }, 0))) + '</span></div>' +
-          (cur.discount > 0 ? '<div class="am-d"><span>مجموع التخفيض (' + cur.count + ' × ' + esc(fmtP(amt)) + ')</span><span>− ' + esc(fmtP(cur.discount)) + '</span></div>' : "") +
+          (cur.discount > 0 ? '<div class="am-d"><span>مجموع التخفيض (' + cur.count + ' × ' + esc(lbl()) + ')</span><span>− ' + esc(fmtP(cur.discount)) + '</span></div>' : "") +
           '<div class="am-n"><span>مجموع المنتجات</span><span>' + esc(fmtP(cur.main + cur.net)) + '</span></div></div>';
       }
       box.innerHTML = h; box.hidden = false;
@@ -199,9 +207,9 @@
           try { toast("تمت إضافة " + list.length + " منتج إلى السلة ✓"); } catch (e2) {}
         } });
       }); }
-    var lines = items.map(function (i) { return { slug: i.slug, qty: i.qty, price: i.price }; }), r = calc(lines), amt = amount();
+    var lines = items.map(function (i) { return { slug: i.slug, qty: i.qty, price: i.price }; }), r = calc(lines);
     box.classList.toggle("on", r.discount > 0);
-    box.innerHTML = '<div class="am-head"><span class="am-ttl">أضف منتجاً آخر واستفد من تخفيض ' + esc(fmtP(amt)) + ' عن كل منتج إضافي</span><button type="button" class="am-btn">＋ اختر المنتجات</button></div>' +
+    box.innerHTML = '<div class="am-head"><span class="am-ttl">أضف منتجاً آخر واستفد من تخفيض ' + esc(lbl()) + ' عن كل منتج إضافي</span><button type="button" class="am-btn">＋ اختر المنتجات</button></div>' +
       (r.discount > 0 ? '<div class="am-sum"><div class="am-d"><span>تخفيضك الحالي</span><span>− ' + esc(fmtP(r.discount)) + '</span></div></div>' : "");
     box.hidden = false;
   }

@@ -138,5 +138,57 @@ const OUT = process.env.SHOTS || "";
   ok("بلا قاعدة extra_fixed: لا شريط ولا نافذة", (await p4.evaluate(() => !!window.AddMore)) && (await p4.locator(".am-box:not([hidden])").count()) === 0);
   await c4.close();
 
+  /* ── 5) نسبة مئوية (mode=percent) من إعدادات نموذج الطلب: الشريط والقائمة والملخص والإجمالي ── */
+  {
+    const c5 = await b.newContext({ ...devices["iPhone 13"] }), p5 = await c5.newPage(), errs5 = [];
+    p5.on("pageerror", e => errs5.push(String(e)));
+    await p5.route(/supabase\.co|script\.google\.com|\/functions\/v1\/|googletagmanager|facebook|tiktok/, r => r.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+    await p5.route(/assets\/data\/autodisc\.json/, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: "extra200", kind: "extra_fixed", mode: "percent", value: 20, stack: true, active: true, name: "x" }]) }));
+    await p5.addInitScript(() => { try { Object.defineProperty(navigator, "webdriver", { get: () => false }); } catch (e) {} });
+    await p5.goto("http://localhost:8765/order-embed.html?p=anti-acne&embed=1", { waitUntil: "load" }); await p5.waitForTimeout(2500);
+    await p5.evaluate(() => { const g = document.getElementById("acg-ov"); if (g) g.remove(); const w = document.getElementById("wilaya"); const o = [...w.options].find(x => x.value); w.value = o.value; w.dispatchEvent(new Event("change", { bubbles: true })); }); await p5.waitForTimeout(500);
+    ok("نسبة: الشريط يقول 20% عن كل منتج إضافي", /تخفيض 20% عن كل منتج إضافي/.test(await p5.locator(".am-ttl").first().innerText()), await p5.locator(".am-ttl").first().innerText());
+    const g0 = num(await p5.locator("#grand").innerText());
+    await p5.locator(".am-box .am-btn").first().click(); await p5.waitForTimeout(500);
+    const k = await p5.evaluate(() => [...document.querySelectorAll("#am-ov .am-card")].map(c => ({ s: c.dataset.s, txt: c.innerText })));
+    const pr = await p5.evaluate(arr => arr.map(s => PRODUCTS.find(x => x.slug === s).price), k.slice(0, 2).map(x => x.s));
+    ok("نسبة: سعر البطاقة بعد 20%", num(((k[0].txt.split("\n").find(t => /دج|DA/.test(t)) || "").split(/دج|DA/)[0])) === pr[0] - Math.round(pr[0] * 0.2), k[0].txt);
+    await p5.locator('#am-ov .am-card[data-s="' + k[0].s + '"]').click(); await p5.locator('#am-ov .am-card[data-s="' + k[1].s + '"]').click(); await p5.locator("#am-ov .am-ok").click(); await p5.waitForTimeout(500);
+    const sum = await p5.locator(".am-sum").innerText();
+    ok("نسبة: الملخص يعرض (2 × 20%)", /2 × 20%/.test(sum), sum);
+    const exp = Math.round(pr[0] * 0.2) + Math.round(pr[1] * 0.2), g1 = num(await p5.locator("#grand").innerText());
+    ok("نسبة: الإجمالي = السابق + المنتجين − مجموع النسب", g1 === g0 + pr[0] + pr[1] - exp, { g0, g1, pr, exp });
+    ok("نسبة: لا أخطاء JS", errs5.length === 0, errs5);
+    await c5.close();
+  }
+
+  /* ── 6) إعداد الصفحة (oc.xd من عنصر «نموذج الطلب» في المطوّر) يتقدّم على إعداد المتجر ── */
+  async function embedWith(rules, xd) {
+    const c = await b.newContext({ ...devices["iPhone 13"] }), pg = await c.newPage(), er = [];
+    pg.on("pageerror", e => er.push(String(e)));
+    await pg.route(/supabase\.co|script\.google\.com|\/functions\/v1\/|googletagmanager|facebook|tiktok/, r => r.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+    await pg.route(/assets\/data\/autodisc\.json/, r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rules) }));
+    await pg.addInitScript(() => { try { Object.defineProperty(navigator, "webdriver", { get: () => false }); } catch (e) {} });
+    await pg.goto("http://localhost:8765/order-embed.html?p=anti-acne&embed=1" + (xd ? "&oc=" + encodeURIComponent(JSON.stringify({ xd })) : ""), { waitUntil: "load" }); await pg.waitForTimeout(2500);
+    pg._c = c; pg._er = er; return pg;
+  }
+  const R200 = [{ id: "extra200", kind: "extra_fixed", value: 200, stack: true, active: true, name: "x" }];
+  { const q = await embedWith(R200, { on: false });
+    ok("الصفحة: معطّل في هذه الصفحة رغم تفعيله في المتجر", (await q.locator(".am-box:not([hidden])").count()) === 0 && (await q.evaluate(() => AddMore.amount())) === 0);
+    await q._c.close(); }
+  { const q = await embedWith([], { on: true, m: "percent", v: 25 });
+    ok("الصفحة: مفعّل لهذه الصفحة فقط (المتجر بلا قاعدة) بنسبة 25%", /تخفيض 25% عن كل منتج إضافي/.test(await q.locator(".am-ttl").first().innerText()), await q.locator(".am-ttl").first().innerText());
+    ok("الصفحة: الحساب بنسبة 25% فعلاً", await q.evaluate(() => AddMore.calc([{ slug: "a", qty: 1, price: 1000 }, { slug: "b", qty: 1, price: 800 }]).discount) === 200);
+    ok("الصفحة: لا أخطاء JS", q._er.length === 0, q._er); await q._c.close(); }
+  { const q = await embedWith(R200, { on: true, m: "percent" });
+    ok("الصفحة: تبديل النوع إلى نسبة بلا قيمة = 10% (لا تُستعمل 200 كنسبة)", await q.evaluate(() => AddMore.amount() === 10 && AddMore.calc([{ slug: "a", qty: 1, price: 1000 }, { slug: "b", qty: 1, price: 800 }]).discount === 80));
+    await q._c.close(); }
+  { const q = await embedWith(R200, { on: true, m: "fixed", v: 350 });
+    ok("الصفحة: مبلغ 350 يتقدّم على 200 للمتجر", await q.evaluate(() => AddMore.amount() === 350 && AddMore.calc([{ slug: "a", qty: 1, price: 1000 }, { slug: "b", qty: 1, price: 800 }]).discount === 350));
+    await q._c.close(); }
+  { const q = await embedWith(R200, null);
+    ok("بلا إعداد للصفحة: يبقى إعداد المتجر 200", await q.evaluate(() => AddMore.amount()) === 200);
+    await q._c.close(); }
+
   console.log(`\nPASS=${pass} FAIL=${fail}`); await b.close(); process.exit(fail ? 1 : 0);
 })();

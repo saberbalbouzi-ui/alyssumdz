@@ -1030,12 +1030,13 @@ const AutoDisc = {
   rules: [], loaded: false,
   /* «تخفيض المنتجات الإضافية» (extra_fixed): المنتج الأول بسعره الكامل، وكل منتج مختلف بعده ينقص rule.value (لا يتجاوز سعر بنده)؛ تكرار نفس المنتج بكميات ليس «منتجاً إضافياً»؛ بنود Order Bump (up) خارج الحساب */
   extraLines(items, rule) {
-    const seen = new Set(), out = [], val = Math.max(0, Math.round(Number(rule && rule.value) || 0));
+    const seen = new Set(), out = [], pct = !!rule && rule.mode === "percent", val = pct ? Math.min(100, Math.max(0, Number(rule && rule.value) || 0)) : Math.max(0, Math.round(Number(rule && rule.value) || 0));
     (Array.isArray(items) ? items : []).forEach(it => {
       const slug = String(it.slug || ""), qty = Math.max(0, Math.floor(Number(it.qty) || 0));
       if (!slug || !qty || it.up || seen.has(slug)) return;
       seen.add(slug);
-      if (seen.size > 1) out.push({ slug, discount: Math.min(val, Math.round(qty * Math.max(0, Number(it.price) || 0))) });
+      const line = Math.round(qty * Math.max(0, Number(it.price) || 0));
+      if (seen.size > 1) out.push({ slug, discount: pct ? Math.round(line * val / 100) : Math.min(val, line) });
     });
     return out;
   },
@@ -2477,6 +2478,7 @@ const PhoneDZ = {
   /* إعدادات نموذج الطلب القادمة من عنصر «نموذج الطلب» في مطوّر الصفحات (متغيّر oc): ألوان وعنوان ونص الزر */
   let oc = null; try{ const m = location.search.match(/[?&]oc=([^&]+)/); if(m) oc = JSON.parse(decodeURIComponent(m[1])); }catch(e){}
   if(oc && typeof oc === "object"){
+    if(oc.xd && typeof oc.xd === "object") window.__OCXD = oc.xd;      /* تخفيض المنتجات الإضافية لهذه الصفحة فقط (يتقدّم على إعداد المتجر؛ يقرؤه addmore.js) */
     if(oc.sc === "zones") __OCSC = "zones"; else if(oc.sc === "def") __OCSC = "";
     else if(oc.sc === "free"){ const nn = v=>(v === undefined || v === null || v === "" || isNaN(Number(v)) || Number(v) < 0) ? null : Math.round(Number(v)); __OCSC = "free"; __OCPF = { home:nn(oc.sh), stop:nn(oc.ss) }; }      /* سعر حر ثابت لهذه الصفحة فقط */
     else if(typeof oc.sc === "string" && /^[a-z0-9_]{2,24}$/i.test(oc.sc)) __OCSC = oc.sc;      /* مفتاح شركة توصيل (تعريفتها من ship-co.json) لهذه الصفحة فقط */
