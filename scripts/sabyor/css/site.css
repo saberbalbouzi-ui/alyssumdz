@@ -189,8 +189,8 @@ details.dt[open] .pl svg{transform:rotate(45deg)}
 @media(max-width:900px){.show{grid-template-columns:1fr}.shows>li:nth-child(even) .shot{order:0}}
 /* approach */
 .proc-fig{position:relative;margin:0 0 clamp(18px,3vw,34px);border-radius:22px;overflow:hidden;border:1px solid var(--line2);background:#0b0e0c}
-.proc-fig img{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover}
-[dir=rtl] .proc-fig img{transform:scaleX(-1)}
+.proc-fig img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover}
+[dir=ltr] .proc-fig img{transform:scaleX(-1)}   /* الصورة مرسومة لاتجاه RTL (العدسة = المرحلة 1 يميناً)؛ تُقلب في الصفحات LTR فتبقى المرحلة 1 يساراً */
 .proc-fig .pn{position:absolute;inset-block-start:.8rem;inset-inline-start:var(--p);margin-inline-start:-17px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--limeInk);font:700 .8rem/1 var(--ff-mono)}
 @media(max-width:620px){.proc-fig .pn{display:none}}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
