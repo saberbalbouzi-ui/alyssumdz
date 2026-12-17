@@ -36,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(!(await pg.evaluate(() => localStorage.getItem("sabyor_admin_session"))), "رفض غير المدير لا يترك جلسة محفوظة");
   await login("admin@sabyor.test", creds.password); await pg.waitForSelector("#app", { timeout: 8000 }); await sleep(900);
   ok(/admin@sabyor\.test/.test(await pg.textContent(".amb")), "دخول المدير: يفتح اللوحة ويعرض بريده في قائمة الحساب");
-  ok((await pg.locator(".sb .nv").count()) === 12, "القائمة الجانبية: 12 قسماً");
+  ok((await pg.locator(".sb .nv").count()) === 10, "القائمة الجانبية: 10 أقسام (API والخدمات صارت داخل بطاقة التاجر)");
   ok(await pg.evaluate(() => document.documentElement.dir === "rtl" && document.documentElement.lang === "ar"), "الاتجاه الافتراضي RTL والعربية");
 
   // ── 2) نظرة عامة: جداول انتباه لا بطاقات أرقام ولا مخططات ──
@@ -49,7 +49,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ── 3) التجار: قائمة + بحث + تصفية + تصدير + صفحة تفاصيل ──
   await go("accounts"); ok(await rows() === +sql("select count(*) from saas_customers"), "التجار: كل التجار معروضون");
-  ok((await pg.locator("#view thead th").allTextContents()).length === 9, "التجار: 9 أعمدة (الاسم، البريد، الهاتف، المعرّف، التسجيل، الحالة، الباقة، المواقع، الرصيد)");
+  ok((await pg.locator("#view thead th").allTextContents()).length === 6, "التجار: 6 أعمدة (الاسم، البريد، الهاتف، التسجيل، الحالة، المواقع)");
   await pg.fill("[data-q=accounts]", "النخيل"); await sleep(700); ok(await rows() === 1, "التجار: البحث يصفّي");
   await pg.fill("[data-q=accounts]", ""); await sleep(600);
   await pg.selectOption("[data-flt='accounts|status']", "suspended"); await sleep(500); ok(await rows() === +sql("select count(*) from saas_customers where status='suspended'"), "التجار: مرشّح الحالة");
@@ -67,7 +67,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await pg.click("[data-a=cust-status]"); await yes(); ok(sql("select status from saas_customers where email='nakhil@merchant.test'") === "suspended", "التاجر: إيقاف الحساب بعد تأكيد");
   ok(sql("select count(*) from saas_customers where email='nakhil@merchant.test'") === "1" && sql("select count(*) from saas_sites where customer_id='" + nk + "'") === "2", "التاجر: الإيقاف لا يحذف الحساب ولا مواقعه");
   await pg.click("[data-a=cust-status]"); await yes(); ok(sql("select status from saas_customers where email='nakhil@merchant.test'") === "active", "التاجر: إعادة التفعيل");
-  await pg.locator("[data-a=topup]").first().click(); await pg.fill("#mbox [data-f=tx]", "40"); await pg.fill("#mbox [data-f=im]", "7"); const sidTop = await pg.getAttribute("#mbox [data-a=topup-do]", "data-v"); const before = sql("select ai_text_left||'|'||ai_image_left from saas_sites where id='" + sidTop + "'");
+  await pg.locator("details.sx > summary").first().click(); await pg.locator("details.sx [data-a=topup]").first().click(); await pg.fill("#mbox [data-f=tx]", "40"); await pg.fill("#mbox [data-f=im]", "7"); const sidTop = await pg.getAttribute("#mbox [data-a=topup-do]", "data-v"); const before = sql("select ai_text_left||'|'||ai_image_left from saas_sites where id='" + sidTop + "'");
   await pg.click("[data-a=topup-do]"); await yes(); const after = sql("select ai_text_left||'|'||ai_image_left from saas_sites where id='" + sidTop + "'");
   ok(+after.split("|")[0] === +before.split("|")[0] + 40 && +after.split("|")[1] === +before.split("|")[1] + 7, "التاجر: شحن رصيد الذكاء من صفحته (بعد تأكيد)");
   await go("accounts"); await pg.click("[data-a=cust-new]"); await pg.fill("#mbox [data-f=name]", "تاجر أنشأه الاختبار"); await pg.fill("#mbox [data-f=email]", "created@merchant.test"); await pg.selectOption("#mbox [data-f=plan]", "starter"); await pg.click("[data-a=cust-create]"); await sleep(1100);
@@ -78,7 +78,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await go("sites"); ok(await rows() === +sql("select count(*) from saas_sites"), "المواقع: كل المواقع معروضة");
   await pg.selectOption("[data-flt='sites|status']", "requested"); await sleep(500); ok(await rows() === +sql("select count(*) from saas_sites where status='requested'"), "المواقع: مرشّح الحالة");
   await pg.selectOption("[data-flt='sites|status']", ""); await shot("05-sites");
-  await go("sites/domains"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted'"), "النطاقات: تبويب النطاقات يعرض المواقع ونطاقاتها"); await shot("06-domains");
+  await go("sites/domains"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted' and domain_mode='own'"), "النطاقات: تبويب النطاقات يعرض المواقع ذات النطاق المستقل فقط"); await shot("06-domains");
   await go("sites"); await pg.click("[data-a=site-new]"); await pg.selectOption("#mbox [data-f=customer_id]", { label: "تاجر أنشأه الاختبار" }); await pg.fill("#mbox [data-f=name]", "متجر الاختبار الجديد"); await pg.fill("#mbox [data-f=sub]", "Bad Name");
   await pg.click("[data-a=site-create]"); await sleep(600); ok(sql("select count(*) from saas_sites where name='متجر الاختبار الجديد'") === "0", "الموقع: عنوان غير لاتيني/غير صالح يُرفض قبل الإرسال");
   await pg.fill("#mbox [data-f=sub]", "test-new"); await pg.selectOption("#mbox [data-f=plan]", "starter"); await pg.click("[data-a=site-create]"); await sleep(1100);
@@ -99,9 +99,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(tok1 && tok1 !== tok0, "API: تدوير الرمز يغيّره في القاعدة");
 
   // ── 5) الاشتراكات والباقات ──
-  await go("subscriptions"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted'"), "الاشتراكات: المواقع غير المحذوفة");
-  await pg.fill("[data-q=subs]", "أحذية"); await sleep(600); await pg.click("[data-a=renew][data-v$='|30']"); await yes();
-  const e1 = sql("select (sub_ends_at::date - now()::date) from saas_sites where sub='amal-shoes'"); ok(+e1 >= 29 && +e1 <= 31, "الاشتراكات: تمديد +30 يوماً من اليوم (" + e1 + " يوماً متبقياً)");
+  await go("subscriptions"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted' and sub_ends_at < now() + interval '30 days'"), "الاشتراكات: طابور التجديد فقط (منتهٍ أو خلال 30 يوماً)");
+  await pg.fill("[data-q=subs]", "الشروق"); await sleep(600); await pg.click("[data-a=renew][data-v$='|30']"); await yes();
+  const e1 = sql("select (sub_ends_at::date - now()::date) from saas_sites where name='مكتبة الشروق'"); ok(+e1 >= 29 && +e1 <= 31, "الاشتراكات: تمديد +30 يوماً من اليوم (" + e1 + " يوماً متبقياً)");
   await go("subscriptions/plans"); ok(await rows() === +sql("select count(*) from saas_plans"), "الباقات: كل الباقات معروضة"); await shot("08-plans");
   await pg.click("tbody tr:has-text('Starter')"); await sleep(900); await pg.fill("[data-form=plan] [data-f=price]", "1500"); await pg.fill("[data-form=plan] [data-f=max_sites]", "4"); await pg.fill("[data-form=feat] [data-f=products]", "300");
   await pg.click("[data-a=plan-save]"); await sleep(900);
@@ -113,14 +113,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await go("subscriptions/plan/pro"); await pg.click("[data-a=plan-del]"); await sleep(700); ok(sql("select count(*) from saas_plans where plan='pro'") === "1", "الباقة: باقة عليها مواقع لا تُحذف");
 
   // ── 6) المحافظ والفوترة ──
-  await go("wallets"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted'"), "المحافظ: رصيد كل موقع"); await go("wallets/money"); ok(/غير مدعوم/.test(await pg.textContent("#view")) && (await rows()) === 0, "الفوترة المالية: تُعلن غير مدعومة ولا بيانات وهمية");
+  await go("wallets"); ok(await rows() === +sql("select count(*) from saas_ai_usage"), "الفوترة والاستهلاك: سجل الاستهلاك هو الافتراضي (لا قائمة أرصدة مكرّرة)"); await go("wallets/money"); ok(/غير مدعوم/.test(await pg.textContent("#view")) && (await rows()) === 0, "الفوترة المالية: تُعلن غير مدعومة ولا بيانات وهمية");
   await go("wallets/billing"); const bt = +sql("select count(*) from saas_tickets where kind='billing'"); ok(await rows() === bt, "الفوترة: تذاكر الفوترة (" + bt + ")");
   if (bt) { const o = sql("select id from saas_tickets where kind='billing' and status not in ('resolved','rejected') limit 1"); await pg.click("[data-a=tk-resolve][data-v='" + o + "']"); await yes(); ok(sql("select status from saas_tickets where id='" + o + "'") === "resolved", "الفوترة: إغلاق تذكرة بعد تأكيد"); }
 
-  // ── 7) API والخدمات ──
-  await go("api"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted'"), "API: كل المواقع");
-  await go("services"); const sv0 = sql("select coalesce(services->>'order_confirm','false') from saas_sites where sub='nakhil'"); await pg.locator("tr:has(td.b:text-is('متجر النخيل')) .sw").first().click(); await sleep(900);
-  ok(sql("select coalesce(services->>'order_confirm','false') from saas_sites where sub='nakhil'") !== sv0, "الخدمات: مفتاح التبديل يُحفظ فوراً في القاعدة");
+  // ── 7) إعدادات الموقع داخل بطاقة التاجر (API والخدمات والرصيد) ──
+  await pg.evaluate(x => { location.hash = x; }, "#/accounts/" + cid("nakhil@merchant.test")); await sleep(1100);
+  ok(await pg.locator("details.sx").count() === 2 && await pg.locator("details.sx[open]").count() === 0, "بطاقة التاجر: كل موقع في كتلة قابلة للطيّ ومطويّة افتراضياً");
+  ok(!(await pg.locator("details.sx .sbox").first().isVisible()), "بطاقة التاجر: إعدادات الموقع مخفيّة قبل الفتح");
+  await pg.locator("details.sx > summary").first().click(); await sleep(300);
+  const sidA = await pg.evaluate(() => document.querySelector("details.sx .sbox").dataset.site), sidB = await pg.evaluate(() => document.querySelectorAll("details.sx .sbox")[1].dataset.site);
+  const svA0 = sql("select coalesce(services->>'order_confirm','false') from saas_sites where id='" + sidA + "'"), svB0 = sql("select coalesce(services->>'order_confirm','false') from saas_sites where id='" + sidB + "'");
+  await pg.locator("details.sx").first().locator(".tgl:has([data-f=svc_order_confirm]) .sw").click(); await pg.locator("details.sx").first().locator("[data-a=site-save]").click(); await sleep(1000);
+  ok(sql("select coalesce(services->>'order_confirm','false') from saas_sites where id='" + sidA + "'") !== svA0 && sql("select coalesce(services->>'order_confirm','false') from saas_sites where id='" + sidB + "'") === svB0, "بطاقة التاجر: تبديل خدمة موقع يُحفظ له وحده (الموقع الآخر لم يتأثر)");
+  ok(await pg.locator("details.sx").first().locator("[data-a=reveal],[data-a=rotate],[data-a=topup]").count() === 3, "بطاقة التاجر: رمز API (إظهار/تدوير) وشحن الرصيد داخل كتلة الموقع");
 
   // ── 8) الإشعارات ──
   await go("notices"); ok(await rows() === +sql("select count(*) from saas_outbox"), "الإشعارات: كل رسائل الصندوق");

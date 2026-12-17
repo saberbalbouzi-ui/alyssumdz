@@ -26,15 +26,16 @@
           SBD.note(esc(t("حد المواقع يُفرض في الخادم عند إنشاء الموقع. بقية الحقول (الخدمات المتاحة، حدود التخزين والمنتجات) تعريفية وتُحفظ ولا تُفرض بعد.")));
       }
       if (tab === "history") return h + V.subscriptions.history();
-      var rows = S.si.filter(function (s) { return s.status !== "deleted"; });
-      var c2 = [{ h: t("التاجر"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); }, cls: "b" }, { h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; } },
-        { h: t("الباقة"), f: function (s) { return esc(SBD.planLabel(s.plan)); }, c: function (s) { return s.plan; } }, { h: t("البداية"), f: function (s) { return SBD.fday(s.activated_at || s.created_at); }, c: function (s) { return s.activated_at || s.created_at; } },
-        { h: t("الانتهاء"), f: function (s) { return SBD.fday(s.sub_ends_at); }, c: function (s) { return s.sub_ends_at; } }, { h: t("التمديد حتى"), f: function (s) { return SBD.fday(s.extended_until); }, c: function (s) { return s.extended_until; } },
+            var rows = S.si.filter(function (s) { return s.status !== "deleted" && s.sub_ends_at && new Date(s.sub_ends_at).getTime() < Date.now() + 30 * 864e5; });   // طابور التجديد: منتهٍ أو ينتهي خلال 30 يوماً (باقي الإعدادات داخل بطاقة كل تاجر)
+      var left = function (s) { if (!s.sub_ends_at) return null; return Math.ceil((new Date(s.sub_ends_at).getTime() - Date.now()) / 86400000); };
+      var c2 = [{ h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" },
+        { h: t("الباقة"), f: function (s) { return esc(SBD.planLabel(s.plan)); }, c: function (s) { return s.plan; } },
+        { h: t("الانتهاء"), f: function (s) { return SBD.fday(s.sub_ends_at); }, c: function (s) { return s.sub_ends_at; } },
+        { h: t("المتبقي"), f: function (s) { var d = left(s); return d == null ? "—" : (d < 0 ? SBD.pill(t("منتهٍ"), "bad") : (d <= 7 ? SBD.pill(t("{n} يوم", { n: SBD.num(d) }), "warn") : t("{n} يوم", { n: SBD.num(d) }))); }, c: function (s) { var d = left(s); return d == null ? "" : d; } },
         { h: t("الحالة"), f: function (s) { return SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status); }, c: function (s) { return s.status; } },
         { h: t("تجديد"), f: function (s) { return '<button class="btn g sm" type="button" data-a="renew" data-v="' + esc(s.id) + '|30">+30</button> <button class="btn g sm" type="button" data-a="renew" data-v="' + esc(s.id) + '|90">+90</button>'; }, c: function () { return ""; } }];
-      return h + SBD.list("subs", rows, { cols: c2, q: function (s) { return [s.name, SBD.custName(s.customer_id)].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "subscriptions", ph: t("بحث بالتاجر أو الموقع…"), empty: t("لا اشتراكات"),
-        filters: [{ k: "plan", label: t("كل الباقات"), opts: SBD.planOpts(), test: function (s, v) { return s.plan === v; } }, { k: "st", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_SITE), test: function (s, v) { return s.status === v; } },
-          { k: "soon", label: t("الانتهاء"), opts: [["7", t("خلال 7 أيام")], ["30", t("خلال 30 يوماً")]], test: function (s, v) { return s.sub_ends_at && new Date(s.sub_ends_at) < new Date(Date.now() + (+v) * 864e5); } }] });
+      return h + SBD.list("subs", rows, { cols: c2, q: function (s) { return [s.name, SBD.custName(s.customer_id)].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "subscriptions", ph: t("بحث بالتاجر أو الموقع…"), empty: t("لا اشتراكات تنتهي قريباً"), sort: function (a, b) { var x = a.sub_ends_at ? new Date(a.sub_ends_at).getTime() : Infinity, y = b.sub_ends_at ? new Date(b.sub_ends_at).getTime() : Infinity; return x - y; },
+        filters: [{ k: "plan", label: t("كل الباقات"), opts: SBD.planOpts(), test: function (s, v) { return s.plan === v; } }, { k: "st", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_SITE), test: function (s, v) { return s.status === v; } }, { k: "soon", label: t("الانتهاء"), opts: [["7", t("خلال 7 أيام")]], test: function (s, v) { return s.sub_ends_at && new Date(s.sub_ends_at) < new Date(Date.now() + (+v) * 864e5); } }] });
     },
     plan: function (key) {
       var t = SBD.t, esc = SBD.esc, f = SBD.field, S = SBD.S, p = null; S.pl.forEach(function (x) { if (x.plan === key) p = x; });
@@ -88,11 +89,11 @@
     title: SBD.T("المحافظ والفوترة"),
     load: async function () { await SBD.loadCore(); await SBD.loadRel(["usage", "tickets"]); },
     render: function (cur) {
-      var t = SBD.t, esc = SBD.esc, S = SBD.S, tab = cur.a === "usage" || cur.a === "billing" || cur.a === "money" ? cur.a : "";
-      var h = SBD.head(esc(t("المحافظ والفوترة")), esc(t("أرصدة الذكاء لكل موقع وسجل استهلاكها، وتذاكر الفوترة.")), "") +
-        SBD.tabs("wallets", [["", t("الأرصدة"), "wallet"], ["usage", t("سجل الاستهلاك"), "pulse"], ["billing", t("الفوترة والتذاكر"), "card"], ["money", t("المدفوعات والفواتير"), "info"]], tab);
+      var t = SBD.t, esc = SBD.esc, S = SBD.S, tab = cur.a === "billing" || cur.a === "money" ? cur.a : "";
+      var h = SBD.head(esc(t("المحافظ والفوترة")), esc(t("سجل استهلاك الذكاء وتذاكر الفوترة. أرصدة كل موقع وشحنها داخل بطاقة تاجره.")), "") +
+        SBD.tabs("wallets", [["", t("سجل الاستهلاك"), "pulse"], ["billing", t("الفوترة والتذاكر"), "card"], ["money", t("المدفوعات والفواتير"), "info"]], tab);
       if (tab === "money") return h + SBD.note("<b>" + esc(t("غير مدعوم حالياً:")) + "</b> " + esc(t("لا توجد في قاعدة البيانات جداول للفواتير أو المدفوعات أو طرق الدفع أو الاسترداد، ولا خدمة محفظة مالية متصلة. لن تُعرض هنا بيانات وهمية؛ يلزم قرار تصميم وربط خدمة دفع قبل بنائها.")));
-      if (tab === "usage") {
+      if (tab === "") {
         var rows = SBD.rel.usage, cols = [{ h: t("الوقت"), f: function (u) { return esc(SBD.fmt(u.at)); }, c: function (u) { return u.at; } }, { h: t("الموقع"), f: function (u) { return esc(SBD.siteName(u.site_id)); }, c: function (u) { return SBD.siteName(u.site_id); }, cls: "b" }, { h: t("النوع"), f: function (u) { return esc(u.kind); }, c: function (u) { return u.kind; } }, { h: t("النتيجة"), f: function (u) { return SBD.pill(u.ok ? t("نجح") : t("فشل"), u.ok ? "ok" : "bad"); }, c: function (u) { return u.ok; } }];
         return h + SBD.list("usage", rows, { cols: cols, q: function (u) { return [SBD.siteName(u.site_id), u.kind].join(" "); }, file: "ai-usage", empty: t("لا استهلاك مسجّل"), filters: [{ k: "ok", label: t("كل النتائج"), opts: [["1", t("نجح")], ["0", t("فشل")]], test: function (u, v) { return String(+u.ok) === v; } }] });
       }
@@ -100,10 +101,6 @@
         var tk = SBD.rel.tickets.filter(function (x) { return x.kind === "billing"; }), c2 = [{ h: t("الرقم"), f: function (x) { return "#" + esc(x.num); }, c: function (x) { return x.num; } }, { h: t("الموقع"), f: function (x) { return esc(SBD.siteName(x.site_id)); }, c: function (x) { return SBD.siteName(x.site_id); }, cls: "b" }, { h: t("الموضوع"), f: function (x) { return esc(x.subject); }, c: function (x) { return x.subject; } }, { h: t("الحالة"), f: function (x) { return esc(SBD.lbl(SBD.ST_TK, x.status)); }, c: function (x) { return x.status; } }, { h: t("التاريخ"), f: function (x) { return esc(SBD.fday(x.created_at)); }, c: function (x) { return x.created_at; } }, { h: "", f: function (x) { return (x.status === "resolved" || x.status === "rejected") ? "" : '<button class="btn g sm" type="button" data-a="tk-resolve" data-v="' + esc(x.id) + '">' + esc(t("إغلاق")) + "</button>"; }, c: function () { return ""; } }];
         return h + SBD.list("billing", tk, { cols: c2, q: function (x) { return [x.subject, SBD.siteName(x.site_id), x.num].join(" "); }, file: "billing-tickets", empty: t("لا تذاكر فوترة"), filters: [{ k: "st", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_TK), test: function (x, v) { return x.status === v; } }] });
       }
-      var cols = [{ h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" }, { h: t("التاجر"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); } }, { h: t("رصيد نصوص"), f: function (s) { return SBD.num(s.ai_text_left); }, c: function (s) { return s.ai_text_left; } }, { h: t("رصيد صور"), f: function (s) { return SBD.num(s.ai_image_left); }, c: function (s) { return s.ai_image_left; } },
-        { h: t("المستهلك (آخر الاستخدامات المسجّلة)"), f: function (s) { return SBD.num(SBD.rel.usage.filter(function (u) { return u.site_id === s.id && u.ok; }).length); }, c: function (s) { return SBD.rel.usage.filter(function (u) { return u.site_id === s.id && u.ok; }).length; } },
-        { h: "", f: function (s) { return '<button class="btn g sm" type="button" data-a="topup" data-v="' + esc(s.id) + '">' + esc(t("شحن رصيد")) + "</button>"; }, c: function () { return ""; } }];
-      return h + SBD.list("wallets", S.si.filter(function (s) { return s.status !== "deleted"; }), { cols: cols, q: function (s) { return [s.name, SBD.custName(s.customer_id)].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "wallets", empty: t("لا مواقع") });
     }
   };
   A["tk-resolve"] = async function (id) {
@@ -111,36 +108,6 @@
     await SBD.db.upd("saas_tickets", "id", id, { status: "resolved", resolved_at: new Date().toISOString(), admin_read: true }); await SBD.loadRel(["tickets"]); SBD.draw(); SBD.refreshBell(); SBD.toast(SBD.t("أُغلقت التذكرة"));
   };
 
-  /* ───── إدارة API ───── */
-  V.api = {
-    title: SBD.T("إدارة API"),
-    load: async function () { await SBD.loadCore(); await SBD.loadRel(["usage"]); },
-    render: function () {
-      var t = SBD.t, esc = SBD.esc, S = SBD.S;
-      var cols = [{ h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" }, { h: t("التاجر"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); } },
-        { h: t("وضع API"), f: function (s) { return esc(SBD.lbl(SBD.APIM, s.api_mode)); }, c: function (s) { return s.api_mode; } }, { h: t("الرمز"), f: function (s) { return SBD.ltr(s.api_token ? "••••" + String(s.api_token).slice(-4) : "—"); }, c: function () { return ""; } },
-        { h: t("استهلاك 30 يوماً (ناجح)"), f: function (s) { return SBD.num(SBD.rel.usage.filter(function (u) { return u.site_id === s.id && u.ok && new Date(u.at) > new Date(Date.now() - 30 * 864e5); }).length); }, c: function (s) { return SBD.rel.usage.filter(function (u) { return u.site_id === s.id && u.ok; }).length; } },
-        { h: t("حالة الاتصال"), f: function (s) { return s.last_seen ? SBD.pill(t("شوهد {d}", { d: SBD.fday(s.last_seen) }), "ok") : SBD.pill(t("لم يتصل"), ""); }, c: function (s) { return s.last_seen; } },
-        { h: "", f: function (s) { return '<button class="btn g sm" type="button" data-a="reveal" data-v="' + esc(s.id) + '">' + esc(t("إظهار")) + '</button> <button class="btn g sm" type="button" data-a="rotate" data-v="' + esc(s.id) + '">' + esc(t("تدوير")) + "</button>"; }, c: function () { return ""; } }];
-      return SBD.head(esc(t("إدارة API")), esc(t("رموز وصول المواقع إلى الخدمات الذكية ووضعها واستهلاكها.")), "") +
-        SBD.list("api", S.si.filter(function (s) { return s.status !== "deleted"; }), { cols: cols, q: function (s) { return [s.name, SBD.custName(s.customer_id)].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "api", empty: t("لا مواقع"), filters: [{ k: "mode", label: t("كل الأوضاع"), opts: SBD.opts(SBD.APIM), test: function (s, v) { return s.api_mode === v; } }] }) +
-        SBD.note(esc(t("المفاتيح بصلاحيات تفصيلية وحدود طلبات لكل مفتاح غير مدعومة في النموذج الحالي: لكل موقع رمز واحد ووضع (مشترك/خاص/متوقف) ورصيد.")));
-    }
-  };
-
-  /* ───── الخدمات والإضافات ───── */
-  V.services = {
-    title: SBD.T("الخدمات والإضافات"),
-    load: function () { return SBD.loadCore(); },
-    render: function () {
-      var t = SBD.t, esc = SBD.esc, S = SBD.S, sites = S.si.filter(function (s) { return s.status !== "deleted"; });
-      var cols = [{ h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" }, { h: t("التاجر"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); } }]
-        .concat(SVC.map(function (x) { return { h: t(x[1]), f: function (s) { return '<label class="tgl inl"><input type="checkbox" data-a="svc" data-v="' + esc(s.id) + "|" + x[0] + '"' + ((s.services || {})[x[0]] ? " checked" : "") + '><i class="sw" aria-hidden="true"></i></label>'; }, c: function (s) { return (s.services || {})[x[0]] ? "1" : "0"; } }; }));
-      return SBD.head(esc(t("الخدمات والإضافات")), esc(t("تفعيل وتعطيل الخدمات لكل موقع. التغيير يُحفظ فوراً.")), "") +
-        SBD.list("services", sites, { cols: cols, q: function (s) { return [s.name, SBD.custName(s.customer_id)].join(" "); }, file: "services", empty: t("لا مواقع") }) +
-        SBD.note(esc(t("المفتاح الوحيد المعرَّف حالياً في المنصة هو «تأكيد الطلبات التلقائي». كتالوج إضافات أوسع وحدود استخدام لكل خدمة غير موجودين بعد في النظام.")));
-    }
-  };
   document.addEventListener("change", async function (e) {
     var el = e.target; if (!el.dataset || el.dataset.a !== "svc") return;
     var p = el.dataset.v.split("|"), s = SBD.byId(SBD.S.si, p[0]), sv = Object.assign({}, s.services || {}); sv[p[1]] = el.checked;

@@ -55,16 +55,13 @@
         { h: t("الاسم"), f: function (c) { return esc(c.name); }, c: function (c) { return c.name; }, cls: "b" },
         { h: t("البريد"), f: function (c) { return SBD.ltr(c.email || "—"); }, c: function (c) { return c.email; } },
         { h: t("الهاتف"), f: function (c) { return SBD.ltr(c.phone || "—"); }, c: function (c) { return c.phone; } },
-        { h: t("المعرّف"), f: function (c) { return SBD.ltr(c.handle || SBD.short(c.id)); }, c: function (c) { return c.handle || c.id; } },
         { h: t("تاريخ التسجيل"), f: function (c) { return SBD.fday(c.created_at); }, c: function (c) { return c.created_at; } },
         { h: t("الحالة"), f: function (c) { return SBD.statusPill(SBD.ST_CUST, SBD.CL_CUST, c.status); }, c: function (c) { return c.status; } },
-        { h: t("الباقة"), f: function (c) { return esc(SBD.planLabel(c.plan)); }, c: function (c) { return c.plan; } },
-        { h: t("المواقع"), f: function (c) { return SBD.num(SBD.siteCount(c.id)); }, c: function (c) { return SBD.siteCount(c.id); } },
-        { h: t("رصيد الذكاء (نص/صورة)"), f: function (c) { var x = SBD.credits(c.id); return x.t + " / " + x.i; }, c: function (c) { var x = SBD.credits(c.id); return x.t + "/" + x.i; } }
+        { h: t("المواقع"), f: function (c) { return SBD.num(SBD.siteCount(c.id)); }, c: function (c) { return SBD.siteCount(c.id); } }
       ];
-      return SBD.head(esc(t("التجار والحسابات")), esc(t("إدارة حسابات التجار ومواقعهم ورصيدهم. الحذف غير مدعوم: يُوقَف الحساب فقط حفاظاً على الطلبات والسجلات.")), acts) +
+      return SBD.head(esc(t("التجار والحسابات")), esc(t("أصحاب الحسابات: بيانات التواصل والحالة وعدد المواقع. الحذف غير مدعوم: يُوقَف الحساب فقط حفاظاً على الطلبات والسجلات.")), acts) +
         SBD.list("accounts", S.cu, { cols: cols, q: function (c) { return [c.name, c.email, c.phone, c.handle, c.id].join(" "); }, ph: t("بحث بالاسم أو البريد أو الهاتف أو المعرّف…"), go: function (c) { return "#/accounts/" + c.id; }, file: "accounts", empty: t("لا تجار بعد"),
-          filters: [{ k: "status", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_CUST), test: function (c, v) { return c.status === v; } }, { k: "plan", label: t("كل الباقات"), opts: SBD.planOpts(), test: function (c, v) { return c.plan === v; } }] });
+          filters: [{ k: "status", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_CUST), test: function (c, v) { return c.status === v; } }] });
     },
     detail: function (id) {
       var t = SBD.t, esc = SBD.esc, S = SBD.S, c = SBD.byId(S.cu, id);
@@ -76,11 +73,12 @@
       var acts = '<button class="btn g" type="button" data-a="cust-status" data-v="' + esc(c.id) + "|" + (susp ? "active" : "suspended") + '">' + esc(susp ? t("إعادة تفعيل الحساب") : t("إيقاف الحساب")) + "</button>";
       var h = SBD.head(esc(c.name) + " " + SBD.statusPill(SBD.ST_CUST, SBD.CL_CUST, c.status), esc(t("المعرّف")) + " " + SBD.ltr(c.handle || SBD.short(c.id)) + " · " + esc(t("سُجّل")) + " " + esc(SBD.fday(c.created_at)), acts, ["#/accounts", t("التجار والحسابات")]);
       h += '<div class="g2">' + SBD.card(t("بيانات الحساب"), "users", custForm(c) + '<div class="act"><button class="btn" type="button" data-a="cust-save" data-v="' + esc(c.id) + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ التعديلات")) + "</span></button></div>", { form: "cust" });
-      var sr = sites.map(function (s) { return '<tr class="row" tabindex="0" data-go="#/sites/' + esc(s.id) + '"><td class="b">' + esc(s.name) + "</td><td>" + SBD.ltr(SBD.hostOf(s) || "—") + "</td><td>" + SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status) + "</td><td>" + SBD.fday(s.sub_ends_at) + "</td></tr>"; });
-      h += SBD.card(t("مواقع التاجر") + " (" + sites.length + ")", "globe", SBD.table([t("الموقع"), t("العنوان"), t("الحالة"), t("ينتهي")], sr, t("لا مواقع لهذا التاجر")) + '<div class="act"><button class="btn g sm" type="button" data-a="site-new" data-v="' + esc(c.id) + '">' + SBD.icon("plus") + "<span>" + esc(t("موقع جديد لهذا التاجر")) + "</span></button></div>") + "</div>";
-      var cr = sites.map(function (s) { return '<tr><td class="b">' + esc(s.name) + "</td><td>" + SBD.num(s.ai_text_left) + "</td><td>" + SBD.num(s.ai_image_left) + '</td><td><button class="btn g sm" type="button" data-a="topup" data-v="' + esc(s.id) + '">' + esc(t("شحن رصيد")) + "</button></td></tr>"; });
-      h += '<div class="g2">' + SBD.card(t("رصيد الذكاء لكل موقع"), "wallet", SBD.table([t("الموقع"), t("نصوص"), t("صور"), ""], cr, t("لا مواقع"))) +
-        SBD.card(t("تذاكر الحساب") + " (" + tks.length + ")", "bell", SBD.table([t("الرقم"), t("النوع"), t("الحالة"), t("الموضوع")], tks.slice(0, 10).map(function (x) { return "<tr><td>#" + esc(x.num) + "</td><td>" + esc(x.kind) + "</td><td>" + esc(SBD.lbl(SBD.ST_TK, x.status)) + '</td><td class="b">' + esc(x.subject) + "</td></tr>"; }), t("لا تذاكر"))) + "</div>";
+      var sx = sites.map(function (s) {
+        return '<details class="sx"><summary><span class="nm">' + esc(s.name) + "</span>" + SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status) + '<span class="mut sm">' + SBD.ltr(SBD.hostOf(s) || "—") + "</span></summary>" +
+          '<div class="act"><a class="btn g sm" href="#/sites/' + esc(s.id) + '">' + esc(t("صفحة الموقع")) + "</a></div>" + SBD.siteCards(s, true) + "</details>";
+      }).join("");
+      h += SBD.card(t("مواقع التاجر") + " (" + sites.length + ")", "globe", (sx || '<p class="mut">' + esc(t("لا مواقع لهذا التاجر")) + "</p>") + '<div class="act"><button class="btn g sm" type="button" data-a="site-new" data-v="' + esc(c.id) + '">' + SBD.icon("plus") + "<span>" + esc(t("موقع جديد لهذا التاجر")) + "</span></button></div>");
+      h += '<div class="g2">' + SBD.card(t("تذاكر الحساب") + " (" + tks.length + ")", "bell", SBD.table([t("الرقم"), t("النوع"), t("الحالة"), t("الموضوع")], tks.slice(0, 10).map(function (x) { return "<tr><td>#" + esc(x.num) + "</td><td>" + esc(x.kind) + "</td><td>" + esc(SBD.lbl(SBD.ST_TK, x.status)) + '</td><td class="b">' + esc(x.subject) + "</td></tr>"; }), t("لا تذاكر"))) + "</div>";
       h += SBD.card(t("آخر أحداث الحساب"), "pulse", ev.length ? SBD.table([t("الوقت"), t("الحدث"), t("الفاعل")], ev.map(function (e) { return "<tr><td>" + esc(SBD.fmt(e.created_at)) + "</td><td>" + esc(e.kind) + "</td><td>" + esc(e.actor) + "</td></tr>"; })) : '<p class="mut">' + esc(SBD.S.tn.events ? t("لا أحداث مسجّلة") : t("سجل الأحداث غير مفعّل في قاعدة البيانات")) + "</p>");
       return h;
     }
@@ -138,24 +136,23 @@
       if (cur.a && cur.a !== "domains") return V.sites.detail(cur.a);
       var tab = cur.a || "", acts = '<button class="btn" type="button" data-a="site-new">' + SBD.icon("plus") + "<span>" + esc(t("موقع جديد")) + "</span></button>";
       var h = SBD.head(esc(t("المواقع والنطاقات")), esc(t("كل المواقع ونطاقاتها. اختر موقعاً لفتح صفحة إدارته الكاملة.")), acts) + SBD.tabs("sites", [["", t("المواقع"), "globe"], ["domains", t("النطاقات"), "layers"]], tab);
-      if (tab === "domains") {
+      if (tab === "domains") {   /* ربط النطاقات المستقلة فقط (DNS/Cloudflare/SSL)؛ هوية الموقع وصاحبه في تبويب «المواقع» */
         var cols = [
-          { h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" }, { h: t("التاجر"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); } },
-          { h: t("نطاق المنصة"), f: function (s) { return SBD.ltr(s.sub ? s.sub + ".sabyor.com" : "—"); }, c: function (s) { return s.sub; } },
-          { h: t("النطاق المستقل"), f: function (s) { return SBD.ltr(s.domain_mode === "own" ? (s.domain || "—") : "—"); }, c: function (s) { return s.domain; } },
-          { h: t("حالة الربط"), f: function (s) { return s.domain_mode === "own" ? SBD.pill(SBD.lbl(SBD.DS, s.domain_status), SBD.CL_DS[s.domain_status]) : "—"; }, c: function (s) { return s.domain_status; } },
+          { h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" },
+          { h: t("النطاق المستقل"), f: function (s) { return SBD.ltr(s.domain || "—"); }, c: function (s) { return s.domain; } },
+          { h: t("حالة الربط"), f: function (s) { return SBD.pill(SBD.lbl(SBD.DS, s.domain_status), SBD.CL_DS[s.domain_status]); }, c: function (s) { return s.domain_status; } },
           { h: "Cloudflare", f: function (s) { return esc(s.cf_status || "—"); }, c: function (s) { return s.cf_status; } }, { h: "SSL", f: function (s) { return esc(s.ssl_status || "—"); }, c: function (s) { return s.ssl_status; } }];
-        return h + SBD.list("domains", S.si.filter(function (s) { return s.status !== "deleted"; }), { cols: cols, q: function (s) { return [s.name, s.sub, s.domain].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "domains", ph: t("بحث بالنطاق أو اسم الموقع…"),
-          filters: [{ k: "mode", label: t("كل الأنواع"), opts: SBD.opts(SBD.DM), test: function (s, v) { return s.domain_mode === v; } }, { k: "ds", label: t("كل حالات الربط"), opts: SBD.opts(SBD.DS), test: function (s, v) { return s.domain_status === v; } }] });
+        return h + SBD.list("domains", S.si.filter(function (s) { return s.status !== "deleted" && s.domain_mode === "own"; }), { cols: cols, q: function (s) { return [s.name, s.domain].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "domains", ph: t("بحث بالنطاق أو اسم الموقع…"), empty: t("لا نطاقات مستقلة بعد"),
+          filters: [{ k: "ds", label: t("كل حالات الربط"), opts: SBD.opts(SBD.DS), test: function (s, v) { return s.domain_status === v; } }] });
       }
       var cols2 = [
         { h: t("الموقع"), f: function (s) { return esc(s.name); }, c: function (s) { return s.name; }, cls: "b" }, { h: t("التاجر المالك"), f: function (s) { return esc(SBD.custName(s.customer_id)); }, c: function (s) { return SBD.custName(s.customer_id); } },
         { h: t("العنوان الافتراضي"), f: function (s) { return SBD.ltr(s.sub ? s.sub + ".sabyor.com" : (s.host || "—")); }, c: function (s) { return s.sub; } },
         { h: t("النطاق المستقل"), f: function (s) { return SBD.ltr(s.domain_mode === "own" ? (s.domain || "—") : "—"); }, c: function (s) { return s.domain; } },
-        { h: t("الباقة"), f: function (s) { return esc(SBD.planLabel(s.plan)); }, c: function (s) { return s.plan; } }, { h: t("الحالة"), f: function (s) { return SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status); }, c: function (s) { return s.status; } },
-        { h: t("تاريخ الإنشاء"), f: function (s) { return SBD.fday(s.created_at); }, c: function (s) { return s.created_at; } }];
+        { h: t("حالة الربط"), f: function (s) { return s.domain_mode === "own" ? SBD.pill(SBD.lbl(SBD.DS, s.domain_status), SBD.CL_DS[s.domain_status]) : "—"; }, c: function (s) { return s.domain_mode === "own" ? s.domain_status : ""; } },
+        { h: t("الحالة"), f: function (s) { return SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status); }, c: function (s) { return s.status; } }];
       return h + SBD.list("sites", S.si, { cols: cols2, q: function (s) { return [s.name, s.sub, s.domain, SBD.custName(s.customer_id)].join(" "); }, go: function (s) { return "#/sites/" + s.id; }, file: "sites", ph: t("بحث باسم الموقع أو العنوان أو التاجر…"), empty: t("لا مواقع بعد"),
-        filters: [{ k: "status", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_SITE), test: function (s, v) { return s.status === v; } }, { k: "plan", label: t("كل الباقات"), opts: SBD.planOpts(), test: function (s, v) { return s.plan === v; } }] });
+        filters: [{ k: "status", label: t("كل الحالات"), opts: SBD.opts(SBD.ST_SITE), test: function (s, v) { return s.status === v; } }] });
     },
     detail: function (id) {
       var t = SBD.t, esc = SBD.esc, S = SBD.S, s = SBD.byId(S.si, id), f = SBD.field;
@@ -165,6 +162,13 @@
         (s.status === "active" ? '<button class="btn g" type="button" data-a="site-state" data-v="' + esc(s.id) + '|suspended">' + esc(t("إيقاف الموقع")) + "</button>" : "") +
         (deleting ? '<button class="btn" type="button" data-a="site-state" data-v="' + esc(s.id) + '|active">' + esc(t("إلغاء الحذف وإعادة التفعيل")) + "</button>" : (s.status !== "deleted" ? '<button class="btn r" type="button" data-a="site-state" data-v="' + esc(s.id) + '|deleting">' + esc(t("جدولة الحذف")) + "</button>" : ""));
       var h = SBD.head(esc(s.name) + " " + SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status), esc(t("التاجر")) + ': <a href="#/accounts/' + esc(s.customer_id || "") + '">' + esc(SBD.custName(s.customer_id)) + "</a> · " + SBD.ltr(SBD.hostOf(s) || "—"), acts, ["#/sites", t("المواقع والنطاقات")]);
+      h += SBD.siteCards(s);
+      return h;
+    }
+  };
+  /* بطاقات إعدادات موقع واحد (الهوية والباقة، النطاقات، الاشتراك، الخدمات وAPI والرصيد). تُعرَض في صفحة الموقع وداخل بطاقة التاجر؛ lite = بلا أحداث/تذاكر (تُعرَض على مستوى التاجر) */
+  SBD.siteCards = function (s, lite) {
+    var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, sv = s.services || {}, tn = S.tn.tenancy;
       var ident = '<div class="fg">' + f(t("اسم الموقع"), "name", s.name) + f(t("العنوان اللاتيني (النطاق الفرعي)"), "sub", s.sub || "", "text", { ltr: 1, ro: tn, hint: tn ? t("يُغيَّر عبر مسار إعادة التسمية لحفظ تحويل 301 وحجز العنوان القديم") : "" }) +
         f(t("الباقة"), "plan", s.plan || "", "select", { options: SBD.planOpts(true) }) + f(t("ملاحظات داخلية"), "notes", s.notes || "", "textarea") + "</div>";
       var dom = '<div class="fg">' + f(t("نوع النطاق"), "domain_mode", s.domain_mode, "select", { options: SBD.opts(SBD.DM) }) + f(t("النطاق المستقل"), "domain", s.domain || "", "text", { ltr: 1 }) + f(t("حالة الربط"), "domain_status", s.domain_status, "select", { options: SBD.opts(SBD.DS) }) +
@@ -174,14 +178,15 @@
         (s.deletion_at ? '<p class="warn">' + esc(t("موعد الحذف: {d}", { d: SBD.fday(s.deletion_at) })) + "</p>" : "");
       var svc = SVC.map(function (x) { return SBD.tog(t(x[1]), "svc_" + x[0], !!sv[x[0]]); }).join("");
       var api = '<div class="fg">' + f(t("وضع API"), "api_mode", s.api_mode, "select", { options: SBD.opts(SBD.APIM) }) + "</div>";
-      h += '<div class="g2" data-form="site">' + SBD.card(t("الهوية والباقة"), "globe", ident) + SBD.card(t("النطاقات"), "layers", dom) + "</div>";
-      h += '<div class="g2" data-form="site2">' + SBD.card(t("الاشتراك ودورة الحياة"), "cal", sub) + SBD.card(t("الخدمات وAPI"), "code", api + svc + '<ul class="kv"><li><span>' + esc(t("رمز API")) + "</span>" + SBD.ltr(s.api_token ? "••••" + String(s.api_token).slice(-4) : "—") + '</li><li><span>' + esc(t("رصيد نصوص / صور")) + "</span><b>" + SBD.num(s.ai_text_left) + " / " + SBD.num(s.ai_image_left) + '</b></li></ul><div class="act"><button class="btn g sm" type="button" data-a="reveal" data-v="' + esc(s.id) + '">' + SBD.icon("eye") + "<span>" + esc(t("إظهار الرمز")) + '</span></button><button class="btn g sm" type="button" data-a="rotate" data-v="' + esc(s.id) + '">' + SBD.icon("refresh") + "<span>" + esc(t("تدوير الرمز")) + '</span></button><button class="btn g sm" type="button" data-a="topup" data-v="' + esc(s.id) + '">' + SBD.icon("wallet") + "<span>" + esc(t("شحن رصيد")) + "</span></button></div>") + "</div>";
-      h += '<div class="act sticky"><button class="btn" type="button" data-a="site-save" data-v="' + esc(s.id) + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ التعديلات")) + "</span></button></div>";
+      var o = '<div class="g2" data-form="site">' + SBD.card(t("الهوية والباقة"), "globe", ident) + SBD.card(t("النطاقات"), "layers", dom) + "</div>";
+      o += '<div class="g2" data-form="site2">' + SBD.card(t("الاشتراك ودورة الحياة"), "cal", sub) + SBD.card(t("الخدمات وAPI"), "code", api + svc + '<ul class="kv"><li><span>' + esc(t("رمز API")) + "</span>" + SBD.ltr(s.api_token ? "••••" + String(s.api_token).slice(-4) : "—") + '</li><li><span>' + esc(t("رصيد نصوص / صور")) + "</span><b>" + SBD.num(s.ai_text_left) + " / " + SBD.num(s.ai_image_left) + '</b></li></ul><div class="act"><button class="btn g sm" type="button" data-a="reveal" data-v="' + esc(s.id) + '">' + SBD.icon("eye") + "<span>" + esc(t("إظهار الرمز")) + '</span></button><button class="btn g sm" type="button" data-a="rotate" data-v="' + esc(s.id) + '">' + SBD.icon("refresh") + "<span>" + esc(t("تدوير الرمز")) + '</span></button><button class="btn g sm" type="button" data-a="topup" data-v="' + esc(s.id) + '">' + SBD.icon("wallet") + "<span>" + esc(t("شحن رصيد")) + "</span></button></div>") + "</div>";
+      o += '<div class="act sticky"><button class="btn" type="button" data-a="site-save" data-v="' + esc(s.id) + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ التعديلات")) + "</span></button></div>";
+    if (!lite) {
       var ev = (SBD.rel.events || []).filter(function (e) { return e.site_id === s.id; }).slice(0, 15), tk = (SBD.rel.tickets || []).filter(function (x) { return x.site_id === s.id; }).slice(0, 10);
-      h += '<div class="g2">' + SBD.card(t("أحداث الموقع"), "pulse", ev.length ? SBD.table([t("الوقت"), t("الحدث"), t("الفاعل")], ev.map(function (e) { return "<tr><td>" + esc(SBD.fmt(e.created_at)) + "</td><td>" + esc(e.kind) + "</td><td>" + esc(e.actor) + "</td></tr>"; })) : '<p class="mut">' + esc(S.tn.events ? t("لا أحداث مسجّلة") : t("سجل الأحداث غير مفعّل في قاعدة البيانات")) + "</p>") +
+      o += '<div class="g2">' + SBD.card(t("أحداث الموقع"), "pulse", ev.length ? SBD.table([t("الوقت"), t("الحدث"), t("الفاعل")], ev.map(function (e) { return "<tr><td>" + esc(SBD.fmt(e.created_at)) + "</td><td>" + esc(e.kind) + "</td><td>" + esc(e.actor) + "</td></tr>"; })) : '<p class="mut">' + esc(S.tn.events ? t("لا أحداث مسجّلة") : t("سجل الأحداث غير مفعّل في قاعدة البيانات")) + "</p>") +
         SBD.card(t("تذاكر الموقع"), "bell", SBD.table([t("الرقم"), t("النوع"), t("الحالة"), t("الموضوع")], tk.map(function (x) { return "<tr><td>#" + esc(x.num) + "</td><td>" + esc(x.kind) + "</td><td>" + esc(SBD.lbl(SBD.ST_TK, x.status)) + '</td><td class="b">' + esc(x.subject) + "</td></tr>"; }), t("لا تذاكر"))) + "</div>";
-      return h;
     }
+    return '<div class="sbox" data-site="' + esc(s.id) + '">' + o + "</div>";
   };
   function siteBody(root1, root2, s) {
     var g = Object.assign(SBD.vals(root1), SBD.vals(root2)), sv = Object.assign({}, s.services || {});
@@ -190,8 +195,8 @@
     if (!SBD.S.tn.tenancy) o.sub = g.sub || null;
     return o;
   }
-  AC["site-save"] = async function (id) {
-    var s = SBD.byId(SBD.S.si, id), v = document.getElementById("view"), o = siteBody(v.querySelector('[data-form="site"]'), v.querySelector('[data-form="site2"]'), s);
+  AC["site-save"] = async function (id, el) {
+    var s = SBD.byId(SBD.S.si, id), v = (el && el.closest("[data-site]")) || document.getElementById("view"), o = siteBody(v.querySelector('[data-form="site"]'), v.querySelector('[data-form="site2"]'), s);
     if (!o.name) return SBD.toast(SBD.t("اسم الموقع مطلوب"), "", true);
     if (o.domain_mode === "own" && o.domain && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(o.domain)) return SBD.toast(SBD.t("نطاق غير صالح"), "", true);
     await SBD.db.upd("saas_sites", "id", id, o); await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t("حُفظ الموقع"));

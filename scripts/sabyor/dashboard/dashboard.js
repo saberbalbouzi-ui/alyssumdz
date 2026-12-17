@@ -193,7 +193,7 @@
 
   /* ───── الهيكل ───── */
   var NAV = [["overview", T("نظرة عامة"), "home"], ["accounts", T("التجار والحسابات"), "users"], ["sites", T("المواقع والنطاقات"), "globe"], ["subscriptions", T("الاشتراكات والباقات"), "card"], ["wallets", T("المحافظ والفوترة"), "wallet"],
-    ["api", T("إدارة API"), "code"], ["services", T("الخدمات والإضافات"), "grid"], ["notices", T("الإشعارات والتواصل"), "bell"], ["reports", T("التقارير والسجلات"), "chart"], ["team", T("فريق العمل والصلاحيات"), "team"], ["security", T("الأمن وسجل التدقيق"), "shield"], ["settings", T("إعدادات المنصة"), "cog"]];
+    ["notices", T("الإشعارات والتواصل"), "bell"], ["reports", T("التقارير والسجلات"), "chart"], ["team", T("فريق العمل والصلاحيات"), "team"], ["security", T("الأمن وسجل التدقيق"), "shield"], ["settings", T("إعدادات المنصة"), "cog"]];
   SBD.NAV = NAV;
   function langSwitch(cls) { return '<div class="lsw ' + (cls || "") + '" role="group" aria-label="' + esc(t("اللغة")) + '" dir="ltr">' + ["ar", "fr", "en"].map(function (l) { return '<button type="button" data-a="lang" data-v="' + l + '"' + (l === lang ? ' aria-pressed="true" class="on"' : ' aria-pressed="false"') + ">" + l.toUpperCase() + "</button>"; }).join("") + "</div>"; }
   function applyLang() { var d = document.documentElement; d.lang = lang; d.dir = LANGS[lang].dir; }
