@@ -347,7 +347,7 @@
         "baked": "panel"
       },
       {
-        "id": "dash",
+        "id": "dash", "baked": "all",
         "tag": "Dashboards",
         "title": "Visibility and performance tracking",
         "context": "A clear dashboard that brings search visibility, speed and conversion together, with priorities ranked by impact.",
@@ -356,7 +356,7 @@
           "Speed and accessibility",
           "Priorities ranked by impact and effort"
         ],
-        "alt": "A wide monitor and a tablet showing an analytics dashboard with line, bar and donut charts.",
+        "alt": "Illustrative example of a Sabyor dashboard: a wide monitor showing an overall performance line chart, orders, customers, sales and visits cards, a bar chart and product performance; a tablet showing traffic sources as a donut chart; and a feature bar: visibility tracking, audience analysis, conversion measurement and performance analysis (the interface is shown in Arabic).",
         "mock": {
           "brand": "Dashboard",
           "head": "Visibility and performance",

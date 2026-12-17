@@ -347,7 +347,7 @@
         "baked": "panel"
       },
       {
-        "id": "dash",
+        "id": "dash", "baked": "all",
         "tag": "Tableaux de bord",
         "title": "Suivi de la visibilité et des performances",
         "context": "Un tableau de bord clair qui réunit visibilité, vitesse et conversion, avec des priorités classées par impact.",
@@ -356,7 +356,7 @@
           "Vitesse et accessibilité",
           "Priorités classées par impact et effort"
         ],
-        "alt": "Un grand écran et une tablette affichant un tableau de bord avec courbes, barres et graphique en anneau.",
+        "alt": "Exemple illustratif d'un tableau de bord Sabyor : un grand écran avec la courbe de performance globale, les cartes commandes, clients, ventes et visites, un graphique en barres et la performance des produits ; une tablette avec les sources de visites en anneau ; et une barre de fonctions : suivi de la visibilité, analyse de l'audience, mesure de la conversion et analyse des performances (l'interface est en arabe).",
         "mock": {
           "brand": "Tableau de bord",
           "head": "Visibilité et performances",
