@@ -75,6 +75,10 @@
   ICONS.upload = '<path d="M12 15.500V4.500M7.500 9 12 4.500 16.500 9M5 15.500v3A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-3"/>';
   ICONS.pencil = '<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19l-4 1ZM14.500 6.500l3 3"/>';
   ICONS.check = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+  ICONS.truck = '<path d="M3 6.500h11v10.500H3zM14 10h4l3 3.500V17h-7"/><circle cx="7.500" cy="18" r="1.800"/><circle cx="17.500" cy="18" r="1.800"/>';
+  ICONS.basket = '<path d="M4 10h16l-1.700 9H5.700zM8 10l3-5.500M16 10l-3-5.500M9.500 13.500v3M12 13.500v3M14.500 13.500v3"/>';
+  ICONS.cash = '<rect x="3" y="6.500" width="18" height="11" rx="2.500"/><circle cx="12" cy="12" r="2.600"/><path d="M6.500 9.500v.1M17.500 14.500v.1"/>';
+  ICONS.bank = '<path d="M3.500 9.500 12 4.500l8.500 5zM5.500 9.500v8M9.500 9.500v8M14.500 9.500v8M18.500 9.500v8M3.500 19.500h17"/>';
   function icon(n, cls) { return '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[n] || "") + "</svg>"; }
   SBD.icon = icon;
   var MARK = '<img class="mk" src="../assets/brand/icon-96.png" width="34" height="34" alt="" decoding="async">';

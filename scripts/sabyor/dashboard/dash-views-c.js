@@ -157,10 +157,17 @@
   var pend = {};
   function symOf(c) { var r = null; CUR.forEach(function (x) { if (x[0] === c) r = x; }); if (!r) return c; return document.documentElement.lang === "ar" || /^[€$]$/.test(r[2]) ? r[2] : c; }
   function fmtOpts(c) { return Object.keys(PF).map(function (k) { return [k, PF[k].replace("{s}", symOf(c))]; }); }
+  var HERO_SHOP = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7fd21a"/></linearGradient><linearGradient id="hs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16231f"/><stop offset="1" stop-color="#0a100e"/></linearGradient></defs>' +
+    '<rect x="14" y="30" width="150" height="92" rx="10" fill="url(#hs2)" stroke="#effe17" stroke-opacity=".5" stroke-width="1.500"/>' +
+    '<g><rect x="14" y="14" width="30" height="18" fill="url(#hs1)"/><rect x="44" y="14" width="30" height="18" fill="#2f453d"/><rect x="74" y="14" width="30" height="18" fill="url(#hs1)"/><rect x="104" y="14" width="30" height="18" fill="#2f453d"/><rect x="134" y="14" width="30" height="18" fill="url(#hs1)"/>' +
+    '<circle cx="29" cy="32" r="15" fill="url(#hs1)"/><circle cx="59" cy="32" r="15" fill="#2f453d"/><circle cx="89" cy="32" r="15" fill="url(#hs1)"/><circle cx="119" cy="32" r="15" fill="#2f453d"/><circle cx="149" cy="32" r="15" fill="url(#hs1)"/></g>' +
+    '<g transform="translate(32 66)" fill="none" stroke="#effe17" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="40" r="3.500" fill="#effe17"/><circle cx="30" cy="40" r="3.500" fill="#effe17"/><path d="M0 2h8l6 30h22l6-22H11"/></g>' +
+    '<g><path d="M150 82c0-8 4-12 10-12s10 4 10 12" fill="none" stroke="#effe17" stroke-width="3"/><rect x="138" y="82" width="44" height="42" rx="6" fill="url(#hs1)"/><path d="M200 90c0-7 3-10 8-10s8 3 8 10" fill="none" stroke="#effe17" stroke-width="3"/><rect x="190" y="90" width="36" height="34" rx="6" fill="#7fd21a"/></g></svg>';
+  var ART = { ecommerce: HERO_SHOP };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
-      '<h1>' + SBD.icon(meta[5] || meta[2], "ic hubgear") + "<span>" + esc(t(meta[3])) + '</span><span class="shn">' + meta[1] + "</span></h1><p class=\"mut\">" + esc(t(sub)) + "</p></div>" + HERO + "</div>";
+      '<h1>' + SBD.icon(meta[5] || meta[2], "ic hubgear") + "<span>" + esc(t(meta[3])) + '</span><span class="shn">' + meta[1] + "</span></h1><p class=\"mut\">" + esc(t(sub)) + "</p></div>" + (ART[meta[0]] || HERO) + "</div>";
   }
   function cGeneral() {
     var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, pl = S.set.platform || {}, br = S.set.brand || {}, tn = S.set.tenancy || {}, df = S.set.defaults || {};
@@ -181,6 +188,52 @@
     var langc = card(t("اللغة والواجهة"), "translate", f(t("اللغة الافتراضية"), "lang", lang, "select", { options: [["ar", "العربية (AR)"], ["fr", "Français (FR)"], ["en", "English (EN)"]], req: 1 }) + '<div class="fld"><span>' + esc(t("اتجاه الواجهة")) + '</span><div class="seg" role="radiogroup" aria-label="' + esc(t("اتجاه الواجهة")) + '">' + segb("rtl", SBD.T("من اليمين إلى اليسار (RTL)")) + segb("ltr", SBD.T("من اليسار إلى اليمين (LTR)")) + '<input type="hidden" data-f="dir" value="' + dir + '"></div></div>', { cls: "gc w2", foot: bd("def") });
     var money = card(t("العملة الافتراضية"), "coins", f(t("العملة"), "currency", cur, "select", { options: cuo, req: 1 }) + f(t("تنسيق الأسعار"), "price_format", pf, "select", { options: fmtOpts(cur) }), { cls: "gc w2", foot: bd("def") });
     return '<div data-form="general"><div class="gen">' + info + ident + domain + langc + money + zone + '</div><div class="savebar"><button class="btn" type="button" data-a="gen-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="gen-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div></div>";
+  }
+  /* ───── قواعد التجارة الإلكترونية: ست مجموعات ───── */
+  var CM = { stock_unit: "piece", allow_oos: false, show_stock: true, max_images: 10, min_order: 0, max_cart_items: 50, reserve_stock: true, reserve_hours: 72, order_prefix: "SAB-", unconfirmed_hours: 24, guest_checkout: true, auto_confirm: false, pay_cod: true, pay_online: true, pay_bank: false, ship_enabled: true, ship_method: "address", ship_calc: "zone", show_eta: true, tax_enabled: false, tax_rate: 0, service_fee: 0 };
+  var UNITS = [["piece", SBD.T("قطعة")], ["kg", SBD.T("كيلوغرام")], ["l", SBD.T("لتر")], ["m", SBD.T("متر")], ["box", SBD.T("علبة")]];
+  var SHM = [["address", SBD.T("شحن إلى العنوان")], ["pickup", SBD.T("استلام من المتجر")]];
+  var SHC = [["zone", SBD.T("حسب المنطقة")], ["flat", SBD.T("سعر ثابت")], ["weight", SBD.T("حسب الوزن")]];
+  var IMGS = [5, 10, 15, 20], HRS = [1, 6, 12, 24, 48, 72, 96], HRS2 = [6, 12, 24, 48, 72];
+  function cCommerce() {
+    var t = SBD.t, esc = SBD.esc, S = SBD.S, c = Object.assign({}, CM, S.set.commerce || {}), sym = symOf((S.set.defaults || {}).currency || "DZD");
+    var inf = '<button class="inf" type="button" data-a="tip" aria-expanded="false" aria-label="' + esc(t("شرح")) + '">' + SBD.icon("info") + "</button>";
+    var row = function (label, ctrl, tp) { return '<div class="rw"><span class="rl"><span>' + esc(t(label)) + "</span>" + inf + "</span>" + ctrl + '</div><p class="tip" hidden>' + esc(t(tp)) + "</p>"; };
+    var sw = function (k, lb) { return '<label class="tgl inl"><input type="checkbox" data-f="' + k + '" aria-label="' + esc(t(lb)) + '"' + (c[k] ? " checked" : "") + '><i class="sw" aria-hidden="true"></i></label>'; };
+    var sel = function (k, lb, opts) { return '<select data-f="' + k + '" aria-label="' + esc(t(lb)) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(c[k]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; };
+    var hrs = function (list, k) { var l = list.slice(); if (l.indexOf(+c[k]) < 0) l.push(+c[k]); l.sort(function (a, b) { return a - b; }); return l.map(function (h) { return [h, t("{n} ساعة", { n: SBD.num(h) })]; }); };
+    var num = function (k, lb, o) { return '<span class="uin"><input type="number" data-f="' + k + '" dir="ltr" inputmode="decimal" min="' + o.min + '" max="' + o.max + '" step="' + o.step + '" value="' + esc(c[k]) + '" aria-label="' + esc(t(lb)) + '">' + (o.u ? "<i>" + esc(o.u) + "</i>" : "") + "</span>"; };
+    var pay = function (k, ic, label) { return '<label class="pay"><input type="checkbox" data-f="' + k + '"' + (c[k] ? " checked" : "") + '><span class="pt">' + esc(t(label)) + "</span>" + SBD.icon(ic) + "</label>"; };
+    var foot = kc("def") + SBD.badge("cfg");
+    var cc = function (title, ic, body) { return SBD.card(t(title), ic, body + '<div class="cf">' + foot + "</div>", { cls: "gc w2" }); };
+    var c1 = cc(SBD.T("المتجر والمنتجات"), "layers",
+      row(SBD.T("الوحدة الافتراضية للمخزون"), sel("stock_unit", SBD.T("الوحدة الافتراضية للمخزون"), UNITS.map(function (u) { return [u[0], t(u[1])]; })), SBD.T("الوحدة التي يُحسب بها مخزون المنتجات الجديدة.")) +
+      row(SBD.T("السماح ببيع منتج بدون مخزون"), sw("allow_oos", SBD.T("السماح ببيع منتج بدون مخزون")), SBD.T("عند التفعيل يقبل المتجر طلب منتج نفد مخزونه.")) +
+      row(SBD.T("عرض حالة المخزون للعميل"), sw("show_stock", SBD.T("عرض حالة المخزون للعميل")), SBD.T("يعرض للعميل إن كان المنتج متوفراً أو نافداً.")) +
+      row(SBD.T("الحد الأقصى لصور المنتج"), sel("max_images", SBD.T("الحد الأقصى لصور المنتج"), IMGS.map(function (n) { return [n, SBD.num(n)]; })), SBD.T("أقصى عدد صور يرفعه التاجر للمنتج الواحد.")));
+    var c2 = cc(SBD.T("السلة والشراء"), "cart",
+      row(SBD.T("الحد الأدنى لقيمة الطلب"), num("min_order", SBD.T("الحد الأدنى لقيمة الطلب"), { min: 0, max: 10000000, step: "0.01", u: sym }), SBD.T("لا يُقبل طلب أقل من هذه القيمة. القيمة 0 تعني بلا حد أدنى.")) +
+      row(SBD.T("الحد الأقصى لعدد المنتجات في السلة"), num("max_cart_items", SBD.T("الحد الأقصى لعدد المنتجات في السلة"), { min: 1, max: 500, step: "1" }), SBD.T("أقصى عدد من الوحدات في سلة واحدة.")) +
+      row(SBD.T("حجز المخزون عند إنشاء الطلب"), sw("reserve_stock", SBD.T("حجز المخزون عند إنشاء الطلب")), SBD.T("يُحجز المخزون للطلب فور إنشائه حتى يُؤكَّد أو ينتهي الحجز.")) +
+      row(SBD.T("مدة حجز المخزون"), sel("reserve_hours", SBD.T("مدة حجز المخزون"), hrs(HRS, "reserve_hours")), SBD.T("المدة التي يبقى فيها المخزون محجوزاً قبل أن يعود للبيع.")));
+    var c3 = cc(SBD.T("الطلبات"), "basket",
+      row(SBD.T("رقم الطلب التلقائي"), '<span class="uin"><input data-f="order_prefix" dir="ltr" maxlength="8" value="' + esc(c.order_prefix) + '" autocomplete="off" spellcheck="false" aria-label="' + esc(t("رقم الطلب التلقائي")) + '"><i>' + esc(t("البادئة")) + "</i></span>", SBD.T("بادئة تسبق رقم كل طلب جديد، مثل SAB-1001. أحرف لاتينية وأرقام وشرطة حتى 8.")) +
+      row(SBD.T("حد صلاحية الطلب غير المؤكد"), sel("unconfirmed_hours", SBD.T("حد صلاحية الطلب غير المؤكد"), hrs(HRS2, "unconfirmed_hours")), SBD.T("تُلغى الطلبات غير المؤكدة تلقائياً بعد هذه المدة.")) +
+      row(SBD.T("السماح بطلب بدون حساب"), sw("guest_checkout", SBD.T("السماح بطلب بدون حساب")), SBD.T("يسمح للزائر بإتمام الطلب دون إنشاء حساب.")) +
+      row(SBD.T("تأكيد الطلب التلقائي"), sw("auto_confirm", SBD.T("تأكيد الطلب التلقائي")), SBD.T("يُعتبر كل طلب جديد مؤكداً دون مراجعة يدوية.")));
+    var c4 = cc(SBD.T("الدفع"), "card",
+      '<div class="rw"><span class="rl"><span>' + esc(t("طرق الدفع المفعلة")) + "</span>" + inf + '</span></div><p class="tip" hidden>' + esc(t("طرق الدفع التي تُفعَّل افتراضياً. مفاتيح بوابات الدفع تُضبط في قسم الذكاء الاصطناعي والتكاملات.")) + '</p><div class="pays">' + pay("pay_cod", "cash", SBD.T("الدفع عند الاستلام (COD)")) + pay("pay_online", "card", SBD.T("الدفع الإلكتروني")) + pay("pay_bank", "bank", SBD.T("التحويل البنكي")) + '</div><p class="hint"><a href="#/settings/ai">' + esc(t("مفاتيح بوابات الدفع: الذكاء الاصطناعي والتكاملات")) + "</a></p>");
+    var c5 = cc(SBD.T("الشحن والتوصيل"), "truck",
+      row(SBD.T("تفعيل الشحن"), sw("ship_enabled", SBD.T("تفعيل الشحن")), SBD.T("يفعّل خيار الشحن افتراضياً.")) +
+      row(SBD.T("طريقة الشحن الافتراضية"), sel("ship_method", SBD.T("طريقة الشحن الافتراضية"), SHM.map(function (u) { return [u[0], t(u[1])]; })), SBD.T("الطريقة المقترحة للتسليم.")) +
+      row(SBD.T("حساب تكلفة الشحن"), sel("ship_calc", SBD.T("حساب تكلفة الشحن"), SHC.map(function (u) { return [u[0], t(u[1])]; })), SBD.T("طريقة احتساب تكلفة الشحن الافتراضية. أسعار شركات الشحن تُضبط في كل متجر.")) +
+      row(SBD.T("عرض مدة التوصيل للعميل"), sw("show_eta", SBD.T("عرض مدة التوصيل للعميل")), SBD.T("يعرض للعميل المدة المتوقعة للتوصيل.")));
+    var c6 = cc(SBD.T("الضرائب والرسوم"), "coins",
+      row(SBD.T("تفعيل الضرائب على الطلبات"), sw("tax_enabled", SBD.T("تفعيل الضرائب على الطلبات")), SBD.T("يضيف الضريبة إلى الطلبات.")) +
+      row(SBD.T("نسبة الضريبة الافتراضية (%)"), num("tax_rate", SBD.T("نسبة الضريبة الافتراضية (%)"), { min: 0, max: 100, step: "0.01", u: "%" }), SBD.T("النسبة المئوية للضريبة عند تفعيلها.")) +
+      row(SBD.T("رسوم خدمة المنصة (%)"), num("service_fee", SBD.T("رسوم خدمة المنصة (%)"), { min: 0, max: 100, step: "0.01", u: "%" }), SBD.T("نسبة رسوم خدمة المنصة المقترحة على الطلبات.")));
+    return '<div data-form="commerce"><div class="gen c6">' + c1 + c2 + c3 + c4 + c5 + c6 + '</div><div class="savebar"><button class="btn" type="button" data-a="com-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="com-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div></div>" +
+      SBD.note(esc(t("تضبط هذه الصفحة القواعد الافتراضية المشتركة فقط، ولا تدير طلبات التجار الفعلية. الباقات والحصص والأسعار في قسم الباقات، ومفاتيح بوابات الدفع وشركات الشحن في قسم التكاملات. القيم تُحفظ كتهيئة ولا تُنفَّذ في المتاجر بعد.")));
   }
   V.settings = {
     title: SBD.T("إعدادات المنصة"),
@@ -221,7 +274,7 @@
       var o = secHead(meta);
       var st = x.st || {}, tk = st.tickets || {}, s2 = x.s2 || {};
       if (sec === "general") { pend = {}; return o + cGeneral() + SBD.note('<a href="#/settings/advanced">' + esc(t("متقدّم: المفاتيح الخام")) + "</a>"); }
-      if (sec === "ecommerce") return o + SBD.card(t("أين تُدار قواعد التجارة"), "cart", rows3([[SBD.T("المتاجر"), "enf", SBD.T("تُنشأ من بوابة التاجر وحدّها في الباقة"), "#/settings/plans"], [SBD.T("القوالب الافتراضية"), "def", SBD.T("يختارها التاجر عند الإنشاء ويعدّلها"), ""], [SBD.T("المنتجات"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الطلبات"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("المخزون"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("السلة"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الدفع"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الشحن والتوصيل"), "def", SBD.T("افتراضيات تُنسخ لكل متجر ثم يخصّصها التاجر"), ""]])) + SBD.note("<b>" + esc(t("لا تتأثر المتاجر بهذه الصفحة:")) + "</b> " + esc(t("إعدادات المنتجات والطلبات والمخزون والسلة والدفع محفوظة داخل كل متجر، ولا يغيّرها أي تعديل في إعدادات المنصة العامة. لا قواعد تجارة مركزية مفروضة حالياً.")));
+      if (sec === "ecommerce") return o + cCommerce();
       if (sec === "plans") {
         var cnt = {}; S.si.forEach(function (s) { if (s.status !== "deleted") cnt[s.plan || "—"] = (cnt[s.plan || "—"] || 0) + 1; });
         var prow = S.pl.map(function (p) { return '<tr class="row" tabindex="0" data-go="#/subscriptions/plan/' + esc(p.plan) + '"><td class="b">' + esc(p.label || p.plan) + "</td><td>" + SBD.ltr(p.plan) + "</td><td>" + SBD.num(cnt[p.plan] || 0) + "</td></tr>"; });
@@ -306,6 +359,28 @@
     await putIf("platform", Object.assign({}, S.set.platform || {}, GEN)); await putIf("brand", br);
     await putIf("tenancy", Object.assign({}, tn, { platform_domain: DEFAULTS.tenancy.platform_domain })); await putIf("defaults", Object.assign({}, S.set.defaults || {}, { lang: "ar", currency: "DZD" }));
     pend = {}; SBD.draw(); SBD.toast(t("استُعيدت القيم الافتراضية"));
+  };
+  /* ───── قواعد التجارة: الأحداث والحفظ ───── */
+  A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
+  A["com-save"] = async function (_v, el) {
+    var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); }, v = {};
+    var inSet = function (x, list) { return list.some(function (o) { return String(o[0] != null ? o[0] : o) === String(x); }); };
+    if (!inSet(g.stock_unit, UNITS) || !inSet(g.ship_method, SHM) || !inSet(g.ship_calc, SHC) || !inSet(g.max_images, IMGS)) return bad(SBD.T("قيمة غير صالحة"));
+    var nn = function (x, lo, hi) { var n = parseFloat(String(x).replace(",", ".")); return isFinite(n) && n >= lo && n <= hi ? n : null; };
+    var mo = nn(g.min_order, 0, 10000000), mc = nn(g.max_cart_items, 1, 500), tx = nn(g.tax_rate, 0, 100), sf = nn(g.service_fee, 0, 100), rh = nn(g.reserve_hours, 1, 720), uh = nn(g.unconfirmed_hours, 1, 720);
+    if (mo == null) return bad(SBD.T("الحد الأدنى لقيمة الطلب غير صالح"));
+    if (mc == null || mc !== Math.round(mc)) return bad(SBD.T("الحد الأقصى لعدد المنتجات بين 1 و500"));
+    if (tx == null || sf == null) return bad(SBD.T("النسبة بين 0 و100"));
+    if (rh == null || uh == null) return bad(SBD.T("قيمة غير صالحة"));
+    if (!/^[A-Za-z0-9-]{0,8}$/.test(g.order_prefix || "")) return bad(SBD.T("بادئة الطلب: أحرف لاتينية وأرقام وشرطة حتى 8"));
+    if (!g.pay_cod && !g.pay_online && !g.pay_bank) return bad(SBD.T("فعّل طريقة دفع واحدة على الأقل"));
+    ["allow_oos", "show_stock", "reserve_stock", "guest_checkout", "auto_confirm", "pay_cod", "pay_online", "pay_bank", "ship_enabled", "show_eta", "tax_enabled"].forEach(function (k) { v[k] = !!g[k]; });
+    Object.assign(v, { stock_unit: g.stock_unit, ship_method: g.ship_method, ship_calc: g.ship_calc, max_images: +g.max_images, min_order: Math.round(mo * 100) / 100, max_cart_items: mc, tax_rate: Math.round(tx * 100) / 100, service_fee: Math.round(sf * 100) / 100, reserve_hours: rh, unconfirmed_hours: uh, order_prefix: g.order_prefix });
+    await putIf("commerce", Object.assign({}, S.set.commerce || {}, v)); SBD.draw(); SBD.toast(t("حُفظت قواعد التجارة"));
+  };
+  A["com-reset"] = async function () {
+    var t = SBD.t, ok = await SBD.confirmBox(t("ستُستعاد القيم الافتراضية لقواعد التجارة في هذه الصفحة."), { danger: true, ok: t("استعادة") }); if (!ok) return;
+    await putIf("commerce", Object.assign({}, SBD.S.set.commerce || {}, CM)); SBD.draw(); SBD.toast(t("استُعيدت القيم الافتراضية"));
   };
   A["set-reset"] = async function (k) {
     var ok = await SBD.confirmBox(SBD.t("ستُستعاد القيم الافتراضية لهذه المجموعة."), { ok: SBD.t("استعادة") }); if (!ok) return;

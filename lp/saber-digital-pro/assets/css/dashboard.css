@@ -233,3 +233,22 @@ table.mx td,table.mx th{white-space:normal}
 @media (max-width:1100px){.gen .w2{grid-column:span 3}.gen .w2:last-child{grid-column:1/-1}}
 @media (max-width:760px){.gen .w3,.gen .w2,.gen .w2:last-child,.gen .w6{grid-column:1/-1}}
 @media (max-width:520px){.idn{flex-direction:column-reverse;align-items:stretch}.lgv{align-self:center;width:140px;height:140px}.savebar .btn{flex:1 1 100%}}
+/* قواعد التجارة: صفوف الحقول */
+.rw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:4px 0}
+.rl{display:inline-flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:14.5px}
+.inf{position:relative;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer}
+.inf::after{content:"";position:absolute;inset:-10px}.inf .ic{width:18px;height:18px}.inf:hover,.inf[aria-expanded=true]{color:var(--lime-a)}
+.tip{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--card2);color:var(--mut);font-size:13px;line-height:1.6}
+.dash .rw select{flex:none;width:auto;min-width:104px;max-width:180px}
+.uin{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 10px;border:1px solid var(--ln);border-radius:12px;background:var(--card2)}
+.uin i{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.dash .uin input{width:96px;min-height:42px;padding:0;border:0;background:transparent;font-weight:700}
+.pays{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.pay{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;cursor:pointer;font-weight:700}.pay+.pay{border-block-start:1px solid var(--ln)}
+.pay .pt{flex:1}.pay .ic{width:26px;height:26px;color:var(--mut)}.pay:has(input:checked) .ic{color:var(--lime-a)}
+.dash .pay input{position:relative;flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;border:2px solid var(--ln2);border-radius:7px;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dash .pay input:checked{background:linear-gradient(90deg,var(--lime-a),var(--lime-b));border-color:transparent}
+.dash .pay input:checked::after{content:"";position:absolute;inset-block-start:2px;inset-inline-start:7px;width:6px;height:12px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.pay input:focus-visible{outline:2px solid var(--lime-a);outline-offset:2px}
+@media (max-width:1100px){.gen.c6 .w2:last-child{grid-column:span 3}}
+@media (max-width:760px){.gen.c6 .w2:last-child{grid-column:1/-1}}
