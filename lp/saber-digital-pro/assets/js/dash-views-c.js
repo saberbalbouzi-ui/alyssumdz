@@ -146,7 +146,7 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
-  var SECH = { fulfilment: SBD.T("إدارة سير العمل وتوزيع الطلبات ومراحل التنفيذ ومعايير التسليم لجميع خدمات المنصة."), catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  var SECH = { ai: SBD.T("إدارة مزودي الذكاء الاصطناعي والتكاملات الخارجية ومفاتيح الوصول وحدود الاستخدام وسياسة التكاليف."), fulfilment: SBD.T("إدارة سير العمل وتوزيع الطلبات ومراحل التنفيذ ومعايير التسليم لجميع خدمات المنصة."), catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
   /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
   var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
   var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
@@ -177,7 +177,14 @@
     '<rect x="12" y="14" width="150" height="100" rx="10" fill="url(#hf2)" stroke="#effe17" stroke-opacity=".5" stroke-width="1.500"/><rect x="12" y="14" width="150" height="16" rx="10" fill="#223a30"/><circle cx="24" cy="22" r="2.500" fill="#effe17"/><circle cx="33" cy="22" r="2.500" fill="#7ad400"/><circle cx="42" cy="22" r="2.500" fill="#2f453d"/>' +
     '<g fill="none" stroke="url(#hf1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m26 48 5 5 9-10"/><path d="m26 70 5 5 9-10"/><path d="m26 92 5 5 9-10"/></g><g stroke="#effe17" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"><path d="M52 48h86M52 70h70M52 92h56"/></g>' +
     '<g transform="translate(150 82)"><circle r="30" fill="url(#hf1)"/><circle r="30" fill="none" stroke="#0c1413" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 5"/><circle r="13" fill="#0c1413"/><path d="m-6 0 4.500 4.500L7 -4.500" fill="none" stroke="#effe17" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
-  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT, fulfilment: HERO_FUL };
+  var HERO_AI = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="ha1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="ha2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<g stroke="#effe17" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M52 22V10M70 22V10M88 22V10M106 22V10M52 110v12M70 110v12M88 110v12M106 110v12M36 38H24M36 56H24M36 74H24M36 92H24M122 38h12M122 56h12M122 74h12M122 92h12"/></g>' +
+    '<rect x="36" y="22" width="86" height="88" rx="14" fill="url(#ha2)" stroke="#effe17" stroke-width="2"/><rect x="46" y="32" width="66" height="68" rx="9" fill="none" stroke="#7ad400" stroke-opacity=".6" stroke-width="1.500"/>' +
+    '<text x="79" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="36" fill="url(#ha1)">AI</text>' +
+    '<g transform="translate(168 30)"><rect width="42" height="34" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m10 26 8-9 6 6 4-4 6 7" fill="none" stroke="#effe17" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+    '<g transform="translate(150 74)"><rect width="34" height="30" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m13 9 12 6-12 6z" fill="#effe17"/></g>' +
+    '<g transform="translate(192 80)"><rect width="32" height="32" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m16 7 9 5v9l-9 5-9-5v-9z" fill="none" stroke="#effe17" stroke-width="2" stroke-linejoin="round"/></g></svg>';
+  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT, fulfilment: HERO_FUL, ai: HERO_AI };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
@@ -292,10 +299,7 @@
       if (sec === "plans") return o + cPlans(cur, { life: cLife, run: cRun, names: cNames, defs: cDefaults });
       if (sec === "catalog") return o + cCatalog();
       if (sec === "fulfilment") return o + cFulfil();
-      if (sec === "ai") {
-        var ai = s2.ai_30d || {}, tl = 0, il = 0; S.si.forEach(function (s) { if (s.status !== "deleted") { tl += +s.ai_text_left || 0; il += +s.ai_image_left || 0; } });
-        return o + SBD.card(t("استهلاك الذكاء الاصطناعي"), "chip", '<ul class="kv"><li><span>' + esc(t("طلبات نصية آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.text || 0) + "</b></li><li><span>" + esc(t("طلبات صور آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.image || 0) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (نصوص)")) + "</span><b>" + SBD.num(tl) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (صور)")) + "</span><b>" + SBD.num(il) + '</b></li></ul><div class="act">' + link("#/wallets", "سجل الاستهلاك") + link("#/subscriptions/plans", SBD.T("حدود الباقات")) + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("المفاتيح والمزوّدون:")) + "</b> " + esc(t("لا تُخزَّن مفاتيح مزوّدي الذكاء الاصطناعي ولا تُعرض في اللوحة؛ تُضبط كأسرار على الخادم. يُشحن الرصيد ويُحدَّد نمط API لكل موقع من بطاقة التاجر.")));
-      }
+      if (sec === "ai") return o + cAi(s2);
       if (sec === "notices") return o + '<div class="g2">' + cWarn() + cMail() + "</div>" + cContact() + SBD.card(t("القوالب والقنوات ومتابعة الإرسال"), "bell", '<p class="mut">' + esc(t("قوالب الرسائل وقنوات الإشعار وصندوق الإرسال تُدار من صفحة الإشعارات والتواصل.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + "</div>", { badge: kc("enf") + SBD.badge("live") });
       if (sec === "security") {
         var ad = x.admins && x.admins.length != null ? x.admins.length : null;
@@ -796,6 +800,90 @@
     if (k === "wf") { FO.wf = el.value; var c = document.getElementById("ful-chain"); if (c) c.innerHTML = fulChain(fulData(), FO.wf); return; }
     if (k === "per") FO.per = +el.value || 5; else FO[k] = el.value; FO.page = 1; fulPaint();
   });
+  /* ───── 06) الذكاء الاصطناعي والتكاملات (إعدادات وتسجيل حالة فقط؛ لا مفاتيح تُخزَّن هنا) ───── */
+  var AIP = [["openai", "OpenAI", "GPT, DALL·E, Whisper", "O", 1], ["anthropic", "Anthropic", "Claude", "A", 1], ["google", "Google AI", "Gemini, Imagen", "G", 1], ["groq", "Groq", "Llama, Mixtral, Gemma", "g", 1], ["mistral", "Mistral AI", "Mistral Large, Medium", "M", 0], ["stability", "Stability AI", "SDXL, Stable Diffusion", "S", 0], ["replicate", "Replicate", SBD.T("نماذج مفتوحة ومتنوعة"), "R", 1], ["runway", "Runway", SBD.T("فيديو بالذكاء الاصطناعي"), "R", 1]];
+  var AII = [["supabase", "Supabase", SBD.T("قاعدة البيانات والمصادقة"), "db", 1], ["cloudflare", "Cloudflare", SBD.T("النطاقات والحماية وشبكة التوزيع"), "globe", 1], ["payments", "Payment Gateways", SBD.T("بوابات الدفع (PayPal وStripe …)"), "card", 0], ["whatsapp", "WhatsApp Business", SBD.T("الإشعارات والتواصل مع العملاء"), "bell", 0]];
+  var AIK = [["unset", SBD.T("غير مضبوط")], ["set", SBD.T("مضبوط")], ["expired", SBD.T("منتهي")]];
+  function aiDefault() { var p = {}, i = {}; AIP.forEach(function (x) { p[x[0]] = { on: !!x[4], model: "" }; }); AII.forEach(function (x) { i[x[0]] = { on: !!x[4], note: "" }; }); return { general: { enabled: true, merchants: true, logs: false }, providers: p, integrations: i, keys: {}, limits: { month: 100000, req: 8000, rpm: 20, free: 5000 }, cost: "platform" }; }
+  function aiData() {
+    var d = aiDefault(), r = SBD.S.set.ai_cfg; if (!r || typeof r !== "object") return d;
+    var g = r.general || {}; d.general = { enabled: g.enabled !== false, merchants: g.merchants !== false, logs: !!g.logs };
+    AIP.forEach(function (x) { var q = (r.providers || {})[x[0]]; if (q && typeof q === "object") d.providers[x[0]] = { on: !!q.on, model: String(q.model || "").slice(0, 60) }; });
+    AII.forEach(function (x) { var q = (r.integrations || {})[x[0]]; if (q && typeof q === "object") d.integrations[x[0]] = { on: !!q.on, note: String(q.note || "").slice(0, 120) }; });
+    AIP.forEach(function (x) { var k = (r.keys || {})[x[0]]; if (k && AIK.some(function (s) { return s[0] === k.state; })) d.keys[x[0]] = { state: k.state, at: String(k.at || "") }; });
+    var l = r.limits || {}, n = function (v, lo, hi, df) { v = +v; return isFinite(v) && v >= lo && v <= hi && v === Math.round(v) ? v : df; };
+    d.limits = { month: n(l.month, 0, 1e9, 100000), req: n(l.req, 1, 200000, 8000), rpm: n(l.rpm, 1, 10000, 20), free: n(l.free, 0, 1e9, 5000) };
+    d.cost = r.cost === "byok" ? "byok" : "platform"; return d;
+  }
+  function aiLooksSecret(v) { return /sk-[A-Za-z0-9]|[A-Za-z0-9_\-]{32,}|-----BEGIN/.test(String(v || "")); }
+  function aiMark(p) { return '<span class="aimk ak-' + SBD.esc(p[0]) + '" aria-hidden="true">' + SBD.esc(p[3]) + "</span>"; }
+  function aiProv(d) {
+    var t = SBD.t, esc = SBD.esc;
+    return AIP.map(function (p) {
+      var on = d.providers[p[0]].on, m = d.providers[p[0]].model;
+      return '<div class="aipc' + (on ? "" : " off") + '"><div class="aiph">' + aiMark(p) + '<div class="ain"><b dir="ltr">' + esc(p[1]) + "</b><small>" + esc(m || t(p[2])) + '</small></div></div><div class="aist"><span class="aib ' + (on ? "on" : "off") + '">' + esc(on ? t("مفعّل") : t("غير مفعّل")) + '</span><label class="tgl inl"><input type="checkbox" data-f="p_' + esc(p[0]) + '"' + (on ? " checked" : "") + ' aria-label="' + esc(p[1]) + '"><i class="sw" aria-hidden="true"></i></label></div>' +
+        '<div class="aipa"><button class="ib" type="button" data-a="ai-cfg" data-v="p:' + esc(p[0]) + '" aria-label="' + esc(t("إعدادات {n}", { n: p[1] })) + '">' + SBD.icon("cog") + '</button><button class="btn g sm" type="button" disabled title="' + esc(t("اختبار الاتصال غير مفعّل بعد")) + '">' + SBD.icon("pulse") + "<span>" + esc(t("اختبار")) + "</span></button></div></div>";
+    }).join("");
+  }
+  function aiInt(d) {
+    var t = SBD.t, esc = SBD.esc;
+    return AII.map(function (x) {
+      return '<div class="aiir"><label class="tgl inl"><input type="checkbox" data-f="i_' + esc(x[0]) + '"' + (d.integrations[x[0]].on ? " checked" : "") + ' aria-label="' + esc(x[1]) + '"><i class="sw" aria-hidden="true"></i></label><button class="ib" type="button" data-a="ai-cfg" data-v="i:' + esc(x[0]) + '" aria-label="' + esc(t("إعدادات {n}", { n: x[1] })) + '">' + SBD.icon("cog") + '</button><div class="ain"><b dir="ltr">' + esc(x[1]) + "</b><small>" + esc(d.integrations[x[0]].note || t(x[2])) + '</small></div><span class="sic">' + SBD.icon(x[3]) + "</span></div>";
+    }).join("");
+  }
+  function aiKeys(d) {
+    var t = SBD.t, esc = SBD.esc;
+    var rows = AIP.map(function (p) {
+      var k = d.keys[p[0]] || { state: "unset", at: "" }, lbl = AIK.filter(function (s) { return s[0] === k.state; })[0][1];
+      var mn = '<details class="mn"><summary class="ib" aria-label="' + esc(t("المزيد")) + '">' + SBD.icon("dots") + '</summary><div class="mnl">' + AIK.map(function (s) { return '<button type="button" data-a="ai-key" data-v="' + esc(p[0] + ":" + s[0]) + '">' + esc(t("تعليم: {s}", { s: t(s[1]) })) + "</button>"; }).join("") + "</div></details>";
+      return '<tr><td><span class="fsv">' + aiMark(p) + '<b dir="ltr">' + esc(p[1]) + '</b></span></td><td><span class="fst st-' + (k.state === "set" ? "delivered" : k.state === "expired" ? "cancelled" : "new") + '">' + esc(t(lbl)) + "</span></td><td>" + esc(k.at ? k.at.slice(0, 10) : "—") + '</td><td class="fact">' + mn + "</td></tr>";
+    });
+    return '<div class="aikt">' + SBD.table([t("المزوّد"), t("حالة المفتاح"), t("آخر تحديث"), t("إجراءات")], rows) + "</div>";
+  }
+  function cAi(s2) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, tg = SBD.tog, d = aiData(), S = SBD.S, ai = (s2 || {}).ai_30d || {}, tl = 0, il = 0;
+    S.si.forEach(function (s) { if (s.status !== "deleted") { tl += +s.ai_text_left || 0; il += +s.ai_image_left || 0; } });
+    var tabs = [["ai-prov", SBD.T("مزودو الذكاء الاصطناعي"), "chip"], ["ai-int", SBD.T("التكاملات الخارجية"), "puzzle"], ["ai-keys", SBD.T("واجهات API"), "code"], ["ai-rules", SBD.T("قواعد الاستخدام"), "shield"], ["ai-mon", SBD.T("مراقبة الاستهلاك"), "chart"]];
+    var nav = '<nav class="tabs aitabs" aria-label="' + esc(t("أقسام الصفحة")) + '">' + tabs.map(function (x, i) { return '<button type="button" class="' + (i === 0 ? "on" : "") + '" data-a="ai-go" data-v="' + x[0] + '">' + SBD.icon(x[2]) + "<span>" + esc(t(x[1])) + "</span></button>"; }).join("") + "</nav>";
+    var prov = SBD.card(t("مزودو الذكاء الاصطناعي"), "chip", '<div class="aipg">' + aiProv(d) + "</div>", { cls: "aic", badge: "" });
+    var integ = SBD.card(t("التكاملات الخارجية"), "puzzle", aiInt(d), { cls: "aic" });
+    var keys = SBD.card(t("مفاتيح الوصول (API Keys)"), "key", aiKeys(d) + '<p class="mut sm">' + esc(t("المفاتيح لا تُخزَّن في اللوحة؛ تُضبط في إعدادات الخادم، وهنا يُسجَّل وضعها فقط.")) + "</p>", { cls: "aic" });
+    var mon = SBD.card(t("مراقبة الاستهلاك (آخر 30 يوماً)"), "chart", '<ul class="kv"><li><span>' + esc(t("طلبات نصية")) + "</span><b>" + SBD.num(ai.text || 0) + "</b></li><li><span>" + esc(t("طلبات صور")) + "</span><b>" + SBD.num(ai.image || 0) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (نصوص)")) + "</span><b>" + SBD.num(tl) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (صور)")) + "</span><b>" + SBD.num(il) + '</b></li></ul><p class="mut sm">' + esc(t("الأرقام الفعلية للمنصة كلها؛ لا تفصيل بحسب المزوّد بعد.")) + '</p><div class="act"><a class="btn g sm" href="#/wallets">' + esc(t("سجل الاستهلاك")) + "</a></div>", { cls: "aic" });
+    var gen = SBD.card(t("إعدادات عامة للذكاء الاصطناعي"), "cog", tg(t("تفعيل خدمات الذكاء للمنصة"), "g_enabled", d.general.enabled) + tg(t("السماح للتجار باستخدام الذكاء"), "g_merchants", d.general.merchants) + tg(t("تسجيل طلبات الذكاء (Logs)"), "g_logs", d.general.logs), { cls: "fcard" });
+    var lim = SBD.card(t("حدود الاستخدام الافتراضية"), "layers", f(t("الحد الشهري لكل تاجر"), "l_month", d.limits.month, "number", { min: 0 }) + f(t("الحد الأقصى لكل طلب"), "l_req", d.limits.req, "number", { min: 1 }) + f(t("عدد الطلبات في الدقيقة"), "l_rpm", d.limits.rpm, "number", { min: 1 }) + f(t("الحد اليومي المجاني"), "l_free", d.limits.free, "number", { min: 0 }) + '<p class="mut sm">' + esc(t("حدود مسجّلة لم تُطبَّق آلياً بعد؛ المطبَّق فعلاً هو رصيد كل باقة.")) + "</p>", { cls: "fcard" });
+    var rd = function (v, l) { return '<button type="button" role="radio" class="rdo' + (d.cost === v ? " on" : "") + '" aria-checked="' + (d.cost === v) + '" data-a="ai-cost" data-v="' + v + '" data-cost="' + v + '"><span class="rdd"></span><span>' + esc(t(l)) + "</span></button>"; };
+    var cost = SBD.card(t("سياسة التكاليف"), "db", '<div role="radiogroup" aria-label="' + esc(t("سياسة التكاليف")) + '">' + rd("platform", SBD.T("الاعتماد على رصيد المنصة (موصى به)")) + rd("byok", SBD.T("مفتاح التاجر الخاص (BYOK)")) + '</div><p class="mut sm">' + esc(t("سياسة مسجّلة؛ المطبَّق حالياً هو رصيد المنصة فقط.")) + "</p>", { cls: "fcard" });
+    var save = '<div class="fsave"><button class="btn" type="button" data-a="ai-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="ai-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div>";
+    var note = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("الصفحة تسجّل إعدادات المزودين والتكاملات وحدود الاستخدام وسياسة التكلفة في المنصة، ولا تتصل بأي مزوّد ولا تختبر المفاتيح بعد؛ زر الاختبار معطَّل لذلك.")) + " " + esc(t("هنا البنية التقنية فقط؛ الخدمات المباعة في كتالوج الخدمات، وسير العمل في تنفيذ الخدمات، والإشعارات والصلاحيات في قسميهما.")));
+    return nav + '<div data-form="ai-cfg"><div class="cat2"><div class="cmain"><div id="ai-prov">' + prov + '</div><div class="ai2b"><div id="ai-int">' + integ + '</div><div id="ai-keys">' + keys + '</div></div><div id="ai-mon">' + mon + '</div></div><div class="cside"><div id="ai-rules">' + gen + lim + "</div>" + cost + "</div></div></div>" + save + note;
+  }
+  function aiRead() {
+    var root = document.querySelector("[data-form=ai-cfg]"); if (!root) return null; var g = SBD.vals(root), d = aiData(), bad = false;
+    var n = function (v, lo, hi) { v = Number(String(v).trim()); if (!isFinite(v) || v < lo || v > hi || v !== Math.round(v) || String(v).trim() === "") { bad = true; return 0; } return v; };
+    d.general = { enabled: !!g.g_enabled, merchants: !!g.g_merchants, logs: !!g.g_logs };
+    AIP.forEach(function (x) { d.providers[x[0]].on = !!g["p_" + x[0]]; }); AII.forEach(function (x) { d.integrations[x[0]].on = !!g["i_" + x[0]]; });
+    d.limits = { month: n(g.l_month, 0, 1e9), req: n(g.l_req, 1, 200000), rpm: n(g.l_rpm, 1, 10000), free: n(g.l_free, 0, 1e9) };
+    var c = root.querySelector("[data-cost].on"); d.cost = c && c.dataset.cost === "byok" ? "byok" : "platform";
+    return bad ? null : d;
+  }
+  async function aiWrite(d, msg, noDraw) { await SBD.putSetting("ai_cfg", d); SBD.closeModal(); if (!noDraw) SBD.draw(); if (msg) SBD.toast(SBD.t(msg)); }
+  A["ai-go"] = function (v, el) { var x = document.getElementById(v); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); document.querySelectorAll(".aitabs button").forEach(function (b) { b.classList.toggle("on", b === el); }); };
+  A["ai-cost"] = function (v) { document.querySelectorAll("[data-cost]").forEach(function (b) { var on = b.dataset.cost === v; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); }); };
+  A["ai-save"] = async function () { var d = aiRead(); if (!d) return SBD.toast(SBD.t("قيمة غير صالحة"), "", true); var o = aiData(); d.keys = o.keys; AIP.forEach(function (x) { d.providers[x[0]].model = o.providers[x[0]].model; }); AII.forEach(function (x) { d.integrations[x[0]].note = o.integrations[x[0]].note; }); await aiWrite(d, SBD.T("حُفظت إعدادات الذكاء والتكاملات"), true); };
+  A["ai-reset"] = async function () { var ok = await SBD.confirmBox(SBD.t("ستعود إعدادات المزودين والتكاملات والحدود وسياسة التكلفة إلى الافتراضي، وتُمسح حالات المفاتيح المسجّلة."), { danger: true, ok: SBD.t("استعادة") }); if (!ok) return; await aiWrite(aiDefault(), SBD.T("استُعيدت الإعدادات الافتراضية")); };
+  A["ai-cfg"] = function (v) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, d = aiData(), kind = String(v).split(":")[0], id = String(v).split(":")[1], p = kind === "p" ? AIP.filter(function (x) { return x[0] === id; })[0] : AII.filter(function (x) { return x[0] === id; })[0]; if (!p) return;
+    SBD.modal("<h3>" + esc(t("إعدادات {n}", { n: p[1] })) + '</h3><p class="mut sm">' + esc(t("لا تُدخل هنا مفاتيح أو كلمات مرور؛ هذه الخانة للملاحظات فقط.")) + "</p>" + f(kind === "p" ? t("النموذج الافتراضي") : t("ملاحظة الاتصال"), "val", kind === "p" ? d.providers[id].model : d.integrations[id].note, "text") + '<div class="act"><button class="btn" type="button" data-a="ai-cfg-save" data-v="' + esc(v) + '">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["ai-cfg-save"] = async function (v) {
+    var d = aiData(), kind = String(v).split(":")[0], id = String(v).split(":")[1], val = String(SBD.vals(document.getElementById("mbox")).val || "").trim(), max = kind === "p" ? 60 : 120;
+    if (val.length > max) return SBD.toast(SBD.t("النص حتى {n} حرفاً", { n: max }), "", true);
+    if (aiLooksSecret(val)) return SBD.toast(SBD.t("لا تُدخل مفاتيح سرية هنا"), "", true);
+    if (kind === "p" && d.providers[id]) d.providers[id].model = val; else if (kind === "i" && d.integrations[id]) d.integrations[id].note = val; else return;
+    var r = aiRead(); if (r) { d.general = r.general; d.limits = r.limits; d.cost = r.cost; AIP.forEach(function (x) { d.providers[x[0]].on = r.providers[x[0]].on; }); AII.forEach(function (x) { d.integrations[x[0]].on = r.integrations[x[0]].on; }); }
+    await aiWrite(d, SBD.T("حُفظت الإعدادات"));
+  };
+  A["ai-key"] = async function (v) { var d = aiData(), id = String(v).split(":")[0], st = String(v).split(":")[1]; if (!AIP.some(function (x) { return x[0] === id; }) || !AIK.some(function (x) { return x[0] === st; })) return; d.keys[id] = { state: st, at: new Date().toISOString() }; await aiWrite(d, SBD.T("حُدّثت حالة المفتاح")); };
   A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
   A["com-save"] = async function (_v, el) {
     var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); }, v = {};
