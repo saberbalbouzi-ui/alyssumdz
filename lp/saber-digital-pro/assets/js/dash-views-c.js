@@ -123,7 +123,7 @@
 
   /* ───── مركز إعدادات SABYOR: بوابة بثمانية أقسام + صفحة لكل قسم ───── */
   var SEC = [
-    ["general", "01", "globe", SBD.T("إعدادات المنصة العامة"), SBD.T("هوية المنصة، اللغات، العملة، المنطقة الزمنية، النطاقات.")],
+    ["general", "01", "globe", SBD.T("إعدادات المنصة العامة"), SBD.T("هوية المنصة، اللغات، العملة، المنطقة الزمنية، النطاقات."), "cog"],
     ["ecommerce", "02", "cart", SBD.T("قواعد التجارة الإلكترونية"), SBD.T("إعدادات الطلبات، المخزون، السلة، الدفع والشحن الافتراضية.")],
     ["plans", "03", "layers", SBD.T("الباقات والحصص"), SBD.T("تعريف الباقات، الأسعار، حدود الاستخدام، والاشتراكات.")],
     ["catalog", "04", "grid", SBD.T("كتالوج خدمات SABYOR"), SBD.T("إدارة الخدمات، التصنيفات، الأسعار، ونماذج طلب الخدمات.")],
@@ -134,6 +134,7 @@
   ];
   /* روابط قديمة (تبويبات سابقة) تُحوَّل إلى الأقسام الجديدة */
   var OLD = { limits: "general", lifecycle: "plans", notifications: "notices" };
+  SBD.SETSEC = SEC; SBD.SETOLD = OLD;
   var KC = { enf: [SBD.T("مفروضة على كل المتاجر"), "k1"], def: [SBD.T("افتراضية قابلة للتخصيص"), "k2"], svc: [SBD.T("خاصة بخدمات SABYOR"), "k3"], store: [SBD.T("خاصة بكل متجر"), "k4"] };
   function kc(k) { return '<span class="kc ' + KC[k][1] + '">' + SBD.esc(SBD.t(KC[k][0])) + "</span>"; }
   function legend() {
@@ -145,6 +146,42 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
+  var SECH = { general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
+  var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
+  var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
+  var TZ = [["Africa/Algiers", SBD.T("الجزائر"), "+01:00"], ["Africa/Tunis", SBD.T("تونس"), "+01:00"], ["Africa/Casablanca", SBD.T("الدار البيضاء"), "+01:00"], ["Africa/Cairo", SBD.T("القاهرة"), "+02:00"], ["Asia/Riyadh", SBD.T("الرياض"), "+03:00"], ["Asia/Dubai", SBD.T("دبي"), "+04:00"], ["Europe/Paris", SBD.T("باريس"), "+01:00"], ["Europe/London", SBD.T("لندن"), "+00:00"], ["America/New_York", SBD.T("نيويورك"), "-05:00"], ["UTC", "UTC", "+00:00"]];
+  var CUR = [["DZD", SBD.T("الدينار الجزائري"), "دج"], ["MAD", SBD.T("الدرهم المغربي"), "د.م."], ["TND", SBD.T("الدينار التونسي"), "د.ت"], ["EUR", SBD.T("اليورو"), "€"], ["USD", SBD.T("الدولار الأمريكي"), "$"], ["SAR", SBD.T("الريال السعودي"), "ر.س"], ["AED", SBD.T("الدرهم الإماراتي"), "د.إ"], ["EGP", SBD.T("الجنيه المصري"), "ج.م"]];
+  var PF = { "1": "1,250.00 {s}", "2": "{s} 1,250.00", "3": "1 250,00 {s}", "4": "1250 {s}" };
+  var DATAURL = /^data:image\/(png|svg\+xml|x-icon);base64,[A-Za-z0-9+\/=]+$/;
+  var pend = {};
+  function symOf(c) { var r = null; CUR.forEach(function (x) { if (x[0] === c) r = x; }); if (!r) return c; return document.documentElement.lang === "ar" || /^[€$]$/.test(r[2]) ? r[2] : c; }
+  function fmtOpts(c) { return Object.keys(PF).map(function (k) { return [k, PF[k].replace("{s}", symOf(c))]; }); }
+  function secHead(meta) {
+    var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
+    return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
+      '<h1>' + SBD.icon(meta[5] || meta[2], "ic hubgear") + "<span>" + esc(t(meta[3])) + '</span><span class="shn">' + meta[1] + "</span></h1><p class=\"mut\">" + esc(t(sub)) + "</p></div>" + HERO + "</div>";
+  }
+  function cGeneral() {
+    var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, pl = S.set.platform || {}, br = S.set.brand || {}, tn = S.set.tenancy || {}, df = S.set.defaults || {};
+    var tz = pl.timezone || GEN.timezone, cur = df.currency || "DZD", lang = df.lang || "ar", dir = pl.dir === "ltr" ? "ltr" : "rtl", pf = PF[pl.price_format] ? pl.price_format : GEN.price_format, dom = tn.platform_domain || "sabyor.com";
+    var tzo = TZ.map(function (x) { return [x[0], t(x[1]) + " (GMT" + x[2] + ")"]; }); if (!TZ.some(function (x) { return x[0] === tz; })) tzo.push([tz, tz]);
+    var cuo = CUR.map(function (x) { return [x[0], t(x[1]) + " (" + x[0] + ")"]; }); if (!CUR.some(function (x) { return x[0] === cur; })) cuo.push([cur, cur]);
+    var host = location.hostname, domOk = host === dom || host.slice(-(dom.length + 1)) === "." + dom;
+    var logo = DATAURL.test(br.logo || "") ? br.logo : "../assets/brand/icon-512.png", fav = DATAURL.test(br.favicon || "") ? br.favicon : "../assets/brand/icon-48.png";
+    var bd = function (a) { return kc(a) + SBD.badge("cfg"); };
+    var clr = function (label, k) { var v = /^#[0-9a-f]{6}$/i.test(br[k] || "") ? br[k].toUpperCase() : BR[k]; return '<div class="fld clr"><span>' + esc(label) + '</span><div class="cin"><input type="color" value="' + v.toLowerCase() + '" data-c="' + k + '" aria-label="' + esc(label) + '"><input data-f="' + k + '" dir="ltr" maxlength="7" value="' + v + '" inputmode="text" autocomplete="off" spellcheck="false"></div></div>'; };
+    var segb = function (v, label) { var on = dir === v; return '<button type="button" role="radio" class="' + (on ? "on" : "") + '" aria-checked="' + (on ? "true" : "false") + '" data-a="gdir" data-v="' + v + '">' + (on ? SBD.icon("check") : "") + "<span>" + esc(t(label)) + "</span></button>"; };
+    var card = function (title, ic, body, o) { return SBD.card(title, ic, body + '<div class="cf">' + o.foot + "</div>", { cls: o.cls }); };
+    var info = card(t("معلومات المنصة"), "layers", '<div class="fg">' + f(t("اسم المنصة"), "name", pl.name || GEN.name, "text", { req: 1 }) + f(t("العنوان الفرعي"), "tagline", pl.tagline == null ? GEN.tagline : pl.tagline, "text") + "</div>" + f(t("الوصف المختصر"), "description", pl.description == null ? GEN.description : pl.description, "textarea"), { cls: "gc w3", foot: bd("enf") });
+    var ident = card(t("الهوية البصرية"), "palette", '<div class="idn"><div class="idt"><div class="idr"><b>' + esc(t("الشعار الرئيسي")) + "</b><small>" + esc(t("SVG أو PNG (يفضل 512×512)")) + '</small><button class="btn g sm" type="button" data-a="pick" data-v="logo">' + SBD.icon("upload") + "<span>" + esc(t("تغيير الشعار")) + '</span></button></div><div class="idr"><b>' + esc(t("شعار المتصفح (Favicon)")) + "</b><small>" + esc(t("ICO أو PNG (64×64)")) + '</small><div class="fvr"><img id="gen-fav" class="fav" src="' + esc(fav) + '" width="40" height="40" alt=""><button class="btn g sm" type="button" data-a="pick" data-v="favicon"><span>' + esc(t("تغيير")) + "</span></button></div></div></div>" +
+      '<div class="lgv"><img id="gen-logo" src="' + esc(logo) + '" width="170" height="170" alt="' + esc(t("الشعار الرئيسي")) + '"><button class="pen" type="button" data-a="pick" data-v="logo" aria-label="' + esc(t("تغيير الشعار")) + '">' + SBD.icon("pencil") + '</button></div></div><h4 class="sub">' + esc(t("الألوان الرئيسية")) + '</h4><div class="clg">' + clr(t("اللون الأساسي"), "primary") + clr(t("اللون الثانوي"), "secondary") + clr(t("لون التمييز"), "accent") + '</div><input type="file" id="gen-file-logo" accept="image/png,image/svg+xml,.png,.svg" hidden><input type="file" id="gen-file-favicon" accept="image/png,image/x-icon,image/vnd.microsoft.icon,.png,.ico" hidden>', { cls: "gc w3", foot: bd("enf") });
+    var domain = card(t("النطاق الأساسي للمنصة"), "globe", '<div class="dmr"><div class="dom">' + SBD.icon("lock") + '<span class="dpre" dir="ltr">https://</span><input data-f="platform_domain" dir="ltr" value="' + esc(dom) + '" autocomplete="off" spellcheck="false" aria-label="' + esc(t("نطاق المنصة")) + '"></div><span class="dps ' + (domOk ? "ok" : "no") + '">' + (domOk ? SBD.icon("check") : "") + "<span>" + esc(domOk ? t("معتمد") : t("لا يطابق النطاق الحالي للوحة")) + "</span></span></div>", { cls: "gc w6", foot: kc("enf") + SBD.badge("live") });
+    var zone = card(t("المنطقة الزمنية"), "clock", f(t("المنطقة الزمنية"), "timezone", tz, "select", { options: tzo, req: 1 }) + SBD.tog(t("ضبط التوقيت الصيفي تلقائياً"), "dst_auto", pl.dst_auto == null ? GEN.dst_auto : !!pl.dst_auto), { cls: "gc w2", foot: bd("enf") });
+    var langc = card(t("اللغة والواجهة"), "translate", f(t("اللغة الافتراضية"), "lang", lang, "select", { options: [["ar", "العربية (AR)"], ["fr", "Français (FR)"], ["en", "English (EN)"]], req: 1 }) + '<div class="fld"><span>' + esc(t("اتجاه الواجهة")) + '</span><div class="seg" role="radiogroup" aria-label="' + esc(t("اتجاه الواجهة")) + '">' + segb("rtl", SBD.T("من اليمين إلى اليسار (RTL)")) + segb("ltr", SBD.T("من اليسار إلى اليمين (LTR)")) + '<input type="hidden" data-f="dir" value="' + dir + '"></div></div>', { cls: "gc w2", foot: bd("def") });
+    var money = card(t("العملة الافتراضية"), "coins", f(t("العملة"), "currency", cur, "select", { options: cuo, req: 1 }) + f(t("تنسيق الأسعار"), "price_format", pf, "select", { options: fmtOpts(cur) }), { cls: "gc w2", foot: bd("def") });
+    return '<div data-form="general"><div class="gen">' + info + ident + domain + langc + money + zone + '</div><div class="savebar"><button class="btn" type="button" data-a="gen-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="gen-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div></div>";
+  }
   V.settings = {
     title: SBD.T("إعدادات المنصة"),
     load: async function () {
@@ -155,14 +192,14 @@
     render: function (cur) {
       var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, x = SBD.setx || { st: {}, s2: {}, admins: null }, sec = OLD[cur.a] || cur.a || "";
       var tn = S.set.tenancy || {}, lc = S.set.lifecycle || {}, pl = S.set.platform || {}, df = S.set.defaults || {}, ops = S.set.ops || {}, mail = S.set.mail || {};
-      var save = function (k) { return '<div class="act"><button class="btn" type="button" data-a="set-save" data-v="' + k + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ")) + '</span></button><button class="btn g" type="button" data-a="set-reset" data-v="' + k + '">' + esc(t("استعادة القيم الافتراضية")) + "</button></div>"; };
+      var save = function (k, noReset) { return '<div class="act"><button class="btn" type="button" data-a="set-save" data-v="' + k + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ")) + '</span></button>' + (noReset ? "" : '<button class="btn g" type="button" data-a="set-reset" data-v="' + k + '">' + esc(t("استعادة القيم الافتراضية")) + "</button>") + "</div>"; };
       var link = function (href, label) { return '<a class="btn g sm" href="' + href + '">' + esc(t(label)) + "</a>"; };
       var rows3 = function (items) { return '<div class="tw"><table class="mx"><thead><tr><th>' + esc(t("البند")) + "</th><th>" + esc(t("الفئة")) + "</th><th>" + esc(t("أين يُدار")) + "</th></tr></thead><tbody>" + items.map(function (r) { return "<tr><td class=\"b\">" + esc(t(r[0])) + "</td><td>" + kc(r[1]) + "</td><td>" + (r[3] ? '<a href="' + r[3] + '">' + esc(t(r[2])) + "</a>" : esc(t(r[2]))) + "</td></tr>"; }).join("") + "</tbody></table></div>"; };
       /* ── بطاقات مشتركة ── */
-      var cIdentity = function () { return SBD.card(t("هوية المنصة"), "home", '<div class="fg">' + f(t("اسم المنصة"), "name", pl.name || "Sabyor", "text") + f(t("البريد الرسمي للتواصل"), "contact_email", pl.contact_email || "", "email", { ltr: 1 }) + f(t("رقم واتساب الدعم"), "whatsapp", pl.whatsapp || "", "text", { ltr: 1 }) + "</div>" + save("platform"), { form: "platform", badge: kc("enf") + SBD.badge("cfg") }); };
-      var cOps = function () { return SBD.card(t("التشغيل"), "cog", SBD.tog(t("وضع الصيانة"), "maintenance", !!ops.maintenance, t("يُسجَّل فقط؛ الموقع العام لا يقرؤه بعد")) + '<div class="fg">' + f(t("رسالة الصيانة"), "maintenance_msg", ops.maintenance_msg || "", "text") + "</div>" + save("ops"), { form: "ops", badge: kc("enf") + SBD.badge("cfg") }); };
-      var cDomain = function () { return SBD.card(t("النطاق والعناوين"), "globe", '<div class="fg">' + f(t("نطاق المنصة"), "platform_domain", tn.platform_domain || "sabyor.com", "text", { ltr: 1 }) + f(t("سقف تغيير العنوان"), "rename_cap", tn.rename_cap == null ? 3 : tn.rename_cap, "number", { min: 0 }) + f(t("نافذة السقف (يوم)"), "rename_window_days", tn.rename_window_days == null ? 30 : tn.rename_window_days, "number", { min: 1 }) + f(t("مدة تحويل 301 للعنوان القديم (يوم)"), "redirect_days", tn.redirect_days == null ? 90 : tn.redirect_days, "number", { min: 1 }) + "</div>" + save("tenancy"), { form: "tenancy", badge: kc("enf") + SBD.badge("live") }); };
-      var cDefaults = function () { return SBD.card(t("افتراضيات الحساب الجديد"), "users", '<div class="fg">' + f(t("الباقة الافتراضية"), "plan", df.plan || "free", "select", { options: SBD.planOpts() }) + f(t("اللغة الافتراضية"), "lang", df.lang || "ar", "select", { options: [["ar", "العربية"], ["fr", "Français"], ["en", "English"]] }) + f(t("العملة"), "currency", df.currency || "DZD", "text", { ltr: 1 }) + "</div>" + save("defaults"), { form: "defaults", badge: kc("def") + SBD.badge("cfg") }); };
+      var cContact = function () { return SBD.card(t("جهات التواصل"), "bell", '<div class="fg">' + f(t("البريد الرسمي للتواصل"), "contact_email", pl.contact_email || "", "email", { ltr: 1 }) + f(t("رقم واتساب الدعم"), "whatsapp", pl.whatsapp || "", "text", { ltr: 1 }) + "</div>" + save("platform", true), { form: "platform", badge: kc("enf") + SBD.badge("cfg") }); };
+      var cOps = function () { return SBD.card(t("التشغيل"), "cog", SBD.tog(t("وضع الصيانة"), "maintenance", !!ops.maintenance, t("يُسجَّل فقط؛ الموقع العام لا يقرؤه بعد")) + '<div class="fg">' + f(t("رسالة الصيانة"), "maintenance_msg", ops.maintenance_msg || "", "text") + "</div>" + save("ops", true), { form: "ops", badge: kc("enf") + SBD.badge("cfg") }); };
+      var cNames = function () { return SBD.card(t("عناوين المتاجر"), "globe", '<div class="fg">' + f(t("سقف تغيير العنوان"), "rename_cap", tn.rename_cap == null ? 3 : tn.rename_cap, "number", { min: 0 }) + f(t("نافذة السقف (يوم)"), "rename_window_days", tn.rename_window_days == null ? 30 : tn.rename_window_days, "number", { min: 1 }) + f(t("مدة تحويل 301 للعنوان القديم (يوم)"), "redirect_days", tn.redirect_days == null ? 90 : tn.redirect_days, "number", { min: 1 }) + "</div>" + save("tenancy", true), { form: "tenancy", badge: kc("enf") + SBD.badge("live") }); };
+      var cDefaults = function () { return SBD.card(t("الباقة الافتراضية للحساب الجديد"), "users", '<div class="fg">' + f(t("الباقة الافتراضية"), "plan", df.plan || "free", "select", { options: SBD.planOpts() }) + "</div>" + save("defaults", true), { form: "defaults", badge: kc("def") + SBD.badge("cfg") }); };
       var cLife = function () { return SBD.card(t("سياسة الخمول والحذف"), "pulse", '<div class="fg">' + f(t("أيام الخمول قبل التنبيه"), "inactive_days", tn.inactive_days == null ? 30 : tn.inactive_days, "number", { min: 1 }) + f(t("مهلة السماح بعد التنبيه (يوم)"), "grace_days", tn.grace_days == null ? 14 : tn.grace_days, "number", { min: 1 }) + f(t("الإنذار النهائي قبل الحذف (يوم)"), "final_warn_days", tn.final_warn_days == null ? 3 : tn.final_warn_days, "number", { min: 1 }) + f(t("الاحتفاظ بعد الحذف (يوم)"), "retention_days", tn.retention_days == null ? 30 : tn.retention_days, "number", { min: 1 }) + f(t("حدّ تسجيل النشاط (دقائق)"), "activity_throttle_minutes", tn.activity_throttle_minutes == null ? 5 : tn.activity_throttle_minutes, "number", { min: 1 }) + "</div>" + SBD.note(esc(t("المنطق: تنبيه بعد أيام الخمول، ثم مهلة السماح، ثم إنذار نهائي قبل الحذف. زيارات الزبائن والروبوتات لا تُعدّ نشاطاً. لا يُحذف الموقع وعليه التزامات مفتوحة.")) + " " + esc(t("إجمالي المهلة: {n} يوماً.", { n: (tn.inactive_days || 30) + (tn.grace_days || 14) }))) + save("tenancy"), { form: "tenancy", badge: kc("enf") + SBD.badge("live") }); };
       var cRun = function () { return SBD.card(t("تشغيل دورة الحياة الآن"), "refresh", '<p class="mut">' + esc(t("يُنفَّذ المجدول فعلياً على قاعدة البيانات المتصلة: تنبيه، أرشفة، حذف. آخر تشغيل: {d}", { d: SBD.fmt(lc.last_run) })) + '</p><div class="act"><button class="btn" type="button" data-a="lc-run">' + SBD.icon("refresh") + "<span>" + esc(t("تشغيل الآن")) + "</span></button></div>"); };
       var cWarn = function () { return SBD.card(t("تنبيهات دورة حياة المواقع"), "bell", '<div class="fg">' + f(t("أيام تنبيه الاقتراب (مفصولة بفاصلة)"), "warn_days", (lc.warn_days || [7, 3, 1]).join(","), "text", { ltr: 1 }) + f(t("أيام تنبيه الحذف (مفصولة بفاصلة)"), "delete_warn_days", (lc.delete_warn_days || [7, 1]).join(","), "text", { ltr: 1 }) + "</div>" + save("lifecycle"), { form: "lifecycle", badge: kc("enf") + SBD.badge("live") }); };
@@ -181,14 +218,14 @@
       /* ── المفاتيح الخام (متقدّم) ── */
       if (sec === "advanced") { var keys = Object.keys(S.set); return SBD.head(esc(t("المفاتيح الخام")), "", "", ["#/settings", t("مركز الإعدادات")]) + SBD.card(t("المفاتيح الخام"), "code", keys.map(function (k) { return '<details><summary class="ltr">' + esc(k) + '</summary><div class="fld wide"><textarea data-raw="' + esc(k) + '" dir="ltr" rows="8">' + esc(JSON.stringify(S.set[k], null, 2)) + '</textarea></div><div class="act"><button class="btn sm" type="button" data-a="raw-save" data-v="' + esc(k) + '">' + esc(t("حفظ")) + "</button></div></details>"; }).join("") + SBD.note(esc(t("تعديل مباشر لقيم JSON. تحقّق منها قبل الحفظ؛ الأخطاء في المفاتيح المفروضة تؤثر على المنصة فوراً.")))); }
       var meta = sub(sec); if (!meta) return SBD.head(esc(t("إعدادات المنصة")), "", "", ["#/settings", t("مركز الإعدادات")]) + SBD.note(esc(t("قسم غير موجود")));
-      var o = SBD.head('<span class="shn">' + meta[1] + "</span> " + esc(t(meta[3])), esc(t(meta[4])), "", ["#/settings", t("مركز الإعدادات")]) + legend();
+      var o = secHead(meta);
       var st = x.st || {}, tk = st.tickets || {}, s2 = x.s2 || {};
-      if (sec === "general") return o + '<div class="g2">' + cIdentity() + cOps() + "</div><div class=\"g2\">" + cDomain() + cDefaults() + "</div>" + SBD.note(esc(t("اللغات المدعومة: العربية والفرنسية والإنجليزية. المنطقة الزمنية غير مخزَّنة؛ تُعرض الأوقات بتوقيت المتصفح.")) + ' <a href="#/settings/advanced">' + esc(t("متقدّم: المفاتيح الخام")) + "</a>") + SBD.note(esc(t("النسخ الاحتياطي والتخزين يُدارَان في مزوّد قاعدة البيانات، ولا أزرار لهما هنا لأنها لن تنفّذ شيئاً.")));
+      if (sec === "general") { pend = {}; return o + cGeneral() + SBD.note('<a href="#/settings/advanced">' + esc(t("متقدّم: المفاتيح الخام")) + "</a>"); }
       if (sec === "ecommerce") return o + SBD.card(t("أين تُدار قواعد التجارة"), "cart", rows3([[SBD.T("المتاجر"), "enf", SBD.T("تُنشأ من بوابة التاجر وحدّها في الباقة"), "#/settings/plans"], [SBD.T("القوالب الافتراضية"), "def", SBD.T("يختارها التاجر عند الإنشاء ويعدّلها"), ""], [SBD.T("المنتجات"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الطلبات"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("المخزون"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("السلة"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الدفع"), "store", SBD.T("لوحة كل تاجر"), ""], [SBD.T("الشحن والتوصيل"), "def", SBD.T("افتراضيات تُنسخ لكل متجر ثم يخصّصها التاجر"), ""]])) + SBD.note("<b>" + esc(t("لا تتأثر المتاجر بهذه الصفحة:")) + "</b> " + esc(t("إعدادات المنتجات والطلبات والمخزون والسلة والدفع محفوظة داخل كل متجر، ولا يغيّرها أي تعديل في إعدادات المنصة العامة. لا قواعد تجارة مركزية مفروضة حالياً.")));
       if (sec === "plans") {
         var cnt = {}; S.si.forEach(function (s) { if (s.status !== "deleted") cnt[s.plan || "—"] = (cnt[s.plan || "—"] || 0) + 1; });
         var prow = S.pl.map(function (p) { return '<tr class="row" tabindex="0" data-go="#/subscriptions/plan/' + esc(p.plan) + '"><td class="b">' + esc(p.label || p.plan) + "</td><td>" + SBD.ltr(p.plan) + "</td><td>" + SBD.num(cnt[p.plan] || 0) + "</td></tr>"; });
-        return o + SBD.card(t("الباقات المعرَّفة"), "layers", SBD.table([t("الباقة"), t("المعرّف"), t("المواقع")], prow, t("لا باقات")) + '<div class="act">' + link("#/subscriptions/plans", SBD.T("إدارة الباقات والحدود")) + link("#/subscriptions", "الاشتراكات") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + '<div class="g2">' + cLife() + cRun() + "</div>";
+        return o + SBD.card(t("الباقات المعرَّفة"), "layers", SBD.table([t("الباقة"), t("المعرّف"), t("المواقع")], prow, t("لا باقات")) + '<div class="act">' + link("#/subscriptions/plans", SBD.T("إدارة الباقات والحدود")) + link("#/subscriptions", "الاشتراكات") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + '<div class="g2">' + cLife() + cRun() + '</div><div class="g2">' + cNames() + cDefaults() + "</div>";
       }
       if (sec === "catalog") {
         var on = S.si.filter(function (s) { return s.status !== "deleted" && s.services && s.services.order_confirm; }).length;
@@ -202,23 +239,73 @@
         var ai = s2.ai_30d || {}, tl = 0, il = 0; S.si.forEach(function (s) { if (s.status !== "deleted") { tl += +s.ai_text_left || 0; il += +s.ai_image_left || 0; } });
         return o + SBD.card(t("استهلاك الذكاء الاصطناعي"), "chip", '<ul class="kv"><li><span>' + esc(t("طلبات نصية آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.text || 0) + "</b></li><li><span>" + esc(t("طلبات صور آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.image || 0) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (نصوص)")) + "</span><b>" + SBD.num(tl) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (صور)")) + "</span><b>" + SBD.num(il) + '</b></li></ul><div class="act">' + link("#/wallets", "سجل الاستهلاك") + link("#/subscriptions/plans", SBD.T("حدود الباقات")) + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("المفاتيح والمزوّدون:")) + "</b> " + esc(t("لا تُخزَّن مفاتيح مزوّدي الذكاء الاصطناعي ولا تُعرض في اللوحة؛ تُضبط كأسرار على الخادم. يُشحن الرصيد ويُحدَّد نمط API لكل موقع من بطاقة التاجر.")));
       }
-      if (sec === "notices") return o + '<div class="g2">' + cWarn() + cMail() + "</div>" + SBD.card(t("القوالب والقنوات ومتابعة الإرسال"), "bell", '<p class="mut">' + esc(t("قوالب الرسائل وقنوات الإشعار وصندوق الإرسال تُدار من صفحة الإشعارات والتواصل.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + "</div>", { badge: kc("enf") + SBD.badge("live") });
+      if (sec === "notices") return o + '<div class="g2">' + cWarn() + cMail() + "</div>" + cContact() + SBD.card(t("القوالب والقنوات ومتابعة الإرسال"), "bell", '<p class="mut">' + esc(t("قوالب الرسائل وقنوات الإشعار وصندوق الإرسال تُدار من صفحة الإشعارات والتواصل.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + "</div>", { badge: kc("enf") + SBD.badge("live") });
       if (sec === "security") {
         var ad = x.admins && x.admins.length != null ? x.admins.length : null;
-        return o + SBD.card(t("الأمان والصلاحيات"), "shield", '<ul class="kv"><li><span>' + esc(t("المديرون")) + "</span><b>" + (ad == null ? "—" : SBD.num(ad)) + "</b></li><li><span>" + esc(t("سجل التدقيق")) + "</span><b>" + esc(S.tn.audit ? t("مفعّل") : t("غير مفعّل")) + '</b></li></ul><div class="act">' + link("#/team", "فريق العمل والصلاحيات") + link("#/security", "الأمن وسجل التدقيق") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("الجلسات وسياسات الدخول:")) + "</b> " + esc(t("يديرها نظام المصادقة وحده، ولا تُعرض في اللوحة بعد. لا يدخل اللوحة إلا حساب مدير مسجَّل.")));
+        return o + cOps() + SBD.card(t("الأمان والصلاحيات"), "shield", '<ul class="kv"><li><span>' + esc(t("المديرون")) + "</span><b>" + (ad == null ? "—" : SBD.num(ad)) + "</b></li><li><span>" + esc(t("سجل التدقيق")) + "</span><b>" + esc(S.tn.audit ? t("مفعّل") : t("غير مفعّل")) + '</b></li></ul><div class="act">' + link("#/team", "فريق العمل والصلاحيات") + link("#/security", "الأمن وسجل التدقيق") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("الجلسات وسياسات الدخول:")) + "</b> " + esc(t("يديرها نظام المصادقة وحده، ولا تُعرض في اللوحة بعد. لا يدخل اللوحة إلا حساب مدير مسجَّل.")));
       }
       return o;
     }
   };
+  var _r = V.settings.render; V.settings.render = function (cur) { var h = _r(cur), sc = OLD[cur.a] || cur.a; return h + (SEC.some(function (c) { return c[0] === sc; }) ? legend() : ""); };
   var DEFAULTS = { tenancy: { platform_domain: "sabyor.com", rename_cap: 3, rename_window_days: 30, redirect_days: 90, inactive_days: 30, grace_days: 14, final_warn_days: 3, retention_days: 30, activity_throttle_minutes: 5 }, defaults: { plan: "free", lang: "ar", currency: "DZD" }, platform: { name: "Sabyor", contact_email: "", whatsapp: "" }, ops: { maintenance: false, maintenance_msg: "" }, mail: { from_name: "", from_email: "" }, lifecycle: { warn_days: [7, 3, 1], delete_warn_days: [7, 1] } };
   function intOf(v, d) { var n = parseInt(v, 10); return isFinite(n) && n >= 0 ? n : d; }
   function daysOf(s) { return String(s || "").split(",").map(function (x) { return parseInt(x.trim(), 10); }).filter(function (n) { return isFinite(n) && n > 0; }); }
   A["set-save"] = async function (k, el) {
     var g = SBD.vals(el.closest("[data-form]")), cur = Object.assign({}, SBD.S.set[k] || {}), v;
-    if (k === "tenancy") { v = Object.assign(cur, g, {}); ["rename_cap", "rename_window_days", "redirect_days", "inactive_days", "grace_days", "final_warn_days", "retention_days", "activity_throttle_minutes"].forEach(function (n) { v[n] = intOf(g[n], DEFAULTS.tenancy[n]); }); if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(v.platform_domain || "")) return SBD.toast(SBD.t("نطاق المنصة غير صالح"), "", true); }
+    if (k === "tenancy") { v = Object.assign(cur, g, {}); ["rename_cap", "rename_window_days", "redirect_days", "inactive_days", "grace_days", "final_warn_days", "retention_days", "activity_throttle_minutes"].forEach(function (n) { if (g[n] !== undefined) v[n] = intOf(g[n], cur[n] != null ? cur[n] : DEFAULTS.tenancy[n]); }); if (g.platform_domain !== undefined && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(v.platform_domain || "")) return SBD.toast(SBD.t("نطاق المنصة غير صالح"), "", true); }
     else if (k === "lifecycle") { var w = daysOf(g.warn_days), d = daysOf(g.delete_warn_days); if (!w.length || !d.length) return SBD.toast(SBD.t("أدخل أرقاماً موجبة مفصولة بفاصلة"), "", true); v = Object.assign(cur, { warn_days: w, delete_warn_days: d }); }
     else v = Object.assign(cur, g);
     await SBD.putSetting(k, v); SBD.toast(SBD.t("حُفظت الإعدادات"));
+  };
+  /* ───── الإعدادات العامة: الأحداث والحفظ ───── */
+  A.pick = function (v) { var i = document.getElementById("gen-file-" + v); if (i) i.click(); };
+  A.gdir = function (v, el) {
+    var g = el.closest(".seg"); if (!g) return;
+    g.querySelectorAll("button").forEach(function (b) { var on = b === el; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); var c = b.querySelector(".ic"); if (c) c.remove(); if (on) b.insertAdjacentHTML("afterbegin", SBD.icon("check")); });
+    g.querySelector("input").value = v;
+  };
+  document.addEventListener("input", function (e) {
+    var el = e.target; if (!el || !el.closest || !el.closest(".gen")) return;
+    if (el.dataset && el.dataset.c) { var tx = el.parentNode.querySelector("[data-f]"); if (tx) tx.value = el.value.toUpperCase(); return; }
+    if (el.dataset && /^(primary|secondary|accent)$/.test(el.dataset.f || "")) { var v = el.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { var sw = el.parentNode.querySelector("[data-c]"); if (sw) sw.value = v.toLowerCase(); } }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target; if (!el || !el.closest || !el.closest(".gen")) return;
+    if (el.dataset && el.dataset.f === "currency") { var sel = el.closest(".gen").querySelector('[data-f="price_format"]'); if (sel) fmtOpts(el.value).forEach(function (o, i) { if (sel.options[i]) sel.options[i].textContent = o[1]; }); return; }
+    if (!/^gen-file-(logo|favicon)$/.test(el.id || "")) return;
+    var kind = el.id.slice(9), fl = el.files && el.files[0]; if (!fl) return;
+    var logo = kind === "logo", lim = logo ? 200 * 1024 : 50 * 1024, okT = logo ? /\.(png|svg)$/i.test(fl.name) && /^image\/(png|svg\+xml)$/.test(fl.type) : /\.(png|ico)$/i.test(fl.name);
+    if (!okT || fl.size > lim) { el.value = ""; return SBD.toast(SBD.t("الملف غير مدعوم أو أكبر من الحد المسموح"), SBD.t(logo ? SBD.T("PNG أو SVG حتى 200 ك.ب") : SBD.T("PNG أو ICO حتى 50 ك.ب")), true); }
+    var rd = new FileReader(); rd.onload = function () {
+      var mime = /\.svg$/i.test(fl.name) ? "image/svg+xml" : /\.ico$/i.test(fl.name) ? "image/x-icon" : "image/png", b64 = String(rd.result).split(",")[1] || "", url = "data:" + mime + ";base64," + b64;
+      if (!DATAURL.test(url)) return SBD.toast(SBD.t("الملف غير مدعوم أو أكبر من الحد المسموح"), "", true);
+      pend[kind] = url; var im = document.getElementById(logo ? "gen-logo" : "gen-fav"); if (im) im.src = url; SBD.toast(SBD.t("معاينة غير محفوظة"), SBD.t("اضغط «حفظ التغييرات» لتثبيتها"));
+    }; rd.readAsDataURL(fl);
+  });
+  async function putIf(k, v) { if (JSON.stringify(SBD.S.set[k] == null ? null : SBD.S.set[k]) !== JSON.stringify(v)) await SBD.putSetting(k, v); }
+  A["gen-save"] = async function (_v, el) {
+    var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); };
+    if (!g.name) return bad(SBD.T("اسم المنصة مطلوب"));
+    if (g.name.length > 60 || g.tagline.length > 120 || g.description.length > 400) return bad(SBD.T("نص أطول من الحد المسموح"));
+    var okc = ["primary", "secondary", "accent"].every(function (c) { return /^#[0-9a-f]{6}$/i.test(g[c] || ""); }); if (!okc) return bad(SBD.T("لون غير صالح. الصيغة: #RRGGBB"));
+    var dom = (g.platform_domain || "").toLowerCase(); if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(dom)) return bad(SBD.T("نطاق المنصة غير صالح"));
+    if (!/^(ar|fr|en)$/.test(g.lang) || !/^(rtl|ltr)$/.test(g.dir) || !PF[g.price_format] || !/^[A-Za-z0-9_\/+-]{1,40}$/.test(g.timezone) || !/^[A-Z]{3}$/.test(g.currency)) return bad(SBD.T("قيمة غير صالحة"));
+    var tn = S.set.tenancy || {}, old = tn.platform_domain || "sabyor.com";
+    if (dom !== old) { var ok = await SBD.confirmBox(t("تغيير نطاق المنصة يؤثر على عناوين المتاجر الافتراضية لكل التجار. متابعة؟"), { danger: true, ok: t("تغيير النطاق") }); if (!ok) return; }
+    var br = Object.assign({}, S.set.brand || {}, { primary: g.primary.toUpperCase(), secondary: g.secondary.toUpperCase(), accent: g.accent.toUpperCase() }); if (pend.logo) br.logo = pend.logo; if (pend.favicon) br.favicon = pend.favicon;
+    await putIf("platform", Object.assign({}, S.set.platform || {}, { name: g.name, tagline: g.tagline, description: g.description, timezone: g.timezone, dst_auto: !!g.dst_auto, dir: g.dir, price_format: g.price_format }));
+    await putIf("brand", br);
+    if (dom !== old) await putIf("tenancy", Object.assign({}, tn, { platform_domain: dom }));
+    await putIf("defaults", Object.assign({}, S.set.defaults || {}, { lang: g.lang, currency: g.currency }));
+    pend = {}; SBD.draw(); SBD.toast(t("حُفظت الإعدادات العامة"));
+  };
+  A["gen-reset"] = async function () {
+    var S = SBD.S, t = SBD.t, tn = S.set.tenancy || {}, ok = await SBD.confirmBox(t("ستُستعاد القيم الافتراضية لإعدادات هذه الصفحة، بما فيها نطاق المنصة والشعار."), { danger: true, ok: t("استعادة") }); if (!ok) return;
+    var br = Object.assign({}, S.set.brand || {}, BR); delete br.logo; delete br.favicon;
+    await putIf("platform", Object.assign({}, S.set.platform || {}, GEN)); await putIf("brand", br);
+    await putIf("tenancy", Object.assign({}, tn, { platform_domain: DEFAULTS.tenancy.platform_domain })); await putIf("defaults", Object.assign({}, S.set.defaults || {}, { lang: "ar", currency: "DZD" }));
+    pend = {}; SBD.draw(); SBD.toast(t("استُعيدت القيم الافتراضية"));
   };
   A["set-reset"] = async function (k) {
     var ok = await SBD.confirmBox(SBD.t("ستُستعاد القيم الافتراضية لهذه المجموعة."), { ok: SBD.t("استعادة") }); if (!ok) return;

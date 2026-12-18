@@ -67,10 +67,18 @@
   ICONS.cart = '<circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M3 4h2.500l2.200 10.500h10.600L20.500 7.500H6.300"/>';
   ICONS.clip = '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9 4.500V3.500h6v1M9 11l1.500 1.500L13.500 9.500M9 17h6"/>';
   ICONS.chip = '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10.500h4v3h-4zM9 3v2.500M15 3v2.500M9 18.500V21M15 18.500V21M3 9h2.500M3 15h2.500M18.500 9H21M18.500 15H21"/>';
+  ICONS.palette = '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.300 0 2-.9 2-1.800 0-1.500-1.500-1.700-1.500-3 0-1 .8-1.700 1.800-1.700H16.500A4 4 0 0 0 20.500 11 8.500 8.500 0 0 0 12 3.500Z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>';
+  ICONS.clock = '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>';
+  ICONS.translate = '<path d="M4 6h9M8.500 4v2M6 6c.7 3.200 2.700 5.600 5.500 7M11.500 6c-.7 3.200-3 5.600-6.500 7"/><path d="M12.500 20l3.500-9 3.500 9M13.800 17h4.400"/>';
+  ICONS.coins = '<ellipse cx="12" cy="6.500" rx="6.500" ry="2.800"/><path d="M5.500 6.500v5c0 1.500 2.900 2.800 6.500 2.800s6.500-1.300 6.500-2.800v-5M5.500 11.500v5c0 1.500 2.900 2.800 6.500 2.800s6.500-1.300 6.500-2.800v-5"/>';
+  ICONS.lock = '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>';
+  ICONS.upload = '<path d="M12 15.500V4.500M7.500 9 12 4.500 16.500 9M5 15.500v3A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-3"/>';
+  ICONS.pencil = '<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19l-4 1ZM14.500 6.500l3 3"/>';
+  ICONS.check = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
   function icon(n, cls) { return '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[n] || "") + "</svg>"; }
   SBD.icon = icon;
   var MARK = '<img class="mk" src="../assets/brand/icon-96.png" width="34" height="34" alt="" decoding="async">';
-  function brand() { return '<a class="brand" href="#/overview" dir="ltr">' + MARK + '<span class="wm"><b>SABYOR</b><i>' + esc(t("إدارة المنصة")) + "</i></span></a>"; }
+  function brand(sub, href) { return '<a class="brand" href="' + (href || "#/overview") + '" dir="ltr">' + MARK + '<span class="wm"><b>SABYOR</b><i>' + esc(sub ? t(sub) : t("إدارة المنصة")) + "</i></span></a>"; }
 
   /* ───── واجهة مشتركة ───── */
   var toastT;
@@ -87,9 +95,9 @@
   }
   function field(label, name, val, type, o) {
     o = o || {}; var ro = o.ro ? " readonly" : "", dir = o.ltr ? ' dir="ltr"' : "", h = o.hint ? '<small class="hint">' + esc(o.hint) + "</small>" : "";
-    if (type === "select") return '<label class="fld"><span>' + esc(label) + '</span><select data-f="' + name + '"' + (o.ro ? " disabled" : "") + ">" + o.options.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val == null ? "" : val) ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>" + h + "</label>";
-    if (type === "textarea") return '<label class="fld wide"><span>' + esc(label) + '</span><textarea data-f="' + name + '"' + dir + ro + ">" + esc(val == null ? "" : val) + "</textarea>" + h + "</label>";
-    return '<label class="fld"><span>' + esc(label) + '</span><input data-f="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '"' + dir + ro + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + (o.min != null ? ' min="' + o.min + '"' : "") + ">" + h + "</label>";
+    if (type === "select") return '<label class="fld"><span>' + esc(label) + (o.req ? ' <b class="req" aria-hidden="true">*</b>' : "") + '</span><select data-f="' + name + '"' + (o.ro ? " disabled" : "") + ">" + o.options.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val == null ? "" : val) ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>" + h + "</label>";
+    if (type === "textarea") return '<label class="fld wide"><span>' + esc(label) + (o.req ? ' <b class="req" aria-hidden="true">*</b>' : "") + '</span><textarea data-f="' + name + '"' + dir + ro + ">" + esc(val == null ? "" : val) + "</textarea>" + h + "</label>";
+    return '<label class="fld"><span>' + esc(label) + (o.req ? ' <b class="req" aria-hidden="true">*</b>' : "") + '</span><input data-f="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '"' + dir + ro + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + (o.min != null ? ' min="' + o.min + '"' : "") + ">" + h + "</label>";
   }
   function tog(label, name, on, hint) { return '<label class="tgl"><span class="tl">' + esc(label) + (hint ? "<small>" + esc(hint) + "</small>" : "") + '</span><input type="checkbox" data-f="' + name + '"' + (on ? " checked" : "") + '><i class="sw" aria-hidden="true"></i></label>'; }
   function vals(root) { var g = {}; root.querySelectorAll("[data-f]").forEach(function (e) { g[e.dataset.f] = e.type === "checkbox" ? e.checked : e.value.trim(); }); return g; }
@@ -213,10 +221,18 @@
       try { await signIn(f.email.value.trim(), f.password.value); await enter(); } catch (e) { m.textContent = e.message || t("تعذّر الدخول"); m.hidden = false; b.disabled = false; }
     });
   }
+  /* الشريط الجانبي: القائمة الرئيسية، وفي صفحات «إعدادات المنصة» قائمة أقسام الإعدادات الثمانية */
+  function sbHtml(mode) {
+    if (mode === "settings") {
+      var sec = SBD.SETSEC || [];
+      return brand(T("مركز إعدادات المنصة"), "#/settings") + '<nav aria-label="' + esc(t("أقسام الإعدادات")) + '">' + sec.map(function (c) { return '<a class="nv" href="#/settings/' + c[0] + '" data-nav="' + c[0] + '">' + icon(c[5] || c[2]) + "<span>" + esc(t(c[3])) + "</span></a>"; }).join("") + '</nav><a class="nv sbk" href="#/overview">' + icon("home") + "<span>" + esc(t("العودة إلى لوحة المنصة")) + "</span></a>";
+    }
+    return brand() + '<nav aria-label="' + esc(t("الأقسام")) + '">' + NAV.map(function (n) { return '<a class="nv" href="#/' + n[0] + '" data-nav="' + n[0] + '">' + icon(n[2]) + "<span>" + esc(t(n[1])) + "</span></a>"; }).join("") + "</nav>";
+  }
   function shell() {
     applyLang();
     var d = new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    $("root").innerHTML = '<div class="app" id="app"><aside class="sb" id="sb">' + brand() + '<nav aria-label="' + esc(t("الأقسام")) + '">' + NAV.map(function (n) { return '<a class="nv" href="#/' + n[0] + '" data-nav="' + n[0] + '">' + icon(n[2]) + "<span>" + esc(t(n[1])) + "</span></a>"; }).join("") + "</nav></aside>" +
+    $("root").innerHTML = '<div class="app" id="app"><aside class="sb" id="sb" data-m="main">' + sbHtml("main") + "</aside>" +
       '<div class="mn"><header class="tp"><button class="ib mb" type="button" data-a="menu" aria-label="' + esc(t("القائمة")) + '">' + icon("menu") + '</button><a class="tlogo" href="#/overview" aria-label="Sabyor"><img src="../assets/brand/sabyor-logo.png" width="110" height="36" alt="Sabyor" decoding="async"></a><div class="gs"><label class="sr">' + icon("search") + '<span class="vh">' + esc(t("بحث")) + '</span><input id="gq" placeholder="' + esc(t("ابحث عن تاجر أو موقع…")) + '" autocomplete="off"></label><div class="gres" id="gres" hidden></div></div><span class="dt">' + icon("cal") + "<span>" + esc(d) + '</span></span><span class="sp"></span>' +
       '<a class="ib bellb" href="#/overview" aria-label="' + esc(t("تنبيهات تحتاج إلى إجراء")) + '">' + icon("bell") + '<b class="bn" id="bell" hidden></b></a>' +
       '<div class="am"><button class="amb" type="button" data-a="amenu" aria-haspopup="true"><span class="av">' + esc((sess.email || "?").slice(0, 1).toUpperCase()) + '</span><span class="who"><b>' + esc(t("مدير المنصة")) + "</b><small>" + esc(sess.email || "") + "</small></span>" + icon("down") + '</button><div class="amd" id="amd" hidden><div class="ml">' + esc(t("اللغة")) + "</div>" + langSwitch("") + '<button class="btn g sm" type="button" data-a="logout">' + icon("out") + "<span>" + esc(t("تسجيل الخروج")) + "</span></button></div></div></header>" +
@@ -228,7 +244,10 @@
   function parse() { var p = (location.hash || "").replace(/^#\/?/, "").split("/"); return { page: SBD.V[p[0]] ? p[0] : "overview", a: p[1] || "", b: p[2] || "" }; }
   async function route(full) {
     cur = parse(); var id = ++seq, V = SBD.V[cur.page], v = $("view"); if (!v) return;
-    document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === cur.page); });
+    var sb = $("sb"), mode = cur.page === "settings" ? "settings" : "main";
+    if (sb && sb.dataset.m !== mode) { sb.innerHTML = sbHtml(mode); sb.dataset.m = mode; }
+    var navKey = mode === "settings" ? ((SBD.SETOLD || {})[cur.a] || cur.a || "") : cur.page;
+    document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === navKey); });
     $("app").classList.remove("open"); document.title = t(V.title) + " · " + t("لوحة المدير العام") + " · Sabyor";
     try {
       if (full !== false && V.load) { v.innerHTML = '<div class="ld">' + esc(t("جارٍ التحميل…")) + "</div>"; await V.load(cur); }
