@@ -115,12 +115,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await go("subscriptions"); ok(await rows() === +sql("select count(*) from saas_sites where status<>'deleted' and sub_ends_at < now() + interval '30 days'"), "الاشتراكات: طابور التجديد فقط (منتهٍ أو خلال 30 يوماً)");
   await pg.fill("[data-q=subs]", "الشروق"); await sleep(600); await pg.click("[data-a=renew][data-v$='|30']"); await yes();
   const e1 = sql("select (sub_ends_at::date - now()::date) from saas_sites where name='مكتبة الشروق'"); ok(+e1 >= 29 && +e1 <= 31, "الاشتراكات: تمديد +30 يوماً من اليوم (" + e1 + " يوماً متبقياً)");
-  await go("subscriptions/plans"); ok(await rows() === +sql("select count(*) from saas_plans"), "الباقات: كل الباقات معروضة"); await shot("08-plans");
-  await pg.click("tbody tr:has-text('Starter')"); await sleep(900); await pg.fill("[data-form=plan] [data-f=price]", "1500"); await pg.fill("[data-form=plan] [data-f=max_sites]", "4"); await pg.fill("[data-form=feat] [data-f=products]", "300");
+  await go("settings/plans"); ok(await pg.locator("#view .pcard").count() === +sql("select count(*) from saas_plans where plan<>'owner'"), "الباقات: كل الباقات (عدا باقة المالك) معروضة بطاقات"); await shot("08-plans");
+  await pg.click(".pcard:has-text('Starter') >> text=تعديل"); await sleep(900); await pg.fill("[data-form=plan] [data-f=price]", "1500"); await pg.fill("[data-form=plan] [data-f=max_sites]", "4"); await pg.fill("[data-form=feat] [data-f=products]", "300");
   await pg.click("[data-a=plan-save]"); await sleep(900);
   ok(sql("select price||'|'||max_sites from saas_plans where plan='starter'") === "1500|4", "الباقة: تعديل السعر وحد المواقع حُفظ");
   ok(sql("select value->'starter'->>'products' from saas_settings where key='plan_features'") === "300", "الباقة: الحدود التعريفية تُحفظ في الإعدادات");
-  await go("subscriptions/plans"); await pg.click("[data-a=plan-new]"); await pg.fill("#mbox [data-f=plan]", "growth"); await pg.fill("#mbox [data-f=label]", "Growth"); await pg.fill("#mbox [data-f=price]", "3000"); await pg.fill("#mbox [data-f=max_sites]", "15"); await pg.click("[data-a=plan-create]"); await sleep(1000);
+  await go("settings/plans"); await pg.click("[data-a=plan-new]"); await pg.fill("#mbox [data-f=plan]", "growth"); await pg.fill("#mbox [data-f=label]", "Growth"); await pg.fill("#mbox [data-f=price]", "3000"); await pg.fill("#mbox [data-f=max_sites]", "15"); await pg.click("[data-a=plan-create]"); await sleep(1000);
   ok(sql("select label||'|'||price||'|'||max_sites from saas_plans where plan='growth'") === "Growth|3000|15", "الباقة: إنشاء باقة جديدة");
   await pg.click("[data-a=plan-del]"); await yes(); ok(sql("select count(*) from saas_plans where plan='growth'") === "0", "الباقة: حذف باقة بلا مواقع بعد تأكيد");
   await go("subscriptions/plan/pro"); await pg.click("[data-a=plan-del]"); await sleep(700); ok(sql("select count(*) from saas_plans where plan='pro'") === "1", "الباقة: باقة عليها مواقع لا تُحذف");
@@ -178,9 +178,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await pg.click(".sb a.sbk"); await sleep(900); ok(await pg.locator('.sb[data-m=main] a.nv[data-nav]').count() === 10 && /#\/overview/.test(pg.url()), "الإعدادات: «العودة إلى لوحة المنصة» تعيد القائمة الرئيسية (10 أقسام)");
   await go("settings/notices"); await pg.fill("[data-form=platform] [data-f=contact_email]", "hello@sabyor.test"); await pg.click("[data-a=set-save][data-v=platform]"); await sleep(900);
   ok(sql("select value->>'contact_email' from saas_settings where key='platform'") === "hello@sabyor.test", "الإعدادات: جهات التواصل تُحفظ (قسم الإشعارات)");
-  await go("settings/plans"); await pg.fill("[data-form=tenancy] [data-f=inactive_days]", "45"); await pg.click("[data-form=tenancy]:has([data-f=inactive_days]) [data-a=set-save]"); await sleep(900);
+  await go("settings/plans/subscription"); await pg.fill("[data-form=tenancy] [data-f=inactive_days]", "45"); await pg.click("[data-form=tenancy]:has([data-f=inactive_days]) [data-a=set-save]"); await sleep(900);
   ok(sql("select value->>'inactive_days' from saas_settings where key='tenancy'") === "45", "الإعدادات: مهلة الخمول 45");
-  await go("settings/plans"); await pg.fill("[data-form=tenancy] [data-f=rename_cap]", "5"); await pg.click("[data-form=tenancy]:has([data-f=rename_cap]) [data-a=set-save]"); await sleep(900);
+  await go("settings/plans/subscription"); await pg.fill("[data-form=tenancy] [data-f=rename_cap]", "5"); await pg.click("[data-form=tenancy]:has([data-f=rename_cap]) [data-a=set-save]"); await sleep(900);
   ok(sql("select value->>'rename_cap' from saas_settings where key='tenancy'") === "5" && sql("select value->>'grace_days' from saas_settings where key='tenancy'") === "14" && sql("select value->>'inactive_days' from saas_settings where key='tenancy'") === "45", "الإعدادات: حفظ بطاقة العناوين لا يعيد مهلة الخمول وبقية مفاتيح tenancy إلى الافتراضي");
   ok(await pg.locator("[data-form=defaults] [data-f=plan]").count() === 1 && await pg.locator("[data-form=defaults] [data-f=lang]").count() === 0, "الإعدادات: الباقة الافتراضية في قسم الباقات، واللغة والعملة في الإعدادات العامة");
   await pg.click("[data-a=set-reset][data-v=tenancy]"); await yes(); ok(sql("select value->>'inactive_days' from saas_settings where key='tenancy'") === "30", "الإعدادات: استعادة القيم الافتراضية");
@@ -244,6 +244,63 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok((await pg.inputValue(E + " [data-f=order_prefix]")) === "QA-" && (await pg.inputValue(E + " [data-f=stock_unit]")) === "kg" && await pg.isChecked(E + " [data-f=pay_bank]") && !(await pg.isChecked(E + " [data-f=pay_cod]")), "التجارة: بعد الحفظ تُعاد القيم من قاعدة البيانات");
   await pg.click("[data-a=com-reset]"); await yes(); await sleep(400);
   ok(sql("select concat_ws('|', value->>'order_prefix', value->>'pay_cod', value->>'reserve_hours', value->>'tax_enabled') from saas_settings where key='commerce'") === "SAB-|true|72|false" && (await pg.inputValue(E + " [data-f=stock_unit]")) === "piece", "التجارة: «استعادة الافتراضي» تعيد القيم");
+
+  // ── 11-د) الباقات والحصص (03) ──
+  await go("settings/plans"); const PQL = "select count(*) from saas_plans where plan<>'owner'";
+  ok(/الباقات والحصص/.test(await pg.textContent("#view h1")) && (await pg.textContent("#view .shn")) === "03" && await pg.locator("#view .crumbs").count() === 1 && await pg.locator("#view .hubart").count() === 1, "الباقات: عنوان + رقم 03 + مسار تنقل + رسم");
+  ok((await pg.locator("#view nav.tabs a").allTextContents()).map(x => x.trim()).join("|") === "الباقات والميزات|الحصص والاستهلاك|إعدادات الاشتراك|الترقيات والتقسيمات", "الباقات: أربعة تبويبات بترتيب النموذج");
+  const PG = "#view [data-form=plans-cfg]";
+  ok(await pg.locator(PG + " .pgen .rw").count() === 7 && await pg.locator(PG + " .pgen .inf").count() === 7 && await pg.locator("#view .sum3 > div").count() === 3 && await pg.locator("#view [data-a=plan-new]").count() === 1, "الباقات: سبعة إعدادات عامة بأيقونات شرح + ملخص بثلاث أرقام + زر إضافة");
+  for (const f of ["enabled", "trial_on", "trial_days", "auto_renew", "cycle_days", "invoice", "allow_change"]) ok(await pg.locator(PG + ' [data-f="' + f + '"]').count() === 1, "الباقات: حقل " + f);
+  const nPlans = +sql(PQL);
+  ok(await pg.locator("#view .qt tbody tr").count() === 5 && await pg.locator("#view .qt thead th").count() === nPlans + 1, "الباقات: جدول الحصص 5 صفوف × " + nPlans + " باقات");
+  ok(/غير محدود/.test(await pg.textContent("#view .qt")) , "الباقات: الحصة الفارغة تُعرض «غير محدود»");
+  /* الإعدادات العامة: حفظ + رفض + استعادة */
+  const pcCount = () => sql("select count(*) from saas_settings where key='plans_cfg'");
+  await pg.selectOption(PG + " [data-f=trial_days]", "14"); await pg.click(PG + " [data-f=auto_renew]", { force: true }); await pg.selectOption(PG + " [data-f=invoice]", "yearly"); await pg.click(PG + " [data-f=allow_change]", { force: true });
+  await pg.click(PG + " [data-a=pcfg-save]"); await sleep(900);
+  ok(sql("select concat_ws('|', value->>'trial_days', value->>'auto_renew', value->>'invoice', value->>'allow_change', value->>'enabled', value->>'cycle_days') from saas_settings where key='plans_cfg'") === "14|true|yearly|false|true|30", "الباقات: حفظ الإعدادات العامة");
+  ok((await pg.inputValue(PG + " [data-f=trial_days]")) === "14" && (await pg.inputValue(PG + " [data-f=invoice]")) === "yearly" && await pg.isChecked(PG + " [data-f=auto_renew]") && !(await pg.isChecked(PG + " [data-f=allow_change]")), "الباقات: القيم تعود من قاعدة البيانات");
+  await pg.click(PG + " [data-a=pcfg-reset]"); await yes(); await sleep(500);
+  ok(sql("select concat_ws('|', value->>'trial_days', value->>'auto_renew', value->>'invoice', value->>'allow_change') from saas_settings where key='plans_cfg'") === "7|false|yearly_discount|true", "الباقات: «استعادة الافتراضي» تعيد القيم");
+  /* بطاقة الباقة + قائمة (...) + الأكثر شيوعاً */
+  ok(await pg.locator("#view .pcard .pfl li").count() >= nPlans * 3 && await pg.locator("#view .pcard a[href^='#/subscriptions/plan/']").count() === nPlans, "الباقات: بطاقات بمزايا وزر تعديل");
+  await pg.click(".pcard:has-text('Starter') summary"); await pg.click(".pcard:has-text('Starter') [data-a=plan-tgl]"); await sleep(800);
+  ok(sql("select active from saas_plans where plan='starter'") === "f" && await pg.locator("#view .pcard.off").count() === 1, "الباقات: تعطيل باقة من قائمة (...)");
+  await pg.click(".pcard:has-text('Starter') summary"); await pg.click(".pcard:has-text('Starter') [data-a=plan-tgl]"); await sleep(800); ok(sql("select active from saas_plans where plan='starter'") === "t", "الباقات: إعادة تفعيلها");
+  await go("subscriptions/plan/starter"); await pg.click("[data-form=feat] [data-f=popular]", { force: true }); await pg.fill("[data-form=feat] [data-f=tier]", "أساسي"); await pg.fill("[data-form=feat] [data-f=team]", "2"); await pg.fill("[data-form=feat] [data-f=upload_mb]", "50"); await pg.click("[data-a=plan-save]"); await sleep(900);
+  ok(sql("select concat_ws('|', value->'starter'->>'popular', value->'starter'->>'tier', value->'starter'->>'team', value->'starter'->>'upload_mb') from saas_settings where key='plan_features'") === "true|أساسي|2|50", "الباقة: الفئة والفريق وحجم الرفع والأكثر شيوعاً تُحفظ");
+  await go("subscriptions/plan/pro"); await pg.click("[data-form=feat] [data-f=popular]", { force: true }); await pg.click("[data-a=plan-save]"); await sleep(900);
+  ok(sql("select count(*) from jsonb_each((select value from saas_settings where key='plan_features')) e where e.value->>'popular'='true'") === "1" && sql("select value->'pro'->>'popular' from saas_settings where key='plan_features'") === "true", "الباقة: باقة واحدة فقط «الأكثر شيوعاً»");
+  await go("settings/plans"); ok(await pg.locator("#view .pcard.pop").count() === 1 && await pg.locator("#view .pcard.pop .ptag").count() === 1 && await pg.locator(".pcard:has-text('Pro').pop").count() === 1, "الباقات: الشارة على الباقة المحددة فقط");
+  /* تبويب الحصص */
+  await go("settings/plans/quotas"); const QB = "#view [data-form=quotas]";
+  ok(await pg.locator(QB + " input[data-qp]").count() === nPlans * 5 && await pg.locator("#view progress.pb").count() >= 1, "الحصص: مصفوفة حقول 5×" + nPlans + " + شريط استهلاك فعلي");
+  const qCount = () => sql("select coalesce(value->'starter'->>'products','-')||'|'||(select max_sites from saas_plans where plan='starter') from saas_settings where key='plan_features'");
+  const q0 = qCount();
+  await pg.fill(QB + " input[data-qp=starter][data-qk=products]", "-1"); await pg.click(QB + " [data-a=quota-save]"); await sleep(600); ok(qCount() === q0, "الحصص: قيمة سالبة تُرفض ولا يُكتب شيء");
+  await pg.fill(QB + " input[data-qp=starter][data-qk=products]", "12.5"); await pg.click(QB + " [data-a=quota-save]"); await sleep(600); ok(qCount() === q0, "الحصص: قيمة كسرية تُرفض");
+  await pg.fill(QB + " input[data-qp=starter][data-qk=products]", "300"); await pg.fill(QB + " input[data-qp=starter][data-qk=storage]", "100"); await pg.fill(QB + " input[data-qp=starter][data-qk=upload_mb]", "500"); await pg.click(QB + " [data-a=quota-save]"); await sleep(600);
+  ok(qCount() === q0, "الحصص: حجم الرفع أكبر من التخزين يُرفض");
+  await pg.fill(QB + " input[data-qp=starter][data-qk=upload_mb]", "50"); await pg.fill(QB + " input[data-qp=starter][data-qk=products]", "777"); await pg.fill(QB + " input[data-qp=starter][data-qk=max_sites]", "6"); await pg.fill(QB + " input[data-qp=starter][data-qk=team]", ""); await pg.click(QB + " [data-a=quota-save]"); await sleep(1000);
+  ok(qCount() === "777|6" && sql("select coalesce(value->'starter'->>'team','NULL') from saas_settings where key='plan_features'") === "NULL" && sql("select value->'starter'->>'storage' from saas_settings where key='plan_features'") === "100", "الحصص: حفظ الحدود وحد المتاجر في الجدول، والحقل الفارغ = غير محدود");
+  ok((await pg.inputValue(QB + " input[data-qp=starter][data-qk=products]")) === "777", "الحصص: القيم تعود من قاعدة البيانات");
+  /* تبويب إعدادات الاشتراك */
+  await go("settings/plans/subscription"); const SB = "#view [data-form=plans-cfg]";
+  ok(await pg.locator(SB + " [data-f=trial_per_account]").count() === 1 && await pg.locator(SB + " [data-f=yearly_discount]").count() === 1 && await pg.locator("#view [data-form=tenancy]").count() >= 1 && await pg.locator("#view [data-form=defaults]").count() === 1, "الاشتراك: بطاقات التجربة والانتهاء + سياسة الخمول والباقة الافتراضية");
+  await pg.fill(SB + " [data-f=yearly_discount]", "150"); await pg.click(SB + " [data-a=pcfg-save]"); await sleep(600); ok(sql("select coalesce(value->>'yearly_discount','-') from saas_settings where key='plans_cfg'") === "20", "الاشتراك: خصم 150% يُرفض (يبقى الافتراضي 20)");
+  await pg.fill(SB + " [data-f=yearly_discount]", "25"); await pg.selectOption(SB + " [data-f=expiry_action]", "readonly"); await pg.selectOption(SB + " [data-f=expiry_grace]", "14"); await pg.click(SB + " [data-a=pcfg-save]"); await sleep(900);
+  ok(sql("select concat_ws('|', value->>'yearly_discount', value->>'expiry_action', value->>'expiry_grace', value->>'trial_days') from saas_settings where key='plans_cfg'") === "25|readonly|14|7", "الاشتراك: حفظ الخصم والانتهاء دون المساس بإعدادات التبويب الآخر");
+  /* تبويب الترقيات */
+  await go("settings/plans/upgrades"); const UB = "#view [data-form=plans-cfg]";
+  ok(await pg.locator("#view .lvl").count() === nPlans && await pg.locator(UB + " [data-f=proration]").count() === 1 && await pg.locator(UB + " [data-f=downgrade_guard]").count() === 1, "الترقيات: سياسة الانتقال + مستويات الباقات");
+  const ord = () => sql("select string_agg(plan, ',' order by sort, plan) from saas_plans where plan<>'owner'"); const o0 = ord();
+  await pg.click("#view .lvl:nth-child(1) [data-a=plan-move][data-v$='|1']"); await sleep(1200); const o1 = ord(); ok(o1 !== o0 && o1.split(",")[1] === o0.split(",")[0], "الترقيات: خفض مستوى باقة يبدّل ترتيبها");
+  await pg.click("#view .lvl:nth-child(2) [data-a=plan-move][data-v$='|-1']"); await sleep(1200); ok(ord() === o0, "الترقيات: رفع المستوى يعيد الترتيب");
+  ok(await pg.isDisabled("#view .lvl:nth-child(1) [data-a=plan-move][data-v$='|-1']"), "الترقيات: لا رفع للمستوى الأول");
+  await pg.selectOption(UB + " [data-f=proration]", "now"); await pg.click(UB + " [data-f=downgrade_guard]", { force: true }); await pg.click(UB + " [data-a=pcfg-save]"); await sleep(900);
+  ok(sql("select concat_ws('|', value->>'proration', value->>'downgrade_guard', value->>'yearly_discount') from saas_settings where key='plans_cfg'") === "now|false|25", "الترقيات: حفظ سياسة الانتقال دون المساس بباقي المفاتيح");
+  await go("subscriptions/plans"); ok(await pg.locator("#view a[href='#/settings/plans']").count() >= 1, "الاشتراكات: رابط «الباقات» القديم يحيل إلى إعدادات المنصة");
   await go("settings/advanced"); const nf0 = sql("select value::text from saas_settings where key='notify'"); await pg.click("summary:text-is('notify')"); await pg.fill("[data-raw=notify]", "{bad json"); await pg.click("[data-a=raw-save][data-v=notify]"); await sleep(700); ok(sql("select value::text from saas_settings where key='notify'") === nf0, "الإعدادات المتقدمة: JSON غير صالح يُرفض ولا يغيّر المفتاح");
   await go("settings/notifications"); await pg.fill("[data-form=lifecycle] [data-f=warn_days]", "x,y"); await pg.click("[data-a=set-save][data-v=lifecycle]"); await sleep(700); ok(sql("select value->>'warn_days' from saas_settings where key='lifecycle'").indexOf("x") < 0, "الإعدادات: أيام تنبيه غير صالحة تُرفض");
 
@@ -255,6 +312,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(/Vue d'ensemble/.test(await pg.textContent(".sb")), "اللغة: القائمة بالفرنسية"); await go("accounts"); ok(/Marchands/.test(await pg.textContent("#view h1")) && /Nom/.test(await pg.textContent("#view thead")), "اللغة: عناوين الصفحة والجدول بالفرنسية"); await shot("11-accounts-fr");
   await go("settings"); ok(!/[؀-ۿ]/.test(await pg.textContent("#view")), "اللغة: صفحة الإعدادات بالفرنسية بلا نص عربي متبقٍّ");
   await go("settings/ecommerce"); { const t2 = await pg.evaluate(() => document.querySelector("#view").textContent) + " " + await pg.textContent(".sb"); const m2 = t2.match(/[؀-ۿ][؀-ۿ ]{0,30}/g); ok(!m2, "اللغة: قواعد التجارة بالفرنسية بلا نص عربي" + (m2 ? " — " + JSON.stringify(m2.slice(0, 4)) : "")); }
+  for (const tb of ["plans", "plans/quotas", "plans/subscription", "plans/upgrades"]) { await go("settings/" + tb); const t3 = await pg.evaluate(() => document.querySelector("#view").textContent) + " " + await pg.textContent(".sb"); const m3 = (t3.match(/[؀-ۿ][؀-ۿ ]{0,30}/g) || []).filter(x => !["عام", "أساسي", "مالك المنصة"].includes(x.trim())); ok(!m3.length, "اللغة: الباقات (" + tb + ") بالفرنسية بلا نص عربي" + (m3 ? " — " + JSON.stringify(m3.slice(0, 4)) : "")); }
   await go("settings/general"); { const txt = await pg.evaluate(() => { const c = document.querySelector("#view").cloneNode(true); c.querySelectorAll("textarea").forEach(x => x.remove()); return c.textContent + " " + [...c.querySelectorAll("select")].filter(x => x.dataset.f !== "lang").map(x => x.selectedOptions[0].textContent).join(" "); }) + " " + await pg.textContent(".sb"); const m = txt.replace(/العربية \(AR\)/g, "").match(/[؀-ۿ][؀-ۿ ]{0,30}/g); ok(!m, "اللغة: الإعدادات العامة والشريط الجانبي بالفرنسية بلا نص عربي (عدا قيم البيانات المخزّنة)" + (m ? " — " + JSON.stringify(m.slice(0, 4)) : "")); }
   await pg.click(".amb"); await pg.click("#amd [data-a=lang][data-v=en]"); await sleep(900); ok(await pg.evaluate(() => document.documentElement.lang === "en") && /Platform settings center/.test(await pg.textContent(".sb")) && /General platform settings/.test(await pg.textContent(".sb")), "اللغة: الإنجليزية (القائمة الجانبية لقسم الإعدادات)");
   ok((await pg.evaluate(() => localStorage.getItem("sabyor_admin_lang"))) === "en", "اللغة: الاختيار يُحفظ");
@@ -271,7 +329,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await mp.goto(url); await mp.waitForSelector("#root form"); await mp.fill("input[name=email]", "admin@sabyor.test"); await mp.fill("input[name=password]", creds.password); await mp.click("form button[type=submit]"); await mp.waitForSelector("#app"); await sleep(1100);
   const small = async n => { const a = await mp.evaluate(() => [...document.querySelectorAll("body *")].filter(e => e.childNodes.length && [...e.childNodes].some(x => x.nodeType === 3 && x.textContent.trim()) && !e.closest("[hidden]") && e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 12.5).map(e => e.tagName + ":" + e.textContent.trim().slice(0, 20) + ":" + getComputedStyle(e).fontSize).slice(0, 5)); ok(a.length === 0, "الهاتف (" + n + "): لا نص أصغر من 12.5px" + (a.length ? " — " + JSON.stringify(a) : "")); };
   const noscroll = async n => ok(await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "الهاتف (" + n + "): لا تمرير أفقي للصفحة");
-  for (const [h, n] of [["overview", "الرئيسية"], ["accounts", "التجار"], ["sites", "المواقع"], ["settings", "الإعدادات"], ["settings/general", "الإعدادات العامة"], ["settings/ecommerce", "قواعد التجارة"]]) { await mp.evaluate(x => { location.hash = x; }, "#/" + h); await sleep(900); await noscroll(n); await small(n); await mp.screenshot({ path: path.join(SHOTS, "m-" + h.replace("/", "-") + ".png") }); }
+  for (const [h, n] of [["overview", "الرئيسية"], ["accounts", "التجار"], ["sites", "المواقع"], ["settings", "الإعدادات"], ["settings/general", "الإعدادات العامة"], ["settings/ecommerce", "قواعد التجارة"], ["settings/plans", "الباقات"], ["settings/plans/quotas", "الحصص"], ["settings/plans/subscription", "الاشتراك"], ["settings/plans/upgrades", "الترقيات"]]) { await mp.evaluate(x => { location.hash = x; }, "#/" + h); await sleep(900); await noscroll(n); await small(n); await mp.screenshot({ path: path.join(SHOTS, "m-" + h.replace(/\//g, "-") + ".png") }); }
   await mp.evaluate(x => { location.hash = x; }, "#/accounts/" + cid("amal@merchant.test")); await sleep(1000); await noscroll("تفاصيل تاجر"); await small("تفاصيل تاجر"); await mp.screenshot({ path: path.join(SHOTS, "m-account-detail.png") });
   await mp.click(".mb"); await sleep(400); ok(await mp.evaluate(() => { const r = document.querySelector("#sb").getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; }), "الهاتف: زر القائمة يفتح الشريط الجانبي"); await mp.screenshot({ path: path.join(SHOTS, "m-menu.png") });
   /* بطاقات القوائم على الهاتف: مطويّة (الاسم + سهم) وتُفتح بالضغط وفيها زر «فتح التفاصيل» */

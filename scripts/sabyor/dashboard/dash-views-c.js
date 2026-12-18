@@ -146,7 +146,7 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
-  var SECH = { general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  var SECH = { plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
   /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
   var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
   var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
@@ -163,7 +163,12 @@
     '<circle cx="29" cy="32" r="15" fill="url(#hs1)"/><circle cx="59" cy="32" r="15" fill="#2f453d"/><circle cx="89" cy="32" r="15" fill="url(#hs1)"/><circle cx="119" cy="32" r="15" fill="#2f453d"/><circle cx="149" cy="32" r="15" fill="url(#hs1)"/></g>' +
     '<g transform="translate(32 66)" fill="none" stroke="#effe17" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="40" r="3.500" fill="#effe17"/><circle cx="30" cy="40" r="3.500" fill="#effe17"/><path d="M0 2h8l6 30h22l6-22H11"/></g>' +
     '<g><path d="M150 82c0-8 4-12 10-12s10 4 10 12" fill="none" stroke="#effe17" stroke-width="3"/><rect x="138" y="82" width="44" height="42" rx="6" fill="url(#hs1)"/><path d="M200 90c0-7 3-10 8-10s8 3 8 10" fill="none" stroke="#effe17" stroke-width="3"/><rect x="190" y="90" width="36" height="34" rx="6" fill="#7fd21a"/></g></svg>';
-  var ART = { ecommerce: HERO_SHOP };
+  var HERO_PLANS = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="hp2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<rect x="26" y="24" width="120" height="86" rx="12" fill="url(#hp2)" stroke="#effe17" stroke-opacity=".35" stroke-width="1.500" transform="rotate(-6 86 67)"/>' +
+    '<rect x="52" y="30" width="136" height="90" rx="12" fill="url(#hp2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/>' +
+    '<path d="M92 62l10 12 14-18 14 18 10-12-6 26H98z" fill="url(#hp1)"/><rect x="92" y="92" width="76" height="6" rx="3" fill="#2f453d"/><rect x="104" y="104" width="52" height="5" rx="2.500" fill="#2f453d"/>' +
+    '<g fill="none" stroke="#effe17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="m196 40 18 8-18 8-18-8z"/><path d="m178 56 18 8 18-8" opacity=".7"/></g></svg>';
+  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
@@ -275,11 +280,7 @@
       var st = x.st || {}, tk = st.tickets || {}, s2 = x.s2 || {};
       if (sec === "general") { pend = {}; return o + cGeneral() + SBD.note('<a href="#/settings/advanced">' + esc(t("متقدّم: المفاتيح الخام")) + "</a>"); }
       if (sec === "ecommerce") return o + cCommerce();
-      if (sec === "plans") {
-        var cnt = {}; S.si.forEach(function (s) { if (s.status !== "deleted") cnt[s.plan || "—"] = (cnt[s.plan || "—"] || 0) + 1; });
-        var prow = S.pl.map(function (p) { return '<tr class="row" tabindex="0" data-go="#/subscriptions/plan/' + esc(p.plan) + '"><td class="b">' + esc(p.label || p.plan) + "</td><td>" + SBD.ltr(p.plan) + "</td><td>" + SBD.num(cnt[p.plan] || 0) + "</td></tr>"; });
-        return o + SBD.card(t("الباقات المعرَّفة"), "layers", SBD.table([t("الباقة"), t("المعرّف"), t("المواقع")], prow, t("لا باقات")) + '<div class="act">' + link("#/subscriptions/plans", SBD.T("إدارة الباقات والحدود")) + link("#/subscriptions", "الاشتراكات") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + '<div class="g2">' + cLife() + cRun() + '</div><div class="g2">' + cNames() + cDefaults() + "</div>";
-      }
+      if (sec === "plans") return o + cPlans(cur, { life: cLife, run: cRun, names: cNames, defs: cDefaults });
       if (sec === "catalog") {
         var on = S.si.filter(function (s) { return s.status !== "deleted" && s.services && s.services.order_confirm; }).length;
         return o + SBD.card(t("الخدمات المفعَّلة على المواقع"), "grid", rows3([["تأكيد الطلبات التلقائي", "svc", t("مفعّل على {n} موقع", { n: SBD.num(on) }), ""]]) + '<div class="act">' + link("#/sites", "المواقع") + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("غير مدعوم حالياً:")) + "</b> " + esc(t("لا جدول لكتالوج الخدمات ولا أسعارها ولا نماذج طلبها في قاعدة البيانات بعد؛ تُعرض خدمات SABYOR في الموقع العام، وتُفعَّل لكل موقع من بطاقته.")));
@@ -361,6 +362,161 @@
     pend = {}; SBD.draw(); SBD.toast(t("استُعيدت القيم الافتراضية"));
   };
   /* ───── قواعد التجارة: الأحداث والحفظ ───── */
+  /* ───── الباقات والحصص (03) ───── */
+  var PC = { enabled: true, trial_on: true, trial_days: 7, auto_renew: false, cycle_days: 30, invoice: "yearly_discount", allow_change: true, trial_per_account: true, expiry_grace: 7, expiry_action: "suspend", yearly_discount: 20, proration: "renewal", downgrade_guard: true };
+  var PTR = [3, 7, 14, 30], PCY = [30, 90, 180, 365], PGR = [0, 3, 7, 14, 30];
+  var PINV = [["monthly", SBD.T("شهري")], ["yearly_discount", SBD.T("سنوي (خصم تلقائي)")], ["yearly", SBD.T("سنوي")]];
+  var PEXP = [["suspend", SBD.T("إيقاف الموقع")], ["readonly", SBD.T("وضع القراءة فقط")], ["downgrade", SBD.T("الانتقال لأدنى باقة")]];
+  var PPRO = [["renewal", SBD.T("عند التجديد")], ["now", SBD.T("فوري بتناسب المدة")]];
+  var PIC = ["rocket", "diamond", "trophy", "crown"];
+  var PQ = [["max_sites", SBD.T("عدد المتاجر"), "box", ""], ["products", SBD.T("عدد المنتجات"), "layers", ""], ["storage", SBD.T("مساحة التخزين"), "db", "MB"], ["team", SBD.T("فريق العمل"), "users", ""], ["upload_mb", SBD.T("حجم رفع الملفات"), "upload", "MB"]];
+  var PTABS = ["", "quotas", "subscription", "upgrades"];
+  var PKEYS = ["enabled", "trial_on", "trial_days", "auto_renew", "cycle_days", "invoice", "allow_change", "trial_per_account", "expiry_grace", "expiry_action", "yearly_discount", "proration", "downgrade_guard"];
+  function plansList() { return SBD.S.pl.filter(function (p) { return p.plan !== "owner"; }).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0) || String(a.plan).localeCompare(String(b.plan)); }); }
+  function pfeat(p) { return (SBD.S.set.plan_features || {})[p.plan] || {}; }
+  function qval(p, k) { return k === "max_sites" ? p.max_sites : pfeat(p)[k]; }
+  function qfmt(k, v) {
+    var t = SBD.t; if (v == null || v === "") return t("غير محدود");
+    if (k === "storage" || k === "upload_mb") return v >= 1024 ? SBD.num(Math.round(v / 102.4) / 10) + " GB" : SBD.num(v) + " MB";
+    return SBD.num(v);
+  }
+  function dayTxt(n) { return +n <= 10 ? SBD.t("{n} أيام", { n: SBD.num(n) }) : SBD.t("{n} يوماً", { n: SBD.num(n) }); }
+  function pKit(c) {
+    var t = SBD.t, esc = SBD.esc;
+    var inf = '<button class="inf" type="button" data-a="tip" aria-expanded="false" aria-label="' + esc(t("شرح")) + '">' + SBD.icon("info") + "</button>";
+    return {
+      row: function (label, ctrl, tp) { return '<div class="rw"><span class="rl"><span>' + esc(t(label)) + "</span>" + inf + "</span>" + ctrl + '</div><p class="tip" hidden>' + esc(t(tp)) + "</p>"; },
+      sw: function (k, lb) { return '<label class="tgl inl"><input type="checkbox" data-f="' + k + '" aria-label="' + esc(t(lb)) + '"' + (c[k] ? " checked" : "") + '><i class="sw" aria-hidden="true"></i></label>'; },
+      sel: function (k, lb, opts) { return '<select data-f="' + k + '" aria-label="' + esc(t(lb)) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(c[k]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; },
+      num: function (k, lb, o) { return '<span class="uin"><input type="number" data-f="' + k + '" dir="ltr" inputmode="decimal" min="' + o.min + '" max="' + o.max + '" step="' + o.step + '" value="' + esc(c[k]) + '" aria-label="' + esc(t(lb)) + '">' + (o.u ? "<i>" + esc(o.u) + "</i>" : "") + "</span>"; },
+      nums: function (list, k, fmt) { var l = list.slice(); if (l.indexOf(+c[k]) < 0) l.push(+c[k]); l.sort(function (a, b) { return a - b; }); return l.map(function (n) { return [n, fmt(n)]; }); }
+    };
+  }
+  function pSave(act, reset) { var t = SBD.t, esc = SBD.esc; return '<div class="savebar"><button class="btn" type="button" data-a="' + act + '">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + "</span></button>" + (reset ? '<button class="btn g" type="button" data-a="' + reset + '">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button>" : "") + "</div>"; }
+  function pCard(p, i) {
+    var t = SBD.t, esc = SBD.esc, S = SBD.S, ft = pfeat(p), sym = symOf((S.set.defaults || {}).currency || "DZD"), per = p.period_days;
+    var perTxt = per == null ? "" : (+per === 30 ? t("شهرياً") : +per === 365 ? t("سنوياً") : t("كل {n} يوم", { n: SBD.num(per) }));
+    var price = !+p.price ? t("مجانية") : SBD.num(p.price) + " " + sym + (perTxt ? " / " + perTxt : "");
+    var b = [];
+    b.push(p.max_sites == null ? t("متاجر غير محدودة") : +p.max_sites === 1 ? t("متجر واحد") : t("حتى {n} متاجر", { n: SBD.num(p.max_sites) }));
+    b.push(ft.products == null ? t("منتجات غير محدودة") : t("حتى {n} منتج", { n: SBD.num(ft.products) }));
+    b.push(ft.team == null ? t("فريق عمل غير محدود") : t("فريق عمل ({n})", { n: SBD.num(ft.team) }));
+    if (ft.api) b.push(t("وصول API"));
+    if (ft.own_domain) b.push(t("نطاق مستقل"));
+    var n = S.si.filter(function (s) { return s.plan === p.plan && s.status !== "deleted"; }).length;
+    return '<article class="pcard pc' + (i % 6) + (ft.popular ? " pop" : "") + (p.active ? "" : " off") + '">' + (ft.popular ? '<span class="ptag">' + SBD.icon("star") + esc(t("الأكثر شيوعاً")) + "</span>" : "") +
+      '<header><span class="pic">' + SBD.icon(PIC[i % 4]) + '</span><div class="pnm"><b>' + esc(p.label || p.plan) + "</b><small>" + esc(ft.tier || p.plan) + "</small></div>" + (p.active ? "" : SBD.pill(t("معطّلة"), "")) + "</header>" +
+      '<p class="ppr">' + esc(price) + "</p><ul class=\"pfl\">" + b.slice(0, 5).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      '<div class="pfo"><small class="mut">' + esc(t("{n} موقع", { n: SBD.num(n) })) + '</small><span class="pac"><a class="btn g sm" href="#/subscriptions/plan/' + esc(p.plan) + '">' + esc(t("تعديل")) + " " + SBD.icon("pencil") + "</a>" +
+      '<details class="mn"><summary class="btn g sm" aria-label="' + esc(t("المزيد")) + '">' + SBD.icon("dots") + '</summary><div class="mnl"><button type="button" data-a="plan-tgl" data-v="' + esc(p.plan) + '">' + esc(p.active ? t("تعطيل الباقة") : t("تفعيل الباقة")) + '</button><button type="button" class="dng" data-a="plan-del" data-v="' + esc(p.plan) + '">' + esc(t("حذف الباقة")) + "</button></div></details></span></div></article>";
+  }
+  function qTable(list, edit) {
+    var t = SBD.t, esc = SBD.esc;
+    var head = "<tr><th>" + esc(t("الميزة / الحصة")) + "</th>" + list.map(function (p, i) { return '<th><span class="qh pc' + (i % 6) + '">' + esc(p.label || p.plan) + "</span></th>"; }).join("") + "</tr>";
+    var body = PQ.map(function (q) {
+      return '<tr><th class="ql">' + SBD.icon(q[2]) + "<span>" + esc(t(q[1])) + (q[3] ? " (" + q[3] + ")" : "") + "</span></th>" + list.map(function (p) {
+        var v = qval(p, q[0]);
+        return "<td>" + (edit ? '<input type="number" min="0" step="1" dir="ltr" inputmode="numeric" data-qp="' + esc(p.plan) + '" data-qk="' + q[0] + '" placeholder="∞" value="' + esc(v == null ? "" : v) + '" aria-label="' + esc(t(q[1]) + " — " + (p.label || p.plan)) + '">' : (q[3] && v != null ? SBD.ltr(qfmt(q[0], v)) : esc(qfmt(q[0], v)))) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="tw qw"><table class="qt"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>";
+  }
+  function cPlans(cur, x) {
+    var t = SBD.t, esc = SBD.esc, S = SBD.S, c = Object.assign({}, PC, S.set.plans_cfg || {}), k = pKit(c), list = plansList();
+    var tab = PTABS.indexOf(cur.b || "") >= 0 ? (cur.b || "") : "";
+    var tabs = SBD.tabs("settings/plans", [["", t("الباقات والميزات"), "layers"], ["quotas", t("الحصص والاستهلاك"), "chart"], ["subscription", t("إعدادات الاشتراك"), "cal"], ["upgrades", t("الترقيات والتقسيمات"), "refresh"]], tab);
+    var foot = '<div class="cf">' + kc("enf") + SBD.badge("cfg") + "</div>";
+    var honest = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("حد عدد المتاجر لكل باقة يُفرض في الخادم عند إنشاء الموقع. بقية الحدود والأسعار وسياسات الاشتراك تُحفظ كتهيئة ولم تُربط بعد بفوترة المتاجر. المحافظ والمدفوعات والفواتير الفعلية في قسم المحافظ والفوترة.")));
+    if (tab === "") {
+      var act = list.filter(function (p) { return p.active; }).length, cs = {}, soon = 0, now = Date.now();
+      S.si.forEach(function (s) { if (s.status === "deleted" || s.plan === "owner") return; if (s.status === "active") cs[s.customer_id] = 1; var e = s.sub_ends_at ? new Date(s.sub_ends_at).getTime() : 0; if (e > now && e < now + 30 * 864e5) soon++; });
+      var gen = SBD.card(t("إعدادات الباقات العامة"), "cog", k.row(SBD.T("تفعيل نظام الباقات"), k.sw("enabled", SBD.T("تفعيل نظام الباقات")), SBD.T("يفعّل نظام الباقات والاشتراكات في المنصة.")) +
+        k.row(SBD.T("السماح بالتجربة المجانية"), k.sw("trial_on", SBD.T("السماح بالتجربة المجانية")), SBD.T("يسمح للتاجر الجديد بتجربة المنصة مجاناً قبل الاشتراك.")) +
+        k.row(SBD.T("مدة التجربة المجانية"), k.sel("trial_days", SBD.T("مدة التجربة المجانية"), k.nums(PTR, "trial_days", dayTxt)), SBD.T("عدد أيام التجربة المجانية.")) +
+        k.row(SBD.T("تجديد تلقائي للاشتراك"), k.sw("auto_renew", SBD.T("تجديد تلقائي للاشتراك")), SBD.T("يُجدَّد الاشتراك تلقائياً عند انتهاء مدته.")) +
+        k.row(SBD.T("دورة الفوترة الافتراضية"), k.sel("cycle_days", SBD.T("دورة الفوترة الافتراضية"), k.nums(PCY, "cycle_days", dayTxt)), SBD.T("مدة الاشتراك المقترحة افتراضياً.")) +
+        k.row(SBD.T("خيارات الفوترة"), k.sel("invoice", SBD.T("خيارات الفوترة"), PINV.map(function (o) { return [o[0], t(o[1])]; })), SBD.T("طريقة عرض دورات الفوترة على التاجر.")) +
+        k.row(SBD.T("السماح بالترقية وخفض الباقة"), k.sw("allow_change", SBD.T("السماح بالترقية وخفض الباقة")), SBD.T("يسمح للتاجر بتغيير باقته من لوحته.")) + foot, { cls: "pgen" });
+      var sum = SBD.card(t("ملخص الباقات"), "layers", '<div class="sum3"><div><span class="sic">' + SBD.icon("users") + "</span><b>" + SBD.num(Object.keys(cs).length) + "</b><small>" + esc(t("مشترك نشط")) + '</small></div><div><span class="sic">' + SBD.icon("cal") + "</span><b>" + SBD.num(soon) + "</b><small>" + esc(t("تنتهي خلال 30 يوماً")) + '</small></div><div><span class="sic">' + SBD.icon("layers") + "</span><b>" + SBD.num(act) + "</b><small>" + esc(t("باقات نشطة")) + "</small></div></div>");
+      var cards = SBD.card(t("الباقات المتاحة ({n})", { n: SBD.num(list.length) }), "layers", (list.length ? '<div class="pgrid">' + list.map(pCard).join("") + "</div>" : '<div class="empty">' + esc(t("لا باقات")) + "</div>"), { badge: '<button class="btn sm pnew" type="button" data-a="plan-new">' + SBD.icon("plus") + "<span>" + esc(t("إضافة باقة جديدة")) + "</span></button>" });
+      var tbl = SBD.card(t("جدول الحصص حسب الباقة"), "layers", list.length ? qTable(list, false) : '<div class="empty">' + esc(t("لا باقات")) + "</div>", { badge: SBD.badge("cfg") });
+      return tabs + '<div data-form="plans-cfg"><div class="pl3"><div class="pmain">' + cards + tbl + '</div><div class="pside">' + gen + sum + "</div></div>" + pSave("pcfg-save", "pcfg-reset") + "</div>" + honest;
+    }
+    if (tab === "quotas") {
+      var rows = list.map(function (p) {
+        var n = S.si.filter(function (s) { return s.plan === p.plan && s.status !== "deleted"; }), cu = {}; n.forEach(function (s) { cu[s.customer_id] = 1; });
+        var lim = p.max_sites;
+        return '<tr><td class="b">' + esc(p.label || p.plan) + "</td><td>" + SBD.num(n.length) + "</td><td>" + SBD.num(Object.keys(cu).length) + "</td><td>" + esc(qfmt("max_sites", lim)) + "</td><td>" + (lim ? '<progress class="pb' + (n.length > lim ? " over" : "") + '" value="' + Math.min(n.length, lim) + '" max="' + lim + '" aria-label="' + esc(t("الاستخدام")) + '"></progress> ' + SBD.num(Math.round(n.length / lim * 100)) + "%" : "—") + "</td></tr>";
+      });
+      return tabs + '<div data-form="quotas">' + SBD.card(t("الحصص حسب الباقة"), "layers", list.length ? qTable(list, true) : '<div class="empty">' + esc(t("لا باقات")) + "</div>", { badge: SBD.badge("cfg") }) + pSave("quota-save") + "</div>" +
+        SBD.card(t("الاستهلاك الفعلي للمتاجر"), "chart", SBD.table([t("الباقة"), t("المواقع"), t("التجار"), t("حد المتاجر"), t("الاستخدام")], rows, t("لا باقات")), { badge: SBD.badge("live") }) +
+        SBD.note(esc(t("استهلاك المنتجات والتخزين وأعضاء الفريق لا يُقاس بعد؛ يُعرض هنا عدد المواقع فقط مقابل حد المتاجر. الحقل الفارغ يعني غير محدود."))) + honest;
+    }
+    if (tab === "subscription") {
+      var tp = SBD.card(t("التجربة والخصومات"), "cal", k.row(SBD.T("تجربة واحدة لكل حساب"), k.sw("trial_per_account", SBD.T("تجربة واحدة لكل حساب")), SBD.T("يمنع تكرار التجربة المجانية لنفس التاجر.")) +
+        k.row(SBD.T("خصم الاشتراك السنوي (%)"), k.num("yearly_discount", SBD.T("خصم الاشتراك السنوي (%)"), { min: 0, max: 100, step: "1", u: "%" }), SBD.T("نسبة الخصم عند اختيار الدورة السنوية.")) + foot);
+      var ex = SBD.card(t("انتهاء الاشتراك"), "warn", k.row(SBD.T("مهلة السماح بعد الانتهاء"), k.sel("expiry_grace", SBD.T("مهلة السماح بعد الانتهاء"), k.nums(PGR, "expiry_grace", function (n) { return n ? dayTxt(n) : t("بلا مهلة"); })), SBD.T("المدة التي يبقى فيها الموقع يعمل بعد انتهاء الاشتراك.")) +
+        k.row(SBD.T("الإجراء بعد المهلة"), k.sel("expiry_action", SBD.T("الإجراء بعد المهلة"), PEXP.map(function (o) { return [o[0], t(o[1])]; })), SBD.T("ما يحدث للموقع عند انتهاء مهلة السماح.")) + foot);
+      return tabs + '<div data-form="plans-cfg"><div class="g2">' + tp + ex + "</div>" + pSave("pcfg-save", "pcfg-reset") + "</div>" +
+        '<div class="g2">' + x.life() + x.run() + '</div><div class="g2">' + x.names() + x.defs() + "</div>" + honest;
+    }
+    var lv = list.map(function (p, i) {
+      return '<li class="lvl"><span class="ln">' + SBD.num(i + 1) + '</span><span class="pic pc' + (i % 6) + '">' + SBD.icon(PIC[i % 4]) + '</span><b>' + esc(p.label || p.plan) + "</b><small class=\"mut\">" + esc(!+p.price ? t("مجانية") : SBD.num(p.price)) + '</small><span class="lmv"><button class="ib" type="button" data-a="plan-move" data-v="' + esc(p.plan) + '|-1" aria-label="' + esc(t("رفع المستوى")) + '"' + (i === 0 ? " disabled" : "") + ">" + SBD.icon("down", "ic up") + '</button><button class="ib" type="button" data-a="plan-move" data-v="' + esc(p.plan) + '|1" aria-label="' + esc(t("خفض المستوى")) + '"' + (i === list.length - 1 ? " disabled" : "") + ">" + SBD.icon("down") + "</button></span></li>";
+    }).join("");
+    var pol = SBD.card(t("سياسة الانتقال بين الباقات"), "refresh", k.row(SBD.T("احتساب الفرق عند الترقية"), k.sel("proration", SBD.T("احتساب الفرق عند الترقية"), PPRO.map(function (o) { return [o[0], t(o[1])]; })), SBD.T("متى يُحتسب الفرق في السعر عند انتقال التاجر إلى باقة أعلى.")) +
+      k.row(SBD.T("منع الخفض عند تجاوز الحصة"), k.sw("downgrade_guard", SBD.T("منع الخفض عند تجاوز الحصة")), SBD.T("لا يُسمح بالانتقال إلى باقة حصتها أقل مما يستعمله التاجر فعلاً.")) +
+      '<p class="mut">' + esc(t("السماح بالترقية والخفض عموماً يُضبط من تبويب الباقات والميزات.")) + "</p>" + foot);
+    var lvc = SBD.card(t("مستويات الباقات"), "layers", list.length ? '<ol class="lvls">' + lv + "</ol><p class=\"mut\">" + esc(t("الترتيب من الأدنى إلى الأعلى. الانتقال إلى مستوى أعلى ترقية، وإلى مستوى أدنى خفض.")) + "</p>" : '<div class="empty">' + esc(t("لا باقات")) + "</div>", { badge: SBD.badge("live") });
+    return tabs + '<div class="g2"><div data-form="plans-cfg">' + pol + pSave("pcfg-save", "pcfg-reset") + "</div>" + lvc + "</div>" + honest;
+  }
+  A["plan-tgl"] = async function (key) {
+    var S = SBD.S, p = null; S.pl.forEach(function (x) { if (x.plan === key) p = x; }); if (!p) return;
+    await SBD.db.upd("saas_plans", "plan", key, { active: !p.active }); await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t(p.active ? SBD.T("عُطِّلت الباقة") : SBD.T("فُعِّلت الباقة")));
+  };
+  A["plan-move"] = async function (v) {
+    var a = String(v).split("|"), d = +a[1], list = plansList(), order = list.map(function (p) { return p.plan; }), i = order.indexOf(a[0]), j = i + d;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    for (var n = 0; n < order.length; n++) { var cu = null; list.forEach(function (p) { if (p.plan === order[n]) cu = p; }); if (cu && +cu.sort !== (n + 1) * 10) await SBD.db.upd("saas_plans", "plan", order[n], { sort: (n + 1) * 10 }); }
+    await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t("حُدِّث ترتيب الباقات"));
+  };
+  A["pcfg-save"] = async function (_v, el) {
+    var t = SBD.t, S = SBD.S, box = el.closest("[data-form]"), v = {}, bad = function (m) { return SBD.toast(t(m), "", true); }, err = null;
+    var nn = function (x, lo, hi) { var n = parseFloat(String(x).replace(",", ".")); return isFinite(n) && n >= lo && n <= hi && n === Math.round(n) ? n : null; };
+    box.querySelectorAll("[data-f]").forEach(function (i) {
+      var k = i.dataset.f; if (PKEYS.indexOf(k) < 0) return;
+      if (i.type === "checkbox") { v[k] = !!i.checked; return; }
+      if (k === "invoice") { if (!PINV.some(function (o) { return o[0] === i.value; })) err = SBD.T("قيمة غير صالحة"); v[k] = i.value; return; }
+      if (k === "expiry_action") { if (!PEXP.some(function (o) { return o[0] === i.value; })) err = SBD.T("قيمة غير صالحة"); v[k] = i.value; return; }
+      if (k === "proration") { if (!PPRO.some(function (o) { return o[0] === i.value; })) err = SBD.T("قيمة غير صالحة"); v[k] = i.value; return; }
+      var r = { trial_days: [1, 90], cycle_days: [1, 730], expiry_grace: [0, 90], yearly_discount: [0, 100] }[k], n = r ? nn(i.value, r[0], r[1]) : null;
+      if (n == null) err = k === "yearly_discount" ? SBD.T("النسبة بين 0 و100") : SBD.T("قيمة غير صالحة"); v[k] = n;
+    });
+    if (err) return bad(err);
+    await putIf("plans_cfg", Object.assign({}, PC, S.set.plans_cfg || {}, v)); SBD.draw(); SBD.toast(t("حُفظت إعدادات الباقات"));
+  };
+  A["pcfg-reset"] = async function (_v, el) {
+    var t = SBD.t, S = SBD.S, box = el.closest("[data-form]"), v = {}, ok = await SBD.confirmBox(t("ستُستعاد القيم الافتراضية للإعدادات في هذه الصفحة."), { danger: true, ok: t("استعادة") }); if (!ok) return;
+    box.querySelectorAll("[data-f]").forEach(function (i) { if (PKEYS.indexOf(i.dataset.f) >= 0) v[i.dataset.f] = PC[i.dataset.f]; });
+    await putIf("plans_cfg", Object.assign({}, PC, S.set.plans_cfg || {}, v)); SBD.draw(); SBD.toast(t("استُعيدت القيم الافتراضية"));
+  };
+  A["quota-save"] = async function (_v, el) {
+    var t = SBD.t, S = SBD.S, box = el.closest("[data-form]"), per = {}, bad = false, pf = JSON.parse(JSON.stringify(S.set.plan_features || {}));
+    box.querySelectorAll("input[data-qp]").forEach(function (i) {
+      var raw = String(i.value).trim(), n = null;
+      if (raw !== "") { n = Number(raw); if (!isFinite(n) || n < 0 || n !== Math.round(n) || n > 1e9) { bad = true; return; } }
+      (per[i.dataset.qp] = per[i.dataset.qp] || {})[i.dataset.qk] = n;
+    });
+    if (bad) return SBD.toast(t("أدخل عدداً صحيحاً موجباً أو اتركه فارغاً لغير محدود"), "", true);
+    var over = Object.keys(per).some(function (p) { return per[p].upload_mb != null && per[p].storage != null && per[p].upload_mb > per[p].storage; });
+    if (over) return SBD.toast(t("حجم رفع الملفات أكبر من مساحة التخزين"), "", true);
+    for (var p in per) {
+      var row = null; S.pl.forEach(function (x) { if (x.plan === p) row = x; }); if (!row) continue;
+      if ((row.max_sites == null ? null : +row.max_sites) !== per[p].max_sites) await SBD.db.upd("saas_plans", "plan", p, { max_sites: per[p].max_sites });
+      pf[p] = Object.assign({}, pf[p] || {}, { products: per[p].products, storage: per[p].storage, team: per[p].team, upload_mb: per[p].upload_mb });
+    }
+    await putIf("plan_features", pf); await SBD.loadCore(); SBD.draw(); SBD.toast(t("حُفظت الحصص"));
+  };
   A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
   A["com-save"] = async function (_v, el) {
     var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); }, v = {};
