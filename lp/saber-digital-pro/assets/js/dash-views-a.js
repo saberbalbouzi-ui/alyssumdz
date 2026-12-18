@@ -85,7 +85,7 @@
     }
   };
   /* بيانات علاقية تُحمَّل عند الحاجة */
-  SBD.rel = { tickets: [], events: [], usage: [], audit: [], outbox: [] };
+  SBD.rel = { tickets: [], events: [], usage: [], audit: [], outbox: [], sorders: [] };
   SBD.credits = function (cid) { var a = 0, b = 0; SBD.S.si.forEach(function (s) { if (s.customer_id === cid) { a += s.ai_text_left || 0; b += s.ai_image_left || 0; } }); return { t: a, i: b }; };
   SBD.loadRel = async function (what) {
     var d = SBD.db, jobs = [];
@@ -94,6 +94,7 @@
     if (what.indexOf("usage") >= 0) jobs.push(d.sel("saas_ai_usage", { select: "*", order: "at.desc", limit: 1000 }).then(function (r) { SBD.rel.usage = r; }));
     if (what.indexOf("audit") >= 0 && SBD.S.tn.audit) jobs.push(d.sel("saas_admin_audit", { select: "*", order: "at.desc", limit: 500 }).then(function (r) { SBD.rel.audit = r; }));
     if (what.indexOf("outbox") >= 0) jobs.push(d.sel("saas_outbox", { select: "*", order: "created_at.desc", limit: 500 }).then(function (r) { SBD.rel.outbox = r; }));
+    if (what.indexOf("sorders") >= 0 && SBD.S.tn.sorders) jobs.push(d.sel("saas_service_orders", { select: "*", order: "created_at.desc", limit: 1000 }).then(function (r) { SBD.rel.sorders = r; }));
     await Promise.all(jobs);
   };
   V.accounts.load = async function (cur) { await SBD.loadCore(); if (cur.a) await SBD.loadRel(["tickets", "events"]); };

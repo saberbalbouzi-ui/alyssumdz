@@ -29,3 +29,13 @@ insert into saas_outbox (site_id, customer_id, kind, channel, to_addr, subject, 
  ('50000000-0000-4000-8000-000000000006', 'c0000000-0000-4000-8000-000000000004', 'warn', 'email', 'shorouk@merchant.test', 'تنبيه: اشتراك موقعك انتهى', 'نص اختبار', 'pending', null, 0, null),
  ('50000000-0000-4000-8000-000000000004', 'c0000000-0000-4000-8000-000000000002', 'warn', 'email', 'nakhil@merchant.test', 'تنبيه خمول', 'نص اختبار', 'failed', 'smtp: connection refused (اختبار)', 2, null),
  ('50000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'welcome', 'email', 'amal@merchant.test', 'مرحباً بموقعك', 'نص اختبار', 'sent', null, 1, now() - interval '3 days');
+
+-- طلبات خدمات تجريبية (للاختبار المحلي فقط)
+insert into saas_service_orders (ref, customer_id, client_name, service_id, service_name, status, stage, assignee, due_at, created_at, updated_at) values
+ ('SRV-0158', 'c0000000-0000-4000-8000-000000000001', 'بوتيك الأمل (اختبار)', 'website', 'تصميم المواقع وصفحات الهبوط', 'doing', 'doing', 'design', now() + interval '30 hours', now() - interval '2 days', now() - interval '1 day'),
+ ('SRV-0157', 'c0000000-0000-4000-8000-000000000002', 'متجر النخيل (اختبار)', 'blog', 'استراتيجية المحتوى ومقالات SEO', 'review', 'review', 'content', now() + interval '8 hours', now() - interval '3 days', now() - interval '1 day'),
+ ('SRV-0156', null, 'عميل بلا حساب', 'landing', 'صفحات الخدمات المهيأة لمحركات البحث', 'prep', 'prep', 'design', now() + interval '2 days', now() - interval '1 day', now() - interval '1 day'),
+ ('SRV-0155', 'c0000000-0000-4000-8000-000000000001', 'بوتيك الأمل (اختبار)', 'ai', 'المساعدون الأذكياء والأتمتة', 'delivered', 'deliver', 'dev', null, now() - interval '9 days', now() - interval '6 days'),
+ ('SRV-0154', 'c0000000-0000-4000-8000-000000000002', 'متجر النخيل (اختبار)', 'product', 'أوصاف المنتجات والتصنيفات', 'delivered', 'deliver', 'content', null, now() - interval '10 days', now() - interval '8 days'),
+ ('SRV-0153', null, 'عميل بلا حساب', 'audit', 'التدقيق التقني وتحسين الأداء', 'doing', 'doing', 'dev', now() - interval '2 days', now() - interval '12 days', now() - interval '5 days'),
+ ('SRV-0152', 'c0000000-0000-4000-8000-000000000002', 'متجر النخيل (اختبار)', 'ecommerce', 'تحسين تجربة المتجر ومسار التحويل', 'new', 'recv', '', now() + interval '5 days', now() - interval '3 hours', now() - interval '3 hours');

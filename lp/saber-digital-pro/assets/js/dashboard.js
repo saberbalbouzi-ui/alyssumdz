@@ -81,6 +81,8 @@
   ICONS.clip = '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9 4.500V3.500h6v1M9 11l1.500 1.500L13.500 9.500M9 17h6"/>';
   ICONS.chip = '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10.500h4v3h-4zM9 3v2.500M15 3v2.500M9 18.500V21M15 18.500V21M3 9h2.500M3 15h2.500M18.500 9H21M18.500 15H21"/>';
   ICONS.palette = '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.300 0 2-.9 2-1.800 0-1.500-1.500-1.700-1.500-3 0-1 .8-1.700 1.800-1.700H16.500A4 4 0 0 0 20.500 11 8.500 8.500 0 0 0 12 3.500Z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>';
+  ICONS.hourglass = '<path d="M7 3.500h10M7 20.500h10M8 3.500c0 5 8 5 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 5-8 8.500s8 3.500 8 8.500"/>';
+  ICONS.target = '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>';
   ICONS.clock = '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>';
   ICONS.translate = '<path d="M4 6h9M8.500 4v2M6 6c.7 3.200 2.700 5.600 5.500 7M11.500 6c-.7 3.200-3 5.600-6.500 7"/><path d="M12.500 20l3.500-9 3.500 9M13.800 17h4.400"/>';
   ICONS.coins = '<ellipse cx="12" cy="6.500" rx="6.500" ry="2.800"/><path d="M5.500 6.500v5c0 1.500 2.900 2.800 6.500 2.800s6.500-1.300 6.500-2.800v-5M5.500 11.500v5c0 1.500 2.900 2.800 6.500 2.800s6.500-1.300 6.500-2.800v-5"/>';
@@ -207,7 +209,7 @@
     S.cu = R[0]; S.si = R[1]; S.pl = R[2]; S.set = {}; S.setAt = {}; R[3].forEach(function (x) { S.set[x.key] = x.value; S.setAt[x.key] = x.updated_at; });
     S.tn.tenancy = S.cu.length ? ("tenant_managed" in S.cu[0]) : (S.si.length ? ("lifecycle_managed" in S.si[0]) : false);
     var probe = async function (tb, flag) { try { await db.sel(tb, { select: "id", limit: 1 }); S.tn[flag] = true; } catch (e) { S.tn[flag] = false; } };
-    await Promise.all([probe("saas_site_events", "events"), probe("saas_admin_audit", "audit")]);
+    await Promise.all([probe("saas_site_events", "events"), probe("saas_admin_audit", "audit"), probe("saas_service_orders", "sorders")]);
   }
   SBD.loadCore = loadCore;
   SBD.planOpts = function (withEmpty) { var o = withEmpty ? [["", "—"]] : []; S.pl.forEach(function (p) { o.push([p.plan, p.label || p.plan]); }); return o; };

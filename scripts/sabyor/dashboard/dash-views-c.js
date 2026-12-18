@@ -146,7 +146,7 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
-  var SECH = { catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  var SECH = { fulfilment: SBD.T("إدارة سير العمل وتوزيع الطلبات ومراحل التنفيذ ومعايير التسليم لجميع خدمات المنصة."), catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
   /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
   var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
   var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
@@ -173,7 +173,11 @@
     '<rect x="146" y="22" width="40" height="36" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="m154 48 9-10 7 7 6-8 4 11z" fill="none" stroke="#effe17" stroke-width="2.500" stroke-linejoin="round"/>' +
     '<rect x="170" y="64" width="40" height="36" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="M184 74v16l14-8z" fill="#effe17"/>' +
     '<rect x="132" y="92" width="38" height="34" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="M151 99l9 5v10l-9 5-9-5v-10zM142 104l9 5 9-5M151 109v10" fill="none" stroke="#effe17" stroke-width="2" stroke-linejoin="round"/></svg>';
-  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT };
+  var HERO_FUL = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hf1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="hf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<rect x="12" y="14" width="150" height="100" rx="10" fill="url(#hf2)" stroke="#effe17" stroke-opacity=".5" stroke-width="1.500"/><rect x="12" y="14" width="150" height="16" rx="10" fill="#223a30"/><circle cx="24" cy="22" r="2.500" fill="#effe17"/><circle cx="33" cy="22" r="2.500" fill="#7ad400"/><circle cx="42" cy="22" r="2.500" fill="#2f453d"/>' +
+    '<g fill="none" stroke="url(#hf1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m26 48 5 5 9-10"/><path d="m26 70 5 5 9-10"/><path d="m26 92 5 5 9-10"/></g><g stroke="#effe17" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"><path d="M52 48h86M52 70h70M52 92h56"/></g>' +
+    '<g transform="translate(150 82)"><circle r="30" fill="url(#hf1)"/><circle r="30" fill="none" stroke="#0c1413" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 5"/><circle r="13" fill="#0c1413"/><path d="m-6 0 4.500 4.500L7 -4.500" fill="none" stroke="#effe17" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT, fulfilment: HERO_FUL };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
@@ -250,7 +254,7 @@
     load: async function () {
       await SBD.loadCore(); var d = SBD.db, x = SBD.setx = { st: {}, s2: {}, admins: null };
       await Promise.all([d.rpc("saas_stats", { p_days: 30 }).then(function (r) { x.st = r || {}; }).catch(function () { /* اختياري */ }), d.rpc("saas_stats2").then(function (r) { x.s2 = r || {}; }).catch(function () { /* اختياري */ }),
-        d.rpc("saas_admin_list").then(function (r) { x.admins = r; }).catch(function () { /* اختياري */ }), SBD.loadRel(["audit"]).catch(function () { /* اختياري */ })]);
+        d.rpc("saas_admin_list").then(function (r) { x.admins = r; }).catch(function () { /* اختياري */ }), SBD.loadRel(["audit", "sorders"]).catch(function () { /* اختياري */ })]);
     },
     render: function (cur) {
       var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, x = SBD.setx || { st: {}, s2: {}, admins: null }, sec = OLD[cur.a] || cur.a || "";
@@ -287,10 +291,7 @@
       if (sec === "ecommerce") return o + cCommerce();
       if (sec === "plans") return o + cPlans(cur, { life: cLife, run: cRun, names: cNames, defs: cDefaults });
       if (sec === "catalog") return o + cCatalog();
-      if (sec === "fulfilment") {
-        var pills = [["new", "جديد"], ["open", "مفتوح"], ["waiting", SBD.T("بانتظار")], ["resolved", SBD.T("محلول")], ["rejected", "مرفوض"]].map(function (p) { return '<li><span>' + esc(t(p[1])) + "</span><b>" + SBD.num(tk[p[0]] || 0) + "</b></li>"; }).join("");
-        return o + SBD.card(t("مراحل معالجة الطلبات"), "clip", '<ul class="kv">' + pills + '</ul><p class="mut">' + esc(t("كل طلب يمرّ بالمراحل: جديد، مفتوح، بانتظار الزبون، ثم محلول أو مرفوض. لكل طلب أولوية، وحقل إسناد لموظف، وزمن أول رد.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + link("#/wallets/billing", "الفوترة والتذاكر") + link("#/team", "فريق العمل والصلاحيات") + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note(esc(t("إسناد الطلبات يدوي من صفحة الطلب. لا توزيع آلي ولا قوالب مراجعة بعد.")));
-      }
+      if (sec === "fulfilment") return o + cFulfil();
       if (sec === "ai") {
         var ai = s2.ai_30d || {}, tl = 0, il = 0; S.si.forEach(function (s) { if (s.status !== "deleted") { tl += +s.ai_text_left || 0; il += +s.ai_image_left || 0; } });
         return o + SBD.card(t("استهلاك الذكاء الاصطناعي"), "chip", '<ul class="kv"><li><span>' + esc(t("طلبات نصية آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.text || 0) + "</b></li><li><span>" + esc(t("طلبات صور آخر 30 يوماً")) + "</span><b>" + SBD.num(ai.image || 0) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (نصوص)")) + "</span><b>" + SBD.num(tl) + "</b></li><li><span>" + esc(t("الرصيد المتبقي (صور)")) + "</span><b>" + SBD.num(il) + '</b></li></ul><div class="act">' + link("#/wallets", "سجل الاستهلاك") + link("#/subscriptions/plans", SBD.T("حدود الباقات")) + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("المفاتيح والمزوّدون:")) + "</b> " + esc(t("لا تُخزَّن مفاتيح مزوّدي الذكاء الاصطناعي ولا تُعرض في اللوحة؛ تُضبط كأسرار على الخادم. يُشحن الرصيد ويُحدَّد نمط API لكل موقع من بطاقة التاجر.")));
@@ -646,6 +647,154 @@
     var el = e.target; if (!el || !el.dataset) return;
     if (el.dataset.cs) { CS[el.dataset.cs] = el.dataset.cs === "per" ? (+el.value || 8) : el.value; CS.page = 1; SBD.draw(); }
     else if (el.dataset.cv) { var cd = catData(); cd[el.dataset.cv] = !!el.checked; await SBD.putSetting("catalog", cd); SBD.toast(SBD.t("حُفظ إعداد العرض")); }
+  });
+  /* ───── 05) تنفيذ الخدمات: إعدادات سير العمل + قائمة الطلبات ───── */
+  var FST0 = [["recv", SBD.T("استقبال الطلب"), "down"], ["prep", SBD.T("التحضير والبدء"), "play"], ["doing", SBD.T("التنفيذ"), "cog"], ["review", SBD.T("المراجعة والتعديلات"), "pencil"], ["deliver", SBD.T("التسليم النهائي"), "check"]];
+  var FTEAMS = [["internal", SBD.T("فريق التنفيذ الداخلي")], ["design", SBD.T("فريق التصميم")], ["content", SBD.T("فريق المحتوى")], ["dev", SBD.T("فريق التطوير")], ["support", SBD.T("فريق الدعم")]];
+  var FDAYS = [1, 2, 3, 5, 7, 10, 14, 21, 30], FGRACE = [0, 1, 2, 3, 5];
+  var FSTS = [["new", SBD.T("جديد")], ["prep", SBD.T("تحضير")], ["doing", SBD.T("قيد التنفيذ")], ["review", SBD.T("مراجعة")], ["delivered", SBD.T("مكتملة")], ["cancelled", SBD.T("ملغاة")]];
+  var FO = { q: "", st: "", svc: "", page: 1, per: 5, wf: "" }, FPERS = [5, 10, 20];
+  function fulDefault() { return { stages: FST0.map(function (s) { return { id: s[0], name: s[1] }; }), workflows: {}, dist: { mode: "manual", team: "internal", external: true, review: false }, sla: { days: 3, grace: 1, warn: true, escalate: false } }; }
+  function fulData() {
+    var d = fulDefault(), raw = SBD.S.set.fulfilment; if (!raw || typeof raw !== "object") return d;
+    if (Array.isArray(raw.stages) && raw.stages.length === 5 && FST0.every(function (s) { return raw.stages.some(function (x) { return x && x.id === s[0]; }); })) d.stages = raw.stages.map(function (x) { return { id: x.id, name: String(x.name || "").slice(0, 40) || (FST0.filter(function (s) { return s[0] === x.id; })[0] || [0, x.id])[1] }; });
+    if (raw.workflows && typeof raw.workflows === "object") Object.keys(raw.workflows).forEach(function (k) { var a = raw.workflows[k]; if (Array.isArray(a)) d.workflows[k] = a.filter(function (i) { return FST0.some(function (s) { return s[0] === i; }); }); });
+    var dd = raw.dist || {}; d.dist = { mode: dd.mode === "team" ? "team" : "manual", team: FTEAMS.some(function (x) { return x[0] === dd.team; }) ? dd.team : "internal", external: dd.external !== false, review: !!dd.review };
+    var sl = raw.sla || {}; d.sla = { days: FDAYS.indexOf(+sl.days) >= 0 ? +sl.days : 3, grace: FGRACE.indexOf(+sl.grace) >= 0 ? +sl.grace : 1, warn: sl.warn !== false, escalate: !!sl.escalate };
+    return d;
+  }
+  function fulStageIds(fd, svc) { var w = fd.workflows[svc]; return fd.stages.map(function (s) { return s.id; }).filter(function (id) { return !w || id === "recv" || id === "deliver" || w.indexOf(id) >= 0; }); }
+  function fulStage(fd, id) { var r = null; fd.stages.forEach(function (s) { if (s.id === id) r = s; }); return r; }
+  function fulStatus(ids, st) { var i = ids.indexOf(st); if (st === "deliver" || (i >= 0 && i === ids.length - 1)) return "delivered"; if (i === 0) return "new"; return st === "review" ? "review" : st === "prep" ? "prep" : "doing"; }
+  function fulSvcName(cd, id, fallback) { var r = ""; cd.services.forEach(function (s) { if (s.id === id) r = SBD.t(s.name); }); return r || fallback || id; }
+  function fulDate(d) { var x = new Date(d); return isNaN(x) ? "—" : x.toISOString().slice(0, 10); }
+  function fulOrders() { return SBD.S.tn.sorders ? (SBD.rel.sorders || []) : []; }
+  function fulLeft(o) {
+    var t = SBD.t; if (o.status === "delivered" || o.status === "cancelled" || !o.due_at) return "—";
+    var ms = new Date(o.due_at).getTime() - Date.now(); if (ms < 0) return '<span class="pill bad">' + SBD.esc(t("متأخر")) + "</span>";
+    var h = Math.ceil(ms / 36e5); return SBD.esc(h < 24 ? t("{n} ساعات", { n: SBD.num(h) }) : t("{n} يوم", { n: SBD.num(Math.floor(h / 24)) }));
+  }
+  function fulAssignee(fd, a) { if (!a) return "—"; if (a === "ext") return SBD.t("إسناد خارجي"); var r = a; FTEAMS.forEach(function (x) { if (x[0] === a) r = SBD.t(x[1]); }); return r; }
+  function fulFiltered() {
+    var q = FO.q.trim().toLowerCase();
+    return fulOrders().filter(function (o) { return (!FO.st || o.status === FO.st) && (!FO.svc || o.service_id === FO.svc) && (!q || String(o.ref).toLowerCase().indexOf(q) >= 0 || String(o.client_name || "").toLowerCase().indexOf(q) >= 0); });
+  }
+  function fulRows() {
+    var t = SBD.t, esc = SBD.esc, fd = fulData(), cd = catData(), all = fulFiltered(), pages = Math.max(1, Math.ceil(all.length / FO.per)); if (FO.page > pages) FO.page = pages;
+    var cur = all.slice((FO.page - 1) * FO.per, FO.page * FO.per);
+    var rows = cur.map(function (o) {
+      var ids = fulStageIds(fd, o.service_id), i = Math.max(0, ids.indexOf(o.stage)), pct = o.status === "delivered" ? 100 : Math.round((i + 1) / ids.length * 100), stg = fulStage(fd, o.stage);
+      var sv = null; cd.services.forEach(function (s) { if (s.id === o.service_id) sv = s; }); var cat = sv ? catOf(cd, sv.cat) : null;
+      var stl = o.status === "cancelled" ? "—" : '<div class="fprog"><span>(' + esc(SBD.num(pct)) + "%) " + esc(stg ? t(stg.name) : o.stage) + '</span><progress class="pb" max="100" value="' + pct + '"></progress></div>';
+      var sts = FSTS.filter(function (x) { return x[0] === o.status; })[0] || FSTS[0];
+      var menu = '<details class="mn"><summary class="ib" aria-label="' + esc(t("المزيد")) + '">' + SBD.icon("dots") + '</summary><div class="mnl">' + (o.status !== "delivered" && o.status !== "cancelled" ? '<button type="button" data-a="fo-next" data-v="' + esc(o.id) + '">' + esc(t("المرحلة التالية")) + '</button><button type="button" data-a="fo-cancel" data-v="' + esc(o.id) + '">' + esc(t("إلغاء الطلب")) + "</button>" : '<button type="button" data-a="fo-view" data-v="' + esc(o.id) + '">' + esc(t("عرض")) + "</button>") + "</div></details>";
+      return '<tr><td class="b" dir="ltr">' + esc(o.ref) + '</td><td><span class="fsv"><span class="sic">' + SBD.icon(cat ? cat.icon : "clip") + "</span>" + esc(fulSvcName(cd, o.service_id, o.service_name)) + "</span></td><td>" + esc(o.client_name || "—") + "</td><td>" + esc(fulDate(o.created_at)) + '</td><td><span class="fst st-' + esc(o.status) + '">' + esc(t(sts[1])) + "</span></td><td>" + stl + "</td><td>" + esc(fulAssignee(fd, o.assignee)) + "</td><td>" + fulLeft(o) + '</td><td class="fact"><button class="ib" type="button" data-a="fo-view" data-v="' + esc(o.id) + '" aria-label="' + esc(t("عرض")) + '">' + SBD.icon("eye") + '</button><button class="ib" type="button" data-a="fo-edit" data-v="' + esc(o.id) + '" aria-label="' + esc(t("تعديل")) + '">' + SBD.icon("pencil") + "</button>" + menu + "</td></tr>";
+    });
+    var empty = !SBD.S.tn.sorders ? t("جدول طلبات الخدمات غير مفعّل بعد في قاعدة المنصة، فلا طلبات لعرضها.") : (fulOrders().length ? t("لا طلبات مطابقة") : t("لا طلبات خدمات بعد. تظهر هنا الطلبات التي تصل من بوابة العميل."));
+    var cols = [t("رقم الطلب"), t("الخدمة"), t("العميل"), t("تاريخ الطلب"), t("الحالة"), t("مرحلة التنفيذ"), t("المسؤول"), t("المدة المتبقية"), t("إجراءات")];
+    var pg = ""; for (var p = 1; p <= pages; p++) pg += '<button type="button" class="pgb' + (p === FO.page ? " on" : "") + '" data-a="fo-pg" data-v="' + p + '" aria-label="' + esc(t("الصفحة {n}", { n: p })) + '">' + SBD.num(p) + "</button>";
+    var foot = all.length ? '<div class="pgrow"><label class="sel"><select data-fo="per" aria-label="' + esc(t("عدد الطلبات في الصفحة")) + '">' + FPERS.map(function (n) { return '<option value="' + n + '"' + (n === FO.per ? " selected" : "") + ">" + esc(t("{n} في الصفحة", { n: SBD.num(n) })) + "</option>"; }).join("") + "</select></label><span class=\"mut\">" + esc(t("عرض {a} من {n} طلب", { a: SBD.num(cur.length), n: SBD.num(all.length) })) + '</span><span class="pgs">' + pg + "</span></div>" : "";
+    return SBD.table(cols, rows, empty) + foot;
+  }
+  function fulPaint() { var g = document.getElementById("ful-list"); if (!g) return; g.innerHTML = fulRows(); g.querySelectorAll("table").forEach(function (tb) { var h = [].map.call(tb.querySelectorAll("thead th"), function (x) { return x.textContent.trim(); }); tb.querySelectorAll("tbody tr").forEach(function (tr) { [].forEach.call(tr.children, function (td, i) { td.setAttribute("data-l", h[i] || ""); }); }); }); }
+  function fulChain(fd, svc) {
+    var t = SBD.t, esc = SBD.esc, ids = fulStageIds(fd, svc), cust = !!fd.workflows[svc];
+    return '<ol class="fchain">' + ids.map(function (id) { var s = fulStage(fd, id), ic = FST0.filter(function (x) { return x[0] === id; })[0][2]; return '<li><span class="fdot">' + SBD.icon(ic) + "</span><small>" + esc(t(s.name)) + "</small></li>"; }).join("") + "</ol>" + (cust ? '<p class="mut sm">' + esc(t("مسار مخصّص لهذه الخدمة")) + "</p>" : '<p class="mut sm">' + esc(t("يتبع المراحل الافتراضية")) + "</p>");
+  }
+  function fulWfCard(fd, cd) {
+    var t = SBD.t, esc = SBD.esc, svc = FO.wf && cd.services.some(function (s) { return s.id === FO.wf; }) ? FO.wf : (cd.services[0] ? cd.services[0].id : "");
+    return SBD.card(t("سير العمل لكل خدمة"), "layers", '<label class="fld"><span>' + esc(t("اختر الخدمة")) + '</span><select data-fo="wf">' + cd.services.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === svc ? " selected" : "") + ">" + esc(t(s.name)) + "</option>"; }).join("") + '</select></label><div id="ful-chain">' + (svc ? fulChain(fd, svc) : "") + '</div><div class="act"><button class="btn g sm" type="button" data-a="ful-wf"' + (svc ? "" : " disabled") + ">" + SBD.icon("pencil") + "<span>" + esc(t("تخصيص المراحل")) + "</span></button></div>", { cls: "fcard" });
+  }
+  function cFulfil() {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, tg = SBD.tog, fd = fulData(), cd = catData(), od = fulOrders(), now = Date.now();
+    var done = od.filter(function (o) { return o.status === "delivered"; }), act = od.filter(function (o) { return o.status !== "delivered" && o.status !== "cancelled"; });
+    var late = act.filter(function (o) { return o.due_at && new Date(o.due_at).getTime() < now; }).length, avg = done.length ? done.reduce(function (a, o) { return a + (new Date(o.updated_at) - new Date(o.created_at)) / 864e5; }, 0) / done.length : null;
+    var st = function (ic, v, l) { return '<div class="cst"><span class="sic">' + SBD.icon(ic) + "</span><div><small>" + esc(t(l)) + "</small><b>" + v + "</b></div></div>"; };
+    var stats = '<div class="cstats f5">' + st("clip", SBD.num(od.length), SBD.T("إجمالي الطلبات")) + st("check", SBD.num(done.length), SBD.T("مكتملة")) + st("hourglass", SBD.num(act.length), SBD.T("قيد التنفيذ")) + st("target", SBD.num(late), SBD.T("الطلبات المتأخرة")) + st("clock", avg == null ? "—" : esc(t("{n} يوم", { n: SBD.num(Math.round(avg * 10) / 10) })), SBD.T("متوسط الإنجاز")) + "</div>";
+    var stg = SBD.card(t("مراحل التنفيذ الافتراضية"), "layers", '<ol class="fstg">' + fd.stages.map(function (s, i) { return "<li><span>" + SBD.num(i + 1) + "</span><b>" + esc(t(s.name)) + "</b>" + SBD.icon(FST0.filter(function (x) { return x[0] === s.id; })[0][2]) + "</li>"; }).join("") + '</ol><div class="act"><button class="btn g sm" type="button" data-a="ful-stages">' + SBD.icon("pencil") + "<span>" + esc(t("تعديل المراحل")) + "</span></button></div>", { cls: "fcard" });
+    var opt = function (a) { return a.map(function (x) { return [x[0], t(x[1])]; }); };
+    var dist = SBD.card(t("توزيع وتنفيذ الطلبات"), "users", f(t("آلية التوزيع"), "mode", fd.dist.mode, "select", { options: [["manual", t("توزيع يدوي")], ["team", t("حسب فريق التنفيذ")]] }) + f(t("المنفذ الافتراضي"), "team", fd.dist.team, "select", { options: opt(FTEAMS) }) + tg(t("السماح بإسناد خارجي"), "external", fd.dist.external) + tg(t("مراجعة قبل التسليم"), "review", fd.dist.review), { cls: "fcard" });
+    var sla = SBD.card(t("قواعد التنفيذ (SLA)"), "clock", f(t("المدة الافتراضية للتنفيذ"), "days", fd.sla.days, "select", { options: FDAYS.map(function (n) { return [n, t("{n} يوم", { n: SBD.num(n) })]; }) }) + f(t("مهلة التسليم الإضافية"), "grace", fd.sla.grace, "select", { options: FGRACE.map(function (n) { return [n, t("{n} يوم", { n: SBD.num(n) })]; }) }) + tg(t("تنبيه تلقائي قبل الانتهاء"), "warn", fd.sla.warn) + tg(t("تصعيد الطلب المتأخر"), "escalate", fd.sla.escalate), { cls: "fcard" });
+    var top = '<div class="f4" data-form="ful-cfg">' + '<div id="ful-wfc">' + fulWfCard(fd, cd) + "</div>" + stg + dist + sla + "</div>";
+    var opt2 = function (v, l, c) { return '<option value="' + esc(v) + '"' + (v === c ? " selected" : "") + ">" + esc(l) + "</option>"; };
+    var svcs = cd.services.map(function (s) { return [s.id, t(s.name)]; });
+    var bar = '<div class="ctool"><label class="sel srch">' + SBD.icon("search") + '<input id="ful-q" type="search" value="' + esc(FO.q) + '" placeholder="' + esc(t("بحث برقم الطلب أو العميل…")) + '" aria-label="' + esc(t("بحث برقم الطلب أو العميل…")) + '"></label><label class="sel">' + SBD.icon("check") + '<select data-fo="st" aria-label="' + esc(t("الحالة")) + '">' + opt2("", t("كل الحالات"), FO.st) + FSTS.map(function (x) { return opt2(x[0], t(x[1]), FO.st); }).join("") + '</select></label><label class="sel">' + SBD.icon("layers") + '<select data-fo="svc" aria-label="' + esc(t("الخدمة")) + '">' + opt2("", t("كل الخدمات"), FO.svc) + svcs.map(function (x) { return opt2(x[0], x[1], FO.svc); }).join("") + '</select></label><button class="btn" type="button" data-a="ful-wf-open">' + SBD.icon("cog") + "<span>" + esc(t("إعدادات سير العمل")) + "</span></button></div>";
+    var list = SBD.card(t("قائمة طلبات الخدمات"), "clip", bar + '<div id="ful-list">' + fulRows() + "</div>", { badge: SBD.badge() });
+    var save = '<div class="fsave"><button class="btn" type="button" data-a="ful-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="ful-reset">' + esc(t("استعادة الافتراضي")) + "</button></div>";
+    var note = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("الإعدادات أعلاه تُحفظ في المنصة. إنشاء الطلبات يأتي لاحقاً من بوابة العميل، وهنا تتابَع وتُسند وتُسلَّم؛ والمدة والتنبيه والتصعيد قواعد محفوظة لم تُشغَّل آلياً بعد.")) + " " + esc(t("هنا تُدار الطلبات بعد وصولها؛ أما تعريف الخدمة وسعرها ونموذج طلبها فمن كتالوج الخدمات.")));
+    return stats + top + list + save + note;
+  }
+  function fulRead() {
+    var root = document.querySelector("[data-form=ful-cfg]"); if (!root) return null; var g = SBD.vals(root);
+    if (["manual", "team"].indexOf(g.mode) < 0 || !FTEAMS.some(function (x) { return x[0] === g.team; }) || FDAYS.indexOf(+g.days) < 0 || FGRACE.indexOf(+g.grace) < 0) return null;
+    return { dist: { mode: g.mode, team: g.team, external: !!g.external, review: !!g.review }, sla: { days: +g.days, grace: +g.grace, warn: !!g.warn, escalate: !!g.escalate } };
+  }
+  async function fulWrite(fd, msg, noDraw) { await SBD.putSetting("fulfilment", fd); SBD.closeModal(); if (!noDraw) SBD.draw(); if (msg) SBD.toast(SBD.t(msg)); }
+  A["ful-save"] = async function () { var fd = fulData(), r = fulRead(); if (!r) return SBD.toast(SBD.t("قيمة غير صالحة"), "", true); fd.dist = r.dist; fd.sla = r.sla; await fulWrite(fd, SBD.T("حُفظت إعدادات التنفيذ"), true); };
+  A["ful-reset"] = async function () { var ok = await SBD.confirmBox(SBD.t("ستعود المراحل والتوزيع وقواعد SLA وسير عمل الخدمات إلى الافتراضي."), { danger: true, ok: SBD.t("استعادة") }); if (!ok) return; await fulWrite(fulDefault(), SBD.T("استُعيدت الإعدادات الافتراضية")); };
+  A["ful-stages"] = function () {
+    var t = SBD.t, esc = SBD.esc, fd = fulData();
+    SBD.modal("<h3>" + esc(t("تعديل المراحل")) + '</h3><p class="mut sm">' + esc(t("الاستقبال أول مرحلة والتسليم آخرها ثابتان؛ يمكن إعادة تسمية الكل وترتيب الثلاث الوسطى.")) + '</p><div id="fstg-rows">' + fd.stages.map(function (s, i) { var mid = i > 0 && i < 4; return '<div class="crow" data-sid="' + esc(s.id) + '"' + (mid ? "" : ' data-fix="1"') + '><input data-sn="' + esc(s.id) + '" value="' + esc(t(s.name)) + '" maxlength="40" aria-label="' + esc(t("اسم المرحلة")) + '">' + (mid ? '<button class="ib" type="button" data-a="ful-mv" data-v="-1" aria-label="' + esc(t("أعلى")) + '">▲</button><button class="ib" type="button" data-a="ful-mv" data-v="1" aria-label="' + esc(t("أسفل")) + '">▼</button>' : "") + "</div>"; }).join("") + '</div><div class="act"><button class="btn" type="button" data-a="ful-stages-save">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["ful-mv"] = function (v, el) {
+    var row = el.closest(".crow"), sib = +v < 0 ? row.previousElementSibling : row.nextElementSibling; if (!sib || sib.dataset.fix) return;
+    if (+v < 0) row.parentNode.insertBefore(row, sib); else row.parentNode.insertBefore(sib, row);
+  };
+  A["ful-stages-save"] = async function () {
+    var fd = fulData(), rows = [].slice.call(document.querySelectorAll("#fstg-rows .crow")), bad = false, ns = [];
+    rows.forEach(function (r) { var i = r.querySelector("input"), v = String(i.value).trim(); if (v.length < 2 || v.length > 40) bad = true; var id = r.dataset.sid, cur = fulStage(fd, id); ns.push({ id: id, name: v === SBD.t(cur.name) ? cur.name : v }); });
+    if (bad) return SBD.toast(SBD.t("اسم المرحلة بين 2 و40 حرفاً"), "", true);
+    var r = fulRead(); if (r) { fd.dist = r.dist; fd.sla = r.sla; } fd.stages = ns; await fulWrite(fd, SBD.T("حُفظت المراحل"));
+  };
+  A["ful-wf"] = function () {
+    var t = SBD.t, esc = SBD.esc, fd = fulData(), cd = catData(), svc = FO.wf && cd.services.some(function (s) { return s.id === FO.wf; }) ? FO.wf : (cd.services[0] ? cd.services[0].id : ""); if (!svc) return;
+    var ids = fulStageIds(fd, svc);
+    SBD.modal("<h3>" + esc(t("تخصيص المراحل")) + "</h3><p><b>" + esc(fulSvcName(cd, svc)) + '</b></p><div id="fwf-rows">' + fd.stages.map(function (s, i) { var fix = i === 0 || i === 4; return '<label class="tgl"><span class="tl">' + esc(t(s.name)) + (fix ? "<small>" + esc(t("مرحلة ثابتة")) + "</small>" : "") + '</span><input type="checkbox" data-wf="' + esc(s.id) + '"' + (ids.indexOf(s.id) >= 0 ? " checked" : "") + (fix ? " disabled" : "") + '><i class="sw" aria-hidden="true"></i></label>'; }).join("") + '</div><div class="act"><button class="btn" type="button" data-a="ful-wf-save" data-v="' + esc(svc) + '">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="ful-wf-reset" data-v="' + esc(svc) + '">' + esc(t("استعادة الافتراضي")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["ful-wf-open"] = function () { A["ful-wf"](); };
+  A["ful-wf-save"] = async function (svc) {
+    var fd = fulData(), on = [].slice.call(document.querySelectorAll("#fwf-rows [data-wf]")).filter(function (i) { return i.checked || i.disabled; }).map(function (i) { return i.dataset.wf; });
+    if (on.length === 5) delete fd.workflows[svc]; else fd.workflows[svc] = on;
+    FO.wf = svc; await fulWrite(fd, SBD.T("حُفظ مسار الخدمة"));
+  };
+  A["ful-wf-reset"] = async function (svc) { var fd = fulData(); delete fd.workflows[svc]; FO.wf = svc; await fulWrite(fd, SBD.T("حُفظ مسار الخدمة")); };
+  function fulById(id) { var r = null; fulOrders().forEach(function (o) { if (o.id === id) r = o; }); return r; }
+  async function fulApply(o, patch, msg) { patch.updated_at = new Date().toISOString(); await SBD.db.upd("saas_service_orders", "id", o.id, patch); await SBD.loadRel(["sorders"]); SBD.closeModal(); SBD.draw(); if (msg) SBD.toast(SBD.t(msg)); }
+  A["fo-pg"] = function (v) { FO.page = +v || 1; fulPaint(); };
+  A["fo-view"] = function (id) {
+    var o = fulById(id); if (!o) return; var t = SBD.t, esc = SBD.esc, fd = fulData(), cd = catData(), stg = fulStage(fd, o.stage), sts = FSTS.filter(function (x) { return x[0] === o.status; })[0] || FSTS[0];
+    var kv = function (l, v) { return "<li><span>" + esc(t(l)) + "</span><b>" + v + "</b></li>"; };
+    SBD.modal("<h3>" + esc(t("تفاصيل الطلب")) + ' <span dir="ltr">' + esc(o.ref) + '</span></h3><ul class="kv">' + kv(SBD.T("الخدمة"), esc(fulSvcName(cd, o.service_id, o.service_name))) + kv(SBD.T("العميل"), esc(o.client_name || "—")) + kv(SBD.T("تاريخ الطلب"), esc(fulDate(o.created_at))) + kv(SBD.T("الحالة"), esc(t(sts[1]))) + kv(SBD.T("مرحلة التنفيذ"), esc(stg ? t(stg.name) : o.stage)) + kv(SBD.T("المسؤول"), esc(fulAssignee(fd, o.assignee))) + kv(SBD.T("المدة المتبقية"), fulLeft(o)) + "</ul>" + (o.note ? '<p class="mut">' + esc(o.note) + "</p>" : "") + '<div class="act"><button class="btn g" type="button" data-a="close">' + esc(t("إغلاق")) + "</button></div>");
+  };
+  A["fo-edit"] = function (id) {
+    var o = fulById(id); if (!o) return; var t = SBD.t, esc = SBD.esc, f = SBD.field, fd = fulData(), ids = fulStageIds(fd, o.service_id), cancelled = o.status === "cancelled";
+    var teams = [["", "—"]].concat(FTEAMS.map(function (x) { return [x[0], t(x[1])]; })); if (fd.dist.external) teams.push(["ext", t("إسناد خارجي")]);
+    SBD.modal("<h3>" + esc(t("تعديل الطلب")) + ' <span dir="ltr">' + esc(o.ref) + '</span></h3><div class="fg">' + f(t("مرحلة التنفيذ"), "stage", ids.indexOf(o.stage) >= 0 ? o.stage : ids[0], "select", { ro: cancelled, options: ids.map(function (i) { return [i, t(fulStage(fd, i).name)]; }) }) + f(t("المسؤول"), "assignee", o.assignee || "", "select", { options: teams }) + f(t("موعد التسليم"), "due", o.due_at ? new Date(o.due_at).toISOString().slice(0, 10) : "", "date", { ltr: 1 }) + "</div>" + f(t("ملاحظة"), "note", o.note || "", "textarea") + '<div class="act"><button class="btn" type="button" data-a="fo-save" data-v="' + esc(o.id) + '">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["fo-save"] = async function (id) {
+    var o = fulById(id); if (!o) return; var t = SBD.t, fd = fulData(), ids = fulStageIds(fd, o.service_id), g = SBD.vals(document.getElementById("mbox")), bad = function (m) { return SBD.toast(t(m), "", true); };
+    if (ids.indexOf(g.stage) < 0) return bad(SBD.T("مرحلة غير صالحة"));
+    if (g.assignee && g.assignee !== "ext" && !FTEAMS.some(function (x) { return x[0] === g.assignee; })) return bad(SBD.T("مسؤول غير صالح"));
+    if (g.assignee === "ext" && !fd.dist.external && o.assignee !== "ext") return bad(SBD.T("الإسناد الخارجي غير مسموح"));
+    if (String(g.note || "").length > 500) return bad(SBD.T("الملاحظة حتى 500 حرف"));
+    var due = null; if (g.due) { var d = new Date(g.due + "T12:00:00Z"); if (isNaN(d) || !/^\d{4}-\d{2}-\d{2}$/.test(g.due)) return bad(SBD.T("تاريخ غير صالح")); due = d.toISOString(); }
+    var patch = { stage: g.stage, assignee: g.assignee || "", due_at: due, note: String(g.note || "") }; if (o.status !== "cancelled") patch.status = fulStatus(ids, g.stage);
+    await fulApply(o, patch, SBD.T("حُفظ الطلب"));
+  };
+  A["fo-next"] = async function (id) {
+    var o = fulById(id); if (!o || o.status === "delivered" || o.status === "cancelled") return; var fd = fulData(), ids = fulStageIds(fd, o.service_id), i = ids.indexOf(o.stage), nx = ids[Math.min(ids.length - 1, (i < 0 ? 0 : i) + 1)];
+    if (fd.dist.review && nx === "deliver" && ids.indexOf("review") >= 0 && o.stage !== "review") nx = "review";
+    await fulApply(o, { stage: nx, status: fulStatus(ids, nx) }, SBD.T("انتقل الطلب إلى المرحلة التالية"));
+  };
+  A["fo-cancel"] = async function (id) {
+    var o = fulById(id); if (!o) return; var ok = await SBD.confirmBox(SBD.t("سيُلغى الطلب {r}.", { r: o.ref }), { danger: true, ok: SBD.t("إلغاء الطلب") }); if (!ok) return;
+    await fulApply(o, { status: "cancelled" }, SBD.T("أُلغي الطلب"));
+  };
+  document.addEventListener("input", function (e) { var el = e.target; if (el && el.id === "ful-q") { FO.q = el.value; FO.page = 1; fulPaint(); } });
+  document.addEventListener("change", function (e) {
+    var el = e.target; if (!el || !el.dataset || !el.dataset.fo) return; var k = el.dataset.fo;
+    if (k === "wf") { FO.wf = el.value; var c = document.getElementById("ful-chain"); if (c) c.innerHTML = fulChain(fulData(), FO.wf); return; }
+    if (k === "per") FO.per = +el.value || 5; else FO[k] = el.value; FO.page = 1; fulPaint();
   });
   A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
   A["com-save"] = async function (_v, el) {
