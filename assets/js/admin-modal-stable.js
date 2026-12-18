@@ -52,8 +52,9 @@ document.addEventListener("click", e => {
     const kid = [...el.children].find(k => k.offsetHeight > 20 && getComputedStyle(k).position !== "absolute" && getComputedStyle(k).position !== "fixed"); if (!kid) return;
     const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, top = Math.max(0, Math.round(kid.getBoundingClientRect().top - pt)); const st = { ai: el.style.alignItems, mt: kid.style.marginTop, ov: el.style.overflowY };
     el.__stbl = { kid, st, top }; el.style.alignItems = "flex-start"; kid.style.marginTop = top + "px";
-    const fit = () => { const h = kid.offsetHeight, t = el.__stbl ? el.__stbl.top : top; const want = Math.max(0, Math.min(t, innerHeight - pt - pb - h)); kid.style.marginTop = want + "px"; };
-    el.__stbl.ro = new ResizeObserver(fit); el.__stbl.ro.observe(kid); fit();
+    /* ارتفاع المنظور المرئي لا ارتفاع التخطيط: لوحة المفاتيح تُصغّر الأول فقط فكان الهامش العلوي يُنزل نهاية النافذة (وآخر حقل فيها) تحت الكلافيي */
+    const fit = () => { const h = kid.offsetHeight, t = el.__stbl ? el.__stbl.top : top, vv = window.visualViewport, H = vv && vv.height ? Math.min(innerHeight, vv.height) : innerHeight; const want = Math.max(0, Math.min(t, H - pt - pb - h)); kid.style.marginTop = want + "px"; };
+    el.__stbl.fit = fit; el.__stbl.ro = new ResizeObserver(fit); el.__stbl.ro.observe(kid); fit();
   }
   function unlock(el) { const s = el.__stbl; if (!s) return; try { s.ro.disconnect(); } catch (_) { } el.style.alignItems = s.st.ai; s.kid.style.marginTop = s.st.mt; el.__stbl = null; }
   /* جوال: حين تتّسع «نافذة التخطيط» عن الشاشة المرئية (صفحة فيها تمرير أفقي فيصغّرها المتصفح تلقائياً، أو تكبير بالأصابع) تتحرّك الطبقات الثابتة (inset:0) خارج المنظور فيُقصّ نصّها وتظهر دوّارة التحديث عند الحافة.
@@ -72,6 +73,8 @@ document.addEventListener("click", e => {
       /* لوحة المفاتيح مفتوحة: تُقصَّر النافذة على المساحة المرئية فوقها ويتمرّر داخلها، فلا تغطّي الكلافيي الحقل الذي تكتب فيه (خانة السعر وغيرها) */
       const kid = el.__stbl ? el.__stbl.kid : el.firstElementChild;
       if (kid) { if (el.__vv.mh === undefined) { el.__vv.kid = kid; el.__vv.mh = kid.style.maxHeight; el.__vv.oy = kid.style.overflowY; } if (kb) { kid.style.maxHeight = Math.max(160, vv.height - 12) + "px"; kid.style.overflowY = "auto"; } else { kid.style.maxHeight = el.__vv.mh; kid.style.overflowY = el.__vv.oy; } }
+      if (el.__stbl && el.__stbl.fit) el.__stbl.fit();
+      if (kid && kb) { const over = kid.getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 4); if (over > 1) kid.style.maxHeight = Math.max(160, (parseFloat(kid.style.maxHeight) || kid.offsetHeight) - over) + "px"; }      /* نهاية النافذة لا تنزل تحت الكلافيي أياً كان هامشها العلوي */
     });
     nFit = 0; els.forEach(el => { if (el.__vv) nFit++; });
   }
@@ -88,7 +91,13 @@ document.addEventListener("click", e => {
     } catch (_) { }
   }
   /* حقل يأخذ التركيز داخل نافذة مفتوحة: بعد ظهور الكلافيي يُمرَّر إلى وسط المساحة المرئية */
-  document.addEventListener("focusin", e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !t.closest || !t.closest(OV)) return; [250, 700].forEach(ms => setTimeout(() => { try { if (document.activeElement === t) t.scrollIntoView({ block: "center", inline: "nearest" }); } catch (_) { } }, ms)); });
+  document.addEventListener("focusin", e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !t.closest || !t.closest(OV)) return; [250, 700, 1300].forEach(ms => setTimeout(() => { try { if (document.activeElement !== t) return; t.scrollIntoView({ block: "center", inline: "nearest" }); showAboveKb(t); } catch (_) { } }, ms)); });
+  /* بعد scrollIntoView (يقيس بالتخطيط لا بالمنظور المرئي) نتحقق بالمنظور المرئي: الحقل فوق الكلافيي وإلا نمرّر أقرب حاوية قابلة للتمرير */
+  function showAboveKb(t) {
+    const vv = window.visualViewport; if (!vv) return; const r = t.getBoundingClientRect(), top = vv.offsetTop + 8, bot = vv.offsetTop + vv.height - 14; if (r.top >= top && r.bottom <= bot) return;
+    let sc = t.parentElement; while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 2)) sc = sc.parentElement;
+    const d = (r.top + r.height / 2) - (vv.offsetTop + vv.height * 0.42); if (sc && sc !== document.body) sc.scrollTop += d; else window.scrollBy(0, d);
+  }
   const start = () => { try { if (window.visualViewport) { visualViewport.addEventListener("resize", fitVV); visualViewport.addEventListener("scroll", fitVV); } } catch (_) { } setInterval(tick, 250); document.addEventListener("click", () => requestAnimationFrame(tick), true); tick(); };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
