@@ -173,7 +173,12 @@ begin
   update public.ruqya_fu_days set day = day - 3 where id = did;                -- يجعل أول يوم لأ قبل 3 أيام
   perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
   perform ck('اليوم الرابع: الحرق متاحة', (j ->> 'prog_day')::int = 4 and (select (x ->> 'available')::boolean from jsonb_array_elements(j -> 'stages') x where x ->> 'key' = 'ruqya_burn'));
-  perform ck('اليوم الرابع: 15 مرحلة في الدرجة', (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 15);
+  perform ck('اليوم الرابع: العشبة الخضراء يوم راحتها (يوماً بعد يوم) فتغيب و14 مرحلة في الدرجة', (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 14 and not exists (select 1 from jsonb_array_elements(j -> 'stages') x where x ->> 'key' = 'herb'));
+  r := try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'herb', 'done', %L)$q$, ta, public._fu_today(), public._fu_now_time()));
+  perform ck('تسجيل العشبة في يوم راحتها مرفوض', r like '%stage_not_yet%', r);
+  update public.ruqya_fu_days set day = day - 1 where id = did;                -- اليوم الخامس: تعود العشبة
+  perform pg_temp_as('anon', '{"role":"anon"}'); j := public.ruqya_fu_state(ta); reset role;
+  perform ck('اليوم الخامس: تعود العشبة الخضراء و15 مرحلة', (j ->> 'prog_day')::int = 5 and exists (select 1 from jsonb_array_elements(j -> 'stages') x where x ->> 'key' = 'herb' and (x ->> 'available')::boolean) and (select count(*) from jsonb_array_elements(j -> 'stages') x where (x ->> 'available')::boolean) = 15);
   -- (7) لا ربط بين مريضين: ب لا يُنشئ يوماً لأ
   perform ck('صفوف الأيام = لكل مريض صفوفه', (select count(distinct case_id) from public.ruqya_fu_days) = 2);
   -- (8) قيود البيانات
