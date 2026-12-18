@@ -39,7 +39,7 @@
   function custForm(c) {
     var t = SBD.t, f = SBD.field, S = SBD.S;
     return '<div class="fg">' + f(t("الاسم"), "name", c.name || "") + f(t("البريد الإلكتروني"), "email", c.email || "", "email", { ltr: 1 }) + f(t("الهاتف"), "phone", c.phone || "", "text", { ltr: 1 }) +
-      f(t("الباقة"), "plan", c.plan || "free", "select", { options: SBD.planOpts() }) + f(t("الحالة"), "status", c.status || "active", "select", { options: SBD.opts(SBD.ST_CUST) }) +
+      f(t("الباقة"), "plan", c.plan || "free", "select", { options: SBD.planOpts() }) + f(t("الحالة"), "status", c.status || "active", "select", { options: SBD.opts(SBD.ST_CUST), ro: c.id && SBD.protectedCust(c) ? 1 : 0 }) +
       (S.tn.tenancy ? f(t("حدّ مواقع خاص (اتركه فارغاً لحدّ الباقة)"), "sites_limit_override", c.sites_limit_override == null ? "" : c.sites_limit_override, "number", { min: 0 }) : "") +
       f(t("ملاحظات داخلية"), "notes", c.notes || "", "textarea") + "</div>";
   }
@@ -70,8 +70,9 @@
       var tks = (SBD.rel.tickets || []).filter(function (x) { return x.customer_id === c.id; });
       var ev = (SBD.rel.events || []).filter(function (x) { return x.customer_id === c.id; }).slice(0, 12);
       var susp = c.status === "suspended";
-      var acts = '<button class="btn g" type="button" data-a="cust-status" data-v="' + esc(c.id) + "|" + (susp ? "active" : "suspended") + '">' + esc(susp ? t("إعادة تفعيل الحساب") : t("إيقاف الحساب")) + "</button>";
+      var lock = SBD.protectedCust(c), acts = lock ? '<span class="pill ok">' + esc(t("محمي")) + "</span>" : '<button class="btn g" type="button" data-a="cust-status" data-v="' + esc(c.id) + "|" + (susp ? "active" : "suspended") + '">' + esc(susp ? t("إعادة تفعيل الحساب") : t("إيقاف الحساب")) + "</button>";
       var h = SBD.head(esc(c.name) + " " + SBD.statusPill(SBD.ST_CUST, SBD.CL_CUST, c.status), esc(t("المعرّف")) + " " + SBD.ltr(c.handle || SBD.short(c.id)) + " · " + esc(t("سُجّل")) + " " + esc(SBD.fday(c.created_at)), acts, ["#/accounts", t("التجار والحسابات")]);
+      if (lock) h += '<p class="note">' + SBD.lockNote() + "</p>";
       h += '<div class="g2">' + SBD.card(t("بيانات الحساب"), "users", custForm(c) + '<div class="act"><button class="btn" type="button" data-a="cust-save" data-v="' + esc(c.id) + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ التعديلات")) + "</span></button></div>", { form: "cust" });
       var sx = sites.map(function (s) {
         return '<details class="sx"><summary><span class="nm">' + esc(s.name) + "</span>" + SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status) + '<span class="mut sm">' + SBD.ltr(SBD.hostOf(s) || "—") + "</span></summary>" +
@@ -109,10 +110,12 @@
   };
   AC["cust-save"] = async function (id, el) {
     var g = SBD.vals(el.closest("[data-form]")); if (!g.name) return SBD.toast(SBD.t("اسم التاجر مطلوب"), "", true);
-    await SBD.db.upd("saas_customers", "id", id, custBody(g)); await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t("حُفظت بيانات الحساب"));
+    var body = custBody(g); if (SBD.protectedCust(SBD.byId(SBD.S.cu, id))) delete body.status;
+    await SBD.db.upd("saas_customers", "id", id, body); await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t("حُفظت بيانات الحساب"));
   };
   AC["cust-status"] = async function (v) {
     var p = v.split("|"), c = SBD.byId(SBD.S.cu, p[0]), to = p[1];
+    if (SBD.protectedCust(c)) return SBD.toast(SBD.lockText(), "", true);
     var ok = await SBD.confirmBox(to === "suspended" ? SBD.t("سيُوقَف حساب «{n}». لا يُحذف شيء، ويمكن إعادة التفعيل في أي وقت.", { n: c.name }) : SBD.t("سيُعاد تفعيل حساب «{n}».", { n: c.name }), { danger: to === "suspended", ok: to === "suspended" ? SBD.t("إيقاف الحساب") : SBD.t("إعادة التفعيل") });
     if (!ok) return; await SBD.db.upd("saas_customers", "id", p[0], { status: to }); await SBD.loadCore(); SBD.draw(); SBD.toast(SBD.t("تم تحديث حالة الحساب"));
   };
@@ -158,10 +161,12 @@
       var t = SBD.t, esc = SBD.esc, S = SBD.S, s = SBD.byId(S.si, id), f = SBD.field;
       if (!s) return SBD.head(esc(t("موقع غير موجود")), "", "", ["#/sites", t("المواقع والنطاقات")]);
       var sv = s.services || {}, tn = S.tn.tenancy, deleting = s.status === "deleting";
-      var acts = (s.status !== "active" && s.status !== "deleting" ? '<button class="btn" type="button" data-a="site-state" data-v="' + esc(s.id) + '|active">' + esc(t("تفعيل الموقع")) + "</button>" : "") +
+      var lock = SBD.protectedSite(s);
+      var acts = lock ? '<span class="pill ok">' + esc(t("محمي")) + "</span>" : (s.status !== "active" && s.status !== "deleting" ? '<button class="btn" type="button" data-a="site-state" data-v="' + esc(s.id) + '|active">' + esc(t("تفعيل الموقع")) + "</button>" : "") +
         (s.status === "active" ? '<button class="btn g" type="button" data-a="site-state" data-v="' + esc(s.id) + '|suspended">' + esc(t("إيقاف الموقع")) + "</button>" : "") +
         (deleting ? '<button class="btn" type="button" data-a="site-state" data-v="' + esc(s.id) + '|active">' + esc(t("إلغاء الحذف وإعادة التفعيل")) + "</button>" : (s.status !== "deleted" ? '<button class="btn r" type="button" data-a="site-state" data-v="' + esc(s.id) + '|deleting">' + esc(t("جدولة الحذف")) + "</button>" : ""));
       var h = SBD.head(esc(s.name) + " " + SBD.statusPill(SBD.ST_SITE, SBD.CL_SITE, s.status), esc(t("التاجر")) + ': <a href="#/accounts/' + esc(s.customer_id || "") + '">' + esc(SBD.custName(s.customer_id)) + "</a> · " + SBD.ltr(SBD.hostOf(s) || "—"), acts, ["#/sites", t("المواقع والنطاقات")]);
+      if (lock) h += '<p class="note">' + SBD.lockNote() + "</p>";
       h += SBD.siteCards(s);
       return h;
     }
@@ -203,6 +208,7 @@
   };
   AC["site-state"] = async function (v) {
     var p = v.split("|"), s = SBD.byId(SBD.S.si, p[0]), to = p[1];
+    if (SBD.protectedSite(s) && to !== "active") return SBD.toast(SBD.lockText(), "", true);
     var msg = { active: SBD.t("سيُفعَّل الموقع «{n}» (ويُلغى أي حذف مجدول).", { n: s.name }), suspended: SBD.t("سيُوقَف الموقع «{n}» ولن يظهر لزبائنه حتى إعادة تفعيله.", { n: s.name }), deleting: SBD.t("سيُجدوَل حذف الموقع «{n}». يمكن التراجع خلال المهلة، ولا تُحذف الطلبات والسجلات المالية.", { n: s.name }) }[to];
     var ok = await SBD.confirmBox(msg, { danger: to === "deleting", ok: to === "deleting" ? SBD.t("جدولة الحذف") : SBD.t("تأكيد") }); if (!ok) return;
     var body = { status: to }; if (to === "active" && !s.activated_at) body.activated_at = new Date().toISOString();

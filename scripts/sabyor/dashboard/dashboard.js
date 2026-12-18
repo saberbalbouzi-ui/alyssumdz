@@ -183,6 +183,11 @@
   }
   SBD.loadCore = loadCore;
   SBD.planOpts = function (withEmpty) { var o = withEmpty ? [["", "—"]] : []; S.pl.forEach(function (p) { o.push([p.plan, p.label || p.plan]); }); return o; };
+  /* حماية متجر العرض (أليسوم): موقع بباقة owner لا يُوقَف ولا يُجدوَل حذفه من اللوحة، وكذلك حساب مالكه */
+  SBD.protectedSite = function (s) { return !!s && s.plan === "owner"; };
+  SBD.protectedCust = function (c) { return !!c && S.si.some(function (s) { return s.customer_id === c.id && SBD.protectedSite(s); }); };
+  SBD.lockText = function () { return SBD.t("هذا متجر العرض الرئيسي ولا يمكن إيقافه أو حذفه من هنا."); };
+  SBD.lockNote = function () { return "<b>" + SBD.esc(SBD.t("محمي")) + "</b> — " + SBD.esc(SBD.lockText()); };
   SBD.planLabel = function (k) { var p = null; S.pl.forEach(function (x) { if (x.plan === k) p = x; }); return p ? (p.label || p.plan) : (k || "—"); };
   SBD.custName = function (id) { var c = byId(S.cu, id); return c ? c.name : "—"; };
   SBD.siteName = function (id) { var s = byId(S.si, id); return s ? s.name : "—"; };
