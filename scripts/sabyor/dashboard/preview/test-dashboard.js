@@ -304,6 +304,57 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await go("settings/advanced"); const nf0 = sql("select value::text from saas_settings where key='notify'"); await pg.click("summary:text-is('notify')"); await pg.fill("[data-raw=notify]", "{bad json"); await pg.click("[data-a=raw-save][data-v=notify]"); await sleep(700); ok(sql("select value::text from saas_settings where key='notify'") === nf0, "الإعدادات المتقدمة: JSON غير صالح يُرفض ولا يغيّر المفتاح");
   await go("settings/notifications"); await pg.fill("[data-form=lifecycle] [data-f=warn_days]", "x,y"); await pg.click("[data-a=set-save][data-v=lifecycle]"); await sleep(700); ok(sql("select value->>'warn_days' from saas_settings where key='lifecycle'").indexOf("x") < 0, "الإعدادات: أيام تنبيه غير صالحة تُرفض");
 
+  // ── 11-هـ) كتالوج خدمات SABYOR (04) ──
+  await go("settings/catalog"); const CG = "#view #catgrid", CQ = "select count(*) from saas_settings where key='catalog'", CJ = "select value::text from saas_settings where key='catalog'";
+  ok(/كتالوج خدمات/.test(await pg.textContent("#view h1")) && (await pg.textContent("#view .shn")) === "04" && await pg.locator("#view .crumbs").count() === 1 && await pg.locator("#view .hubart").count() === 1, "الكتالوج: العنوان و04 والمسار وصورة الغلاف");
+  ok((await pg.locator("#view .cstats .cst").allTextContents()).map(x => x.replace(/\s+/g, "")).join("|").match(/9/g).length >= 2 && await pg.locator("#view .cstats .cst").count() === 4, "الكتالوج: 4 مؤشرات (الإجمالي والنشطة وغير النشطة والتصنيفات)");
+  ok(await pg.locator(CG + " .scard").count() === 8 && await pg.locator("#view .catl .cit").count() === 8 && +(await pg.locator("#view .catl .cit").first().textContent()).replace(/\D/g, "") === 9, "الكتالوج: 8 بطاقات في الصفحة الأولى و8 تصنيفات (الكل + 7) والكل = 9");
+  ok(sql(CQ) === "0", "الكتالوج: العرض الافتراضي لا يكتب في القاعدة");
+  /* بحث وتصفية */
+  await pg.fill("#cat-q", "SEO"); await sleep(500); const nSeo = await pg.locator(CG + " .scard").count();
+  ok(nSeo >= 1 && nSeo < 9, "الكتالوج: البحث يضيّق القائمة (" + nSeo + ")"); await pg.fill("#cat-q", "zzzz-لا-شيء"); await sleep(400);
+  ok(await pg.locator(CG + " .scard").count() === 0 && /لا خدمات مطابقة/.test(await pg.textContent(CG)), "الكتالوج: بحث بلا نتيجة يعرض رسالة"); await pg.fill("#cat-q", ""); await sleep(400);
+  await pg.selectOption("#view [data-cs=st]", "off"); await sleep(500); ok(await pg.locator(CG + " .scard").count() === 0, "الكتالوج: لا خدمات متوقفة افتراضياً"); await pg.selectOption("#view [data-cs=st]", ""); await sleep(500);
+  await pg.click("#view .catl .cit >> nth=3"); await sleep(600); const nCat = await pg.locator(CG + " .scard").count();
+  ok(nCat === 3, "الكتالوج: التصفية بتصنيف «المحتوى والفيديو» = 3 خدمات (" + nCat + ")"); await pg.click("#view .catl .cit >> nth=0"); await sleep(500);
+  /* ترقيم الصفحات */
+  await pg.click("#view .pgs [data-a=cat-pg][data-v='2']"); await sleep(400); ok(await pg.locator(CG + " .scard").count() === 1, "الكتالوج: الصفحة 2 فيها خدمة واحدة"); await pg.click("#view .pgs [data-a=cat-pg][data-v='1']"); await sleep(300);
+  await pg.selectOption("#view [data-cs=per]", "16"); await sleep(500); ok(await pg.locator(CG + " .scard").count() === 9, "الكتالوج: 16 في الصفحة تعرض الـ9 كلها"); await pg.selectOption("#view [data-cs=per]", "8"); await sleep(400);
+  /* إضافة + رفض */
+  await pg.click("[data-a=cat-new]"); await pg.fill("#mbox [data-f=name]", "x"); await pg.click("[data-a=cat-save]"); await sleep(500);
+  ok(sql(CQ) === "0" && await pg.locator("#mbox").count() === 1, "الكتالوج: اسم قصير يُرفض بلا كتابة");
+  await pg.fill("#mbox [data-f=name]", "خدمة اختبار"); await pg.fill("#mbox [data-f=price]", "-5"); await pg.click("[data-a=cat-save]"); await sleep(500);
+  ok(sql(CQ) === "0", "الكتالوج: سعر سالب يُرفض");
+  await pg.fill("#mbox [data-f=price]", "12500"); await pg.fill("#mbox [data-f=desc]", "وصف اختبار"); await pg.selectOption("#mbox [data-f=cat]", "training"); await pg.click("[data-a=cat-save]"); await sleep(1000);
+  ok(sql(CQ) === "1" && sql("select jsonb_array_length(value->'services') from saas_settings where key='catalog'") === "10" && /12500/.test(sql(CJ)), "الكتالوج: الإضافة تحفظ الإعداد (10 خدمات بسعر 12500)");
+  ok(await pg.locator("#view .cstats .cst").first().textContent().then(x => /10/.test(x)), "الكتالوج: المؤشر يتحدّث إلى 10");
+  /* تعديل */
+  await pg.click("#view .catl .cit >> nth=6"); await sleep(500); ok(await pg.locator(CG + " .scard").count() === 1 && /12[\s,.٬]?500/.test(await pg.textContent(CG)), "الكتالوج: بطاقة الخدمة الجديدة تظهر بسعرها داخل تصنيف التدريب");
+  await pg.click(CG + " [data-a=cat-edit]"); await pg.fill("#mbox [data-f=name]", "خدمة اختبار معدّلة"); await pg.fill("#mbox [data-f=price]", ""); await pg.click("[data-a=cat-save]"); await sleep(900);
+  ok(/خدمة اختبار معدّلة/.test(sql(CJ)) && /السعر عند الطلب/.test(await pg.textContent(CG)), "الكتالوج: التعديل وإفراغ السعر يعيد «السعر عند الطلب»");
+  /* معاينة + إيقاف + حذف */
+  await pg.click(CG + " [data-a=cat-prev]"); await sleep(400); ok(await pg.locator("#mbox .spv").count() === 1, "الكتالوج: المعاينة تفتح نافذة"); await pg.click("#mbox [data-a=close]"); await sleep(300);
+  await pg.click(CG + " .mn summary"); await pg.click(CG + " [data-a=cat-tgl]"); await sleep(900);
+  ok(/"active": false/.test(sql(CJ)) && await pg.locator("#view .cstats .cst").nth(2).textContent().then(x => /1/.test(x)), "الكتالوج: الإيقاف يحدّث الحالة والمؤشر");
+  await pg.click(CG + " .mn summary"); await pg.click(CG + " [data-a=cat-del]"); await yes();
+  ok(sql("select jsonb_array_length(value->'services') from saas_settings where key='catalog'") === "9", "الكتالوج: الحذف يعيد العدد إلى 9");
+  /* التصنيفات */
+  await pg.click("[data-a=cat-cats]"); await pg.fill("#mbox [data-cn=__new]", "تصنيف اختبار"); await pg.click("[data-a=cat-cats-save]"); await sleep(1000);
+  ok(+sql("select jsonb_array_length(value->'cats') from saas_settings where key='catalog'") === 8 && await pg.locator("#view .catl .cit").count() === 9, "الكتالوج: إضافة تصنيف تحفظ (8 تصنيفات)");
+  await pg.click("[data-a=cat-cats]"); await pg.fill("#mbox [data-cn=__new]", "ك"); await pg.click("[data-a=cat-cats-save]"); await sleep(500);
+  ok(+sql("select jsonb_array_length(value->'cats') from saas_settings where key='catalog'") === 8, "الكتالوج: اسم تصنيف قصير يُرفض");
+  ok(await pg.locator("#mbox [data-a=cat-cdel]").count() >= 1 && await pg.locator("#mbox [data-cn]").count() === 9, "الكتالوج: نافذة التصنيفات فيها حذف لكل تصنيف + حقل جديد"); await pg.click("#mbox [data-a=close]"); await sleep(300);
+  /* إعدادات العرض */
+  await pg.click("#view [data-cv=show_prices]", { force: true }); await sleep(800);
+  ok(/"show_prices": false/.test(sql(CJ)) && !/ابتداءً|السعر عند الطلب/.test(await pg.textContent(CG)), "الكتالوج: إخفاء الأسعار يحفظ الإعداد ويخفيها من البطاقات");
+  await pg.click("#view [data-cv=show_portal]", { force: true }); await sleep(800); ok(/"show_portal": false/.test(sql(CJ)), "الكتالوج: إخفاء الكتالوج عن بوابة العميل يحفظ الإعداد");
+  await pg.click("#view [data-cv=show_prices]", { force: true }); await sleep(800); await pg.click("#view [data-cv=show_portal]", { force: true }); await sleep(800);
+  ok(/"show_prices": true/.test(sql(CJ)) && /"show_portal": true/.test(sql(CJ)), "الكتالوج: إعادة الإظهار");
+  /* حذف التصنيف المضاف (فارغ فيُحذف) */
+  await pg.click("[data-a=cat-cats]"); await pg.click("#mbox .crow:has([data-cn]:not([data-cn=__new])) >> nth=7 >> [data-a=cat-cdel]"); await yes();
+  ok(+sql("select jsonb_array_length(value->'cats') from saas_settings where key='catalog'") === 7, "الكتالوج: حذف تصنيف فارغ يعيد العدد إلى 7"); await pg.click("#mbox [data-a=close]"); await sleep(300);
+  await shot("09-catalog");
+
   // ── 12) البحث العام والجرس واللغات ──
   await go("overview"); await pg.fill("#gq", "الشروق"); await sleep(500); ok(await pg.locator("#gres a.gr").count() >= 1, "البحث العام: يجد التاجر والموقع");
   await pg.keyboard.press("Enter"); await sleep(800); ok(/#\/(accounts|sites)\//.test(pg.url()), "البحث العام: Enter يفتح أول نتيجة");
@@ -313,6 +364,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await go("settings"); ok(!/[؀-ۿ]/.test(await pg.textContent("#view")), "اللغة: صفحة الإعدادات بالفرنسية بلا نص عربي متبقٍّ");
   await go("settings/ecommerce"); { const t2 = await pg.evaluate(() => document.querySelector("#view").textContent) + " " + await pg.textContent(".sb"); const m2 = t2.match(/[؀-ۿ][؀-ۿ ]{0,30}/g); ok(!m2, "اللغة: قواعد التجارة بالفرنسية بلا نص عربي" + (m2 ? " — " + JSON.stringify(m2.slice(0, 4)) : "")); }
   for (const tb of ["plans", "plans/quotas", "plans/subscription", "plans/upgrades"]) { await go("settings/" + tb); const t3 = await pg.evaluate(() => document.querySelector("#view").textContent) + " " + await pg.textContent(".sb"); const m3 = (t3.match(/[؀-ۿ][؀-ۿ ]{0,30}/g) || []).filter(x => !["عام", "أساسي", "مالك المنصة"].includes(x.trim())); ok(!m3.length, "اللغة: الباقات (" + tb + ") بالفرنسية بلا نص عربي" + (m3 ? " — " + JSON.stringify(m3.slice(0, 4)) : "")); }
+  await go("settings/catalog"); { const t4 = await pg.evaluate(() => document.querySelector("#view").textContent) + " " + await pg.textContent(".sb"); const m4 = t4.match(/[؀-ۿ][؀-ۿ ]{0,30}/g); ok(!m4, "اللغة: الكتالوج بالفرنسية بلا نص عربي" + (m4 ? " — " + JSON.stringify(m4.slice(0, 4)) : "")); }
   await go("settings/general"); { const txt = await pg.evaluate(() => { const c = document.querySelector("#view").cloneNode(true); c.querySelectorAll("textarea").forEach(x => x.remove()); return c.textContent + " " + [...c.querySelectorAll("select")].filter(x => x.dataset.f !== "lang").map(x => x.selectedOptions[0].textContent).join(" "); }) + " " + await pg.textContent(".sb"); const m = txt.replace(/العربية \(AR\)/g, "").match(/[؀-ۿ][؀-ۿ ]{0,30}/g); ok(!m, "اللغة: الإعدادات العامة والشريط الجانبي بالفرنسية بلا نص عربي (عدا قيم البيانات المخزّنة)" + (m ? " — " + JSON.stringify(m.slice(0, 4)) : "")); }
   await pg.click(".amb"); await pg.click("#amd [data-a=lang][data-v=en]"); await sleep(900); ok(await pg.evaluate(() => document.documentElement.lang === "en") && /Platform settings center/.test(await pg.textContent(".sb")) && /General platform settings/.test(await pg.textContent(".sb")), "اللغة: الإنجليزية (القائمة الجانبية لقسم الإعدادات)");
   ok((await pg.evaluate(() => localStorage.getItem("sabyor_admin_lang"))) === "en", "اللغة: الاختيار يُحفظ");
@@ -329,7 +381,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await mp.goto(url); await mp.waitForSelector("#root form"); await mp.fill("input[name=email]", "admin@sabyor.test"); await mp.fill("input[name=password]", creds.password); await mp.click("form button[type=submit]"); await mp.waitForSelector("#app"); await sleep(1100);
   const small = async n => { const a = await mp.evaluate(() => [...document.querySelectorAll("body *")].filter(e => e.childNodes.length && [...e.childNodes].some(x => x.nodeType === 3 && x.textContent.trim()) && !e.closest("[hidden]") && e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 12.5).map(e => e.tagName + ":" + e.textContent.trim().slice(0, 20) + ":" + getComputedStyle(e).fontSize).slice(0, 5)); ok(a.length === 0, "الهاتف (" + n + "): لا نص أصغر من 12.5px" + (a.length ? " — " + JSON.stringify(a) : "")); };
   const noscroll = async n => ok(await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "الهاتف (" + n + "): لا تمرير أفقي للصفحة");
-  for (const [h, n] of [["overview", "الرئيسية"], ["accounts", "التجار"], ["sites", "المواقع"], ["settings", "الإعدادات"], ["settings/general", "الإعدادات العامة"], ["settings/ecommerce", "قواعد التجارة"], ["settings/plans", "الباقات"], ["settings/plans/quotas", "الحصص"], ["settings/plans/subscription", "الاشتراك"], ["settings/plans/upgrades", "الترقيات"]]) { await mp.evaluate(x => { location.hash = x; }, "#/" + h); await sleep(900); await noscroll(n); await small(n); await mp.screenshot({ path: path.join(SHOTS, "m-" + h.replace(/\//g, "-") + ".png") }); }
+  for (const [h, n] of [["overview", "الرئيسية"], ["accounts", "التجار"], ["sites", "المواقع"], ["settings", "الإعدادات"], ["settings/general", "الإعدادات العامة"], ["settings/ecommerce", "قواعد التجارة"], ["settings/plans", "الباقات"], ["settings/plans/quotas", "الحصص"], ["settings/plans/subscription", "الاشتراك"], ["settings/plans/upgrades", "الترقيات"], ["settings/catalog", "الكتالوج"]]) { await mp.evaluate(x => { location.hash = x; }, "#/" + h); await sleep(900); await noscroll(n); await small(n); await mp.screenshot({ path: path.join(SHOTS, "m-" + h.replace(/\//g, "-") + ".png") }); }
   await mp.evaluate(x => { location.hash = x; }, "#/accounts/" + cid("amal@merchant.test")); await sleep(1000); await noscroll("تفاصيل تاجر"); await small("تفاصيل تاجر"); await mp.screenshot({ path: path.join(SHOTS, "m-account-detail.png") });
   await mp.click(".mb"); await sleep(400); ok(await mp.evaluate(() => { const r = document.querySelector("#sb").getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; }), "الهاتف: زر القائمة يفتح الشريط الجانبي"); await mp.screenshot({ path: path.join(SHOTS, "m-menu.png") });
   /* بطاقات القوائم على الهاتف: مطويّة (الاسم + سهم) وتُفتح بالضغط وفيها زر «فتح التفاصيل» */

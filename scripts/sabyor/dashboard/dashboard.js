@@ -50,6 +50,11 @@
   SBD.opts = function (map) { return Object.keys(map).map(function (k) { return [k, t(map[k])]; }); };
 
   var ICONS = {
+    play: '<rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="m10.500 9.500 4 2.500-4 2.500z"/>',
+    grad: '<path d="m12 4 10 5-10 5L2 9z"/><path d="M6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/>',
+    puzzle: '<path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/>',
+    tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.400"/>',
+    pause: '<circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/>',
     rocket: '<path d="M14.500 4.500c3.600-.4 5.200.4 5 5-1 3.500-3.500 6-7 7l-3.500-3.500c1-3.500 3.500-6 5.500-8.500z"/><circle cx="15.500" cy="8.500" r="1.400"/><path d="M8.500 13.500 5 14l-1.500 3 3.500-.5M10.500 15.500 10 19l-3 1.500.5-3.500"/>',
     diamond: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.500 9 12 20 14.500 9M8 4l1.500 5M16 4l-1.500 5"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.500c0 3 1 4.500 3.500 5M16 6h3.500c0 3-1 4.500-3.500 5M12 13v4M8.500 20h7M9.500 17h5"/>',

@@ -146,7 +146,7 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
-  var SECH = { plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  var SECH = { catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
   /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
   var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
   var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
@@ -168,7 +168,12 @@
     '<rect x="52" y="30" width="136" height="90" rx="12" fill="url(#hp2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/>' +
     '<path d="M92 62l10 12 14-18 14 18 10-12-6 26H98z" fill="url(#hp1)"/><rect x="92" y="92" width="76" height="6" rx="3" fill="#2f453d"/><rect x="104" y="104" width="52" height="5" rx="2.500" fill="#2f453d"/>' +
     '<g fill="none" stroke="#effe17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="m196 40 18 8-18 8-18-8z"/><path d="m178 56 18 8 18-8" opacity=".7"/></g></svg>';
-  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS };
+  var HERO_CAT = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="hc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<rect x="40" y="30" width="96" height="92" rx="14" fill="url(#hc1)"/><path d="M62 58c0-14 8-22 26-22s26 8 26 22" fill="none" stroke="#2f453d" stroke-width="5" stroke-linecap="round"/><path d="M76 82c8 8 20 8 28-2" fill="none" stroke="#2f453d" stroke-width="5" stroke-linecap="round"/>' +
+    '<rect x="146" y="22" width="40" height="36" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="m154 48 9-10 7 7 6-8 4 11z" fill="none" stroke="#effe17" stroke-width="2.500" stroke-linejoin="round"/>' +
+    '<rect x="170" y="64" width="40" height="36" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="M184 74v16l14-8z" fill="#effe17"/>' +
+    '<rect x="132" y="92" width="38" height="34" rx="9" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".6" stroke-width="1.500"/><path d="M151 99l9 5v10l-9 5-9-5v-10zM142 104l9 5 9-5M151 109v10" fill="none" stroke="#effe17" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
@@ -281,10 +286,7 @@
       if (sec === "general") { pend = {}; return o + cGeneral() + SBD.note('<a href="#/settings/advanced">' + esc(t("متقدّم: المفاتيح الخام")) + "</a>"); }
       if (sec === "ecommerce") return o + cCommerce();
       if (sec === "plans") return o + cPlans(cur, { life: cLife, run: cRun, names: cNames, defs: cDefaults });
-      if (sec === "catalog") {
-        var on = S.si.filter(function (s) { return s.status !== "deleted" && s.services && s.services.order_confirm; }).length;
-        return o + SBD.card(t("الخدمات المفعَّلة على المواقع"), "grid", rows3([["تأكيد الطلبات التلقائي", "svc", t("مفعّل على {n} موقع", { n: SBD.num(on) }), ""]]) + '<div class="act">' + link("#/sites", "المواقع") + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("غير مدعوم حالياً:")) + "</b> " + esc(t("لا جدول لكتالوج الخدمات ولا أسعارها ولا نماذج طلبها في قاعدة البيانات بعد؛ تُعرض خدمات SABYOR في الموقع العام، وتُفعَّل لكل موقع من بطاقته.")));
-      }
+      if (sec === "catalog") return o + cCatalog();
       if (sec === "fulfilment") {
         var pills = [["new", "جديد"], ["open", "مفتوح"], ["waiting", SBD.T("بانتظار")], ["resolved", SBD.T("محلول")], ["rejected", "مرفوض"]].map(function (p) { return '<li><span>' + esc(t(p[1])) + "</span><b>" + SBD.num(tk[p[0]] || 0) + "</b></li>"; }).join("");
         return o + SBD.card(t("مراحل معالجة الطلبات"), "clip", '<ul class="kv">' + pills + '</ul><p class="mut">' + esc(t("كل طلب يمرّ بالمراحل: جديد، مفتوح، بانتظار الزبون، ثم محلول أو مرفوض. لكل طلب أولوية، وحقل إسناد لموظف، وزمن أول رد.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + link("#/wallets/billing", "الفوترة والتذاكر") + link("#/team", "فريق العمل والصلاحيات") + "</div>", { badge: kc("svc") + SBD.badge("live") }) + SBD.note(esc(t("إسناد الطلبات يدوي من صفحة الطلب. لا توزيع آلي ولا قوالب مراجعة بعد.")));
@@ -517,6 +519,134 @@
     }
     await putIf("plan_features", pf); await SBD.loadCore(); SBD.draw(); SBD.toast(t("حُفظت الحصص"));
   };
+  /* ───── كتالوج خدمات SABYOR (04) ───── */
+  var CATS0 = [["shop", SBD.T("المتاجر الإلكترونية"), "cart"], ["design", SBD.T("التصميم والإبداع"), "palette"], ["media", SBD.T("المحتوى والفيديو"), "play"], ["ai", SBD.T("الذكاء الاصطناعي"), "chip"], ["digital", SBD.T("الحلول الرقمية"), "code"], ["training", SBD.T("الاستشارات والتدريب"), "grad"], ["extra", SBD.T("خدمات إضافية"), "puzzle"]];
+  var SVC0 = [
+    ["website", "digital", SBD.T("تصميم المواقع وصفحات الهبوط"), SBD.T("مواقع وصفحات هبوط متجاوبة وسريعة وسهلة الوصول، تدعم تعدد اللغات.")],
+    ["ecommerce", "shop", SBD.T("تحسين تجربة المتجر ومسار التحويل"), SBD.T("تحليل مسار التحويل وتحسين صفحات المنتج والسلة وإتمام عملية الشراء.")],
+    ["landing", "design", SBD.T("صفحات الخدمات المهيأة لمحركات البحث"), SBD.T("صفحات خدمات متخصصة تعرض القيمة بوضوح وتقود الزائر إلى اتخاذ إجراء.")],
+    ["blog", "media", SBD.T("استراتيجية المحتوى ومقالات SEO"), SBD.T("تحليل الكلمات المفتاحية، واستراتيجية محتوى، ومقالات متخصصة تعزّز ظهور موقعك في نتائج محركات البحث.")],
+    ["refresh", "media", SBD.T("تحديث المحتوى وإعادة التحسين"), SBD.T("تدقيق المحتوى القائم وتحديثه لاستعادة كفاءته في نتائج البحث.")],
+    ["product", "shop", SBD.T("أوصاف المنتجات والتصنيفات"), SBD.T("أوصاف منتجات وصفحات تصنيفات تقدّم معلومات كافية للمشتري ويفهمها محرك البحث.")],
+    ["guides", "media", SBD.T("أدلة الشراء والمحتوى المقارن"), SBD.T("محتوى يساعد العميل على المقارنة واتخاذ القرار، وخطة تحريرية تنظّم النشر.")],
+    ["audit", "digital", SBD.T("التدقيق التقني وتحسين الأداء"), SBD.T("تقرير تدقيق مرتب حسب الأولوية والأثر والجهد، مع تنفيذ الإصلاحات المتفق عليها.")],
+    ["ai", "ai", SBD.T("المساعدون الأذكياء والأتمتة"), SBD.T("مساعدون ذكيون يجيبون ضمن نطاق معرفي معتمد، وأتمتة لإجراءات العمل المتكررة.")]
+  ];
+  var CS = { cat: "", st: "", q: "", page: 1, per: 8 }, PERS = [8, 16, 24];
+  function catDefault() {
+    return { cats: CATS0.map(function (c) { return { id: c[0], name: c[1], icon: c[2] }; }), services: SVC0.map(function (x) { return { id: x[0], name: x[2], desc: x[3], cat: x[1], price: null, active: true, seed: true }; }), show_portal: true, show_prices: true };
+  }
+  function catData() { var c = SBD.S.set.catalog; return c && c.services && c.cats ? Object.assign({ show_portal: true, show_prices: true }, c) : catDefault(); }
+  function catOf(cd, id) { var r = null; cd.cats.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+  function catFiltered(cd) {
+    var t = SBD.t, q = String(CS.q || "").trim().toLowerCase();
+    return cd.services.filter(function (s) {
+      if (CS.cat && s.cat !== CS.cat) return false; if (CS.st === "on" && !s.active) return false; if (CS.st === "off" && s.active) return false;
+      if (!q) return true; var c = catOf(cd, s.cat); return (t(s.name) + " " + t(s.desc || "") + " " + (c ? t(c.name) : "")).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function catPrice(s) { var t = SBD.t; return s.price == null ? t("السعر عند الطلب") : t("ابتداءً من {p} {c}", { p: SBD.num(s.price), c: symOf((SBD.S.set.defaults || {}).currency || "DZD") }); }
+  function catImg(s, cd) {
+    if (s.seed) return '<img src="../assets/img/svc-' + SBD.esc(s.id) + '-480.webp" alt="" width="480" height="320" loading="lazy" decoding="async">';
+    var c = catOf(cd, s.cat); return '<span class="sph">' + SBD.icon(c && c.icon ? c.icon : "grid") + "</span>";
+  }
+  function catCard(s, cd) {
+    var t = SBD.t, esc = SBD.esc, c = catOf(cd, s.cat);
+    return '<article class="scard' + (s.active ? "" : " off") + '"><div class="sth">' + catImg(s, cd) + '<span class="sst ' + (s.active ? "on" : "off") + '">' + esc(s.active ? t("نشطة") : t("متوقفة")) + (s.active ? SBD.icon("check") : SBD.icon("pause")) + "</span>" +
+      '<details class="mn"><summary class="ib" aria-label="' + esc(t("المزيد")) + '">' + SBD.icon("dots") + '</summary><div class="mnl"><button type="button" data-a="cat-tgl" data-v="' + esc(s.id) + '">' + esc(s.active ? t("إيقاف الخدمة") : t("تفعيل الخدمة")) + '</button><button type="button" class="dng" data-a="cat-del" data-v="' + esc(s.id) + '">' + esc(t("حذف الخدمة")) + "</button></div></details></div>" +
+      "<h4>" + esc(t(s.name)) + "</h4><small class=\"scat\">" + esc(c ? t(c.name) : "—") + "</small>" + (s.desc ? '<p class="sds">' + esc(t(s.desc)) + "</p>" : "") + '<p class="spr">' + esc(catPrice(s)) + "</p>" +
+      '<div class="sac"><button class="btn g sm" type="button" data-a="cat-prev" data-v="' + esc(s.id) + '">' + esc(t("معاينة")) + " " + SBD.icon("eye") + '</button><button class="btn g sm" type="button" data-a="cat-edit" data-v="' + esc(s.id) + '">' + esc(t("تعديل")) + " " + SBD.icon("pencil") + "</button></div></article>";
+  }
+  function catGridHtml() {
+    var t = SBD.t, esc = SBD.esc, cd = catData(), all = catFiltered(cd), per = CS.per, pages = Math.max(1, Math.ceil(all.length / per));
+    if (CS.page > pages) CS.page = pages; if (CS.page < 1) CS.page = 1;
+    var sl = all.slice((CS.page - 1) * per, CS.page * per), nums = [], a = Math.max(1, Math.min(CS.page - 2, pages - 4)), i;
+    for (i = a; i <= Math.min(pages, a + 4); i++) nums.push(i);
+    var pg = '<button class="pgb" type="button" data-a="cat-pg" data-v="' + (CS.page - 1) + '" aria-label="' + esc(t("السابق")) + '"' + (CS.page <= 1 ? " disabled" : "") + ">" + SBD.icon("down", "ic pgr") + "</button>" + nums.map(function (n) { return '<button class="pgb' + (n === CS.page ? " on" : "") + '" type="button" data-a="cat-pg" data-v="' + n + '"' + (n === CS.page ? ' aria-current="page"' : "") + ">" + SBD.num(n) + "</button>"; }).join("") +
+      '<button class="pgb" type="button" data-a="cat-pg" data-v="' + (CS.page + 1) + '" aria-label="' + esc(t("التالي")) + '"' + (CS.page >= pages ? " disabled" : "") + ">" + SBD.icon("down", "ic pgl") + "</button>";
+    return (sl.length ? '<div class="sgrid">' + sl.map(function (s) { return catCard(s, cd); }).join("") + "</div>" : '<div class="empty">' + esc(t("لا خدمات مطابقة")) + "</div>") +
+      '<div class="spg"><label class="per"><select data-cs="per" aria-label="' + esc(t("عدد الخدمات في الصفحة")) + '">' + PERS.map(function (n) { return '<option value="' + n + '"' + (n === CS.per ? " selected" : "") + ">" + esc(t("{n} في الصفحة", { n: SBD.num(n) })) + "</option>"; }).join("") + "</select></label><span class=\"mut\">" + esc(t("عرض {a} من {n} خدمة", { a: SBD.num(sl.length), n: SBD.num(all.length) })) + '</span><nav class="pgs" aria-label="' + esc(t("الصفحات")) + '">' + pg + "</nav></div>";
+  }
+  function cCatalog() {
+    var t = SBD.t, esc = SBD.esc, cd = catData(), on = cd.services.filter(function (s) { return s.active; }).length, cnt = {};
+    cd.services.forEach(function (s) { cnt[s.cat] = (cnt[s.cat] || 0) + 1; });
+    var st = function (ic, n, l) { return '<div class="cst"><span class="sic">' + SBD.icon(ic) + "</span><div><small>" + esc(t(l)) + "</small><b>" + SBD.num(n) + "</b></div></div>"; };
+    var stats = '<div class="cstats">' + st("box", cd.services.length, SBD.T("إجمالي الخدمات")) + st("check", on, SBD.T("خدمات نشطة")) + st("pause", cd.services.length - on, SBD.T("خدمات غير نشطة")) + st("layers", cd.cats.length, SBD.T("تصنيفات الخدمات")) + "</div>";
+    var opt = function (v, l, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(l) + "</option>"; };
+    var bar = '<div class="ctool"><label class="sel">' + SBD.icon("tag") + '<select data-cs="cat" aria-label="' + esc(t("التصنيف")) + '">' + opt("", t("كل التصنيفات"), CS.cat) + cd.cats.map(function (c) { return opt(c.id, t(c.name), CS.cat); }).join("") + "</select></label>" +
+      '<label class="sel">' + SBD.icon("check") + '<select data-cs="st" aria-label="' + esc(t("الحالة")) + '">' + opt("", t("جميع الحالات"), CS.st) + opt("on", t("نشطة"), CS.st) + opt("off", t("متوقفة"), CS.st) + "</select></label>" +
+      '<label class="sel srch">' + SBD.icon("search") + '<input id="cat-q" type="search" value="' + esc(CS.q) + '" placeholder="' + esc(t("بحث في الخدمات…")) + '" aria-label="' + esc(t("بحث في الخدمات…")) + '" autocomplete="off"></label>' +
+      '<button class="btn" type="button" data-a="cat-new">' + SBD.icon("plus") + "<span>" + esc(t("إضافة خدمة جديدة")) + "</span></button></div>";
+    var cl = '<ul class="catl"><li><button type="button" class="cit' + (CS.cat === "" ? " on" : "") + '" data-a="cat-pick" data-v=""><span class="cn">' + SBD.num(cd.cats.length ? cd.services.length : 0) + '</span><span class="cl">' + esc(t("الكل")) + "</span>" + SBD.icon("grid") + "</button></li>" +
+      cd.cats.map(function (c) { return '<li><button type="button" class="cit' + (CS.cat === c.id ? " on" : "") + '" data-a="cat-pick" data-v="' + esc(c.id) + '"><span class="cn">' + SBD.num(cnt[c.id] || 0) + '</span><span class="cl">' + esc(t(c.name)) + "</span>" + SBD.icon(c.icon || "grid") + "</button></li>"; }).join("") + "</ul>" +
+      '<div class="act"><button class="btn g sm" type="button" data-a="cat-cats">' + SBD.icon("pencil") + "<span>" + esc(t("إدارة التصنيفات")) + "</span></button></div>";
+    var vw = SBD.card(t("إعدادات العرض"), "cog", '<div class="vrow"><label class="tgl inl"><input type="checkbox" data-cv="show_portal"' + (cd.show_portal ? " checked" : "") + ' aria-label="' + esc(t("إظهار الخدمات في بوابة العميل")) + '"><i class="sw" aria-hidden="true"></i></label><span>' + esc(t("إظهار الخدمات في بوابة العميل")) + "</span></div>" +
+      '<div class="vrow"><label class="tgl inl"><input type="checkbox" data-cv="show_prices"' + (cd.show_prices ? " checked" : "") + ' aria-label="' + esc(t("عرض الأسعار في الكتالوج")) + '"><i class="sw" aria-hidden="true"></i></label><span>' + esc(t("عرض الأسعار في الكتالوج")) + "</span></div>", { badge: SBD.badge("cfg") });
+    var note = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("الكتالوج يُحفظ كإعداد في المنصة. الموقع العام وبوابة العميل لا يقرآنه بعد، وعرض الخدمات في الموقع العام ما زال من محتواه الثابت.")) + " " + esc(t("هنا تُعرَّف الخدمة (الاسم والتصنيف والوصف والسعر)، أما معالجة الطلب بعد شرائه فتُضبط في قسم تنفيذ الخدمات.")));
+    return stats + bar + '<div class="cat2"><div class="cmain">' + SBD.card(t("قائمة الخدمات ({n})", { n: SBD.num(cd.services.length) }), "grid", '<div id="catgrid">' + catGridHtml() + "</div>", { badge: SBD.badge("cfg") }) + '</div><div class="cside">' + SBD.card(t("تصنيفات الخدمات"), "layers", cl) + vw + "</div></div>" + note;
+  }
+  async function catWrite(cd, msg) { await SBD.putSetting("catalog", cd); SBD.closeModal(); SBD.draw(); if (msg) SBD.toast(SBD.t(msg)); }
+  function catForm(s, cd) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, sym = symOf((SBD.S.set.defaults || {}).currency || "DZD");
+    return "<h3>" + esc(s ? t("تعديل الخدمة") : t("إضافة خدمة جديدة")) + '</h3><div class="fg">' + f(t("اسم الخدمة"), "name", s ? t(s.name) : "", "text", { req: 1 }) + f(t("التصنيف"), "cat", s ? s.cat : (CS.cat || (cd.cats[0] && cd.cats[0].id) || ""), "select", { options: cd.cats.map(function (c) { return [c.id, t(c.name)]; }) }) +
+      f(t("السعر الابتدائي ({c})", { c: sym }), "price", s && s.price != null ? s.price : "", "number", { min: 0, hint: t("اتركه فارغاً ليظهر «السعر عند الطلب».") }) + "</div>" + f(t("وصف الخدمة"), "desc", s ? t(s.desc || "") : "", "textarea") + SBD.tog(t("الخدمة نشطة"), "active", s ? s.active : true) +
+      '<div class="act"><button class="btn" type="button" data-a="cat-save" data-v="' + esc(s ? s.id : "") + '">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button>" + (s ? '<button class="btn r" type="button" data-a="cat-del" data-v="' + esc(s.id) + '">' + esc(t("حذف الخدمة")) + "</button>" : "") + "</div>";
+  }
+  A["cat-pick"] = function (v) { CS.cat = String(v || ""); CS.page = 1; SBD.draw(); };
+  A["cat-pg"] = function (v) { CS.page = +v || 1; var g = document.getElementById("catgrid"); if (g) g.innerHTML = catGridHtml(); };
+  A["cat-new"] = function () { var cd = catData(); if (cd.services.length >= 300) return SBD.toast(SBD.t("بلغتَ الحد الأقصى للخدمات (300)"), "", true); SBD.modal(catForm(null, cd)); };
+  A["cat-edit"] = function (id) { var cd = catData(), s = null; cd.services.forEach(function (x) { if (x.id === id) s = x; }); if (s) SBD.modal(catForm(s, cd)); };
+  A["cat-save"] = async function (id) {
+    var t = SBD.t, cd = catData(), g = SBD.vals(document.getElementById("mbox")), name = String(g.name || "").trim(), desc = String(g.desc || "").trim(), price = null, bad = function (m) { return SBD.toast(t(m), "", true); };
+    if (name.length < 2 || name.length > 80) return bad(SBD.T("اسم الخدمة بين 2 و80 حرفاً"));
+    if (desc.length > 240) return bad(SBD.T("الوصف حتى 240 حرفاً"));
+    if (!catOf(cd, g.cat)) return bad(SBD.T("اختر تصنيفاً صالحاً"));
+    if (String(g.price == null ? "" : g.price).trim() !== "") { price = Number(g.price); if (!isFinite(price) || price < 0 || price > 1e8 || price !== Math.round(price)) return bad(SBD.T("السعر عدد صحيح بين 0 و100000000")); }
+    var rec = null; cd.services.forEach(function (x) { if (x.id === id) rec = x; });
+    if (id && !rec) return;
+    if (!rec) { rec = { id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), seed: false }; cd.services.push(rec); }
+    rec.name = name; rec.desc = desc; rec.cat = g.cat; rec.price = price; rec.active = !!g.active;
+    await catWrite(cd, SBD.T("حُفظت الخدمة"));
+  };
+  A["cat-tgl"] = async function (id) { var cd = catData(), s = null; cd.services.forEach(function (x) { if (x.id === id) s = x; }); if (!s) return; s.active = !s.active; await catWrite(cd, s.active ? SBD.T("فُعِّلت الخدمة") : SBD.T("أُوقفت الخدمة")); };
+  A["cat-del"] = async function (id) {
+    var t = SBD.t, cd = catData(), s = null; cd.services.forEach(function (x) { if (x.id === id) s = x; }); if (!s) return;
+    var ok = await SBD.confirmBox(t("ستُحذف الخدمة «{n}» من الكتالوج.", { n: t(s.name) }), { danger: true, ok: t("حذف") }); if (!ok) return;
+    cd.services = cd.services.filter(function (x) { return x.id !== id; }); await catWrite(cd, SBD.T("حُذفت الخدمة"));
+  };
+  A["cat-prev"] = function (id) {
+    var t = SBD.t, esc = SBD.esc, cd = catData(), s = null; cd.services.forEach(function (x) { if (x.id === id) s = x; }); if (!s) return;
+    var c = catOf(cd, s.cat), notes = (s.active ? "" : '<p class="pill warn">' + esc(t("الخدمة متوقفة ولا تظهر للعملاء.")) + "</p> ") + (cd.show_portal ? "" : '<p class="pill warn">' + esc(t("الكتالوج مخفي عن بوابة العميل حالياً.")) + "</p>");
+    SBD.modal("<h3>" + esc(t("معاينة الخدمة")) + '</h3><article class="scard spv"><div class="sth">' + catImg(s, cd) + "</div><h4>" + esc(t(s.name)) + '</h4><small class="scat">' + esc(c ? t(c.name) : "—") + "</small>" + (s.desc ? '<p class="sds full">' + esc(t(s.desc)) + "</p>" : "") +
+      (cd.show_prices ? '<p class="spr">' + esc(catPrice(s)) + "</p>" : '<p class="mut">' + esc(t("الأسعار مخفية في الكتالوج حسب إعدادات العرض.")) + "</p>") + "</article>" + notes + '<div class="act"><button class="btn g" type="button" data-a="close">' + esc(t("إغلاق")) + "</button></div>");
+  };
+  A["cat-cats"] = function () {
+    var t = SBD.t, esc = SBD.esc, cd = catData(), cnt = {}; cd.services.forEach(function (s) { cnt[s.cat] = (cnt[s.cat] || 0) + 1; });
+    SBD.modal("<h3>" + esc(t("إدارة التصنيفات")) + "</h3>" + cd.cats.map(function (c) { return '<div class="crow"><input data-cn="' + esc(c.id) + '" value="' + esc(t(c.name)) + '" maxlength="40" aria-label="' + esc(t("اسم التصنيف")) + '"><button class="ib" type="button" data-a="cat-cdel" data-v="' + esc(c.id) + '" aria-label="' + esc(t("حذف التصنيف")) + '"' + (cnt[c.id] ? ' disabled title="' + esc(t("لا يُحذف تصنيف فيه خدمات")) + '"' : "") + ">" + SBD.icon("trash") + "</button></div>"; }).join("") +
+      '<div class="crow"><input data-cn="__new" maxlength="40" placeholder="' + esc(t("تصنيف جديد")) + '" aria-label="' + esc(t("تصنيف جديد")) + '"></div><div class="act"><button class="btn" type="button" data-a="cat-cats-save">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["cat-cats-save"] = async function () {
+    var t = SBD.t, cd = catData(), bad = null, fresh = null;
+    document.getElementById("mbox").querySelectorAll("input[data-cn]").forEach(function (i) {
+      var id = i.dataset.cn, v = String(i.value).trim();
+      if (id === "__new") { if (v) { if (v.length < 2) bad = bad || SBD.T("اسم التصنيف بين 2 و40 حرفاً"); else fresh = v; } return; }
+      var c = catOf(cd, id); if (!c) return; if (v.length < 2 || v.length > 40) { bad = bad || SBD.T("اسم التصنيف بين 2 و40 حرفاً"); return; } if (v !== t(c.name)) c.name = v;
+    });
+    if (bad) return SBD.toast(t(bad), "", true);
+    if (fresh) { if (cd.cats.length >= 30) return SBD.toast(t("بلغتَ الحد الأقصى للتصنيفات (30)"), "", true); cd.cats.push({ id: "k" + Date.now().toString(36), name: fresh, icon: "grid" }); }
+    await catWrite(cd, SBD.T("حُفظت التصنيفات"));
+  };
+  A["cat-cdel"] = async function (id) {
+    var t = SBD.t, cd = catData(), c = catOf(cd, id); if (!c || cd.services.some(function (s) { return s.cat === id; })) return;
+    var ok = await SBD.confirmBox(t("سيُحذف التصنيف «{n}».", { n: t(c.name) }), { danger: true, ok: t("حذف") }); if (!ok) return;
+    cd.cats = cd.cats.filter(function (x) { return x.id !== id; }); if (CS.cat === id) CS.cat = ""; await catWrite(cd, SBD.T("حُذف التصنيف")); A["cat-cats"]();
+  };
+  document.addEventListener("input", function (e) { var el = e.target; if (el && el.id === "cat-q") { CS.q = el.value; CS.page = 1; var g = document.getElementById("catgrid"); if (g) g.innerHTML = catGridHtml(); } });
+  document.addEventListener("change", async function (e) {
+    var el = e.target; if (!el || !el.dataset) return;
+    if (el.dataset.cs) { CS[el.dataset.cs] = el.dataset.cs === "per" ? (+el.value || 8) : el.value; CS.page = 1; SBD.draw(); }
+    else if (el.dataset.cv) { var cd = catData(); cd[el.dataset.cv] = !!el.checked; await SBD.putSetting("catalog", cd); SBD.toast(SBD.t("حُفظ إعداد العرض")); }
+  });
   A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
   A["com-save"] = async function (_v, el) {
     var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); }, v = {};
