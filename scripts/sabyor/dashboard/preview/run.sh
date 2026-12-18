@@ -18,6 +18,7 @@ json.dump({"admin@sabyor.test": {"id": "00000000-0000-4000-8000-0000000000a1", "
            "notadmin@sabyor.test": {"id": "00000000-0000-4000-8000-0000000000b1", "password": pw, "meta": {}}}, open(w + "/users.json", "w"))
 PY
 SABYOR_API_URL="http://127.0.0.1:$SHIM_PORT" SABYOR_ENV_LABEL="بيئة اختبار محلية — بيانات تجريبية، لا اتصال بالإنتاج" python3 "$R/scripts/sabyor/build.py" --out "$W/site" >/dev/null
+mkdir -p "$W/site/assets/brand" && cp "$R"/lp/saber-digital-pro/assets/brand/* "$W/site/assets/brand/"   # شعارات المعاينة (الإنتاج يحملها من الحزمة)
 SHIM_PORT=$SHIM_PORT SHIM_PG_SOCK="$W/pg/.s.PGSQL.55601" SHIM_JWT_SECRET=$SECRET SHIM_USERS="$W/users.json" setsid nohup python3 "$HERE/shim.py" >"$W/shim.log" 2>&1 </dev/null &
 echo $! >"$W/shim.pid"
 cd "$W/site"; setsid nohup python3 -m http.server "$WEB_PORT" --bind 127.0.0.1 >"$W/web.log" 2>&1 </dev/null &

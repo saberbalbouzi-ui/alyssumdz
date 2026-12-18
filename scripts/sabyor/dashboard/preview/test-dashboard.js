@@ -169,11 +169,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await shot("09-audit"); await go("security/sensitive"); ok(await rows() > 0, "التدقيق: تبويب العمليات الحساسة"); await go("security/access"); ok(/غير مدعوم/.test(await pg.textContent("#view")), "الأمن: سجل الدخول يُعلَن غير مدعوم");
 
   // ── 11) الإعدادات ──
-  await go("settings"); await shot("10-settings"); await pg.fill("[data-form=platform] [data-f=contact_email]", "hello@sabyor.test"); await pg.click("[data-a=set-save][data-v=platform]"); await sleep(900);
+  await go("settings"); await shot("10-settings-hub");
+  ok(await pg.locator(".hubg .hcard").count() === 8 && await pg.locator(".hubs .hc").count() === 3 && await pg.locator(".hubart").count() === 1, "الإعدادات: البوابة = 8 بطاقات + شريط معلومات من 3 خلايا + رسم الترس");
+  ok((await pg.locator(".hubg .hn").allTextContents()).join(",") === "01,02,03,04,05,06,07,08", "الإعدادات: ترقيم البطاقات 01 إلى 08");
+  ok(await pg.locator(".tp .tlogo img").count() === 1 && /sabyor-logo\.png/.test(await pg.getAttribute(".tp .tlogo img", "src")), "الشريط العلوي: يحمل شعار Sabyor");
+  for (const k of ["general", "ecommerce", "plans", "catalog", "fulfilment", "ai", "notices", "security"]) { await go("settings/" + k); if (k === "general") await shot("10-settings"); ok(await pg.locator("#view .kleg .kc").count() === 4 && await pg.locator("#view .back").count() === 1 && await pg.locator("#view h1 .shn").count() === 1, "الإعدادات: صفحة القسم " + k + " (وسم الفئات الأربع + رجوع + رقم)"); }
+  await go("settings/general"); await pg.fill("[data-form=platform] [data-f=contact_email]", "hello@sabyor.test"); await pg.click("[data-a=set-save][data-v=platform]"); await sleep(900);
   ok(sql("select value->>'contact_email' from saas_settings where key='platform'") === "hello@sabyor.test", "الإعدادات: هوية المنصة تُحفظ");
-  await go("settings/limits"); await pg.fill("[data-form=tenancy] [data-f=rename_cap]", "5"); await pg.click("[data-a=set-save][data-v=tenancy]"); await sleep(900);
-  ok(sql("select value->>'rename_cap' from saas_settings where key='tenancy'") === "5" && sql("select value->>'grace_days' from saas_settings where key='tenancy'") === "14", "الإعدادات: سقف إعادة التسمية يُحفظ ولا تضيع بقية مفاتيح tenancy");
-  await go("settings/lifecycle"); await pg.fill("[data-form=tenancy] [data-f=inactive_days]", "45"); await pg.click("[data-a=set-save][data-v=tenancy]"); await sleep(900);
+  await go("settings/general"); await pg.fill("[data-form=tenancy] [data-f=rename_cap]", "5"); await pg.click("[data-a=set-save][data-v=tenancy]"); await sleep(900);
+  ok(await pg.locator("[data-form=platform] [data-f=contact_email]").count() === 1, "الإعدادات: قسم 01 يضم الهوية والتشغيل والنطاق والافتراضيات"); ok(sql("select value->>'rename_cap' from saas_settings where key='tenancy'") === "5" && sql("select value->>'grace_days' from saas_settings where key='tenancy'") === "14", "الإعدادات: سقف إعادة التسمية يُحفظ ولا تضيع بقية مفاتيح tenancy");
+  await go("settings/plans"); await pg.fill("[data-form=tenancy] [data-f=inactive_days]", "45"); await pg.click("[data-a=set-save][data-v=tenancy]"); await sleep(900);
   ok(sql("select value->>'inactive_days' from saas_settings where key='tenancy'") === "45", "الإعدادات: مهلة الخمول 45");
   await pg.click("[data-a=set-reset][data-v=tenancy]"); await yes(); ok(sql("select value->>'inactive_days' from saas_settings where key='tenancy'") === "30", "الإعدادات: استعادة القيم الافتراضية");
   await pg.click("[data-a=lc-run]"); await yes(); ok(/./.test(await pg.textContent("#toast")), "الإعدادات: تشغيل دورة الحياة ينفّذ الدالة فعلياً");

@@ -64,6 +64,9 @@
     eye: '<path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3.200"/>', key: '<circle cx="8" cy="14" r="3.800"/><path d="m10.800 11.300 8.700-8.300M16 6.500l2.500 2.500M13.500 9l2 2"/>',
     layers: '<path d="m12 3.500 8.500 4.300-8.500 4.300-8.500-4.300z"/><path d="m3.500 12 8.500 4.300 8.500-4.300M3.500 16.200l8.500 4.300 8.500-4.300"/>', pulse: '<path d="M3 12h4l2.500-6 4 12 2.500-6H21"/>', warn: '<path d="M12 4.500 21 20H3z"/><path d="M12 10v4.500M12 17.500v.1"/>'
   };
+  ICONS.cart = '<circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M3 4h2.500l2.200 10.500h10.600L20.500 7.500H6.300"/>';
+  ICONS.clip = '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9 4.500V3.500h6v1M9 11l1.500 1.500L13.500 9.500M9 17h6"/>';
+  ICONS.chip = '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10.500h4v3h-4zM9 3v2.500M15 3v2.500M9 18.500V21M15 18.500V21M3 9h2.500M3 15h2.500M18.500 9H21M18.500 15H21"/>';
   function icon(n, cls) { return '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[n] || "") + "</svg>"; }
   SBD.icon = icon;
   var MARK = '<img class="mk" src="../assets/brand/icon-96.png" width="34" height="34" alt="" decoding="async">';
@@ -176,7 +179,7 @@
 
   async function loadCore() {
     var R = await Promise.all([db.sel("saas_customers", { select: "*", order: "created_at.desc", limit: 2000 }), db.sel("saas_sites", { select: "*", order: "created_at.desc", limit: 5000 }), db.sel("saas_plans", { select: "*", order: "sort.asc" }), db.sel("saas_settings", { select: "*" })]);
-    S.cu = R[0]; S.si = R[1]; S.pl = R[2]; S.set = {}; R[3].forEach(function (x) { S.set[x.key] = x.value; });
+    S.cu = R[0]; S.si = R[1]; S.pl = R[2]; S.set = {}; S.setAt = {}; R[3].forEach(function (x) { S.set[x.key] = x.value; S.setAt[x.key] = x.updated_at; });
     S.tn.tenancy = S.cu.length ? ("tenant_managed" in S.cu[0]) : (S.si.length ? ("lifecycle_managed" in S.si[0]) : false);
     var probe = async function (tb, flag) { try { await db.sel(tb, { select: "id", limit: 1 }); S.tn[flag] = true; } catch (e) { S.tn[flag] = false; } };
     await Promise.all([probe("saas_site_events", "events"), probe("saas_admin_audit", "audit")]);
@@ -193,7 +196,7 @@
   SBD.siteName = function (id) { var s = byId(S.si, id); return s ? s.name : "—"; };
   SBD.siteCount = function (cid) { return S.si.filter(function (s) { return s.customer_id === cid && s.status !== "deleted"; }).length; };
   SBD.statusPill = function (map, cl, k) { return pill(lbl(map, k), cl[k]); };
-  SBD.putSetting = async function (k, v) { await db.up("saas_settings", { key: k, value: v, updated_at: new Date().toISOString() }); S.set[k] = v; };
+  SBD.putSetting = async function (k, v) { await db.up("saas_settings", { key: k, value: v, updated_at: new Date().toISOString() }); S.set[k] = v; (S.setAt = S.setAt || {})[k] = new Date().toISOString(); };
   SBD.errText = function (e) { var m = (e && e.message) || ""; var map = { owner_only: t("هذه العملية للمالك فقط"), last_owner: t("لا يمكن إزالة آخر مالك"), cannot_remove_self: t("لا يمكنك إزالة نفسك"), invalid_email: t("بريد غير صالح"), invalid_role: t("دور غير معروف") }; return map[m] || (/duplicate|unique|23505/i.test(m + (e && e.code || "")) ? t("القيمة مستعملة لسجل آخر") : m); };
 
   /* ───── الهيكل ───── */
@@ -214,7 +217,7 @@
     applyLang();
     var d = new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     $("root").innerHTML = '<div class="app" id="app"><aside class="sb" id="sb">' + brand() + '<nav aria-label="' + esc(t("الأقسام")) + '">' + NAV.map(function (n) { return '<a class="nv" href="#/' + n[0] + '" data-nav="' + n[0] + '">' + icon(n[2]) + "<span>" + esc(t(n[1])) + "</span></a>"; }).join("") + "</nav></aside>" +
-      '<div class="mn"><header class="tp"><button class="ib mb" type="button" data-a="menu" aria-label="' + esc(t("القائمة")) + '">' + icon("menu") + '</button><div class="gs"><label class="sr">' + icon("search") + '<span class="vh">' + esc(t("بحث")) + '</span><input id="gq" placeholder="' + esc(t("ابحث عن تاجر أو موقع…")) + '" autocomplete="off"></label><div class="gres" id="gres" hidden></div></div><span class="dt">' + icon("cal") + "<span>" + esc(d) + '</span></span><span class="sp"></span>' +
+      '<div class="mn"><header class="tp"><button class="ib mb" type="button" data-a="menu" aria-label="' + esc(t("القائمة")) + '">' + icon("menu") + '</button><a class="tlogo" href="#/overview" aria-label="Sabyor"><img src="../assets/brand/sabyor-logo.png" width="110" height="36" alt="Sabyor" decoding="async"></a><div class="gs"><label class="sr">' + icon("search") + '<span class="vh">' + esc(t("بحث")) + '</span><input id="gq" placeholder="' + esc(t("ابحث عن تاجر أو موقع…")) + '" autocomplete="off"></label><div class="gres" id="gres" hidden></div></div><span class="dt">' + icon("cal") + "<span>" + esc(d) + '</span></span><span class="sp"></span>' +
       '<a class="ib bellb" href="#/overview" aria-label="' + esc(t("تنبيهات تحتاج إلى إجراء")) + '">' + icon("bell") + '<b class="bn" id="bell" hidden></b></a>' +
       '<div class="am"><button class="amb" type="button" data-a="amenu" aria-haspopup="true"><span class="av">' + esc((sess.email || "?").slice(0, 1).toUpperCase()) + '</span><span class="who"><b>' + esc(t("مدير المنصة")) + "</b><small>" + esc(sess.email || "") + "</small></span>" + icon("down") + '</button><div class="amd" id="amd" hidden><div class="ml">' + esc(t("اللغة")) + "</div>" + langSwitch("") + '<button class="btn g sm" type="button" data-a="logout">' + icon("out") + "<span>" + esc(t("تسجيل الخروج")) + "</span></button></div></div></header>" +
       '<main id="view" tabindex="-1"></main></div></div>';
