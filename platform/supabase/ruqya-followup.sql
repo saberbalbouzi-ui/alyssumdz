@@ -27,6 +27,14 @@ create table if not exists public.ruqya_fu_stages (
 );
 -- مفتاح المرحلة التي تفتح هذه المرحلة (بدل «السابقة في الترتيب»): الاستماع للرقيات يُفتح بعد الدهن بالزيت ويبقى مفتوحاً، وترتيبه يبقى بعد سورة البقرة
 alter table public.ruqya_fu_stages add column if not exists unlock_after text;
+-- مرحلة «يوماً بعد يوم»: every_days = 2 تظهر في أيام البرنامج from_day و from_day+2 و+4… وتغيب في الأيام بينها (لا تدخل السلسلة ولا الدرجة)
+alter table public.ruqya_fu_stages add column if not exists every_days int not null default 1;
+alter table public.ruqya_fu_stages drop constraint if exists ruqya_fu_stages_every_days_check;
+alter table public.ruqya_fu_stages add constraint ruqya_fu_stages_every_days_check check (every_days between 1 and 30);
+-- هل المرحلة مطلوبة في يوم البرنامج رقم pd؟ (حان يومها، وليست في يوم راحتها)
+create or replace function public._fu_stage_on(p_from int, p_every int, p_pd int) returns boolean language sql immutable as $$
+  select p_from <= p_pd and (coalesce(p_every, 1) <= 1 or (p_pd - p_from) % p_every = 0)
+$$;
 
 -- المستحبات (اختيارية): weekdays = أيام ظهورها (1=الاثنين … 7=الأحد بحسب ISO)، null = كل يوم
 create table if not exists public.ruqya_fu_extras (
@@ -212,7 +220,7 @@ grant execute on function public.ruqya_fu_resolve(text) to anon, authenticated;
 create or replace function public._fu_suggest(p_day_id bigint) returns int language sql stable security definer set search_path = public as $$
   select coalesce(round(100.0 * sum(case l.status when 'done' then s.weight when 'postponed' then s.weight * 0.5 else 0 end) / nullif(sum(s.weight), 0))::int, 0)
   from public.ruqya_fu_days d
-  join public.ruqya_fu_stages s on s.active and s.from_day <= public._fu_progday(d.case_id, d.day)        -- المراحل التي لم يحن يومها لا تدخل في الدرجة
+  join public.ruqya_fu_stages s on s.active and public._fu_stage_on(s.from_day, s.every_days, public._fu_progday(d.case_id, d.day))        -- المراحل التي لم يحن يومها لا تدخل في الدرجة
   left join public.ruqya_fu_logs l on l.stage_key = s.key and l.day_id = d.id
   where d.id = p_day_id
 $$;
@@ -225,6 +233,7 @@ begin
   select pack into v_pack from public.ruqya_fu_cases where id = p_case;
   select * into d from public.ruqya_fu_days where case_id = p_case and day = p_day;
   for r in select * from public.ruqya_fu_stages where active order by pos loop
+    if r.every_days > 1 and r.from_day <= pd and not public._fu_stage_on(r.from_day, r.every_days, pd) then continue; end if;      -- يوم راحة هذه المرحلة (يوماً بعد يوم): لا تظهر ولا تدخل السلسلة
     l := null; if d.id is not null then select * into l from public.ruqya_fu_logs where day_id = d.id and stage_key = r.key; end if;
     av := r.from_day <= pd;                                                 -- مرحلة لم يحن يومها (مثل رقية الحرق بعد 3 أيام): تظهر مقفلة ولا تدخل في السلسلة
     if r.unlock_after is not null then                                      -- بوابة خاصة: تُفتح بتسجيل مرحلة بعينها (مثل الدهن بالزيت) لا بالسابقة في الترتيب
@@ -275,7 +284,7 @@ begin
   if p_day is null or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
   select * into s from public.ruqya_fu_stages where key = p_stage and active;
   if not found then raise exception 'bad_stage'; end if;
-  if s.from_day > public._fu_progday(b, p_day) then raise exception 'stage_not_yet'; end if;
+  if not public._fu_stage_on(s.from_day, s.every_days, public._fu_progday(b, p_day)) then raise exception 'stage_not_yet'; end if;
   if p_status = 'missed' then p_time := null; elsif p_time is null then raise exception 'time_required'; end if;
   if p_status = 'done' and p_day = public._fu_today() and extract(epoch from p_time) - extract(epoch from public._fu_now_time()) > 300 then raise exception 'future_time'; end if;
   insert into public.ruqya_fu_days (case_id, day) values (b, p_day) on conflict (case_id, day) do nothing;
@@ -285,7 +294,7 @@ begin
   if ex.id is null then                                                       -- السلسلة: لا تُسجَّل مرحلة قبل حسم التي تسبقها
     if s.unlock_after is not null then                                        -- بوابة خاصة (الاستماع للرقيات): يكفي تسجيل المرحلة التي تفتحها
       if not exists (select 1 from public.ruqya_fu_logs where day_id = d.id and stage_key = s.unlock_after) then raise exception 'previous_pending'; end if;
-    elsif exists (select 1 from public.ruqya_fu_stages pr where pr.active and pr.pos < s.pos and pr.from_day <= public._fu_progday(b, p_day)
+    elsif exists (select 1 from public.ruqya_fu_stages pr where pr.active and pr.pos < s.pos and public._fu_stage_on(pr.from_day, pr.every_days, public._fu_progday(b, p_day))
                     and not exists (select 1 from public.ruqya_fu_logs lg where lg.day_id = d.id and lg.stage_key = pr.key)) then raise exception 'previous_pending'; end if;
   end if;
   insert into public.ruqya_fu_logs (day_id, stage_key, status, at_time) values (d.id, s.key, p_status, p_time)
@@ -322,7 +331,7 @@ begin
   if char_length(t) < 1 or char_length(t) > 1000 then raise exception 'bad_comment'; end if;
   if p_day is null or p_day > public._fu_today() or p_day < public._fu_today() - 1 then raise exception 'day_locked'; end if;
   select * into s from public.ruqya_fu_stages where key = p_stage and active; if not found then raise exception 'bad_stage'; end if;
-  if s.from_day > public._fu_progday(b, p_day) then raise exception 'stage_not_yet'; end if;
+  if not public._fu_stage_on(s.from_day, s.every_days, public._fu_progday(b, p_day)) then raise exception 'stage_not_yet'; end if;
   insert into public.ruqya_fu_days (case_id, day) values (b, p_day) on conflict (case_id, day) do nothing;
   select * into d from public.ruqya_fu_days where case_id = b and day = p_day for update;
   if d.status = 'approved' then raise exception 'day_locked'; end if;
@@ -552,7 +561,7 @@ insert into public.ruqya_fu_stages (key, pos, title, grp, from_day, body, weight
   ('fajr',        1,  'صلاة الفجر في وقتها مع المداومة', 'الفجر', 1, 'صلاة الفجر في وقتها، والمداومة عليها.', 10),
   ('azkar_am',    2,  'أذكار الصباح', 'بعد الفجر', 1, '', 10),
   ('honey_am',    3,  'عسل الشفاء', 'بعد الفجر', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء. يمكن حلّها في فنجان ماء.', 10),
-  ('herb',        4,  'العشبة الخضراء', 'بعد الفجر', 1, 'ملعقة متوسطة في كأس ماء من العشبة الخضراء، لإخراج السحر من الأمعاء. على شكل تيزان.', 10),
+  ('herb',        4,  'العشبة الخضراء', 'بعد الفجر', 1, 'ملعقة متوسطة في كأس ماء من العشبة الخضراء على شكل تيزان، صباحاً قبل الأكل، يوماً بعد يوم (يوم نعم ويوم لا)، لإخراج السحر من الأمعاء.', 10),
   ('duha',        5,  'صلاة الضحى', 'بعد الفجر', 1, '', 10),
   ('azkar_pm',    6,  'أذكار المساء', 'بعد العصر', 1, '', 10),
   ('honey_pm',    7,  'عسل الشفاء', 'بعد العصر', 1, 'ملعقة متوسطة من عسل الشفاء، من كل سحر وداء.', 10),
@@ -591,12 +600,18 @@ insert into public.ruqya_fu_guides (key, pos, kind, title, body) values
   ('f_tabarruj', 11, 'forbid', 'الإفراط في التبرّج والتعطّر وغيرها', ''),
   ('closing', 12, 'closing', 'شفى الله كل مريض ومريضة', ''),
   ('sihr_honey', 13, 'pack', 'عسل الشفاء من كل سحر وداء', 'ملعقة متوسطة بعد الفجر، وأخرى بعد العصر، وأخرى قبل النوم. يمكن حلّها في فنجان ماء.'),
-  ('sihr_herb', 14, 'pack', 'العشبة الخضراء (التيزان)', 'ملعقة متوسطة في كأس ماء على شكل تيزان بعد صلاة الفجر، لإخراج السحر من الأمعاء.'),
+  ('sihr_herb', 14, 'pack', 'العشبة الخضراء (التيزان)', 'ملعقة متوسطة في كأس ماء على شكل تيزان صباحاً قبل الأكل، يوماً بعد يوم (يوم نعم ويوم لا)، لإخراج السحر من الأمعاء.'),
   ('sihr_bath', 15, 'pack', 'مطهّرة الجسد', 'الاغتسال بها بعد العصر من آثار السحر والحسد. يمكن استعمال ماء مرقيّ وتسخينه، ويمكن تركه يذهب في المجاري.'),
   ('sihr_burn', 16, 'pack', 'الزيت الحارقة للشياطين', 'دهن جميع الجسد بها بعد العصر أو بعد المغرب أو بعد العشاء، ثم قراءة سورة البقرة بعد الدهن.'),
   ('jinn_kohl', 17, 'pack', 'كحل الإثمد الأصلي', ''),
   ('jinn_henna', 18, 'pack', 'حنّة الشفاء', '')
 on conflict (key) do nothing;
+-- العشبة الخضراء: يوماً بعد يوم، صباحاً قبل الأكل (معطيات صاحب المتجر). تُنفَّذ مرة واحدة فقط (every_days = 1 = لم تُعدَّل بعد) فلا تطمس تعديلاً لاحقاً للشيخ
+update public.ruqya_fu_stages set every_days = 2,
+  body = 'ملعقة متوسطة في كأس ماء من العشبة الخضراء على شكل تيزان، صباحاً قبل الأكل، يوماً بعد يوم (يوم نعم ويوم لا)، لإخراج السحر من الأمعاء.'
+where key = 'herb' and every_days = 1;
+update public.ruqya_fu_guides set body = 'ملعقة متوسطة في كأس ماء على شكل تيزان صباحاً قبل الأكل، يوماً بعد يوم (يوم نعم ويوم لا)، لإخراج السحر من الأمعاء.'
+where key = 'sihr_herb' and body like '%بعد صلاة الفجر%';
 -- توزيع افتراضي لباقات الإرشاد (يُعدَّل لاحقاً؛ لا يُكتب إلا حيث لم تُحدَّد الباقة)
 update public.ruqya_fu_guides g set grp = m.grp
 from (values ('sihr_honey', 'sihr'), ('sihr_herb', 'sihr'), ('sihr_bath', 'sihr'), ('sihr_burn', 'sihr'),
