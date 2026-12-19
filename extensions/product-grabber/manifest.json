@@ -3,12 +3,33 @@
   "name": "ماسح المنتجات — الالتقاط",
   "version": "1.0.0",
   "description": "زر عائم يقرأ بيانات المنتج من الصفحة المفتوحة (AliExpress / Amazon / Ouedkniss) ويرسلها إلى ماسح المنتجات المربحة في لوحتك.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
-      "matches": ["*://*.aliexpress.com/*", "*://*.aliexpress.us/*", "*://*.amazon.com/*", "*://*.amazon.fr/*", "*://*.amazon.ae/*", "*://*.amazon.de/*", "*://*.amazon.co.uk/*", "*://*.amazon.es/*", "*://*.amazon.it/*", "*://*.ouedkniss.com/*"],
-      "js": ["grab.js", "content.js"],
+      "matches": [
+        "*://*.aliexpress.com/*",
+        "*://*.aliexpress.us/*",
+        "*://*.amazon.com/*",
+        "*://*.amazon.fr/*",
+        "*://*.amazon.ae/*",
+        "*://*.amazon.de/*",
+        "*://*.amazon.co.uk/*",
+        "*://*.amazon.es/*",
+        "*://*.amazon.it/*",
+        "*://*.ouedkniss.com/*"
+      ],
+      "js": [
+        "grab.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "product-grabber@store.local"
+    }
+  }
 }

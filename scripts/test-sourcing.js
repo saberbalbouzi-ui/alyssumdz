@@ -11,11 +11,11 @@ const { chromium } = require("playwright");
   await p.goto("http://localhost:8765/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(6500);
   const W = ms => p.waitForTimeout(ms);
   const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ""; }, sel);
-  // 0) الملف محمَّل (للمالك CONFIG.SELLER) وإلا يُحقن للاختبار
+  // 0) الملف محمَّل لكل العملاء (بلا شرط CONFIG.SELLER)
   if (!(await p.evaluate(() => typeof AdminSourcing !== "undefined"))) { await p.addScriptTag({ url: "/assets/js/src-grab.js" }); await p.addScriptTag({ url: "/assets/js/admin-sourcing.js" }); }
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);
   await p.evaluate(() => { AdminNav.group("apps"); Admin.tab("sourcing", document.querySelector('.nav-btn[onclick*="\'sourcing\'"]')); }); await W(900);
-  t("الزر في القائمة (apps) ولوحة التبويب ظاهرة", await p.evaluate(() => !!document.querySelector('.nav-btn[data-grp="apps"][data-owner="1"][onclick*="\'sourcing\'"]') && getComputedStyle(document.querySelector('.nav-btn[onclick*="\'sourcing\'"]')).display !== "none" && !document.getElementById("tab-sourcing").classList.contains("hidden")));
+  t("الزر في القائمة (apps) ولوحة التبويب ظاهرة", await p.evaluate(() => !!document.querySelector('.nav-btn[data-grp="apps"][onclick*="\'sourcing\'"]') && getComputedStyle(document.querySelector('.nav-btn[onclick*="\'sourcing\'"]')).display !== "none" && !document.getElementById("tab-sourcing").classList.contains("hidden")));
   t("خمسة تبويبات والشريط العام", await p.evaluate(() => document.querySelectorAll("#src-app .sr-tabs button").length === 5 && document.querySelectorAll("#src-app .sr-glob input").length === 5));
   // 1) فاحص: مثال RØDE → ممتاز 7/7
   await p.click('[data-a="preset"][data-v="rode"]'); await W(200);

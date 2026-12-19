@@ -7,7 +7,7 @@
   var ask = function (reset, cb) {
     chrome.storage.local.get("adminUrl", function (r) {
       var u = r && r.adminUrl;
-      if (!u || reset) { u = prompt("رابط لوحة التحكم (مثال: https://alyssumdz.com/admin.html)", u || "https://"); if (!u) return; if (!/^https:\/\/[^\s"'<>]+$/i.test(u)) { alert("الرابط غير صالح"); return; } chrome.storage.local.set({ adminUrl: u }); }
+      if (!u || reset) { u = prompt("رابط لوحة التحكم (مثال: https://موقعك.com/admin.html)", u || "https://"); if (!u) return; if (!/^https:\/\/[^\s"'<>]+$/i.test(u)) { alert("الرابط غير صالح"); return; } chrome.storage.local.set({ adminUrl: u }); }
       cb(u);
     });
   };
