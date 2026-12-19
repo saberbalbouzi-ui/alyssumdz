@@ -81,6 +81,10 @@
   ICONS.clip = '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9 4.500V3.500h6v1M9 11l1.500 1.500L13.500 9.500M9 17h6"/>';
   ICONS.chip = '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10.500h4v3h-4zM9 3v2.500M15 3v2.500M9 18.500V21M15 18.500V21M3 9h2.500M3 15h2.500M18.500 9H21M18.500 15H21"/>';
   ICONS.palette = '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.300 0 2-.9 2-1.800 0-1.500-1.500-1.700-1.500-3 0-1 .8-1.700 1.800-1.700H16.500A4 4 0 0 0 20.500 11 8.500 8.500 0 0 0 12 3.500Z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>';
+  ICONS.mail = '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m4 7.500 8 6 8-6"/>';
+  ICONS.chat = '<path d="M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.500A7.500 7.500 0 1 1 20 11.500Z"/><path d="M9.500 9.500c0 3 2 5 5 5"/>';
+  ICONS.sms = '<rect x="3.500" y="4.500" width="17" height="12" rx="2.500"/><path d="M8 20.500v-4M8 20.500l3-4M8.500 9h7M8.500 12h4"/>';
+  ICONS.send = '<path d="M20.500 3.500 10 14M20.500 3.500 14 20.500l-4-6.500-6.500-4z"/>';
   ICONS.hourglass = '<path d="M7 3.500h10M7 20.500h10M8 3.500c0 5 8 5 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 5-8 8.500s8 3.500 8 8.500"/>';
   ICONS.target = '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>';
   ICONS.clock = '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>';
@@ -222,6 +226,7 @@
   SBD.custName = function (id) { var c = byId(S.cu, id); return c ? c.name : "—"; };
   SBD.siteName = function (id) { var s = byId(S.si, id); return s ? s.name : "—"; };
   SBD.siteCount = function (cid) { return S.si.filter(function (s) { return s.customer_id === cid && s.status !== "deleted"; }).length; };
+  SBD.me = function () { return (sess && sess.email) || ""; };
   SBD.statusPill = function (map, cl, k) { return pill(lbl(map, k), cl[k]); };
   SBD.putSetting = async function (k, v) { await db.up("saas_settings", { key: k, value: v, updated_at: new Date().toISOString() }); S.set[k] = v; (S.setAt = S.setAt || {})[k] = new Date().toISOString(); };
   SBD.errText = function (e) { var m = (e && e.message) || ""; var map = { owner_only: t("هذه العملية للمالك فقط"), last_owner: t("لا يمكن إزالة آخر مالك"), cannot_remove_self: t("لا يمكنك إزالة نفسك"), invalid_email: t("بريد غير صالح"), invalid_role: t("دور غير معروف") }; return map[m] || (/duplicate|unique|23505/i.test(m + (e && e.code || "")) ? t("القيمة مستعملة لسجل آخر") : m); };

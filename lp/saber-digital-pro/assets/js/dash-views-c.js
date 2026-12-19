@@ -146,7 +146,7 @@
     '<rect x="22" y="52" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="52" width="52" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="74" cy="55.500" r="8" fill="#effe17"/>' +
     '<rect x="22" y="80" width="86" height="7" rx="3.500" fill="#2b3835"/><rect x="22" y="80" width="30" height="7" rx="3.500" fill="url(#hg1)"/><circle cx="52" cy="83.500" r="8" fill="#effe17"/>' +
     '<g transform="translate(168 84)"><path fill="url(#hg1)" d="M26.5 -5.4 L33.7 -4.4 L33.7 4.4 L26.5 5.4 L22.5 14.9 L27.0 20.7 L20.7 27.0 L14.9 22.5 L5.4 26.5 L4.4 33.7 L-4.4 33.7 L-5.4 26.5 L-14.9 22.5 L-20.7 27.0 L-27.0 20.7 L-22.5 14.9 L-26.5 5.4 L-33.7 4.4 L-33.7 -4.4 L-26.5 -5.4 L-22.5 -14.9 L-27.0 -20.7 L-20.7 -27.0 L-14.9 -22.5 L-5.4 -26.5 L-4.4 -33.7 L4.4 -33.7 L5.4 -26.5 L14.9 -22.5 L20.7 -27.0 L27.0 -20.7 L22.5 -14.9Z"/><circle r="13" fill="#0a100e"/><circle r="7" fill="none" stroke="#effe17" stroke-opacity=".7" stroke-width="2"/></g></svg>';
-  var SECH = { ai: SBD.T("إدارة مزودي الذكاء الاصطناعي والتكاملات الخارجية ومفاتيح الوصول وحدود الاستخدام وسياسة التكاليف."), fulfilment: SBD.T("إدارة سير العمل وتوزيع الطلبات ومراحل التنفيذ ومعايير التسليم لجميع خدمات المنصة."), catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
+  var SECH = { security: SBD.T("إدارة الأمان والمستخدمين والأدوار والصلاحيات وسياسات الوصول وحماية المنصة."), notices: SBD.T("إدارة قنوات الإشعار والتواصل مع العملاء والتجار، والقوالب وقواعد الإرسال وسجله."), ai: SBD.T("إدارة مزودي الذكاء الاصطناعي والتكاملات الخارجية ومفاتيح الوصول وحدود الاستخدام وسياسة التكاليف."), fulfilment: SBD.T("إدارة سير العمل وتوزيع الطلبات ومراحل التنفيذ ومعايير التسليم لجميع خدمات المنصة."), catalog: SBD.T("إدارة جميع خدمات المنصة: تعريف الخدمات وتصنيفها وتسعيرها ومحتواها للعملاء."), plans: SBD.T("إدارة باقات الاشتراك وأسعارها وحدود الاستخدام (الحصص) لكل باقة."), general: SBD.T("الهوية الأساسية لـ SABYOR والمعلومات العامة التي تظهر في جميع خدمات المنصة.") };
   /* ───── الإعدادات العامة: القيم الافتراضية والخيارات ───── */
   var GEN = { name: "Sabyor", tagline: "منصة التجارة والخدمات الرقمية", description: "منصة متكاملة لإنشاء وإدارة المتاجر الإلكترونية وتقديم الخدمات الرقمية للأفراد والشركات في مكان واحد.", timezone: "Africa/Algiers", dst_auto: true, dir: "rtl", price_format: "1" };
   var BR = { primary: "#E2FE17", secondary: "#1F2123", accent: "#00E676" };
@@ -184,7 +184,16 @@
     '<g transform="translate(168 30)"><rect width="42" height="34" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m10 26 8-9 6 6 4-4 6 7" fill="none" stroke="#effe17" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g>' +
     '<g transform="translate(150 74)"><rect width="34" height="30" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m13 9 12 6-12 6z" fill="#effe17"/></g>' +
     '<g transform="translate(192 80)"><rect width="32" height="32" rx="8" fill="url(#ha2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><path d="m16 7 9 5v9l-9 5-9-5v-9z" fill="none" stroke="#effe17" stroke-width="2" stroke-linejoin="round"/></g></svg>';
-  var ART = { ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT, fulfilment: HERO_FUL, ai: HERO_AI };
+  var HERO_NT = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hn1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="hn2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<rect x="14" y="30" width="150" height="92" rx="14" fill="url(#hn2)" stroke="#effe17" stroke-width="2"/><path d="m22 42 67 48 67-48" fill="none" stroke="url(#hn1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<rect x="30" y="98" width="46" height="6" rx="3" fill="#2b3835"/><rect x="30" y="98" width="28" height="6" rx="3" fill="url(#hn1)"/>' +
+    '<g transform="translate(150 12)"><path d="M30 10c-13 0-19 9-19 22v14l-8 10h54l-8-10V32c0-13-6-22-19-22z" fill="url(#hn1)"/><path d="M22 66a8 8 0 0 0 16 0" fill="#0c1413" stroke="#effe17" stroke-width="2"/><circle cx="50" cy="12" r="9" fill="#ff5a4d" stroke="#0c1413" stroke-width="2.500"/></g>' +
+    '<g stroke="#effe17" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M184 90h24M190 102h18"/></g></svg>';
+  var HERO_SC = '<svg class="hubart" viewBox="0 0 230 132" aria-hidden="true" focusable="false"><defs><linearGradient id="hc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#effe17"/><stop offset="1" stop-color="#7ad400"/></linearGradient><linearGradient id="hc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a2c"/><stop offset="1" stop-color="#0c1413"/></linearGradient></defs>' +
+    '<path d="M70 8 124 26v34c0 30-22 52-54 64C38 112 16 90 16 60V26z" fill="url(#hc2)" stroke="url(#hc1)" stroke-width="4" stroke-linejoin="round"/><path d="M70 22 112 36v24c0 23-17 40-42 50-25-10-42-27-42-50V36z" fill="none" stroke="#effe17" stroke-opacity=".35" stroke-width="2"/>' +
+    '<rect x="50" y="56" width="40" height="32" rx="7" fill="url(#hc1)"/><path d="M56 56v-9a14 14 0 0 1 28 0v9" fill="none" stroke="url(#hc1)" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="70" r="5" fill="#0c1413"/><path d="M70 72v8" stroke="#0c1413" stroke-width="4" stroke-linecap="round"/>' +
+    '<g transform="translate(150 34)"><rect width="62" height="22" rx="7" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><rect y="28" width="62" height="22" rx="7" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><rect y="56" width="62" height="22" rx="7" fill="url(#hc2)" stroke="#effe17" stroke-opacity=".7" stroke-width="1.500"/><g fill="#effe17"><circle cx="48" cy="11" r="3"/><circle cx="48" cy="39" r="3"/><circle cx="48" cy="67" r="3"/></g><g stroke="#effe17" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M10 11h22M10 39h22M10 67h22"/></g></g></svg>';
+  var ART = { security: HERO_SC, notices: HERO_NT, ecommerce: HERO_SHOP, plans: HERO_PLANS, catalog: HERO_CAT, fulfilment: HERO_FUL, ai: HERO_AI };
   function secHead(meta) {
     var t = SBD.t, esc = SBD.esc, sub = SECH[meta[0]] || meta[4];
     return '<div class="hubh sech"><div class="hubt"><nav class="crumbs" aria-label="' + esc(t("مسار التنقل")) + '"><a href="#/overview" aria-label="' + esc(t("الرئيسية")) + '">' + SBD.icon("home") + '</a><i aria-hidden="true"></i><a href="#/settings">' + esc(t("إعدادات المنصة")) + '</a><i aria-hidden="true"></i><span aria-current="page">' + esc(t(meta[3])) + "</span></nav>" +
@@ -261,7 +270,7 @@
     load: async function () {
       await SBD.loadCore(); var d = SBD.db, x = SBD.setx = { st: {}, s2: {}, admins: null };
       await Promise.all([d.rpc("saas_stats", { p_days: 30 }).then(function (r) { x.st = r || {}; }).catch(function () { /* اختياري */ }), d.rpc("saas_stats2").then(function (r) { x.s2 = r || {}; }).catch(function () { /* اختياري */ }),
-        d.rpc("saas_admin_list").then(function (r) { x.admins = r; }).catch(function () { /* اختياري */ }), SBD.loadRel(["audit", "sorders"]).catch(function () { /* اختياري */ })]);
+        d.rpc("saas_admin_list").then(function (r) { x.admins = r; SBD.team = { ok: true, rows: r }; }).catch(function () { /* اختياري */ }), SBD.loadRel(["audit", "sorders", "outbox"]).catch(function () { /* اختياري */ })]);
     },
     render: function (cur) {
       var t = SBD.t, esc = SBD.esc, S = SBD.S, f = SBD.field, x = SBD.setx || { st: {}, s2: {}, admins: null }, sec = OLD[cur.a] || cur.a || "";
@@ -300,11 +309,8 @@
       if (sec === "catalog") return o + cCatalog();
       if (sec === "fulfilment") return o + cFulfil();
       if (sec === "ai") return o + cAi(s2);
-      if (sec === "notices") return o + '<div class="g2">' + cWarn() + cMail() + "</div>" + cContact() + SBD.card(t("القوالب والقنوات ومتابعة الإرسال"), "bell", '<p class="mut">' + esc(t("قوالب الرسائل وقنوات الإشعار وصندوق الإرسال تُدار من صفحة الإشعارات والتواصل.")) + '</p><div class="act">' + link("#/notices", "الإشعارات والتواصل") + "</div>", { badge: kc("enf") + SBD.badge("live") });
-      if (sec === "security") {
-        var ad = x.admins && x.admins.length != null ? x.admins.length : null;
-        return o + cOps() + SBD.card(t("الأمان والصلاحيات"), "shield", '<ul class="kv"><li><span>' + esc(t("المديرون")) + "</span><b>" + (ad == null ? "—" : SBD.num(ad)) + "</b></li><li><span>" + esc(t("سجل التدقيق")) + "</span><b>" + esc(S.tn.audit ? t("مفعّل") : t("غير مفعّل")) + '</b></li></ul><div class="act">' + link("#/team", "فريق العمل والصلاحيات") + link("#/security", "الأمن وسجل التدقيق") + "</div>", { badge: kc("enf") + SBD.badge("live") }) + SBD.note("<b>" + esc(t("الجلسات وسياسات الدخول:")) + "</b> " + esc(t("يديرها نظام المصادقة وحده، ولا تُعرض في اللوحة بعد. لا يدخل اللوحة إلا حساب مدير مسجَّل.")));
-      }
+      if (sec === "notices") return o + cNotices(cWarn() + cContact());
+      if (sec === "security") return o + cSecurity(x.admins, cOps());
       return o;
     }
   };
@@ -884,6 +890,220 @@
     await aiWrite(d, SBD.T("حُفظت الإعدادات"));
   };
   A["ai-key"] = async function (v) { var d = aiData(), id = String(v).split(":")[0], st = String(v).split(":")[1]; if (!AIP.some(function (x) { return x[0] === id; }) || !AIK.some(function (x) { return x[0] === st; })) return; d.keys[id] = { state: st, at: new Date().toISOString() }; await aiWrite(d, SBD.T("حُدّثت حالة المفتاح")); };
+  /* ───── 07) الإشعارات والتواصل (قنوات وقوالب وأتمتة وسياسة إرسال؛ الإحصاء والسجل من صندوق الإرسال الحقيقي) ───── */
+  var NTC = [["inapp", "bell", SBD.T("إشعارات داخل المنصة"), SBD.T("تنبيهات تظهر داخل لوحة التحكم للتجار والمديرين.")], ["email", "mail", SBD.T("البريد الإلكتروني"), SBD.T("رسائل بريد للتسجيل والطلبات والاشتراكات.")], ["sms", "sms", SBD.T("الرسائل القصيرة (SMS)"), SBD.T("غير مدعومة بعد في هذه النسخة.")], ["whatsapp", "chat", "WhatsApp Business", SBD.T("رسائل واتساب للتجار والعملاء.")]];
+  var NTA = [["signup", SBD.T("تسجيل مستخدم جديد"), 1], ["svc_received", SBD.T("استلام طلب خدمة"), 1], ["svc_progress", SBD.T("تحديثات تقدّم تنفيذ الخدمة"), 1], ["order_status", SBD.T("تغيير حالة الطلب"), 1], ["sub_expiry", SBD.T("تذكير بانتهاء الاشتراك"), 1], ["promo", SBD.T("إشعار تسويقي للعروض والحملات"), 0]];
+  var NTX = { commerce: [["order_received", SBD.T("استلام الطلب")], ["order_status", SBD.T("تغيير حالة الطلب")], ["order_cancel", SBD.T("إلغاء الطلب")]], services: [["svc_received", SBD.T("استلام طلب الخدمة")], ["svc_progress", SBD.T("تقدّم التنفيذ")], ["svc_done", SBD.T("تسليم الخدمة")]] };
+  var NTG = [["platform", SBD.T("المنصة")], ["commerce", SBD.T("التجارة الإلكترونية")], ["services", SBD.T("الخدمات")]];
+  var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function ntDefault() { var a = {}; NTA.forEach(function (x) { a[x[0]] = !!x[2]; }); return { inapp: true, auto: a, expiry_days: 3, policy: { per_day: 5, retries: 3, quiet: false, from: "22:00", to: "08:00" } }; }
+  function ntData() {
+    var d = ntDefault(), r = SBD.S.set.notice_cfg; if (!r || typeof r !== "object") return d;
+    d.inapp = r.inapp !== false; NTA.forEach(function (x) { if (r.auto && typeof r.auto[x[0]] === "boolean") d.auto[x[0]] = r.auto[x[0]]; });
+    var n = function (v, lo, hi, df) { v = +v; return isFinite(v) && v >= lo && v <= hi && v === Math.round(v) ? v : df; };
+    d.expiry_days = n(r.expiry_days, 1, 60, 3); var p = r.policy || {};
+    d.policy = { per_day: n(p.per_day, 1, 100, 5), retries: n(p.retries, 0, 10, 3), quiet: !!p.quiet, from: TIME_RE.test(p.from) ? p.from : "22:00", to: TIME_RE.test(p.to) ? p.to : "08:00" };
+    return d;
+  }
+  function ntChans() { var n = SBD.S.set.notify || {}, ch = n.channels || []; return { email: ch.indexOf("email") >= 0, whatsapp: ch.indexOf("whatsapp") >= 0, country: String(n.country || "213") }; }
+  function ntStats() {
+    var rows = SBD.rel.outbox || [], now = Date.now(), d30 = now - 30 * 864e5, r = { total: 0, sent: 0, failed: 0, pending: 0, days: [0, 0, 0, 0, 0, 0, 0], labels: [] };
+    var day0 = new Date(); day0.setHours(0, 0, 0, 0); var base = day0.getTime();
+    for (var i = 6; i >= 0; i--) r.labels.push(new Date(base - i * 864e5).getDate());
+    rows.forEach(function (o) {
+      var ts = Date.parse(o.created_at); if (!isFinite(ts)) return;
+      if (ts >= d30) { r.total++; if (o.status === "sent") r.sent++; else if (o.status === "failed") r.failed++; else if (o.status === "pending") r.pending++; }
+      var k = 6 - Math.floor((base + 864e5 - 1 - ts) / 864e5); if (k >= 0 && k <= 6) r.days[k]++;
+    });
+    r.rate = r.sent + r.failed > 0 ? Math.round(r.sent * 1000 / (r.sent + r.failed)) / 10 : null; r.cap = rows.length >= 500; return r;
+  }
+  function ntBars(st) {
+    var mx = Math.max.apply(null, st.days.concat([1])), g = "";
+    st.days.forEach(function (n, i) { var h = Math.round(n / mx * 56); g += '<rect x="' + (8 + i * 31) + '" y="' + (64 - h) + '" width="22" height="' + Math.max(h, 2) + '" rx="5" fill="' + (n ? "#effe17" : "#2b3835") + '"><title>' + n + "</title></rect>"; });
+    return '<svg class="ntch" viewBox="0 0 226 66" role="img" aria-label="' + SBD.esc(SBD.t("الإرسال خلال آخر 7 أيام")) + '" focusable="false">' + g + "</svg><div class=\"ntdy\">" + st.labels.map(function (l) { return "<span>" + l + "</span>"; }).join("") + "</div>";
+  }
+  function ntChanCards(d, ch) {
+    var t = SBD.t, esc = SBD.esc;
+    return NTC.map(function (c) {
+      var id = c[0], sms = id === "sms", on = id === "inapp" ? d.inapp : sms ? false : ch[id];
+      var st = sms ? t("غير مدعومة") : on ? t("مفعّل") : t("متوقف");
+      var act = id === "email" || id === "whatsapp" ? '<button class="btn g sm" type="button" data-a="nt-cfg" data-v="' + id + '">' + SBD.icon("cog") + "<span>" + esc(t("إعداد")) + "</span></button>" : '<small class="mut">' + esc(sms ? t("قريباً") : t("تُعرض في الجرس")) + "</small>";
+      return '<div class="aipc' + (on ? "" : " off") + '"><div class="aiph"><span class="aimk ntk" aria-hidden="true">' + SBD.icon(c[1]) + '</span><div class="ain"><b>' + esc(t(c[2])) + "</b><small>" + esc(t(c[3])) + '</small></div></div><div class="aist"><span class="aib ' + (on ? "on" : "off") + '">' + esc(st) + '</span><label class="tgl inl"><input type="checkbox" data-f="c_' + id + '"' + (on ? " checked" : "") + (sms ? " disabled" : "") + ' aria-label="' + esc(t(c[2])) + '"><i class="sw" aria-hidden="true"></i></label></div><div class="aipa">' + act + "</div></div>";
+    }).join("");
+  }
+  function ntTplRows(grp, ch) {
+    var t = SBD.t, esc = SBD.esc, tpl = SBD.S.set.templates || {}, list = grp === "platform" ? Object.keys(TPL).map(function (k) { return [k, TPL[k]]; }) : NTX[grp];
+    var chl = grp === "platform" ? (ch.email ? [t("البريد")] : []).concat(ch.whatsapp ? [t("واتساب")] : []).join(" + ") || "—" : t("البريد");
+    return list.map(function (x) {
+      var q = tpl[x[0]] || {}, has = !!(q.body && String(q.body).trim());
+      return "<tr><td><b>" + esc(t(x[1])) + "</b></td><td>" + esc(chl) + '</td><td><span class="fst st-' + (has ? "delivered" : "new") + '">' + esc(has ? t("مخصّص") : t("افتراضي")) + "</span></td><td>" + esc(q.at ? SBD.fmt(q.at) : "—") + '</td><td class="fact"><button class="ib" type="button" data-a="nt-tpl" data-v="' + esc(x[0]) + '" aria-label="' + esc(t("تعديل القالب")) + '">' + SBD.icon("cog") + "</button></td></tr>";
+    });
+  }
+  function cNotices(extra) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, tg = SBD.tog, d = ntData(), ch = ntChans(), st = ntStats(), rows = SBD.rel.outbox || [];
+    var tabs = [["nt-ch", SBD.T("القنوات"), "bell"], ["nt-tpl", SBD.T("القوالب"), "layers"], ["nt-auto", SBD.T("الأتمتة"), "refresh"], ["nt-log", SBD.T("سجل الإرسال"), "clip"], ["nt-gen", SBD.T("إعدادات عامة"), "cog"]];
+    var nav = '<nav class="tabs aitabs" aria-label="' + esc(t("أقسام الصفحة")) + '">' + tabs.map(function (x, i) { return '<button type="button" class="' + (i === 0 ? "on" : "") + '" data-a="ai-go" data-v="' + x[0] + '">' + SBD.icon(x[2]) + "<span>" + esc(t(x[1])) + "</span></button>"; }).join("") + "</nav>";
+    var chn = SBD.card(t("قنوات الإشعار والتواصل"), "bell", '<div class="aipg">' + ntChanCards(d, ch) + "</div>", { cls: "aic" });
+    var tp = '<div class="nttg" role="tablist" aria-label="' + esc(t("مجموعات القوالب")) + '">' + NTG.map(function (g, i) { return '<button type="button" role="tab" class="' + (i === 0 ? "on" : "") + '" aria-selected="' + (i === 0) + '" data-a="nt-grp" data-v="' + g[0] + '">' + esc(t(g[1])) + "</button>"; }).join("") + "</div>" +
+      NTG.map(function (g, i) { return '<div class="ntp" data-grp="' + g[0] + '"' + (i === 0 ? "" : " hidden") + ">" + SBD.table([t("القالب"), t("القناة"), t("الحالة"), t("آخر تعديل"), t("إجراءات")], ntTplRows(g[0], ch)) + (g[0] === "platform" ? "" : '<p class="mut sm">' + esc(t("القالب محفوظ وجاهز، ولم يُربط بإرسال فعلي بعد.")) + "</p>") + "</div>"; }).join("");
+    var tpl = SBD.card(t("قوالب الرسائل"), "layers", tp, { cls: "aic" });
+    var cols = [t("الوقت"), t("النوع"), t("القناة"), t("إلى"), t("الحالة")];
+    var lr = rows.slice(0, 8).map(function (o) { return "<tr><td>" + esc(SBD.fmt(o.created_at)) + "</td><td>" + esc(o.kind) + "</td><td>" + esc(o.channel) + "</td><td>" + SBD.ltr(o.to_addr) + "</td><td>" + SBD.statusPill(SBD.ST_OB, SBD.CL_OB, o.status) + (o.error ? '<small class="err">' + esc(o.error) + "</small>" : "") + "</td></tr>"; });
+    var log = SBD.card(t("سجل الإرسال"), "clip", SBD.table(cols, lr, t("لا رسائل في الصندوق بعد")) + '<div class="act"><button class="btn sm" type="button" data-a="ob-send">' + SBD.icon("refresh") + "<span>" + esc(t("إرسال المعلّق الآن")) + '</span></button><a class="btn g sm" href="#/notices">' + SBD.icon("eye") + "<span>" + esc(t("السجل الكامل")) + "</span></a></div>", { cls: "aic" });
+    var stc = SBD.card(t("إحصائيات الإرسال (آخر 30 يوماً)"), "chart", '<ul class="kv"><li><span>' + esc(t("إجمالي الرسائل")) + "</span><b>" + SBD.num(st.total) + "</b></li><li><span>" + esc(t("أُرسلت")) + "</span><b>" + SBD.num(st.sent) + "</b></li><li><span>" + esc(t("معدل التسليم")) + '</span><b dir="ltr">' + (st.rate == null ? "—" : st.rate + "%") + "</b></li><li><span>" + esc(t("فشلت")) + "</span><b>" + SBD.num(st.failed) + "</b></li><li><span>" + esc(t("بانتظار الإرسال")) + "</span><b>" + SBD.num(st.pending) + "</b></li></ul>" + ntBars(st) + '<p class="mut sm">' + esc(t("الأرقام من صندوق الإرسال الفعلي")) + (st.cap ? " — " + esc(t("آخر 500 رسالة فقط")) : "") + "</p>", { cls: "fcard" });
+    var ar = NTA.map(function (x) { return tg(t(x[1]), "a_" + x[0], d.auto[x[0]]) + (x[0] === "sub_expiry" ? f(t("قبل (أيام)"), "expiry_days", d.expiry_days, "number", { min: 1 }) : ""); }).join("");
+    var auto = SBD.card(t("الأتمتة وسيناريوهات الإرسال"), "refresh", ar + '<p class="mut sm">' + esc(t("السيناريوهات مسجّلة؛ الإرسال التلقائي الفعلي الآن لرسائل دورة حياة المواقع فقط.")) + "</p>", { cls: "fcard" });
+    var p = d.policy, gen = SBD.card(t("إعدادات الإرسال العامة"), "cog", f(t("الحد الأقصى للرسائل لكل مستلم يومياً"), "g_per", p.per_day, "number", { min: 1 }) + f(t("عدد محاولات إعادة الإرسال"), "g_retry", p.retries, "number", { min: 0 }) + tg(t("منع الإرسال في ساعات الهدوء"), "g_quiet", p.quiet) + '<div class="fg">' + f(t("من"), "g_from", p.from, "time", { ltr: 1 }) + f(t("إلى"), "g_to", p.to, "time", { ltr: 1 }) + "</div>", { cls: "fcard" });
+    var save = '<div class="fsave"><button class="btn" type="button" data-a="nt-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="nt-test">' + SBD.icon("send") + "<span>" + esc(t("اختبار الإشعارات")) + '</span></button><button class="btn g" type="button" data-a="nt-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div>";
+    var note = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("قنوات البريد وواتساب وقوالب المنصة وسجل الإرسال حقيقية. أما سيناريوهات الأتمتة والحدود وساعات الهدوء فتُسجَّل الآن ولم تُفرض بعد على الإرسال.")) + " " + esc(t("مفاتيح ربط واتساب والبريد ومزوّديها تُدار في صفحة الذكاء الاصطناعي والتكاملات؛ وإشعارات الطلبات التجارية الفعلية لا تُدار من هنا.")));
+    return nav + '<div data-form="nt-cfg"><div class="cat2"><div class="cmain"><div id="nt-ch">' + chn + '</div><div id="nt-tpl">' + tpl + '</div><div id="nt-log">' + log + '</div></div><div class="cside">' + stc + '<div id="nt-auto">' + auto + '</div><div id="nt-gen">' + gen + "</div></div></div></div>" + save + '<div class="g2">' + (extra || "") + "</div>" + note;
+  }
+  function ntRead() {
+    var root = document.querySelector("[data-form=nt-cfg]"); if (!root) return null; var g = SBD.vals(root), d = ntData(), bad = false;
+    var n = function (v, lo, hi) { v = Number(String(v).trim()); if (!isFinite(v) || v < lo || v > hi || v !== Math.round(v) || String(v).trim() === "") { bad = true; return 0; } return v; };
+    d.inapp = !!g.c_inapp; NTA.forEach(function (x) { d.auto[x[0]] = !!g["a_" + x[0]]; });
+    d.expiry_days = n(g.expiry_days, 1, 60); d.policy = { per_day: n(g.g_per, 1, 100), retries: n(g.g_retry, 0, 10), quiet: !!g.g_quiet, from: g.g_from, to: g.g_to };
+    if (!TIME_RE.test(d.policy.from) || !TIME_RE.test(d.policy.to)) bad = true;
+    return bad ? null : { cfg: d, email: !!g.c_email, whatsapp: !!g.c_whatsapp };
+  }
+  A["nt-grp"] = function (v, el) {
+    document.querySelectorAll(".nttg button").forEach(function (b) { var on = b === el; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    document.querySelectorAll(".ntp").forEach(function (p) { p.hidden = p.dataset.grp !== v; });
+  };
+  A["nt-save"] = async function () {
+    var r = ntRead(); if (!r) return SBD.toast(SBD.t("قيمة غير صالحة"), "", true);
+    if (!r.email && !r.whatsapp) return SBD.toast(SBD.t("فعّل البريد أو واتساب على الأقل"), "", true);
+    var ch = []; if (r.email) ch.push("email"); if (r.whatsapp) ch.push("whatsapp");
+    await SBD.putSetting("notify", Object.assign({}, SBD.S.set.notify || {}, { channels: ch, country: ntChans().country }));
+    await SBD.putSetting("notice_cfg", r.cfg); SBD.draw(); SBD.toast(SBD.T("حُفظت إعدادات الإشعارات"));
+  };
+  A["nt-reset"] = async function () {
+    var ok = await SBD.confirmBox(SBD.t("ستعود الأتمتة والحدود وساعات الهدوء إلى الافتراضي؛ قنوات الإرسال وقوالبك لا تتغيّر."), { danger: true, ok: SBD.t("استعادة") }); if (!ok) return;
+    await SBD.putSetting("notice_cfg", ntDefault()); SBD.draw(); SBD.toast(SBD.T("استُعيدت الإعدادات الافتراضية"));
+  };
+  A["nt-test"] = async function () {
+    var to = SBD.me(); if (!to) return SBD.toast(SBD.t("تعذّر تحديد بريدك"), "", true);
+    var ok = await SBD.confirmBox(SBD.t("ستُضاف رسالة اختبار إلى صندوق الإرسال موجّهة إلى بريدك؛ لا تُرسَل إلا عند «إرسال المعلّق الآن»."), { ok: SBD.t("إضافة") }); if (!ok) return;
+    await SBD.db.ins("saas_outbox", [{ kind: "test", channel: "email", to_addr: to, subject: "SABYOR — " + SBD.t("اختبار الإشعارات"), body: SBD.t("هذه رسالة اختبار من لوحة المدير."), dedupe: "test-" + Date.now(), status: "pending" }]);
+    await SBD.loadRel(["outbox"]); SBD.draw(); SBD.toast(SBD.T("أُضيفت رسالة اختبار إلى الصندوق"));
+  };
+  A["nt-cfg"] = function (v) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, m = SBD.S.set.mail || {}, c = ntChans();
+    var body = v === "email" ? f(t("اسم المرسل"), "from_name", m.from_name || "", "text") + f(t("بريد المرسل"), "from_email", m.from_email || "", "email", { ltr: 1 }) : f(t("رمز الدولة للأرقام المحلية"), "country", c.country, "text", { ltr: 1 });
+    SBD.modal("<h3>" + esc(v === "email" ? t("إعداد البريد الإلكتروني") : t("إعداد واتساب")) + '</h3><p class="mut sm">' + esc(t("كلمات المرور والمفاتيح لا تُدخل هنا أبداً.")) + "</p>" + body + '<div class="act"><button class="btn" type="button" data-a="nt-cfg-save" data-v="' + esc(v) + '">' + esc(t("حفظ")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["nt-cfg-save"] = async function (v) {
+    var g = SBD.vals(document.getElementById("mbox"));
+    if (v === "email") {
+      if (g.from_name.length > 80) return SBD.toast(SBD.t("النص حتى {n} حرفاً", { n: 80 }), "", true);
+      if (g.from_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.from_email)) return SBD.toast(SBD.t("بريد غير صالح"), "", true);
+      await SBD.putSetting("mail", Object.assign({}, SBD.S.set.mail || {}, { from_name: g.from_name, from_email: g.from_email }));
+    } else {
+      if (!/^\d{1,4}$/.test(g.country)) return SBD.toast(SBD.t("رمز دولة غير صالح"), "", true);
+      await SBD.putSetting("notify", Object.assign({}, SBD.S.set.notify || {}, { country: g.country }));
+    }
+    SBD.closeModal(); SBD.draw(); SBD.toast(SBD.T("حُفظت الإعدادات"));
+  };
+  A["nt-tpl"] = function (v) {
+    var t = SBD.t, esc = SBD.esc, f = SBD.field, nm = TPL[v] || null; if (!nm) NTG.slice(1).forEach(function (g) { NTX[g[0]].forEach(function (x) { if (x[0] === v) nm = x[1]; }); }); if (!nm) return;
+    var q = (SBD.S.set.templates || {})[v] || {};
+    SBD.modal("<h3>" + esc(t(nm)) + '</h3><p class="mut sm">' + esc(t("المتغيّرات المتاحة: {site} {name} {url} {days} {date} {reason} {plan}")) + "</p>" + f(t("الموضوع"), "subject", q.subject || "", "text") + f(t("نص الرسالة"), "body", q.body || "", "textarea") + '<div class="act"><button class="btn" type="button" data-a="nt-tpl-save" data-v="' + esc(v) + '">' + esc(t("حفظ القالب")) + '</button><button class="btn g" type="button" data-a="close">' + esc(t("إلغاء")) + "</button></div>");
+  };
+  A["nt-tpl-save"] = async function (v) {
+    var g = SBD.vals(document.getElementById("mbox")); if (!g.body) return SBD.toast(SBD.t("نص الرسالة مطلوب"), "", true);
+    if (g.subject.length > 200 || g.body.length > 4000) return SBD.toast(SBD.t("النص أطول من المسموح"), "", true);
+    var tpl = Object.assign({}, SBD.S.set.templates || {}); tpl[v] = { subject: g.subject, body: g.body, at: new Date().toISOString() };
+    await SBD.putSetting("templates", tpl); SBD.closeModal(); SBD.draw(); SBD.toast(SBD.t("حُفظ القالب"));
+  };
+  /* ───── 08) الأمان والصلاحيات (المستخدمون والسجل حقيقيان؛ المصفوفة والسياسات والحماية إعدادات مسجّلة لم تُفرض بعد) ───── */
+  var SCR = [["platform", SBD.T("مدير المنصة"), SBD.T("صلاحيات كاملة"), "crown"], ["ops", SBD.T("مدير العمليات"), SBD.T("التشغيل والمستخدمون"), "cog"], ["services", SBD.T("مدير الخدمات"), SBD.T("الكتالوج والتنفيذ"), "box"], ["team", SBD.T("فريق التنفيذ"), SBD.T("تنفيذ الطلبات"), "users"], ["support", SBD.T("الدعم الفني"), SBD.T("المستخدمون والدعم"), "bell"], ["viewer", SBD.T("مراقب (قراءة فقط)"), SBD.T("اطلاع بلا تعديل"), "eye"]];
+  var SCP = [["settings", SBD.T("إدارة الإعدادات"), "cog"], ["plans", SBD.T("إدارة الباقات والحصص"), "layers"], ["catalog", SBD.T("إدارة كتالوج الخدمات"), "grid"], ["fulfil", SBD.T("تنفيذ الطلبات"), "clip"], ["users", SBD.T("إدارة المستخدمين"), "team"], ["reports", SBD.T("التقارير والإحصائيات"), "chart"], ["security", SBD.T("السجلات والأمان"), "shield"]];
+  var SCM = { settings: ["platform"], plans: ["platform", "ops"], catalog: ["platform", "ops", "services"], fulfil: ["platform", "ops", "services", "team"], users: ["platform", "ops", "support"], reports: ["platform", "ops", "services", "viewer"], security: ["platform", "ops", "viewer"] };
+  var SCQ = [["twofa", SBD.T("المصادقة الثنائية (2FA)"), SBD.T("تطلب رمزاً ثانياً عند دخول المديرين.")], ["ip", SBD.T("تقييد IP لمحاولة الدخول"), SBD.T("حصر الدخول بعناوين IP معروفة.")], ["lock", SBD.T("قفل الحساب بعد محاولات فاشلة"), SBD.T("يُقفل الحساب مؤقتاً بعد تكرار الفشل.")], ["strong", SBD.T("إجبار كلمة مرور قوية"), SBD.T("حدّ أدنى للطول والتنوّع.")]];
+  var SCD = [["waf", SBD.T("جدار حماية التطبيق (WAF)")], ["brute", SBD.T("الحماية من هجمات القوة الغاشمة")], ["monitor", SBD.T("مراقبة الأنشطة المشبوهة")], ["rate", SBD.T("حماية واجهات API (Rate Limit)")]];
+  var SCS = [15, 30, 60, 120], SCK = [30, 60, 90, 180], SCOP = { INSERT: SBD.T("إضافة"), UPDATE: SBD.T("تعديل"), DELETE: SBD.T("حذف") }, SCRC = { owner: "platform", admin: "ops", support: "support" };
+  function scDefault() {
+    var m = {}; SCR.forEach(function (r) { m[r[0]] = {}; SCP.forEach(function (q) { m[r[0]][q[0]] = SCM[q[0]].indexOf(r[0]) >= 0; }); });
+    return { matrix: m, pol: { twofa: true, ip: true, lock: true, strong: true, session: 30, rotation: 90 }, prot: { waf: false, brute: false, monitor: false, rate: false } };
+  }
+  function scData() {
+    var d = scDefault(), r = SBD.S.set.sec_cfg; if (!r || typeof r !== "object") return d;
+    SCR.forEach(function (x) { SCP.forEach(function (q) { var v = ((r.matrix || {})[x[0]] || {})[q[0]]; if (typeof v === "boolean") d.matrix[x[0]][q[0]] = v; }); });
+    SCP.forEach(function (q) { d.matrix.platform[q[0]] = true; });
+    var p = r.pol || {}; SCQ.forEach(function (x) { if (typeof p[x[0]] === "boolean") d.pol[x[0]] = p[x[0]]; });
+    d.pol.session = SCS.indexOf(+p.session) >= 0 ? +p.session : 30; d.pol.rotation = SCK.indexOf(+p.rotation) >= 0 ? +p.rotation : 90;
+    SCD.forEach(function (x) { if (typeof (r.prot || {})[x[0]] === "boolean") d.prot[x[0]] = r.prot[x[0]]; });
+    return d;
+  }
+  function scLevel(d) {
+    var n = 0; SCQ.forEach(function (x) { if (d.pol[x[0]]) n++; }); SCD.forEach(function (x) { if (d.prot[x[0]]) n++; });
+    return n >= 7 ? ["high", SBD.T("مرتفع"), "delivered"] : n >= 4 ? ["mid", SBD.T("متوسط"), "doing"] : ["low", SBD.T("منخفض"), "cancelled"];
+  }
+  function scCount(d, id) { var n = 0; SCP.forEach(function (q) { if (d.matrix[id][q[0]]) n++; }); return n; }
+  function scMatrix(d) {
+    var t = SBD.t, esc = SBD.esc, hd = '<div class="scr sch"><div class="scl">' + esc(t("الصلاحية")) + "</div>" + SCR.map(function (r) { return '<div class="scp rc-' + r[0] + '" data-r="' + r[0] + '">' + esc(t(r[1])) + "</div>"; }).join("") + "</div>";
+    var body = SCP.map(function (q) {
+      return '<div class="scr"><div class="scl">' + SBD.icon(q[2]) + "<span>" + esc(t(q[1])) + "</span></div>" + SCR.map(function (r) {
+        var on = d.matrix[r[0]][q[0]], lock = r[0] === "platform";
+        return '<div class="scc" data-r="' + r[0] + '"><label class="chk' + (lock ? " lk" : "") + '"><input type="checkbox" data-f="m_' + r[0] + "_" + q[0] + '"' + (on ? " checked" : "") + (lock ? " disabled" : "") + ' aria-label="' + esc(t(r[1]) + " — " + t(q[1])) + '"><i aria-hidden="true"></i></label></div>';
+      }).join("") + "</div>";
+    }).join("");
+    return '<div class="scw"><div class="scm" role="group">' + hd + body + "</div></div>";
+  }
+  function scRoleList(d) {
+    var t = SBD.t, esc = SBD.esc;
+    return '<div class="scrl">' + SCR.map(function (r, i) { return '<button type="button" class="scrb rc-' + r[0] + (i === 0 ? " on" : "") + '" data-a="sc-role" data-v="' + r[0] + '" aria-pressed="' + (i === 0) + '">' + SBD.icon(r[3]) + '<span class="scn"><b>' + esc(t(r[1])) + "</b><small>" + esc(r[0] === "platform" ? t(r[2]) : t("{n} صلاحيات", { n: SBD.num(scCount(d, r[0])) })) + "</small></span></button>"; }).join("") + "</div>";
+  }
+  function scUsers(rows) {
+    var t = SBD.t, esc = SBD.esc;
+    if (!rows) return SBD.note("<b>" + esc(t("إدارة المديرين من اللوحة غير مفعّلة:")) + "</b> " + esc(t("تتطلب الدوال saas_admin_* من ملف admin-console.sql، ولم يُطبَّق على قاعدة البيانات هذه. المديرون يُدارون حالياً من SQL مباشرة.")));
+    var me = (SBD.session() || {}).email || "";
+    var li = rows.map(function (a) {
+      var nm = a.name || a.email, rc = SCRC[a.role] || "ops";
+      var mn = '<details class="mn"><summary class="ib" aria-label="' + esc(t("المزيد")) + '">' + SBD.icon("dots") + '</summary><div class="mnl"><button type="button" data-a="adm-edit" data-v="' + esc(a.email) + '">' + esc(t("تعديل")) + "</button>" + (a.email === me ? "" : '<button type="button" data-a="adm-del" data-v="' + esc(a.email) + '">' + esc(t("إزالة")) + "</button>") + "</div></details>";
+      return '<li class="scu"><span class="scav rc-' + rc + '" aria-hidden="true">' + esc(String(nm).slice(0, 1).toUpperCase()) + '</span><div class="scun"><b>' + esc(nm) + "</b>" + (a.name ? "<small><bdi dir=\"ltr\">" + esc(a.email) + "</bdi></small>" : "") + '</div><span class="scp rc-' + rc + '">' + esc(SBD.lbl(ROLES, a.role)) + "</span>" + mn + "</li>";
+    }).join("");
+    return rows.length ? '<ul class="scul">' + li + "</ul>" : '<div class="cd empty">' + esc(t("لا مديرين")) + "</div>";
+  }
+  function scLog() {
+    var t = SBD.t, esc = SBD.esc;
+    if (!SBD.S.tn.audit) return SBD.note("<b>" + esc(t("سجل التدقيق غير مفعّل:")) + "</b> " + esc(t("يتطلب تطبيق admin-console.sql على قاعدة البيانات بموافقة صريحة. لا تُسجَّل تعديلات المدير قبل ذلك.")));
+    var rows = (SBD.rel.audit || []).slice(0, 5).map(function (a) { return "<tr><td>" + esc(SBD.fmt(a.at)) + "</td><td>" + esc(a.actor) + "</td><td>" + esc((SCOP[a.op] ? t(SCOP[a.op]) : a.op) + " · " + a.tbl) + '</td><td><span class="fst st-delivered">' + esc(t("ناجح")) + "</span></td></tr>"; });
+    return SBD.table([t("الوقت"), t("المستخدم"), t("النشاط"), t("الحالة")], rows, t("لا عمليات مسجّلة")) + '<div class="act"><a class="btn g sm" href="#/security">' + SBD.icon("eye") + "<span>" + esc(t("عرض السجل الكامل")) + "</span></a></div>";
+  }
+  function cSecurity(admins, extra) {
+    var t = SBD.t, esc = SBD.esc, tg = SBD.tog, d = scData(), lv = scLevel(d), rows = SBD.team && SBD.team.ok ? SBD.team.rows : (admins && admins.length != null ? admins : null);
+    var roles = {}; (rows || []).forEach(function (a) { roles[a.role] = 1; });
+    var st = function (ic, v, l, sub) { return '<div class="cst"><span class="sic">' + SBD.icon(ic) + "</span><div><small>" + esc(t(l)) + "</small><b>" + v + "</b>" + (sub ? "<small>" + esc(t(sub)) + "</small>" : "") + "</div></div>"; };
+    var stats = '<div class="cstats f5" id="sc-top">' + st("team", rows ? SBD.num(rows.length) : "—", SBD.T("إجمالي المستخدمين")) + st("layers", rows ? SBD.num(Object.keys(roles).length) : "—", SBD.T("الأدوار النشطة")) + st("pulse", "—", SBD.T("جلسات نشطة الآن"), SBD.T("لا تُتتبَّع بعد")) + st("warn", "—", SBD.T("محاولات دخول مرفوضة"), SBD.T("لدى نظام المصادقة")) + st("shield", '<span class="fst st-' + lv[2] + '">' + esc(t(lv[1])) + "</span>", SBD.T("مستوى الأمان المسجَّل")) + "</div>";
+    var tabs = [["sc-top", SBD.T("نظرة عامة"), "grid"], ["sc-users", SBD.T("المستخدمون"), "team"], ["sc-roles", SBD.T("الأدوار والصلاحيات"), "layers"], ["sc-pol", SBD.T("سياسات الأمان"), "shield"], ["sc-log", SBD.T("سجل النشاط"), "chart"]];
+    var nav = '<nav class="tabs aitabs" aria-label="' + esc(t("أقسام الصفحة")) + '">' + tabs.map(function (x, i) { return '<button type="button" class="' + (i === 0 ? "on" : "") + '" data-a="ai-go" data-v="' + x[0] + '">' + SBD.icon(x[2]) + "<span>" + esc(t(x[1])) + "</span></button>"; }).join("") + "</nav>";
+    var roleCard = SBD.card(t("الأدوار والصلاحيات"), "layers", '<div class="scbx">' + scRoleList(d) + scMatrix(d) + '</div><p class="mut sm">' + esc(t("المصفوفة تعريف مسجَّل؛ الأدوار المطبَّقة فعلاً في قاعدة البيانات ثلاثة: مالك ومدير ودعم.")) + "</p>", { cls: "aic" });
+    var sel = function (nm, lab, vals, cur, unit) { return SBD.field(t(lab), nm, cur, "select", { options: vals.map(function (v) { return [v, t(unit, { n: SBD.num(v) })]; }) }); };
+    var pol = SBD.card(t("سياسات الأمان"), "cog", SCQ.map(function (x) { return tg(t(x[1]), "p_" + x[0], d.pol[x[0]], t(x[2])); }).join("") + sel("p_session", SBD.T("انتهاء جلسة عدم النشاط"), SCS, d.pol.session, SBD.T("{n} دقيقة")) + sel("p_rotation", SBD.T("تغيير كلمة المرور دورياً"), SCK, d.pol.rotation, SBD.T("{n} يوم")), { cls: "fcard" });
+    var prot = SBD.card(t("حماية المنصة"), "shield", SCD.map(function (x) { return '<div class="scd"><span class="scok' + (d.prot[x[0]] ? " on" : "") + '" aria-hidden="true">' + SBD.icon("check") + "</span><b>" + esc(t(x[1])) + '</b><label class="tgl inl"><input type="checkbox" data-f="r_' + x[0] + '"' + (d.prot[x[0]] ? " checked" : "") + ' aria-label="' + esc(t(x[1])) + '"><i class="sw" aria-hidden="true"></i></label></div>'; }).join("") + '<p class="mut sm">' + esc(t("تُطبَّق الحماية على مستوى الشبكة والخادم؛ هنا تسجّل حالتها فقط.")) + "</p>", { cls: "fcard" });
+    var users = SBD.card(t("إدارة المستخدمين"), "team", scUsers(rows), { cls: "aic", badge: rows ? '<button class="btn sm" type="button" data-a="adm-new">' + SBD.icon("plus") + "<span>" + esc(t("إضافة مستخدم")) + "</span></button>" : "" });
+    var log = SBD.card(t("سجل النشاط والأمن"), "chart", scLog() + '<p class="mut sm">' + esc(t("يعرض العمليات الناجحة على جداول المنصة؛ محاولات الدخول المرفوضة يحتفظ بها نظام المصادقة ولا تُعرض هنا بعد.")) + "</p>", { cls: "aic" });
+    var save = '<div class="fsave"><button class="btn" type="button" data-a="sc-save">' + SBD.icon("check") + "<span>" + esc(t("حفظ التغييرات")) + '</span></button><button class="btn g" type="button" data-a="sc-reset">' + SBD.icon("refresh") + "<span>" + esc(t("استعادة الافتراضي")) + "</span></button></div>";
+    var note = SBD.note("<b>" + esc(t("ما يُطبَّق فعلاً:")) + "</b> " + esc(t("المستخدمون وأدوارهم وإضافتهم وإزالتهم وسجل النشاط حقيقية. أما مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية فتُسجَّل الآن ولم تُفرض بعد؛ الجلسات وكلمات المرور يديرها نظام المصادقة، ولا يدخل اللوحة إلا حساب مدير مسجَّل.")));
+    return nav + stats + '<div data-form="sc-cfg"><div class="scg"><div class="scga" id="sc-roles">' + roleCard + '</div><div class="scgb" id="sc-pol">' + pol + '</div><div class="scgc" id="sc-users">' + users + '</div><div class="scgd" id="sc-log">' + log + '</div><div class="scge">' + prot + "</div></div></div>" + save + '<div class="g2">' + (extra || "") + "</div>" + note;
+  }
+  function scRead() {
+    var root = document.querySelector("[data-form=sc-cfg]"); if (!root) return null; var g = SBD.vals(root), d = scDefault();
+    SCR.forEach(function (r) { SCP.forEach(function (q) { d.matrix[r[0]][q[0]] = r[0] === "platform" ? true : !!g["m_" + r[0] + "_" + q[0]]; }); });
+    SCQ.forEach(function (x) { d.pol[x[0]] = !!g["p_" + x[0]]; }); SCD.forEach(function (x) { d.prot[x[0]] = !!g["r_" + x[0]]; });
+    var se = +g.p_session, ro = +g.p_rotation; if (SCS.indexOf(se) < 0 || SCK.indexOf(ro) < 0) return null;
+    d.pol.session = se; d.pol.rotation = ro; return d;
+  }
+  A["sc-role"] = function (v, el) {
+    document.querySelectorAll(".scrb").forEach(function (b) { var on = b === el; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    document.querySelectorAll(".scm [data-r]").forEach(function (c) { c.classList.toggle("hl", c.dataset.r === v); });
+  };
+  A["sc-save"] = async function () { var d = scRead(); if (!d) return SBD.toast(SBD.t("قيمة غير صالحة"), "", true); await SBD.putSetting("sec_cfg", d); SBD.draw(); SBD.toast(SBD.T("حُفظت إعدادات الأمان")); };
+  A["sc-reset"] = async function () {
+    var ok = await SBD.confirmBox(SBD.t("ستعود مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية إلى الافتراضي؛ المستخدمون لا يتغيّرون."), { danger: true, ok: SBD.t("استعادة") }); if (!ok) return;
+    await SBD.putSetting("sec_cfg", scDefault()); SBD.draw(); SBD.toast(SBD.T("استُعيدت الإعدادات الافتراضية"));
+  };
   A.tip = function (_v, el) { var rw = el.closest(".rw"), p = rw && rw.nextElementSibling; if (!p || !p.classList.contains("tip")) return; p.hidden = !p.hidden; el.setAttribute("aria-expanded", p.hidden ? "false" : "true"); };
   A["com-save"] = async function (_v, el) {
     var S = SBD.S, t = SBD.t, g = SBD.vals(el.closest("[data-form]")), bad = function (m) { return SBD.toast(t(m), "", true); }, v = {};
