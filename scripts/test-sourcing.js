@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
   const W = ms => p.waitForTimeout(ms);
   const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ""; }, sel);
   // 0) الملف محمَّل (للمالك CONFIG.SELLER) وإلا يُحقن للاختبار
-  if (!(await p.evaluate(() => typeof AdminSourcing !== "undefined"))) await p.addScriptTag({ url: "/assets/js/admin-sourcing.js" });
+  if (!(await p.evaluate(() => typeof AdminSourcing !== "undefined"))) { await p.addScriptTag({ url: "/assets/js/src-grab.js" }); await p.addScriptTag({ url: "/assets/js/admin-sourcing.js" }); }
   await p.evaluate(() => { document.getElementById("app").classList.remove("hidden"); }); await W(1500);
   await p.evaluate(() => { AdminNav.group("apps"); Admin.tab("sourcing", document.querySelector('.nav-btn[onclick*="\'sourcing\'"]')); }); await W(900);
   t("الزر في القائمة (apps) ولوحة التبويب ظاهرة", await p.evaluate(() => !!document.querySelector('.nav-btn[data-grp="apps"][data-owner="1"][onclick*="\'sourcing\'"]') && getComputedStyle(document.querySelector('.nav-btn[onclick*="\'sourcing\'"]')).display !== "none" && !document.getElementById("tab-sourcing").classList.contains("hidden")));
@@ -74,6 +74,25 @@ const { chromium } = require("playwright");
   t("تلقائي: حفظ الإعدادات يمرّ بـPUT", await p.evaluate(() => window.__calls.includes("PUT /v1/sourcing/config")));
   await p.click('[data-a="tofilter"][data-v="1"]'); await W(300);
   t("«أرسل للفاحص»: ينقل الاسم والسعر والوزن وسعر السوق", await p.evaluate(() => { const F = AdminSourcing.S.F; return F.market === "CN" && F.buy === 12 && F.weight === 120 && F.sell === 9000 && F.realDisc === "yes" && AdminSourcing.S.tab === "scan"; }));
+  // 4ب) الالتقاط: زر المفضلة ← صفحة منتج اصطناعية ← رابط اللوحة ← تعبئة الفاحص تلقائياً
+  const bmCode = await p.evaluate(() => decodeURIComponent(AdminSourcing._t.bookmarklet().replace(/^javascript:/, "")));
+  t("كود زر المفضلة يتضمن الالتقاط وأصل اللوحة", /srcGrab|function\s*\(d,\s*l\)/.test(bmCode) && bmCode.includes("localhost:8765") && /#src=/.test(bmCode), bmCode.slice(0, 120));
+  const pg = await ctx.newPage(); await pg.setContent(`<html><head><script type="application/ld+json">{"@type":"Product","name":"Mic <b>X</b>","offers":{"price":"15.5","priceCurrency":"EUR"},"aggregateRating":{"ratingValue":"4.9","reviewCount":"300"}}</script></head><body><h1>Mic</h1></body></html>`);
+  const opened = await pg.evaluate(code => { let u = ""; window.open = x => { u = x; }; (0, eval)(code); return u; }, bmCode); await pg.close();
+  t("الزر يفتح رابط اللوحة بـ #src=", /^http:\/\/localhost:8765\/admin\.html#src=/.test(opened), opened.slice(0, 80));
+  const p2 = await ctx.newPage(); await p2.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, r => r.abort()); await p2.route(/supabase\.co|generativelanguage/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "[]" }));
+  await p2.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); } catch (e) { } });
+  await p2.goto(opened, { waitUntil: "commit" }); await p2.waitForTimeout(6500);
+  t("الجزء # يُمسح من الرابط بعد القراءة", await p2.evaluate(() => location.hash === ""));
+  await p2.evaluate(() => { setInterval(() => document.getElementById("app").classList.remove("hidden"), 150); }); await p2.waitForFunction(() => { const e = document.getElementById("tab-sourcing"); return e && !e.classList.contains("hidden"); }, null, { timeout: 15000 }).catch(() => { }); await p2.waitForTimeout(800);
+  const G2 = await p2.evaluate(() => ({ tab: !document.getElementById("tab-sourcing").classList.contains("hidden"), F: AdminSourcing.S.F, res: AdminSourcing.S.ex.res, inbox: localStorage.getItem("alyssum_src_inbox") }));
+  t("اللوحة تفتح تبويب الماسح تلقائياً وتملأ الفاحص (يورو ← فرنسا)", G2.tab && G2.F.market === "FR" && G2.F.buy === 15.5 && G2.F.rating === 4.9 && G2.F.sales === 300 && /Mic/.test(G2.F.name) && !/</.test(G2.F.name) && G2.inbox === null, G2);
+  t("رسالة «التُقط من الصفحة» مع الناقص", /التُقط من الصفحة/.test(G2.res || "") && /الوزن/.test(G2.res || ""), G2.res);
+  const mk = await p2.evaluate(() => { const T = AdminSourcing._t; T.applyGrab({ t: "market", q: "micro", prices: [12000, 9500, 15000, 8700, 100000, 60], n: 6 }); return { sell: AdminSourcing.S.F.sell, res: AdminSourcing.S.ex.res, c: T.cheap3([12000, 9500, 15000, 8700, 100000, 60]) }; });
+  t("سوق Ouedkniss: أرخص 3 بعد حذف الشاذ (60 < 30% وسيط) والتقريب 500", mk.c.avg3 === 10067 && mk.sell === 10000 && /أرخص 3/.test(mk.res), mk);
+  const badG = await p2.evaluate(() => { const T = AdminSourcing._t; return [T.cleanGrab({ v: 2 }), T.cleanGrab({ v: 1, t: "x" }), T.cleanGrab({ v: 1, t: "product", name: "<img onerror=1>", price: "9", cur: "BTC", url: "javascript:1", rating: 99 })]; });
+  t("تنقية الوارد: إصدار/نوع مجهول مرفوض، وجافاسكربت/عملة/HTML تُنزع", badG[0] === null && badG[1] === null && badG[2].url === "" && badG[2].cur === "" && !/[<>]/.test(badG[2].name) && badG[2].rating === 5, badG);
+  await p2.close();
   // 5) هاتف 390: بلا تمرير أفقي للصفحة
   await p.setViewportSize({ width: 390, height: 844 }); await W(300);
   for (const tb of ["scan", "cmp", "parcel", "saved", "auto"]) { await p.evaluate(v => document.querySelector('[data-a="tab"][data-v="' + v + '"]').click(), tb); await W(300);

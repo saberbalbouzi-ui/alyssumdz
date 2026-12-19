@@ -8,7 +8,7 @@ const AdminSourcing = (() => {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tr = s => { try { return typeof AdminI18n !== "undefined" && AdminI18n.t ? AdminI18n.t(s) : s; } catch (e) { return s; } };
   const toast = t => { try { if (typeof Admin !== "undefined" && Admin.toast) return Admin.toast(tr(t)); } catch (e) { } try { alert(tr(t)); } catch (e) { } };
-  const K = { SET: "alyssum_src_set", SAVED: "alyssum_src_saved", PARCEL: "alyssum_src_parcel", SALES: "alyssum_src_sales" };
+  const K = { SET: "alyssum_src_set", SAVED: "alyssum_src_saved", PARCEL: "alyssum_src_parcel", SALES: "alyssum_src_sales", IN: "alyssum_src_inbox" };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
@@ -125,6 +125,60 @@ const AdminSourcing = (() => {
   const saveSet = () => lsSet(K.SET, { G: S.G, F: S.F, C: S.C });
   const saveParcel = () => lsSet(K.PARCEL, { items: S.P.items, box: S.P.box, split: S.P.split });
 
+
+  /* ───────── 4ب) الالتقاط من صفحة مفتوحة (زر المفضلة / إضافة Chrome) ─────────
+     الزر يقرأ DOM الصفحة التي فتحتَها أنت (assets/js/src-grab.js) ويفتح هذه اللوحة بـ #src=<base64 JSON>. الجزء بعد # لا يصل أي خادم؛
+     يُقرأ هنا عند الإقلاع، يُنقَّى ويُحفظ في وارد محلي ثم يُمسح من الرابط، ويُطبَّق على الفاحص عند فتح التبويب. */
+  const cl = (v, hi) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? Math.min(n, hi) : 0; };
+  const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
+  function cleanGrab(o) {
+    if (!o || typeof o !== "object" || o.v !== 1) return null;
+    if (o.t === "market") return { t: "market", host: str(o.host, 80), q: str(o.q, 80), prices: (Array.isArray(o.prices) ? o.prices : []).map(x => cl(x, 5e8)).filter(Boolean).slice(0, 40), n: Math.round(cl(o.n, 1e5)) };
+    if (o.t !== "product") return null;
+    return { t: "product", host: str(o.host, 80), url: /^https?:\/\//i.test(o.url || "") ? str(o.url, 300) : "", name: str(o.name, 160), price: cl(o.price, 1e7), cur: /^(USD|EUR|AED|DZD)$/.test(o.cur) ? o.cur : "", rating: Math.min(5, cl(o.rating, 5)), sales: Math.round(cl(o.sales, 1e9)), weight: Math.round(cl(o.weight, 1e6)), feedback: Math.min(100, cl(o.feedback, 100)) };
+  }
+  function takeHash() {
+    try {
+      const m = /[#&]src=([^&]+)/.exec(location.hash || ""); if (!m) return false;
+      const bin = atob(decodeURIComponent(m[1])), j = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))), o = cleanGrab(JSON.parse(j));
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+      if (o) { lsSet(K.IN, o); return true; }
+    } catch (e) { }
+    return false;
+  }
+  /* متوسط أرخص 3 أسعار بعد حذف القيم الشاذة (< 30% من الوسيط) — المنطق نفسه في الخادم */
+  function cheap3(prices) {
+    const a = (prices || []).filter(x => x > 0).sort((x, y) => x - y); if (!a.length) return { avg3: 0, n: 0 };
+    const med = a[Math.floor(a.length / 2)], k = a.filter(x => x >= med * 0.3).slice(0, 3); return { avg3: Math.round(k.reduce((s, x) => s + x, 0) / k.length), n: a.length };
+  }
+  const MK = { USD: "CN", EUR: "FR", AED: "UAE" };
+  function applyGrab(o) {
+    const F = S.F;
+    if (o.t === "market") {
+      const r = cheap3(o.prices); if (!r.avg3) { S.ex.res = "لم تُلتقط أسعار بالدينار من هذه الصفحة؛ افتح صفحة نتائج البحث في Ouedkniss وأعد المحاولة."; return; }
+      F.sell = Math.round(r.avg3 / 500) * 500 || r.avg3; S.ex.res = "من Ouedkniss" + (o.q ? " («" + o.q + "»)" : "") + ": متوسط أرخص 3 أسعار " + money(r.avg3) + " من " + r.n + " إعلان — وُضع كسعر بيع؛ تأكد أن النتائج تخص المنتج نفسه.";
+      return;
+    }
+    if (MK[o.cur]) { F.market = MK[o.cur]; F.shipId = MARKETS[F.market].ship[0].id; }
+    if (o.name) F.name = o.name; if (o.price) F.buy = o.price; if (o.rating) F.rating = o.rating; if (o.sales) F.sales = o.sales; if (o.weight) F.weight = o.weight; if (o.feedback) F.feedback = o.feedback;
+    const miss = [!o.price && "السعر", !o.weight && "الوزن", !o.rating && "التقييم", !o.sales && "المبيعات"].filter(Boolean);
+    S.ex.res = "التُقط من الصفحة (" + (o.host || "") + ")" + (o.cur ? " بعملة " + o.cur : "") + (miss.length ? " — ناقص: " + miss.join("، ") + " فأكمله يدوياً" : "") + ". راجع البيانات قبل الاعتماد.";
+  }
+  function consumeInbox() { const o = lsGet(K.IN, null); if (!o) return false; try { localStorage.removeItem(K.IN); } catch (e) { } applyGrab(o); S.tab = "scan"; saveSet(); return true; }
+  /* كود زر المفضلة: دالة الالتقاط نفسها + فتح اللوحة؛ الأصل (origin) يُؤخذ من هذه الصفحة */
+  function bookmarklet() {
+    if (typeof srcGrab === "undefined") return "";
+    const code = "(function(){var g=" + srcGrab.toString() + ";try{var o=g(document,location),b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));window.open('" + location.origin + location.pathname + "#src='+encodeURIComponent(b),'_blank');}catch(e){alert('تعذّر التقاط الصفحة');}})();";
+    return "javascript:" + encodeURIComponent(code);
+  }
+  function openSoon() {
+    let n = 0; const iv = setInterval(() => {
+      n++; const app = $("app"), btn = document.querySelector('.nav-btn[onclick*="\'sourcing\'"]');
+      if (app && !app.classList.contains("hidden") && btn && typeof Admin !== "undefined" && Admin.tab) { clearInterval(iv); setTimeout(() => { try { if (typeof AdminNav !== "undefined" && AdminNav.group) AdminNav.group("apps"); Admin.tab("sourcing", btn); } catch (e) { } }, 1200); }
+      else if (n > 80) clearInterval(iv);
+    }, 400);
+  }
+
   /* ───────── 5) واجهة: أدوات صغيرة ───────── */
   const CSS = `#src-app{max-width:1100px;margin:0 auto;padding:.2rem 0 2rem;color:var(--text,inherit)}
 #src-app *{box-sizing:border-box}
@@ -207,7 +261,11 @@ const AdminSourcing = (() => {
   function scanForm() {
     const F = S.F, mk = MARKETS[F.market];
     const x = S.ex;
-    return `<div class="card sr-col">
+    return `    <div class="card sr-col"><b>الالتقاط من صفحة مفتوحة</b>
+      <div class="hint" style="margin:0">افتح المنتج في AliExpress أو Amazon (أو نتائج البحث في Ouedkniss) ثم اضغط الزر؛ يقرأ بيانات الصفحة من متصفحك ويرسلها هنا، بلا حجب.</div>
+      <div class="sr-row"><a id="src-bm" class="small" href="#" draggable="true" data-a="bmhint" style="text-decoration:none;padding:.5rem .8rem;border-radius:14px">إلى الماسح</a><button type="button" class="small gray" data-a="bmcopy">نسخ كود الزر</button><a class="small gray" href="assets/downloads/product-grabber.zip" download style="text-decoration:none;padding:.5rem .8rem;border-radius:14px">تنزيل إضافة Chrome</a></div>
+      <div class="sr-note">زر المفضلة: اسحب «إلى الماسح» إلى شريط المفضلة (أو أنشئ مفضلة والصق الكود في خانة العنوان). الإضافة: فكّ الضغط ثم chrome://extensions ← وضع المطوّر ← تحميل إضافة غير مضغوطة.</div></div>
+    <div class="card sr-col">
       <div class="sr-row"><b>استخراج بيانات المنتج</b><span class="hint" style="margin:0">من لقطة شاشة أو نص صفحة المنتج، عبر الخدمة الذكية</span></div>
       <div class="sr-row"><button type="button" class="small${x.mode === "shot" ? "" : " gray"}" data-a="exmode" data-v="shot">لقطة شاشة</button><button type="button" class="small${x.mode === "text" ? "" : " gray"}" data-a="exmode" data-v="text">نص الصفحة</button></div>
       ${x.mode === "shot" ? `<input type="file" id="src-file" accept="image/*"><div class="hint" style="margin:0">${x.img ? "تم تحميل اللقطة — اضغط «استخرج»." : "اختر صورة أو الصقها (Ctrl+V) في هذه الصفحة."}</div>` : `<textarea data-k="ex.text" placeholder="الصق نص صفحة المنتج هنا">${esc(x.text)}</textarea>`}
@@ -380,6 +438,7 @@ const AdminSourcing = (() => {
     r.querySelector(".sr-top").innerHTML = head();
     if (S.tab === "auto") { body.innerHTML = `<div id="src-auto"></div>`; autoLoad(false); drawAuto(); return; }
     body.innerHTML = S.tab === "scan" ? `<div class="sr-grid" style="align-items:start"><div class="sr-col">${FORM[S.tab]()}</div><div class="sr-col" id="src-out">${OUT[S.tab]()}</div></div>` : `<div class="sr-col">${FORM[S.tab]()}</div><div class="sr-col" id="src-out" style="margin-top:.8rem">${OUT[S.tab]()}</div>`;
+    const bm = $("src-bm"); if (bm) { const c = bookmarklet(); if (c) bm.setAttribute("href", c); }
     if (kk) { const el = r.querySelector('[data-k="' + kk + '"]'); if (el && el.focus) el.focus(); }
   }
   function redrawOut() {
@@ -408,6 +467,8 @@ const AdminSourcing = (() => {
     else if (a === "preset") { const p = PRESETS[v]; if (p) { Object.assign(S.F, DEF_F(), p, { photo: true }); saveSet(); S.ex.res = null; draw(); toast("تم تحميل مثال: " + p.name); } }
     else if (a === "exmode") { S.ex.mode = v; draw(); }
     else if (a === "extract") extract();
+    else if (a === "bmhint") { e.preventDefault(); toast("اسحب هذا الزر إلى شريط المفضلة بدل الضغط عليه"); }
+    else if (a === "bmcopy") { const c = bookmarklet(); try { await navigator.clipboard.writeText(c); toast("تم نسخ كود الزر"); } catch (x) { toast("تعذّر النسخ؛ اسحب الزر إلى المفضلة"); } }
     else if (a === "save") saveCurrent();
     else if (a === "toparcel") toParcel();
     else if (a === "tocmp") { const c = calc(S.F, S.G); Object.assign(S.C, { sell: num(S.F.sell), buffer: num(S.F.buffer), card: S.F.card, customFee: S.F.customFee, frPrice: S.F.market === "FR" ? num(S.F.buy) : S.C.frPrice, dzCur: MARKETS[S.F.market].cur, dzPrice: S.F.market !== "FR" ? num(S.F.buy) : S.C.dzPrice }); saveSet(); S.tab = "cmp"; draw(); }
@@ -534,20 +595,21 @@ const AdminSourcing = (() => {
     if (!$("src-css")) { const st = document.createElement("style"); st.id = "src-css"; st.textContent = CSS; document.head.appendChild(st); }
     let r = $("src-app");
     if (!r) {
-      load(); r = document.createElement("div"); r.id = "src-app"; r.innerHTML = `<div class="sr-top"></div><div id="src-body"></div>`; host.innerHTML = ""; host.appendChild(r);
+      load(); consumeInbox(); r = document.createElement("div"); r.id = "src-app"; r.innerHTML = `<div class="sr-top"></div><div id="src-body"></div>`; host.innerHTML = ""; host.appendChild(r);
       r.addEventListener("input", onInput); r.addEventListener("change", e => { if (e.target && e.target.id === "src-file") { pickFile(e.target.files && e.target.files[0]); return; } onInput(e); });
       r.addEventListener("click", onClick);
       document.addEventListener("paste", e => { if (!$("src-app") || $("tab-sourcing") && $("tab-sourcing").classList.contains("hidden")) return; const it = Array.from((e.clipboardData && e.clipboardData.items) || []).find(x => /^image\//.test(x.type)); if (it) pickFile(it.getAsFile()); });
     }
+    if (r && lsGet(K.IN, null)) { consumeInbox(); }
     draw();
   }
   (function hook() {
     const w = () => { if (typeof Admin === "undefined" || !Admin.tab || Admin._srcWrapped) return; const orig = Admin.tab;
       Admin.tab = function (t, btn) { const r = orig.call(this, t, btn), el = $("tab-sourcing"); if (el) el.classList.toggle("hidden", t !== "sourcing"); if (t === "sourcing") render(); return r; };
       Admin._srcWrapped = true; };
-    if (typeof document !== "undefined") { w(); setTimeout(w, 500); setTimeout(w, 1500); }
+    if (typeof document !== "undefined") { w(); setTimeout(w, 500); setTimeout(w, 1500); if (takeHash()) openSoon(); }
   })();
 
-  return { render, S, A, _t: { calc, cmp, parcel, adText, csvOf, cardPct, money, MARKETS, CARDS, applyExtract, DEF_F, DEF_G } };
+  return { render, S, A, _t: { cleanGrab, applyGrab, cheap3, bookmarklet, calc, cmp, parcel, adText, csvOf, cardPct, money, MARKETS, CARDS, applyExtract, DEF_F, DEF_G } };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AdminSourcing;
