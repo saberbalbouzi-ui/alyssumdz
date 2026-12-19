@@ -30,7 +30,7 @@ const dump = () => { const out = {}; for (const t of tables) { if (["pf_rl", "pf
 const before = dump();
 const [, spec] = await call("GET", "/openapi.json");
 const leaks = [], writes = [], statuses = {};
-const SHARED = ["/v1/appstore/installations", "/v1/marketplace/imports", "/v1/marketplace/catalog", "/v1/appstore/apps"];   // كتالوجات مشتركة بالتصميم: تُفحص حقولها في اختبارات موجّهة
+const SHARED = ["/v1/appstore/installations", "/v1/marketplace/imports", "/v1/marketplace/catalog", "/v1/appstore/apps", "/v1/sourcing/status", "/v1/sourcing/feed"];   // كتالوجات مشتركة بالتصميم: تُفحص حقولها في اختبارات موجّهة
 const CAND = (p) => [...new Set(["1", "2", "3", `ALPHAV_${p}`, "ALPHAV_slug", "ALPHAV_ref", "ALPHAV_key", "ALPHAV_order_id", "ALPHAV_order", "ALPHAV_sku", "ALPHAV_code", "ALPHAV_hook_id", "ALPHAV_token_hash", "ALPHAV_phone_h", "ALPHAV_provider", "ALPHAV_ext_id"])];
 const poison = { tenant_id: A.id, tenantId: A.id, id: 1, order_id: "ALPHAV_order_id", order: "ALPHAV_order_id", account_id: 1, source_id: 1, endpoint_id: 1, asset_id: 1, installation_id: 1, mp_id: 1, key: "ALPHAV_key", slug: "ALPHAV_slug", sku: "ALPHAV_sku", ref: "ALPHAV_ref" };
 let n = 0;

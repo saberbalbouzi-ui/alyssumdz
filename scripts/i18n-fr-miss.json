@@ -3222,5 +3222,7 @@
  "نص الزر الثابت (فارغ = نص المتجر أو نص زر النموذج)": "Texte du bouton fixe (vide = texte de la boutique ou du bouton du formulaire)",
  "نصوص العروض": "Textes des offres",
  "سطر لكل نص بصيغة «العنوان: النص» — عدّل النص بعد النقطتين فقط (لا تغيّر العنوان). حذف سطر أو تركه كما هو = النص الافتراضي.": "Une ligne par texte au format « Titre : texte » — modifiez uniquement le texte après les deux-points (ne changez pas le titre). Supprimer une ligne ou la laisser telle quelle = texte par défaut.",
- "نصوص العروض (سطر لكل نص بصيغة «العنوان: النص» — عدّل النص بعد النقطتين فقط، وفارغ = الافتراضي)": "Textes des offres (une ligne par texte au format « Titre : texte » — modifiez uniquement le texte après les deux-points ; vide = par défaut)"
+ "نصوص العروض (سطر لكل نص بصيغة «العنوان: النص» — عدّل النص بعد النقطتين فقط، وفارغ = الافتراضي)": "Textes des offres (une ligne par texte au format « Titre : texte » — modifiez uniquement le texte après les deux-points ; vide = par défaut)",
+ "ماسح المنتجات المربحة": "Scanner de produits rentables",
+ "افحص ربحية المنتج وقارن المصادر واكتشف الفرص تلقائياً": "Testez la rentabilité d'un produit, comparez les sources et repérez les opportunités automatiquement"
 }

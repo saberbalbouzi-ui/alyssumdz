@@ -33,6 +33,10 @@ const ALLOW: [string, RegExp][] = [
   ["POST", /^\/v1\/sources\/\d{1,12}\/(sync|pause)$/],
   ["DELETE", /^\/v1\/sources\/\d{1,12}$/],
   ["POST", /^\/v1\/sources\/orders\/\d{1,12}\/imported$/],
+  // ماسح المنتجات المربحة: جلب AliExpress المخفّض + سعر السوق الجزائري + التنبيهات (قراءة/إعدادات/فحص يدوي)
+  ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts)$/],
+  ["PUT", /^\/v1\/sourcing\/config$/],
+  ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
   ["PUT", /^\/v1\/ads\/accounts$/],
   ["POST", /^\/v1\/ads\/accounts\/\d{1,12}\/(sync|pause)$/],
