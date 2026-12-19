@@ -526,13 +526,16 @@ const AdminSourcing = (() => {
 {"productName":"الاسم والموديل","brand":"العلامة","market":"FR أو UAE أو CN","sourcePlatform":"اسم المنصة","buyPrice":0,"weightGrams":350,"estimatedAlgeriaPriceDzd":0,"isRealDiscount":true,"wholesalerResistance":"high أو medium أو low","customsSafety":"safe أو caution أو risky","storeType":"official أو choice أو normal","storeFeedback":97,"productRating":4.8,"salesCount":120,"hasPhotoReviews":true,"aiSummary":"ملخص وتوصية قصيرة بالعربية"}
 لا تختلق أرقاماً غير ظاهرة؛ ضع 0 لما لا تعرفه.`;
   const gkey = () => { try { return (localStorage.getItem("alyssum_gp_gkey") || "").trim(); } catch (e) { return ""; } };
+  /* تكلفة الاستخراج الذكي بالرصيد (ملف platform/docs/ai-costs.md): 0.5 رصيد = 0.025$ مقابل ≈0.002–0.007$ عند المزوّد (هامش ≥3.5× حتى بعد رفع السعر في 2027 وتغطية محاولات الفشل) */
+  const EXTRACT_COST = 0.5;
   async function extract() {
     const x = S.ex; if (x.busy) return;
     if (x.mode === "shot" && !x.img) return toast("ارفع لقطة شاشة أو الصقها أولاً");
     if (x.mode === "text" && !String(x.text || "").trim()) return toast("الصق نص الصفحة أولاً");
     const key = gkey(); if (!key) { x.res = "الخدمة الذكية غير مفعّلة لموقعك — تواصل مع الدعم."; draw(); return; }
     const parts = x.mode === "shot" ? [{ text: EX_PROMPT }, { inlineData: { mimeType: x.mime, data: x.img } }] : [{ text: EX_PROMPT + "\n\nالنص:\n" + String(x.text).slice(0, 12000) }];
-    x.busy = true; x.res = null; draw();
+    let cr = null; try { cr = (typeof Credits !== "undefined" && Credits.take) ? Credits.take("text", { n: EXTRACT_COST, label: "فحص منتج", pending: true }) : null; } catch (e) { x.res = "⛔ " + (e.message || "رصيدك لا يكفي"); draw(); return; }
+    x.busy = true; x.res = null; draw(); let okX = false;
     try {
       const models = await (typeof ImgGen !== "undefined" && ImgGen.textModels ? ImgGen.textModels(key) : Promise.resolve(["gemini-flash-latest", "gemini-2.5-flash"])); let last = null, d = null;
       for (const m of models) {
@@ -542,8 +545,9 @@ const AdminSourcing = (() => {
         last = new Error((j.error && j.error.message) || "HTTP " + r.status); if (r.status !== 404 && r.status !== 503) break;
       }
       if (!d) throw last || new Error("تعذّر الاستخراج");
-      applyExtract(d); x.res = (d.sourcePlatform ? d.sourcePlatform + " — " : "") + (d.aiSummary || "تم استخراج البيانات؛ راجعها قبل الاعتماد.");
+      applyExtract(d); okX = true; x.res = (d.sourcePlatform ? d.sourcePlatform + " — " : "") + (d.aiSummary || "تم استخراج البيانات؛ راجعها قبل الاعتماد.");
     } catch (e) { x.res = "تعذّر الاستخراج. تأكد من الاتصال وجرّب لقطة أوضح أو الصق النص."; }
+    try { if (cr) { if (okX) { if (cr.commit) cr.commit(); } else cr.refund(); } } catch (e) { }
     x.busy = false; saveSet(); draw();
   }
   function applyExtract(d) {

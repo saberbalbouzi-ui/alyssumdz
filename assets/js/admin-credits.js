@@ -87,7 +87,8 @@ const Credits = (() => {
     ['[data-ai="shot"]', () => 2], ['[data-ai="fashion"]', () => 2], ['[data-ai="bgblend"]', () => 2], ['[data-ai="expand"]', () => 6], ['[data-ai="edit"]', () => 2], ['[data-ai="tryon"]', () => 2], ['[data-ai="fx"]', () => 2],
     ['[data-ai="recolor"]', () => 2 * Math.max(1, (document.querySelectorAll('[data-rck]:checked').length + (((q("pbai-rcu") || {}).checked) ? 1 : 0)) || 1)],
     ['[data-txb="go"]', () => 2], ['[data-mwa="go"]', () => 1], ['[data-lg="ai"]', () => 2], ['[data-bgr="open"]', () => 1], ['[data-q="smart-magic"]', () => 1], ['[data-upx="go"]', () => 2],
-    ['[data-pp="go"]', () => { const ab = q("pp-ab"); return ab && ab.checked ? 70 : 40; }]
+    ['[data-pp="go"]', () => { const ab = q("pp-ab"); return ab && ab.checked ? 70 : 40; }],
+    ['#src-body [data-a="extract"]', () => 0.5]
   ];
   function decorate(root) {
     if (!on() || typeof document === "undefined") return;
