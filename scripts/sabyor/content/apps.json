@@ -1,0 +1,920 @@
+{
+ "en": {
+  "name": "SABYOR APPS",
+  "nav": {
+   "home": "Home",
+   "explore": "Explore apps",
+   "cats": "Categories",
+   "how": "How it works",
+   "mine": "My apps",
+   "signin": "Sign in",
+   "signup": "Create account",
+   "aria": "Apps navigation",
+   "logo": "SABYOR APPS — home"
+  },
+  "status": {
+   "available": "Available",
+   "soon": "Coming soon",
+   "beta": "Beta"
+  },
+  "act": {
+   "details": "View details",
+   "more": "Learn more",
+   "soon": "Coming soon"
+  },
+  "cats": {
+   "research": "Research & Analysis",
+   "ecom": "E-commerce",
+   "design": "Design & Images",
+   "marketing": "Marketing & Sales",
+   "seo": "SEO & Content",
+   "ai": "Artificial Intelligence",
+   "dev": "Developers & Integrations"
+  },
+  "items": {
+   "product-scout": {
+    "name": "Product Scout",
+    "tag": "Profitable product scanner",
+    "desc": "Check any product's profitability before you buy and compare it with Algerian market prices."
+   },
+   "order-form": {
+    "name": "Order Form",
+    "tag": "SABYOR order form",
+    "desc": "A professional order form that lifts conversion and collects orders with ease."
+   },
+   "image-studio": {
+    "name": "Image Studio",
+    "tag": "Professional image tools",
+    "desc": "Remove backgrounds, enhance quality and change product backgrounds with ease."
+   },
+   "ai-content": {
+    "name": "AI Content",
+    "tag": "Marketing content assistant",
+    "desc": "Create marketing copy, product descriptions and engaging ads with AI."
+   }
+  },
+  "pages": {
+   "home": {
+    "meta": {
+     "title": "SABYOR APPS — smart tools for your business",
+     "description": "SABYOR APPS is a hub of specialised apps and digital tools: analyse the market, grow your store, improve marketing and get work done from one place.",
+     "ogTitle": "SABYOR APPS — smart tools. Better results.",
+     "ogDescription": "Discover specialised apps and tools to analyse the market, grow your business and work more efficiently."
+    },
+    "hero": {
+     "badge": "SABYOR APPS",
+     "title": "Smart tools. More efficient work. *Better results.*",
+     "lead": "Discover apps and digital tools that help you analyse the market, grow your business, improve your marketing and get work done efficiently from one place.",
+     "cta1": "Explore apps",
+     "cta2": "See how SABYOR APPS works",
+     "alt": "Product Scout open on a laptop, surrounded by app icons"
+    },
+    "catsTitle": "App categories",
+    "feat": {
+     "title": "Featured apps",
+     "all": "View all apps",
+     "filter": "Apps in this category",
+     "empty": "No apps in this category yet. New apps are added as SABYOR products launch."
+    },
+    "how": {
+     "title": "How does SABYOR APPS work?",
+     "steps": [
+      {
+       "t": "Pick the right app",
+       "d": "Browse the apps and find what fits your need"
+      },
+      {
+       "t": "Activate or buy it",
+       "d": "Read the details and decide how you want to benefit"
+      },
+      {
+       "t": "Use it flexibly",
+       "d": "On its own, or connected to your store and site"
+      }
+     ]
+    },
+    "why": {
+     "title": "Why SABYOR APPS?",
+     "items": [
+      {
+       "t": "One experience",
+       "d": "Easy management from a single account"
+      },
+      {
+       "t": "No full commitment",
+       "d": "Use just the one tool you need"
+      },
+      {
+       "t": "Specialised apps",
+       "d": "Built to solve real problems"
+      },
+      {
+       "t": "Flexible links",
+       "d": "With your store or your site"
+      }
+     ]
+    },
+    "cta": {
+     "title": "Start using the tools that grow your business.",
+     "text": "Practical solutions to lift sales, improve marketing and run your trade smartly.",
+     "btn": "Explore apps"
+    }
+   },
+   "scout": {
+    "meta": {
+     "title": "SABYOR Product Scout — find profitable products",
+     "description": "Product Scout checks landed cost, shipping and local market prices to show whether a product can sell at a profit in Algeria. Part of SABYOR APPS.",
+     "ogTitle": "SABYOR Product Scout — check profit before you buy",
+     "ogDescription": "Landed cost, Algerian market comparison and profit analysis for any product, in one scanner."
+    },
+    "crumb": "All apps",
+    "hero": {
+     "badge": "Available now · core tools",
+     "title": "SABYOR *Product Scout*",
+     "lead": "A tool that helps merchants spot products with a profitable sales opportunity in the Algerian market, by analysing purchase and shipping cost and comparing it with local market prices.",
+     "cta1": "Sign in to start",
+     "cta2": "See how it works",
+     "alt": "Product Scout scanner: verdict, landed cost and profit breakdown"
+    },
+    "problem": {
+     "eyebrow": "The problem",
+     "title": "Buying first and finding the margin later is expensive.",
+     "lead": "Most failed imports share the same mistake: the margin was never worked out properly before paying the supplier.",
+     "points": [
+      {
+       "t": "The real cost is more than the price",
+       "d": "Card fees, shipping, customs risk and a safety margin all add to the item price."
+      },
+      {
+       "t": "Local prices decide the sale",
+       "d": "What a product can sell for in Algeria matters more than the price on the supplier page."
+      },
+      {
+       "t": "Comparing by hand is slow",
+       "d": "Checking several candidates in spreadsheets takes time and is easy to get wrong."
+      }
+     ]
+    },
+    "how": {
+     "eyebrow": "How it works",
+     "title": "From a product page to a clear decision.",
+     "steps": [
+      {
+       "t": "Add the product",
+       "d": "Type the details, capture them from a supported page, or paste a screenshot or text."
+      },
+      {
+       "t": "Read cost and market",
+       "d": "See the landed cost, compare with the Algerian market price and run seven filters."
+      },
+      {
+       "t": "Decide and organise",
+       "d": "Save products, compare them side by side and track your monthly profit target."
+      }
+     ]
+    },
+    "features": {
+     "eyebrow": "Key features",
+     "title": "Everything needed to judge a product.",
+     "items": [
+      {
+       "t": "Landed-cost check",
+       "d": "The purchase price converted at your rate, plus card fees, shipping and a safety buffer.",
+       "icon": "calc"
+      },
+      {
+       "t": "Algerian market comparison",
+       "d": "Compare your target price with local market prices and with a France-sourcing alternative.",
+       "icon": "scale"
+      },
+      {
+       "t": "Profit analysis",
+       "d": "Net profit per unit, margin and a verdict from seven filters: real discount, rating, sales, weight, customs and more.",
+       "icon": "chart"
+      },
+      {
+       "t": "Organise and compare",
+       "d": "A saved comparison table, CSV export, parcel splitting and a monthly target tracker.",
+       "icon": "layers"
+      },
+      {
+       "t": "Capture from supported pages",
+       "d": "A bookmarklet or Chrome extension reads AliExpress, Amazon and Ouedkniss result pages in your own browser and sends the data to the scanner.",
+       "icon": "capture"
+      }
+     ]
+    },
+    "shots": {
+     "eyebrow": "Inside the tool",
+     "title": "The real interface.",
+     "lead": "This is the scanner as merchants use it, with sample values.",
+     "alt": "Product Scout scanner with a sample product: verdict, landed cost, net profit and a cost breakdown",
+     "cap": "Real Product Scout interface (shown in Arabic) with sample values: verdict, landed cost and profit breakdown."
+    },
+    "use": {
+     "eyebrow": "Getting started",
+     "title": "Four steps to your first verdict.",
+     "steps": [
+      {
+       "t": "Open the scanner",
+       "d": "From your SABYOR merchant dashboard, in the Apps group."
+      },
+      {
+       "t": "Add a product",
+       "d": "Type it in, capture it from a page, or paste a screenshot or text."
+      },
+      {
+       "t": "Read the verdict",
+       "d": "Check the cost breakdown and adjust selling price, shipping and card."
+      },
+      {
+       "t": "Save and test",
+       "d": "Save the product, compare it, and use the ready-made test ad."
+      }
+     ]
+    },
+    "access": {
+     "eyebrow": "Availability",
+     "title": "What works today, and what does not yet.",
+     "lead": "So you know exactly what to expect before you start.",
+     "now": "Available today",
+     "soon": "Not available yet",
+     "nowItems": [
+      "Landed-cost check and a verdict from seven filters",
+      "Algeria × France comparison",
+      "Parcel splitting and a test ad in Arabic and French",
+      "Saved comparison, CSV export and monthly target",
+      "Capture from open pages (bookmarklet and Chrome extension)",
+      "Optional smart extraction from a screenshot or pasted text"
+     ],
+     "soonItems": [
+      "Automatic daily discovery of discounted products with local-price checks: built, but not switched on yet",
+      "Firefox, Edge and Safari support for the extension: not tested yet",
+      "Product weight in automatic discovery is an estimate",
+      "Buying it on its own, outside a SABYOR store: not open yet"
+     ],
+     "priceTitle": "Pricing and access",
+     "price": "Today Product Scout is available to merchants as an add-on in the SABYOR merchant dashboard. The calculators run in your browser and consume nothing; the optional smart extraction uses your AI credit. A standalone price or subscription has not been announced, so no figure is shown here until it is confirmed."
+    },
+    "faq": {
+     "eyebrow": "Questions",
+     "title": "Frequently asked questions.",
+     "items": [
+      {
+       "q": "Do I need a SABYOR store to use it?",
+       "a": "Today the tool lives inside the SABYOR merchant dashboard, so you need an account. A standalone version has not been announced."
+      },
+      {
+       "q": "Does it find products automatically?",
+       "a": "Not yet. Automatic daily discovery is built but not switched on. Today you add products yourself or capture them from a page you open."
+      },
+      {
+       "q": "Where does the data come from when I capture a page?",
+       "a": "From the page open in your own browser. It is passed to the scanner in the link fragment and is not read by any server."
+      },
+      {
+       "q": "Is the profit figure guaranteed?",
+       "a": "No. It is an estimate based on the exchange rate, fees, shipping and selling price you enter. Customs, delays and price changes can differ."
+      },
+      {
+       "q": "Which sites can it read?",
+       "a": "AliExpress, Amazon and Ouedkniss search results. Page layouts change, so a missing field is shown as missing, never invented."
+      }
+     ]
+    },
+    "cta": {
+     "title": "Check products before you buy them.",
+     "text": "Sign in to your account to open Product Scout in the merchant dashboard.",
+     "btn": "Sign in to start",
+     "back": "Back to all apps"
+    }
+   },
+   "account": {
+    "meta": {
+     "title": "My apps — SABYOR APPS",
+     "description": "Your SABYOR APPS space: the apps you activate or buy will appear here with their access and renewal details once licences are available.",
+     "ogTitle": "My apps — SABYOR APPS",
+     "ogDescription": "Your apps and subscriptions in one place."
+    },
+    "title": "My apps and subscriptions",
+    "lead": "Apps you activate or buy will appear here with their access type and renewal date.",
+    "empty": "You have no apps here yet.",
+    "note": "Purchases and licences are not open yet. Product Scout is available today from your merchant dashboard.",
+    "signin": "Sign in",
+    "explore": "Explore apps"
+   }
+  }
+ },
+ "fr": {
+  "name": "SABYOR APPS",
+  "nav": {
+   "home": "Accueil",
+   "explore": "Explorer les apps",
+   "cats": "Catégories",
+   "how": "Comment ça marche ?",
+   "mine": "Mes apps",
+   "signin": "Connexion",
+   "signup": "Créer un compte",
+   "aria": "Navigation des apps",
+   "logo": "SABYOR APPS — accueil"
+  },
+  "status": {
+   "available": "Disponible",
+   "soon": "Bientôt",
+   "beta": "Bêta"
+  },
+  "act": {
+   "details": "Voir les détails",
+   "more": "En savoir plus",
+   "soon": "Bientôt disponible"
+  },
+  "cats": {
+   "research": "Recherche et analyse",
+   "ecom": "E-commerce",
+   "design": "Design et images",
+   "marketing": "Marketing et ventes",
+   "seo": "SEO et contenu",
+   "ai": "Intelligence artificielle",
+   "dev": "Développeurs et intégrations"
+  },
+  "items": {
+   "product-scout": {
+    "name": "Product Scout",
+    "tag": "Scanner de produits rentables",
+    "desc": "Vérifiez la rentabilité d'un produit avant l'achat et comparez-la aux prix du marché algérien."
+   },
+   "order-form": {
+    "name": "Order Form",
+    "tag": "Formulaire de commande SABYOR",
+    "desc": "Un formulaire de commande professionnel qui augmente la conversion et simplifie la collecte des commandes."
+   },
+   "image-studio": {
+    "name": "Image Studio",
+    "tag": "Outils d'image professionnels",
+    "desc": "Supprimez les arrière-plans, améliorez la qualité et changez les fonds de vos produits facilement."
+   },
+   "ai-content": {
+    "name": "AI Content",
+    "tag": "Assistant de contenu marketing",
+    "desc": "Créez des textes marketing, des descriptions de produits et des annonces percutantes grâce à l'IA."
+   }
+  },
+  "pages": {
+   "home": {
+    "meta": {
+     "title": "SABYOR APPS — des outils intelligents pour votre activité",
+     "description": "SABYOR APPS réunit des apps et outils numériques spécialisés : analysez le marché, développez votre boutique, améliorez votre marketing, depuis un seul endroit.",
+     "ogTitle": "SABYOR APPS — des outils intelligents. De meilleurs résultats.",
+     "ogDescription": "Découvrez des apps et outils spécialisés pour analyser le marché, développer votre activité et travailler plus efficacement."
+    },
+    "hero": {
+     "badge": "SABYOR APPS",
+     "title": "Des outils intelligents. Un travail plus efficace. *De meilleurs résultats.*",
+     "lead": "Découvrez des apps et des outils numériques qui vous aident à analyser le marché, développer votre activité, améliorer votre marketing et accomplir votre travail efficacement, depuis un seul endroit.",
+     "cta1": "Explorer les apps",
+     "cta2": "Découvrir comment fonctionne SABYOR APPS",
+     "alt": "Product Scout ouvert sur un ordinateur portable, entouré d'icônes d'apps"
+    },
+    "catsTitle": "Catégories d'apps",
+    "feat": {
+     "title": "Apps en vedette",
+     "all": "Voir toutes les apps",
+     "filter": "Apps de cette catégorie",
+     "empty": "Aucune app dans cette catégorie pour le moment. De nouvelles apps s'ajoutent au fil des lancements SABYOR."
+    },
+    "how": {
+     "title": "Comment fonctionne SABYOR APPS ?",
+     "steps": [
+      {
+       "t": "Choisissez la bonne app",
+       "d": "Parcourez les apps et trouvez ce qui répond à votre besoin"
+      },
+      {
+       "t": "Activez-la ou achetez-la",
+       "d": "Lisez les détails et choisissez comment en profiter"
+      },
+      {
+       "t": "Utilisez-la avec souplesse",
+       "d": "Seule, ou reliée à votre boutique et à votre site"
+      }
+     ]
+    },
+    "why": {
+     "title": "Pourquoi SABYOR APPS ?",
+     "items": [
+      {
+       "t": "Une expérience unifiée",
+       "d": "Une gestion simple depuis un seul compte"
+      },
+      {
+       "t": "Sans engagement total",
+       "d": "N'utilisez que l'outil dont vous avez besoin"
+      },
+      {
+       "t": "Des apps spécialisées",
+       "d": "Conçues pour résoudre de vrais problèmes"
+      },
+      {
+       "t": "Liens flexibles",
+       "d": "Avec votre boutique ou votre site"
+      }
+     ]
+    },
+    "cta": {
+     "title": "Utilisez les outils qui font grandir votre activité.",
+     "text": "Des solutions concrètes pour augmenter les ventes, améliorer le marketing et gérer votre commerce intelligemment.",
+     "btn": "Explorer les apps"
+    }
+   },
+   "scout": {
+    "meta": {
+     "title": "SABYOR Product Scout — trouvez des produits rentables",
+     "description": "Product Scout vérifie le coût rendu, la livraison et les prix du marché local pour savoir si un produit peut se vendre avec profit en Algérie. Une app SABYOR APPS.",
+     "ogTitle": "SABYOR Product Scout — vérifiez la rentabilité avant d'acheter",
+     "ogDescription": "Coût rendu, comparaison avec le marché algérien et analyse du profit pour tout produit, dans un seul scanner."
+    },
+    "crumb": "Toutes les apps",
+    "hero": {
+     "badge": "Disponible · outils de base",
+     "title": "SABYOR *Product Scout*",
+     "lead": "Un outil qui aide le commerçant à repérer les produits offrant une opportunité de vente rentable sur le marché algérien, en analysant le coût d'achat et de livraison et en le comparant aux prix du marché local.",
+     "cta1": "Se connecter pour commencer",
+     "cta2": "Voir comment ça marche",
+     "alt": "Scanner Product Scout : verdict, coût rendu et détail du profit"
+    },
+    "problem": {
+     "eyebrow": "Le problème",
+     "title": "Acheter d'abord et découvrir la marge ensuite coûte cher.",
+     "lead": "La plupart des importations ratées partagent la même erreur : la marge n'a jamais été calculée correctement avant de payer le fournisseur.",
+     "points": [
+      {
+       "t": "Le vrai coût dépasse le prix",
+       "d": "Frais de carte, livraison, risque douanier et marge de sécurité s'ajoutent au prix de l'article."
+      },
+      {
+       "t": "Les prix locaux décident de la vente",
+       "d": "Ce qu'un produit peut se vendre en Algérie compte plus que le prix affiché chez le fournisseur."
+      },
+      {
+       "t": "Comparer à la main est lent",
+       "d": "Vérifier plusieurs candidats dans des tableurs prend du temps et provoque des erreurs."
+      }
+     ]
+    },
+    "how": {
+     "eyebrow": "Comment ça marche",
+     "title": "D'une page produit à une décision claire.",
+     "steps": [
+      {
+       "t": "Ajoutez le produit",
+       "d": "Saisissez les détails, capturez-les depuis une page prise en charge, ou collez une capture ou un texte."
+      },
+      {
+       "t": "Lisez coût et marché",
+       "d": "Consultez le coût rendu, comparez avec le prix du marché algérien et passez sept filtres."
+      },
+      {
+       "t": "Décidez et organisez",
+       "d": "Enregistrez les produits, comparez-les côte à côte et suivez votre objectif de profit mensuel."
+      }
+     ]
+    },
+    "features": {
+     "eyebrow": "Fonctions clés",
+     "title": "Tout pour juger un produit.",
+     "items": [
+      {
+       "t": "Vérification du coût rendu",
+       "d": "Le prix d'achat converti à votre taux, plus frais de carte, livraison et marge de sécurité.",
+       "icon": "calc"
+      },
+      {
+       "t": "Comparaison avec le marché algérien",
+       "d": "Comparez votre prix cible aux prix du marché local et à une alternative d'achat en France.",
+       "icon": "scale"
+      },
+      {
+       "t": "Analyse du profit",
+       "d": "Profit net par unité, marge et verdict à partir de sept filtres : remise réelle, note, ventes, poids, douane, etc.",
+       "icon": "chart"
+      },
+      {
+       "t": "Organiser et comparer",
+       "d": "Un tableau comparatif enregistré, export CSV, répartition des colis et suivi de l'objectif mensuel.",
+       "icon": "layers"
+      },
+      {
+       "t": "Capture depuis les pages prises en charge",
+       "d": "Un favori ou une extension Chrome lit les pages AliExpress, Amazon et les résultats Ouedkniss dans votre propre navigateur et envoie les données au scanner.",
+       "icon": "capture"
+      }
+     ]
+    },
+    "shots": {
+     "eyebrow": "Dans l'outil",
+     "title": "L'interface réelle.",
+     "lead": "Voici le scanner tel que les commerçants l'utilisent, avec des valeurs d'exemple.",
+     "alt": "Scanner Product Scout avec un produit d'exemple : verdict, coût rendu, profit net et détail des coûts",
+     "cap": "Interface réelle de Product Scout (affichée en arabe) avec des valeurs d'exemple : verdict, coût rendu et détail du profit."
+    },
+    "use": {
+     "eyebrow": "Prise en main",
+     "title": "Quatre étapes jusqu'à votre premier verdict.",
+     "steps": [
+      {
+       "t": "Ouvrez le scanner",
+       "d": "Depuis votre tableau de bord marchand SABYOR, dans le groupe Apps."
+      },
+      {
+       "t": "Ajoutez un produit",
+       "d": "Saisissez-le, capturez-le depuis une page, ou collez une capture ou un texte."
+      },
+      {
+       "t": "Lisez le verdict",
+       "d": "Vérifiez le détail des coûts et ajustez prix de vente, livraison et carte."
+      },
+      {
+       "t": "Enregistrez et testez",
+       "d": "Enregistrez le produit, comparez-le et utilisez l'annonce de test prête à l'emploi."
+      }
+     ]
+    },
+    "access": {
+     "eyebrow": "Disponibilité",
+     "title": "Ce qui fonctionne aujourd'hui, et ce qui ne fonctionne pas encore.",
+     "lead": "Pour savoir exactement à quoi vous attendre avant de commencer.",
+     "now": "Disponible aujourd'hui",
+     "soon": "Pas encore disponible",
+     "nowItems": [
+      "Vérification du coût rendu et verdict à sept filtres",
+      "Comparaison Algérie × France",
+      "Répartition des colis et annonce de test en arabe et en français",
+      "Comparatif enregistré, export CSV et objectif mensuel",
+      "Capture depuis les pages ouvertes (favori et extension Chrome)",
+      "Extraction intelligente facultative depuis une capture ou un texte collé"
+     ],
+     "soonItems": [
+      "Découverte automatique quotidienne des produits en promotion avec vérification des prix locaux : développée, mais pas encore activée",
+      "Prise en charge de l'extension sur Firefox, Edge et Safari : pas encore testée",
+      "Le poids des produits en découverte automatique est une estimation",
+      "Achat séparé, en dehors d'une boutique SABYOR : pas encore ouvert"
+     ],
+     "priceTitle": "Tarifs et accès",
+     "price": "Aujourd'hui, Product Scout est proposé aux commerçants comme module du tableau de bord marchand SABYOR. Les calculateurs s'exécutent dans votre navigateur et ne consomment rien ; l'extraction intelligente facultative utilise votre crédit IA. Aucun prix ni abonnement séparé n'a été annoncé : aucun chiffre n'est affiché ici tant qu'il n'est pas confirmé."
+    },
+    "faq": {
+     "eyebrow": "Questions",
+     "title": "Questions fréquentes.",
+     "items": [
+      {
+       "q": "Faut-il une boutique SABYOR pour l'utiliser ?",
+       "a": "Aujourd'hui l'outil se trouve dans le tableau de bord marchand SABYOR : il faut donc un compte. Une version autonome n'a pas été annoncée."
+      },
+      {
+       "q": "Trouve-t-il des produits automatiquement ?",
+       "a": "Pas encore. La découverte quotidienne automatique est développée mais pas activée. Aujourd'hui, vous ajoutez les produits vous-même ou les capturez depuis une page que vous ouvrez."
+      },
+      {
+       "q": "D'où viennent les données quand je capture une page ?",
+       "a": "De la page ouverte dans votre propre navigateur. Elles sont transmises au scanner dans le fragment du lien et ne sont lues par aucun serveur."
+      },
+      {
+       "q": "Le chiffre de profit est-il garanti ?",
+       "a": "Non. C'est une estimation fondée sur le taux de change, les frais, la livraison et le prix de vente que vous saisissez. Douane, délais et variations de prix peuvent différer."
+      },
+      {
+       "q": "Quels sites peut-il lire ?",
+       "a": "AliExpress, Amazon et les résultats de recherche Ouedkniss. Les mises en page changent : un champ manquant est affiché comme manquant, jamais inventé."
+      }
+     ]
+    },
+    "cta": {
+     "title": "Vérifiez les produits avant de les acheter.",
+     "text": "Connectez-vous à votre compte pour ouvrir Product Scout dans le tableau de bord marchand.",
+     "btn": "Se connecter pour commencer",
+     "back": "Retour à toutes les apps"
+    }
+   },
+   "account": {
+    "meta": {
+     "title": "Mes apps — SABYOR APPS",
+     "description": "Votre espace SABYOR APPS : les apps que vous activez ou achetez apparaîtront ici avec leur accès et leur renouvellement dès que les licences seront disponibles.",
+     "ogTitle": "Mes apps — SABYOR APPS",
+     "ogDescription": "Vos apps et abonnements au même endroit."
+    },
+    "title": "Mes apps et abonnements",
+    "lead": "Les apps que vous activez ou achetez apparaîtront ici avec leur type d'accès et leur date de renouvellement.",
+    "empty": "Vous n'avez pas encore d'app ici.",
+    "note": "Les achats et les licences ne sont pas encore ouverts. Product Scout est disponible dès aujourd'hui depuis votre tableau de bord marchand.",
+    "signin": "Connexion",
+    "explore": "Explorer les apps"
+   }
+  }
+ },
+ "ar": {
+  "name": "SABYOR APPS",
+  "nav": {
+   "home": "الرئيسية",
+   "explore": "استكشاف التطبيقات",
+   "cats": "التصنيفات",
+   "how": "كيف تعمل المنصة؟",
+   "mine": "تطبيقاتي",
+   "signin": "تسجيل الدخول",
+   "signup": "إنشاء حساب",
+   "aria": "التنقل في التطبيقات",
+   "logo": "SABYOR APPS — الرئيسية"
+  },
+  "status": {
+   "available": "متاح",
+   "soon": "قريباً",
+   "beta": "تجريبي"
+  },
+  "act": {
+   "details": "عرض التفاصيل",
+   "more": "أعرف المزيد",
+   "soon": "قريباً"
+  },
+  "cats": {
+   "research": "البحث والتحليل",
+   "ecom": "التجارة الإلكترونية",
+   "design": "التصميم والصور",
+   "marketing": "التسويق والمبيعات",
+   "seo": "SEO والمحتوى",
+   "ai": "الذكاء الاصطناعي",
+   "dev": "المطورون والتكاملات"
+  },
+  "items": {
+   "product-scout": {
+    "name": "Product Scout",
+    "tag": "ماسح المنتجات المربحة",
+    "desc": "افحص ربحية أي منتج قبل الشراء وقارنه بأسعار السوق الجزائري."
+   },
+   "order-form": {
+    "name": "Order Form",
+    "tag": "نموذج طلب SABYOR",
+    "desc": "نموذج طلب احترافي لزيادة التحويل وجمع الطلبات بسهولة."
+   },
+   "image-studio": {
+    "name": "Image Studio",
+    "tag": "معالج الصور باحترافية",
+    "desc": "إزالة الخلفية، تحسين الجودة، وتغيير الخلفيات للمنتجات بسهولة."
+   },
+   "ai-content": {
+    "name": "AI Content",
+    "tag": "مساعد المحتوى التسويقي",
+    "desc": "إنشاء نصوص تسويقية، أوصاف المنتجات وإعلانات جذابة بالذكاء الاصطناعي."
+   }
+  },
+  "pages": {
+   "home": {
+    "meta": {
+     "title": "SABYOR APPS — أدوات ذكية لتطوير أعمالك",
+     "description": "SABYOR APPS مركز لتطبيقات وأدوات رقمية متخصصة: حلّل السوق، طوّر متجرك، حسّن تسويقك وأنجز أعمالك بكفاءة من مكان واحد.",
+     "ogTitle": "SABYOR APPS — أدوات ذكية. نتائج أفضل.",
+     "ogDescription": "اكتشف تطبيقات وأدوات متخصصة لتحليل السوق وتطوير تجارتك والعمل بكفاءة أعلى."
+    },
+    "hero": {
+     "badge": "SABYOR APPS",
+     "title": "أدوات ذكية. أعمال أكثر كفاءة. *نتائج أفضل.*",
+     "lead": "اكتشف تطبيقات وأدوات رقمية تساعدك على تحليل السوق، تطوير تجارتك، تحسين التسويق، وإنجاز أعمالك بكفاءة من مكان واحد.",
+     "cta1": "استكشف التطبيقات",
+     "cta2": "اكتشف كيف تعمل SABYOR APPS",
+     "alt": "تطبيق Product Scout مفتوح على حاسوب محمول تحيط به أيقونات التطبيقات"
+    },
+    "catsTitle": "تصنيفات التطبيقات",
+    "feat": {
+     "title": "التطبيقات المميزة",
+     "all": "عرض جميع التطبيقات",
+     "filter": "تطبيقات هذا التصنيف",
+     "empty": "لا توجد تطبيقات في هذا التصنيف بعد. تُضاف التطبيقات الجديدة مع إطلاق منتجات SABYOR."
+    },
+    "how": {
+     "title": "كيف تعمل المنصة؟",
+     "steps": [
+      {
+       "t": "اختر التطبيق المناسب",
+       "d": "تصفح التطبيقات واكتشف ما يناسب احتياجك"
+      },
+      {
+       "t": "فعّله أو اشتره",
+       "d": "اطلع على التفاصيل وحدد طريقة الاستفادة"
+      },
+      {
+       "t": "استخدمه بمرونة",
+       "d": "مستقلاً أو مرتبطاً بمتجرك وموقعك"
+      }
+     ]
+    },
+    "why": {
+     "title": "لماذا SABYOR APPS؟",
+     "items": [
+      {
+       "t": "تجربة موحدة",
+       "d": "إدارة سهلة من حساب واحد"
+      },
+      {
+       "t": "دون التزام كامل",
+       "d": "استخدم أداة واحدة فقط"
+      },
+      {
+       "t": "تطبيقات متخصصة",
+       "d": "لحل مشكلات حقيقية"
+      },
+      {
+       "t": "ربط مرن",
+       "d": "مع متجرك أو موقعك"
+      }
+     ]
+    },
+    "cta": {
+     "title": "ابدأ باستخدام الأدوات التي تطور أعمالك.",
+     "text": "حلول عملية لزيادة المبيعات، تحسين التسويق، وإدارة تجارتك بذكاء.",
+     "btn": "استكشف التطبيقات"
+    }
+   },
+   "scout": {
+    "meta": {
+     "title": "SABYOR Product Scout — اكتشف المنتجات المربحة",
+     "description": "يفحص Product Scout التكلفة الواصلة والشحن وأسعار السوق المحلي ليُظهر إن كان المنتج قابلاً للبيع بربح في الجزائر. أحد تطبيقات SABYOR APPS.",
+     "ogTitle": "SABYOR Product Scout — افحص الربح قبل الشراء",
+     "ogDescription": "التكلفة الواصلة ومقارنة السوق الجزائري وتحليل الربح لأي منتج في ماسح واحد."
+    },
+    "crumb": "كل التطبيقات",
+    "hero": {
+     "badge": "متاح الآن · الأدوات الأساسية",
+     "title": "SABYOR *Product Scout*",
+     "lead": "أداة تساعد التاجر على اكتشاف المنتجات التي قد تحقق فرصة بيع مربحة في السوق الجزائري، من خلال تحليل تكلفة الشراء والشحن ومقارنتها بأسعار السوق المحلي.",
+     "cta1": "سجّل الدخول للبدء",
+     "cta2": "شاهد كيف يعمل",
+     "alt": "ماسح Product Scout: الحكم والتكلفة الواصلة وتفصيل الربح"
+    },
+    "problem": {
+     "eyebrow": "المشكلة",
+     "title": "أن تشتري أولاً ثم تكتشف الهامش لاحقاً قرار مكلف.",
+     "lead": "أغلب عمليات الاستيراد الفاشلة تشترك في الخطأ نفسه: لم يُحسب الهامش حساباً صحيحاً قبل الدفع للمورّد.",
+     "points": [
+      {
+       "t": "التكلفة الحقيقية أكبر من السعر",
+       "d": "عمولة البطاقة والشحن وخطر الجمارك وهامش الأمان كلها تُضاف إلى سعر السلعة."
+      },
+      {
+       "t": "السعر المحلي هو الذي يحسم البيع",
+       "d": "ما يُباع به المنتج في الجزائر أهم من السعر المعروض عند المورّد."
+      },
+      {
+       "t": "المقارنة اليدوية بطيئة",
+       "d": "فحص عدة منتجات في جداول يستغرق وقتاً ويسهل فيه الخطأ."
+      }
+     ]
+    },
+    "how": {
+     "eyebrow": "كيف يعمل",
+     "title": "من صفحة المنتج إلى قرار واضح.",
+     "steps": [
+      {
+       "t": "أضف المنتج",
+       "d": "اكتب بياناته أو التقطها من صفحة مدعومة أو الصق لقطة شاشة أو نصاً."
+      },
+      {
+       "t": "اقرأ التكلفة والسوق",
+       "d": "اطلع على التكلفة الواصلة وقارنها بسعر السوق الجزائري ومرّر المنتج على سبعة فلاتر."
+      },
+      {
+       "t": "قرّر ونظّم",
+       "d": "احفظ المنتجات وقارنها جنباً إلى جنب وتابع هدف ربحك الشهري."
+      }
+     ]
+    },
+    "features": {
+     "eyebrow": "المزايا الأساسية",
+     "title": "كل ما تحتاجه للحكم على منتج.",
+     "items": [
+      {
+       "t": "فحص التكلفة الواصلة",
+       "d": "سعر الشراء بسعر صرفك مضافاً إليه عمولة البطاقة والشحن وهامش أمان.",
+       "icon": "calc"
+      },
+      {
+       "t": "مقارنة السوق الجزائري",
+       "d": "قارن سعر بيعك المستهدف بأسعار السوق المحلي وببديل الشراء من فرنسا.",
+       "icon": "scale"
+      },
+      {
+       "t": "تحليل فرص الربح",
+       "d": "صافي الربح للوحدة والهامش وحكم من سبعة فلاتر: الخصم الحقيقي والتقييم والمبيعات والوزن والجمارك وغيرها.",
+       "icon": "chart"
+      },
+      {
+       "t": "تنظيم المنتجات ومقارنتها",
+       "d": "جدول مقارنة محفوظ وتصدير CSV وتقسيم الطرود ومتابعة الهدف الشهري.",
+       "icon": "layers"
+      },
+      {
+       "t": "التقاط البيانات من الصفحات المدعومة",
+       "d": "زر مفضلة أو إضافة Chrome يقرأ صفحات AliExpress وAmazon ونتائج Ouedkniss داخل متصفحك ويرسل البيانات إلى الماسح.",
+       "icon": "capture"
+      }
+     ]
+    },
+    "shots": {
+     "eyebrow": "داخل الأداة",
+     "title": "الواجهة الحقيقية.",
+     "lead": "هذا هو الماسح كما يستعمله التجار، بقيم تجريبية.",
+     "alt": "ماسح Product Scout مع منتج تجريبي: الحكم والتكلفة الواصلة وصافي الربح وتفصيل التكاليف",
+     "cap": "واجهة Product Scout الحقيقية بقيم تجريبية: الحكم والتكلفة الواصلة وتفصيل الربح."
+    },
+    "use": {
+     "eyebrow": "البدء",
+     "title": "أربع خطوات إلى أول حكم.",
+     "steps": [
+      {
+       "t": "افتح الماسح",
+       "d": "من لوحة تاجر SABYOR، في مجموعة الإضافات."
+      },
+      {
+       "t": "أضف منتجاً",
+       "d": "اكتبه أو التقطه من صفحة أو الصق لقطة شاشة أو نصاً."
+      },
+      {
+       "t": "اقرأ الحكم",
+       "d": "راجع تفصيل التكاليف وعدّل سعر البيع والشحن والبطاقة."
+      },
+      {
+       "t": "احفظ وجرّب",
+       "d": "احفظ المنتج وقارنه واستعمل إعلان الاختبار الجاهز."
+      }
+     ]
+    },
+    "access": {
+     "eyebrow": "التوفر",
+     "title": "ما يعمل اليوم وما لا يعمل بعد.",
+     "lead": "لتعرف بالضبط ما تتوقعه قبل أن تبدأ.",
+     "now": "متاح اليوم",
+     "soon": "غير متاح بعد",
+     "nowItems": [
+      "فحص التكلفة الواصلة وحكم من سبعة فلاتر",
+      "مقارنة الجزائر × فرنسا",
+      "تقسيم الطرود وإعلان اختبار بالعربية والفرنسية",
+      "مقارنة محفوظة وتصدير CSV وهدف شهري",
+      "الالتقاط من الصفحات المفتوحة (زر مفضلة وإضافة Chrome)",
+      "استخراج ذكي اختياري من لقطة شاشة أو نص ملصوق"
+     ],
+     "soonItems": [
+      "الاكتشاف التلقائي اليومي للمنتجات المخفَّضة مع فحص الأسعار المحلية: مبنيّ لكنه غير مفعَّل بعد",
+      "دعم الإضافة على Firefox / Edge / Safari: لم يُختبر بعد",
+      "وزن المنتج في الاكتشاف التلقائي تقديري",
+      "شراؤه منفرداً خارج متجر SABYOR: غير مفتوح بعد"
+     ],
+     "priceTitle": "التسعير والوصول",
+     "price": "اليوم يتوفر Product Scout للتجار كإضافة في لوحة تاجر SABYOR. تعمل الحاسبات داخل متصفحك ولا تستهلك شيئاً؛ أما الاستخراج الذكي الاختياري فيستهلك رصيد الذكاء الاصطناعي في حسابك. لم يُعلَن سعر أو اشتراك مستقل، فلا يُعرض هنا أي رقم قبل تأكيده."
+    },
+    "faq": {
+     "eyebrow": "أسئلة",
+     "title": "الأسئلة الشائعة.",
+     "items": [
+      {
+       "q": "هل أحتاج إلى متجر SABYOR لاستخدامه؟",
+       "a": "اليوم توجد الأداة داخل لوحة تاجر SABYOR، فتحتاج إلى حساب. لم يُعلَن عن نسخة مستقلة."
+      },
+      {
+       "q": "هل يجد المنتجات تلقائياً؟",
+       "a": "ليس بعد. الاكتشاف اليومي التلقائي مبنيّ لكنه غير مفعَّل. اليوم تضيف المنتجات بنفسك أو تلتقطها من صفحة تفتحها."
+      },
+      {
+       "q": "من أين تأتي البيانات عند التقاط صفحة؟",
+       "a": "من الصفحة المفتوحة في متصفحك أنت. تنتقل إلى الماسح في جزء الرابط ولا يقرؤها أي خادم."
+      },
+      {
+       "q": "هل رقم الربح مضمون؟",
+       "a": "لا. هو تقدير مبني على سعر الصرف والرسوم والشحن وسعر البيع الذي تدخله. قد تختلف الجمارك والتأخير وتغيّرات الأسعار."
+      },
+      {
+       "q": "أي المواقع يستطيع قراءتها؟",
+       "a": "AliExpress وAmazon ونتائج البحث في Ouedkniss. تتغير تصاميم الصفحات، لذلك يظهر الحقل الناقص ناقصاً ولا يُختلق أبداً."
+      }
+     ]
+    },
+    "cta": {
+     "title": "افحص المنتجات قبل أن تشتريها.",
+     "text": "سجّل الدخول إلى حسابك لتفتح Product Scout في لوحة التاجر.",
+     "btn": "سجّل الدخول للبدء",
+     "back": "العودة إلى كل التطبيقات"
+    }
+   },
+   "account": {
+    "meta": {
+     "title": "تطبيقاتي — SABYOR APPS",
+     "description": "مساحتك في SABYOR APPS: ستظهر هنا التطبيقات التي تفعّلها أو تشتريها مع تفاصيل الوصول والتجديد عند توفر التراخيص.",
+     "ogTitle": "تطبيقاتي — SABYOR APPS",
+     "ogDescription": "تطبيقاتك واشتراكاتك في مكان واحد."
+    },
+    "title": "تطبيقاتي واشتراكاتي",
+    "lead": "ستظهر هنا التطبيقات التي تفعّلها أو تشتريها مع نوع الوصول وتاريخ التجديد.",
+    "empty": "لا توجد تطبيقات هنا بعد.",
+    "note": "الشراء والتراخيص غير مفتوحين بعد. يتوفر Product Scout اليوم من لوحة التاجر.",
+    "signin": "تسجيل الدخول",
+    "explore": "استكشف التطبيقات"
+   }
+  }
+ }
+}

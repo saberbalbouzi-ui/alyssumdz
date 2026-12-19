@@ -30,7 +30,11 @@ def rtl_fixups(page):
     body_ = re.sub(r"<option[^>]*>.*?</option>", lambda m: re.sub(r"</?bdi[^>]*>", "", m.group(0)), body_, flags=re.S)   # <option> لا يقبل وسوماً داخلية
     return head_ + "<body>" + body_
 
-def render_page(page, lang, ver, aver=None):
+def render_page(page, lang, ver, aver=None, apps_ver=None):
+    if page.get("apps"):                                       # SABYOR APPS: ترويسة وأصول خاصة، بلا حقن حساب التاجر
+        from .apps import render_apps_page
+        html_ = stamp_imgs(render_apps_page(page, lang, ver, apps_ver))
+        return rtl_fixups(html_) if lang == "ar" else html_
     c = content(lang); A = rel(lang, page)[0]
     body = "".join(SECTIONS[s](c, A, (page, lang)) if s in CTX_SECTIONS else SECTIONS[s](c, A) for s in page["sections"])
     html_ = (head(c, lang, ver, page) + header(c, lang, page) + body + footer(c, lang, page)).replace("JSVER", ver)
@@ -47,6 +51,8 @@ def build_site():
     ver = version(css, js)
     files = {"assets/css/site.css": css.encode("utf-8"), "assets/js/site.js": js.encode("utf-8")}
     reg = pages()
+    from .apps import asset_files as apps_files, asset_version as apps_asset_version
+    files.update(apps_files()); apps_ver = apps_asset_version()      # SABYOR APPS: css/js/صورة منفصلة (الصفحات الحالية لا تحملها)
     aver = None
     if ACCOUNT:                                               # M2–M4: صفحات الحساب + أصولها (العلم معطَّل افتراضياً ⇒ المخرج الحالي لا يتغيّر)
         from .account import asset_files, asset_version, render_account_page
@@ -54,7 +60,7 @@ def build_site():
     for page in reg:
         for lang in LANGS:
             d = page_dir(lang, page)
-            files[(d + "/" if d else "") + "index.html"] = render_page(page, lang, ver, aver).encode("utf-8")
+            files[(d + "/" if d else "") + "index.html"] = render_page(page, lang, ver, aver, apps_ver).encode("utf-8")
     if ACCOUNT:
         for page in ACCOUNT_PAGES:                            # noindex: لا تدخل seo-urls.txt
             for lang in LANGS:

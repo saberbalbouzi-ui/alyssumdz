@@ -1,0 +1,290 @@
+"""SABYOR APPS — مركز التطبيقات داخل منصة Sabyor: /apps ثم /apps/product-scout و/apps/account.
+المصدر الوحيد لقائمة التطبيقات: content/apps-catalog.json (محايد اللغة) + نصوص كل تطبيق في content/apps.json (ثلاث لغات).
+لا يغيّر مخرجات الصفحات الحالية: أصوله (css/js/صورة) ملفات منفصلة وأيقوناته في سبرايت خاص (a-…)."""
+import hashlib, json
+
+from .config import HERE, LANGS, content, page_dir, rel_to
+from .components import esc, em, ic, LOGO, SPRITE, brand_img, head, footer, rel
+
+_CAT = None
+_TXT = None
+
+def catalog():
+    global _CAT
+    if _CAT is None:
+        _CAT = json.load(open(HERE / "content" / "apps-catalog.json", encoding="utf-8"))
+    return _CAT
+
+def texts(lang):
+    global _TXT
+    if _TXT is None:
+        _TXT = json.load(open(HERE / "content" / "apps.json", encoding="utf-8"))
+    return _TXT[lang]
+
+# ───────── أيقونات (سبرايت خاص؛ المعرّفات a-…) ─────────
+def _p(*d):
+    return "".join(f'<path d="{x}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' for x in d)
+
+AICONS = {
+ "home": _p("M4 11l8-6.5 8 6.5v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"),
+ "grid": _p("M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z"),
+ "help": _p("M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z", "M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7", "M12 16.6v.1"),
+ "cube": _p("M12 3.5l7.5 4v9l-7.5 4-7.5-4v-9z", "M4.5 7.5L12 11.500l7.500-4M12 11.500v9"),
+ "search": _p("M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13z", "M15.300 15.300L20 20"),
+ "cart": _p("M3.500 4.500h2.300l2 10.200h9.500l1.800-7.200H6.700", "M9.500 19.300v.1M16.500 19.300v.1"),
+ "image": _p("M4.500 5.500h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z", "M3.800 16.500l4.700-4.700 3.500 3.500 2.500-2.500 5.700 5.700", "M15.500 9.500v.1"),
+ "megaphone": _p("M4 10v4h3l8 4V6L7 10z", "M18.500 9.500a3.500 3.500 0 0 1 0 5M7.500 14.500l1 4.500h2.500l-.8-3.500"),
+ "doc": _p("M7 3.500h7l4 4v13H7z", "M14 3.500v4h4M9.500 12h6M9.500 15.500h6"),
+ "chip": _p("M8 8h8v8H8z", "M10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4"),
+ "code": _p("M8.500 8l-4 4 4 4M15.500 8l4 4-4 4M13.500 6l-3 12"),
+ "star": _p("M12 4l2.400 5 5.400.7-4 3.800 1 5.400L12 16.200 7.200 18.900l1-5.400-4-3.800 5.400-.7z"),
+ "gear": _p("M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z", "M19 12l1.700-1-1.200-2.800-2 .3-1.400-1.400.300-2L13.600 3.500l-1 1.700h-2L9.600 3.500 6.800 4.700l.3 2-1.400 1.400-2-.3L2.500 10.600l1.700 1v2l-1.700 1 1.200 2.800 2-.3 1.400 1.400-.3 2 2.800 1.200 1-1.700h2l1 1.700 2.800-1.200-.3-2 1.400-1.400 2 .3 1.200-2.800-1.700-1z"),
+ "rocket": _p("M14 4.500c3 .2 5.300 2.500 5.500 5.500-2 3.500-5 6-8.500 7.500l-4.500-4.500C8 9.500 10.500 6.500 14 4.500z", "M15.500 8.500v.1M7.500 13.500c-2 .5-3 2.500-3 5 2.500 0 4.500-1 5-3", "M12 19l.5 3 3-2"),
+ "diamond": _p("M7 4.500h10l3.500 5L12 20 3.500 9.500z", "M3.500 9.500h17M9.500 4.500L8 9.500l4 10.500 4-10.500-1.500-5"),
+ "user": _p("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4.500 20c.6-3.600 3.500-5.500 7.500-5.500s6.900 1.900 7.500 5.500"),
+ "login": _p("M13.500 4.500h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-5", "M4 12h10M10.500 8L14.500 12l-4 4"),
+ "bag": _p("M5.500 8.500h13l-.9 11h-11.200z", "M9 8.500V7a3 3 0 0 1 6 0v1.500", "M9.500 12.500c.3 1.200 1.300 1.800 2.500 1.800s2.200-.6 2.500-1.800"),
+ "form": _p("M6 3.500h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z", "M8.500 8.500h7M8.500 12h7M8.500 15.500h4"),
+ "play": _p("M8.500 6.500v11l9-5.500z"),
+ "link": _p("M10 14a3.500 3.500 0 0 0 5 0l3-3a3.500 3.500 0 0 0-5-5l-.8.8", "M14 10a3.500 3.500 0 0 0-5 0l-3 3a3.500 3.500 0 0 0 5 5l.8-.8"),
+ "layers": _p("M12 4l8.500 4.500L12 13 3.500 8.500z", "M3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500"),
+ "bolt": _p("M13 3.500L5.500 13.500H11l-1 7 7.500-10H12z"),
+ "shield": _p("M12 3.500l7 2.800v5.400c0 4.200-2.900 7.300-7 8.800-4.100-1.500-7-4.600-7-8.800V6.300z", "M8.800 12.200l2.400 2.400 4-4.400"),
+ "box": _p("M4.500 8.500l7.500 4 7.500-4M12 12.500v8M4.500 8.500v8l7.500 4 7.500-4v-8L12 4.500z"),
+ "calc": _p("M6.500 3.500h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z", "M8.500 7.500h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1"),
+ "scale": _p("M12 4v16M7 20h10M5 7.500h14", "M5 7.500l-2.500 6a3 3 0 0 0 5 0zM19 7.500l-2.500 6a3 3 0 0 0 5 0z"),
+ "chart": _p("M4.500 19.500h15", "M7 16v-4.500M12 16V7.500M17 16v-7"),
+ "capture": _p("M4.500 9V5.500a1 1 0 0 1 1-1H9M15 4.500h3.500a1 1 0 0 1 1 1V9M19.500 15v3.500a1 1 0 0 1-1 1H15M9 19.500H5.500a1 1 0 0 1-1-1V15", "M12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"),
+ "ai": _p("M10.500 5l1.300 3.700L15.500 10l-3.700 1.300L10.500 15l-1.300-3.700L5.500 10l3.700-1.300z", "M17.500 13l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"),
+ "globe": _p("M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17z", "M3.800 12h16.400M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"),
+ "chev": _p("M6 9.500l6 6 6-6"),
+ "arrow": _p("M5 12h14M13 6l6 6-6 6"),
+ "check": _p("M5 12.500l4.500 4.500L19 7.500"),
+ "clock": _p("M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17z", "M12 7.500V12l3 2"),
+ "menu": _p("M4 8h16M4 16h16"),
+ "x": _p("M6 6l12 12M18 6L6 18"),
+}
+ASPRITE = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
+           + "".join(f'<symbol id="a-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in AICONS.items()) + '</defs></svg>')
+
+def ai(name, cls="ai"):
+    return f'<svg class="{cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#a-{name}"/></svg>'
+
+# ───────── أصول الصفحات ─────────
+def _assets():
+    return {"assets/css/apps.css": ("css", "apps.css"), "assets/js/apps.js": ("js", "apps.js"),
+            "assets/img/apps/scout-ar.webp": ("img/apps", "scout-ar.webp")}
+
+def asset_files():
+    return {out: (HERE / d / f).read_bytes() for out, (d, f) in _assets().items()}
+
+def asset_version():
+    h = hashlib.md5()
+    for out in sorted(_assets()):
+        d, f = _assets()[out]; h.update((HERE / d / f).read_bytes())
+    return h.hexdigest()[:8]
+
+# ───────── روابط ─────────
+def link(lang, page, target):
+    """رابط نسبي من صفحة إلى معرّف صفحة، أو مسار «معرّف#مرساة» لصفحة موجودة."""
+    pid, _, frag = target.partition("#")
+    return rel_to(lang, pid, page) + ("#" + frag if frag else "")
+
+def _app_href(lang, page, a):
+    if a.get("page"): return link(lang, page, a["page"])
+    if a.get("href"): return link(lang, page, a["href"])
+    return ""
+
+# ───────── الترويسة ─────────
+LANG_NAMES = {"en": "English", "fr": "Français", "ar": "العربية"}
+
+def apps_header(c, lang, page, active):
+    T = c["apps"]; N = T["nav"]; A, L = rel(lang, page)
+    home = link(lang, page, "apps"); hub = lambda frag: home + "#" + frag
+    items = [("home", "home", home, N["home"], "home"), ("explore", "grid", hub("apps"), N["explore"], "explore"),
+             ("cats", "grid", hub("cats"), N["cats"], "cats"), ("how", "help", hub("how"), N["how"], "how"),
+             ("mine", "cube", link(lang, page, "apps_account"), N["mine"], "mine")]
+    icons = {"home": "home", "explore": "search", "cats": "grid", "how": "help", "mine": "cube"}
+    def a(it, cls=""):
+        k, _, href, label, _k = it
+        cur = ' aria-current="page"' if k == active else ""
+        return f'<a href="{href}"{cur}>{ai(icons[k])}<span>{esc(label)}</span></a>'
+    nav = "".join(a(it) for it in items)
+    login, register = link(lang, page, "login"), link(lang, page, "register")
+    cur = LANG_NAMES[lang]
+    langs = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else "") + f'><b>{l.upper()}</b><span>{LANG_NAMES[l]}</span></a>' for l in LANGS)
+    panel_nav = "".join(f'<a href="{it[2]}">{esc(it[3])}{ai("arrow","arr")}</a>' for it in items)
+    return f'''<body>
+{SPRITE}{ASPRITE}
+<a class="skip" href="#main">{esc(c["ui"]["skip"])}</a>
+<header class="hdr a-hdr" id="hdr"><div class="wrap in">
+<a class="logo a-logo" href="{home}" aria-label="{esc(N["logo"])}">{brand_img(A)}<span class="a-tag">APPS</span></a>
+<nav class="nav a-nav" aria-label="{esc(N["aria"])}">{nav}</nav>
+<div class="actions"><details class="a-lang"><summary aria-label="{esc(c["ui"]["langLabel"])}">{ai("globe")}<b>{lang.upper()}</b>{ai("chev","chev")}</summary><div class="a-lang-m" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{langs}</div></details>
+<a class="btn sm a-in" href="{login}">{esc(N["signin"])}{ai("login")}</a><a class="btn primary sm a-up" href="{register}">{ai("user")}{esc(N["signup"])}</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
+</div></header>
+<div class="panel a-panel" id="panel" aria-hidden="true"><nav aria-label="{esc(N["aria"])}">{panel_nav}</nav><div class="a-pbtn"><a class="btn" href="{login}">{esc(N["signin"])}{ai("login")}</a><a class="btn primary" href="{register}">{ai("user")}{esc(N["signup"])}</a></div></div>
+<main id="main" class="a-main">'''
+
+# ───────── بطاقة التطبيق (مكوّن موحّد) ─────────
+def app_card(c, lang, page, a):
+    T = c["apps"]; it = T["items"][a["id"]]; st = a["status"]
+    href = _app_href(lang, page, a)
+    live = bool(href) and st != "soon"
+    badge = f'<span class="a-badge s-{st}">{esc(T["status"][st])}{ai("check" if st != "soon" else "clock")}</span>'
+    if live:
+        label = T["act"]["details"] if a.get("featured_cta") or a.get("page") else T["act"]["more"]
+        cta = f'<a class="btn sm {"primary" if a.get("page") else ""}" href="{href}" aria-label="{esc(label)} — {esc(it["name"])}">{ai("arrow","arr")}{esc(label)}</a>'
+    else:
+        cta = f'<span class="btn sm a-off" role="text">{esc(T["act"]["soon"])}</span>'
+    hi = " is-hi" if a.get("page") else ""
+    return (f'<article class="a-card{hi}" data-cat="{a["cat"]}" data-app="{a["id"]}"><div class="a-card-top"><span class="a-ico t-{a["tone"]}">{ai(a["icon"])}</span>'
+            f'<div class="a-card-id"><h3>{esc(it["name"])}</h3><p class="a-sub">{esc(it["tag"])}</p></div>{badge}</div>'
+            f'<p class="a-desc">{esc(it["desc"])}</p>{cta}</article>')
+
+# ───────── أقسام الرئيسية ─────────
+def _tiles():
+    return ('<span class="a-tile a-t1 t-orange" aria-hidden="true">' + ai("cart") + '</span><span class="a-tile a-t2 t-purple" aria-hidden="true">' + ai("ai") +
+            '</span><span class="a-tile a-t3 t-teal" aria-hidden="true">' + ai("image") + '</span><span class="a-tile a-t4 t-green" aria-hidden="true">' + ai("chart") + '</span>')
+
+SWOOSH = ('<svg class="a-swoosh" viewBox="0 0 640 320" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="a-sw" x1="0" x2="1">'
+          '<stop offset="0" stop-color="#c9ff2f" stop-opacity="0"/><stop offset=".45" stop-color="#c9ff2f" stop-opacity=".9"/><stop offset="1" stop-color="#c9ff2f" stop-opacity="0"/></linearGradient></defs>'
+          '<path d="M10 250C150 300 330 300 470 230S620 90 632 40" fill="none" stroke="url(#a-sw)" stroke-width="3" stroke-linecap="round"/>'
+          '<path d="M30 270C170 318 350 312 490 244S626 120 636 70" fill="none" stroke="url(#a-sw)" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>')
+
+def _scout_img(A, alt, eager=False):
+    h = hashlib.md5((HERE / "img/apps/scout-ar.webp").read_bytes()).hexdigest()[:8]
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    return f'<img src="{A}img/apps/scout-ar.webp?v={h}" width="1400" height="873" alt="{esc(alt)}" {load}>'
+
+def s_hero(c, A):
+    H = c["apps"]["pages"]["home"]["hero"]; link_apps = "#apps"
+    return f'''<section class="a-hero" id="top" aria-labelledby="h-hero"><div class="wrap a-hero-in">
+<div class="a-hero-txt"><span class="a-pill rv">{esc(H["badge"])}</span><h1 class="h1 a-h1 rv" id="h-hero" style="--d:.05s">{em(H["title"])}</h1><p class="lead rv" style="--d:.1s">{esc(H["lead"])}</p>
+<div class="a-cta rv" style="--d:.15s"><a class="btn primary" href="{link_apps}">{ai("grid")}{esc(H["cta1"])}</a><a class="btn" href="#how">{ai("play")}{esc(H["cta2"])}</a></div></div>
+<div class="a-vis rv" style="--d:.12s">{SWOOSH}<div class="a-lap"><div class="a-lap-scr">{_scout_img(A, H["alt"], True)}</div><div class="a-lap-base" aria-hidden="true"></div></div>{_tiles()}</div>
+</div></section>'''
+
+def s_cats(c, A):
+    T = c["apps"]; cat = catalog()
+    first = cat["categories"][0]
+    items = "".join(f'<li><button type="button" class="a-cat{" on" if k == first else ""}" data-cat="{k}" aria-pressed="false">{ai(ic_)}<span>{esc(T["cats"][k])}</span></button></li>'
+                    for k, ic_ in zip(cat["categories"], ["search", "cart", "image", "megaphone", "doc", "chip", "code"]))
+    return f'<section class="a-cats" id="cats" aria-label="{esc(T["pages"]["home"]["catsTitle"])}"><div class="wrap"><ul class="a-cat-row">{items}</ul></div></section>'
+
+def s_featured(c, A, ctx):
+    page, lang = ctx
+    T = c["apps"]; F = T["pages"]["home"]["feat"]
+    cards = "".join(app_card(c, lang, page, a) for a in catalog()["apps"] if a.get("featured"))
+    return f'''<section class="a-feat" id="apps" aria-labelledby="h-feat"><div class="wrap"><div class="a-feat-head"><h2 class="a-h2" id="h-feat">{ai("star")}<span data-title data-all="{esc(F["title"])}" data-one="{esc(F["filter"])}">{esc(F["title"])}</span></h2>
+<a class="btn sm" href="#apps" data-reset>{ai("arrow","arr")}{esc(F["all"])}</a></div><div class="a-grid" data-grid>{cards}</div><p class="a-empty" data-empty hidden>{esc(F["empty"])}</p></div></section>'''
+
+def s_how(c, A):
+    H = c["apps"]["pages"]["home"]; icons = ["grid", "cart", "rocket"]
+    steps = "".join(f'<li><span class="a-n">{i + 1}</span><span class="a-sico">{ai(icons[i])}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for i, s in enumerate(H["how"]["steps"]))
+    icw = ["layers", "bolt", "star", "link"]
+    why = "".join(f'<li><span class="a-wico">{ai(icw[i])}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for i, s in enumerate(H["why"]["items"]))
+    return f'''<section class="a-duo" id="how" aria-label="{esc(H["how"]["title"])}"><div class="wrap a-duo-in">
+<div class="a-panelbox" id="how-box"><h2 class="a-h2">{ai("gear")}{esc(H["how"]["title"])}</h2><ol class="a-steps">{steps}</ol></div>
+<div class="a-panelbox" id="why"><h2 class="a-h2">{ai("diamond")}{esc(H["why"]["title"])}</h2><ul class="a-why">{why}</ul></div></div></section>'''
+
+def _cta_art():
+    return f'<div class="a-cta-art" aria-hidden="true"><span class="a-box">{LOGO}</span><span class="a-tile a-c1 t-orange">{ai("cart")}</span><span class="a-tile a-c2 t-purple">{ai("ai")}</span><span class="a-tile a-c3 t-teal">{ai("image")}</span><span class="a-tile a-c4 t-green">{ai("chart")}</span></div>'
+
+def s_cta(c, A):
+    C = c["apps"]["pages"]["home"]["cta"]
+    return f'''<section class="a-ctas" aria-labelledby="h-cta"><div class="wrap"><div class="a-ctabox"><div class="a-ctatxt"><h2 class="a-h2 big" id="h-cta">{esc(C["title"])}</h2><p class="lead">{esc(C["text"])}</p></div>
+<a class="btn primary a-ctabtn" href="#apps">{esc(C["btn"])}{ai("arrow","arr")}</a>{_cta_art()}</div></div></section>'''
+
+# ───────── صفحة Product Scout ─────────
+def _head(eyebrow, title, lead="", hid=None):
+    return f'<div class="a-sh"><p class="a-eyebrow">{esc(eyebrow)}</p><h2 class="a-h2 big"' + (f' id="{hid}"' if hid else "") + f'>{em(title)}</h2>' + (f'<p class="lead">{esc(lead)}</p>' if lead else "") + '</div>'
+
+def sc_hero(c, A, ctx):
+    page, lang = ctx
+    S = c["apps"]["pages"]["scout"]; H = S["hero"]; it = c["apps"]["items"]["product-scout"]
+    return f'''<section class="a-hero a-shero" id="top" aria-labelledby="h-sc"><div class="wrap a-hero-in">
+<div class="a-hero-txt"><nav class="a-crumb" aria-label="{esc(S["crumb"])}"><a href="{link(lang, page, "apps")}#apps">{ai("arrow","back")}{esc(S["crumb"])}</a></nav>
+<span class="a-pill rv">{esc(H["badge"])}</span><h1 class="h1 a-h1 rv" id="h-sc" style="--d:.05s">{em(H["title"])}</h1><p class="a-sub2 rv" style="--d:.08s">{esc(it["tag"])}</p><p class="lead rv" style="--d:.1s">{esc(H["lead"])}</p>
+<div class="a-cta rv" style="--d:.15s"><a class="btn primary" href="{link(lang, page, "login")}">{ai("login")}{esc(H["cta1"])}</a><a class="btn" href="#how">{ai("play")}{esc(H["cta2"])}</a></div></div>
+<figure class="a-shot rv" style="--d:.12s"><div class="a-frame">{_scout_img(A, H["alt"], True)}</div></figure></div></section>'''
+
+def sc_problem(c, A):
+    P = c["apps"]["pages"]["scout"]["problem"]
+    pts = "".join(f'<li><span class="a-n sm">{i + 1}</span><h3>{esc(p["t"])}</h3><p>{esc(p["d"])}</p></li>' for i, p in enumerate(P["points"]))
+    return f'<section class="a-sec" id="problem" aria-labelledby="h-pr"><div class="wrap">{_head(P["eyebrow"], P["title"], P["lead"], "h-pr")}<ul class="a-cols">{pts}</ul></div></section>'
+
+def sc_how(c, A):
+    P = c["apps"]["pages"]["scout"]["how"]; icons = ["grid", "calc", "rocket"]
+    st = "".join(f'<li><span class="a-n">{i + 1}</span><span class="a-sico">{ai(icons[i])}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for i, s in enumerate(P["steps"]))
+    return f'<section class="a-sec alt" id="how" aria-labelledby="h-hw"><div class="wrap">{_head(P["eyebrow"], P["title"], "", "h-hw")}<ol class="a-steps wide">{st}</ol></div></section>'
+
+def sc_features(c, A):
+    P = c["apps"]["pages"]["scout"]["features"]
+    it = "".join(f'<li><span class="a-wico">{ai(f["icon"])}</span><h3>{esc(f["t"])}</h3><p>{esc(f["d"])}</p></li>' for f in P["items"])
+    return f'<section class="a-sec" id="features" aria-labelledby="h-ft"><div class="wrap">{_head(P["eyebrow"], P["title"], "", "h-ft")}<ul class="a-feats">{it}</ul></div></section>'
+
+def sc_shots(c, A):
+    P = c["apps"]["pages"]["scout"]["shots"]
+    return f'''<section class="a-sec alt" id="shots" aria-labelledby="h-sh"><div class="wrap">{_head(P["eyebrow"], P["title"], P["lead"], "h-sh")}
+<figure class="a-big"><div class="a-frame">{_scout_img(A, P["alt"])}</div><figcaption>{esc(P["cap"])}</figcaption></figure></div></section>'''
+
+def sc_use(c, A):
+    P = c["apps"]["pages"]["scout"]["use"]
+    st = "".join(f'<li><span class="a-n">{i + 1}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for i, s in enumerate(P["steps"]))
+    return f'<section class="a-sec" id="use" aria-labelledby="h-us"><div class="wrap">{_head(P["eyebrow"], P["title"], "", "h-us")}<ol class="a-steps wide four">{st}</ol></div></section>'
+
+def sc_access(c, A):
+    P = c["apps"]["pages"]["scout"]["access"]
+    now = "".join(f'<li>{ai("check")}<span>{esc(x)}</span></li>' for x in P["nowItems"])
+    soon = "".join(f'<li>{ai("clock")}<span>{esc(x)}</span></li>' for x in P["soonItems"])
+    return f'''<section class="a-sec alt" id="access" aria-labelledby="h-ac"><div class="wrap">{_head(P["eyebrow"], P["title"], P["lead"], "h-ac")}
+<div class="a-two"><div class="a-list yes"><h3>{esc(P["now"])}</h3><ul>{now}</ul></div><div class="a-list soon"><h3>{esc(P["soon"])}</h3><ul>{soon}</ul></div></div>
+<div class="a-price"><h3>{esc(P["priceTitle"])}</h3><p>{esc(P["price"])}</p></div></div></section>'''
+
+def sc_faq(c, A):
+    P = c["apps"]["pages"]["scout"]["faq"]
+    it = "".join(f'<details class="a-q"><summary>{esc(q["q"])}{ai("chev","chev")}</summary><p>{esc(q["a"])}</p></details>' for q in P["items"])
+    return f'<section class="a-sec" id="faq" aria-labelledby="h-fq"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], "", "h-fq")}<div class="a-faq">{it}</div></div></section>'
+
+def sc_cta(c, A, ctx):
+    page, lang = ctx
+    P = c["apps"]["pages"]["scout"]["cta"]
+    return f'''<section class="a-ctas" aria-labelledby="h-sc-cta"><div class="wrap"><div class="a-ctabox"><div class="a-ctatxt"><h2 class="a-h2 big" id="h-sc-cta">{esc(P["title"])}</h2><p class="lead">{esc(P["text"])}</p>
+</div><div class="a-cta a-ctabtn"><a class="btn primary" href="{link(lang, page, "login")}">{esc(P["btn"])}{ai("arrow","arr")}</a><a class="btn" href="{link(lang, page, "apps")}#apps">{esc(P["back"])}</a></div>{_cta_art()}</div></div></section>'''
+
+# ───────── تطبيقاتي ─────────
+def acc_main(c, A, ctx):
+    page, lang = ctx
+    P = c["apps"]["pages"]["account"]
+    return f'''<section class="a-sec a-acc" id="top" aria-labelledby="h-acc"><div class="wrap a-narrow"><h1 class="h1 a-h1" id="h-acc">{esc(P["title"])}</h1><p class="lead">{esc(P["lead"])}</p>
+<div class="a-empty-box">{ai("cube","big")}<p>{esc(P["empty"])}</p><p class="muted">{esc(P["note"])}</p>
+<div class="a-cta"><a class="btn primary" href="{link(lang, page, "login")}">{ai("login")}{esc(P["signin"])}</a><a class="btn" href="{link(lang, page, "apps")}#apps">{esc(P["explore"])}</a></div></div></div></section>'''
+
+APPS_SECTIONS = {"apps_hero": s_hero, "apps_cats": s_cats, "apps_featured": s_featured, "apps_how": s_how, "apps_cta": s_cta,
+                 "scout_hero": sc_hero, "scout_problem": sc_problem, "scout_how": sc_how, "scout_features": sc_features, "scout_shots": sc_shots,
+                 "scout_use": sc_use, "scout_access": sc_access, "scout_faq": sc_faq, "scout_cta": sc_cta, "apps_account": acc_main}
+CTX = {"apps_featured", "scout_hero", "scout_cta", "apps_account"}
+
+def validate():
+    """اتساق الكتالوج مع النصوص (3 لغات) والصفحات: يُستدعى من الاختبار."""
+    cat = catalog(); ids = [a["id"] for a in cat["apps"]]
+    assert len(ids) == len(set(ids))
+    for l in LANGS:
+        T = texts(l)
+        assert set(T["items"]) == set(ids), (l, "items")
+        assert set(T["cats"]) == set(cat["categories"]), (l, "cats")
+        for a in cat["apps"]:
+            assert a["cat"] in cat["categories"] and a["status"] in T["status"], a["id"]
+
+def render_apps_page(page, lang, ver, aver):
+    c = dict(content(lang)); c["apps"] = texts(lang)
+    kind = page["apps"]
+    active = {"home": "explore", "scout": "explore", "account": "mine"}[kind]
+    A = rel(lang, page)[0]
+    body = "".join(APPS_SECTIONS[s](c, A, (page, lang)) if s in CTX else APPS_SECTIONS[s](c, A) for s in page["sections"])
+    h = head(c, lang, ver, page).replace("</head>", f'<link rel="stylesheet" href="{A}css/apps.css?v={aver}">\n</head>', 1)
+    html_ = h + apps_header(c, lang, page, active) + body + footer(c, lang, page)
+    html_ = html_.replace("JSVER", ver).replace("</body>", f'<script src="{A}js/apps.js?v={aver}" defer></script>\n</body>', 1)
+    return html_

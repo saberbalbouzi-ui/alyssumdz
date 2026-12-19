@@ -4,13 +4,70 @@
       "id": "home",
       "path": "",
       "indexable": true,
-      "sections": ["hero", "platform", "services", "work", "approach", "why", "faq", "contact"]
+      "sections": [
+        "hero",
+        "platform",
+        "services",
+        "work",
+        "approach",
+        "why",
+        "faq",
+        "contact"
+      ]
     },
     {
       "id": "ecommerce",
       "path": "ecommerce",
       "indexable": true,
-      "sections": ["ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"]
+      "sections": [
+        "ecom_hero",
+        "ecom_landing",
+        "ecom_order",
+        "ecom_builder",
+        "ecom_tools",
+        "ecom_more",
+        "ecom_how",
+        "ecom_cta"
+      ]
+    },
+    {
+      "id": "apps",
+      "path": "apps",
+      "indexable": true,
+      "apps": "home",
+      "sections": [
+        "apps_hero",
+        "apps_cats",
+        "apps_featured",
+        "apps_how",
+        "apps_cta"
+      ]
+    },
+    {
+      "id": "apps_scout",
+      "path": "apps/product-scout",
+      "indexable": true,
+      "apps": "scout",
+      "sections": [
+        "scout_hero",
+        "scout_problem",
+        "scout_how",
+        "scout_features",
+        "scout_shots",
+        "scout_use",
+        "scout_access",
+        "scout_faq",
+        "scout_cta"
+      ]
+    },
+    {
+      "id": "apps_account",
+      "path": "apps/account",
+      "indexable": false,
+      "apps": "account",
+      "sections": [
+        "apps_account"
+      ]
     }
   ]
 }

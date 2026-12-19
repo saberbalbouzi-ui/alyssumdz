@@ -130,7 +130,8 @@
     ["fulfilment", "05", "clip", SBD.T("تنفيذ الخدمات"), SBD.T("مراحل التنفيذ، توزيع المهام، التسليم والمراجعة.")],
     ["ai", "06", "chip", SBD.T("الذكاء الاصطناعي والتكاملات"), SBD.T("إعداد مزودي الذكاء الاصطناعي، مفاتيح API، حدود الاستخدام والتكلفة.")],
     ["notices", "07", "bell", SBD.T("الإشعارات والتواصل"), SBD.T("قنوات الإشعار، قوالب الرسائل، وسياسات الإرسال.")],
-    ["security", "08", "shield", SBD.T("الأمان والصلاحيات"), SBD.T("سياسات الدخول، الأدوار، الصلاحيات، الجلسات وسجل التدقيق.")]
+    ["security", "08", "shield", SBD.T("الأمان والصلاحيات"), SBD.T("سياسات الدخول، الأدوار، الصلاحيات، الجلسات وسجل التدقيق.")],
+    ["apps", "09", "grid", SBD.T("SABYOR Apps"), SBD.T("كتالوج التطبيقات والأدوات المعروضة في مركز SABYOR APPS: أسماؤها وتصنيفاتها وحالاتها وصفحاتها.")]
   ];
   /* روابط قديمة (تبويبات سابقة) تُحوَّل إلى الأقسام الجديدة */
   var OLD = { limits: "general", lifecycle: "plans", notifications: "notices" };
@@ -311,6 +312,7 @@
       if (sec === "ai") return o + cAi(s2);
       if (sec === "notices") return o + cNotices(cWarn() + cContact());
       if (sec === "security") return o + cSecurity(x.admins, cOps());
+      if (sec === "apps") return o + cApps();
       return o;
     }
   };
@@ -577,6 +579,24 @@
       '<button class="pgb" type="button" data-a="cat-pg" data-v="' + (CS.page + 1) + '" aria-label="' + esc(t("التالي")) + '"' + (CS.page >= pages ? " disabled" : "") + ">" + SBD.icon("down", "ic pgl") + "</button>";
     return (sl.length ? '<div class="sgrid">' + sl.map(function (s) { return catCard(s, cd); }).join("") + "</div>" : '<div class="empty">' + esc(t("لا خدمات مطابقة")) + "</div>") +
       '<div class="spg"><label class="per"><select data-cs="per" aria-label="' + esc(t("عدد الخدمات في الصفحة")) + '">' + PERS.map(function (n) { return '<option value="' + n + '"' + (n === CS.per ? " selected" : "") + ">" + esc(t("{n} في الصفحة", { n: SBD.num(n) })) + "</option>"; }).join("") + "</select></label><span class=\"mut\">" + esc(t("عرض {a} من {n} خدمة", { a: SBD.num(sl.length), n: SBD.num(all.length) })) + '</span><nav class="pgs" aria-label="' + esc(t("الصفحات")) + '">' + pg + "</nav></div>";
+  }
+  /* ───── SABYOR Apps: عرض للقراءة فقط لكتالوج مركز التطبيقات (المصدر الوحيد يُبنى منه الموقع العام؛ لا نسخة ثانية هنا) ───── */
+  function cApps() {
+    var t = SBD.t, esc = SBD.esc, D = window.SBD_APPS || { cats: [], apps: [], tx: {} }, L = SBD.lang(), tx = D.tx[L] || D.tx.en || { cats: {}, status: {}, items: {} };
+    var pre = L === "en" ? "../" : "../" + L + "/", hub = pre + "apps/";
+    var n = D.apps.length, av = D.apps.filter(function (a) { return a.status === "available"; }).length, so = D.apps.filter(function (a) { return a.status === "soon"; }).length;
+    var st = function (ic, v, l) { return '<div class="cst"><span class="sic">' + SBD.icon(ic) + "</span><div><small>" + esc(t(l)) + "</small><b>" + SBD.num(v) + "</b></div></div>"; };
+    var stats = '<div class="cstats">' + st("grid", n, SBD.T("إجمالي التطبيقات")) + st("check", av, SBD.T("تطبيقات متاحة")) + st("clock", so, SBD.T("تطبيقات قريباً")) + st("layers", D.cats.length, SBD.T("تصنيفات التطبيقات")) + "</div>";
+    var href = function (a) { return a.page === "apps_scout" ? hub + "product-scout/" : a.href ? pre + a.href.replace("#", "/#").replace("/#", "#") : ""; };
+    var rows = D.apps.map(function (a) {
+      var it = (tx.items || {})[a.id] || { name: a.id, tag: "" }, h = href(a), cls = a.status === "available" ? "ok" : a.status === "beta" ? "warn" : "";
+      return "<tr><td class=\"b\">" + esc(it.name) + "<small class=\"mut blk\">" + esc(it.tag) + "</small></td><td>" + esc((tx.cats || {})[a.cat] || a.cat) + "</td><td>" + SBD.pill((tx.status || {})[a.status] || a.status, cls) + "</td><td>" +
+        (h ? '<a class="btn g sm" href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(t("فتح الصفحة")) + "</a>" : "—") + "</td></tr>";
+    }).join("");
+    var tbl = '<div class="tw"><table class="mx"><thead><tr><th>' + esc(t("التطبيق")) + "</th><th>" + esc(t("التصنيف")) + "</th><th>" + esc(t("الحالة")) + "</th><th>" + esc(t("الصفحة")) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+    var open = '<div class="act"><a class="btn" href="' + esc(hub) + '" target="_blank" rel="noopener">' + SBD.icon("globe") + "<span>" + esc(t("فتح مركز SABYOR APPS")) + "</span></a></div>";
+    return stats + SBD.card(t("تطبيقات المركز ({n})", { n: SBD.num(n) }), "grid", tbl + open) +
+      SBD.note("<b>" + esc(t("للقراءة فقط:")) + "</b> " + esc(t("المركز يقرأ قائمة التطبيقات من مصدر واحد، ولا توجد نسخة ثانية تُعدَّل هنا. لا مدفوعات ولا تراخيص ولا حسابات مستخدمين في المركز بعد؛ تُضاف أسعار التطبيقات وخيارات الشراء عند اعتمادها.")));
   }
   function cCatalog() {
     var t = SBD.t, esc = SBD.esc, cd = catData(), on = cd.services.filter(function (s) { return s.active; }).length, cnt = {};
