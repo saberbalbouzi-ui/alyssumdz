@@ -1,0 +1,106 @@
+{
+ "counts": {
+  "calc": 4050,
+  "cmp": 162,
+  "parcel": 6,
+  "card": 21
+ },
+ "sha": {
+  "calc": "f41d8ec2e778e3a8a3fc072d05e09bbeb20f99c7cd1365ac5096c04f4f017509",
+  "cmp": "921a76448edf66f86af40643b5d4631c12354bdb15837be610ad135d7212a1ef",
+  "parcel": "4b96f2890729796cee257fadb34ffae02f7a2bc9bc9815666c5dc4768d2c66fa",
+  "ad": "b83bb1df21cc214ada02f0396f47c491b615ee8195c7f8d392205efd93c9cb04",
+  "csv": "edf5f76635e11331f2d1615adfe84cf8a3069a1cd77f586c6ea0ac3b12d20180",
+  "card": "2dc97c35c30e207ca057f03bc5f154f53f2fc721bddc8cedb53c3775d88956f2"
+ },
+ "sample": [
+  {
+   "market": "FR",
+   "ship": "porsay",
+   "buy": 0,
+   "landed": 8000,
+   "profit": -8000,
+   "verdict": "stop"
+  },
+  {
+   "market": "FR",
+   "ship": "porsay",
+   "buy": 84,
+   "landed": 32212.79,
+   "profit": 8787.21,
+   "verdict": "stop"
+  },
+  {
+   "market": "FR",
+   "ship": "carrier",
+   "buy": 900,
+   "landed": 261422.75,
+   "profit": -179422.75,
+   "verdict": "stop"
+  },
+  {
+   "market": "FR",
+   "ship": "custom",
+   "buy": 84,
+   "landed": 25912.79,
+   "profit": -25912.79,
+   "verdict": "stop"
+  },
+  {
+   "market": "UAE",
+   "ship": "cargo",
+   "buy": 389,
+   "landed": 28849.709,
+   "profit": 12150.291000000001,
+   "verdict": "caution"
+  },
+  {
+   "market": "UAE",
+   "ship": "traveler",
+   "buy": 12.5,
+   "landed": 2798.5125,
+   "profit": 79201.4875,
+   "verdict": "stop"
+  },
+  {
+   "market": "UAE",
+   "ship": "custom",
+   "buy": 389,
+   "landed": 27389.56,
+   "profit": -27389.56,
+   "verdict": "stop"
+  },
+  {
+   "market": "CN",
+   "ship": "free",
+   "buy": 0,
+   "landed": 500,
+   "profit": 40500,
+   "verdict": "stop"
+  },
+  {
+   "market": "CN",
+   "ship": "paid",
+   "buy": 163,
+   "landed": 43980.65,
+   "profit": 38019.35,
+   "verdict": "stop"
+  },
+  {
+   "market": "CN",
+   "ship": "custom",
+   "buy": 0,
+   "landed": 1700,
+   "profit": -1700,
+   "verdict": "stop"
+  },
+  {
+   "market": "CN",
+   "ship": "custom",
+   "buy": 84,
+   "landed": 23869.7,
+   "profit": 17130.3,
+   "verdict": "caution"
+  }
+ ]
+}

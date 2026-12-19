@@ -37,6 +37,8 @@ const ALLOW: [string, RegExp][] = [
   ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts)$/],
   ["PUT", /^\/v1\/sourcing\/config$/],
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
+  ["GET", /^\/v1\/deals\/(affiliate|suppliers)$/],
+  ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
   ["PUT", /^\/v1\/ads\/accounts$/],
   ["POST", /^\/v1\/ads\/accounts\/\d{1,12}\/(sync|pause)$/],
