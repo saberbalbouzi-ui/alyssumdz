@@ -6,7 +6,7 @@ const { chromium, devices } = require("playwright");
   await p.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "[]" }));
   await p.addInitScript(() => { try { localStorage.setItem("alyssum_admin_on", "1"); localStorage.setItem("au_dismiss", "99"); localStorage.setItem("admin_theme", "dark"); } catch (e) { } });
   p.on("pageerror", e => console.log("pageerror", String(e).slice(0, 160)));
-  p.on("dialog", d => d.accept());
+  p.on("dialog", d => { console.log("✗ نافذة المتصفح الأصلية ظهرت: " + d.type()); d.accept(); });
   await p.goto("http://localhost:8765/admin.html", { waitUntil: "commit" }); await p.waitForTimeout(7000);
   const r = await p.evaluate(async () => {
     document.getElementById("app").classList.remove("hidden"); document.dispatchEvent(new Event("pointerdown")); await new Promise(r => setTimeout(r, 4000));
@@ -34,7 +34,7 @@ const { chromium, devices } = require("playwright");
     /* سجّل scrollY وموضع النوافذ كل 40ms */
     const samples = []; let run = true; const t0 = Date.now();
     (async () => { while (run) { const m = document.querySelector("#notice-modal-bg.open .modal"); const tt = document.getElementById("toast2"); samples.push({ t: Date.now() - t0, y: Math.round(window.scrollY), m: m ? Math.round(m.getBoundingClientRect().top) : null, tt: tt ? tt.textContent.slice(0,20) : "", h: document.documentElement.scrollHeight }); await sl(40); } })();
-    let rc = 0, rcLoop = 0; const ro = Admin.renderOrders; Admin.renderOrders = function () { rc++; if (Admin._bulkBusy) rcLoop++; return ro.apply(this, arguments); }; Admin._pvDelay = 400; Admin._pvDelay2 = 900; const btn = document.querySelector('#op-bulk [data-b="send"]'); out.btn = !!btn; btn.click();
+    let rc = 0, rcLoop = 0; const ro = Admin.renderOrders; Admin.renderOrders = function () { rc++; if (Admin._bulkBusy) rcLoop++; return ro.apply(this, arguments); }; Admin._pvDelay = 400; Admin._pvDelay2 = 900; const btn = document.querySelector('#op-bulk [data-b="send"]'); out.btn = !!btn; btn.click(); await sl(300); { const okb = document.querySelector("#ask-modal-bg .action-bar button"); out.modal = !!okb; if (okb) okb.click(); }
     await sl(7000); out.renders = rc; out.rcLoop = rcLoop; out.rowsAfter = document.querySelectorAll("#orders-table tr").length; out.filtAfter = Admin.getFilteredOrders().length; out.trk = Admin.orders.slice(0,5).map(o => String(Admin.trackingOf(o) && Admin.trackingOf(o).tracking)); run = false; await sl(100);
     out.reqs = reqs.slice(0, 40); out.sent = Admin.orders.filter(o => /WS-ALY/.test(o.note || "")).length;
     const ys = samples.map(s => s.y); out.minY = Math.min(...ys); out.maxY = Math.max(...ys); out.jumps = samples.filter((s, i) => i && Math.abs(s.y - samples[i - 1].y) > 30).map(s => s.t + "ms y=" + s.y).slice(0, 15);

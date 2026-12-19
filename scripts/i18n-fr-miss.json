@@ -3490,5 +3490,11 @@
  "لا إعلانات مطابقة؛ جرّب كلمات أخرى": "Aucune annonce correspondante ; essayez d'autres mots-clés",
  "تعذّر فحص السوق الآن؛ سيُعاد لاحقاً": "Vérification du marché impossible pour le moment ; elle sera relancée plus tard",
  "أُرسل المنتج للفاحص؛ أكمل بيانات البائع": "Produit envoyé au testeur ; complétez les données du vendeur",
- "على الهاتف: متصفحات الهاتف لا تدعم الإضافات غالباً؛ استعمل «استخراج بيانات المنتج» أدناه (لقطة شاشة أو لصق نص الصفحة).": "Sur téléphone : les navigateurs mobiles ne prennent généralement pas en charge les extensions ; utilisez « Extraire les données du produit » ci-dessous (capture d'écran ou texte de la page collé)."
+ "على الهاتف: متصفحات الهاتف لا تدعم الإضافات غالباً؛ استعمل «استخراج بيانات المنتج» أدناه (لقطة شاشة أو لصق نص الصفحة).": "Sur téléphone : les navigateurs mobiles ne prennent généralement pas en charge les extensions ; utilisez « Extraire les données du produit » ci-dessous (capture d'écran ou texte de la page collé).",
+ "يُرسل كل طلب إلى شركته المحدَّدة بالتتابع.": "Chaque commande est envoyée à sa société désignée, l'une après l'autre.",
+ "يمكنك إعادة إدراجها من «🗑 سلة المهملات» في الطلبات.": "Vous pouvez les réintégrer depuis « 🗑 Corbeille » dans les commandes.",
+ "⏳ إرسال جماعي قيد التنفيذ": "⏳ Envoi groupé en cours",
+ "إرسال": "Envoyer",
+ "تأكيد": "Confirmer",
+ "نقل": "Déplacer"
 }
