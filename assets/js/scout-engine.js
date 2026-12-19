@@ -127,7 +127,7 @@
       figures: {
         base: Math.round(c.base), fee: Math.round(c.fee), ship: Math.round(c.ship), buffer: Math.round(num(f.buffer)), extras: Object.keys(extras).reduce((o, k) => (o[k] = Math.round(extras[k]), o), {}), extrasTotal: Math.round(extrasTotal),
         landedBase: Math.round(c.landed), landed: Math.round(landedAll), sell: sell ? Math.round(sell) : null, sellSrc, net: net == null ? null : Math.round(net), margin: margin == null ? null : Math.round(margin * 10) / 10, roi: roi == null ? null : Math.round(roi * 10) / 10,
-        customs: { rule: cu.rule, pct: cu.pct, src: cu.rule ? "estimated" : null }, cardPct: c.pct
+        customs: { rule: cu.rule, pct: cu.pct, src: cu.rule ? "estimated" : null }, cardPct: c.pct, weight: w || null, weightSrc, shipSrc: local ? (pos(item.ship) > 0 ? "entered" : null) : (f.shipId === "custom" ? (pos(f.customShip) > 0 ? "entered" : null) : "default"), market: f.market, shipId: f.shipId, cat, local
       },
       scout: local ? null : { verdict: c.verdict, passed: c.passed, profit: Math.round(c.profit), landed: Math.round(c.landed) } /* مرجع ماسح المنتجات نفسه للاتساق */
     };
@@ -153,5 +153,24 @@
     try { storage.setItem(KEY, JSON.stringify(out)); return true; } catch (e) { return false; }
   }
 
-  return { KEY, DEFAULT_F, DEFAULT_G, DEFAULT_PROFILE, cleanProfile, DEFAULT_SETTINGS, cleanSettings, customsFor, toForm, useCalc, evaluate, evaluateAll, loadState, saveState };
+
+  /* بطاقة القرار التجاري: قرار + أسباب + ثقة (من أصل كل مدخل) + مصادر البيانات. لا نصوص: معرّفات وقيم تُترجَم في الواجهة. */
+  const SRC_SCORE = { entered: 1, actual: 1, default: 0.6, estimated: 0.5 }, CONF_W = { buy: 0.3, sell: 0.3, weight: 0.2, shipping: 0.1, customs: 0.1 };
+  function decisionCard(item, res, profile) {
+    const f = res.figures, P = cleanProfile(profile);
+    const parts = [
+      { field: "buy", src: f.base > 0 ? "entered" : null, value: f.base },
+      { field: "sell", src: f.sellSrc, value: f.sell },
+      { field: "weight", src: f.weightSrc, value: f.weight },
+      { field: "shipping", src: f.shipSrc, value: f.ship },
+      { field: "customs", src: f.customs.rule ? "estimated" : "default", value: f.extras.customs }
+    ];
+    parts.forEach(p => { p.score = p.src ? SRC_SCORE[p.src] : 0; p.w = CONF_W[p.field]; });
+    const score = Math.round(parts.reduce((a, p) => a + p.score * p.w, 0) * 100) / 100, level = score >= 0.8 ? "high" : score >= 0.55 ? "medium" : "low";
+    const decision = res.status === "qualified" ? "go" : res.status === "needs_check" ? "check" : "skip";
+    return { decision, status: res.status, reasons: res.rules.map(r => ({ id: r.id, state: r.state, v: r.v, limit: r.limit, src: r.src || null })), need: res.need.slice(), warnings: res.warnings.map(w => w.id),
+      confidence: { score, level, parts }, sources: parts.filter(p => p.src).map(p => ({ field: p.field, src: p.src, value: p.value })), profile: P.id };
+  }
+
+  return { decisionCard, KEY, DEFAULT_F, DEFAULT_G, DEFAULT_PROFILE, cleanProfile, DEFAULT_SETTINGS, cleanSettings, customsFor, toForm, useCalc, evaluate, evaluateAll, loadState, saveState };
 });

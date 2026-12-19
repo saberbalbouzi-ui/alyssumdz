@@ -39,6 +39,11 @@ const ALLOW: [string, RegExp][] = [
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
   ["GET", /^\/v1\/deals\/(affiliate|suppliers)$/],
   ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
+  // Product Packs (حزم دراسات تجارية مدفوعة): للتاجر فقط التصفح والشراء والمحتوى المشترى. إدارة الحزم /admin/packs/* ممنوعة هنا عمداً (تحتاج ADMIN_TOKEN ولا يُمرَّر لمدير متجر).
+  ["GET", /^\/v1\/packs$/],
+  ["GET", /^\/v1\/packs\/(mine|\d+)$/],
+  ["GET", /^\/v1\/packs\/mine\/\d+$/],
+  ["POST", /^\/v1\/packs\/\d+\/buy$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
   ["PUT", /^\/v1\/ads\/accounts$/],
   ["POST", /^\/v1\/ads\/accounts\/\d{1,12}\/(sync|pause)$/],

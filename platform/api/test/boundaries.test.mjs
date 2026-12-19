@@ -20,6 +20,7 @@ import { commerce } from "../src/modules/commerce.js";
 import { sources } from "../src/modules/sources.js";
 import { sourcing } from "../src/modules/sourcing.js";
 import { scoutDeals } from "../src/modules/scout-deals.js";
+import { packs } from "../src/modules/packs.js";
 import { ads } from "../src/modules/ads.js";
 import { adsOauth } from "../src/modules/adsoauth.js";
 import { wallet } from "../src/modules/wallet.js";
@@ -35,7 +36,7 @@ const dir = new URL("../src/modules/", import.meta.url);
 const OWN = {
   "ab.js": ["ab_"], "ads.js": ["ad_"], "adsoauth.js": ["ad_oauth", "ad_accounts"], "ai.js": ["ai_"], "antifraud.js": ["fr_"], "capi.js": ["cp_"],
   "carts.js": ["cr_"], "tryon.js": ["tr_"], "commerce.js": ["cm_"], "digital.js": ["dg_"], "hooks.js": ["hk_"], "payments.js": ["pay_"], "platform.js": ["pf_events", "pf_integrations"],
-  "sheets.js": [], "sms.js": ["sms_"], "sources.js": ["src_"], "sourcing.js": ["sc_"], "scout-deals.js": ["sd_"], "wallet.js": ["wl_"], "whatsapp.js": ["wa_"], "agency.js": ["marketing_services", "agency_"], "appstore.js": ["apps", "app_", "oauth_", "platform_revenues"], "marketplace.js": ["mk_"],
+  "sheets.js": [], "sms.js": ["sms_"], "sources.js": ["src_"], "sourcing.js": ["sc_"], "scout-deals.js": ["sd_"], "packs.js": ["pk_"], "wallet.js": ["wl_"], "whatsapp.js": ["wa_"], "agency.js": ["marketing_services", "agency_"], "appstore.js": ["apps", "app_", "oauth_", "platform_revenues"], "marketplace.js": ["mk_"],
   "laura.js": ["lr_"],
 };
 /* قراءة جداول الآخرين المسموحة صراحةً (SELECT فقط) — أي إضافة هنا قرار معماري موثّق في ARCHITECTURE.md */
@@ -75,7 +76,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith(".js"))) {
 }
 
 /* كتالوج الأحداث: كل حدث تستمع إليه وحدة يجب أن يكون له مُصدِر معروف (وحدة أو مصدر خارجي موثّق) */
-const MODS = { admin: adminModule, antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, "scout-deals": scoutDeals, ads, adsOauth, wallet, agency, appstore, marketplace, laura, platform: platformModule([]) };
+const MODS = { admin: adminModule, antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, "scout-deals": scoutDeals, packs, ads, adsOauth, wallet, agency, appstore, marketplace, laura, platform: platformModule([]) };
 const EXTERNAL = new Set(["order.status_changed", "order.created", "order.confirmed", "order.shipped", "order.out_for_delivery", "order.delivered", "order.cancelled", "order.failed", "order.returned", "payment.confirmed", "payment.failed", "payment.cancelled"]); // تدفعها لوحة التاجر/البوابة عبر POST /v1/events
 const emitted = new Set(); // أحداث تُصدرها الوحدات حرفياً
 for (const f of readdirSync(dir).filter((x) => x.endsWith(".js"))) {

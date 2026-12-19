@@ -3,6 +3,8 @@
    النوعان منفصلان تماماً (affiliate ≠ supplier). لا بيانات وهمية: بلا مصدر متاح تكون النتيجة قائمة فارغة وحالة صريحة. التحميل يمرّ بنفس بوابة الماسح (API.sb → platform-proxy). */
 (function (root, factory) { const D = factory(); if (typeof module !== "undefined" && module.exports) module.exports = D; if (root) root.ScoutDeals = D; })(typeof window !== "undefined" ? window : null, function () {
   "use strict";
+  /* داخل نافذة اللوحة: Escape في الإطار لا يصل النافذة الأم، فيُمرَّر إليها لتُغلق */
+  try { if (typeof window !== "undefined" && window.parent !== window) document.addEventListener("keydown", function (e) { if (String(e.key || "") === "Escape") window.parent.postMessage({ scoutClose: true }, window.location.origin); }); } catch (x) { }
   const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
   const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
   const https = u => (/^https:\/\/[^\s]+$/i.test(String(u || "")) ? String(u) : "");
@@ -27,9 +29,19 @@
   function offerItem(sup, o) { return { id: "sup" + sup.id + "-" + o.id, name: o.title, cat: o.cat, local: true, buy: o.price_special, ship: 0, weight: o.weight_g, sell: 0 }; }
 
   /* ───────── الشبكة (نفس بوابة الماسح) ───────── */
+  /* داخل إطار اللوحة لا يصل المتصفح إلى API اللوحة مباشرة: يمرّ النداء عبر رسالة إلى النافذة الأم (مسارات /v1/deals/* فقط، بنفس الأصل) */
+  function bridge(method, path, body, query) {
+    return new Promise(res => {
+      const w = typeof window !== "undefined" ? window : null; if (!w || w.parent === w) return res({ ok: false, off: true });
+      const id = "sd" + Math.random().toString(36).slice(2);
+      const h = e => { if (e.source !== w.parent || e.origin !== w.location.origin || !e.data || e.data.scoutCallId !== id) return; clearTimeout(to); w.removeEventListener("message", h); res(e.data.result || { ok: false, off: true }); };
+      const to = setTimeout(() => { w.removeEventListener("message", h); res({ ok: false, off: true }); }, 8000);
+      w.addEventListener("message", h); try { w.parent.postMessage({ scoutCall: { id, method, path, body, query } }, w.location.origin); } catch (x) { clearTimeout(to); res({ ok: false, off: true }); }
+    });
+  }
   async function call(method, path, body, query) {
     try {
-      if (typeof API === "undefined" || !API.sb || !API.sb.token) return { ok: false, off: true };
+      if (typeof API === "undefined" || !API.sb || !API.sb.token) return bridge(method, path, body, query);
       const t = await API.sb.token(); if (!t) return { ok: false, st: 401 };
       const r = await fetch(API.sb.url("/functions/v1/platform-proxy"), { method: "POST", headers: API.sb.headers(t), body: JSON.stringify({ method, path, body, query }) });
       if (r.status === 404) return { ok: false, off: true };

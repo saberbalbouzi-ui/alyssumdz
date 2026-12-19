@@ -1,0 +1,24 @@
+/* PacksCore: تهريب العرض، قواعد الصدق، مسودة الدراسة من Scout، التغطية — نقي بلا متصفح */
+const C = require("../assets/js/packs-core.js"); let n = 0, bad = 0; const ok = (m, c, x) => { n++; if (!c) { bad++; console.log("✗ " + m + (x === undefined ? "" : " " + JSON.stringify(x).slice(0, 200))); } };
+const e = C.emptyStudy();
+ok("دراسة فارغة: كل الأقسام غير متوفرة", C.SECTIONS.every(s => e.data_status[s] === "unavailable"));
+ok("ناقصة: الاسم والمصدر والشراء والتحقق", C.missing(e).join() === "name,source,buy,verified_at");
+const full = { ...e, name: "س", source: { market: "A", url: "", supplier: {} }, data_status: { ...e.data_status, buy: "estimated" }, verified_at: 1700000000 }; ok("مكتملة الحد الأدنى", C.missing(full).length === 0);
+const H = C.studyHtml({ ...e, name: "<img src=x onerror=alert(1)>", summary: "<script>1</script>", source: { market: "<b>M</b>", url: "javascript:alert(1)", supplier: { name: "S", url: "data:text/html,x", verified: 1 } }, images: ["http://x/a.png", "https://ok.example/a.png", "javascript:1"], data_status: { ...e.data_status, market: "confirmed" }, market: { compare: [{ source: "<i>O</i>", price_dzd: 3000, url: "javascript:1", at: 0 }] } }, 1700000100);
+ok("لا وسوم منفَّذة ولا روابط خطرة", !/<img src=x|<script|<b>M|<i>O|href="javascript|href="data:/.test(H), H.slice(0, 300));
+ok("الصور https فقط", (H.match(/<img /g) || []).length === 1 && /https:\/\/ok\.example/.test(H));
+ok("«غير متوفر» ظاهرة لكل قسم غير مُدّعى", (H.match(/غير متوفر/g) || []).length >= 6);
+C.LANG.fr = true; ok("الفرنسية: وسوم الصدق مترجمة", /Indisponible/.test(C.studyHtml(full, 1700000100)) && !/غير متوفر/.test(C.studyHtml(full, 1700000100))); C.LANG.fr = false;
+ok("طراوة: محدَّثة/تقادمت/قديمة/مجهولة", C.freshness(1000, 1000 + 86400) === "fresh" && C.freshness(1000, 1000 + 40 * 86400) === "aging" && C.freshness(1000, 1000 + 200 * 86400) === "stale" && C.freshness(0, 5) === "unknown");
+ok("تغطية: الأقسام المغطاة فقط", C.coverage({ buy: 3, market: 0, profit: 2 }).map(x => x.section).join() === "buy,profit");
+ok("money يضع «دج» بعد الرقم بفواصل مسافة", C.money(3500) === "3 500 دج" && C.money(0) === "0 دج");
+ok("تواريخ: ذهاب وإياب", C.dateOf(C.secOf("2026-12-10")) === "2026-12-10" && C.secOf("bad") === 0);
+const item = { name: "سماعة", market: "CN", cat: "electronics", buy: 4 }, res = { figures: { ship: 700, landed: 2100, sell: 4000, net: 900, margin: 22.5, sellSrc: "estimated", shipSrc: "entered", extras: { packaging: 50, returns: 100, delivery: 0, ads: 0 }, customs: { rule: null } } };
+const card = { decision: "go", status: "qualified", confidence: { score: 0.62, level: "medium" }, reasons: [{ id: "weight", state: "pass" }] };
+const s = C.fromScout(item, res, card, 1700000000);
+ok("fromScout: الأرقام المشتقة «تقدير» لا «مؤكَّد»", ["buy", "shipping", "landed", "sell", "profit"].every(k => s.data_status[k] === "estimated"));
+ok("fromScout: الطلب والمنافسة والسوق «غير متوفر» (لا اختلاق)", ["demand", "competition", "market"].every(k => s.data_status[k] === "unavailable") && s.market.compare.length === 0);
+ok("fromScout: افتراضات الربح مكتوبة وتذكر غياب الجمارك", s.profit.assumptions.length >= 3 && s.profit.assumptions.some(a => /الجمارك غير محتسبة/.test(a)) && s.profit.assumptions.some(a => /تقدير/.test(a)));
+ok("fromScout: مرجع التقييم ومستوى الثقة محفوظان، والتحقق غير مدّعى", s.scout_ref.decision === "go" && s.confidence.level === "medium" && s.verified_at === 0 && C.missing(s).includes("verified_at"));
+ok("fromScout: بلا سعر بيع لا ربح مدّعى", C.fromScout({ name: "x", market: "CN", buy: 3 }, { figures: { sell: null, net: null, extras: {} } }, null, 1).data_status.profit === "unavailable");
+console.log(bad ? "✗ " + bad + " / " + n : "ALL OK " + n); process.exit(bad ? 1 : 0);

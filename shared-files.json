@@ -478,6 +478,10 @@
     "assets/js/scout-engine.js",
     "assets/js/scout-deals.js",
     "assets/js/scout-ui.js",
+    "assets/js/packs-core.js",
+    "assets/js/packs-ui.js",
+    "assets/css/packs.css",
+    "assets/tools/product-packs.html",
     "order-embed.html",
     "p/_template/index.html",
     "scripts/gen-blog.py",
@@ -497,6 +501,8 @@
       "p-focus-honey"
     ],
     "files": [
+      "assets/tools/product-packs-admin.html",
+      "assets/js/packs-admin.js",
       "assets/data/page-aliases.json",
       "assets/data/static-pages.json",
       "assets/img/alyssum-logo.webp",

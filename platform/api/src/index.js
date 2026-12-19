@@ -16,6 +16,7 @@ import { commerce } from "./modules/commerce.js";
 import { sources } from "./modules/sources.js";
 import { sourcing } from "./modules/sourcing.js";
 import { scoutDeals } from "./modules/scout-deals.js";
+import { packs } from "./modules/packs.js";
 import { ads } from "./modules/ads.js";
 import { adsOauth } from "./modules/adsoauth.js";
 import { wallet } from "./modules/wallet.js";
@@ -27,7 +28,7 @@ import { Vault } from "./crypto.js";
 import REGISTRY from "./env-registry.js";
 import { validateEnvironment, egressPolicy, guardFetch } from "./envguard.js";
 
-const MODULES = [adminModule, antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, scoutDeals, ads, adsOauth, wallet, agency, appstore, marketplace, laura];
+const MODULES = [adminModule, antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, scoutDeals, packs, ads, adsOauth, wallet, agency, appstore, marketplace, laura];
 const build0 = (env, extra) => createPlatform({ environment: extra.environment, d1: env.DB, secret: env.PLATFORM_SECRET, adminToken: env.ADMIN_TOKEN || "", vault: env.APP_ENCRYPTION_KEY || env.APP_ENCRYPTION_KEYS ? Vault.fromEnv(env) : null, files: env.FILES || null, baseUrl: env.PUBLIC_URL || "", config: { dohFetch: extra.environment?.egress ? guardFetch((...a) => fetch(...a), extra.environment.egress) : (...a) => fetch(...a), LAURA_LLM_KEY: env.LAURA_LLM_KEY || "", LAURA_LLM_ENDPOINT: env.LAURA_LLM_ENDPOINT || "", LAURA_MODEL: env.LAURA_MODEL || "", LAURA_TIMEOUT_MS: env.LAURA_TIMEOUT_MS || "", LAURA_WRITES: env.LAURA_WRITES || "", LAURA_ACTOR_SECRET: env.LAURA_ACTOR_SECRET || "", ALI_APP_KEY: env.ALI_APP_KEY || "", ALI_APP_SECRET: env.ALI_APP_SECRET || "", ALI_TRACKING_ID: env.ALI_TRACKING_ID || "", META_APP_ID: env.META_APP_ID || "", META_APP_SECRET: env.META_APP_SECRET || "", META_SCOPES: env.META_SCOPES || "", META_API_VERSION: env.META_API_VERSION || "", CHARGILY_SECRET_KEY: env.CHARGILY_SECRET_KEY || "", CHARGILY_WEBHOOK_SECRET: env.CHARGILY_WEBHOOK_SECRET || "", CHARGILY_MODE: env.CHARGILY_MODE || "test" },
   modules: [platformModule([...new Set(extra.modules.flatMap((m) => m.providers ?? []))]), ...extra.modules] });
 

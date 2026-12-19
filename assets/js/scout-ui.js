@@ -38,6 +38,9 @@
     off: ["خدمة العروض غير متاحة الآن؛ باقي الأداة تعمل كاملة.", "Service d'offres indisponible ; le reste de l'outil fonctionne."], err: ["تعذّر تحميل العروض.", "Chargement des offres impossible."],
     open: ["فتح العرض", "Ouvrir l'offre"], eval: ["قيّم", "Évaluer"], ask: ["اطلب العرض", "Demander l'offre"], asked: ["وصل طلبك للمورد", "Demande envoyée"], askFail: ["تعذّر الإرسال", "Envoi impossible"],
     min: ["أدنى كمية", "Qté min"], stock: ["المخزون", "Stock"], lead: ["مدة التجهيز (يوم)", "Délai (jours)"], devnote: ["تُحفظ ملفاتك على هذا الجهاز.", "Vos profils sont enregistrés sur cet appareil."],
+    d_go: ["اشترِ", "Acheter"], d_check: ["تحقق أولاً", "Vérifier d'abord"], d_skip: ["تجاوزه", "Passer"], d_mixed: ["مختلط: اختر الأفضل", "Mixte : choisissez les meilleurs"], d_empty: ["لا اختيار", "Aucune sélection"],
+    dcard: ["بطاقة القرار", "Fiche de décision"], conf: ["الثقة", "Confiance"], conf_high: ["عالية", "élevée"], conf_medium: ["متوسطة", "moyenne"], conf_low: ["منخفضة", "faible"], srcs: ["مصادر البيانات", "Sources des données"],
+    f_buy: ["سعر الشراء", "Prix d'achat"], f_sell: ["سعر البيع", "Prix de vente"], f_weight: ["الوزن", "Poids"], f_shipping: ["الشحن", "Envoi"], f_customs: ["الجمارك", "Douane"],
     pRegex: ["", ""], saved: ["تم الحفظ", "Enregistré"], dz: ["دج", "DA"]
   };
   const t = k => (L[k] ? L[k][FR ? 1 : 0] : k);
@@ -49,7 +52,8 @@
   let S = E.loadState(ST);
   if (!S.profiles.length) { S.profiles = [E.DEFAULT_PROFILE()]; S.active = S.profiles[0].id; }
   let filter = "all", offers = { state: "idle", affiliate: [], suppliers: [] }, offTab = "aff";
-  const save = () => E.saveState(ST, S);
+  const EMB = window.parent !== window;
+  const save = () => { const r = E.saveState(ST, S); if (EMB) { try { window.parent.postMessage({ scoutSaved: true }, location.origin); } catch (x) { } } return r; };
   const prof = () => S.profiles.find(p => p.id === S.active) || S.profiles[0];
   const uid = p => p + Math.random().toString(36).slice(2, 8);
   const badge = src => src === "estimated" ? '<span class="sc-bd est">' + t("estimated") + "</span>" : src === "actual" ? '<span class="sc-bd">' + t("actual") + "</span>" : src === "default" ? '<span class="sc-bd def">' + t("dflt") + "</span>" : src ? '<span class="sc-bd">' + t("entered") + "</span>" : "";
@@ -59,7 +63,7 @@
   /* ───── الرسم ───── */
   const pf = (k, label, v, step) => '<label class="sc-f">' + t(label) + '<input type="number" inputmode="decimal" min="0" step="' + (step || 1) + '" data-p="' + k + '" value="' + (v || "") + '" placeholder="0"></label>';
   function head() {
-    return '<div class="sc-top"><h1>' + t("title") + '</h1><a class="sc-btn sm" href="../../admin.html">' + t("back") + "</a></div>";
+    return '<div class="sc-top"><h1>' + t("title") + '</h1>' + (EMB ? "" : '<a class="sc-btn sm" href="../../admin.html">' + t("back") + "</a>") + "</div>";
   }
   function profCard() {
     const p = prof();
@@ -100,10 +104,12 @@
       if (need.includes("shipping")) fs.push('<label class="sc-f">' + t("ship") + '<input type="number" min="0" data-fx="customShip" data-id="' + esc(it.id) + '"></label>');
       fix = '<div class="sc-note" style="margin-top:8px">' + t("fixh") + '</div><div class="sc-fix">' + fs.join("") + '<button class="sc-btn pri sm" data-fxsave="' + esc(it.id) + '">' + t("fixsave") + "</button></div>";
     }
+    const dc = E.decisionCard(it, res, prof()), cl2 = dc.confidence.level;
+    const dcard = '<details class="sc-d"><summary>' + t("dcard") + ' — ' + t(dc.decision === "go" ? "d_go" : dc.decision === "check" ? "d_check" : "d_skip") + ' · ' + t("conf") + ' ' + t("conf_" + cl2) + ' (' + Math.round(dc.confidence.score * 100) + '%)</summary><p class="sc-note">' + t("srcs") + '</p><ul class="sc-rules">' + dc.confidence.parts.map(x => '<li><span>' + (x.src ? '·' : '?') + '</span><span>' + t("f_" + x.field) + ' — ' + (x.value == null ? "—" : (x.field === "weight" ? x.value + " g" : fmt(x.value))) + (x.src ? badge(x.src === "default" ? "default" : x.src) : '<span class="sc-bd est">?</span>') + '</span></li>').join("") + "</ul></details>";
     const same = res.scout ? (res.scout.landed === f.landedBase ? '<span class="sc-bd">' + t("matches") + "</span>" : '<span class="sc-bd est">' + t("mismatch") + "</span>") : "";
     return '<div class="sc-it ' + cl + '"><div class="sc-it-h"><b>' + esc(it.name || "—") + '</b><span class="sc-st ' + cl + '">' + stl + '</span><button class="sc-btn sm red" data-rm="' + esc(it.id) + '" aria-label="' + t("rm") + '">×</button></div>' +
       '<div class="sc-fig">' + figure(t("landed"), fmt(f.landed)) + figure(t("sell"), fmt(f.sell), f.sellSrc) + figure(t("net"), fmt(f.net)) + figure(t("margin"), f.margin == null ? "—" : f.margin + "%") + figure(t("roi"), f.roi == null ? "—" : f.roi + "%") + "</div>" +
-      '<ul class="sc-rules">' + rules + "</ul>" + warns + same + fix + "</div>";
+      '<ul class="sc-rules">' + rules + "</ul>" + warns + same + dcard + fix + "</div>";
   }
   function itemsCard() {
     const ev = evalAll(), c = ev.counts;
@@ -131,7 +137,8 @@
     if (keep) { const el = (id && document.getElementById(id)) || (key && root.querySelector('[data-p="' + key + '"],[data-g="' + key + '"]')); if (el && el.focus) { el.focus(); try { if (pos != null && el.setSelectionRange && el.type === "text") el.setSelectionRange(pos, pos); } catch (e) { } } }
   }
   /* تحديث النتائج فقط (أثناء الكتابة في الشروط) كي لا يفقد الحقل تركيزه */
-  function refreshItems() { const old = document.getElementById("sc-items-card"); if (!old) return draw(); const tmp = document.createElement("div"); tmp.innerHTML = itemsCard(); old.replaceWith(tmp.firstChild); }
+  function swap(id, html) { const old = document.getElementById(id); if (!old) return false; const tmp = document.createElement("div"); tmp.innerHTML = html; old.replaceWith(tmp.firstChild); return true; }
+  function refreshItems() { if (!swap("sc-items-card", itemsCard())) draw(); }
 
   /* ───── الأحداث ───── */
   const itemById = id => S.items.find(x => String(x.id) === String(id));

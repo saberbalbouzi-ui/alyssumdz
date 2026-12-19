@@ -5,4 +5,5 @@ import { ab } from "../src/modules/ab.js"; import { ai } from "../src/modules/ai
 import { payments } from "../src/modules/payments.js"; import { sms } from "../src/modules/sms.js"; import { commerce } from "../src/modules/commerce.js"; import { sources } from "../src/modules/sources.js";
 import { ads } from "../src/modules/ads.js"; import { adsOauth } from "../src/modules/adsoauth.js"; import { wallet } from "../src/modules/wallet.js"; import { agency } from "../src/modules/agency.js";
 import { appstore } from "../src/modules/appstore.js"; import { marketplace } from "../src/modules/marketplace.js"; import { laura } from "../src/modules/laura.js"; import { sourcing } from "../src/modules/sourcing.js"; import { scoutDeals } from "../src/modules/scout-deals.js";
-export const ALL = [antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, scoutDeals, ads, adsOauth, wallet, agency, appstore, marketplace, laura];
+import { packs } from "../src/modules/packs.js";
+export const ALL = [antifraud, capi, hooks, digital, whatsapp, sheets, ab, ai, carts, tryon, payments, sms, commerce, sources, sourcing, scoutDeals, packs, ads, adsOauth, wallet, agency, appstore, marketplace, laura];
