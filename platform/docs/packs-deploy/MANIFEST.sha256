@@ -3,3 +3,4 @@
 00c4898d762c31e04c358c81155cdc8e2b0d9c87c966270e6d07d6adbb7a30dd  docs/packs-deploy/rollback-0005.sql
 6fd061c5d0b307bfc66c37b897ca9cebb4285e6efb79f533bde6febe4c97c5ad  docs/packs-deploy/baseline-prod-ddl.sql
 5ad1b5fd36de652eb137f0b5992c1e671d08c667f8ed0a8b62d0549dd34ec4d4  api/tools/packs-fingerprint.mjs
+15f4099ed2d96fd11c0ab1cd6222a29d70f81044684ab78c673573d4aa0261d9  api/tools/migrate-core.mjs

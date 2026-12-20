@@ -76,6 +76,7 @@ export function verifyPackage(P) {
   add("deploy.mjs: الحساب الافتراضي = حساب الإنتاج المتوقع ولا حساب آخر", [...P.deploy.matchAll(/account: "([0-9a-f]{32})"/g)].map((m) => m[1]).every((a) => a === EXPECT.account));
   add("deploy.mjs: النشر إلى الإنتاج يتطلب --production وALLOW_PRODUCTION_DEPLOY=yes (envguard)", /flags\.production/.test(P.envguard) && /ALLOW_PRODUCTION_DEPLOY/.test(P.envguard));
   add("خطوة migrate لا تنشئ قاعدة ولا تكتب pf_meta ولا تستعمل schema.sql", (() => { const f = (/async function stepMigrate\(\)[\s\S]*?\n}\n/.exec(P.deploy)?.[0] || "").split("\n").filter((l) => !/console\.log/.test(l)).join("\n"); return f && !/cf\("POST"/.test(f) && !/pf_meta/.test(f) && !/SCHEMA_TEXT/.test(f); })());
+  add("deploy.mjs migrate يشترط --expect-d1 ويمرّر اسم Worker ووضعاً ذرّياً إلى النواة (لا يعمل بلا حارس الهوية)", /import \{ migrateOnce \} from "\.\/migrate-core\.mjs"/.test(P.deploy) && /opt\("--expect-d1"\)/.test(P.deploy) && /workerName: NAME, atomic: true/.test(P.deploy) && /guard: --expect-d1/.test(P.core) && /ربط D1 في Worker/.test(P.core) && /batch: mp\.statements/.test(P.core));
   /* MANIFEST */
   const man = parseManifest(P.manifest);
   for (const [name, text] of Object.entries(P.files)) add("SHA-256 في MANIFEST يطابق: " + name, man[name] === sha256(text), (man[name] || "غائب").slice(0, 12) + " / " + sha256(text).slice(0, 12));
@@ -113,11 +114,11 @@ export const load = (root) => {
   const rd = (p) => readFileSync(new URL(p, root), "utf8"), d = "docs/packs-deploy/", a = "api/";
   return {
     migration: rd(a + "migrations/" + EXPECT.migration), rollback: rd(d + "rollback-0005.sql"), manifest: rd(d + "MANIFEST.sha256"), baselineDdl: rd(d + "baseline-prod-ddl.sql"), baseline: JSON.parse(rd(d + "baseline.json")),
-    registry: JSON.parse(rd("env/environments.json")), deploy: rd(a + "tools/deploy.mjs"), envguard: rd(a + "src/envguard.js"),
+    registry: JSON.parse(rd("env/environments.json")), deploy: rd(a + "tools/deploy.mjs"), envguard: rd(a + "src/envguard.js"), core: rd(a + "tools/migrate-core.mjs"),
     files: MANIFEST_FILES.reduce((o, f) => ((o[f] = rd(f)), o), {}),
   };
 };
-export const MANIFEST_FILES = ["api/migrations/0005_product_packs.sql", "api/tools/migrate-plan.mjs", "docs/packs-deploy/rollback-0005.sql", "docs/packs-deploy/baseline-prod-ddl.sql", "api/tools/packs-fingerprint.mjs"];
+export const MANIFEST_FILES = ["api/migrations/0005_product_packs.sql", "api/tools/migrate-plan.mjs", "docs/packs-deploy/rollback-0005.sql", "docs/packs-deploy/baseline-prod-ddl.sql", "api/tools/packs-fingerprint.mjs", "api/tools/migrate-core.mjs"];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const R = verifyPackage(load(new URL("../../", import.meta.url)));
   let bad = 0; for (const r of R) { console.log((r.ok ? "✓ " : "✗ ") + r.name + (r.detail ? "  [" + r.detail + "]" : "")); if (!r.ok) bad++; }

@@ -33,6 +33,9 @@ SCHEMA_Q='{"sql":"SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE '"
 | `docs/packs-deploy/MANIFEST.sha256` | SHA-256 لملفات الحزمة |
 | `api/tools/packs-package-verify.mjs` | التحقق الآلي (31+ فحصاً) والبروفة على نسخة DDL الإنتاج |
 | `api/tools/packs-fingerprint.mjs` | يحسب بصمة المخطط من ردّ `sqlite_master` (يُستعمل في §3 و§6) |
+| `api/tools/migrate-core.mjs` | نواة الترحيل: حارس هوية D1 إلزامي (`--expect-d1`) + دفعة ذرّية + تحقق نطاق؛ يستعملها `deploy.mjs migrate` |
+| `api/tools/migrate-live-test.mjs` + `live-test-report.json` | تجارب حقيقية على D1 اختبارية (44 فحصاً، يدوية) ونتيجتها المسجَّلة |
+| `api/test/migrate-core.test.mjs` | اختبار CI للحارس والذرّية (عميل Cloudflare وهمي، 17 فحصاً) |
 | `api/test/packs-package.test.mjs` | اختبار CI: يمرّ على الحزمة الحالية ويرفض 18 انحرافاً |
 
 ## 3. التحقق قبل الترحيل (قراءة فقط — لا يغيّر شيئاً)
@@ -70,19 +73,21 @@ q '{"sql":"SELECT count(*) AS n FROM wl_tx"}'
 ```bash
 curl -s "$CF/accounts/$A/d1/database/$D/time_travel/bookmark" -H "$H"      # سجّل result.bookmark وزمنه (UTC) في محضر التنفيذ
 ```
-الاسترجاع إليها يعيد **القاعدة كلها** إلى تلك اللحظة (يفقد كل ما كُتب بعدها: طلبات/دفعات) — ملاذ أخير لتلف عام فقط، لا للتراجع عن هذا الترحيل (له ملف تراجع جراحي §7).
+**مُجرَّب على D1 اختبارية حقيقية:** `POST "$CF/accounts/$A/d1/database/$D/time_travel/restore?bookmark=<bookmark>"` أعاد المخطط والبيانات إلى لحظة النقطة (أزال pk_* والكتابات اللاحقة) وردّ `previous_bookmark` للتراجع عن الاسترجاع نفسه. الاسترجاع إليها يعيد **القاعدة كلها** إلى تلك اللحظة (يفقد كل ما كُتب بعدها: طلبات/دفعات) — ملاذ أخير لتلف عام فقط، لا للتراجع عن هذا الترحيل (له ملف تراجع جراحي §7).
 
-**ب) تصدير SQL كامل (موصى به):** عبر واجهة التصدير (`POST …/export` بـ`output_format:"polling"` ثم الاستطلاع حتى `signed_url`) أو لوحة Cloudflare → D1 → Export. يُحفَظ الملف خارج المستودع (يحوي بيانات تجار).
+**ب) تصدير SQL كامل (موصى به):** `POST "$CF/accounts/$A/d1/database/$D/export"` بجسم `{"output_format":"polling"}` ثم الاستطلاع بـ`current_bookmark` حتى `status:"complete"` وتنزيل `result.signed_url`، أو لوحة Cloudflare → D1 → Export. **مُجرَّب على D1 اختبارية حقيقية**: التصدير ثم الاستيراد في قاعدة جديدة (`POST …/import` بـ`action: init` ← رفع الملف ← `ingest` ← `poll`) أعاد المخطط (135 كائناً) والبيانات مطابقين بالبصمة. يُحفَظ الملف خارج المستودع (يحوي بيانات تجار).
 
 ## 5. التنفيذ (بعد موافقة المالك الصريحة فقط)
 شرط مسبق: §3 كله ناجح، §4 مسجَّلة، ولا نشر/تغيير آخر جارٍ على D1.
 
-**الطريق المفضّل (أداة المستودع — تُطبّق الجمل الـ10 فقط، لا `pf_meta` ولا `schema.sql`):**
+**الطريق المفضّل (أداة المستودع — تُطبّق الجمل الـ10 فقط في دفعة ذرّية، لا `pf_meta` ولا `schema.sql`):**
 ```bash
-ALLOW_PRODUCTION_DEPLOY=yes CF_API_TOKEN=… node api/tools/deploy.mjs --env production --production migrate --migration 0005_product_packs
-#   المتوقع: «ترحيل 0005_product_packs.sql · sha256 186c4e70ca87 · 6 جدول (…) · 4 فهرس · القاعدة f13c16d3-…»
-#            ثم «طُبِّق ترحيل منفرد فقط»؛ ويفشل بخطأ إن ظهر جدول ناقص بعد التطبيق.
+ALLOW_PRODUCTION_DEPLOY=yes CF_API_TOKEN=… node api/tools/deploy.mjs --env production --production migrate \
+  --migration 0005_product_packs --expect-d1 f13c16d3-1fe3-47b1-8bb6-0251a13043c8
+#   المتوقع: «ترحيل 0005_product_packs.sql · sha256 186c4e70ca87 · 6 جدول · 4 فهرس · القاعدة alyssum-platform-api (f13c16d3-…) · دفعة ذرّية»
+#            ثم «تحقق النطاق ✓ — أُضيف 10 كائن، ولم يتغيّر أي كائن موجود (125)» ثم «طُبِّق ترحيل منفرد فقط».
 ```
+**الحارس (إلزامي، قبل أي كتابة):** بلا `--expect-d1` أو بمعرّف لا يطابق القاعدة الموجودة باسم `alyssum-platform-api`، أو إن لم يردّ GET بالمعرّف بالاسم نفسه، أو إن لم يشر ربط D1 في Worker `alyssum-platform-api` إلى المعرّف نفسه ← يتوقف بخطأ `guard:` دون أي كتابة. كما يُرفض تعارض نوع كائن (جدول باسم فهرس مخطَّط) قبل الكتابة. الدفعة ذرّية: أي جملة تفشل تُلغي كل الجمل (لا حالة جزئية). بعد التطبيق يتحقق من أن لا كائن موجود تغيّر وأن الإضافات هي المخطَّطة فقط، وإلا يخرج بخطأ يوجّه إلى §7.
 **بديل يدوي (نفس الجمل):** `node -e` يطبع الجمل من `planMigration` ثم تُرسَل كل واحدة بـ`q '{"sql":"…"}'` بالترتيب.
 
 لا تشغّل `deploy.mjs db` ولا `all` (يطبّقان `schema.sql` كاملاً = 24 جدولاً غير مراجَعة).
@@ -106,14 +111,14 @@ curl -s "$CF/accounts/$A/workers/scripts/alyssum-platform-api/settings" -H "$H" 
 ```bash
 q '{"sql":"SELECT (SELECT count(*) FROM pk_purchases) AS purchases, (SELECT count(*) FROM pk_entitlement_log) AS log, (SELECT count(*) FROM wl_tx WHERE ref LIKE '"'"'pack%'"'"') AS ledger"}'
 ```
-- الثلاثة = 0 ← آمن: نفّذ الملف.
+- الثلاثة = 0 ← آمن: نفّذ الملف. (**مُجرَّب فعلياً على D1 اختبارية:** القاعدة بلا مشتريات تعطي `(0,0,0)`، وبعد شراء واحد تعطي `purchases=1, log=1, ledger=1` فيُمنع التراجع.)
 - `purchases` أو `ledger` > 0 ← **توقف**: حذف الجداول يمحو سجل الاستحقاق بينما الرصيد مخصوم. استرد أولاً (مسار `/admin/packs/:id/refund` يتطلب Worker منشوراً) أو صدّر البيانات ثم قرّر مع المالك.
 
 التنفيذ (6 جمل بالترتيب، واحدة تلو الأخرى؛ يتوقف عند أول خطأ):
 ```bash
 node -e 'for (const s of require("fs").readFileSync("docs/packs-deploy/rollback-0005.sql","utf8").replace(/--[^\n]*/g,"").split(";")) if (s.trim()) console.log(JSON.stringify({sql:s.trim()}))' | while read -r body; do q "$body"; done
 ```
-الترتيب: `pk_entitlement_log → pk_purchases → pk_pack_versions → pk_packs → pk_study_versions → pk_studies`. D1 تفرض المفاتيح الأجنبية: حذف الأب قبل الابن مع وجود صفوف يُرفض (مُختبَر محلياً). حذف الجدول يحذف فهارسه الأربعة.
+الترتيب: `pk_entitlement_log → pk_purchases → pk_pack_versions → pk_packs → pk_study_versions → pk_studies`. D1 تفرض المفاتيح الأجنبية: حذف الأب قبل الابن مع وجود صفوف يُرفض (**مُختبَر على D1 اختبارية حقيقية**: `FOREIGN KEY constraint failed`). حذف الجدول يحذف فهارسه الأربعة.
 
 تحقق بعد التراجع: `q "$SCHEMA_Q" | node --no-warnings api/tools/packs-fingerprint.mjs` ← `objects 125 · tables 77 · pk_objects 0 · sha256_all = baseline.json.sha256`.
 

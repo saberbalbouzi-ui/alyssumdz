@@ -24,6 +24,8 @@ ok("تراجع بجملة DELETE ← يُرفض", bad(verifyPackage({ ...P, roll
 ok("تعديل بايت واحد في الترحيل ← عدم تطابق MANIFEST", bad(verifyPackage({ ...P, files: { ...P.files, "api/migrations/0005_product_packs.sql": P.files["api/migrations/0005_product_packs.sql"] + " " } })).some((n) => /MANIFEST/.test(n)));
 ok("سجل البيئات: Worker الإنتاج بغير الاسم المتوقع ← يُرفض", bad(verifyPackage({ ...P, registry: { environments: { ...P.registry.environments, production: { ...P.registry.environments.production, cf_worker: "other" } } } })).length > 0);
 ok("سجل البيئات: بيئة أخرى بنفس D1 الإنتاج ← يُرفض", bad(verifyPackage({ ...P, registry: { environments: { ...P.registry.environments, local: { ...P.registry.environments.local, cf_d1: EXPECT.d1 } } } })).length > 0);
+ok("deploy.mjs بلا حارس --expect-d1 ← يُرفض", bad(verifyPackage({ ...P, deploy: P.deploy.replace('opt("--expect-d1")', "null") })).length > 0);
+ok("نواة الترحيل بلا فحص ربط Worker أو بلا دفعة ذرّية ← يُرفض", bad(verifyPackage({ ...P, core: P.core.replaceAll("ربط D1 في Worker", "x") })).length > 0 && bad(verifyPackage({ ...P, core: P.core.replace("batch: mp.statements", "b: mp.statements") })).length > 0);
 ok("baseline.json بصمة مختلفة ← يُرفض", bad(verifyPackage({ ...P, baseline: { ...P.baseline, sha256: "0".repeat(64) } })).length > 0);
 ok("deploy.mjs بحساب Cloudflare آخر ← يُرفض", bad(verifyPackage({ ...P, deploy: P.deploy.replace(EXPECT.account, "0".repeat(32)) })).length > 0);
 done();

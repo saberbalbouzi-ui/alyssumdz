@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { deployPlan } from "../src/envguard.js";
 import { compare, mergeMeta, parseMultipart, writeReleaseSha, readReleaseMeta } from "./deploy-diff.mjs";
 import { planMigration } from "./migrate-plan.mjs";
+import { migrateOnce } from "./migrate-core.mjs";
 const REG = JSON.parse(readFileSync(new URL("../../env/environments.json", import.meta.url), "utf8"));
 const args = process.argv.slice(2), flag = (n) => args.includes(n), opt = (n) => (flag(n) ? args[args.indexOf(n) + 1] : null), DRY = flag("--dry-run");
 let plan; try { plan = deployPlan(REG, { kind: "api", env: opt("--env"), flags: { production: flag("--production") }, vars: process.env }); } catch (e) { console.error("✖ " + e.message); process.exit(2); }
@@ -45,14 +46,13 @@ async function stepDb() {
   await q(id, "INSERT INTO pf_meta (k,v,at) VALUES ('schema_hash',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at", [SCHEMA_HASH, new Date().toISOString()]);
   console.log("هوية القاعدة =", plan.env, "· schema_hash =", SCHEMA_HASH); return id;
 }
-/** ترحيل منفرد إضافي (لا schema.sql كاملاً، ولا pf_meta): `migrate --migration 0005_product_packs`. يرفض أي جملة غير CREATE ... IF NOT EXISTS. لا ينشئ قاعدة. */
+/** ترحيل منفرد إضافي (لا schema.sql كاملاً، ولا pf_meta): `migrate --migration 0005_product_packs --expect-d1 <uuid>`. النواة في migrate-core.mjs:
+ *  حارس هوية إلزامي (--expect-d1 يجب أن يطابق معرّف القاعدة بالاسم وربط D1 في الـWorker) ثم دفعة ذرّية ثم تحقق نطاق. لا ينشئ قاعدة. */
 async function stepMigrate() {
   const file = opt("--migration"); if (!file) throw new Error("حدّد --migration <اسم الملف بلا مسار> (مثل 0005_product_packs.sql)");
-  const mp = planMigration(file.endsWith(".sql") ? file : file + ".sql", readFileSync(here("migrations/" + (file.endsWith(".sql") ? file : file + ".sql")), "utf8"));
-  const id = await dbId(); if (!id) throw new Error("قاعدة D1 غير موجودة — لا يُنشئ migrate قواعد");
-  console.log(`ترحيل ${mp.file} · sha256 ${mp.sha256.slice(0, 12)} · ${mp.tables.length} جدول (${mp.tables.join(", ")}) · ${mp.indexes.length} فهرس · القاعدة ${id}`);
-  for (const st of mp.statements) await q(id, st);
-  if (!DRY) { const r = await q(id, `SELECT name FROM sqlite_master WHERE type='table' AND name IN (${mp.tables.map(() => "?").join(",")})`, mp.tables); const have = new Set((r?.[0]?.results ?? []).map((x) => x.name)); const miss = mp.tables.filter((t) => !have.has(t)); if (miss.length) throw new Error("جداول لم تُنشأ: " + miss.join(", ")); console.log("تحقق: كل الجداول موجودة (" + mp.tables.length + ")"); }
+  const name = file.endsWith(".sql") ? file : file + ".sql", text = readFileSync(here("migrations/" + name), "utf8"), expectUuid = opt("--expect-d1");
+  if (DRY) { const mp = planMigration(name, text); console.log(`DRY ترحيل ${mp.file} · sha256 ${mp.sha256.slice(0, 12)} · ${mp.tables.length} جدول · ${mp.indexes.length} فهرس · يتطلب --expect-d1 ${expectUuid || "<uuid>"} ويطابق ${DB_NAME} وربط ${NAME} — لا شبكة`); return; }
+  await migrateOnce({ cf, account: ACCOUNT, dbName: DB_NAME, expectUuid, file: name, text, workerName: NAME, atomic: true, log: console.log });
   console.log("طُبِّق ترحيل منفرد فقط (لا pf_meta ولا بقية schema.sql)");
 }
 function files(dir, base = "") { return readdirSync(new URL(dir, here("")), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(dir + e.name + "/", base + e.name + "/") : [base + e.name]); }
@@ -127,4 +127,4 @@ const save = opt("--save-secrets"), STEPS = ["diff", "db", "migrate", "worker", 
 const run = steps.includes("all") ? ["db", "worker", "secrets", "route"] : steps;
 console.log(`[${plan.label}] worker=${NAME} d1=${DB_NAME} host=${HOST}${DRY ? "  (DRY-RUN: بلا شبكة)" : ""}`);
 for (const s of run) { if (s === "diff") await stepDiff(); else if (s === "db") await stepDb(); else if (s === "migrate") await stepMigrate(); else if (s === "worker") await stepWorker(); else if (s === "secrets") await stepSecrets(save); else if (s === "route") await stepRoute(); else if (s === "meta") await stepMeta(); else if (s === "status") await stepStatus(); else if (s === "rollback") await stepRollback(); }
-if (!run.length) console.log("الخطوات: diff | db | migrate --migration <ملف> | worker [--keep-existing] | secrets [--save-secrets مسار] | route | meta | status | rollback | all   (مع --env production [--dry-run])");
+if (!run.length) console.log("الخطوات: diff | db | migrate --migration <ملف> --expect-d1 <uuid> | worker [--keep-existing] | secrets [--save-secrets مسار] | route | meta | status | rollback | all   (مع --env production [--dry-run])");
