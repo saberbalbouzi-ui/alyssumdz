@@ -92,7 +92,10 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   /* ===== 1) زائر: الأذكار أعلى الصفحة (منقولة من رقاة) + نصوص افتراضية ===== */
   console.log("\n[1] الزائر والأذكار");
   const cA = await mk(), pA = await cA.newPage(); watch(pA, "A");
-  await pA.goto(URL_); await pA.waitForSelector(".azc");
+  await pA.goto(URL_); await pA.waitForSelector(".azc", { state: "attached" });
+  ok(await pA.locator("#az").evaluate(e => !e.classList.contains("open")) && !(await pA.locator(".azc").first().isVisible()) && (await pA.getAttribute("#azbtn", "aria-expanded")) === "false", "قسم الأذكار مطويّ افتراضياً بعنوان وسهم");
+  await pA.click("#azbtn"); ok(await pA.locator(".azc").first().isVisible() && (await pA.getAttribute("#azbtn", "aria-expanded")) === "true", "السهم يفتح قائمة الأذكار");
+  await pA.click("#azbtn"); ok(!(await pA.locator(".azc").first().isVisible()), "السهم يطوي القائمة مجدداً"); await pA.click("#azbtn");
   ok((await pA.locator(".azc").count()) === 24, "24 قسماً للأذكار كما في رقاة", await pA.locator(".azc").count());
   ok(await txt(pA, "#azt") === "الأذكار والأدعية", "عنوان قسم الأذكار");
   ok(await pA.evaluate(() => document.getElementById("az").getBoundingClientRect().top < 5), "قسم الأذكار في أعلى الصفحة");
@@ -273,7 +276,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const delTx = async (k) => asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = $1", [k]));
   await upTx({ page_title: "متابعة حالتك مع الشيخ صابر", kpi_logged: "تمّ تسجيل", prog_day: "يومك رقم {n}", progress: "أتممتَ {a} من أصل {b}", btn_done: "أنجزتها", forbid_title: "ممنوعات أثناء العلاج", packs_title: "كيف تستعمل الباقة" });
   /* مريض آخر في سياق جديد (زائر ثم مسجّل) يرى النصوص الجديدة */
-  const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc");
+  const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc", { state: "attached" });
   await pB.waitForFunction(() => document.getElementById("h1t").textContent.indexOf("الشيخ صابر") > -1);
   ok(await txt(pB, "h1") === "متابعة حالتك مع الشيخ صابر" && /متابعة حالتك مع الشيخ صابر/.test(await pB.title()), "الزائر يرى العنوان الجديد (بلا تسجيل دخول)");
   await pA.reload(); await pA.waitForSelector(".st");
@@ -458,11 +461,12 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   console.log("\n[10] الهاتف 390px");
   const cM = await mk({ width: 390, height: 800 }), pM = await cM.newPage(); watch(pM, "M"); await pM.goto(URL_ + "?c=" + TOK_A); await pM.waitForSelector(".st");
   ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي في صفحة المريض", await pM.evaluate(() => document.documentElement.scrollWidth));
+  await pM.click("#azbtn"); ok(await pM.evaluate(() => { const r = document.getElementById("azbtn").getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && r.left >= 0; }), "زر عنوان الأذكار كبير وداخل الشاشة");
   await pM.click('.azc[data-id="morning-azkar"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع قائمة الأذكار مفتوحة");
   ok(await pM.evaluate(() => { const r = document.querySelector(".azk .ct").getBoundingClientRect(); return r.width >= 90 && r.right <= innerWidth; }), "عمود العدّاد ظاهر داخل الشاشة");
   await pM.click(".azx"); await pM.click('.st[data-k="fajr"] [data-act="cm"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع التعليقات");
   const btns = await pM.evaluate(() => [...document.querySelectorAll("button.btn,.chip")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(btns === 0, "أهداف اللمس ≥ 36px", btns);
-  if(SHOTS){ await pM.evaluate(() => scrollTo(0, 0)); await pM.screenshot({ path: SHOTS + "/patient-mobile-top.png" }); await pM.click('.azc[data-id="morning-azkar"]'); await pM.locator("#az").screenshot({ path: SHOTS + "/azkar-mobile.png" }); await pM.click(".azx");
+  if(SHOTS){ await pM.evaluate(() => scrollTo(0, 0)); await pM.screenshot({ path: SHOTS + "/patient-mobile-top.png" }); await pM.click('.azc[data-id="morning-azkar"]').catch(() => {}); await pM.locator("#az").screenshot({ path: SHOTS + "/azkar-mobile.png" }); await pM.click(".azx");
     await pM.locator('.st[data-k="ruqya_general"]').scrollIntoViewIfNeeded(); await pM.screenshot({ path: SHOTS + "/patient-mobile-ruqya.png" }); await pM.click('.st[data-k="ruqya_general"] [data-act="vid"]'); await pM.screenshot({ path: SHOTS + "/video-mobile.png" });
     await pS.setViewportSize({ width: 390, height: 900 }); await pS.screenshot({ path: SHOTS + "/sheikh-edit-mobile.png" }); }
 
