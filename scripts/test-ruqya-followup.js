@@ -260,7 +260,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(/صودق عليه/.test(await pS.locator("body").innerText()), "المصادقة على اليوم");
   await pA.reload(); await pA.waitForSelector(".st");
   ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === String(sug) && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
-  ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "ردّ الشيخ يظهر بعد فتح المحادثة (مطويّة افتراضياً)") ; await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "المريض يقرأ ردّ الشيخ");
+  ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "التعليقات الموجودة تظهر مفتوحة عند فتح الصفحة: المريض يقرأ ردّ الشيخ دون نقر");
+  await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "زر التعليقات يطوي المحادثة"); await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 1, "ويفتحها من جديد");
   ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
   await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
 
@@ -379,7 +380,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok((await pB.locator("#ck-msg .msg").count()) === 0 && (await pB.locator("#ck-send").count()) === 0 && (await pB.locator("#ck-msgr").count()) === 1, "لا رسالة توجيه ولا زر «إرسال الطلب» المباشر");
   ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "المسنجر لا يكتب في القاعدة");
   await pB.click('[data-sh="close"]'); ok((await pB.locator("#cko.hide").count()) === 1, "إغلاق النافذة");
-  await pB.evaluate(() => { try{ localStorage.removeItem("alyssum_fu_cart"); }catch(e){} }); await pB.reload(); await pB.waitForSelector(".prod");
+  await pB.evaluate(() => { try{ localStorage.removeItem("alyssum_fu_cart"); sessionStorage.removeItem("alyssum_fu_cart"); }catch(e){} }); await pB.reload(); await pB.waitForSelector(".prod");
   /* واتساب */
   await pB.click('[data-sh="add"][data-k="henna"]'); await pB.click('[data-sh="add"][data-k="massage-oil"]'); await pB.click("#cbo"); await pB.fill("#ck-n", "أحمد"); await pB.fill("#ck-p", "0770123456"); await pB.selectOption("#ck-w", "16"); await pB.selectOption("#ck-c", { index: 1 }); await pB.fill("#ck-a", "شارع الاستقلال");
   await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
@@ -473,7 +474,17 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const sbtn = await pM.evaluate(() => [...document.querySelectorAll("#ckb button.btn, #ckb select, #ckb input[type=text], #ckb textarea")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(sbtn === 0, "عناصر نافذة الطلب بحجم لمس مريح", sbtn);
   if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile-checkout.png" }); }
   await pM.click('[data-sh="close"]'); await pM.locator("#shop").scrollIntoViewIfNeeded(); if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile.png" }); }
-  await pM.evaluate(() => { localStorage.removeItem("alyssum_fu_cart"); });
+  await pM.evaluate(() => { localStorage.removeItem("alyssum_fu_cart"); sessionStorage.removeItem("alyssum_fu_cart"); });
+  { /* السلة لهذه الزيارة فقط: لا تُخزَّن في localStorage ولا تظهر في زيارة/تبويب آخر، وزر «إفراغ» يمسحها */
+    await pM.evaluate(() => { localStorage.setItem("alyssum_fu_cart", JSON.stringify({ henna: 3 })); }); await pM.reload(); await pM.waitForSelector(".prod");
+    ok(await pM.evaluate(() => localStorage.getItem("alyssum_fu_cart") === null), "سلة قديمة في localStorage تُزال عند الفتح");
+    ok((await pM.locator("#cartbar.hide").count()) === 1, "السلة القديمة لا تظهر شريطاً في الصفحة");
+    await pM.locator('[data-sh="add"]').first().click(); ok(await pM.evaluate(() => localStorage.getItem("alyssum_fu_cart") === null && !!sessionStorage.getItem("alyssum_fu_cart")), "إضافة منتج تُحفظ لهذه الزيارة فقط (sessionStorage)");
+    ok((await pM.locator("#cartbar.hide").count()) === 0, "شريط السلة يظهر بعد الإضافة");
+    await pM.click("#cbx"); ok((await pM.locator("#cartbar.hide").count()) === 1 && (await pM.evaluate(() => sessionStorage.getItem("alyssum_fu_cart"))) === "{}", "زر «إفراغ» يمسح السلة ويخفي الشريط");
+    await pM.locator('[data-sh="add"]').first().click(); const pM2 = await cM.newPage(); await pM2.goto(pM.url()); await pM2.waitForSelector(".prod");
+    ok((await pM2.locator("#cartbar.hide").count()) === 1, "السلة لا تظهر في تبويب/زيارة أخرى"); await pM2.close();
+  }
 
   console.log("\n[11] أخطاء الصفحة (JS)"); ok(errs.length === 0, "لا أخطاء JavaScript ولا console.error", errs.slice(0, 5).join(" || "));
   await br.close(); server.close(); await pool.end();
