@@ -109,22 +109,38 @@ export const packs = {
     r.post("/v1/packs/:id/buy", { scope: "packs:write", idem: true, limit: { key: "packbuy", max: 20, win: 3600 }, summary: "شراء حزمة من رصيد المحفظة (دج) ← حق وصول لنسختها الحالية" }, async (req) => {
       const tid = req.tenant.id, p = await db.one("SELECT * FROM pk_packs WHERE id=?", +req.params.id);
       if (!p || p.version < 1) throw new HttpError(404, "pack_not_found", "الحزمة غير موجودة");
-      if (p.status !== "published" || (p.valid_until > 0 && p.valid_until < now())) throw new HttpError(409, "pack_unavailable", "الحزمة غير متاحة للشراء الآن");
-      const have = await db.one("SELECT * FROM pk_purchases WHERE tenant_id=? AND pack_id=?", tid, p.id);
+      const have = await db.one("SELECT * FROM pk_purchases WHERE tenant_id=? AND pack_id=?", tid, p.id), ref = `pack:${tid}:${p.id}`;
       if (have && have.status === "paid") throw new HttpError(409, "already_owned", "اشتريت هذه الحزمة من قبل");
-      const pv = await packVersion(p.id, p.version);
-      if (req.mode !== "live") return ok({ ok: true, sandbox: true, price: pv.price, version: pv.version });
+      /* بعد الاسترداد لا يُعاد الشراء آلياً: المرجع نفسه مقيَّد في الدفتر فكان سيُسلَّم المحتوى بلا خصم (لا تسليم بلا دفع) */
+      if (have && have.status === "refunded") throw new HttpError(409, "purchase_refunded", "استُردّ ثمن هذه الحزمة؛ تواصل مع الدعم لإعادة الشراء");
+      /* إكمال شراء انقطع: صف pending أقدم من 120ث = بدأه التاجر والحزمة منشورة، وقد يكون الدفتر قيّده. يكتمل بنسخته وسعره المثبَّتين وقت البدء
+         (لا بسعر/نسخة اليوم) ولو أُوقفت الحزمة بعده؛ مرجع القيد فريد فلا خصم ثانٍ. */
+      const recovering = !!have && have.status === "pending";
+      if (!recovering && (p.status !== "published" || (p.valid_until > 0 && p.valid_until < now()))) throw new HttpError(409, "pack_unavailable", "الحزمة غير متاحة للشراء الآن");
+      if (req.mode !== "live") { const pv0 = await packVersion(p.id, p.version); return ok({ ok: true, sandbox: true, price: pv0.price, version: pv0.version }); }
       const w = needWallet();
-      /* صف معلَّق قديم (انقطع بعد قيد الدفتر قبل الإنهاء): إعادة المحاولة آمنة لأن مرجع القيد فريد فلا خصم ثانٍ */
-      if (have && now() - have.updated_at < 120) throw new HttpError(409, "purchase_in_progress", "عملية شراء قيد التنفيذ");
-      let claim = have ? { id: have.id } : null; if (!claim) try { claim = await db.run("INSERT INTO pk_purchases (tenant_id,pack_id,version,price,ledger_ref,status,created_at,updated_at) VALUES (?,?,?,?,?,'pending',?,?)", tid, p.id, pv.version, pv.price, `pack:${tid}:${p.id}`, now(), now()); }
-      catch (e) { throw new HttpError(409, "purchase_in_progress", "عملية شراء قيد التنفيذ"); }
-      try { await w.packBuy(tid, { ref: `pack:${tid}:${p.id}`, amount: pv.price, memo: pv.title.slice(0, 80) }); }
+      let claim;
+      if (recovering) {
+        if (now() - have.updated_at < 120) throw new HttpError(409, "purchase_in_progress", "عملية شراء قيد التنفيذ");
+        /* استحواذ ذرّي: مُكمِل واحد فقط ينجح بتحديث الطابع من قيمته القديمة؛ الباقون 409 */
+        const t = await db.run("UPDATE pk_purchases SET updated_at=? WHERE id=? AND status='pending' AND updated_at=?", now(), have.id, have.updated_at);
+        if (!t.changes) throw new HttpError(409, "purchase_in_progress", "عملية شراء قيد التنفيذ");
+        claim = { id: have.id, version: have.version, price: have.price };
+      } else {
+        const pv = await packVersion(p.id, p.version);
+        try { const c = await db.run("INSERT INTO pk_purchases (tenant_id,pack_id,version,price,ledger_ref,status,created_at,updated_at) VALUES (?,?,?,?,?,'pending',?,?)", tid, p.id, pv.version, pv.price, ref, now(), now()); claim = { id: c.id, version: pv.version, price: pv.price }; }
+        catch (e) { throw new HttpError(409, "purchase_in_progress", "عملية شراء قيد التنفيذ"); }
+      }
+      const cv = await packVersion(p.id, claim.version);
+      try { await w.packBuy(tid, { ref, amount: claim.price, memo: cv.title.slice(0, 80) }); }
       catch (e) { await db.run("DELETE FROM pk_purchases WHERE id=? AND status='pending'", claim.id); throw e; }
-      await db.run("UPDATE pk_purchases SET status='paid', updated_at=? WHERE id=?", now(), claim.id);
-      await db.run("INSERT INTO pk_entitlement_log (purchase_id,tenant_id,pack_id,event,from_version,to_version,actor,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)", claim.id, tid, p.id, "purchased", 0, pv.version, "tenant:" + tid, "", now());
-      await ctx.emit(tid, "packs.purchased", { pack_id: p.id, version: pv.version, price: pv.price }, `pk:buy:${p.id}`);
-      return ok({ ok: true, pack_id: p.id, version: pv.version, price: pv.price }, 201);
+      /* الإنهاء شرطي: الصف يصير paid مرة واحدة فقط، فسجل الصلاحيات والحدث لا يتكرران عند تزاحم مُكمِلَين */
+      const fin = await db.run("UPDATE pk_purchases SET status='paid', updated_at=? WHERE id=? AND status='pending'", now(), claim.id);
+      if (fin.changes) {
+        await db.run("INSERT INTO pk_entitlement_log (purchase_id,tenant_id,pack_id,event,from_version,to_version,actor,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)", claim.id, tid, p.id, recovering ? "purchased_recovered" : "purchased", 0, claim.version, "tenant:" + tid, "", now());
+        try { await ctx.emit(tid, "packs.purchased", { pack_id: p.id, version: claim.version, price: claim.price }, `pk:buy:${p.id}`); } catch { /* فشل الإشعار لا يُبطل شراءً أُنجز */ }
+      }
+      return ok({ ok: true, pack_id: p.id, version: claim.version, price: claim.price }, 201);
     });
 
     /* ═════════ إدارة SABYOR (ADMIN_TOKEN) ═════════ */
@@ -197,6 +213,20 @@ export const packs = {
       const pv = { title: p.title, category: p.category, description: p.description, price: p.price, version: p.version + 1, items: JSON.stringify(items), created_at: t };
       const l = await listing({ ...p, version: p.version + 1 }, pv, null);
       return ok({ listing: l, content: req.query.mode === "content" ? { studies: studies.map((s) => ({ ...s, freshness: freshness(s.verified_at, t) })) } : undefined, draft: true });
+    });
+    /* استرداد/تحرير شراء (إدارة): paid ← يُعاكَس القيد ويُسحب الوصول؛ pending قيَّده الدفتر ← يُعاكَس كذلك؛ pending لم يُقيَّد ← يُحرَّر الصف فقط (لا نرد مالاً لم يُؤخذ). idempotent: القيد المعاكس مرجعه فريد. */
+    r.post("/admin/packs/:id/refund", { auth: "admin", summary: "استرداد شراء حزمة لتاجر: { tenant_id, reason } — يعاكس قيد الدفتر ويسحب الوصول؛ الصف المعلّق بلا قيد يُحرَّر دون مال" }, async (req) => {
+      const p = await packRow(+req.params.id), b = req.json(), tid = +b.tenant_id; if (!(tid > 0)) throw new HttpError(400, "tenant_required", "tenant_id مطلوب");
+      const u = await db.one("SELECT * FROM pk_purchases WHERE tenant_id=? AND pack_id=?", tid, p.id); if (!u) throw new HttpError(404, "purchase_not_found", "لا شراء لهذا التاجر");
+      if (u.status === "refunded") throw new HttpError(409, "already_refunded", "استُردّ مسبقاً");
+      const w = needWallet(), ref = `pack:${tid}:${p.id}`, charged = await w.hasRef(tid, ref);
+      if (!charged && u.status === "paid") throw new HttpError(409, "ledger_missing", "شراء مدفوع بلا قيد في الدفتر — يلزم فحص يدوي");
+      if (!charged) { await db.run("DELETE FROM pk_purchases WHERE id=? AND status='pending'", u.id); await audit(req, "release", { id: p.id, tenant_id: tid }); return ok({ ok: true, refunded: false, released: true, amount: 0 }); }
+      await w.packRefund(tid, { ref: `packrefund:${tid}:${p.id}`, amount: u.price, memo: ("استرداد: " + txt(b.reason, 60)).slice(0, 80) });
+      const m = await db.run("UPDATE pk_purchases SET status='refunded', updated_at=? WHERE id=? AND status IN ('paid','pending')", now(), u.id);
+      if (m.changes) await db.run("INSERT INTO pk_entitlement_log (purchase_id,tenant_id,pack_id,event,from_version,to_version,actor,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)", u.id, tid, p.id, "refunded", u.version, 0, String(req.actor || "admin").slice(0, 80), txt(b.reason, 200), now());
+      await audit(req, "refund", { id: p.id, tenant_id: tid, amount: u.price });
+      return ok({ ok: true, refunded: true, released: false, amount: u.price });
     });
     r.get("/admin/packs/:id/purchases", { auth: "admin", summary: "من اشترى الحزمة ونسخته وسجل الترقيات" }, async (req) => {
       const p = await packRow(+req.params.id); return ok({ purchases: await db.all("SELECT id,tenant_id,version,price,status,created_at FROM pk_purchases WHERE pack_id=? ORDER BY created_at DESC LIMIT 500", p.id), log: await db.all("SELECT purchase_id,tenant_id,event,from_version,to_version,actor,note,created_at FROM pk_entitlement_log WHERE pack_id=? ORDER BY id DESC LIMIT 500", p.id) });

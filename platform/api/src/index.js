@@ -25,6 +25,7 @@ import { appstore } from "./modules/appstore.js";
 import { marketplace } from "./modules/marketplace.js";
 import { laura } from "./modules/laura.js";
 import { Vault } from "./crypto.js";
+import { readyStaged, STAGED } from "./staged.js";
 import REGISTRY from "./env-registry.js";
 import { validateEnvironment, egressPolicy, guardFetch } from "./envguard.js";
 
@@ -46,7 +47,8 @@ async function boot(env) {
   const g = validateEnvironment(REGISTRY, vars); if (g.errors.length) throw new Error("env_guard:" + g.errors.map((x) => x.code + (x.var ? "@" + x.var : "")).join(","));
   const nonProd = g.name !== "production";
   const environment = nonProd ? { name: g.name, egressStats, egress: egressPolicy(REGISTRY, vars), livePrefixes: REGISTRY.never_outside_production?.live_credential_prefixes ?? [], allowProviders: ["chargily", ...String(vars.NONPROD_ALLOW_PROVIDERS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)], version: vars.APP_VERSION || null, sha: vars.GIT_SHA || null, schemaHash: vars.SCHEMA_HASH || null } : null;
-  const app = build0(env, { environment, modules: MODULES });
+  const ready = await readyStaged(env.DB);                                                                        // وحدات مرحلية: لا تُسجَّل إلا بعد ترحيل جداولها (src/staged.js)
+  const app = build0(env, { environment, modules: MODULES.filter((m) => !(m.id in STAGED) || ready.has(m.id)) });
   const dbKey = env?.DB && typeof env.DB === "object" ? env.DB : null;
   if (!dbKey || identityOk.get(dbKey) !== g.name) { await checkIdentity(app.db, g.name, nonProd); if (dbKey) identityOk.set(dbKey, g.name); }
   return app;
