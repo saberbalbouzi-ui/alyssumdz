@@ -527,7 +527,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
     ok(await pI.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الصور");
     const gimgs = await pI.evaluate(() => [...document.querySelectorAll("details.gd summary .gl")].filter((g) => g.querySelector("img.pimg")).map((g) => g.innerText.trim().replace(/\s+/g, " ")));
     ok(gimgs.length >= 1, "إرشادات المنتجات في الباقة تحمل صورها", gimgs.join(" | "));
-    ok(gimgs.some((g) => g.includes("الاغتسال والتيزان")) && !gimgs.some((g) => g.includes("ماء الرش")), "إرشاد «الاغتسال» يحمل صورة مطهّر الجسد وماء الرش بلا صورة", gimgs.join(" | "));
+    ok(await pI.evaluate(() => { const g = [...document.querySelectorAll("details.gd summary .gl")].find((e) => e.innerText.includes("الاغتسال والتيزان")); return !!g && g.querySelectorAll("img.pimg").length === 2 && g.querySelector("img.pimg").src.includes("wash.webp") && g.querySelectorAll("img.pimg")[1].src.includes("herb.webp"); }) && gimgs.some((g) => g.includes("ماء الرش")), "إرشاد «الاغتسال والتيزان» يحمل صورتي مطهّر الجسد والعشبة الخضراء، وإرشاد «ماء الرش» صورة الرشّاش", gimgs.join(" | "));
     if (SHOTS) { await pI.locator('.st[data-k="honey_am"]').scrollIntoViewIfNeeded(); await pI.waitForTimeout(400); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
     await cI.close();
   }
