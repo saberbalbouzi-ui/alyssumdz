@@ -490,6 +490,32 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
     ok((await pM2.locator("#cartbar.hide").count()) === 1, "السلة لا تظهر في تبويب/زيارة أخرى"); await pM2.close();
   }
 
+  console.log("\n[10ب] متابعة الطلب في أعلى صفحة المريض (تتبّع التوصيل)");
+  {
+    await pool.query("insert into public.orders (id, name, phone, items, status, wilaya, commune, dtype, note) values ('trk-1', 'مريض تتبع', '0553330001', '[{\"slug\":\"pack4\",\"qty\":1}]', 'nouvelle', 'الجزائر', 'باب الزوار', 'home', '🚚yalidine:yal-445566')");
+    await pool.query("update public.orders set status = 'confirmee' where id = 'trk-1'");
+    const tk = (await pool.query("select token from public.ruqya_fu_cases where order_id = 'trk-1'")).rows[0].token;
+    const cT = await mk({ width: 390, height: 800 }), pT = await cT.newPage(); watch(pT, "T"); await pT.goto(URL_ + "?c=" + tk); await pT.waitForSelector("#trk:not(.hide)");
+    ok(await txt(pT, "#trk h2") === "متابعة الطلب", "شريط «متابعة الطلب» يظهر في الأعلى فوق طريقة الاستعمال", await txt(pT, "#trk h2"));
+    ok(await pT.evaluate(() => { const t = document.getElementById("trk").getBoundingClientRect().top, h = document.getElementById("howto").getBoundingClientRect().top; return t < h; }), "الشريط قبل بطاقة طريقة الاستعمال");
+    ok((await pT.locator("#trk li").count()) === 5 && (await pT.locator("#trk li.done").count()) === 2 && (await pT.locator("#trk li.now").count()) === 1, "5 مراحل والمنجَز اثنتان (تأكيد الطلب) والحالية واحدة");
+    ok(await pT.evaluate(() => { const l = [...document.querySelectorAll("#trk li")].map((e) => e.getBoundingClientRect()); return l.every((r, i) => i === 0 || (r.top > l[i - 1].top + 10 && Math.abs(r.left - l[0].left) < 2)); }), "المراحل عمودية (كل مرحلة تحت التي قبلها)");
+    ok(await pT.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الشريط");
+    ok((await txt(pT, "#trk .tm")).includes("الجزائر") && (await txt(pT, "#trk .tm")).includes("تبدأ المتابعة اليومية"), "الوجهة وتنبيه بدء المتابعة بعد الاستلام");
+    await pool.query("update public.orders set status = 'expediee', ship_raw = 'Sorti en livraison', ship_at = now() where id = 'trk-1'");
+    await pT.click('[data-trk="refresh"]'); await pT.waitForFunction(() => document.querySelectorAll("#trk li.done").length === 4);
+    ok((await txt(pT, "#trk .tm")).includes("Sorti en livraison"), "آخر حالة لدى شركة التوصيل تُعرض كما سُجّلت");
+    if (SHOTS) await pT.locator("#trk").screenshot({ path: SHOTS + "/track-mobile.png" });
+    await pool.query("update public.orders set status = 'livree' where id = 'trk-1'");
+    await pT.reload(); await pT.waitForSelector("#trk details");
+    ok((await pT.locator("#trk details[open]").count()) === 0 && (await txt(pT, "#trk summary")).includes("تم التسليم"), "بعد التسليم يُطوى الشريط بعنوان «تم التسليم»");
+    await pool.query("update public.orders set status = 'echec' where id = 'trk-1'"); await pT.reload(); await pT.waitForSelector("#trk .tbad");
+    ok((await txt(pT, "#trk .tbad")).includes("واتساب") && (await pT.locator("#trk li").count()) === 0, "الملغى/المرتجع: رسالة محايدة بلا مراحل");
+    const mtk = (await pool.query("insert into public.ruqya_fu_cases (order_id, name, pack) values ('manual-trk', 'يدوي', 'pack4') returning token")).rows[0].token;
+    const pM1 = await cT.newPage(); await pM1.goto(URL_ + "?c=" + mtk); await pM1.waitForSelector(".st"); ok((await pM1.locator("#trk.hide").count()) === 1, "حالة يدوية (بلا طلب) لا تُظهر شريط تتبّع"); await pool.query("delete from public.ruqya_fu_cases where order_id = 'manual-trk'");
+    await cT.close();
+  }
+
   console.log("\n[11] أخطاء الصفحة (JS)"); ok(errs.length === 0, "لا أخطاء JavaScript ولا console.error", errs.slice(0, 5).join(" || "));
   await br.close(); server.close(); await pool.end();
   console.log(`\nPASS=${PASS} FAIL=${FAIL}  (${((Date.now() - T0) / 1000).toFixed(0)}s)`); process.exit(FAIL ? 1 : 0);

@@ -67,6 +67,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .azk .ct button.rs{background:#ef4444;padding:6px 0}.azk .ct button.rs:hover{background:#dc2626}
 .azd{margin-top:8px;background:#fffbeb;border-radius:12px;padding:16px;border:1px solid #fde68a}.azd h4{color:#92400e;margin:0 0 12px;font-size:1.1rem}.azd div div{background:#fff;border:1px solid #fef3c7;border-radius:8px;padding:12px;margin-bottom:12px}.azd b{display:block;color:#b45309;font-size:.88rem;margin-bottom:4px}.azd p{margin:0;color:#000;font-size:.88rem;line-height:1.7}
 .azx{width:100%;padding:12px;background:#6b7280;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}.azx:hover{background:#4b5563}
+.trk{padding:14px 16px}.trk h2{margin:0 0 4px;font-size:1.1rem;display:flex;align-items:center;gap:8px}.trk .tsub{margin:0 0 10px;font-size:.85rem}.trk ol{list-style:none;margin:0;padding:0;position:relative}.trk li{position:relative;padding:6px 34px 6px 0;font-size:.95rem;font-weight:600;color:#000;min-height:34px}.trk li::before{content:"";position:absolute;right:6px;top:11px;width:14px;height:14px;border-radius:50%;background:#e5e7eb;border:2px solid #d1d5db;box-sizing:border-box}.trk li::after{content:"";position:absolute;right:12px;top:26px;width:2px;height:calc(100% - 10px);background:#e5e7eb}.trk li:last-child::after{display:none}.trk li.done{font-weight:800}.trk li.done::before{background:var(--g);border-color:var(--g)}.trk li.done::after{background:var(--g)}.trk li.now{color:var(--gd)}.trk li.now::before{box-shadow:0 0 0 4px rgba(21,122,85,.2)}.trk .tm{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:.88rem;line-height:1.8}.trk .tm b{font-weight:800}.trk .tbad{padding:10px 12px;border-radius:12px;background:var(--wn);font-size:.92rem;font-weight:700}.trk details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;min-height:44px}.trk details>summary::-webkit-details-marker{display:none}.trk .trf{margin-top:8px}body.editmode #trk,body.sheikh #trk{display:none!important}
 /* محرّر نصوص الصفحة (وضع الشيخ) */
 .vrow{display:grid;grid-template-columns:2fr 1.4fr auto auto;gap:6px;align-items:center;margin:4px 0}.vrow input[type=text]{margin:0}.vrow label{white-space:nowrap;font-size:.82rem}
 @media(max-width:520px){.vrow{grid-template-columns:1fr 1fr}.vrow button{grid-column:span 2}}
@@ -116,6 +117,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 <div class="wrap">
 <div class="top" data-sec="head"><h1 id="h1t">متابعة الحالة</h1></div>
 <p class="sub" id="sub0" data-sec="head">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
+<section class="card trk hide" id="trk" aria-label="متابعة الطلب"></section>
 <section class="card howto" id="howto" data-sec="head" aria-labelledby="howt"><h2 id="howt">طريقة استعمال الصفحة</h2><ol><li id="how1"></li><li id="how2"></li><li id="how3"></li><li id="how4"></li><li id="how5"></li></ol></section>
 <div id="msg"></div>
 <div id="login" class="card hide">
@@ -198,7 +200,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
   /* رابط مختصر «رقم الهاتف-رمز من 6 خانات» يحلّه الخادم (ruqya_fu_resolve، بحدّ محاولات على الرقم) إلى الرمز الطويل */
   var REF = (function(){ try{ var m = /[?&]c=([0-9]{9,12}-[a-zA-Z0-9]{6})(?:&|$)/.exec(location.search); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; } })();
-  var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1 };
+  var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1, ruqya_fu_track: 1 };
   async function rpc(name, body){
     body = body || {}; var t;
     if(PF[name]){ if(!CT) throw new Error("not_found"); body = Object.assign({ p_token: CT }, body); t = KEY; }
@@ -476,7 +478,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
       $("so").classList.add("hide"); installInit();
-      var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
+      trkLoad(); var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
       try{ var inf = await pInf; if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
       await pDay; return;
     }
@@ -484,6 +486,26 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     $("login").classList.remove("hide");
   }
 
+  /* ---------- متابعة الطلب (أعلى الصفحة): مراحل التوصيل كما سجّلتها شركة التوصيل، قبل بداية المتابعة اليومية ---------- */
+  var TRK5 = ["تم استلام طلبك", "تم تأكيد طلبك وهو قيد التجهيز", "في الطريق إليك", "خرج للتسليم", "تم التسليم"];
+  function trkDraw(r){
+    var box = $("trk"); if(!box) return;
+    if(!r || !r.found){ box.classList.add("hide"); box.innerHTML = ""; return; }
+    var bad = r.state === "cancelled" || r.state === "returned", done = r.state === "delivered" || Number(r.stage) >= 4, idx = Math.max(0, Math.min(4, Number(r.stage) || 0)), h = "";
+    if(bad){ h = '<h2>متابعة الطلب</h2><div class="tbad">لمعرفة آخر مستجدات طلبك، تواصل معنا عبر واتساب.</div>'; }
+    else {
+      var steps = '<ol>' + TRK5.map(function(x, i){ return '<li class="' + (i <= idx ? "done" : "") + (i === idx && !done ? " now" : "") + '">' + esc(x) + "</li>"; }).join("") + "</ol>";
+      var raw = String(r.raw || "").trim(), at = r.at ? new Date(r.at).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "";
+      var meta = (raw ? '<div><b>آخر حالة لدى شركة التوصيل:</b> <bdi dir="auto">' + esc(raw) + "</bdi></div>" + (at ? "<div><b>وقت التحديث:</b> <bdi>" + esc(at) + "</bdi></div>" : "") : "")
+        + (r.wilaya ? "<div><b>الوجهة:</b> " + esc(r.wilaya + (r.commune ? " — " + r.commune : "")) + (r.dtype === "stop" ? " (مكتب)" : "") + "</div>" : "")
+        + (done ? "" : '<div class="tsub" style="margin:6px 0 0">تبدأ المتابعة اليومية بعد أن يصلك طلبك.</div>');
+      var body = steps + '<div class="tm">' + meta + '</div><button type="button" class="btn sm ghost trf" data-trk="refresh">تحديث الحالة</button>';
+      h = done ? '<details><summary><span>متابعة الطلب — تم التسليم ✅</span></summary>' + body + "</details>" : '<h2>متابعة الطلب</h2>' + body;
+    }
+    box.innerHTML = h; box.classList.remove("hide");
+  }
+  async function trkLoad(){ try{ trkDraw(await rpc("ruqya_fu_track", {})); }catch(e){ trkDraw(null); } }
+  document.addEventListener("click", function(ev){ var t = ev.target.closest && ev.target.closest("[data-trk]"); if(t && t.getAttribute("data-trk") === "refresh"){ t.disabled = true; trkLoad(); } });
   /* ---------- المتجر المصغّر (منتجات الرقية): سلة بالأعلى وإتمام الطلب داخل الصفحة أو عبر واتساب. الولايات والبلديات ومكاتب Stop Desk والرسم من نموذج الطلب نفسه (ship.js) ---------- */
   Object.assign(ERR, { bad_phone: "رقم الهاتف غير صحيح (مثل 0550123456).", bad_name: "اكتب اسمك الكامل.", bad_items: "تعذّر قبول السلة: منتج غير متاح أو كمية غير صحيحة. حدّث الصفحة وحاول من جديد.", bad_fee: "رسم التوصيل غير صحيح.", bad_wilaya: "اختر الولاية.", rate_limited: "طلبات كثيرة في وقت قصير. حاول بعد قليل." });
   var CK = "alyssum_fu_cart", SH = { prods: [], cart: {}, orders: null }, K = null;
