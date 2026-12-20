@@ -516,6 +516,20 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
     await cT.close();
   }
 
+  console.log("\n[10ج] صور المنتجات أمام المراحل والإرشادات");
+  {
+    const cI = await mk({ width: 390, height: 800 }), pI = await cI.newPage(); watch(pI, "I"); await pI.goto(URL_ + "?c=" + TOK_B); await pI.waitForSelector(".st");
+    await pI.locator('.st[data-k="oil"]').scrollIntoViewIfNeeded(); await pI.waitForFunction(() => document.querySelector('.st[data-k="oil"] img.pimg').complete);
+    ok((await pI.locator('.st[data-k="oil"] img.pimg').count()) === 1 && await pI.evaluate(() => document.querySelector('.st[data-k="oil"] img.pimg').naturalWidth > 100), "صورة الزيت الحارقة أمام مرحلة «الدهن بالزيت» وتُحمَّل");
+    ok(await pI.evaluate(() => { const r = document.querySelector('.st[data-k="oil"]'), im = r.querySelector("img.pimg").getBoundingClientRect(), n = r.querySelector(".num").getBoundingClientRect(), b = r.querySelector(".bd").getBoundingClientRect(); return im.width >= 44 && im.left >= 0 && im.right <= innerWidth && Math.abs((im.right) - n.left) < 20 && b.right <= im.left + 2; }), "الصورة بين رقم المرحلة ونصّها داخل الشاشة");
+    ok((await pI.locator('.st[data-k="fajr"] img.pimg').count()) === 0 && (await pI.locator('.st[data-k="azkar_am"] img.pimg').count()) === 0, "لا صورة لمراحل بلا منتج (الصلاة والأذكار)");
+    ok(await pI.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الصور");
+    const gimgs = await pI.evaluate(() => [...document.querySelectorAll("details.gd summary .gl")].filter((g) => g.querySelector("img.pimg")).map((g) => g.innerText.trim().replace(/\s+/g, " ")));
+    ok(gimgs.length >= 1, "إرشادات المنتجات في الباقة تحمل صورها", gimgs.join(" | "));
+    if (SHOTS) { await pI.locator('.st[data-k="oil"]').scrollIntoViewIfNeeded(); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
+    await cI.close();
+  }
+
   console.log("\n[11] أخطاء الصفحة (JS)"); ok(errs.length === 0, "لا أخطاء JavaScript ولا console.error", errs.slice(0, 5).join(" || "));
   await br.close(); server.close(); await pool.end();
   console.log(`\nPASS=${PASS} FAIL=${FAIL}  (${((Date.now() - T0) / 1000).toFixed(0)}s)`); process.exit(FAIL ? 1 : 0);
