@@ -374,7 +374,7 @@ const SMALL_FONT_FN = () => {
   T("E");
   {
     const ORDER = ["top", "landing", "order", "builder", "tools", "more", "how", "start"];
-    const SHOTS_N = ["landing", "form"];
+    const SHOTS_N = ["form"];
     for (const lang of ["ar", "fr", "en"]) {
       const { ctx, page, errs } = await newPage(PHONE);
       await page.goto(U(lang, "/ecommerce/")); await page.waitForLoadState("load");
@@ -385,12 +385,12 @@ const SMALL_FONT_FN = () => {
       await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } window.scrollTo(0, 0); });
       const imgs = await page.$$eval("main img[src*='ecom-']", (a) => a.map((i) => ({ s: i.getAttribute("src"), w: i.getAttribute("width"), h: i.getAttribute("height"), alt: (i.getAttribute("alt") || "").trim(), lz: i.getAttribute("loading") || (i.getAttribute("fetchpriority") === "high" ? "hero" : ""), nw: i.naturalWidth })));
       const SFX = () => (lang === "ar" ? "" : "-fr");   /* لقطات اللغة: عربية للعربية، فرنسية للفرنسية والإنجليزية (لا واجهة إنجليزية) */
-      ok(SHOTS_N.every((k) => imgs.some((i) => i.s.replace(/\?v=[0-9a-f]+$/, "").endsWith("ecom-" + k + SFX(k) + ".webp"))), `[${lang}] ecommerce: لقطتا صفحة المتجر (هبوط ونموذج) حاضرتان بملفات لغة الصفحة (${lang === "ar" ? "ar" : "fr"})`, imgs.map((i) => i.s.split("/").pop()).join(","));
+      ok(SHOTS_N.every((k) => imgs.some((i) => i.s.replace(/\?v=[0-9a-f]+$/, "").endsWith("ecom-" + k + SFX(k) + ".webp"))), `[${lang}] ecommerce: لقطة نموذج الطلب حاضرة بملفات لغة الصفحة (${lang === "ar" ? "ar" : "fr"})`, imgs.map((i) => i.s.split("/").pop()).join(","));
       ok(lang === "ar" ? imgs.every((i) => !/-fr\.webp(\?v=[0-9a-f]+)?$/.test(i.s)) : imgs.every((i) => /-fr\.webp(\?v=[0-9a-f]+)?$/.test(i.s)), `[${lang}] ecommerce: ${lang === "ar" ? "الصفحة العربية بلا لقطة فرنسية" : "كل لقطة فرنسية الملف"}`);
       { ok(lang !== "en" || imgs.every((i) => i.alt.endsWith("(the interface is shown in French)")), `[${lang}] ecommerce: alt اللقطات الإنجليزية يذكر أن الواجهة المعروضة فرنسية`); }
-      { const fa = (imgs.find((i) => /ecom-form/.test(i.s)) || { alt: "" }).alt; ok(/(العروض|offres|offer)/i.test(fa) && /(1|١|واحدة|piece|pièce)/i.test(fa) && /(للمنزل|domicile|home)/i.test(fa) && /(مكتب|bureau|desk)/i.test(fa) && !/(الثالثة|3e|3rd|troisième)/i.test(fa), `[${lang}] ecommerce: alt لقطة النموذج يصف بطاقتي العرض وخيار التوصيل (منزل/مكتب) بلا «الثالثة مجاناً»`, fa); }
+      { const fa = (imgs.find((i) => /ecom-form/.test(i.s)) || { alt: "" }).alt; ok(/(العروض|offres|offer)/i.test(fa) && /(الثالثة|3e|3rd)/i.test(fa) && /(واتساب|whatsapp)/i.test(fa) && /(كود الخصم|code promo|promo code)/i.test(fa), `[${lang}] ecommerce: alt لقطة النموذج يصف العروض بعناوينها وكود الخصم وزر واتساب`, fa); }
       { const ord = await page.$$eval("#order .epts li", (a) => a.map((x) => x.textContent)).catch(() => []); ok(ord.length >= 3 && !/(الثالثة|troisième|third)/i.test(ord.join(" ")) && /(المنزل|domicile|home)/i.test(ord.join(" ")) && /(مكتب|bureau|desk)/i.test(ord.join(" ")), `[${lang}] ecommerce: بنود قسم نموذج الطلب لا تذكر «الثالثة مجاناً» وتذكر التوصيل للمنزل أو المكتب`, ord.length); }
-      ok(imgs.length === 2 && imgs.every((i) => i.nw > 0), `[${lang}] ecommerce: كل صورة تحمّلت فعلاً (naturalWidth>0)`, imgs.filter((i) => !i.nw).map((i) => i.s).join(","));
+      ok(imgs.length === 1 && imgs.every((i) => i.nw > 0), `[${lang}] ecommerce: كل صورة تحمّلت فعلاً (naturalWidth>0)`, imgs.filter((i) => !i.nw).map((i) => i.s).join(","));
       ok(imgs.every((i) => +i.w > 0 && +i.h > 0 && i.alt.length > 5 && (i.lz === "lazy" || i.lz === "hero")), `[${lang}] ecommerce: width/height/alt/loading=lazy على كل لقطة`);
       ok(!(await page.$("main picture")) && !(await page.$("main img[src*='ecom-dash'], main img[src*='ecom-orders'], main img[src*='ecom-pages'], main img[src*='ecom-builder'], main img[src*='ecom-studio'], main img[src*='ecom-addons']")), `[${lang}] ecommerce: لا لقطات من لوحة التحكم في الصفحة (قرار صاحب المتجر)`);
       ok(await page.$eval(".ecom-hero .hr img", (i) => /plat-store\.webp(\?v=[0-9a-f]+)?$/.test(i.getAttribute("src")) && i.naturalWidth > 0 && (i.getAttribute("alt") || "").length > 20).catch(() => false), `[${lang}] ecommerce: صورة البطل هي صورة المتجر الإلكتروني (لابتوب وهاتف) بـ alt وصفي`);
@@ -410,13 +410,13 @@ const SMALL_FONT_FN = () => {
         ok(/frame-src 'self'/.test(csp) && !/frame-src[^;]*(https?:|\*)/.test(csp), `[${lang}] ecommerce: CSP تسمح بالإطار من الأصل نفسه فقط (frame-src 'self')`, csp);
         const fr = await page.$$eval("iframe", (a) => a.map((f) => ({ s: f.getAttribute("src"), t: (f.title || "").trim(), lz: f.getAttribute("loading"), rp: f.getAttribute("referrerpolicy"), c: f.className })));
         const L2 = lang === "ar" ? "ar" : "fr";
-        ok(fr.length === 2 && fr.every((x) => x.c.includes("live-frame") && x.t.length > 8 && x.lz === "lazy" && x.rp === "no-referrer") && new RegExp("^(\\.\\./)+demo/landing-" + L2 + "\\.html$").test(fr[0].s) && new RegExp("^(\\.\\./)+demo/form-" + L2 + "\\.html\\?p=leather-bag&embed=1$").test(fr[1].s), `[${lang}] ecommerce: إطاران كسولان فقط (صفحة الهبوط ثم النموذج) بعنوان title ومن مجلد demo في الأصل نفسه وreferrer=no-referrer`, JSON.stringify(fr));
-        await page.$eval("#landing .live", (e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(600);
+        ok(fr.length === 1 && fr.every((x) => x.c.includes("live-frame") && x.t.length > 8 && x.lz === "lazy" && x.rp === "no-referrer") && new RegExp("^(\\.\\./)+demo/form-" + L2 + "\\.html\\?p=leather-bag&embed=1$").test(fr[0].s), `[${lang}] ecommerce: إطار كسول واحد فقط (النموذج) بعنوان title ومن مجلد demo في الأصل نفسه وreferrer=no-referrer`, JSON.stringify(fr));
+        ok(!(await page.$("#landing .live, #landing iframe, #landing img")), `[${lang}] ecommerce: قسم صفحات الهبوط بلا لقطة ولا إطار (نص وزرّا معاينة حقيقية فقط)`);
         await page.$eval("#order .live", (e) => e.scrollIntoView({ block: "center" }));
-        let live = false; for (let k = 0; k < 100 && !live; k++) { live = await page.$$eval("[data-live]", (a) => a.length === 2 && a.every((e) => e.classList.contains("is-live"))); if (!live) await page.waitForTimeout(250); }
+        let live = false; for (let k = 0; k < 100 && !live; k++) { live = await page.$$eval("[data-live]", (a) => a.length === 1 && a.every((e) => e.classList.contains("is-live"))); if (!live) await page.waitForTimeout(250); }
         const pst = await page.$$eval(".live .live-poster", (a) => a.map((i) => ({ nw: i.naturalWidth, lz: i.getAttribute("loading"), alt: i.alt.length })));
-        ok(pst.length === 2 && pst.every((x) => x.nw > 0 && x.lz === "lazy" && x.alt > 20), `[${lang}] ecommerce: لقطة بديلة (poster) لكل معاينة حيّة بـ alt وloading=lazy`, JSON.stringify(pst));
-        ok(live, `[${lang}] ecommerce: المعاينتان الحيّتان (صفحة الهبوط والنموذج) تجهزان داخل الإطار (is-live)`);
+        ok(pst.length === 1 && pst.every((x) => x.nw > 0 && x.lz === "lazy" && x.alt > 20), `[${lang}] ecommerce: لقطة بديلة (poster) للمعاينة الحيّة بـ alt وloading=lazy`, JSON.stringify(pst));
+        ok(live, `[${lang}] ecommerce: المعاينة الحيّة للنموذج تجهز داخل الإطار (is-live)`);
         const f = page.frames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame());
         ok(!!f && f.url().startsWith(base + "/demo/"), `[${lang}] ecommerce: إطار المعاينة من الأصل نفسه`, f && f.url());
         { /* نموذج الطلب كاملاً داخل إطار الهاتف (بلا تمرير داخلي) + خانة الموقع تعمل في المعاينة */
@@ -433,20 +433,6 @@ const SMALL_FONT_FN = () => {
             ok(Math.abs(a1.s - a1.b) <= 4 && a1.b > a0.b, `[${lang}] ecommerce: الإطار يكبر مع فتح الخريطة فيبقى النموذج كاملاً`, JSON.stringify([a0, a1]));
             await f.click(".gp-rm"); ok(await f.evaluate(() => document.querySelector(".gp-pin").hidden), `[${lang}] ecommerce: زر الإزالة يرفع الدبوس`);
           } }
-        { /* صفحة الهبوط الحقيقية: صفحة مطوّر الصفحات نفسها + نموذج الطلب الحقيقي داخلها، تجربة وإرسال معترَض */
-          const lf = page.frames().find((x) => /\/demo\/landing-(ar|fr)\.html/.test(x.url()) && x.parentFrame() === page.mainFrame()), nf = lf && lf.childFrames().find((x) => /\/demo\/form-(ar|fr)\.html/.test(x.url()));
-          ok(!!lf && lf.url().startsWith(base + "/demo/") && !!nf, `[${lang}] ecommerce: صفحة الهبوط الحقيقية تُفتح من الأصل نفسه وفي داخلها إطار نموذج الطلب الحقيقي`, String(lf && lf.url()) + "|" + String(nf && nf.url()));
-          if (lf) { const h1 = await lf.$eval("h1", (e) => e.textContent.trim()).catch(() => ""), btn = await lf.$$eval(".pb-btn", (a) => a.length).catch(() => 0);
-            ok(h1.length > 8 && btn >= 1 && (lang === "ar" ? /طبيعي/.test(h1) : /naturel/i.test(h1)), `[${lang}] ecommerce: صفحة الهبوط بلغة الصفحة: عنوان كبير وزر اطلب الآن`, h1 + "|" + btn); }
-          if (nf) {
-            const tn2 = async () => +(await nf.$eval("#btn-total", (e) => e.textContent)).replace(/\D/g, "");
-            const n2 = await nf.$$eval("#offers .offer", (a) => a.length), t0 = await tn2();
-            await nf.fill("#name", "Sara Mansouri"); await nf.fill("#phone", "0550123456"); await nf.selectOption("#wilaya", "25"); await page.waitForTimeout(900); await nf.selectOption("#commune", { index: 4 }); await page.waitForTimeout(800);
-            await nf.locator("button:has(#btn-total)").first().click();
-            let sub2 = false; try { await nf.waitForFunction(() => window.__DEMO && window.__DEMO.submitted, null, { timeout: 8000 }); sub2 = true; } catch (e) { }
-            ok(n2 === 2 && t0 === 1800 && sub2, `[${lang}] ecommerce: نموذج الطلب داخل صفحة الهبوط حقيقي: عرضان والمجموع 1 800 وإرسال معترَض (لا يُرسَل طلب)`, JSON.stringify({ n2, t0, sub2 }));
-          }
-        }
         if (f) {
           const tn = async () => +(await f.$eval("#btn-total", (e) => e.textContent)).replace(/\D/g, "");
           const n = await f.$$eval("#offers .offer", (a) => a.length), t1 = await tn();
@@ -456,7 +442,7 @@ const SMALL_FONT_FN = () => {
           const dt = f.locator(".dtype:visible > *");
           await dt.nth(0).click(); await page.waitForTimeout(900); const home = await tn(), feeH = await f.$eval("#fee", (e) => +e.textContent.replace(/\D/g, ""));
           await dt.nth(1).click(); await page.waitForTimeout(900); const desk = await tn(), feeD = await f.$eval("#fee", (e) => +e.textContent.replace(/\D/g, ""));
-          ok(n === 2 && t1 === 6800 && home === 13090 && desk === 12840 && feeH === 850 && feeD === 600, `[${lang}] ecommerce: النموذج الحيّ: عرضان، والمجموع يتغيّر بالعرض والتوصيل (منزل 13 090 بتوصيل 850، مكتب 12 840 بتوصيل 600)`, JSON.stringify({ n, t1, home, desk, feeH, feeD }));
+          ok(n === 3 && t1 === 12240 && home === 13090 && desk === 12840 && feeH === 850 && feeD === 600, `[${lang}] ecommerce: النموذج الحيّ: ثلاثة عروض (الثالثة هدية)، والمجموع يتغيّر بالعرض والتوصيل (منزل 13 090 بتوصيل 850، مكتب 12 840 بتوصيل 600)`, JSON.stringify({ n, t1, home, desk, feeH, feeD }));
           await dt.nth(0).click(); await page.waitForTimeout(500);
           await f.locator("button:has(#btn-total)").first().click();
           let sub = false; try { await f.waitForFunction(() => window.__DEMO && window.__DEMO.submitted, null, { timeout: 8000 }); sub = true; } catch (e) { }
@@ -541,7 +527,7 @@ const SMALL_FONT_FN = () => {
         ok(g.secs.every((x) => x <= 135), `[${lang}] ecommerce @${w}px: الفراغ بين الأقسام ≤ 135px`, g.secs.map(Math.round).join(","));
         await page.evaluate(async () => { for (const i of document.querySelectorAll("main img[src*='ecom-']")) { i.scrollIntoView({ block: "center" }); for (let k = 0; k < 60 && !(i.complete && i.naturalWidth); k++) await new Promise((r) => setTimeout(r, 50)); } });
         { const ar = await page.$$eval("main img[src*='ecom-'], .ecom-hero .hr img", (a) => a.map((i) => ({ s: i.getAttribute("src").split("/").pop(), nw: i.naturalWidth, d: Math.abs(i.naturalWidth / i.naturalHeight - i.getAttribute("width") / i.getAttribute("height")) })));
-          ok(ar.length === 3 && ar.every((x) => x.nw > 0 && x.d < 0.012), `[${lang}] ecommerce @${w}px: نسبة أبعاد كل صورة (البطل ولقطتا الهاتف) تطابق width/height وتُحمَّل فعلاً`, ar.map((x) => x.s + ":" + x.d.toFixed(3)).join(",")); }
+          ok(ar.length === 2 && ar.every((x) => x.nw > 0 && x.d < 0.012), `[${lang}] ecommerce @${w}px: نسبة أبعاد كل صورة (البطل ولقطة الهاتف) تطابق width/height وتُحمَّل فعلاً`, ar.map((x) => x.s + ":" + x.d.toFixed(3)).join(",")); }
         await ctx.close();
       }
     }
@@ -556,7 +542,7 @@ const SMALL_FONT_FN = () => {
           return { heroW: hi.width, heroIn: hi.left >= -1 && hi.right <= vw + 1, phN: ph.length, phW: ph.map((r) => Math.round(r.width)), phIn: ph.every((r) => r.left >= -1 && r.right <= vw + 1), cardsIn: cards.every((r) => r.left >= -1 && r.right <= vw + 1), cardH: Math.min(...cards.map((r) => r.height)), cols: cards.length ? new Set(cards.map((r) => Math.round(r.left))).size : 0 };
         });
         ok(m.heroIn && m.heroW >= Math.min(260, w - 40), `[${lang}] ecommerce @${w}px: صورة البطل داخل الشاشة وبعرض مقروء`, Math.round(m.heroW) + " in=" + m.heroIn);
-        ok(m.phN === 2 && m.phIn && m.phW.every((x) => x >= 250 && x <= 345), `[${lang}] ecommerce @${w}px: هاتفا المعاينة الحيّة (الهبوط والنموذج) داخل الشاشة وبعرض 250–345`, m.phW.join(","));
+        ok(m.phN === 1 && m.phIn && m.phW.every((x) => x >= 250 && x <= 345), `[${lang}] ecommerce @${w}px: هاتف المعاينة الحيّة (النموذج) داخل الشاشة وبعرض 250–345`, m.phW.join(","));
         ok(m.cardsIn && m.cardH >= 56 && (w <= 560 ? m.cols === 1 : m.cols >= 2), `[${lang}] ecommerce @${w}px: بطاقات الأدوات داخل الشاشة (عمود واحد على الهاتف الضيق، أعمدة أكثر على الأعرض)`, m.cols + " cols, minH " + Math.round(m.cardH));
         await ctx.close();
       }

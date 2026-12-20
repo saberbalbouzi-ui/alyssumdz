@@ -375,7 +375,9 @@ details.more .row2{padding:.2rem 1rem 1rem}
 .sg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,84px);align-items:center}
 .sg.rev .svis{order:-1}
 #landing .sg{align-items:center}
-@media(min-width:981px){#landing .sg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+#landing .sg.one{display:block}
+#landing .sg.one .stx{max-width:860px;margin-inline:auto}
+@media(min-width:981px){#landing .sg:not(.one){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 .sg.rev{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 .stx{display:flex;flex-direction:column;gap:1.15rem;min-width:0}
 .stx .h2{font-size:clamp(1.85rem,3.3vw,3rem)}
@@ -471,7 +473,14 @@ html:not(.js) .live-frame{display:none}
 .demo-dev button[aria-pressed=true]{background:var(--lime);color:var(--limeInk);border-color:transparent}
 .demo-x{background:var(--lime);color:var(--limeInk);border-color:transparent}
 .demo-body{flex:1;min-height:0;display:flex;justify-content:center;background:#050606}
-.demo-frame{border:0;width:100%;height:100%;background:#0a0c0b}
+.demo-body{position:relative}
+.demo-ld{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+.demo-dlg.loading .demo-ld{display:flex}
+.demo-dlg.loading .demo-frame{opacity:0}
+.demo-ld i{width:38px;height:38px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--lime,#effe17);animation:demoSpin .8s linear infinite}
+@keyframes demoSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.demo-ld i{animation-duration:2.4s}}
+.demo-frame{border:0;transition:opacity .2s;width:100%;height:100%;background:#0a0c0b}
 .demo-dlg[data-dev=phone] .demo-frame{width:min(100%,390px);border-inline:1px solid var(--line)}
 @media(max-width:700px){.demo-dev{display:none}.demo-dlg{width:100%;height:100dvh;border-radius:0;border:0}.demo-dlg[data-dev=phone] .demo-frame{width:100%;border-inline:0}}
 @media(prefers-reduced-motion:reduce){.live-poster,.live-frame,.live.is-live .live-poster{transition:none}}

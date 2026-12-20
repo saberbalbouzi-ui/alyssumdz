@@ -211,7 +211,7 @@
 
   var openers = doc.querySelectorAll("[data-demo-open]");
   if (!openers.length || typeof HTMLDialogElement === "undefined") return;
-  var dlg, fr, ttl, nt, bPh, bDe, last;
+  var dlg, fr, ttl, nt, bPh, bDe, ld, last;
   function el(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
   function dev(k) {
     dlg.setAttribute("data-dev", k);
@@ -227,19 +227,25 @@
     var x = el("button", "demo-x", b.getAttribute("data-close")); x.type = "button";
     bar.appendChild(ttl); bar.appendChild(g); bar.appendChild(nt); bar.appendChild(x);
     var body = el("div", "demo-body"); fr = el("iframe", "demo-frame"); fr.setAttribute("referrerpolicy", "no-referrer"); fr.title = b.getAttribute("data-frame");
+    ld = el("div", "demo-ld"); ld.setAttribute("aria-hidden", "true"); ld.appendChild(el("i")); body.appendChild(ld);   // مؤشر تحميل حتى يجهز الإطار (لا شاشة فارغة)
+    fr.addEventListener("load", function () { dlg.classList.remove("loading"); });
     body.appendChild(fr); dlg.appendChild(bar); dlg.appendChild(body); doc.body.appendChild(dlg);
     bPh.addEventListener("click", function () { dev("phone"); }); bDe.addEventListener("click", function () { dev("desktop"); });
     x.addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener("close", function () { fr.removeAttribute("src"); if (last) last.focus(); });
   }
+  var warmed = {};
+  function warm(b) { var h = b.getAttribute("href"); if (!h || warmed[h]) return; warmed[h] = 1; var l = doc.createElement("link"); l.rel = "prefetch"; l.href = h; l.as = "document"; doc.head.appendChild(l); }   // تسخين صفحة المعاينة قبل النقر (مرور/لمس/اقتراب)
   Array.prototype.forEach.call(openers, function (b) {
+    ["pointerenter", "touchstart", "focus"].forEach(function (ev) { b.addEventListener(ev, function () { warm(b); }, { passive: true, once: true }); });
+    if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { warm(b); io.disconnect(); } }); }, { rootMargin: "300px" }); io.observe(b); }
     b.addEventListener("click", function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault(); last = b;
       if (!dlg) build(b);
       ttl.textContent = b.getAttribute("data-title"); dlg.setAttribute("aria-label", b.getAttribute("data-title")); fr.title = b.getAttribute("data-frame");   // كل زر بعنوانه (صفحة هبوط أو قالب متجر)
-      nt.href = b.href; fr.src = b.href; dev("phone");
+      nt.href = b.href; dlg.classList.add("loading"); fr.src = b.href; dev("phone");
       dlg.showModal();
     });
   });

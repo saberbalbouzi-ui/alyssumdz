@@ -53,10 +53,77 @@ def clean_common(html_, lang):
     return head_inject(html_, lang)
 
 
+OFFERS_OLD = '"offers":[{"qty":1,"price":6800,"free":0},{"qty":2,"price":12240,"free":0}]'
+OFFERS_NEW = '"offers":[{"qty":1,"price":6800,"free":0},{"qty":2,"price":12240,"free":0},{"qty":3,"price":12240,"free":1}]'
+
+
+RV = [("أمينة بن علي", "الجزائر العاصمة", 5, "وصلتني الساعة في يومين، والتغليف أنيق جداً. السوار مريح وحجمها مناسب لمعصمي.",
+       "Amina Benali", "Alger", "J’ai reçu la montre en deux jours, l’emballage est très soigné. Le bracelet est confortable et la taille me va parfaitement."),
+      ("كريم مزياني", "وهران", 5, "جودة تفوق السعر. جرّبتها أسبوعين ولا تأخر في الوقت، والتوصيل كان في الموعد.",
+       "Karim Meziani", "Oran", "Une qualité au-dessus du prix. Deux semaines d’essai sans aucun retard, et la livraison est arrivée à la date prévue."),
+      ("سارة بوعلام", "قسنطينة", 5, "طلبتها هدية لزوجي وأعجبته كثيراً. اتصلوا بي لتأكيد الطلب قبل الشحن.",
+       "Sara Boualem", "Constantine", "Je l’ai commandée en cadeau pour mon mari, il l’adore. Ils m’ont appelée pour confirmer la commande avant l’expédition."),
+      ("ياسين حداد", "سطيف", 4, "الدفع عند الاستلام أعطاني ثقة. فتحت الطرد وفحصت الساعة قبل أن أدفع.",
+       "Yacine Haddad", "Sétif", "Le paiement à la livraison m’a mis en confiance. J’ai ouvert le colis et vérifié la montre avant de payer."),
+      ("نور الهدى قاسمي", "عنابة", 5, "ضبطوا لي السوار قبل الشحن كما طلبت. خدمة محترمة وسريعة الرد.",
+       "Nour El Houda Kassemi", "Annaba", "Ils ont ajusté le bracelet avant l’expédition comme demandé. Un service sérieux et très réactif."),
+      ("بلال عمراوي", "بجاية", 5, "ثاني طلب لي من عندهم. نفس الجودة ونفس التغليف، وأنصح بهم.",
+       "Bilal Amraoui", "Béjaïa", "C’est ma deuxième commande chez eux. Même qualité, même emballage, je les recommande.")]
+RV_TITLE = ("ماذا قال زبائننا؟", "Ce que disent nos clients")
+RV_SUB = ("آراء نموذجية في المعاينة، تستبدلها بآراء زبائنك في متجرك.", "Avis d’exemple pour l’aperçu, à remplacer par les avis de vos clients.")
+RV_OK = ("طلب مؤكَّد", "Commande confirmée")
+
+
+def _reviews_html():
+    cards = ""
+    for (n, c, st, t, _n, _c, _t) in RV:
+        cards += (f'<div class="dm-rv"><div class="st" aria-label="{st}/5">{"★" * st}<i>{"★" * (5 - st)}</i></div><p>{t}</p>'
+                  f'<div class="by"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.200 2 7 6"/></svg></span><div><b>{n}</b><small>{c} <span class="ok">{RV_OK[0]}</span></small></div></div></div>')
+    return (f'<section class="pb-sec k-flow dm-reviews" data-demo-reviews="1"><div class="pb-in"><h2 class="dm-rv-h">{RV_TITLE[0]}</h2>'
+            f'<p class="dm-rv-sub">{RV_SUB[0]}</p><div class="dm-rv-grid">{cards}</div></div></section>')
+
+
+def tune():
+    """تعديلات عرض معاينة نموذج الطلب (من demo-src/form-tune.*): عرض ثالث «الثالثة هدية»، عناوين الأقسام، بلا سعر القطعة المكرَّر، زر واتساب بارز. idempotent."""
+    write("assets/css/form-tune.css", read(HERE / "demo-src" / "form-tune.css")); write("assets/js/form-tune.js", read(HERE / "demo-src" / "form-tune.js"))
+    for lang in ("ar", "fr"):
+        f = DEMO / f"form-{lang}.html"; h = f.read_text(encoding="utf-8")
+        if "form-tune.js" not in h:
+            h = h.replace("</head>", '<link rel="stylesheet" href="assets/css/form-tune.css"></head>', 1)
+            h = h.replace("</body>", '<script src="assets/js/form-tune.js"></script></body>', 1)
+            f.write_text(h, encoding="utf-8")
+    for f in DEMO.glob("*.html"):      # وسوم سكربتات البدائل الفارغة (78 بايت) تكلّف طلباً شبكياً كل منها بلا فائدة: تُحذف من صفحات المعاينة
+        h = f.read_text(encoding="utf-8"); h2 = re.sub(r'<script src="assets/js/(?:anti-copy|lp-pixels|social-icons|chrome)\.js[^"]*"[^>]*></script>', "", h)
+        if h2 != h: f.write_text(h2, encoding="utf-8")
+    write("assets/css/tpl-tune.css", read(HERE / "demo-src" / "tpl-tune.css"))
+    for lang in ("ar", "fr"):       # قالب المتجر: آراء زبائن نموذجية قبل «أسئلة شائعة»، صور كسولة (باستثناء أول صورتين)، وCSS الآراء
+        f = DEMO / f"tpl-{lang}.html"; h = f.read_text(encoding="utf-8")
+        if "data-demo-reviews" not in h:
+            m = re.search(r'<section class="pb-sec k-flow[^"]*">(?:(?!</section>).)*?أسئلة شائعة', h, re.S)
+            if m: h = h[:m.start()] + _reviews_html() + h[m.start():]
+            if "tpl-tune.css" not in h: h = h.replace("</head>", '<link rel="stylesheet" href="assets/css/tpl-tune.css"></head>', 1)
+            seen = [0]
+            def lz(mm):
+                seen[0] += 1; t = mm.group(0)
+                return t if (seen[0] <= 2 or "loading=" in t) else t.replace("<img ", '<img loading="lazy" decoding="async" ', 1)
+            h = re.sub(r"<img\b[^>]*>", lz, h)
+            f.write_text(h, encoding="utf-8")
+    fj = DEMO / "assets/data/site-i18n-fr.json"; dd = json.loads(fj.read_text(encoding="utf-8")); ex = dd["exact"]
+    for (n, c, st, t, n2, c2, t2) in RV: ex.setdefault(n, n2); ex.setdefault(c, c2); ex.setdefault(t, t2)
+    ex.setdefault(RV_TITLE[0], RV_TITLE[1]); ex.setdefault(RV_SUB[0], RV_SUB[1]); ex.setdefault(RV_OK[0], RV_OK[1])
+    fj.write_text(json.dumps(dd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for d in ("data.js", "data-fr.js"):
+        f = DEMO / "assets/js" / d; t = f.read_text(encoding="utf-8")
+        if OFFERS_OLD in t: f.write_text(t.replace(OFFERS_OLD, OFFERS_NEW, 1), encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ar", required=True); ap.add_argument("--fr", required=True); ap.add_argument("--lp", default="watches")
+    ap.add_argument("--ar"); ap.add_argument("--fr"); ap.add_argument("--lp", default="watches")
+    ap.add_argument("--tune-only", action="store_true", help="يطبّق التعديلات على المعاينة الموجودة دون إعادة توليدها من الحزمة")
     a = ap.parse_args()
+    if a.tune_only: tune(); print("ok tune"); return
+    if not (a.ar and a.fr): ap.error("--ar و--fr مطلوبان")
     AR, FR = pathlib.Path(a.ar), pathlib.Path(a.fr)
     for p in DEMO.glob("*"):
         if p.name in KEEP: continue
@@ -93,6 +160,7 @@ def main():
     th["fontUrl"] = ""; th["logo"] = {"url": "", "width": "46px", "height": "46px"}; th["ogImage"] = ""
     write("assets/data/theme.json", json.dumps(th, ensure_ascii=False, indent=2) + "\n")
 
+    tune()
     for p in DEMO.rglob("*"):       # رقم تجريبي في الحزمة: لا يبقى أي رقم تواصل في المعاينة
         if p.is_file() and p.suffix in (".html", ".js", ".json"):
             s = p.read_text(encoding="utf-8")

@@ -1,0 +1,12 @@
+/* معاينة نموذج الطلب في صفحة /ecommerce/ — تنسيق إضافي (لا يمسّ ملفات المتجر): عناوين الأقسام، بلا سعر القطعة المكرَّر، وزر واتساب بارز */
+.dt-title{display:flex;align-items:center;gap:.5rem;margin:1rem 0 .5rem;font-weight:900;font-size:1rem;color:var(--o-tc,inherit)}
+.dt-title::before{content:"";width:4px;height:1.1em;border-radius:3px;background:var(--os-ac,var(--gold,#effe17))}
+#offers .offer .u{display:none!important}
+html body #pb-embed-wrap .btn-wa,html body .btn-wa{display:flex!important;align-items:center;justify-content:center;gap:.55rem;width:100%!important;box-sizing:border-box;margin:.7rem 0 0!important;min-height:54px;padding:.85rem 1rem!important;border:0!important;border-radius:14px!important;background:#25D366!important;background-image:none!important;color:#062b14!important;font-weight:900!important;font-size:1.05rem!important;box-shadow:0 6px 18px rgba(37,211,102,.28)!important;text-decoration:none;opacity:1!important}
+html body #pb-embed-wrap .btn-wa *{color:#062b14!important}
+html body #pb-embed-wrap .btn-wa svg{width:22px;height:22px;flex:none;fill-opacity:.18}
+html body #pb-embed-wrap #offers,html body #offers.offers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.5rem!important}
+html body #offers .offer{padding:.8rem .35rem!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+html body #offers .offer .q{font-size:.9rem!important;line-height:1.35}
+html body #offers .offer .p{font-size:.88rem!important}
+html body #offers .offer .best{font-size:.62rem!important;padding:.1rem .45rem!important;white-space:nowrap}

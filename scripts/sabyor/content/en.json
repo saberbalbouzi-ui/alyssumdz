@@ -347,7 +347,8 @@
         "baked": "panel"
       },
       {
-        "id": "dash", "baked": "all",
+        "id": "dash",
+        "baked": "all",
         "tag": "Dashboards",
         "title": "Visibility and performance tracking",
         "context": "A clear dashboard that brings search visibility, speed and conversion together, with priorities ranked by impact.",
@@ -836,12 +837,8 @@
     },
     "shots": {
       "form": {
-        "alt": "The order form on a phone: two offer cards (1 piece, 2 pieces saving 10%), then name, phone, province, commune and the delivery choice (home or the delivery company's desk) with the delivery fee and total (the interface is shown in French)",
+        "alt": "The order form on a phone: titled offers (1 piece, order 2 pieces, the 3rd one free), then name, phone, province, commune, map location, delivery choice and promo code, with the total and the Confirm order and WhatsApp order buttons (the interface is shown in French)",
         "cap": "The order form on a phone"
-      },
-      "landing": {
-        "alt": "A real landing page on a phone: a large headline, short text, an “Order now” button and a clear price (the interface is shown in French)",
-        "cap": "A real landing page"
       }
     },
     "tools": {
