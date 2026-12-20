@@ -278,8 +278,10 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   }
   var GRPN = { sihr: "باقة السحر والعين", jinn: "باقة الجن العاشق", tashweeh: "باقة تشويه الجمال", other: "إرشادات عامة" };
   /* صور المنتجات أمام كل مرحلة/إرشاد يخصّ منتجاً (من صور المتجر نفسها). تُضاف صورة المنتج الناقص هنا حين تتوفّر: assets/img/<slug>/0.w480.webp */
-  var PIMG = { oil: "massage-oil", sihr_burn: "massage-oil", hair_oil: "anti-chute", musk: "misk-noir", rose: "rose-water", oil_tashweeh: "tachouih-el-jamal", cream: "creme-tachouih", jinn_kohl: "ithmed", jinn_henna: "henna" };
-  function pimg(k){ var d = PIMG[k]; return d ? '<img class="pimg" src="../assets/img/' + d + '/0.w480.webp" alt="" width="56" height="56" loading="lazy" decoding="async">' : ""; }
+  var PIMG = { oil: "massage-oil", sihr_burn: "massage-oil", hair_oil: "anti-chute", musk: "misk-noir", rose: "rose-water", oil_tashweeh: "tachouih-el-jamal", cream: "creme-tachouih", jinn_kohl: "ithmed", jinn_henna: "henna",
+    honey_am: "@honey", honey_pm: "@honey", honey_sleep: "@honey", sihr_honey: "@honey", herb: "@herb", sihr_herb: "@herb", wash: "@wash", sihr_bath: "@wash" };
+  /* «@اسم» = صورة مقتطعة من صورة الباقة الرباعية (ruqya-followup/img) إلى أن تتوفّر صورة منفردة للمنتج */
+  function pimg(k){ var d = PIMG[k]; if(!d) return ""; var u = d.charAt(0) === "@" ? "img/" + d.slice(1) + ".webp" : "../assets/img/" + d + "/0.w480.webp"; return '<img class="pimg" src="' + u + '" alt="" width="56" height="56" loading="lazy" decoding="async">'; }
   function guidesHtml(g){
     var pk = g.filter(function(x){ return x.kind === "pack"; }), fb = g.filter(function(x){ return x.kind === "forbid"; }), cl = g.filter(function(x){ return x.kind === "closing"; }), h = "";
     if(pk.length){

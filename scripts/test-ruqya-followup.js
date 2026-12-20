@@ -522,11 +522,12 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
     await pI.locator('.st[data-k="oil"]').scrollIntoViewIfNeeded(); await pI.waitForFunction(() => document.querySelector('.st[data-k="oil"] img.pimg').complete);
     ok((await pI.locator('.st[data-k="oil"] img.pimg').count()) === 1 && await pI.evaluate(() => document.querySelector('.st[data-k="oil"] img.pimg').naturalWidth > 100), "صورة الزيت الحارقة أمام مرحلة «الدهن بالزيت» وتُحمَّل");
     ok(await pI.evaluate(() => { const r = document.querySelector('.st[data-k="oil"]'), im = r.querySelector("img.pimg").getBoundingClientRect(), n = r.querySelector(".num").getBoundingClientRect(), b = r.querySelector(".bd").getBoundingClientRect(); return im.width >= 44 && im.left >= 0 && im.right <= innerWidth && Math.abs((im.right) - n.left) < 20 && b.right <= im.left + 2; }), "الصورة بين رقم المرحلة ونصّها داخل الشاشة");
+    ok((await pI.locator('.st[data-k="honey_am"] img.pimg, .st[data-k="honey_pm"] img.pimg, .st[data-k="honey_sleep"] img.pimg, .st[data-k="herb"] img.pimg, .st[data-k="wash"] img.pimg').count()) === 5, "صور العسل (3 مراحل) والعشبة والمطهّرة تظهر أمام مراحلها");
     ok((await pI.locator('.st[data-k="fajr"] img.pimg').count()) === 0 && (await pI.locator('.st[data-k="azkar_am"] img.pimg').count()) === 0, "لا صورة لمراحل بلا منتج (الصلاة والأذكار)");
     ok(await pI.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الصور");
     const gimgs = await pI.evaluate(() => [...document.querySelectorAll("details.gd summary .gl")].filter((g) => g.querySelector("img.pimg")).map((g) => g.innerText.trim().replace(/\s+/g, " ")));
     ok(gimgs.length >= 1, "إرشادات المنتجات في الباقة تحمل صورها", gimgs.join(" | "));
-    if (SHOTS) { await pI.locator('.st[data-k="oil"]').scrollIntoViewIfNeeded(); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
+    if (SHOTS) { await pI.locator('.st[data-k="honey_am"]').scrollIntoViewIfNeeded(); await pI.waitForTimeout(400); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
     await cI.close();
   }
 
