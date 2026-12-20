@@ -527,6 +527,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
     ok(await pI.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الصور");
     const gimgs = await pI.evaluate(() => [...document.querySelectorAll("details.gd summary .gl")].filter((g) => g.querySelector("img.pimg")).map((g) => g.innerText.trim().replace(/\s+/g, " ")));
     ok(gimgs.length >= 1, "إرشادات المنتجات في الباقة تحمل صورها", gimgs.join(" | "));
+    ok(gimgs.some((g) => g.includes("الاغتسال والتيزان")) && !gimgs.some((g) => g.includes("ماء الرش")), "إرشاد «الاغتسال» يحمل صورة مطهّر الجسد وماء الرش بلا صورة", gimgs.join(" | "));
     if (SHOTS) { await pI.locator('.st[data-k="honey_am"]').scrollIntoViewIfNeeded(); await pI.waitForTimeout(400); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
     await cI.close();
   }
