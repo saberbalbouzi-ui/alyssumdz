@@ -214,6 +214,21 @@ PATTERNS += [
  [r'^أخضر ثم برتقالي ثم أحمر = حظر\. الحظر التلقائي: مفعّل عند (\d+) إرجاعات \(بانتظار مراجعتك\)$', r'Vert puis orange puis rouge = blocage. Blocage automatique : activé dès \1 retours (en attente de votre examen)'],
 ]
 
+PATTERNS += [
+ [r'^إرسال (\d+) طلب مؤكَّد إلى شركة التوصيل؟$', r"Envoyer \1 commande(s) confirmée(s) à la société de livraison ?"],
+ [r'^تأكيد (\d+) طلب؟$', r'Confirmer \1 commande(s) ?'],
+ [r'^نقل (\d+) طلب إلى سلة المهملات؟$', r'Déplacer \1 commande(s) vers la corbeille ?'],
+ [r'^\((\d+) منها مسجَّل لدى شركة التوصيل — سيُحاوَل إلغاء طرده أيضاً\)$', r"(\1 enregistrée(s) chez la société de livraison — l'annulation du colis sera aussi tentée)"],
+ [r'^\(تخطّي (\d+) طلباً: غير مؤكَّد أو مُرسَل سابقاً أو في القائمة السوداء\)$', r'(\1 commande(s) ignorée(s) : non confirmée(s), déjà envoyée(s) ou sur liste noire)'],
+ [r'^التوزيع: (.*)$', r'Répartition : \1'],
+]
+
+PATTERNS += [
+ [r'^— (\d+) طلب مستثنى \(ليس جديداً\)\.$', r'— \1 commande(s) exclue(s) (pas nouvelle(s)).'],
+ [r'^— (\d+) طلب مستثنى: المخزون لا يكفي\.$', r'— \1 commande(s) exclue(s) : stock insuffisant.'],
+ [r'^— (\d+) طلب مستثنى: الرقم في القائمة السوداء\.$', r'— \1 commande(s) exclue(s) : numéro sur liste noire.'],
+]
+
 MONTHS = {'يناير': 'janv.', 'جانفي': 'janv.', 'فبراير': 'févr.', 'فيفري': 'févr.', 'مارس': 'mars', 'أبريل': 'avr.', 'أفريل': 'avr.', 'مايو': 'mai', 'ماي': 'mai', 'يونيو': 'juin', 'جوان': 'juin', 'يوليو': 'juil.', 'جويلية': 'juil.', 'أغسطس': 'août', 'أوت': 'août', 'سبتمبر': 'sept.', 'أكتوبر': 'oct.', 'نوفمبر': 'nov.', 'ديسمبر': 'déc.'}
 for _a, _f in MONTHS.items():
     PATTERNS += [[r'^(\d+) ' + _a + r': ([\d\s.,]+) دج$', r'\1 ' + _f + r' : \2 DA'], [r'^(\d+) ' + _a + r'$', r'\1 ' + _f]]

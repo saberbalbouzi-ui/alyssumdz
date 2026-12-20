@@ -49,6 +49,16 @@ const AdminOrdersPlus = (() => {
       if (t.dataset.b === "menu") { if (window.TableSel) window.TableSel.toggleMenu(t); return; }
       if (t.dataset.b) { document.querySelectorAll(".ts-menu").forEach(x => { x.hidden = true; }); bulk(t.dataset.b); }
     };
+    /* لمس الهاتف: النقرة المُركَّبة بعد اللمس قد تصيب ما خلف الشريط الثابت (صفّ الجدول) بدل زرّه فلا يعمل شيء؛ أحداث اللمس نفسها تصيب الزر صحيحاً، فنُنفّذ الإجراء عند رفع الإصبع (بلا سحب) ونمنع النقرة المُركَّبة. */
+    if (!b._tch) {
+      b._tch = 1; let sx = 0, sy = 0, st = null;
+      b.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; st = t && e.target.closest && e.target.closest("#op-bulk button"); if (t) { sx = t.clientX; sy = t.clientY; } }, { passive: true });
+      b.addEventListener("touchend", e => {
+        const t = e.changedTouches && e.changedTouches[0], btn = e.target.closest && e.target.closest("#op-bulk button"); if (!t || !btn || btn !== st) return; st = null;
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) return;
+        e.preventDefault(); if (btn.disabled) return; if (b.onclick) b.onclick({ target: btn, stopPropagation() { }, preventDefault() { } });
+      }, { passive: false });
+    }
   }
   const ORD_HEAD = ["الرقم", "التاريخ", "الاسم", "الهاتف", "الولاية", "البلدية", "المنتجات", "الإجمالي", "الحالة"];
   const ordRows = L => L.map(o => [o.id, new Date(o.date).toLocaleString("ar-DZ"), o.name, o.phone, o.wilaya || "", o.commune || "", String(o.items || "").replace(/\n/g, " "), Number(o.total) || 0, (A().ST_AR || {})[o.status] || o.status]);
