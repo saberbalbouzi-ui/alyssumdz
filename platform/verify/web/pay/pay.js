@@ -345,15 +345,14 @@ function payBaridi(pay, waiting) {
       late));
 }
 
-/** Step-by-step: how to send the BaridiMob receipt e-mail so the bank signature survives. */
+/** How to deliver the BaridiMob receipt e-mail so the bank signature survives: type the temp address in the BaridiMob app itself (direct, signed). */
 function proofGuide(pay) {
   const d = h('details', { class: 'guide' },
     h('summary', { text: 'كيف أرسل الإثبات؟' }),
     h('ol', { class: 'how' },
-      h('li', null, 'افتح في بريدك رسالة ', h('b', null, '«', ltr('Reçu pour virement'), '»'), ' الواصلة من ', ltr('baridimob@poste.dz'), ' بعد إتمام التحويل.'),
-      h('li', null, 'وجّه الرسالة إلى العنوان المؤقت: ', ltr(pay.proof_email, 'mono'), ' ', copyButton(pay.proof_email, 'العنوان')),
-      h('li', null, h('b', null, 'الأفضل: «', ltr('Transférer en tant que pièce jointe'), '»'), ' (إعادة التوجيه كمرفق، من Gmail على الحاسوب). هذه الطريقة تحفظ توقيع البنك فيتحقق النظام من أصالة الرسالة آلياً.'),
-      h('li', null, 'التوجيه المضمَّن العادي (من تطبيق الجوال) يُغيّر الرسالة فيتعذّر إثبات أصالتها، وقد تُحال عندها إلى ', h('b', { text: 'مراجعة استثنائية' }), ' بدل التأكيد الآلي. لا نَعِد بتأكيد فوري في هذه الحالة.')),
+      h('li', null, h('b', null, 'الأفضل والأسرع (من الهاتف): '), 'بعد إتمام التحويل، في تطبيق BaridiMob اختر إرسال الوصل بالبريد الإلكتروني واكتب هذا العنوان المؤقت بدل بريدك: ', ltr(pay.proof_email, 'mono'), ' ', copyButton(pay.proof_email, 'العنوان'), '. تصل رسالة ', h('b', null, '«', ltr('Reçu pour virement'), '»'), ' الأصلية من ', ltr('baridimob@poste.dz'), ' إلينا مباشرة بتوقيع البنك، فيتحقق النظام منها آلياً دون أي خطوة أخرى.'),
+      h('li', null, 'إن أرسلتَ الوصل إلى بريدك أنت: وجّه الرسالة الأصلية إلى العنوان نفسه بـ«', ltr('Transférer en tant que pièce jointe'), '» (من Gmail على الحاسوب أو متصفح الهاتف بوضع سطح المكتب). هذه الطريقة تحفظ توقيع البنك أيضاً.'),
+      h('li', null, 'التوجيه المضمَّن العادي (من تطبيق Gmail على الجوال) يُغيّر الرسالة فيتعذّر إثبات أصالتها، وقد تُحال عندها إلى ', h('b', { text: 'مراجعة استثنائية' }), ' بدل التأكيد الآلي. لا نَعِد بتأكيد فوري في هذه الحالة.')),
     h('p', { class: 'xs muted', text: 'لا ترسل لقطة شاشة. يجب أن تكون الرسالة الأصلية نفسها.' }));
   d.open = true;
   return d;
