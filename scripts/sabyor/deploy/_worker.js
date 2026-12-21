@@ -16,7 +16,8 @@ export default {
     const ct = h.get("content-type") || "";
     if (p.startsWith("/assets/") || p.startsWith("/demo/assets/")) h.set("cache-control", "public, max-age=604800");
     else if (ct.includes("text/html")) h.set("cache-control", "public, max-age=300, must-revalidate");
-    if (/^\/(dashboard|demo)(\/|$)|^\/(fr\/|ar\/)?account(\/|$)/.test(p)) h.set("x-robots-tag", "noindex, nofollow");
+    if (/^\/(dashboard|demo)(\/|$)|^\/(fr\/|ar\/)?account(\/|$)|^\/apps\/scout(\/|$)/.test(p)) h.set("x-robots-tag", "noindex, nofollow");
+    if (/^\/apps\/scout\//.test(p)) h.set("cache-control", "no-cache");
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   }
 };
