@@ -36,7 +36,7 @@ const dir = new URL("../src/modules/", import.meta.url);
 const OWN = {
   "ab.js": ["ab_"], "ads.js": ["ad_"], "adsoauth.js": ["ad_oauth", "ad_accounts"], "ai.js": ["ai_"], "antifraud.js": ["fr_"], "capi.js": ["cp_"],
   "carts.js": ["cr_"], "tryon.js": ["tr_"], "commerce.js": ["cm_"], "digital.js": ["dg_"], "hooks.js": ["hk_"], "payments.js": ["pay_"], "platform.js": ["pf_events", "pf_integrations"],
-  "sheets.js": [], "sms.js": ["sms_"], "sources.js": ["src_"], "sourcing.js": ["sc_"], "scout-deals.js": ["sd_"], "packs.js": ["pk_"], "wallet.js": ["wl_"], "whatsapp.js": ["wa_"], "agency.js": ["marketing_services", "agency_"], "appstore.js": ["apps", "app_", "oauth_", "platform_revenues"], "marketplace.js": ["mk_"],
+  "sheets.js": [], "sms.js": ["sms_"], "sources.js": ["src_"], "sourcing.js": ["sc_items", "sc_market", "sc_runs", "sc_cfg", "sc_alerts"], "scout-ws.js": ["sc_saved", "sc_activity"], "scout-deals.js": ["sd_"], "packs.js": ["pk_"], "wallet.js": ["wl_"], "whatsapp.js": ["wa_"], "agency.js": ["marketing_services", "agency_"], "appstore.js": ["apps", "app_", "oauth_", "platform_revenues"], "marketplace.js": ["mk_"],
   "laura.js": ["lr_"],
 };
 /* قراءة جداول الآخرين المسموحة صراحةً (SELECT فقط) — أي إضافة هنا قرار معماري موثّق في ARCHITECTURE.md */

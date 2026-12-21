@@ -6,6 +6,7 @@
 export const STAGED = {
   sourcing: ["sc_items", "sc_market", "sc_runs", "sc_cfg", "sc_alerts"],
   "scout-deals": ["sd_aff_items", "sd_aff_clicks", "sd_aff_conversions", "sd_suppliers", "sd_sup_offers", "sd_sup_leads", "sd_sup_commissions"],
+  "scout-ws": ["sc_saved", "sc_activity"],
   packs: ["pk_studies", "pk_study_versions", "pk_packs", "pk_pack_versions", "pk_purchases", "pk_entitlement_log"],
   laura: ["lr_pending", "lr_conv"],
 };

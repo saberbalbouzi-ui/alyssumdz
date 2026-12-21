@@ -9,7 +9,7 @@ import { Tally } from "./_harness.mjs";
 const { ok, done } = Tally();
 const SCHEMA = readFileSync(new URL("../schema.sql", import.meta.url), "utf8"), M5 = readFileSync(new URL("../migrations/0005_product_packs.sql", import.meta.url), "utf8");
 const tables = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((x) => x.name);
-const DROP_ORDER = ["pk_entitlement_log", "pk_purchases", "pk_pack_versions", "pk_packs", "pk_study_versions", "pk_studies", "lr_pending", "lr_conv", "sc_items", "sc_market", "sc_runs", "sc_cfg", "sc_alerts",
+const DROP_ORDER = ["pk_entitlement_log", "pk_purchases", "pk_pack_versions", "pk_packs", "pk_study_versions", "pk_studies", "lr_pending", "lr_conv", "sc_saved", "sc_activity", "sc_items", "sc_market", "sc_runs", "sc_cfg", "sc_alerts",
   "sd_aff_items", "sd_aff_clicks", "sd_aff_conversions", "sd_suppliers", "sd_sup_offers", "sd_sup_leads", "sd_sup_commissions", "beta_invites", "beta_feedback", "beta_usage", "pf_meta"];
 const legacy = (db) => { db.exec(SCHEMA); for (const t of DROP_ORDER) db.exec("DROP TABLE IF EXISTS " + t); };
 function mkD1(prep) {
@@ -25,9 +25,9 @@ const modulesOf = async (e) => (await get(e, "/health"))[1].modules ?? [];
 
 /* 1) ثبات: جداول STAGED تطابق schema.sql بالبادئات، وكل وحدة مرحلية في الكود لها إدخال */
 const schemaTables = [...SCHEMA.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z0-9_]+)/g)].map((m) => m[1]);
-const pref = { sourcing: /^sc_/, "scout-deals": /^sd_/, packs: /^pk_/, laura: /^lr_/ };
+const pref = { sourcing: /^sc_(items|market|runs|cfg|alerts)$/, "scout-ws": /^sc_(saved|activity)$/, "scout-deals": /^sd_/, packs: /^pk_/, laura: /^lr_/ };
 for (const [id, re] of Object.entries(pref)) ok(`STAGED.${id} = كل جداول ${re} في schema.sql`, JSON.stringify([...STAGED[id]].sort()) === JSON.stringify(schemaTables.filter((t) => re.test(t)).sort()), schemaTables.filter((t) => re.test(t)));
-ok("الجداول المرحلية الأربعة + pf_meta + beta = 24 = ما ينقص D1 الإنتاج", Object.values(STAGED).flat().length + 1 + 3 === 24);
+ok("الجداول المرحلية الخمسة + pf_meta + beta = 26 = ما ينقص D1 الإنتاج", Object.values(STAGED).flat().length + 1 + 3 === 26);
 
 /* 2) ترحيل منفرد: 0005 = 6 جداول و4 فهارس فقط، ويطابق جداول packs في STAGED */
 const mp = planMigration("0005_product_packs.sql", M5);
@@ -39,7 +39,7 @@ for (const [f, t, why] of [["0009_x.sql", "DROP TABLE pk_packs;", "حذف"], ["0
 /* 3) قاعدة تماثل الإنتاج الحالية: لا وحدات مرحلية، وسلوكها كما هو (22 وحدة) */
 const L = mkD1(legacy); const T0 = tables(L.db);
 ok("القاعدة القديمة المحاكاة: 77 جدولاً بلا pk_/sd_/sc_/lr_/beta_/pf_meta", T0.length === 77 && !T0.some((t) => /^(pk|sd|sc|lr|beta)_|^pf_meta$/.test(t)), T0.length);
-const ml = await modulesOf(env(L)); ok("الإنتاج الحالي بعد نشر الكود: 22 وحدة تماماً (نفس القائمة الحية)", ml.length === 22 && !ml.some((m) => ["sourcing", "scout-deals", "packs", "laura"].includes(m)), ml);
+const ml = await modulesOf(env(L)); ok("الإنتاج الحالي بعد نشر الكود: 22 وحدة تماماً (نفس القائمة الحية)", ml.length === 22 && !ml.some((m) => ["sourcing", "scout-deals", "scout-ws", "packs", "laura"].includes(m)), ml);
 ok("مسار إدارة الحزم غير مسجَّل: توكن الإدارة لا يفتحه (401 لا 200 ولا 5xx)", (await get(env(L), "/admin/packs", "prod-admin-token-0123456789abcdef"))[0] === 401);
 ok("بقية الخدمة تعمل على القاعدة القديمة (/v1/wallet بلا مفتاح ← 401)", (await get(env(L), "/v1/wallet"))[0] === 401);
 
@@ -48,7 +48,7 @@ L.db.exec(M5); const T1 = tables(L.db);
 ok("بعد 0005: +6 جداول بالضبط", T1.length === 83 && STAGED.packs.every((t) => T1.includes(t)) && T0.every((t) => T1.includes(t)), T1.length);
 const m1 = await modulesOf(env(L)); // ذاكرة الفحص 60ث: ربط جديد لضمان قراءة الحالة الجديدة
 const L1 = mkD1((db) => { legacy(db); db.exec(M5); }); const m1b = await modulesOf(env(L1));
-ok("بعد 0005: packs وحدها تُضاف (23 وحدة)", m1b.length === 23 && m1b.includes("packs") && !m1b.some((m) => ["sourcing", "scout-deals", "laura"].includes(m)), m1b);
+ok("بعد 0005: packs وحدها تُضاف (23 وحدة)", m1b.length === 23 && m1b.includes("packs") && !m1b.some((m) => ["sourcing", "scout-deals", "scout-ws", "laura"].includes(m)), m1b);
 ok("مسارات packs مسجَّلة وحدها: 401 بلا مفتاح، وأي وحدة مرحلية أخرى غائبة من /health", (await get(env(L1), "/v1/packs"))[0] === 401 && !(await modulesOf(env(L1))).includes("laura"));
 ok("إدارة الحزم تعمل بتوكن الإدارة (200) على القاعدة المرحَّلة بـ0005 فقط", (await get(env(L1), "/admin/packs", "prod-admin-token-0123456789abcdef"))[0] === 200);
 
@@ -58,7 +58,7 @@ ok("readyStaged عند الخلل = مجموعة فارغة ولا يرمي", (a
 const mb = await modulesOf(env({ d1: broken })); ok("خلل الفحص: 22 وحدة (فشل مُغلَق) والخدمة تقلع", mb.length === 22, mb.length);
 
 /* 6) قاعدة كاملة (محلي/اختبار): كل الوحدات */
-const F = mkD1((db) => db.exec(SCHEMA)); const mf = await modulesOf(env(F)); ok("القاعدة الكاملة: الوحدات الأربع كلها مسجّلة", ["sourcing", "scout-deals", "packs", "laura"].every((m) => mf.includes(m)) && mf.length === 26, mf.length);
+const F = mkD1((db) => db.exec(SCHEMA)); const mf = await modulesOf(env(F)); ok("القاعدة الكاملة: الوحدات الأربع كلها مسجّلة", ["sourcing", "scout-deals", "scout-ws", "packs", "laura"].every((m) => mf.includes(m)) && mf.length === 27, mf.length);
 
 /* 7) التراجع بعد عزل النطاق: حذف pk_* يعيد القاعدة لحالتها الأولى حرفياً، والوحدة تختفي */
 L1.db.exec("PRAGMA foreign_keys = ON"); for (const t of ["pk_entitlement_log", "pk_purchases", "pk_pack_versions", "pk_packs", "pk_study_versions", "pk_studies"]) L1.db.exec("DROP TABLE " + t);
