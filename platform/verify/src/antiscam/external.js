@@ -33,6 +33,6 @@ export async function verifyGoogleIdToken(ctx, idToken) {
     const now = ctx.now(); if (!["accounts.google.com", "https://accounts.google.com"].includes(claims.iss)) return { ok: false, reason: "iss" };
     if (claims.aud !== ctx.cfg.GOOGLE_CLIENT_ID) return { ok: false, reason: "aud" }; if (!(claims.exp > now) || (claims.iat && claims.iat > now + 300)) return { ok: false, reason: "exp" };
     if (claims.email_verified !== true && claims.email_verified !== "true") return { ok: false, reason: "email_unverified" };
-    return { ok: true, sub: String(claims.sub) };
+    return { ok: true, sub: String(claims.sub), name: typeof claims.name === "string" ? claims.name : null };
   } catch { return { ok: false, reason: "invalid" }; }
 }

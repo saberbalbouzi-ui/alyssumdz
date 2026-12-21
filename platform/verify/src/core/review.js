@@ -6,6 +6,8 @@ import { transition, transitionFrom, guarded } from "./orders.js";
 export async function resolveReview(ctx, o, { decision, note, actor, via }) {
   if (o.state !== "REVIEW_REQUIRED") throw new HttpError(409, "not_in_review", "الطلب ليس قيد المراجعة");
   const source = via + ":" + actor;
+  // مراجعة سببها أدلة فحص جنائي: لا يقرّها التاجر (لا نطلب منه قراراً تقنياً بصحة الوصل)؛ للمشغّل فقط
+  if (decision !== "reject" && via === "merchant") { const lp = await ctx.db.one("SELECT evidence FROM vf_proofs WHERE order_id=? ORDER BY id DESC LIMIT 1", o.id); if ((lp ? JSON.parse(lp.evidence || "{}") : {}).restricted) throw new HttpError(403, "review_restricted", "هذه الحالة يحسمها مشغّل الخدمة فقط"); }
   if (decision === "reject") { const t = await transitionFrom(ctx, o.id, "REVIEW_REQUIRED", "REJECTED", { reason: "review_rejected", source, detail: { note } }); await ctx.audit(actor, "payment.review.reject", o.id, { note, via }); return { ok: t.ok }; }
   const last = await ctx.db.one("SELECT evidence FROM vf_proofs WHERE order_id=? ORDER BY id DESC LIMIT 1", o.id), th = (last ? JSON.parse(last.evidence || "{}") : {}).txid_hash ?? (await ctx.h("txid", "manual:" + o.id));
   const prior = await ctx.db.one("SELECT order_id FROM vf_txids WHERE txid_hash=?", th);

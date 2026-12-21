@@ -204,7 +204,12 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   const C = await newPage(browser, w, h, 'ccp-' + tag); const cp = C.page;
   await buyerIdentity(cp, cc.link, rnd('07'));
   await cp.locator('.opt', { hasText: 'حقيبة ظهر ' + tag }).click(); await cp.waitForSelector('.method');
-  await cp.locator('.method[data-m=ccp]').click(); await cp.waitForSelector('.order-code', { timeout: 8000 });
+  await cp.locator('.method[data-m=ccp]').click(); await cp.waitForSelector('form input[autocomplete=name]', { timeout: 8000 });
+  check(tag + ' ccp: name step shown BEFORE any payment details (no CCP number yet)', !/\b\d{10}\b/.test(await cp.locator('body').innerText()) && /Donneur/.test(await cp.locator('body').innerText()));
+  await cp.locator('form button[type=submit]').click(); await cp.waitForTimeout(400);
+  check(tag + ' ccp: empty name refused client-side, details still hidden', (await cp.locator('.order-code').count()) === 0);
+  await cp.locator('form input[autocomplete=name]').fill('Karim Benali'); await cp.locator('form button[type=submit]').click(); await cp.waitForSelector('.order-code', { timeout: 8000 });
+  check(tag + ' ccp: page states the exact donor name expected on the receipt', /Donneur d'ordre: Karim Benali/.test(await cp.locator('body').innerText()));
   const ctxt = await cp.locator('body').innerText();
   check(tag + ' ccp: shows CCP number+key, exact amount, order code', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').innerText()).trim().length >= 3, (await cp.locator('.order-code').innerText()).trim());
   { const code = (await cp.locator('.order-code').innerText()).trim();

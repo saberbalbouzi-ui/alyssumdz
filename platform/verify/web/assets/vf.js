@@ -460,11 +460,21 @@ export const REASONS = {
   tamper_signals: 'ظهرت علامات تعديل على الصورة', merchant_policy_review: 'سياسة التاجر تتطلب مراجعة وصول CCP', parse_failed: 'تعذّرت قراءة بيانات الإثبات', proof_late: 'وصل الإثبات بعد انتهاء المهلة',
   bad_recipient: 'المستفيد في الإثبات لا يطابق حساب الطلب', order_not_pending: 'الطلب ليس في مرحلة انتظار الإثبات', attempts_exhausted: 'استُنفدت محاولات إرسال الإثبات', concurrent: 'تعارض مؤقت، أعد المحاولة',
   merchant_suspended: 'حساب التاجر موقوف', no_order: 'لا يوجد طلب مطابق',
+  // محرك الفحص الجنائي لوصل CCP (صياغة المشتري عامة ولا تكشف قواعد الكشف)
+  proof_not_accepted: 'لم يُقبل هذا الإثبات. تواصل مع التاجر إن كنت دفعت فعلاً', third_party_deposit: 'يجب أن يكون المودِع (Donneur d\'ordre) هو صاحب الطلب نفسه؛ إيداع شخص آخر غير مقبول',
+  recapture_needed: 'أعد تصوير الوصل كاملاً وبوضوح داخل الإطار', pending_review: 'تعذّر الحسم آلياً؛ الطلب قيد المراجعة', receipt_type_not_deposit: 'هذا الوصل ليس وصل إيداع (VERSEMENT)',
+  donor_missing: 'اسم المودِع (Donneur d\'ordre) غير ظاهر في الصورة', donor_unclear: 'اسم المودِع غير واضح تماماً؛ أعد التصوير', donor_unverifiable: 'تعذّر التحقق من اسم المودِع', name_unverifiable: 'اسم صاحب الطلب غير مسجّل للتحقق من المودِع',
+  code_missing: 'رمز الطلب غير ظاهر؛ اكتبه بيدك على الوصل قبل التصوير', code_unclear: 'رمز الطلب غير واضح؛ اكتبه بخط أكبر وأوضح', order_code_wrong: 'الرمز المكتوب لا يطابق رمز هذا الطلب',
+  receipt_predates_order: 'الوصل يسبق كشف بيانات الدفع لهذا الطلب؛ ادفع بعد فتح الصفحة', date_missing: 'تاريخ الوصل غير ظاهر', reference_missing: 'مرجع العملية (Référence) غير ظاهر', beneficiary_key_mismatch: 'مفتاح حساب المستفيد لا يطابق الطلب',
+  date_in_future: 'تاريخ الوصل غير منطقي', screenshot_not_accepted: 'صورة شاشة غير مقبولة؛ صوّر الوصل الورقي', image_unreadable: 'تعذّرت قراءة ملف الصورة', image_too_large: 'الصورة كبيرة جداً', operation_reference_reused: 'مرجع هذه العملية سبق استخدامه في طلب آخر',
+  receipt_content_reused: 'بيانات هذا الوصل سبق استخدامها في طلب آخر', near_duplicate_image: 'الصورة قريبة جداً من إثبات سابق', near_duplicate_same_content: 'صورة مشابهة لإثبات سابق بالبيانات نفسها', readers_disagree: 'تعارضت قراءتا الوصل (المطابقة البصرية)',
+  visual_check_unavailable: 'لا يتوفر قارئ بصري مستقل للتحقق', code_added_digitally: 'ظهرت علامات تعديل على الصورة', forensic_weak_cluster: 'ظهرت علامات تعديل على الصورة', screen_recapture: 'الصورة ملتقطة من شاشة؛ صوّر الوصل الورقي',
 };
 export function reasonText(code, rawFallback) {
   if (!code) return null;
   const c = String(code);
   if (REASONS[c]) return REASONS[c];
+  if (/^(forensic_|structure_|copy_move|noise_|jpeg_grid|edit_software|exif_)/.test(c)) return 'ظهرت علامات تعديل على الصورة';
   if (c.startsWith('transfer_window')) return 'وقت التحويل خارج المدة المسموحة لهذا الطلب';
   return rawFallback ? c : null;
 }

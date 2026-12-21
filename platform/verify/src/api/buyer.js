@@ -1,4 +1,5 @@
 import { HttpError, ok } from "../lib/http.js";
+import { validateFullName, crossScriptConsistent, scriptOf } from "../ccp/forensics/names.js";
 import { jsonParse, localPhone, minorToDzd, randString, sanitizeText } from "../lib/util.js";
 import { loadByToken, transition, transitionFrom, loadOrder } from "../core/orders.js";
 import { assuranceOf } from "../core/states.js";
@@ -18,9 +19,26 @@ export function payInfo(o) {
   if (!o.method) return null;
   const base = { method: o.method, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), proof_deadline: o.proof_deadline };
   if (o.method === "baridimob") { const r = jsonParse(o.rip_snapshot, {}); return { ...base, rip: r.rip, holder_name: r.holder_name ?? o.holder_name, proof_email: `pay-${o.mail_token}@${process_domain}` }; }
-  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name, code: o.ccp_code };
+  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name, code: o.ccp_code, donor_name_expected: o.buyer_name_latin ?? null };
 }
 let process_domain = "";
+/** يحسم اسم صاحب الطلب والإملاء اللاتيني المتوقع على الوصل (Donneur d'ordre). أخطاء 400: name_required | name_invalid | name_mismatch */
+function resolveBuyerNames(o, b) {
+  let name = o.buyer_name ?? null, src = o.buyer_name_src ?? null, latin = o.buyer_name_latin ?? null; const set = {};
+  if (!name) {
+    const raw = sanitizeText(b.buyer_name ?? b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب اسمك الكامل كما سيكتبه الموظف على الوصل");
+    const v = validateFullName(raw); if (!v.ok) throw new HttpError(400, "name_invalid", "الاسم غير صالح: اسمان على الأقل بحروف فقط");
+    name = raw; src = "declared"; set.buyer_name = name; set.buyer_name_src = src; if (v.script === "lat") latin = name;
+  }
+  if (!latin) {
+    const raw = sanitizeText(b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب إملاء اسمك بالحروف اللاتينية كما سيكتبه الموظف", { field: "buyer_name_latin" });
+    const v = validateFullName(raw); if (!v.ok || v.script !== "lat") throw new HttpError(400, "name_invalid", "الإملاء اللاتيني غير صالح: اسمان على الأقل بحروف لاتينية فقط", { field: "buyer_name_latin" });
+    if (!crossScriptConsistent(name, raw)) throw new HttpError(400, "name_mismatch", "الإملاء اللاتيني لا يطابق الاسم المسجَّل لهذا الطلب", { field: "buyer_name_latin" });
+    latin = raw;
+  }
+  if (latin !== o.buyer_name_latin) set.buyer_name_latin = latin;
+  return set;
+}
 export function buyerRoutes(r, ctx) {
   process_domain = ctx.cfg.MAIL_DOMAIN;
   /** تحميل الجلسة وتطبيق انتهاء الصلاحية قبل أي إجراء */
@@ -36,7 +54,7 @@ export function buyerRoutes(r, ctx) {
     const showPay = ["PAYMENT_PENDING", "PROOF_RECEIVED", "VERIFYING", "REVIEW_REQUIRED"].includes(o.state);
     return { id: o.id, merchant: { name: jsonParse(m.settings, {}).display_name || m.name }, title: o.title, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, state: o.state, state_reason: PUBLIC_REASON(o.state_reason), methods: jsonParse(o.methods, []),
       steps: { turnstile: { required: turnstile, site_key: turnstile ? ctx.cfg.TURNSTILE_SITE_KEY : null }, google: { required: google, client_id: google ? ctx.cfg.GOOGLE_CLIENT_ID : null }, otp_required: o.risk_level !== "low" ? otpRequired(o.risk_level, mode) : otpRequired("low", mode), phone_done: !!o.buyer_phone_hash, otp_done: !!o.otp_done, challenge_done: !PRE.slice(0, 2).includes(o.state) && o.state !== "CREATED" },
-      expires_at: o.state === "PAYMENT_PENDING" ? o.proof_deadline : o.session_expires_at, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), return_url: ["TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED"].includes(o.state) ? o.return_url : null, pay: showPay ? payInfo(o) : null };
+      expires_at: o.state === "PAYMENT_PENDING" ? o.proof_deadline : o.session_expires_at, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), return_url: ["TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED"].includes(o.state) ? o.return_url : null, buyer_name: o.buyer_name ?? null, buyer_name_latin: o.buyer_name_latin ?? null, pay: showPay ? payInfo(o) : null };
   };
   const requireState = (o, ...states) => { if (o.state === "EXPIRED") throw new HttpError(410, "expired", "انتهت صلاحية الجلسة"); if (!states.includes(o.state)) throw new HttpError(409, "wrong_state", "الخطوة غير متاحة في الحالة الحالية: " + o.state); };
 
@@ -47,7 +65,7 @@ export function buyerRoutes(r, ctx) {
     const S = await load(req), { o, prot } = S; requireState(o, "CREATED", "IDENTITY_CHECKED"); if (o.state === "IDENTITY_CHECKED") return ok({ state: o.state, otp_required: false, risk_level: o.risk_level });
     const b = req.json(), phone = localPhone(b.phone); if (!phone) throw new HttpError(400, "validation_error", "رقم هاتف جزائري غير صالح", { phone: "invalid" });
     let tsResult = "skipped"; if (ctx.cfg.TURNSTILE_SECRET && prot.turnstile !== false) { const t = await verifyTurnstile(ctx, b.turnstile_token, req.ip); tsResult = t.ok ? "ok" : "failed"; if (!t.ok) { await ctx.db.run("INSERT INTO vf_fraud_events (at,order_id,merchant_id,kind,severity,detail) VALUES (?,?,?,?,?,?)", ctx.now(), o.id, o.merchant_id, "bot_check_failed", "info", JSON.stringify({ reason: t.reason })); throw new HttpError(403, "bot_check_failed", "فشل التحقق من أنك لست روبوتاً"); } }
-    let googleHash = null, googleOk = false; if (b.google_id_token) { const g = await verifyGoogleIdToken(ctx, b.google_id_token); if (g.ok) { googleOk = true; googleHash = await ctx.h("google", g.sub); } else if (prot.require_google) throw new HttpError(403, "google_failed", "تعذّر التحقق من حساب Google"); }
+    let googleHash = null, googleOk = false, googleName = null; if (b.google_id_token) { const g = await verifyGoogleIdToken(ctx, b.google_id_token); if (g.ok) { googleOk = true; googleHash = await ctx.h("google", g.sub); googleName = g.name; } else if (prot.require_google) throw new HttpError(403, "google_failed", "تعذّر التحقق من حساب Google"); }
     else if (prot.require_google && ctx.cfg.GOOGLE_CLIENT_ID) throw new HttpError(403, "google_required", "تسجيل الدخول بـGoogle مطلوب");
     const phoneHash = await ctx.h("phone", phone), fpHash = b.device_fp ? await ctx.h("device", String(b.device_fp).slice(0, 128)) : null;
     const hits = [...(await riskListHit(ctx, "phone", phoneHash)), ...(fpHash ? await riskListHit(ctx, "device", fpHash) : []), ...(googleHash ? await riskListHit(ctx, "google", googleHash) : [])];
@@ -56,8 +74,8 @@ export function buyerRoutes(r, ctx) {
     const sig = await gatherSignals(ctx, o, { phoneHash, fpHash }), risk = scoreRisk({ ...sig, watchHit: hits.length > 0, turnstile: tsResult, googleOk, googleRequired: !!prot.require_google, amountMinor: o.amount_minor });
     const needOtp = otpRequired(risk.level, prot.otp ?? "auto");
     if (risk.signals.length) await ctx.db.run("INSERT INTO vf_fraud_events (at,order_id,merchant_id,kind,severity,detail) VALUES (?,?,?,?,?,?)", ctx.now(), o.id, o.merchant_id, "risk_signals", risk.level === "high" ? "warn" : "info", JSON.stringify({ signals: risk.signals, score: risk.score }));
-    const set = { buyer_phone_hash: phoneHash, buyer_phone_last2: phone.slice(-2), google_sub_hash: googleHash, device_fp_hash: fpHash, risk_level: risk.level, risk_score: risk.score, otp_done: 0 };
-    if (needOtp) { await ctx.db.run("UPDATE vf_orders SET buyer_phone_hash=?, buyer_phone_last2=?, google_sub_hash=?, device_fp_hash=?, risk_level=?, risk_score=?, updated_at=? WHERE id=? AND state='CREATED'", phoneHash, phone.slice(-2), googleHash, fpHash, risk.level, risk.score, ctx.now(), o.id); await sendOtpSafe(o, phone); return ok({ state: "CREATED", otp_required: true, risk_level: risk.level }); }
+    const set = { ...(!o.buyer_name && googleName && validateFullName(sanitizeText(googleName, 80)).ok ? { buyer_name: sanitizeText(googleName, 80), buyer_name_src: "google", ...(scriptOf(googleName) === "lat" ? { buyer_name_latin: sanitizeText(googleName, 80) } : {}) } : {}), buyer_phone_hash: phoneHash, buyer_phone_last2: phone.slice(-2), google_sub_hash: googleHash, device_fp_hash: fpHash, risk_level: risk.level, risk_score: risk.score, otp_done: 0 };
+    if (needOtp) { if (set.buyer_name) await ctx.db.run("UPDATE vf_orders SET buyer_name=?, buyer_name_src=?, buyer_name_latin=? WHERE id=? AND buyer_name IS NULL", set.buyer_name, set.buyer_name_src, set.buyer_name_latin ?? null, o.id); await ctx.db.run("UPDATE vf_orders SET buyer_phone_hash=?, buyer_phone_last2=?, google_sub_hash=?, device_fp_hash=?, risk_level=?, risk_score=?, updated_at=? WHERE id=? AND state='CREATED'", phoneHash, phone.slice(-2), googleHash, fpHash, risk.level, risk.score, ctx.now(), o.id); await sendOtpSafe(o, phone); return ok({ state: "CREATED", otp_required: true, risk_level: risk.level }); }
     const t = await transitionFrom(ctx, o.id, "CREATED", "IDENTITY_CHECKED", { reason: "identity_ok", source: "buyer", set: { ...set, identity_at: ctx.now(), otp_done: 1 } });
     return ok({ state: t.ok ? "IDENTITY_CHECKED" : (t.order?.state ?? o.state), otp_required: false, risk_level: risk.level });
     async function sendOtpSafe(order, ph) { const fresh = await loadOrder(ctx, order.id); await sendOtp(ctx, fresh, ph); }
@@ -86,10 +104,12 @@ export function buyerRoutes(r, ctx) {
     if (!["baridimob", "ccp"].includes(method) || !methods.includes(method)) throw new HttpError(400, "validation_error", "وسيلة دفع غير متاحة");
     if (o.state === "PAYMENT_PENDING") { if (o.method !== method) throw new HttpError(409, "method_locked", "تم اختيار وسيلة أخرى"); return ok({ ...payInfo(o), state: o.state }); }
     if (o.state !== "DEAL_MATCHED") throw new HttpError(403, "deal_not_matched", "لا تُكشف بيانات الدفع قبل مطابقة الصفقة");
+    // CCP: لا إيداع باسم طرف ثالث ← يجب أن نعرف اسم صاحب الطلب وإملاءه اللاتيني قبل كشف بيانات الدفع
+    let nameSet = {}; if (method === "ccp") nameSet = resolveBuyerNames(o, req.json());
     const now = ctx.now(), deadline = method === "baridimob" ? now + (await sys(ctx, "proof_window_min")) * 60 : now + (await sys(ctx, "ccp_window_hours")) * 3600;
     for (let i = 0; i < 6; i++) {
       const code = method === "ccp" ? `${randString(1, "ACDEFGHJKMNPRSTUVWXY")}-${String(100 + Math.floor(Math.random() * 900))}`.toUpperCase() : null;
-      try { const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline, ccp_code: code } }); if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); } return ok({ ...payInfo(t.order), state: "PAYMENT_PENDING" }); }
+      try { const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline, ccp_code: code, ...nameSet } }); if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); } return ok({ ...payInfo(t.order), state: "PAYMENT_PENDING" }); }
       catch (e) { if (DB.isUnique(e) && method === "ccp") continue; throw e; }
     }
     throw new HttpError(503, "code_unavailable", "تعذر توليد رمز الطلب");

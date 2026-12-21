@@ -255,7 +255,7 @@ function reviewCard(p, names, done) {
   };
   return h('section', { class: 'card review-card' },
     h('div', { class: 'row between' }, h('div', null, h('h3', { text: p.title }), h('div', { class: 'small muted' }, 'التاجر: ', h('b', { text: p.merchant_name || mName(names, p.merchant_id) }), ' · ', ltr(shortId(p.id), 'mono'))), stateBadge(p.state)),
-    kv([['المبلغ', ltr(money(p), 'num')], ['الوسيلة', p.method ? methodLabel(p.method) : '—'], p.ccp_code ? ['رمز الطلب (CCP)', h('b', { class: 'ccp-code mono', dir: 'ltr', text: p.ccp_code })] : null,
+    kv([['المبلغ', ltr(money(p), 'num')], ['الوسيلة', p.method ? methodLabel(p.method) : '—'], p.ccp_code ? ['رمز الطلب (CCP)', h('b', { class: 'ccp-code mono', dir: 'ltr', text: p.ccp_code })] : null, p.buyer_name ? ['اسم صاحب الطلب', h('span', { class: 'row gap-s' }, h('span', { text: p.buyer_name, dir: 'auto' }), h('span', { class: 'chip', text: { merchant: 'من التاجر', google: 'من Google', declared: 'أدخله المشتري' }[p.buyer_name_src] || '' }))] : null,
       ['وقت الإثبات', pr.received_at ? fmtDate(pr.received_at) : '—'], ['نوع الإثبات', pr.kind ? ({ transfer_email: 'بريد تحويل', email: 'بريد تحويل', ccp_image: 'صورة وصل CCP' }[pr.kind] || pr.kind) : '—'],
       pr.technical ? ['الحالة الفنية', reasonText(pr.technical, true)] : null]),
     reasons.length ? h('div', { class: 'mt-s' }, h('h4', { text: 'أسباب الإحالة' }), h('ul', { class: 'list-reset col gap-s' }, reasons.map((r) => h('li', null, h('span', { class: 'badge b-review', text: r }))))) : null,

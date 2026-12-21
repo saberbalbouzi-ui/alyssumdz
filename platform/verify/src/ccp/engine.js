@@ -1,9 +1,13 @@
-/* مسار CCP: التقاط وصل ← OCR/Vision (محوّل) ← قواعد التحقق. OCR قراءة لا إثبات مالي نهائي: أعلى مستوى ممكن هنا `receipt_ocr` ويُعرض صراحةً. */
+/* مسار CCP: التقاط وصل ← OCR + Vision مستقل ← المحرك الجنائي (forensics/) ← قرار مركزي. VERIFIED ليس تأكيداً مصرفياً لوصول المال: المستوى المعروض `receipt_forensic`. */
 import { normDigits, parseAmountMinor, sha256Hex, jsonParse } from "../lib/util.js";
 import { parseDateAlgiers } from "../mail/baridimob.js";
 import { transition, transitionFrom, guarded, loadOrder } from "../core/orders.js";
 import { sys } from "../core/ctx.js";
 import { DB } from "../lib/db.js";
+import { analyzeImage, decideForensic, crossCheck, analyzeStructure, ENGINE_VERSION } from "./forensics/index.js";
+import { findNear, registerStmts } from "./forensics/replay.js";
+import { compareNames, normalizeName, scriptOf } from "./forensics/names.js";
+import { httpVision } from "./forensics/visual.js";
 
 /* ── مصفوفة رمز الطلب: B-741 ── */
 const CONFUSE = { O: "0", Q: "0", D: "0", I: "1", L: "1", "|": "1", Z: "2", S: "5", B: "8", G: "6", T: "7" };
@@ -14,12 +18,7 @@ export function findOrderCode(text, code) {
   // OCR يخلط O/0 وB/8 ونحوه: مطابقة ضبابية تُحال للمراجعة ولا تُؤكَّد آلياً
   const re = /(?<![A-Z0-9])([A-Z0-9])\s*[-–—.:/ ]\s*([A-Z0-9|]{3,4})(?![A-Z0-9])/g; let m;
   while ((m = re.exec(t))) { const letterOk = m[1] === letter || normCodeDigits(m[1]) === normCodeDigits(letter), digitsOk = normCodeDigits(m[2]) === digits; if (letterOk && digitsOk) return { level: "fuzzy" }; }
-  return { level: "none" };
-}
-/** اسم المستفيد على الوصل: إشارة مساندة غير مانعة (رقم الحساب هو المرجع). null إن لم يُعرف الاسم. */
-export function holderNameMatch(text, holder) {
-  const norm = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), toks = norm(holder).split(/[^a-z\u0600-\u06ff]+/).filter((w) => w.length >= 3);
-  if (!toks.length) return null; const t = norm(text); return toks.filter((w) => t.includes(w)).length >= Math.ceil(toks.length / 2);
+  return { level: /(?<![A-Z0-9])[A-Z]\s*-\s*\d{3}(?!\d)/.test(t.replace(/\d{4}\s*-/g, "")) ? "wrong" : "none" };
 }
 /** يستخرج من نص الوصل: المبلغ (أقرب المطابقات للمبلغ المتوقع)، رقم CCP، المفتاح، التاريخ، مرجع العملية */
 export function parseReceipt(text, expect) {
@@ -40,7 +39,7 @@ export function parseReceipt(text, expect) {
   f.amount_minor = f.amounts.includes(expect.amount_minor) ? expect.amount_minor : f.amounts[0] ?? null;
   for (const m of t.matchAll(/(?<![\dOo])([\dOo]{7,10})(?![\dOo])/g)) if (/\d/.test(m[1])) f.ccp_numbers.push(digitsOf(m[1]));
   // «Bénéficiaire 0012345678/45 NOM»: الرقم/المفتاح معاً
-  const bn = /b[eé]n[eé]ficiaire\s*[:：]?\s*([\dOo]{7,10})\s*[\/\\-]\s*([\dOo]{2})(?![\dOo])/i.exec(t); if (bn) { f.ccp_numbers.push(digitsOf(bn[1])); f.ccp_key_slash = digitsOf(bn[2]); }
+  const bn = /b[eé]n[eé]fici(?:ai?|a)?re\s*[:：]?\s*([\dOo]{7,10})\s*[\/\\-]\s*([\dOo]{2})(?![\dOo])/i.exec(t); if (bn) { f.ccp_numbers.push(digitsOf(bn[1])); f.ccp_key_slash = digitsOf(bn[2]); }
   const num = String(expect.ccp_number ?? "").replace(/\D/g, ""); f.ccp_number_found = !!num && f.ccp_numbers.some((x) => x === num || x.endsWith(num) || num.endsWith(x) && x.length >= 7);
   const key = /(?:cl[eé]|clé|المفتاح)[^\d\n]{0,10}(\d{2})(?!\d)/i.exec(t); f.ccp_key = key?.[1] ?? f.ccp_key_slash ?? null; f.ccp_key_ok = f.ccp_key ? f.ccp_key === String(expect.ccp_key ?? "") : null;
   // «Référence 310072 Z001 2026 11 29 1651 00000 2000,00»: مكتب · طرفية · تاريخ · ساعة · تسلسل · مبلغ — فريدة لكل عملية فتصلح بصمة ضد إعادة الاستعمال
@@ -69,65 +68,84 @@ export function inspectImage(u8) {
   if (r.width && r.height && (r.width < 600 || r.height < 400) && Math.max(r.width, r.height) < 1000) r.flags.push("low_resolution");
   return r;
 }
-/** القرار النقي لوصل CCP */
-export function decideCcp({ order, ocr, parsed, codeMatch, img, now, sys: s, policy, sameAmountOpen = 0, nameMatch = null }) {
-  const checks = [], reasons = [], c = (id, ok, detail) => checks.push({ id, ok: !!ok, ...(detail != null ? { detail } : {}) });
-  const q = (ocr.confidence ?? 0) >= s.ocr_min_confidence && (ocr.text ?? "").length >= 20; c("image_quality", q && !img.flags.includes("low_resolution"), { confidence: ocr.confidence ?? null, flags: img.flags });
-  c("order_code", codeMatch.level === "exact", codeMatch.level);
-  const amt = parsed.amount_minor === order.amount_minor; c("amount", amt, parsed.amount_minor == null ? null : parsed.amount_minor < order.amount_minor ? "less" : parsed.amount_minor > order.amount_minor ? "greater" : "equal");
-  c("beneficiary", parsed.ccp_number_found && parsed.ccp_key_ok !== false, { number: parsed.ccp_number_found, key: parsed.ccp_key_ok });
-  // وقت العملية يجب أن يلي كشف بيانات الدفع (تسامح 10 دقائق لدقّة الدقيقة في الوصل وفروق الساعة): وصل أقدم = لا يخص هذا الطلب
-  const startAt = order.pending_at ?? order.created_at, predates = parsed.date_at != null && parsed.date_at < startAt - 600, dateOk = parsed.date_at != null && !predates && parsed.date_at <= now + 3600; c("date", dateOk, parsed.date_at == null ? "missing" : predates ? "before_order" : null);
-  c("unique_amount", sameAmountOpen === 0, sameAmountOpen); if (nameMatch != null) c("beneficiary_name", nameMatch, null);
-  const tamper = img.flags.filter((f) => ["edit_software", "png_screenshot_like"].includes(f)); if (img.exif_at != null && img.exif_at < (order.pending_at ?? order.created_at) - 3600) tamper.push("photo_older_than_session"); c("tamper_signals", tamper.length === 0, tamper);
-  if (!q) return { verdict: "soft_fail", reasons: ["ocr_inconclusive"], checks };
-  if (parsed.amount_minor != null && !amt) return { verdict: "reject", reasons: [parsed.amount_minor < order.amount_minor ? "amount_less" : "amount_greater"], checks };
-  if (!parsed.ccp_number_found || parsed.ccp_key_ok === false) return { verdict: codeMatch.level === "none" ? "soft_fail" : "review", reasons: ["beneficiary_unclear"], checks };
-  if (codeMatch.level === "none") return { verdict: "soft_fail", reasons: ["order_code_missing"], checks };
-  if (codeMatch.level === "fuzzy" || !dateOk || tamper.length || !amt || img.flags.includes("low_resolution")) return { verdict: "review", reasons: [codeMatch.level === "fuzzy" ? "order_code_fuzzy" : !amt ? "amount_unreadable" : predates ? "receipt_predates_order" : !dateOk ? "date_unclear" : img.flags.includes("low_resolution") ? "low_resolution" : "tamper_signals"], checks };
-  if (policy === "review") return { verdict: "review", reasons: ["merchant_policy_review"], checks };
-  return { verdict: "confirm", reasons: [], checks };
+const LEGACY = { VERIFIED: "confirm", RECAPTURE_REQUIRED: "soft_fail", REVIEW_REQUIRED: "review" };
+/** رموز عامة للمشتري: لا تكشف قواعد كشف التزوير بما يساعد على تجاوزها */
+export function publicReasons(v, reasons) {
+  if (v === "REJECTED_TAMPERING") return ["proof_not_accepted"];
+  if (v === "REJECTED_DUPLICATE") return ["receipt_reused"];
+  if (v === "REJECTED_THIRD_PARTY") return ["third_party_deposit"];
+  if (v === "REVIEW_REQUIRED") return ["pending_review"];
+  if (v === "RECAPTURE_REQUIRED") return [...new Set(reasons.map((r) => (/^(structure_|screen_|forensic_|readers_|image_|screenshot|low_res)/.test(r) ? "recapture_needed" : r.replace(/_unconfirmed$/, ""))))];
+  return reasons.map((r) => r.replace(/_unconfirmed$/, ""));
 }
-const hexOf = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
-/** مدخل رفع الوصل (من واجهة المشتري). يعيد { outcome } ويُحدِّث الحالة. */
+/** مدخل رفع الوصل (من واجهة المشتري). يعيد { outcome, reasons, state } ويُحدِّث الحالة. */
 export async function processCcpProof(ctx, order, u8, contentType) {
-  const s = { ocr_min_confidence: await sys(ctx, "ocr_min_confidence"), max_proof_attempts: await sys(ctx, "max_proof_attempts") };
-  const img = inspectImage(u8), now = ctx.now(), sha = await sha256Hex(u8);
+  const s = { ocr_min_confidence: await sys(ctx, "ocr_min_confidence"), max_proof_attempts: await sys(ctx, "max_proof_attempts"), require_visual: !!(await sys(ctx, "ccp_require_visual")) };
+  const flags = inspectImage(u8), now = ctx.now(), sha = await sha256Hex(u8);
   const merchant = await ctx.db.one("SELECT * FROM vf_merchants WHERE id=?", order.merchant_id), prot = jsonParse(merchant.settings, {}).protection ?? {};
   const dup = await ctx.db.one("SELECT order_id FROM vf_receipts WHERE sha256=?", sha);
   const rec = (verdict, technical, reasons, fields, evidence, key) => ctx.db.run("INSERT INTO vf_proofs (order_id,kind,received_at,verdict,technical_status,reasons,fields,evidence,raw_sha,image_key,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", order.id, "ccp_image", now, verdict, technical, JSON.stringify(reasons), JSON.stringify(fields), JSON.stringify(evidence), sha, key ?? null, now);
+  const fraud = (kind, severity) => ctx.db.run("INSERT INTO vf_fraud_events (at,order_id,merchant_id,kind,severity,detail) VALUES (?,?,?,?,?,?)", now, order.id, order.merchant_id, kind, severity, "{}");
   if (dup) {
     await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,original_order_id,merchant_id,detail) VALUES (?,?,?,?,?,?,?)", now, "receipt_image_reused", sha.slice(0, 32), order.id, dup.order_id, order.merchant_id, "{}");
-    await ctx.db.run("INSERT INTO vf_fraud_events (at,order_id,merchant_id,kind,severity,detail) VALUES (?,?,?,?,?,?)", now, order.id, order.merchant_id, "receipt_reused", "high", "{}");
-    await rec("reject", "receipt_reused", ["receipt_reused"], {}, { image: img }); return { outcome: "rejected", reasons: ["receipt_reused"], state: (await transitionFrom(ctx, order.id, "PAYMENT_PENDING", "REJECTED", { reason: "receipt_reused", source: "ccp" })).order?.state ?? order.state };
+    await fraud("receipt_reused", "high");
+    await rec("reject", "receipt_reused", ["receipt_reused"], { verdict_code: "REJECTED_DUPLICATE" }, { engine: ENGINE_VERSION, image: flags, verdict_code: "REJECTED_DUPLICATE" });
+    return { outcome: "rejected", reasons: ["receipt_reused"], state: (await transitionFrom(ctx, order.id, "PAYMENT_PENDING", "REJECTED", { reason: "receipt_reused", source: "ccp" })).order?.state ?? order.state };
   }
   if (order.proof_attempts >= s.max_proof_attempts) return { outcome: "ignored", reasons: ["attempts_exhausted"], state: order.state };
   const t1 = await transitionFrom(ctx, order.id, "PAYMENT_PENDING", "PROOF_RECEIVED", { reason: "receipt_uploaded", source: "ccp", set: { proof_at: now, proof_attempts: order.proof_attempts + 1 } }); if (!t1.ok) return { outcome: "ignored", reasons: ["concurrent"], state: t1.order?.state ?? order.state };
-  const t2 = await transitionFrom(ctx, order.id, "PROOF_RECEIVED", "VERIFYING", { reason: "ocr", source: "ccp" }); if (!t2.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "PROOF_RECEIVED" };
+  const t2 = await transitionFrom(ctx, order.id, "PROOF_RECEIVED", "VERIFYING", { reason: "forensics", source: "ccp" }); if (!t2.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "PROOF_RECEIVED" };
+  // القارئان المستقلان: لا يصحّح أحدهما الآخر؛ النص الأصلي ودرجة الثقة يُحفظان
   let ocr; try { if (!ctx.ocr) throw new Error("ocr_unavailable"); ocr = await ctx.ocr.read(u8, contentType); } catch (e) { ocr = { text: "", confidence: 0, error: String(e.message).slice(0, 60) }; }
+  const vp = ctx.vision ?? httpVision(ctx); let vision = null, visionError = null; if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
   const key = ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key) await ctx.store.put(key, u8);
-  const ccp = jsonParse(order.ccp_snapshot, {}), parsed = parseReceipt(ocr.text ?? "", { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), codeMatch = findOrderCode(ocr.text ?? "", order.ccp_code ?? "");
-  const sameAmountOpen = (await ctx.db.one("SELECT COUNT(*) c FROM vf_orders WHERE merchant_id=? AND id<>? AND method='ccp' AND amount_minor=? AND state IN ('PAYMENT_PENDING','PROOF_RECEIVED','VERIFYING','REVIEW_REQUIRED') AND proof_deadline>?", order.merchant_id, order.id, order.amount_minor, now))?.c ?? 0, nameMatch = holderNameMatch(ocr.text ?? "", ccp.holder_name ?? order.holder_name);
-  const dec = decideCcp({ order: await loadOrder(ctx, order.id), ocr, parsed, codeMatch, img, now, sameAmountOpen, nameMatch, sys: s, policy: prot.ccp_policy === "review" ? "review" : "auto" });
-  const fields = { amount_minor: parsed.amount_minor, ccp_number_found: parsed.ccp_number_found, ccp_key_ok: parsed.ccp_key_ok, code_match: codeMatch.level, op_ref_tail: parsed.op_ref ? "…" + parsed.op_ref.slice(-4) : null, date_at: parsed.date_at ?? null }, evidence = { image: { type: img.type, width: img.width, height: img.height, flags: img.flags, bytes: u8.length }, ocr: { confidence: ocr.confidence ?? null, error: ocr.error ?? null }, level: "receipt_ocr", checks: dec.checks };
+  const fz = analyzeImage(u8), fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});
+  const text = ocr.text ?? "", parsed = parseReceipt(text, { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), structure = analyzeStructure(text, parsed), codeMatch = findOrderCode(text, order.ccp_code ?? "");
+  const cross = crossCheck({ amount_minor: parsed.amount_minor, donor: structure.donor, ccp_number: parsed.ccp_numbers.find((x) => x) ?? null, date_at: parsed.date_at, op_ref: parsed.op_ref, code: codeMatch.level === "exact" ? String(order.ccp_code).toUpperCase() : null }, vision);
+  // إعادة الاستعمال: المحتوى (حساب+مرجع+مبلغ)، مرجع العملية وحده (حتى لو عُدّل المبلغ)، والبصمات الإدراكية
+  const fp = parsed.op_ref ? await ctx.h("receipt", `${ccp.ccp_number}:${parsed.op_ref}:${parsed.amount_minor}`) : null, th = await ctx.h("txid", "ccp:" + (fp ?? sha)), refHash = parsed.op_ref ? await ctx.h("receipt", `ccpref:${ccp.ccp_number}:${parsed.op_ref}`) : null;
+  const replay = {}, fps = [fp, refHash].filter(Boolean);
+  for (const f of fps) { const r = await ctx.db.one("SELECT order_id FROM vf_receipts WHERE fingerprint=? AND order_id<>?", f, order.id); if (r) { replay.exact = f === fp ? "receipt_content_reused" : "operation_reference_reused"; break; } }
+  if (fz.hashes) {
+    const near = await findNear(ctx, fz.hashes, order.id); replay.near_count = near.length;
+    for (const n of near) {
+      const pr = await ctx.db.one("SELECT fields FROM vf_proofs WHERE order_id=? AND kind='ccp_image' ORDER BY id DESC LIMIT 1", n.order_id), f = pr ? jsonParse(pr.fields, {}) : {};
+      if (n.kind === "w" && n.dist <= 6 && f.amount_minor != null && f.amount_minor === parsed.amount_minor && f.date_at === parsed.date_at && f.donor_norm && f.donor_norm === normalizeName(structure.donor ?? "")) replay.content_near = true; else if (n.kind === "w" && n.dist <= 3) replay.near_only = true;
+    }
+  }
+  const priorRows = await ctx.db.all("SELECT reasons, evidence FROM vf_proofs WHERE order_id=? AND kind='ccp_image' ORDER BY id", order.id), prior = priorRows.map((r) => ({ reasons: [...jsonParse(r.reasons, []), ...(jsonParse(r.evidence, {}).persist ?? [])] }));
+  const expectedName = fresh.buyer_name_latin || (scriptOf(fresh.buyer_name) === "lat" ? fresh.buyer_name : null);
+  const dec = decideForensic({ order: fresh, now, sys: s, policy: prot.ccp_policy === "review" ? "review" : "auto", ocr, parsed, structure, donor: structure.donor, expectedName, codeMatch, cross, img: { error: fz.img.error ?? null, flags: flags.flags, exif_at: flags.exif_at ?? null }, tamper: fz.tamper, meta: fz.meta, stamp: fz.stamp, startAt: fresh.pending_at ?? fresh.created_at, replay, prior });
+  const v = dec.verdict, donorCmp = expectedName && structure.donor ? compareNames(expectedName, structure.donor) : null;
+  const fields = { verdict_code: v, amount_minor: parsed.amount_minor, ccp_number_found: parsed.ccp_number_found, ccp_key_ok: parsed.ccp_key_ok, code_match: codeMatch.level, op_ref_tail: parsed.op_ref ? "…" + parsed.op_ref.slice(-4) : null, date_at: parsed.date_at ?? null, donor_norm: normalizeName(structure.donor ?? "") || null, donor_match: donorCmp?.level ?? null };
+  const evidence = { engine: ENGINE_VERSION, level: "receipt_forensic", verdict_code: v, restricted: dec.restricted, persist: dec.persist, checks: dec.checks, signals: dec.signals, image: { type: flags.type, width: fz.img.w ?? flags.width, height: fz.img.h ?? flags.height, bytes: u8.length, quality_est: fz.img.quality ?? null, error: fz.img.error ?? null, flags: flags.flags }, ocr: { confidence: ocr.confidence ?? null, error: ocr.error ?? null }, vision: vision ? { confidence: vision.confidence ?? null } : { error: visionError }, cross: { available: cross.available, agree: cross.agree, disagree: cross.disagree }, structure: { template: structure.template, score: structure.score }, forensics_ms: fz.ms, stamp: fz.stamp ? { present: fz.stamp.present, aspect: fz.stamp.aspect ?? null } : null, replay: { near: replay.near_count ?? 0 }, reasons: dec.reasons };
   const back = (reason) => transitionFrom(ctx, order.id, "VERIFYING", "PAYMENT_PENDING", { reason, source: "ccp" });
-  if (dec.verdict === "soft_fail") { await rec("soft_fail", dec.reasons[0], dec.reasons, fields, evidence, key); await back(dec.reasons[0]); return { outcome: "retry", reasons: dec.reasons, checks: dec.checks, state: "PAYMENT_PENDING" }; }
-  if (dec.verdict === "reject") { await rec("reject", null, dec.reasons, fields, evidence, key); await transitionFrom(ctx, order.id, "VERIFYING", "REJECTED", { reason: dec.reasons[0], source: "ccp" }); return { outcome: "rejected", reasons: dec.reasons, state: "REJECTED" }; }
-  if (dec.verdict === "review") { await rec("review", dec.reasons[0], dec.reasons, fields, evidence, key); await transitionFrom(ctx, order.id, "VERIFYING", "REVIEW_REQUIRED", { reason: dec.reasons[0], source: "ccp", detail: { reasons: dec.reasons } }); return { outcome: "review", reasons: dec.reasons, state: "REVIEW_REQUIRED" }; }
-  // تأكيد بمستوى receipt_ocr: استهلاك بصمة الوصل (وبصمة المحتوى إن وُجد مرجع عملية) ذرّياً مع الانتقال
-  const fp = parsed.op_ref ? await ctx.h("receipt", `${ccp.ccp_number}:${parsed.op_ref}:${parsed.amount_minor}`) : null;
+  const pub = publicReasons(v, dec.reasons), legacy = LEGACY[v] ?? "reject", stateReason = dec.reasons[0] ?? v.toLowerCase();
+  const bandRows = () => (fz.hashes ? registerStmts(guarded, fz.hashes, order.id, order.merchant_id, now) : []);
+  if (v === "RECAPTURE_REQUIRED") { await rec(legacy, stateReason, dec.reasons, fields, evidence, key); await back(stateReason); return { outcome: "retry", reasons: pub, checks: dec.checks, state: "PAYMENT_PENDING" }; }
+  if (v === "REVIEW_REQUIRED") {
+    await transitionFrom(ctx, order.id, "VERIFYING", "REVIEW_REQUIRED", { reason: stateReason, source: "ccp", detail: { reasons: dec.reasons }, extras: bandRows() });
+    await rec(legacy, stateReason, dec.reasons, fields, evidence, key); return { outcome: "review", reasons: pub, state: "REVIEW_REQUIRED" };
+  }
+  if (v !== "VERIFIED") { // REJECTED_*
+    await rec(legacy, stateReason, dec.reasons, fields, evidence, key); await transitionFrom(ctx, order.id, "VERIFYING", "REJECTED", { reason: stateReason, source: "ccp", detail: { verdict: v } });
+    if (v === "REJECTED_DUPLICATE") await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,merchant_id,detail) VALUES (?,?,?,?,?,?)", now, "receipt_content_reused", fp ?? refHash ?? sha.slice(0, 32), order.id, order.merchant_id, "{}");
+    await fraud("ccp_" + v.toLowerCase(), v === "REJECTED_MISMATCH" ? "medium" : "high"); return { outcome: "rejected", reasons: pub, state: "REJECTED" };
+  }
+  // VERIFIED: استهلاك بصمات الوصل ذرّياً مع الانتقال (بصمة المحتوى + مرجع العملية وحده عبر فهرس فريد + بصمة الصورة)
   try {
-    const cur = await loadOrder(ctx, order.id), th = await ctx.h("txid", "ccp:" + (fp ?? sha));
-    const r = await transition(ctx, cur, "TRANSFER_CONFIRMED", { reason: "receipt_read", source: "ccp", set: { confirmed_at: ctx.now(), proof_level: "receipt_ocr", txid_hash: th, transfer_at: parsed.date_at ?? null }, extras: [
-      guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at) SELECT ?,?,?,? WHERE {GUARD}", sha, fp, order.id, now),
-      guarded("INSERT INTO vf_txids (txid_hash,order_id,merchant_id,source,created_at) SELECT ?,?,?,?,? WHERE {GUARD}", th, order.id, order.merchant_id, "ccp", now)] });
+    const cur = await loadOrder(ctx, order.id);
+    const extras = [guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at,phash) SELECT ?,?,?,?,? WHERE {GUARD}", sha, fp, order.id, now, fz.hashes?.whole ?? null), guarded("INSERT INTO vf_txids (txid_hash,order_id,merchant_id,source,created_at) SELECT ?,?,?,?,? WHERE {GUARD}", th, order.id, order.merchant_id, "ccp", now)];
+    if (refHash) extras.push(guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at) SELECT ?,?,?,? WHERE {GUARD}", "ref:" + refHash, refHash, order.id, now));
+    const r = await transition(ctx, cur, "TRANSFER_CONFIRMED", { reason: "receipt_verified", source: "ccp", set: { confirmed_at: ctx.now(), proof_level: "receipt_forensic", txid_hash: th, transfer_at: parsed.date_at ?? null }, extras: extras.concat(bandRows()) });
     if (!r.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "VERIFYING" };
-    await rec("confirm", null, [], fields, evidence, key); return { outcome: "confirmed", level: "receipt_ocr", checks: dec.checks, state: "TRANSFER_CONFIRMED" };
+    await rec("confirm", null, [], fields, evidence, key); return { outcome: "confirmed", level: "receipt_forensic", checks: dec.checks, state: "TRANSFER_CONFIRMED" };
   } catch (e) {
     if (!DB.isUnique(e)) throw e;
-    await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,merchant_id,detail) VALUES (?,?,?,?,?,?)", now, "receipt_content_reused", fp, order.id, order.merchant_id, "{}");
-    await rec("reject", "receipt_reused", ["receipt_reused"], fields, evidence, key); await transitionFrom(ctx, order.id, "VERIFYING", "REJECTED", { reason: "receipt_reused", source: "ccp" }); return { outcome: "rejected", reasons: ["receipt_reused"], state: "REJECTED" };
+    await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,merchant_id,detail) VALUES (?,?,?,?,?,?)", now, "receipt_content_reused", fp ?? refHash ?? sha.slice(0, 32), order.id, order.merchant_id, "{}");
+    await fraud("receipt_reused", "high"); await rec("reject", "receipt_reused", ["receipt_reused"], { ...fields, verdict_code: "REJECTED_DUPLICATE" }, { ...evidence, verdict_code: "REJECTED_DUPLICATE" }, key);
+    await transitionFrom(ctx, order.id, "VERIFYING", "REJECTED", { reason: "receipt_reused", source: "ccp" }); return { outcome: "rejected", reasons: ["receipt_reused"], state: "REJECTED" };
   }
 }
 /** محوّل OCR للإنتاج: نقطة نهاية عامة (OCR_ENDPOINT) تستقبل الصورة وتعيد { text, confidence }. لا محاكاة في الإنتاج: غيابه = ocr_inconclusive. */

@@ -144,6 +144,7 @@ function detailBody(p, ctx, reload) {
       ['المبلغ الأصلي', h('b', { class: 'num' }, ltr(money(p)))],
       ['وسيلة الدفع', p.method ? methodLabel(p.method) : 'لم تُختر بعد'],
       p.ccp_code ? ['رمز الطلب (CCP)', ccpCodeCell(p.ccp_code)] : null,
+      p.buyer_name ? ['اسم صاحب الطلب', h('span', { class: 'row gap-s' }, h('span', { text: p.buyer_name, dir: 'auto' }), h('span', { class: 'chip', text: { merchant: 'من متجرك', google: 'من حساب Google', declared: 'أدخله المشتري' }[p.buyer_name_src] || '' }))] : null,
       ['المعرّف', ltr(p.id, 'mono')],
       ['اسم السلعة (للمشتري)', p.buyer_label], ['المرجع الخارجي', p.external_ref ? ltr(p.external_ref) : null], ['الفئة', CATEGORY_AR[p.category] || p.category], ['الوصف', p.description],
       ['هاتف المشتري (آخر رقمين)', p.buyer_phone_last2 ? ltr('••••••••' + p.buyer_phone_last2) : null],

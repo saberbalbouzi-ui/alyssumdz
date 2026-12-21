@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS vf_orders (
   description TEXT NOT NULL DEFAULT '', amount_minor INTEGER NOT NULL CHECK (amount_minor > 0), currency TEXT NOT NULL DEFAULT 'DZD' CHECK (currency = 'DZD'), methods TEXT NOT NULL DEFAULT '["baridimob","ccp"]',
   method TEXT CHECK (method IN ('baridimob','ccp')), state TEXT NOT NULL DEFAULT 'CREATED', seq INTEGER NOT NULL DEFAULT 0, state_reason TEXT,
   pay_token_hash TEXT NOT NULL UNIQUE, mail_token TEXT UNIQUE, ccp_code TEXT, rip_snapshot TEXT, ccp_snapshot TEXT, holder_name TEXT,
+  buyer_name TEXT, buyer_name_latin TEXT, buyer_name_src TEXT CHECK (buyer_name_src IN ('merchant','google','declared')),
   risk_level TEXT NOT NULL DEFAULT 'low', risk_score INTEGER NOT NULL DEFAULT 0, buyer_phone_hash TEXT, buyer_phone_last2 TEXT, google_sub_hash TEXT, device_fp_hash TEXT, otp_done INTEGER NOT NULL DEFAULT 0,
   challenge_attempts INTEGER NOT NULL DEFAULT 0, proof_attempts INTEGER NOT NULL DEFAULT 0, return_url TEXT, metadata TEXT NOT NULL DEFAULT '{}',
   session_expires_at INTEGER NOT NULL, proof_deadline INTEGER, proof_level TEXT, txid_hash TEXT, transfer_at INTEGER,
@@ -68,7 +69,10 @@ CREATE INDEX IF NOT EXISTS vf_proofs_o ON vf_proofs (order_id, id);
 -- القيود الفريدة: كل معرف معاملة/وصل يُستهلك مرة واحدة عالمياً
 CREATE TABLE IF NOT EXISTS vf_txids (txid_hash TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES vf_orders(id), merchant_id INTEGER NOT NULL, source TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS vf_txids_order ON vf_txids (order_id);
-CREATE TABLE IF NOT EXISTS vf_receipts (sha256 TEXT PRIMARY KEY, fingerprint TEXT, order_id TEXT NOT NULL REFERENCES vf_orders(id), created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS vf_receipts (sha256 TEXT PRIMARY KEY, fingerprint TEXT, order_id TEXT NOT NULL REFERENCES vf_orders(id), created_at INTEGER NOT NULL, phash TEXT);
+-- بصمة إدراكية (64 بت) مقسّمة إلى 8 نطاقات × 8 بت للبحث عن الصور شبه المطابقة (مبدأ الحمامة: فارق ≤7 بتات ⇒ نطاق واحد متطابق على الأقل)
+CREATE TABLE IF NOT EXISTS vf_ccp_phash_band (band INTEGER NOT NULL, val INTEGER NOT NULL, phash TEXT NOT NULL, order_id TEXT NOT NULL REFERENCES vf_orders(id), merchant_id INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS vf_ccp_phash_band_k ON vf_ccp_phash_band (band, val);
 CREATE UNIQUE INDEX IF NOT EXISTS vf_receipts_fp ON vf_receipts (fingerprint) WHERE fingerprint IS NOT NULL;
 CREATE TABLE IF NOT EXISTS vf_mail_seen (raw_sha TEXT PRIMARY KEY, token_hash TEXT, received_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS vf_mail_orphans (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT, reason TEXT NOT NULL, received_at INTEGER NOT NULL);

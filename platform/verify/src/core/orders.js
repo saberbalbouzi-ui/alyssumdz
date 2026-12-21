@@ -3,9 +3,10 @@ import { TRANSITIONS, EXPIRY_EXEMPT, assuranceOf, canTransition } from "./states
 import { sys } from "./ctx.js";
 import { CATEGORY_KEYS } from "../antiscam/catalog.js";
 import { jsonParse, minorToDzd, randHex, randString, randToken, readAmount, safeReturnUrl, sanitizeText, clampInt, randInt, sha256Hex } from "../lib/util.js";
+import { validateFullName } from "../ccp/forensics/names.js";
 
 const EVENT_TYPES = { TRANSFER_CONFIRMED: "payment.transfer_confirmed", SETTLEMENT_VERIFIED: "payment.settlement_verified", REJECTED: "payment.rejected", EXPIRED: "payment.expired", REVIEW_REQUIRED: "payment.review_required" };
-const SETTABLE = new Set(["method", "state_reason", "risk_level", "risk_score", "buyer_phone_hash", "buyer_phone_last2", "google_sub_hash", "device_fp_hash", "otp_done", "challenge_attempts", "proof_attempts", "proof_deadline", "proof_level", "txid_hash", "transfer_at", "identity_at", "matched_at", "pending_at", "proof_at", "confirmed_at", "settled_at", "mail_token", "ccp_code", "session_expires_at"]);
+const SETTABLE = new Set(["method", "state_reason", "risk_level", "risk_score", "buyer_phone_hash", "buyer_phone_last2", "google_sub_hash", "device_fp_hash", "otp_done", "challenge_attempts", "proof_attempts", "proof_deadline", "proof_level", "txid_hash", "transfer_at", "identity_at", "matched_at", "pending_at", "proof_at", "confirmed_at", "settled_at", "mail_token", "ccp_code", "session_expires_at", "buyer_name", "buyer_name_latin", "buyer_name_src"]);
 
 export const loadOrder = (ctx, id) => ctx.db.one("SELECT * FROM vf_orders WHERE id=?", id);
 export async function loadByToken(ctx, token) { if (typeof token !== "string" || token.length < 20 || token.length > 80) return null; return ctx.db.one("SELECT * FROM vf_orders WHERE pay_token_hash=?", await ctx.h("pay", token)); }
@@ -62,6 +63,9 @@ export async function createOrder(ctx, merchant, b, { idemKey = null, source = "
   const amount = readAmount(b); if (!amount) throw new HttpError(400, "validation_error", "المبلغ غير صالح (amount_dzd بخانتين عشريتين كحد أقصى)", { amount: "invalid" });
   const methods = Array.isArray(b.methods) && b.methods.length ? [...new Set(b.methods)].filter((m) => m === "baridimob" || m === "ccp") : ["baridimob", "ccp"]; if (!methods.length) throw new HttpError(400, "validation_error", "methods: baridimob|ccp");
   const returnUrl = b.return_url ? (safeReturnUrl(b.return_url) ? String(b.return_url).slice(0, 500) : (() => { throw new HttpError(400, "validation_error", "return_url غير صالح"); })()) : null;
+  // اسم صاحب الطلب (اختياري من التاجر): هو مرجع مطابقة المودِع على وصل CCP؛ يُسجَّل مصدره
+  let buyerName = null, buyerLatin = null, buyerSrc = null;
+  if (b.buyer_name != null && String(b.buyer_name).trim() !== "") { const v = validateFullName(sanitizeText(b.buyer_name, 80)); if (!v.ok) throw new HttpError(400, "validation_error", "buyer_name غير صالح (اسم كامل بحروف عربية أو لاتينية فقط)", { buyer_name: v.reason }); buyerName = sanitizeText(b.buyer_name, 80); buyerSrc = "merchant"; if (v.script === "lat") buyerLatin = buyerName; }
   const externalRef = b.external_ref == null ? null : sanitizeText(b.external_ref, 80) || null;
   const metadata = b.metadata && typeof b.metadata === "object" && !Array.isArray(b.metadata) ? JSON.stringify(b.metadata).slice(0, 1000) : "{}";
   if (merchant.entitled === 0) throw new HttpError(402, "subscription_required", "لا يوجد اشتراك فعّال في SABYOR Verify؛ فعّله من صفحة SABYOR Apps");
@@ -80,9 +84,9 @@ export async function createOrder(ctx, merchant, b, { idemKey = null, source = "
   if (limit > 0) { const used = await ctx.db.val("SELECT COUNT(*) FROM vf_usage WHERE merchant_id=? AND period_start=?", merchant.id, period.start); if (used >= limit) throw new HttpError(402, "limit_reached", "بلغت حد العمليات في باقتك", { limit }); }
   const id = "pay_" + randHex(10), token = randToken(32), tokenHash = await ctx.h("pay", token);
   const mailToken = methods.includes("baridimob") ? randString(10) : null;
-  const row = [id, merchant.id, externalRef, title, buyerLabel, category, sanitizeText(b.description, 300), amount, JSON.stringify(methods), tokenHash, mailToken, rip ? JSON.stringify(rip) : null, ccp ? JSON.stringify(ccp) : null, holder, returnUrl, metadata, now + ttlMin * 60, now, now];
+  const row = [id, merchant.id, externalRef, title, buyerLabel, category, sanitizeText(b.description, 300), amount, JSON.stringify(methods), tokenHash, mailToken, rip ? JSON.stringify(rip) : null, ccp ? JSON.stringify(ccp) : null, holder, returnUrl, metadata, now + ttlMin * 60, now, now, buyerName, buyerLatin, buyerSrc];
   const stmts = [
-    ["INSERT INTO vf_orders (id,merchant_id,external_ref,title,buyer_label,category,description,amount_minor,methods,pay_token_hash,mail_token,rip_snapshot,ccp_snapshot,holder_name,return_url,metadata,session_expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ...row],
+    ["INSERT INTO vf_orders (id,merchant_id,external_ref,title,buyer_label,category,description,amount_minor,methods,pay_token_hash,mail_token,rip_snapshot,ccp_snapshot,holder_name,return_url,metadata,session_expires_at,created_at,updated_at,buyer_name,buyer_name_latin,buyer_name_src) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ...row],
     ["INSERT INTO vf_usage (merchant_id,order_id,period_start,at) VALUES (?,?,?,?)", merchant.id, id, period.start, now],
     ["INSERT INTO vf_order_events (order_id,at,from_state,to_state,reason,source,detail) VALUES (?,?,?,?,?,?,?)", id, now, null, "CREATED", "created", source, null],
   ];
@@ -109,7 +113,7 @@ export async function expireDue(ctx, limit = 200) {
 
 /** تسلسل العرض: للتاجر (كامل) وللمشتري (محدود، بلا بيانات دفع قبل الكشف) */
 export function merchantView(o) {
-  return { id: o.id, external_ref: o.external_ref, title: o.title, buyer_label: o.buyer_label, category: o.category, description: o.description, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, methods: jsonParse(o.methods, []), method: o.method, ccp_code: o.ccp_code ?? null, expires_at: o.proof_deadline ?? o.session_expires_at ?? null,
+  return { buyer_name: o.buyer_name ?? null, buyer_name_latin: o.buyer_name_latin ?? null, buyer_name_src: o.buyer_name_src ?? null, id: o.id, external_ref: o.external_ref, title: o.title, buyer_label: o.buyer_label, category: o.category, description: o.description, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, methods: jsonParse(o.methods, []), method: o.method, ccp_code: o.ccp_code ?? null, expires_at: o.proof_deadline ?? o.session_expires_at ?? null,
     state: o.state, state_reason: o.state_reason, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), risk_level: o.risk_level, buyer_phone_last2: o.buyer_phone_last2, return_url: o.return_url, metadata: jsonParse(o.metadata, {}),
     txid_hash: o.txid_hash, transfer_at: o.transfer_at, session_expires_at: o.session_expires_at, proof_deadline: o.proof_deadline, created_at: o.created_at, updated_at: o.updated_at, identity_at: o.identity_at, matched_at: o.matched_at, pending_at: o.pending_at, proof_at: o.proof_at, confirmed_at: o.confirmed_at, settled_at: o.settled_at };
 }

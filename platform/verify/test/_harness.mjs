@@ -88,7 +88,7 @@ export async function newOrder(env, merchant, over = {}) {
 }
 let phoneN = 0;
 /** يقود المشتري حتى كشف بيانات الدفع. يعيد pay (بيانات الدفع). */
-export async function driveBuyer(env, token, { method = "baridimob", phone = null, until = "pay", wrongFirst = false, device_fp = null } = {}) {
+export async function driveBuyer(env, token, { method = "baridimob", phone = null, until = "pay", wrongFirst = false, device_fp = null, name = null, nameLatin = "Karim Benali" } = {}) {
   phone ??= "05" + String(51000000 + ++phoneN * 7).padStart(8, "0");
   let [s, j] = await env.call("POST", `/v1/pay/${token}/identity`, { phone, device_fp });
   if (s !== 200) return { error: j.error, status: s };
@@ -101,7 +101,7 @@ export async function driveBuyer(env, token, { method = "baridimob", phone = nul
   if (wrongFirst) { const [, r1] = await answer(false); if (!r1.retry) return { rejected: r1 }; }
   const [, m] = await answer(true); if (!m.matched) return { error: m };
   if (until === "matched") return { ok: true };
-  [s, j] = await env.call("POST", `/v1/pay/${token}/method`, { method }); return s === 200 ? { pay: j } : { error: j.error, status: s };
+  [s, j] = await env.call("POST", `/v1/pay/${token}/method`, method === "ccp" ? { method, ...(name ? { buyer_name: name } : {}), ...(nameLatin ? { buyer_name_latin: nameLatin } : {}) } : { method }); return s === 200 ? { pay: j } : { error: j.error, status: s };
 }
 /** رسالة تحويل موقّعة DKIM من مصدر موثوق، موجّهة إلى عنوان الإثبات */
 export async function trustedMail(env, key, { to, txid = "BM" + randHex(5).toUpperCase(), amountText = "1 500,00 DA", rip = "00799999001234567890", dateText = null, format = "text", sentAt = null, from = "BaridiMob <noreply@" + key.domain + ">", tamperBody = null, signed } = {}) {

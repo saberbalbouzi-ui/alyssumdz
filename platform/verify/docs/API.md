@@ -24,8 +24,11 @@
 - `POST /v1/pay/:token/otp/send` `{}` → `{ sent:true, resend_in }`  ·  `POST /v1/pay/:token/otp/verify` `{ code }` → `{ verified:true }`
 - `GET /v1/pay/:token/challenge` → `{ question:"ما هي السلعة أو الخدمة التي تدفع مقابلها الآن؟", options:[{id,label}×4], attempt, max_attempts }`
 - `POST /v1/pay/:token/challenge` `{ option_id }` → `{ matched:true, state:"DEAL_MATCHED" }` | `{ matched:false, retry:true }` | `{ matched:false, retry:false, state:"REJECTED" }`
-- `POST /v1/pay/:token/method` `{ method }` → الكائن `pay` أعلاه + `state:"PAYMENT_PENDING"` (يفشل 403 `deal_not_matched` قبل المطابقة)
+- `POST /v1/pay/:token/method` `{ method, buyer_name?, buyer_name_latin? }` → الكائن `pay` أعلاه + `state:"PAYMENT_PENDING"` (يفشل 403 `deal_not_matched` قبل المطابقة).
+  - **CCP فقط — اسم المودِع (منع إيداع الطرف الثالث):** لا تُكشف بيانات الحساب قبل معرفة اسم صاحب الطلب وإملائه اللاتيني كما سيُطبع في خانة Donneur d'ordre. إن لم يكن للطلب اسم مسجَّل (من التاجر أو Google) يلزم `buyer_name` (اسمان على الأقل، حروف عربية أو لاتينية فقط، بلا أرقام/رموز، ويُسجَّل مصدره `declared`). إن كان الاسم المسجَّل غير لاتيني يلزم `buyer_name_latin` متّسقاً معه صوتياً (بوابة إدخال فقط). أخطاء 400: `name_required` | `name_invalid` | `name_mismatch`. الاستدعاء المتكرر لا يستبدل الاسم. يعيد `pay.donor_name_expected` (الإملاء اللاتيني المطلوب على الوصل). BaridiMob لا يتأثر.
+  - الاسم يظهر في `GET /v1/pay/:token` لجلسة المشتري نفسه (`buyer_name`, `buyer_name_latin`) ولا يظهر لغيره.
 - `POST /v1/pay/:token/ccp-proof` : جسم خام صورة (`Content-Type: image/jpeg|png|webp`، ≤ 3MB) → `{ state:"PROOF_RECEIVED"|"VERIFYING"|…, outcome }`
+  - النتيجة `outcome`: `confirmed|retry|review|rejected|ignored`. `reasons` رموز عامة (`third_party_deposit`، `proof_already_used`، `proof_not_accepted`، `recapture_needed`، `pending_review`…) لا تكشف قواعد كشف التزوير. التفاصيل الجنائية (`evidence.verdict_code`, `checks`, `signals`, `restricted`) للتاجر/المشغّل فقط. انظر `docs/CCP-FORENSICS.md`.
 - `GET /v1/pay/:token/status` → `{ state, state_reason?, proof_level?, assurance?, return_url? }` (للاستعلام الدوري كل 3–5 ث)
 - `POST /v1/pay/:token/appeal` `{ message }` → `{ ok:true }`
 
@@ -33,7 +36,7 @@
 - `POST /v1/auth/register` `{ email, password, name }` · `POST /v1/auth/login` `{ email, password }` → `{ csrf, user:{id,email,role,merchant_id}, merchant }` · `POST /v1/auth/logout` · `POST /v1/auth/sso` `{ assertion }` · `GET /v1/me`
 - `GET|PUT /v1/merchant/settings` — `{ display_name, session_ttl_min, protection:{ turnstile, require_google, otp:"auto|always|never", max_challenge_attempts, ccp_policy:"auto|review", allow_masked_beneficiary }, webhook:{ url, secret? (يظهر مرة عند التوليد) }, sms_layer:bool(قراءة فقط: يضبطه المدير) }`
 - `GET|POST /v1/merchant/accounts` `{ type:"rip"|"ccp", label, rip? (20 رقماً), ccp_number?, ccp_key?, holder_name, is_default }` · `DELETE /v1/merchant/accounts/:id`
-- `POST /v1/merchant/payments` `{ amount_dzd|amount_minor, title, buyer_label?, category, description?, methods?, account_id?, external_ref?, return_url?, metadata?, session_ttl_min? }` → 201 `{ id, pay_url, pay_token, state:"CREATED", expires_at, amount_minor, … }` (`pay_token` يُعاد مرة واحدة فقط)
+- `POST /v1/merchant/payments` `{ amount_dzd|amount_minor, title, buyer_label?, buyer_name?, category, description?, methods?, account_id?, external_ref?, return_url?, metadata?, session_ttl_min? }` → 201 `{ id, pay_url, pay_token, state:"CREATED", expires_at, amount_minor, … }` (`pay_token` يُعاد مرة واحدة فقط)
 - `GET /v1/merchant/payments?state=&q=&limit=&after=` → `{ items:[…], next }` · `GET /v1/merchant/payments/:id` → التفاصيل + `events[]` + `proofs[]` + `checks[]` + `sms?`
 - `POST /v1/merchant/payments/:id/cancel` · `POST /v1/merchant/payments/:id/review` `{ decision:"approve"|"reject", note }`
 - `GET /v1/merchant/payments/export.csv?from=&to=&state=`
@@ -64,3 +67,6 @@
 - `POST /v1/platform/sync` (موقَّع `x-sabyor-signature: t=,v1=` بسرّ SSO): يطبّق لقطة `{sub,name,status,as_of,plan|null}`.
 - `PUT /v1/merchant/subscription` و`/v1/admin/plans` (كتابة) و`PUT /v1/admin/merchants/:id` لخطة/حدود التاجر المتكامل ← 403 `managed_by_sabyor`.
 - `entitled=0` ← إنشاء الطلبات 402 `subscription_required`. `/v1/me` يعيد `deployment` و`apps_url`.
+
+
+**`buyer_name` عند إنشاء الطلب (اختياري، يُنصح به لـCCP):** الاسم الكامل المسجَّل لصاحب الطلب في متجرك (عربي أو لاتيني). هو مرجع مطابقة المودِع على وصل CCP، ويُسجَّل مصدره `merchant` ويراه التاجر والمدير في تفاصيل الطلب (`buyer_name`, `buyer_name_latin`, `buyer_name_src`). قيمة غير صالحة → 400 `validation_error`. بترتيب الأولوية: التاجر ثم الحساب Google (claim `name` عند تفعيل Google) ثم ما يعلنه المشتري. ترحيل الأعمدة الجديدة: `migrations/0002_ccp_forensics.sql` (غير مُطبَّق على أي قاعدة حيّة).

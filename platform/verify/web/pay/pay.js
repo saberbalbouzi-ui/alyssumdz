@@ -295,6 +295,7 @@ function viewMethod() {
   const btns = methods.map((m) => h('button', { type: 'button', class: 'method', dataset: { m } }, h('span', { class: 'ico' }, icon(METHOD_INFO[m].ic, 'lg')), h('span', { class: 'grow' }, h('b', { text: METHOD_INFO[m].name }), h('span', { text: METHOD_INFO[m].desc })), icon('chevron')));
   for (const b of btns) {
     b.addEventListener('click', async () => {
+      if (b.dataset.m === 'ccp') { viewCcpName(); return; }
       btns.forEach((x) => { x.disabled = true; }); setErr(err, null);
       try {
         const r = await api('POST', pth('/method'), { method: b.dataset.m });
@@ -307,6 +308,38 @@ function viewMethod() {
   }
   show(card(h('h2', { text: 'اختر وسيلة الدفع' }), h('p', { class: 'muted small', text: 'تمت مطابقة الصفقة بنجاح. اختر الطريقة التي ستحوّل بها المبلغ.' }),
     methods.length ? list : notice('warn', 'alert', 'لا توجد وسيلة دفع متاحة لهذا الطلب. تواصل مع البائع.'), err));
+}
+
+
+/* CCP: لا إيداع باسم طرف ثالث ← نعرف اسم المودِع كما سيُكتب في خانة Donneur d'ordre قبل كشف بيانات الدفع */
+function viewCcpName() {
+  const err = errBox(), registered = session.buyer_name || '', latin = session.buyer_name_latin || '';
+  const isLatinRegistered = !!registered && !!latin && registered === latin;
+  const needInput = !latin;
+  const inp = input({ type: 'text', dir: 'ltr', autocomplete: 'name', placeholder: 'Karim Benali', maxlength: 80, inputmode: 'text' });
+  const go = h('button', { type: 'submit', class: 'btn primary block', text: 'متابعة إلى بيانات الدفع' });
+  const form = h('form', { novalidate: true },
+    registered && !isLatinRegistered ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'الاسم المسجَّل لهذا الطلب' }), h('span', { class: 'val', text: registered }))) : null,
+    isLatinRegistered ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'الاسم المسجَّل لهذا الطلب' }), h('span', { class: 'val', dir: 'ltr', text: registered }))) : null,
+    needInput ? field(registered ? 'اسمك بالحروف اللاتينية كما يكتبه الموظف في خانة Donneur d\'ordre' : 'اسمك الكامل كما يكتبه الموظف في خانة Donneur d\'ordre (بالحروف اللاتينية)', inp, 'الاسم واللقب كما في بطاقة التعريف، مثال: Karim Benali') : null,
+    notice('info', 'info', 'يجب أن تكون أنت المودِع بنفسك: وصل CCP الذي يحمل اسماً آخر يُرفض آلياً، حتى لو كان الاسم لأحد أقاربك، ولا يستطيع البائع تجاوز ذلك.'),
+    err, go);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); setErr(err, null);
+    const body = { method: 'ccp' };
+    if (needInput) { const v = inp.value.trim(); if (!v) { setErr(err, 'اكتب اسمك الكامل بالحروف اللاتينية.'); inp.focus(); return; } if (registered) body.buyer_name_latin = v; else body.buyer_name = v; }
+    go.disabled = true;
+    try {
+      const r = await api('POST', pth('/method'), body);
+      const { state, ...pay } = r;
+      session.pay = pay; session.state = state || 'PAYMENT_PENDING'; session.state_reason = 'payment_details_revealed';
+      if (!session.buyer_name) session.buyer_name = body.buyer_name || null;
+      route();
+    } catch (ex) { if (await resync(ex)) return; go.disabled = false; setErr(err, errText(ex)); }
+  });
+  show(card(h('h2', { text: 'من سيودِع المبلغ؟' }), h('p', { class: 'muted small', text: 'قبل عرض بيانات الحساب، نحتاج اسم المودِع كما سيظهر على وصل CCP.' }), form,
+    h('button', { type: 'button', class: 'btn', text: 'رجوع', onclick: () => viewMethod() })));
+  if (needInput) inp.focus();
 }
 
 /* ----------------------------------------------------------- payment view */
@@ -374,6 +407,7 @@ function payCcp(pay, waiting) {
         h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه، بعد فتح هذه الصفحة (يجب أن يكون وقت الوصل بعد بدء الطلب).'),
         h('li', null, h('b', { text: 'اكتب رمز الطلب بيدك على الوصل' }), ' قبل التصوير: بقلم داكن وبحروف وأرقام كبيرة واضحة في مساحة فارغة (مثل B-741) بعيداً عن الأرقام المطبوعة وعن الختم.'),
         h('li', null, h('b', { text: 'صوّر الوصل من هنا' }), ' خلال 24 ساعة: ضعه على سطح داكن داخل الإطار بالضبط، فيصبح الإطار أخضر ويلتقط التطبيق الصورة وحده. الطباعة باهتة عادةً فسيُحسَّن تباينها تلقائياً.')),
+      pay.donor_name_expected ? h('div', { class: 'mb' }, notice('warn', 'alert', 'يجب أن يظهر على الوصل في خانة Donneur d\'ordre: ' + pay.donor_name_expected + ' — بلا اختصار ولا إضافة. أي اسم آخر يُرفض.')) : null,
       copyRow('رقم CCP', pay.ccp_number, { copyLabel: 'رقم CCP' }),
       copyRow('المفتاح', pay.ccp_key, { copyLabel: 'المفتاح' }),
       pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
