@@ -1,8 +1,8 @@
-// وسيط تاجر SABYOR لـ Product Scout. الأسرار: PLATFORM_URL، PLATFORM_ADMIN_KEY (مفتاح إدارة المنصة)، SCOUT_KEY_SECRET (تشفير مفاتيح التجار).
-// يستعمل جدول scout_tenants (انظر scout-tenants.sql — لم يُطبَّق). النشر: بإذن منفصل فقط، مع إطفاء Verify JWT (الدالة تتحقق بنفسها).
+// وسيط تاجر SABYOR لـ Product Scout. الأسرار: PLATFORM_URL، PLATFORM_ADMIN_KEY أو PLATFORM_ADMIN_TOKEN (رمز إدارة المنصة نفسه الذي تستعمله platform-admin)، SCOUT_KEY_SECRET (تشفير مفاتيح التجار).
+// يستعمل جدول scout_tenants (scout-tenants.sql، طُبِّق على الحيّ 2026-12-21). نُشرت بإذن مالك صريح؛ مع إطفاء Verify JWT (الدالة تتحقق بنفسها).
 import { makeHandler } from "./core.js";
 const URL_ = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SRV = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PF = (Deno.env.get("PLATFORM_URL") ?? "").replace(/\/+$/, ""), ADMIN = Deno.env.get("PLATFORM_ADMIN_KEY") ?? "", SECRET = Deno.env.get("SCOUT_KEY_SECRET") ?? "";
+const PF = (Deno.env.get("PLATFORM_URL") ?? "").replace(/\/+$/, ""), ADMIN = Deno.env.get("PLATFORM_ADMIN_KEY") ?? Deno.env.get("PLATFORM_ADMIN_TOKEN") ?? "", SECRET = Deno.env.get("SCOUT_KEY_SECRET") ?? "";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const out = (status: number, o: unknown) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const pf = async (method: string, path: string, query: Record<string, string> | undefined, body: unknown, bearer: string, idem = "") => {

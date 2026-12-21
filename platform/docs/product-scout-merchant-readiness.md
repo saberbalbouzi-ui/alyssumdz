@@ -74,3 +74,8 @@ NODE_PATH=/opt/node-tools/node_modules node scripts/test-scout-e2e.js [مجلد_
 - نقطة Time Travel قبل التنفيذ: `000001b4-00002584-00005148-220130431c277258606ff478b1885429` (2026-12-21T00:45Z).
 - طُبِّقت بالترتيب (دفعة ذرّية لكل ترحيل): `0003_sourcing` (+8 كائن، sha 93cf742fe15b)، `0004_scout_deals` (+14، sha d3f8c175f40d)، `0006_scout_workspace` (+4، sha 0842ee50f104). لم يتغيّر أي كائن موجود.
 - بعد التنفيذ: 97 جدولاً (83+14)، `PRAGMA foreign_key_check` فارغ، الجداول الجديدة فارغة، `wl_tx`=0 كما كان، والـWorker لم يُنشر بعد (22 وحدة).
+
+## سجل الإنتاج — Worker وSupabase (2026-12-21)
+- **Worker `alyssum-platform-api`:** نُشر بـ`--keep-existing` (إبقاء الربط/التوافق/cron). النشر السابق للتراجع: deployment `eb9f4458-1083-4692-bad6-6ab1f3bc4b4f` (version `57296190-70eb-4b43-a8a4-7195076dc334`). بعده `/health` يسرد 26 وحدة (أُضيفت sourcing وscout-deals وscout-ws وpacks؛ laura تبقى مغلقة لغياب جداولها)، ومسارات `/v1/scout/saved` و`/v1/sourcing/search` و`/v1/packs` ترد 401 بلا مفتاح.
+- **Supabase `qvdaiundlkfbmjlummni`:** جدول `scout_tenants` (RLS مفعّلة، صفر صلاحيات لـanon/authenticated، 0 صفوف)؛ السر `SCOUT_KEY_SECRET` عشوائي 32 بايت؛ الوسيط يستعمل رمز الإدارة الموجود `PLATFORM_ADMIN_TOKEN` (لا سر إدارة جديد). `scout-proxy` منشورة بـVerify JWT مطفأ: بلا رمز/رمز مزيَّف ⇒ 401، JSON فاسد ⇒ 400، ولا 503 (الأسرار الثلاثة موجودة).
+- **لم يُجرَّب:** تزويد مستأجر فعلي عبر تسجيل دخول مستخدم SABYOR حقيقي (ينشئ مستخدماً ومستأجراً في الإنتاج)، AliExpress/Ouedkniss الحقيقيان.
