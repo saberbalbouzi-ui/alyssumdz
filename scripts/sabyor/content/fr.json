@@ -347,7 +347,8 @@
         "baked": "panel"
       },
       {
-        "id": "dash", "baked": "all",
+        "id": "dash",
+        "baked": "all",
         "tag": "Tableaux de bord",
         "title": "Suivi de la visibilité et des performances",
         "context": "Un tableau de bord clair qui réunit visibilité, vitesse et conversion, avec des priorités classées par impact.",
@@ -836,12 +837,8 @@
     },
     "shots": {
       "form": {
-        "alt": "Le formulaire de commande sur téléphone : deux cartes d'offres (1 pièce, 2 pièces avec 10 % d'économie), puis nom, téléphone, wilaya, commune et choix de livraison (à domicile ou au bureau de la société de livraison) avec les frais et le total",
+        "alt": "Le formulaire de commande sur téléphone : offres avec titres clairs (1 pièce, commandez 2 pièces, la 3e offerte), puis nom, téléphone, wilaya, commune, position sur la carte, mode de livraison et code promo, avec le total et les boutons « Confirmer la commande » et « Commander via WhatsApp »",
         "cap": "Le formulaire de commande sur téléphone"
-      },
-      "landing": {
-        "alt": "Une vraie page de vente sur mobile : grand titre, texte court, bouton « Commander » et prix bien visible",
-        "cap": "Une vraie page de vente"
       }
     },
     "tools": {

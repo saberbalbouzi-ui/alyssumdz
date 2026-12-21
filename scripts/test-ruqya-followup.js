@@ -92,7 +92,10 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   /* ===== 1) زائر: الأذكار أعلى الصفحة (منقولة من رقاة) + نصوص افتراضية ===== */
   console.log("\n[1] الزائر والأذكار");
   const cA = await mk(), pA = await cA.newPage(); watch(pA, "A");
-  await pA.goto(URL_); await pA.waitForSelector(".azc");
+  await pA.goto(URL_); await pA.waitForSelector(".azc", { state: "attached" });
+  ok(await pA.locator("#az").evaluate(e => !e.classList.contains("open")) && !(await pA.locator(".azc").first().isVisible()) && (await pA.getAttribute("#azbtn", "aria-expanded")) === "false", "قسم الأذكار مطويّ افتراضياً بعنوان وسهم");
+  await pA.click("#azbtn"); ok(await pA.locator(".azc").first().isVisible() && (await pA.getAttribute("#azbtn", "aria-expanded")) === "true", "السهم يفتح قائمة الأذكار");
+  await pA.click("#azbtn"); ok(!(await pA.locator(".azc").first().isVisible()), "السهم يطوي القائمة مجدداً"); await pA.click("#azbtn");
   ok((await pA.locator(".azc").count()) === 24, "24 قسماً للأذكار كما في رقاة", await pA.locator(".azc").count());
   ok(await txt(pA, "#azt") === "الأذكار والأدعية", "عنوان قسم الأذكار");
   ok(await pA.evaluate(() => document.getElementById("az").getBoundingClientRect().top < 5), "قسم الأذكار في أعلى الصفحة");
@@ -260,7 +263,8 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok(/صودق عليه/.test(await pS.locator("body").innerText()), "المصادقة على اليوم");
   await pA.reload(); await pA.waitForSelector(".st");
   ok(/صادق الشيخ على هذا اليوم/.test(await pA.locator("body").innerText()) && (await pA.locator(".sc .n").innerText()) === String(sug) && /ثبّتك الله/.test(await pA.locator(".sc").innerText()), "المريض يرى الدرجة وملاحظة الشيخ");
-  ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "ردّ الشيخ يظهر بعد فتح المحادثة (مطويّة افتراضياً)") ; await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "المريض يقرأ ردّ الشيخ");
+  ok(/بارك الله فيك/.test(await pA.locator('.st[data-k="fajr"] .bb.s').innerText()), "التعليقات الموجودة تظهر مفتوحة عند فتح الصفحة: المريض يقرأ ردّ الشيخ دون نقر");
+  await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 0, "زر التعليقات يطوي المحادثة"); await pA.click('.st[data-k="fajr"] [data-act="cm"]'); ok((await pA.locator('.st[data-k="fajr"] .bb.s').count()) === 1, "ويفتحها من جديد");
   ok((await pA.locator('[data-act="open"]').count()) === 0 && (await pA.locator('textarea[data-cm]').count()) === 0, "بعد المصادقة: لا تعديل ولا تعليق جديد");
   await pS.click('[data-act="a-reopen"]'); await pS.waitForFunction(() => !document.querySelector('[data-act="a-reopen"]')); ok(true, "إعادة فتح اليوم");
 
@@ -272,7 +276,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const delTx = async (k) => asRole(SHEIKH, (c) => c.query("delete from public.ruqya_fu_texts where key = $1", [k]));
   await upTx({ page_title: "متابعة حالتك مع الشيخ صابر", kpi_logged: "تمّ تسجيل", prog_day: "يومك رقم {n}", progress: "أتممتَ {a} من أصل {b}", btn_done: "أنجزتها", forbid_title: "ممنوعات أثناء العلاج", packs_title: "كيف تستعمل الباقة" });
   /* مريض آخر في سياق جديد (زائر ثم مسجّل) يرى النصوص الجديدة */
-  const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc");
+  const cB = await mk(), pB = await cB.newPage(); watch(pB, "B"); await pB.goto(URL_); await pB.waitForSelector(".azc", { state: "attached" });
   await pB.waitForFunction(() => document.getElementById("h1t").textContent.indexOf("الشيخ صابر") > -1);
   ok(await txt(pB, "h1") === "متابعة حالتك مع الشيخ صابر" && /متابعة حالتك مع الشيخ صابر/.test(await pB.title()), "الزائر يرى العنوان الجديد (بلا تسجيل دخول)");
   await pA.reload(); await pA.waitForSelector(".st");
@@ -379,7 +383,7 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   ok((await pB.locator("#ck-msg .msg").count()) === 0 && (await pB.locator("#ck-send").count()) === 0 && (await pB.locator("#ck-msgr").count()) === 1, "لا رسالة توجيه ولا زر «إرسال الطلب» المباشر");
   ok(Number((await pool.query("select count(*)::int c from public.ruqya_fu_orders")).rows[0].c) === nOrd0, "المسنجر لا يكتب في القاعدة");
   await pB.click('[data-sh="close"]'); ok((await pB.locator("#cko.hide").count()) === 1, "إغلاق النافذة");
-  await pB.evaluate(() => { try{ localStorage.removeItem("alyssum_fu_cart"); }catch(e){} }); await pB.reload(); await pB.waitForSelector(".prod");
+  await pB.evaluate(() => { try{ localStorage.removeItem("alyssum_fu_cart"); sessionStorage.removeItem("alyssum_fu_cart"); }catch(e){} }); await pB.reload(); await pB.waitForSelector(".prod");
   /* واتساب */
   await pB.click('[data-sh="add"][data-k="henna"]'); await pB.click('[data-sh="add"][data-k="massage-oil"]'); await pB.click("#cbo"); await pB.fill("#ck-n", "أحمد"); await pB.fill("#ck-p", "0770123456"); await pB.selectOption("#ck-w", "16"); await pB.selectOption("#ck-c", { index: 1 }); await pB.fill("#ck-a", "شارع الاستقلال");
   await pB.evaluate(() => { window.__wa = null; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ if(/wa\.me/.test(this.href)){ window.__wa = this.href; return; } return o.call(this); }; });
@@ -457,11 +461,12 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   console.log("\n[10] الهاتف 390px");
   const cM = await mk({ width: 390, height: 800 }), pM = await cM.newPage(); watch(pM, "M"); await pM.goto(URL_ + "?c=" + TOK_A); await pM.waitForSelector(".st");
   ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي في صفحة المريض", await pM.evaluate(() => document.documentElement.scrollWidth));
+  await pM.click("#azbtn"); ok(await pM.evaluate(() => { const r = document.getElementById("azbtn").getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && r.left >= 0; }), "زر عنوان الأذكار كبير وداخل الشاشة");
   await pM.click('.azc[data-id="morning-azkar"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع قائمة الأذكار مفتوحة");
   ok(await pM.evaluate(() => { const r = document.querySelector(".azk .ct").getBoundingClientRect(); return r.width >= 90 && r.right <= innerWidth; }), "عمود العدّاد ظاهر داخل الشاشة");
   await pM.click(".azx"); await pM.click('.st[data-k="fajr"] [data-act="cm"]'); ok(await pM.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع التعليقات");
   const btns = await pM.evaluate(() => [...document.querySelectorAll("button.btn,.chip")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(btns === 0, "أهداف اللمس ≥ 36px", btns);
-  if(SHOTS){ await pM.evaluate(() => scrollTo(0, 0)); await pM.screenshot({ path: SHOTS + "/patient-mobile-top.png" }); await pM.click('.azc[data-id="morning-azkar"]'); await pM.locator("#az").screenshot({ path: SHOTS + "/azkar-mobile.png" }); await pM.click(".azx");
+  if(SHOTS){ await pM.evaluate(() => scrollTo(0, 0)); await pM.screenshot({ path: SHOTS + "/patient-mobile-top.png" }); await pM.click('.azc[data-id="morning-azkar"]').catch(() => {}); await pM.locator("#az").screenshot({ path: SHOTS + "/azkar-mobile.png" }); await pM.click(".azx");
     await pM.locator('.st[data-k="ruqya_general"]').scrollIntoViewIfNeeded(); await pM.screenshot({ path: SHOTS + "/patient-mobile-ruqya.png" }); await pM.click('.st[data-k="ruqya_general"] [data-act="vid"]'); await pM.screenshot({ path: SHOTS + "/video-mobile.png" });
     await pS.setViewportSize({ width: 390, height: 900 }); await pS.screenshot({ path: SHOTS + "/sheikh-edit-mobile.png" }); }
 
@@ -473,7 +478,59 @@ const txt = async (page, sel) => (await page.locator(sel).first().innerText().ca
   const sbtn = await pM.evaluate(() => [...document.querySelectorAll("#ckb button.btn, #ckb select, #ckb input[type=text], #ckb textarea")].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 36).length); ok(sbtn === 0, "عناصر نافذة الطلب بحجم لمس مريح", sbtn);
   if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile-checkout.png" }); }
   await pM.click('[data-sh="close"]'); await pM.locator("#shop").scrollIntoViewIfNeeded(); if(SHOTS){ await pM.screenshot({ path: SHOTS + "/shop-mobile.png" }); }
-  await pM.evaluate(() => { localStorage.removeItem("alyssum_fu_cart"); });
+  await pM.evaluate(() => { localStorage.removeItem("alyssum_fu_cart"); sessionStorage.removeItem("alyssum_fu_cart"); });
+  { /* السلة لهذه الزيارة فقط: لا تُخزَّن في localStorage ولا تظهر في زيارة/تبويب آخر، وزر «إفراغ» يمسحها */
+    await pM.evaluate(() => { localStorage.setItem("alyssum_fu_cart", JSON.stringify({ henna: 3 })); }); await pM.reload(); await pM.waitForSelector(".prod");
+    ok(await pM.evaluate(() => localStorage.getItem("alyssum_fu_cart") === null), "سلة قديمة في localStorage تُزال عند الفتح");
+    ok((await pM.locator("#cartbar.hide").count()) === 1, "السلة القديمة لا تظهر شريطاً في الصفحة");
+    await pM.locator('[data-sh="add"]').first().click(); ok(await pM.evaluate(() => localStorage.getItem("alyssum_fu_cart") === null && !!sessionStorage.getItem("alyssum_fu_cart")), "إضافة منتج تُحفظ لهذه الزيارة فقط (sessionStorage)");
+    ok((await pM.locator("#cartbar.hide").count()) === 0, "شريط السلة يظهر بعد الإضافة");
+    await pM.click("#cbx"); ok((await pM.locator("#cartbar.hide").count()) === 1 && (await pM.evaluate(() => sessionStorage.getItem("alyssum_fu_cart"))) === "{}", "زر «إفراغ» يمسح السلة ويخفي الشريط");
+    await pM.locator('[data-sh="add"]').first().click(); const pM2 = await cM.newPage(); await pM2.goto(pM.url()); await pM2.waitForSelector(".prod");
+    ok((await pM2.locator("#cartbar.hide").count()) === 1, "السلة لا تظهر في تبويب/زيارة أخرى"); await pM2.close();
+  }
+
+  console.log("\n[10ب] متابعة الطلب في أعلى صفحة المريض (تتبّع التوصيل)");
+  {
+    await pool.query("insert into public.orders (id, name, phone, items, status, wilaya, commune, dtype, note) values ('trk-1', 'مريض تتبع', '0553330001', '[{\"slug\":\"pack4\",\"qty\":1}]', 'nouvelle', 'الجزائر', 'باب الزوار', 'home', '🚚yalidine:yal-445566')");
+    await pool.query("update public.orders set status = 'confirmee' where id = 'trk-1'");
+    const tk = (await pool.query("select token from public.ruqya_fu_cases where order_id = 'trk-1'")).rows[0].token;
+    const cT = await mk({ width: 390, height: 800 }), pT = await cT.newPage(); watch(pT, "T"); await pT.goto(URL_ + "?c=" + tk); await pT.waitForSelector("#trk:not(.hide)");
+    ok(await txt(pT, "#trk h2") === "متابعة الطلب", "شريط «متابعة الطلب» يظهر في الأعلى فوق طريقة الاستعمال", await txt(pT, "#trk h2"));
+    ok(await pT.evaluate(() => { const t = document.getElementById("trk").getBoundingClientRect().top, h = document.getElementById("howto").getBoundingClientRect().top; return t < h; }), "الشريط قبل بطاقة طريقة الاستعمال");
+    ok((await pT.locator("#trk li").count()) === 5 && (await pT.locator("#trk li.done").count()) === 2 && (await pT.locator("#trk li.now").count()) === 1, "5 مراحل والمنجَز اثنتان (تأكيد الطلب) والحالية واحدة");
+    ok(await pT.evaluate(() => { const l = [...document.querySelectorAll("#trk li")].map((e) => e.getBoundingClientRect()); return l.every((r, i) => i === 0 || (r.top > l[i - 1].top + 10 && Math.abs(r.left - l[0].left) < 2)); }), "المراحل عمودية (كل مرحلة تحت التي قبلها)");
+    ok(await pT.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الشريط");
+    ok((await txt(pT, "#trk .tm")).includes("الجزائر") && (await txt(pT, "#trk .tm")).includes("تبدأ المتابعة اليومية"), "الوجهة وتنبيه بدء المتابعة بعد الاستلام");
+    await pool.query("update public.orders set status = 'expediee', ship_raw = 'Sorti en livraison', ship_at = now() where id = 'trk-1'");
+    await pT.click('[data-trk="refresh"]'); await pT.waitForFunction(() => document.querySelectorAll("#trk li.done").length === 4);
+    ok((await txt(pT, "#trk .tm")).includes("Sorti en livraison"), "آخر حالة لدى شركة التوصيل تُعرض كما سُجّلت");
+    if (SHOTS) await pT.locator("#trk").screenshot({ path: SHOTS + "/track-mobile.png" });
+    await pool.query("update public.orders set status = 'livree' where id = 'trk-1'");
+    await pT.reload(); await pT.waitForSelector("#trk details");
+    ok((await pT.locator("#trk details[open]").count()) === 0 && (await txt(pT, "#trk summary")).includes("تم التسليم"), "بعد التسليم يُطوى الشريط بعنوان «تم التسليم»");
+    await pool.query("update public.orders set status = 'echec' where id = 'trk-1'"); await pT.reload(); await pT.waitForSelector("#trk .tbad");
+    ok((await txt(pT, "#trk .tbad")).includes("واتساب") && (await pT.locator("#trk li").count()) === 0, "الملغى/المرتجع: رسالة محايدة بلا مراحل");
+    const mtk = (await pool.query("insert into public.ruqya_fu_cases (order_id, name, pack) values ('manual-trk', 'يدوي', 'pack4') returning token")).rows[0].token;
+    const pM1 = await cT.newPage(); await pM1.goto(URL_ + "?c=" + mtk); await pM1.waitForSelector(".st"); ok((await pM1.locator("#trk.hide").count()) === 1, "حالة يدوية (بلا طلب) لا تُظهر شريط تتبّع"); await pool.query("delete from public.ruqya_fu_cases where order_id = 'manual-trk'");
+    await cT.close();
+  }
+
+  console.log("\n[10ج] صور المنتجات أمام المراحل والإرشادات");
+  {
+    const cI = await mk({ width: 390, height: 800 }), pI = await cI.newPage(); watch(pI, "I"); await pI.goto(URL_ + "?c=" + TOK_B); await pI.waitForSelector(".st");
+    await pI.locator('.st[data-k="oil"]').scrollIntoViewIfNeeded(); await pI.waitForFunction(() => document.querySelector('.st[data-k="oil"] img.pimg').complete);
+    ok((await pI.locator('.st[data-k="oil"] img.pimg').count()) === 1 && await pI.evaluate(() => document.querySelector('.st[data-k="oil"] img.pimg').naturalWidth > 100), "صورة الزيت الحارقة أمام مرحلة «الدهن بالزيت» وتُحمَّل");
+    ok(await pI.evaluate(() => { const r = document.querySelector('.st[data-k="oil"]'), im = r.querySelector("img.pimg").getBoundingClientRect(), n = r.querySelector(".num").getBoundingClientRect(), b = r.querySelector(".bd").getBoundingClientRect(); return im.width >= 44 && im.left >= 0 && im.right <= innerWidth && Math.abs((im.right) - n.left) < 20 && b.right <= im.left + 2; }), "الصورة بين رقم المرحلة ونصّها داخل الشاشة");
+    ok((await pI.locator('.st[data-k="honey_am"] img.pimg, .st[data-k="honey_pm"] img.pimg, .st[data-k="honey_sleep"] img.pimg, .st[data-k="herb"] img.pimg, .st[data-k="wash"] img.pimg').count()) === 5, "صور العسل (3 مراحل) والعشبة والمطهّرة تظهر أمام مراحلها");
+    ok((await pI.locator('.st[data-k="fajr"] img.pimg').count()) === 0 && (await pI.locator('.st[data-k="azkar_am"] img.pimg').count()) === 0, "لا صورة لمراحل بلا منتج (الصلاة والأذكار)");
+    ok(await pI.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "لا تمرير أفقي مع الصور");
+    const gimgs = await pI.evaluate(() => [...document.querySelectorAll("details.gd summary .gl")].filter((g) => g.querySelector("img.pimg")).map((g) => g.innerText.trim().replace(/\s+/g, " ")));
+    ok(gimgs.length >= 1, "إرشادات المنتجات في الباقة تحمل صورها", gimgs.join(" | "));
+    ok(await pI.evaluate(() => { const g = [...document.querySelectorAll("details.gd summary .gl")].find((e) => e.innerText.includes("الاغتسال والتيزان")); return !!g && g.querySelectorAll("img.pimg").length === 2 && g.querySelector("img.pimg").src.includes("wash.webp") && g.querySelectorAll("img.pimg")[1].src.includes("herb.webp"); }) && gimgs.some((g) => g.includes("ماء الرش")), "إرشاد «الاغتسال والتيزان» يحمل صورتي مطهّر الجسد والعشبة الخضراء، وإرشاد «ماء الرش» صورة الرشّاش", gimgs.join(" | "));
+    if (SHOTS) { await pI.locator('.st[data-k="honey_am"]').scrollIntoViewIfNeeded(); await pI.waitForTimeout(400); await pI.screenshot({ path: SHOTS + "/stage-img-mobile.png" }); }
+    await cI.close();
+  }
 
   console.log("\n[11] أخطاء الصفحة (JS)"); ok(errs.length === 0, "لا أخطاء JavaScript ولا console.error", errs.slice(0, 5).join(" || "));
   await br.close(); server.close(); await pool.end();

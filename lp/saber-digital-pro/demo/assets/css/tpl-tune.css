@@ -1,0 +1,17 @@
+/* معاينة قالب المتجر: قسم آراء الزبائن (نماذج توضيحية) فوق ما في القالب */
+.pb-sec.dm-reviews{padding:60px 20px 64px;background:#0d0d0d}
+.pb-sec.dm-reviews>.pb-in{max-width:1080px;margin:0 auto}
+.dm-rv-h{margin:0 0 .4rem;text-align:center;font-size:clamp(1.5rem,4.6vw,2.1rem);font-weight:900;line-height:1.35;color:#f4efe2}
+.dm-rv-sub{margin:0 auto 1.6rem;text-align:center;color:#9d968a;font-size:.9rem;max-width:560px;line-height:1.7}
+.dm-rv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.dm-rv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.dm-rv-grid{grid-template-columns:1fr}}
+.dm-rv{background:#17150f;border:1px solid #2a261b;border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:.55rem;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.dm-rv .st{color:#e6b422;letter-spacing:2px;font-size:1rem}
+.dm-rv .st i{font-style:normal;color:#4a4332}
+.dm-rv p{margin:0;line-height:1.85;color:#e9e3d4;font-size:.96rem;flex:1}
+.dm-rv .by{display:flex;align-items:center;gap:.65rem;margin-top:.3rem}
+.dm-rv .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.95rem;color:#1b1608;background:linear-gradient(135deg,#f1d27a,#c9a23a);flex:none}
+.dm-rv .by b{display:block;color:#f4efe2;font-size:.92rem}
+.dm-rv .by small{display:block;color:#9d968a;font-size:.8rem}
+.dm-rv .ok{display:inline-block;margin-inline-start:.4rem;font-size:.72rem;color:#7fd39a;font-weight:700}

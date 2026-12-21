@@ -742,3 +742,58 @@ insert into public.ruqya_fu_products (slug, pos, title, descr, price, img) value
   ('rose-water', 14, 'ماء الورد المقطّر', 'ماء ورد مقطّر مرقي بحجم 150 مل في عبوة بخّاخ. يُباع ضمن باقة تشويه الجمال.', 0, 'assets/img/rose-water/0.webp'),
   ('misk-noir', 15, 'المسك الأسود والأبيض', 'مسك أسود وأبيض أصلي، عطر خارجي برائحة ثابتة يُستعمل ضمن الروتين الشرعي (باقة الجن العاشق).', 1600, 'assets/img/misk-noir/0.webp')
 on conflict (slug) do nothing;
+
+-- ═══ تتبّع طلب الباقة في أعلى صفحة المريض + فتح صفحة المتابعة تلقائياً عند تأكيد الطلب ═══
+-- ruqya_fu_track: بالرمز الخاص للمريض فقط (لا رقم طلب ولا هاتف ولا عنوان في الرد). المراحل نفسها التي يعرضها track_order العام (0-4)
+-- و«raw» آخر حالة سجّلتها شركة التوصيل (ship_raw يكتبها الـwebhook واللوحة). حالة يدوية (بلا طلب) ترجع found=false فلا يظهر الشريط.
+alter table public.orders add column if not exists ship_raw text;
+alter table public.orders add column if not exists ship_at timestamptz;
+create or replace function public.ruqya_fu_track(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare b bigint := public._fu_case(p_token); c public.ruqya_fu_cases; o record; m text[]; v_stage int; v_raw text; v_state text;
+begin
+  select * into c from public.ruqya_fu_cases where id = b;
+  select status, created_at, wilaya, commune, dtype, note, ship_raw, ship_at into o from public.orders where id = c.order_id;
+  if not found then return jsonb_build_object('found', false); end if;
+  m := regexp_match(coalesce(o.note, ''), '🚚([a-z0-9_]+):');
+  v_raw := coalesce(o.ship_raw, '');
+  v_state := case o.status when 'annulee' then 'cancelled' when 'livree' then 'delivered' when 'echec' then 'returned' else 'active' end;
+  v_stage := case o.status when 'nouvelle' then 0 when 'confirmee' then 1 when 'livree' then 4 else 2 end;
+  if o.status = 'expediee' and lower(v_raw) ~ '(sorti en livraison|en livraison|en cours de livraison|pret pour livreur|out for delivery)' then v_stage := 3; end if;
+  return jsonb_build_object('found', true, 'status', o.status, 'date', o.created_at, 'wilaya', coalesce(o.wilaya, ''), 'commune', coalesce(o.commune, ''), 'dtype', coalesce(o.dtype, ''),
+    'stage', v_stage, 'state', v_state, 'raw', left(v_raw, 120), 'at', o.ship_at, 'co', coalesce(m[1], ''));
+end $$;
+revoke all on function public.ruqya_fu_track(text) from public;
+grant execute on function public.ruqya_fu_track(text) to anon, authenticated;
+
+-- زناد على orders: عند تأكيد طلب فيه الباقة الرباعية/الشاملة تُنشأ حالة المتابعة (نفس شروط ruqya_fu_sync: لا طلب استبدال، لا محذوفة)،
+-- وعند الإلغاء تُعطَّل وعند التراجع عنه تُفعَّل. لا يُكسر أبداً تحديث الطلب: أي خطأ هنا يُبتلع.
+create or replace function public._fu_order_case() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_pack text;
+begin
+  begin
+    if new.status = 'annulee' then
+      update public.ruqya_fu_cases set active = false where order_id = new.id and active;
+    elsif new.status in ('confirmee', 'expediee', 'livree') then
+      update public.ruqya_fu_cases set active = true where order_id = new.id and not active;
+      if not exists (select 1 from public.ruqya_fu_cases where order_id = new.id)
+         and not exists (select 1 from public.ruqya_fu_dismissed d where d.order_id = new.id)
+         and not exists (select 1 from jsonb_object_keys(case when jsonb_typeof(new.extra) = 'object' then new.extra else '{}'::jsonb end) k where k like '%الطلب الأصلي%') then
+        select case when bool_or(e ->> 'slug' = 'pack13') then 'pack13' else 'pack4' end into v_pack
+          from jsonb_array_elements(case when jsonb_typeof(new.items) = 'array' then new.items else '[]'::jsonb end) e
+          where e ->> 'slug' in ('pack4', 'pack13') having count(*) > 0;      -- بلا having يُرجع التجميع صفاً بقيمة pack4 حتى بلا باقة
+        if v_pack is not null then
+          insert into public.ruqya_fu_cases (order_id, name, phone, pack, order_at, active)
+          values (new.id, left(new.name, 120), left(coalesce(new.phone, ''), 20), v_pack, new.created_at, true) on conflict (order_id) do nothing;
+        end if;
+      end if;
+    end if;
+  exception when others then
+    null;
+  end;
+  return new;
+end $$;
+revoke all on function public._fu_order_case() from public, anon, authenticated;
+drop trigger if exists fu_order_case on public.orders;
+create trigger fu_order_case after insert or update of status on public.orders for each row execute function public._fu_order_case();

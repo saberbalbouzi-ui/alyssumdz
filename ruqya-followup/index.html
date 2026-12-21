@@ -50,7 +50,7 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .ov .vf{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 /* قسم الأذكار والأدعية (منقول من صفحة رقاة كما هو: الألوان والترتيب والعدّاد) */
-.az{background:#0a4d2e;padding:32px 16px}.azi{max-width:1024px;margin:0 auto}.azt{text-align:center;color:#fff;font-size:1.65rem;font-weight:800;margin:0 0 24px}
+.az{background:#0a4d2e;padding:32px 16px}.azi{max-width:1024px;margin:0 auto}.azt{margin:0}.azt button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 20px;border:0;border-radius:14px;background:#145c32;color:#fff;font:inherit;font-size:1.35rem;font-weight:800;cursor:pointer;text-align:start}.azt button:hover{background:#0f4a28}.azt button:focus-visible{outline:2px solid #f1d27b;outline-offset:2px}.azt .azar{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#f1d27b;transition:transform .25s}.azt .azar svg{width:20px;height:20px}.az.open .azt .azar{transform:rotate(180deg)}.azb{display:none;margin-top:20px}.az.open .azb{display:block}
 .azg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:32px}
 @media(min-width:640px){.azg{grid-template-columns:repeat(3,1fr)}}@media(min-width:768px){.azg{grid-template-columns:repeat(4,1fr)}}@media(min-width:1024px){.azg{grid-template-columns:repeat(6,1fr)}}
 .azc{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;font:inherit;font-size:.82rem;font-weight:700;min-height:48px;border:0;cursor:pointer;background:#198754;color:#fff;transition:all .2s}
@@ -67,6 +67,8 @@ ul.fb{margin:6px 0 0;padding-inline-start:22px}ul.fb li{margin:4px 0;font-weight
 .azk .ct button.rs{background:#ef4444;padding:6px 0}.azk .ct button.rs:hover{background:#dc2626}
 .azd{margin-top:8px;background:#fffbeb;border-radius:12px;padding:16px;border:1px solid #fde68a}.azd h4{color:#92400e;margin:0 0 12px;font-size:1.1rem}.azd div div{background:#fff;border:1px solid #fef3c7;border-radius:8px;padding:12px;margin-bottom:12px}.azd b{display:block;color:#b45309;font-size:.88rem;margin-bottom:4px}.azd p{margin:0;color:#000;font-size:.88rem;line-height:1.7}
 .azx{width:100%;padding:12px;background:#6b7280;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}.azx:hover{background:#4b5563}
+.trk{padding:14px 16px}.trk h2{margin:0 0 4px;font-size:1.1rem;display:flex;align-items:center;gap:8px}.trk .tsub{margin:0 0 10px;font-size:.85rem}.trk ol{list-style:none;margin:0;padding:0;position:relative}.trk li{position:relative;padding:6px 34px 6px 0;font-size:.95rem;font-weight:600;color:#000;min-height:34px}.trk li::before{content:"";position:absolute;right:6px;top:11px;width:14px;height:14px;border-radius:50%;background:#e5e7eb;border:2px solid #d1d5db;box-sizing:border-box}.trk li::after{content:"";position:absolute;right:12px;top:26px;width:2px;height:calc(100% - 10px);background:#e5e7eb}.trk li:last-child::after{display:none}.trk li.done{font-weight:800}.trk li.done::before{background:var(--g);border-color:var(--g)}.trk li.done::after{background:var(--g)}.trk li.now{color:var(--gd)}.trk li.now::before{box-shadow:0 0 0 4px rgba(21,122,85,.2)}.trk .tm{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:.88rem;line-height:1.8}.trk .tm b{font-weight:800}.trk .tbad{padding:10px 12px;border-radius:12px;background:var(--wn);font-size:.92rem;font-weight:700}.trk details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;min-height:44px}.trk details>summary::-webkit-details-marker{display:none}.trk .trf{margin-top:8px}body.editmode #trk,body.sheikh #trk{display:none!important}
+.pimg{flex:none;width:56px;height:56px;object-fit:contain;border-radius:14px;background:#f1f6f2;border:1px solid var(--line);padding:3px;box-sizing:border-box}.st>.pimg{align-self:center}details.gd summary .gl{display:flex;align-items:center;gap:10px}details.gd summary .gl .pimg{width:44px;height:44px;border-radius:12px}
 /* محرّر نصوص الصفحة (وضع الشيخ) */
 .vrow{display:grid;grid-template-columns:2fr 1.4fr auto auto;gap:6px;align-items:center;margin:4px 0}.vrow input[type=text]{margin:0}.vrow label{white-space:nowrap;font-size:.82rem}
 @media(max-width:520px){.vrow{grid-template-columns:1fr 1fr}.vrow button{grid-column:span 2}}
@@ -89,7 +91,7 @@ body.hasinst{padding-bottom:150px}
 #msg{position:sticky;top:60px;z-index:30}
 /* المتجر المصغّر */
 .cartbar{position:sticky;top:0;z-index:40;background:var(--gd);color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.cartbar b{font-weight:900}.cartbar .btn{min-height:38px;background:#f1d27b;border-color:#d6b14a;color:#3a2a00;font-weight:900}
+.cartbar .cbb{display:flex;gap:8px}.cartbar .btn.ghost{background:transparent;border-color:rgba(255,255,255,.45);color:#fff;font-weight:700}.cartbar b{font-weight:900}.cartbar .btn{min-height:38px;background:#f1d27b;border-color:#d6b14a;color:#3a2a00;font-weight:900}
 .offer{margin:10px 0;border:2px dashed #d6b14a;background:#fff8e1;color:#3a2a00;border-radius:14px;padding:10px 14px;font-weight:800;line-height:1.7}.offer b{color:#8a5a00}.offer small{display:block;font-weight:600;color:#6b5314;margin-top:2px}.disc{color:#1a7a3a}.cartbar .disc{color:#f1d27b;font-weight:800}.sum .disc,.sum .disc b{color:#1a7a3a;font-weight:800}.shop{margin-top:18px}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
 .prod{background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .prod img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;background:#fff;padding:6px;display:block;border-bottom:1px solid var(--line)}
@@ -111,11 +113,12 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
 #edextra textarea{width:100%;box-sizing:border-box}
 </style></head><body>
 <div id="inst" class="hide" role="region" aria-label="تثبيت الصفحة"></div>
-<div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></div>
-<section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt" id="azt">الأذكار والأدعية</h2><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></section>
+<div class="cartbar hide" id="cartbar" role="region" aria-label="السلة"><span>السلة: <b id="cbn">0</b> · <b id="cbt">0</b></span><span class="cbb"><button type="button" class="btn sm ghost" id="cbx" data-sh="clear">إفراغ</button><button type="button" class="btn sm" id="cbo" data-sh="open">إتمام الطلب</button></span></div>
+<section class="az" id="az" aria-label="الأذكار والأدعية"><div class="azi"><h2 class="azt"><button type="button" id="azbtn" aria-expanded="false" aria-controls="azb"><span id="azt">الأذكار والأدعية</span><span class="azar" aria-hidden="true"></span></button></h2><div class="azb" id="azb"><div class="azg" id="azg"><p style="grid-column:1/-1;text-align:center;color:#fff">جارٍ تحميل الأذكار…</p></div><div id="azp"></div></div></div></section>
 <div class="wrap">
 <div class="top" data-sec="head"><h1 id="h1t">متابعة الحالة</h1></div>
 <p class="sub" id="sub0" data-sec="head">برنامجك العلاجي اليومي من صلاة الفجر إلى قيام الليل، مرحلة بعد مرحلة.</p>
+<section class="card trk hide" id="trk" aria-label="متابعة الطلب"></section>
 <section class="card howto" id="howto" data-sec="head" aria-labelledby="howt"><h2 id="howt">طريقة استعمال الصفحة</h2><ol><li id="how1"></li><li id="how2"></li><li id="how3"></li><li id="how4"></li><li id="how5"></li></ol></section>
 <div id="msg"></div>
 <div id="login" class="card hide">
@@ -198,7 +201,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   var CT = (function(){ try{ var m = /[?&]c=([0-9a-f]{64})(?:&|$)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
   /* رابط مختصر «رقم الهاتف-رمز من 6 خانات» يحلّه الخادم (ruqya_fu_resolve، بحدّ محاولات على الرقم) إلى الرمز الطويل */
   var REF = (function(){ try{ var m = /[?&]c=([0-9]{9,12}-[a-zA-Z0-9]{6})(?:&|$)/.exec(location.search); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; } })();
-  var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1 };
+  var PF = { ruqya_fu_state: 1, ruqya_fu_mark: 1, ruqya_fu_extra: 1, ruqya_fu_comment: 1, ruqya_fu_comment_del: 1, ruqya_fu_submit: 1, ruqya_fu_info: 1, ruqya_fu_track: 1 };
   async function rpc(name, body){
     body = body || {}; var t;
     if(PF[name]){ if(!CT) throw new Error("not_found"); body = Object.assign({ p_token: CT }, body); t = KEY; }
@@ -244,10 +247,12 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   }
   function when(at){ try{ return new Date(at).toLocaleString("ar-DZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } }
   function bubbles(c, mine, can){ return c.map(function(x){ var p = x.by === "patient"; return '<div class="bb ' + (p ? "p" : "s") + '"><small>' + (p ? (mine ? "أنت" : "المريض") : (mine ? "الشيخ" : "أنت (الشيخ)")) + " · " + esc(when(x.at)) + "</small>" + esc(x.body) + (p && mine && can ? ' <button type="button" data-act="cmdel" data-id="' + esc(x.id) + '">حذف</button>' : "") + "</div>"; }).join(""); }
+  /* التعليقات الموجودة تظهر مفتوحة عند فتح الصفحة (كما في المعاينة)، ويبقى للمستخدم أن يطويها أو يفتحها */
+  function cmIsOpen(k){ if(Object.prototype.hasOwnProperty.call(S.cm, k)) return !!S.cm[k]; var st = ((S.d && S.d.stages) || []).filter(function(x){ return x.key === k; })[0]; return !!(st && (st.comments || []).length); }
   function cmHtml(s, can){
     var c = s.comments || [];
     if(can && !s.log && !c.length) return '<p class="sub cmreq" style="margin:8px 0 0">' + TE("cm_need") + "</p>";   /* التعليق بعد تسجيل الحالة بأحد الأزرار */
-    var open = !!S.cm[s.key], h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? TE("cm_title") : (can ? TE("cm_new") : TE("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
+    var open = cmIsOpen(s.key), h = '<button type="button" class="cmb" data-act="cm" data-k="' + esc(s.key) + '" aria-expanded="' + open + '">' + (c.length ? TE("cm_title") : (can ? TE("cm_new") : TE("cm_title"))) + (c.length ? "<i>" + c.length + "</i>" : "") + "</button>";
     if(!open) return h;
     h += '<div class="cm">' + (c.length ? '<div class="cmt">' + bubbles(c, true, can) + "</div>" : '<p class="sub" style="margin:0">' + TE("cm_none") + '</p>');
     if(can && !s.log) h += '<p class="sub cmreq" style="margin:8px 0 0">' + TE("cm_need") + "</p>";
@@ -255,7 +260,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     return h + "</div>";
   }
   function stageHtml(s, i, can){
-    var lg = s.log, locked = !lg && !s.open, cls = lg ? lg.status : (s.available && s.open ? "" : "lock"), h = '<div class="st ' + cls + '" data-k="' + esc(s.key) + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + X(s.title, "db:stages:" + s.key + ":title");
+    var lg = s.log, locked = !lg && !s.open, cls = lg ? lg.status : (s.available && s.open ? "" : "lock"), h = '<div class="st ' + cls + '" data-k="' + esc(s.key) + '"><div class="num">' + (i + 1) + "</div>" + pimg(s.key) + '<div class="bd"><h3>' + X(s.title, "db:stages:" + s.key + ":title");
     if(lg) h += '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>"; h += "</h3>";
     if(s.from && s.to) h += '<p style="margin:0">' + TE("time_window") + ': ' + esc(hm(s.from)) + " – " + esc(hm(s.to)) + "</p>";
     if(s.body || EDIT) h += "<p>" + X(s.body || "", "db:stages:" + s.key + ":body") + "</p>";
@@ -272,10 +277,15 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     return h + cmHtml(s, can) + "</div></div>";
   }
   var GRPN = { sihr: "باقة السحر والعين", jinn: "باقة الجن العاشق", tashweeh: "باقة تشويه الجمال", other: "إرشادات عامة" };
+  /* صور المنتجات أمام كل مرحلة/إرشاد يخصّ منتجاً (من صور المتجر نفسها). تُضاف صورة المنتج الناقص هنا حين تتوفّر: assets/img/<slug>/0.w480.webp */
+  var PIMG = { oil: "massage-oil", sihr_burn: "massage-oil", hair_oil: "anti-chute", musk: "misk-noir", rose: "rose-water", oil_tashweeh: "tachouih-el-jamal", cream: "creme-tachouih", jinn_kohl: "ithmed", jinn_henna: "henna",
+    honey_am: "@honey", honey_pm: "@honey", honey_sleep: "@honey", sihr_honey: "@honey", herb: "@herb", sihr_herb: "@herb", wash: "@wash", sihr_bath: "@wash", wash_tizan: ["@wash", "@herb"], spray: "@spray" };
+  /* «@اسم» = صورة مقتطعة من صورة الباقة الرباعية (ruqya-followup/img) إلى أن تتوفّر صورة منفردة للمنتج */
+  function pimg(k){ var d = PIMG[k]; if(!d) return ""; return [].concat(d).map(function(x){ var u = x.charAt(0) === "@" ? "img/" + x.slice(1) + ".webp" : "../assets/img/" + x + "/0.w480.webp"; return '<img class="pimg" src="' + u + '" alt="" width="56" height="56" loading="lazy" decoding="async">'; }).join(""); }
   function guidesHtml(g){
     var pk = g.filter(function(x){ return x.kind === "pack"; }), fb = g.filter(function(x){ return x.kind === "forbid"; }), cl = g.filter(function(x){ return x.kind === "closing"; }), h = "";
     if(pk.length){
-      var one = function(x){ return '<details class="gd"><summary>' + X(x.title, "db:guides:" + x.key + ":title") + '</summary><div class="gb">' + X(x.body || "", "db:guides:" + x.key + ":body") + "</div></details>"; };
+      var one = function(x){ return '<details class="gd"><summary><span class="gl">' + pimg(x.key) + "<span>" + X(x.title, "db:guides:" + x.key + ":title") + '</span></span></summary><div class="gb">' + X(x.body || "", "db:guides:" + x.key + ":body") + "</div></details>"; };
       /* ثلاث باقات بترتيب ثابت (السحر والعين ثم الجن العاشق ثم تشويه الجمال) ثم إرشادات عامة للباقة الكاملة؛ ما بلا باقة يأتي أولاً. مريض «الأدوية الأربعة» لا تصله إلا باقته (يصفّيها الخادم) */
       h += '<div class="card"><h2>' + TE("packs_title") + '</h2>' + pk.filter(function(x){ return !GRPN[x.grp]; }).map(one).join("") +
         ["sihr", "jinn", "tashweeh", "other"].map(function(k){ var l = pk.filter(function(x){ return x.grp === k; }); return l.length ? '<h3 class="gh">' + GRPN[k] + "</h3>" + l.map(one).join("") : ""; }).join("") + "</div>"; }
@@ -335,7 +345,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function admDet(){
     var d = A.det, h = '<div class="card"><div class="top"><div><b style="font-size:1.1rem">' + esc(d.name) + '</b><div class="sub" style="margin:0;direction:ltr;text-align:right">' + esc(d.phone || "") + "</div></div><button type=\"button\" class=\"btn sm\" data-act=\"a-back\">قائمة المتابعة</button></div><div class=\"sub\" style=\"margin:6px 0 0\">" + esc(dayTxt(d.day)) + " · اليوم " + esc(d.prog_day) + " من برنامجه · الحالة: " + esc(SB_[d.status] || d.status) + ' · ' + esc(d.pack === "pack13" ? "الباقة الكاملة" : "باقة الأدوية الأربعة") + '</div></div>';
     var last = ""; d.stages.forEach(function(s, i){ if(s.grp !== last){ last = s.grp; h += '<div class="grp">' + esc(s.grp) + "</div>"; }
-      var lg = s.log, cls = lg ? lg.status : "lock"; h += '<div class="st ' + cls + '"><div class="num">' + (i + 1) + '</div><div class="bd"><h3>' + esc(s.title) + (lg ? '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>" : (s.available ? ' <span class="tag">' + ((s.comments || []).some(function(x){ return x.by === "patient"; }) ? "كتب ردّاً ولم يضغط «تمّت»" : "لم تُسجَّل") + "</span>" : ' <span class="tag">لم يحن يومها</span>')) + "</h3>";
+      var lg = s.log, cls = lg ? lg.status : "lock"; h += '<div class="st ' + cls + '"><div class="num">' + (i + 1) + "</div>" + pimg(s.key) + '<div class="bd"><h3>' + esc(s.title) + (lg ? '<span class="badge ' + esc(lg.status) + '">' + (ST[lg.status] || "") + (lg.at_time ? " · " + esc(hm(lg.at_time)) : "") + "</span>" : (s.available ? ' <span class="tag">' + ((s.comments || []).some(function(x){ return x.by === "patient"; }) ? "كتب ردّاً ولم يضغط «تمّت»" : "لم تُسجَّل") + "</span>" : ' <span class="tag">لم يحن يومها</span>')) + "</h3>";
       var cs = s.comments || []; if(cs.length) h += '<div class="cmt">' + bubbles(cs, false, false) + "</div>";
       if(s.available || cs.length) h += '<div class="cmf"><textarea id="rp-' + esc(s.key) + '" maxlength="1000" rows="2" placeholder="اكتب ردّك">' + esc(A.dr["rp-" + s.key] || "") + '</textarea><button type="button" class="btn pri sm" data-act="a-cm" data-k="' + esc(s.key) + '">إرسال الرد</button></div>';
       h += "</div></div>"; });
@@ -373,7 +383,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     else if(a === "save") saveStage(t.getAttribute("data-k"));
     else if(a === "submit") act(function(){ return rpc("ruqya_fu_submit", { p_day: S.d.day }).then(function(r){ msg("أُرسل اليوم إلى الشيخ.", "ok"); return r; }); });
     else if(a === "day") loadDay(t.getAttribute("data-d"));
-    else if(a === "cm"){ readDrafts(); var kk = t.getAttribute("data-k"); S.cm[kk] = !S.cm[kk]; render(); if(S.cm[kk]){ var ta = document.querySelector('#app textarea[data-cm="' + kk + '"]'); if(ta) ta.focus(); } }
+    else if(a === "cm"){ readDrafts(); var kk = t.getAttribute("data-k"); S.cm[kk] = !cmIsOpen(kk); render(); if(S.cm[kk]){ var ta = document.querySelector('#app textarea[data-cm="' + kk + '"]'); if(ta) ta.focus(); } }
     else if(a === "cmsend"){ readDrafts(); var ck = t.getAttribute("data-k"), tx = (S.draft[ck] || "").trim(); if(!tx){ msg(ERR.bad_comment, "err"); return; } act(async function(){ var r = await rpc("ruqya_fu_comment", { p_day: S.d.day, p_stage: ck, p_body: tx.slice(0, 1000) }); S.draft[ck] = ""; var ta0 = document.querySelector('#app textarea[data-cm="' + ck + '"]'); if(ta0) ta0.value = ""; S.cm[ck] = true; return r; }); }
     else if(a === "cmdel"){ var cid = Number(t.getAttribute("data-id")); act(function(){ return rpc("ruqya_fu_comment_del", { p_id: cid }); }); }
     else if(a === "vid") openVid(t.getAttribute("data-id"), t.getAttribute("data-t"));
@@ -414,6 +424,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     else if(a === "tick"){ var k = t.getAttribute("data-c") + "-" + t.getAttribute("data-i"); AZ.counts[k] = Math.max(0, (AZ.counts[k] || 0) - 1); var y = $("azp").querySelector(".azl").scrollTop; azPanel(); $("azp").querySelector(".azl").scrollTop = y; }
     else if(a === "reset"){ var c2 = AZ.data.categories.filter(function(x){ return x.id === t.getAttribute("data-c"); })[0], i2 = Number(t.getAttribute("data-i")); AZ.counts[t.getAttribute("data-c") + "-" + i2] = c2.azkar[i2].count || 0; var y2 = $("azp").querySelector(".azl").scrollTop; azPanel(); $("azp").querySelector(".azl").scrollTop = y2; }
   });
+  (function(){ var b = document.getElementById("azbtn"); if(!b) return; b.querySelector(".azar").innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (IC.ChevronDown || '<path d="m6 9 6 6 6-6"/>') + "</svg>";
+    b.addEventListener("click", function(){ var sec = document.getElementById("az"), on = !sec.classList.contains("open"); sec.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }); })();
   async function azLoad(){ try{ var r = await fetch("azkar.json"); if(!r.ok) throw new Error("HTTP " + r.status); AZ.data = await r.json(); azGrid(); }catch(e){ $("azg").innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#fff">تعذّر تحميل الأذكار. <button type="button" class="lnk" style="color:#f1d27b" id="azretry">إعادة المحاولة</button></p>'; var b = $("azretry"); if(b) b.onclick = azLoad; } }
 
   /* ---------- تثبيت الصفحة على شاشة الهاتف (للمريض فقط): بطاقة بأسفل الصفحة تبقى في كل زيارة حتى يثبّتها ---------- */
@@ -472,7 +484,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     }
     if(CT){   // المريض: رابطه الخاص هو بابه، بلا حساب
       $("so").classList.add("hide"); installInit();
-      var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
+      trkLoad(); var pInf = rpc("ruqya_fu_info", {}), pDay = loadDay("");   /* الطلبان معاً بدل التتابع */
       try{ var inf = await pInf; if(inf && inf.name){ PCASE.name = String(inf.name); PCASE.link = location.origin + location.pathname + "?c=" + (REF || CT); GREET = "مرحباً " + inf.name; $("sub0").textContent = GREET + ". " + T("page_sub"); } }catch(e){}
       await pDay; return;
     }
@@ -480,6 +492,26 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
     $("login").classList.remove("hide");
   }
 
+  /* ---------- متابعة الطلب (أعلى الصفحة): مراحل التوصيل كما سجّلتها شركة التوصيل، قبل بداية المتابعة اليومية ---------- */
+  var TRK5 = ["تم استلام طلبك", "تم تأكيد طلبك وهو قيد التجهيز", "في الطريق إليك", "خرج للتسليم", "تم التسليم"];
+  function trkDraw(r){
+    var box = $("trk"); if(!box) return;
+    if(!r || !r.found){ box.classList.add("hide"); box.innerHTML = ""; return; }
+    var bad = r.state === "cancelled" || r.state === "returned", done = r.state === "delivered" || Number(r.stage) >= 4, idx = Math.max(0, Math.min(4, Number(r.stage) || 0)), h = "";
+    if(bad){ h = '<h2>متابعة الطلب</h2><div class="tbad">لمعرفة آخر مستجدات طلبك، تواصل معنا عبر واتساب.</div>'; }
+    else {
+      var steps = '<ol>' + TRK5.map(function(x, i){ return '<li class="' + (i <= idx ? "done" : "") + (i === idx && !done ? " now" : "") + '">' + esc(x) + "</li>"; }).join("") + "</ol>";
+      var raw = String(r.raw || "").trim(), at = r.at ? new Date(r.at).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "";
+      var meta = (raw ? '<div><b>آخر حالة لدى شركة التوصيل:</b> <bdi dir="auto">' + esc(raw) + "</bdi></div>" + (at ? "<div><b>وقت التحديث:</b> <bdi>" + esc(at) + "</bdi></div>" : "") : "")
+        + (r.wilaya ? "<div><b>الوجهة:</b> " + esc(r.wilaya + (r.commune ? " — " + r.commune : "")) + (r.dtype === "stop" ? " (مكتب)" : "") + "</div>" : "")
+        + (done ? "" : '<div class="tsub" style="margin:6px 0 0">تبدأ المتابعة اليومية بعد أن يصلك طلبك.</div>');
+      var body = steps + '<div class="tm">' + meta + '</div><button type="button" class="btn sm ghost trf" data-trk="refresh">تحديث الحالة</button>';
+      h = done ? '<details><summary><span>متابعة الطلب — تم التسليم ✅</span></summary>' + body + "</details>" : '<h2>متابعة الطلب</h2>' + body;
+    }
+    box.innerHTML = h; box.classList.remove("hide");
+  }
+  async function trkLoad(){ try{ trkDraw(await rpc("ruqya_fu_track", {})); }catch(e){ trkDraw(null); } }
+  document.addEventListener("click", function(ev){ var t = ev.target.closest && ev.target.closest("[data-trk]"); if(t && t.getAttribute("data-trk") === "refresh"){ t.disabled = true; trkLoad(); } });
   /* ---------- المتجر المصغّر (منتجات الرقية): سلة بالأعلى وإتمام الطلب داخل الصفحة أو عبر واتساب. الولايات والبلديات ومكاتب Stop Desk والرسم من نموذج الطلب نفسه (ship.js) ---------- */
   Object.assign(ERR, { bad_phone: "رقم الهاتف غير صحيح (مثل 0550123456).", bad_name: "اكتب اسمك الكامل.", bad_items: "تعذّر قبول السلة: منتج غير متاح أو كمية غير صحيحة. حدّث الصفحة وحاول من جديد.", bad_fee: "رسم التوصيل غير صحيح.", bad_wilaya: "اختر الولاية.", rate_limited: "طلبات كثيرة في وقت قصير. حاول بعد قليل." });
   var CK = "alyssum_fu_cart", SH = { prods: [], cart: {}, orders: null }, K = null;
@@ -487,8 +519,8 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   function amt(n){ return '<bdi dir="ltr">' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "</bdi> دج"; }   /* للعرض في الصفحة: الرقم كتلة واحدة LTR فيُقرأ «3 000 دج» لا «000 3»؛ fmtD نصّ عادي للواتساب */
   function imgSrc(p){ var u = String(p && p.img || ""); return (/^assets\/img\/[A-Za-z0-9_.\/-]+$/.test(u) && u.indexOf("..") < 0) ? "../" + u : ""; }
   function pOf(slug){ for(var i = 0; i < SH.prods.length; i++) if(SH.prods[i].slug === slug) return SH.prods[i]; return null; }
-  function cartSave(){ try{ localStorage.setItem(CK, JSON.stringify(SH.cart)); }catch(e){} }
-  function cartLoad(){ try{ var o = JSON.parse(localStorage.getItem(CK) || "{}"); SH.cart = (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }catch(e){ SH.cart = {}; }
+  function cartSave(){ try{ sessionStorage.setItem(CK, JSON.stringify(SH.cart)); }catch(e){} }   /* السلة لهذه الزيارة فقط (sessionStorage): لا تبقى مسجَّلة بين الزيارات ولا تظهر في صفحات أخرى */
+  function cartLoad(){ try{ localStorage.removeItem(CK); }catch(e){} try{ var o = JSON.parse(sessionStorage.getItem(CK) || "{}"); SH.cart = (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }catch(e){ SH.cart = {}; }
     Object.keys(SH.cart).forEach(function(k){ var q = Math.floor(Number(SH.cart[k])), p = pOf(k); if(!p || !(p.price > 0) || !(q >= 1)) delete SH.cart[k]; else SH.cart[k] = Math.min(20, q); }); cartSave(); }
   function cartCount(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ n += SH.cart[k]; }); return n; }
   function cartSub(){ var n = 0; Object.keys(SH.cart).forEach(function(k){ var p = pOf(k); if(p) n += p.price * SH.cart[k]; }); return n; }
@@ -581,7 +613,7 @@ body.editmode{padding-top:54px}body.editmode #az,body.editmode #shop{display:non
   document.addEventListener("click", function(ev){
     var t = ev.target.closest && ev.target.closest("[data-sh]"); if(!t) return; var a = t.getAttribute("data-sh"), k = t.getAttribute("data-k");
     if(a === "add") cartSet(k, 1); else if(a === "inc") cartSet(k, (SH.cart[k] || 0) + 1); else if(a === "dec") cartSet(k, (SH.cart[k] || 0) - 1);
-    else if(a === "open") ckOpen(); else if(a === "close") ckClose(); else if(a === "msgr") ckMsgr(); else if(a === "wa") ckWa();
+    else if(a === "clear"){ SH.cart = {}; cartSave(); barDraw(); shopDraw(); } else if(a === "open") ckOpen(); else if(a === "close") ckClose(); else if(a === "msgr") ckMsgr(); else if(a === "wa") ckWa();
     else if(a === "psave") prodSave(t); else if(a === "ost") ordStatus(t.getAttribute("data-id"), t.getAttribute("data-s"));
   });
   document.addEventListener("change", function(ev){ var t = ev.target; if(!t || !K || !$("cko") || $("cko").classList.contains("hide")) return;

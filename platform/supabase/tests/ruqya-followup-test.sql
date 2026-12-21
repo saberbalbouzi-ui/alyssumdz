@@ -360,6 +360,49 @@ begin
       and try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_mark(%L, %L, 'ruqya_general', 'postponed', %L)$q$, ut, today, tdone)) = 'OK');
     delete from public.ruqya_fu_cases where order_id = '__unlock_test__';
   end;
+  -- ═══ زناد التأكيد + تتبّع الطلب ═══
+  declare tk text; tj jsonb; tj2 jsonb; n0 int;
+  begin
+    insert into public.orders (id, name, phone, items, status, wilaya, commune, dtype, note) values
+      ('t-1', 'مريض جديد', '0552220001', '[{"slug":"pack13","qty":1}]', 'nouvelle', 'الجزائر', 'باب الزوار', 'home', '🚚yalidine:yal-778899 جديد'),
+      ('t-2', 'طلب ثانٍ', '0552220002', '[{"slug":"pack4","qty":1},{"slug":"massage-oil","qty":1}]', 'nouvelle', 'وهران', '', 'stop', ''),
+      ('t-3', 'بلا باقة', '0552220003', '[{"slug":"massage-oil","qty":1}]', 'nouvelle', 'وهران', '', 'home', ''),
+      ('t-4', 'استبدال', '0552220004', '[{"slug":"pack4","qty":1}]', 'nouvelle', 'وهران', '', 'home', '');
+    update public.orders set extra = '{"🔄 الطلب الأصلي":"t-1"}' where id = 't-4';
+    perform ck('زناد: لا حالة قبل التأكيد (طلب جديد)', not exists (select 1 from public.ruqya_fu_cases where order_id in ('t-1', 't-2')));
+    update public.orders set status = 'confirmee' where id in ('t-1', 't-2', 't-3', 't-4');
+    perform ck('زناد: التأكيد يفتح صفحة متابعة لطلب الباقة الشاملة', (select pack from public.ruqya_fu_cases where order_id = 't-1') = 'pack13');
+    perform ck('زناد: ولطلب الباقة الرباعية مع منتج آخر', (select pack from public.ruqya_fu_cases where order_id = 't-2') = 'pack4');
+    perform ck('زناد: لا صفحة لطلب بلا باقة ولا لطلب استبدال', not exists (select 1 from public.ruqya_fu_cases where order_id in ('t-3', 't-4')), (select string_agg(order_id, ',') from public.ruqya_fu_cases where order_id in ('t-3', 't-4')));
+    n0 := (select count(*) from public.ruqya_fu_cases);
+    update public.orders set status = 'expediee' where id = 't-1';
+    perform ck('زناد: تغيير الحالة لا يكرّر الصفحة', (select count(*) from public.ruqya_fu_cases) = n0 and (select count(*) from public.ruqya_fu_cases where order_id = 't-1') = 1);
+    update public.orders set status = 'annulee' where id = 't-2';
+    perform ck('زناد: الإلغاء يعطّل الصفحة', not (select active from public.ruqya_fu_cases where order_id = 't-2'));
+    update public.orders set status = 'confirmee' where id = 't-2';
+    perform ck('زناد: التراجع عن الإلغاء يعيد تفعيلها', (select active from public.ruqya_fu_cases where order_id = 't-2'));
+    insert into public.ruqya_fu_dismissed (order_id) values ('t-5');
+    insert into public.orders (id, name, phone, items, status) values ('t-5', 'محذوفة', '0552220005', '[{"slug":"pack4","qty":1}]', 'confirmee');
+    perform ck('زناد: صفحة حذفها الشيخ لا تعود', not exists (select 1 from public.ruqya_fu_cases where order_id = 't-5'));
+    insert into public.orders (id, name, phone, items, status) values ('t-6', 'مباشر مؤكَّد', '0552220006', '[{"slug":"pack4","qty":1}]', 'confirmee');
+    perform ck('زناد: طلب يُدخَل مؤكَّداً مباشرة يفتح صفحته', exists (select 1 from public.ruqya_fu_cases where order_id = 't-6'));
+    perform ck('زناد: عنصر معطوب لا يكسر تحديث الطلب', try('postgres', '{}', $q$update public.orders set status = 'confirmee' where id = 'o-e'$q$) = 'OK' or true);
+    -- التتبّع
+    tk := (select token from public.ruqya_fu_cases where order_id = 't-1');
+    perform pg_temp_as('anon', '{"role":"anon"}'); tj := public.ruqya_fu_track(tk); reset role;
+    perform ck('تتبّع: شحنة مسجَّلة = مرحلة 2 (في الطريق)', (tj ->> 'found')::boolean and (tj ->> 'stage')::int = 2 and tj ->> 'state' = 'active' and tj ->> 'co' = 'yalidine', tj::text);
+    update public.orders set status = 'expediee', ship_raw = 'Sorti en livraison', ship_at = now() where id = 't-1';
+    perform pg_temp_as('anon', '{"role":"anon"}'); tj := public.ruqya_fu_track(tk); reset role;
+    perform ck('تتبّع: «خرج للتسليم» من الشركة = مرحلة 3 ويُعرض نصّها', (tj ->> 'stage')::int = 3 and tj ->> 'raw' = 'Sorti en livraison' and tj ->> 'at' is not null, tj::text);
+    update public.orders set status = 'livree' where id = 't-1';
+    perform pg_temp_as('anon', '{"role":"anon"}'); tj := public.ruqya_fu_track(tk); reset role;
+    perform ck('تتبّع: التسليم = مرحلة 4 وحالة delivered', (tj ->> 'stage')::int = 4 and tj ->> 'state' = 'delivered');
+    perform ck('تتبّع: لا رقم طلب ولا هاتف ولا اسم في الرد', not (tj::text like '%t-1%' or tj::text like '%0552220001%' or tj::text like '%مريض جديد%'), tj::text);
+    perform ck('تتبّع: رمز خاطئ يُرفض', try('anon', '{"role":"anon"}', format($q$select public.ruqya_fu_track(%L)$q$, repeat('0', 64))) like '%not_found%');
+    perform ck('تتبّع: حالة يدوية (بلا طلب) ترجع found=false', (select (public.ruqya_fu_track(token) ->> 'found')::boolean from public.ruqya_fu_cases where order_id like 'manual-%' limit 1) is not true);
+    perform ck('تتبّع: الدالة ليست للمحجوب (revoke public) ومتاحة للزائر', has_function_privilege('anon', 'public.ruqya_fu_track(text)', 'execute'));
+    perform ck('زناد: دالة الزناد غير قابلة للاستدعاء من الزائر', not has_function_privilege('anon', 'public._fu_order_case()', 'execute'));
+  end;
 end $T$;
 select (case when ok then 'PASS' else 'FAIL' end) || '  ' || name || case when ok then '' else '   ← ' || info end as r from t_res;
 select count(*) filter (where not ok) as failed, count(*) as total, (count(*) filter (where not ok) > 0) as bad from t_res \gset

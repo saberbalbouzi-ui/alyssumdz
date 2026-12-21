@@ -113,9 +113,9 @@ def platform(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}">{esc(p["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="{more}">{esc(p["more"])}</a></div><p class="pl-note">{esc(p["note"])}</p></div>
 <figure class="pl-fig pl-store"><img src="{A}img/plat-store.webp" width="860" height="615" alt="{esc(p["altCard"])}" loading="lazy" decoding="async"></figure></div></div></section>'''
 
-SHOT_SIZE = {"landing": (600, 1252), "form": (600, 1743)}
+SHOT_SIZE = {"form": (600, 2305)}
 # أبعاد لقطة النموذج الفرنسية (بطاقات العرض بثلاثة أسطر فتطول قليلاً)
-SHOT_SIZE_FR = {"form": (600, 1775)}
+SHOT_SIZE_FR = {"form": (600, 2385)}
 _TOOLS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "content" / "tools.json").read_text(encoding="utf-8"))   # من make-tools.py
 
 def _shot(c, A, key, eager=False, lang="ar"):
@@ -169,13 +169,12 @@ def _live(c, A, lang):
     return _live_frame(c, A, lang, "form", "?p=leather-bag&amp;embed=1", o["liveTitle"], o["liveCap"], o["liveNote"], o["liveOpen"], img)
 
 def ecom_landing(c, A, ctx):
+    """صفحات الهبوط: نص وزرّا معاينة حقيقيتين فقط (صفحة هبوط حقيقية ثم قالب متجر كامل) بلا لقطة/إطار مصغّر مشوَّه."""
     p = c["ecom"]["landing"]; lang = ctx[1]; d = p["dlg"]; d2 = {**d, **p["dlg2"]}
-    img, _ = _shot(c, A, "landing", False, lang)
     btns = (_dlg_btn(_demo(A, "landing", lang), "landing", p["open"], d2, "primary", "ecom-preview-landing")
             + _dlg_btn(_demo(A, "tpl", lang), "tpl", p["preview"], d, "ghost", "ecom-preview-tpl"))
-    return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg">
+    return f'''<section class="sec ecs esh" id="landing" aria-labelledby="h-landing"><div class="wrap"><div class="sg one">
 <div class="stx">{_txt("h-landing", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}<div class="cta-row rv">{btns}</div><p class="pv-note rv">{esc(p["previewNote"])}</p></div>
-<div class="svis rv">{_live_frame(c, A, lang, "landing", "", p["liveTitle"], p["liveCap"], p["liveNote"], p["liveOpen"], img)}</div>
 </div></div></section>'''
 
 def ecom_order(c, A, ctx):
