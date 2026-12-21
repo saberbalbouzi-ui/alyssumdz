@@ -36,6 +36,12 @@ const ALLOW: [string, RegExp][] = [
   // ماسح المنتجات المربحة: جلب AliExpress المخفّض + سعر السوق الجزائري + التنبيهات (قراءة/إعدادات/فحص يدوي)
   ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts)$/],
   ["PUT", /^\/v1\/sourcing\/config$/],
+  // استيراد منتج AliExpress ببحث/رابط + محفوظات التاجر وسجل نشاطه (عزل بمفتاح التاجر في الخادم)
+  ["POST", /^\/v1\/sourcing\/(import|search)$/],
+  ["GET", /^\/v1\/scout\/(saved|activity)$/],
+  ["PUT", /^\/v1\/scout\/saved$/],
+  ["DELETE", /^\/v1\/scout\/saved\/\d{1,12}$/],
+  ["POST", /^\/v1\/scout\/activity$/],
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
   ["GET", /^\/v1\/deals\/(affiliate|suppliers)$/],
   ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
