@@ -35,9 +35,11 @@ const CATALOG = [
 ];
 const prodOf = (c) => ({ product_id: c[0], product_title: c[1], target_sale_price: c[2].toFixed(2), target_original_price: (c[2] * 100 / (100 - c[3])).toFixed(2), discount: c[3] + "%", evaluate_rate: c[4] + "%", lastest_volume: c[5], product_main_image_url: "https://ae01.alicdn.com/kf/dev" + c[0] + ".jpg", product_detail_url: "https://www.aliexpress.com/item/" + c[0] + ".html", first_level_category_name: c[6] });
 const wrapAe = (arr, m) => ({ [m]: { resp_result: { resp_code: 200, resp_msg: "call succeeds", result: { products: { product: arr } } } } });
+const MODE = { ae: "ok", ok: "ok" };   /* اختبار الأعطال: ae=down يُسقط مزوّد AliExpress · ok=blocked يحجب Ouedkniss */
 E.fake.handler = async (url, init) => {
   const u = new URL(url);
   if (u.hostname.endsWith("aliexpress.com")) {
+    if (MODE.ae === "down") return [500, "upstream down"];
     const m = u.searchParams.get("method");
     if (m === "aliexpress.affiliate.productdetail.get") { const ids = String(u.searchParams.get("product_ids") || "").split(","); return [200, wrapAe(CATALOG.filter((c) => ids.includes(String(c[0]))).map(prodOf), "aliexpress_affiliate_productdetail_get_response")]; }
     if (m === "aliexpress.affiliate.product.query" || m === "aliexpress.affiliate.hotproduct.query") {
@@ -48,8 +50,9 @@ E.fake.handler = async (url, init) => {
     return [404, "{}"];
   }
   if (u.hostname === "api.ouedkniss.com") {
+    if (MODE.ok === "blocked") return [403, "blocked"];
     const b = JSON.parse(init.body || "{}"), q = String(b.variables?.q || "").toLowerCase();
-    const row = CATALOG.find((c) => q && (c[1].toLowerCase().includes(q) || q.includes(c[7].split(" ")[0])));
+    const words = q.split(/\s+/).filter((w) => w.length > 3), row = CATALOG.find((c) => q && (c[1].toLowerCase().includes(q) || c[7].split(" ").some((k) => words.includes(k))));
     const prices = row ? row[8] : [];
     return [200, { data: { search: { announcements: { data: prices.map((p, i) => ({ id: String(i), title: q, price: p, priceUnit: "DA" })) } } } }];
   }
@@ -67,7 +70,7 @@ const study = (n, o = {}) => ({ name: n, category: "gadgets", summary: "ملخص
 const ids = {};
 {
   const mk = async (n) => { const [, b] = await adm("POST", "/admin/packs/studies", study(n)); await adm("POST", `/admin/packs/studies/${b.id}/status`, { status: "ready" }); return b.id; };
-  ids.s = [await mk("ساعة ذكية رياضية"), await mk("خلاط محمول"), await mk("حلقة إضاءة للتصوير")];
+  ids.s = [await mk("ساعة ذكية رياضية"), await mk("خلاط محمول"), await mk("<img src=x onerror=\"window.__xss=1\"> حلقة إضاءة")];
   const [, p] = await adm("POST", "/admin/packs", { title: "حزمة الإلكترونيات الرابحة", category: "gadgets", description: "ثلاث دراسات منتجات موثقة بتاريخ تحقق وافتراضات معلنة وتكلفة وصول وربح صافٍ تقديري.", price: 4900, items: ids.s });
   ids.pack = p.id; await adm("POST", `/admin/packs/${ids.pack}/publish`, { note: "أول نسخة" });
   db.prepare("INSERT INTO sd_aff_items (pid,title,img,url,cat,price,currency,weight_g,weight_src,market_price,program,verified,status,source_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,'active',?,?,?)").run("1005006123456789", "ساعة ذكية — عرض إحالة", "", "https://s.click.aliexpress.com/e/_dev", "Electronics", 18.5, "USD", 90, "estimated", 9400, "AliExpress Affiliate", T, T, T);
@@ -113,6 +116,7 @@ http.createServer(async (req, res) => {
   if (path === "/auth/v1/user") { const m = /^Bearer (.+)$/.exec(req.headers.authorization || ""), usr = m && userOf(m[1]); return usr ? jsn(res, 200, { id: usr.id, email: usr.email }) : jsn(res, 401, { error_code: "bad_jwt" }); }
   /* أدوات اختبار (dev فقط) */
   if (path === "/__dev/deposit") { const tid = tenantOfEmail(u.searchParams.get("email")); if (!tid) return jsn(res, 404, { error: "no_tenant_yet" }); const [st, j] = await adm("POST", `/admin/wallet/${tid}/deposit`, { amount: +u.searchParams.get("amount") || 0, ref: "DEV-" + Date.now() }); return jsn(res, st, j); }
+  if (path === "/__dev/mode") { for (const k of ["ae", "ok"]) if (u.searchParams.get(k)) MODE[k] = u.searchParams.get(k); return jsn(res, 200, MODE); }
   if (path === "/__dev/tenant") return jsn(res, 200, { tenant_id: tenantOfEmail(u.searchParams.get("email")) });
   if (path === "/__dev/info") return jsn(res, 200, { ids, trial: { email: "trial@sabyor.test", password: "Trial#2026dev" }, users: USERS.size, mapped: MAPS.size });
   if (path === "/__dev/sql") { const q = u.searchParams.get("q") || ""; if (!/^select /i.test(q)) return jsn(res, 400, { error: "select_only" }); return jsn(res, 200, { rows: db.prepare(q).all() }); }
