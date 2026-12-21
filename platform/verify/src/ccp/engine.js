@@ -25,7 +25,7 @@ export function parseReceipt(text, expect) {
   const t = normDigits(text).replace(/\r/g, ""), f = { amounts: [], ccp_numbers: [] };
   // الطباعة النقطية الباهتة تُقرأ فيها O بدل 0 وl بدل 1: نصحّح داخل الحقول الرقمية فقط (لا في النص كله)
   const digitsOf = (x) => String(x).replace(/[Oo]/g, "0").replace(/[lI|]/g, "1");
-  // الحرف O يُقبل بديلاً عن 0 داخل الرقم فقط، لا حرفاً أول من كلمة تلي المبلغ («2000,00 OUBALI» ليست 2000,000)
+  // الحرف O يُقبل بديلاً عن 0 داخل الرقم فقط، لا حرفاً أول من كلمة تلي المبلغ («2000,00 SAMPLE» ليست 2000,000)
   const NUM = "[\\dOo][\\dOo\\s.,]{0,14}[\\dOo](?![A-Za-z])";
   const lab = (re) => { const m = new RegExp(`(?:${re})\\s*[:：]?\\s*(${NUM})`, "i").exec(t); return m ? parseAmountMinor(digitsOf(m[1])) : null; };
   for (const m of t.matchAll(/(\d[\d\s.,]{0,14}\d)\s*(?:DA|DZD|دج|د\.ج|دينار)/gi)) { const a = parseAmountMinor(m[1]); if (a) f.amounts.push(a); }
