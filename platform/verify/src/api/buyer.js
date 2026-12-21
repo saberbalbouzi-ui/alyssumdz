@@ -1,5 +1,5 @@
 import { HttpError, ok } from "../lib/http.js";
-import { validateFullName, crossScriptConsistent, scriptOf } from "../ccp/forensics/names.js";
+import { validateFullName, crossScriptConsistent, scriptOf, compareNames } from "../ccp/forensics/names.js";
 import { jsonParse, localPhone, minorToDzd, randString, sanitizeText } from "../lib/util.js";
 import { loadByToken, transition, transitionFrom, loadOrder } from "../core/orders.js";
 import { assuranceOf } from "../core/states.js";
@@ -36,6 +36,8 @@ function resolveBuyerNames(o, b) {
     if (!crossScriptConsistent(name, raw)) throw new HttpError(400, "name_mismatch", "الإملاء اللاتيني لا يطابق الاسم المسجَّل لهذا الطلب", { field: "buyer_name_latin" });
     latin = raw;
   }
+  const holders = [o.holder_name, (() => { try { return JSON.parse(o.ccp_snapshot ?? "{}").holder_name; } catch { return null; } })()].filter(Boolean);
+  for (const n of [name, latin]) if (n && holders.some((h) => ["exact", "near"].includes(compareNames(n, h).level))) throw new HttpError(400, "self_payment", "لا يُقبل الدفع من صاحب الحساب المستفيد نفسه");
   if (latin !== o.buyer_name_latin) set.buyer_name_latin = latin;
   return set;
 }

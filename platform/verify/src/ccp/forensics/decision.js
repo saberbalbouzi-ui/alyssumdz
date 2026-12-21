@@ -65,6 +65,9 @@ export function decideForensic(i) {
       else if (cmp.level === "near" || cmp.level === "unknown") add("RECAPTURE_REQUIRED", cmp.level === "near" ? "donor_unclear" : "donor_unverifiable", { persist: null });
       else rejectOrRecapture("REJECTED_THIRD_PARTY", "third_party_donor", "donor"); }
   }
+  /* الدافع والمستفيد شخص واحد: مرفوض (تاجر يدفع لحسابه ليختلق عملية، أو قريب منه). تُقارَن قراءة المودِع باسم صاحب حساب المنصة المخزَّن وباسم المستفيد المطبوع على الوصل؛ «شبه مطابق» يُعدّ نفس الشخص لأن تهجئة الحساب في البريد تختلف غالباً عن تهجئة البطاقة. */
+  if (q && i.donor) { const same = (n) => !!n && ["exact", "near"].includes(compareNames(n, i.donor).level), against = [].concat(i.holderName ?? []).some(same) ? "platform_holder" : same(i.structure?.benef_name) ? "receipt_beneficiary" : null;
+    c("payer_is_not_payee", !against, { against }); if (against) rejectOrRecapture("REJECTED_MISMATCH", "self_deposit", "donor"); }
   // ── 4) تطابق العملية مع الطلب ──
   if (q) {
     const amt = p.amount_minor; c("amount", amt === i.order.amount_minor, amt == null ? null : amt < i.order.amount_minor ? "less" : amt > i.order.amount_minor ? "greater" : "equal");

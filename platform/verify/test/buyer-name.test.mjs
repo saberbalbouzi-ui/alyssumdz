@@ -34,4 +34,8 @@ for (const [why, name] of [["one word", "Karim"], ["digits", "Karim 123 Benali"]
   const [s404, bad] = await env.call("GET", `/v1/pay/${o.token}x`); t.ok("bad token leaks nothing", s404 >= 400 && !JSON.stringify(bad).includes("Belhadj"), bad);
   const ak = (await createApiKey(env.ctx, m.id, "k")).key; const [s1, j1] = await env.call("GET", `/v1/merchant/payments/${o.id}`, null, { headers: { authorization: "Bearer " + ak } }); t.ok("merchant detail shows name + source", s1 === 200 && j1.buyer_name === "Amine Belhadj" && j1.buyer_name_src === "merchant", j1);
   const [s0] = await env.call("GET", `/v1/merchant/payments/${o.id}`); t.ok("unauthenticated merchant detail refused", s0 === 401 || s0 === 403, s0); }
+// الدفع من صاحب الحساب المستفيد نفسه مرفوض قبل كشف البيانات
+{ await env.ctx.db.run("UPDATE vf_accounts SET holder_name=? WHERE merchant_id=? AND type='ccp'", "Salah Belmazi", m.id);
+  const o = await matched(); for (const [why, nm] of [["same name", "Salah Belmazi"], ["near spelling", "Saleh Balmazi"]]) { const [s, j] = await method(o, { method: "ccp", buyer_name: nm }); t.ok(`buyer == account holder (${why}) → 400 self_payment, nothing stored`, s === 400 && j.error?.code === "self_payment" && st(o.id).buyer_name === null && st(o.id).state === "DEAL_MATCHED", j); }
+  const [s3] = await method(o, { method: "ccp", buyer_name: "Karim Benali" }); t.ok("a different person still proceeds", s3 === 200); }
 t.done();

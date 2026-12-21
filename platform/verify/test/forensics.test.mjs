@@ -39,6 +39,12 @@ const txt = (o = {}) => `Reçu de l'opération\nVERSEMENT ESPCES X\nBénéficiar
 const base = () => { const p = parseReceipt(txt(), E), s = analyzeStructure(txt(), p); return { order: { amount_minor: 150000 }, now: 2e9, sys: { ocr_min_confidence: 0.5, require_visual: true }, policy: "auto", ocr: { text: txt(), confidence: 0.9 }, parsed: { ...p, date_at: 1.9e9 }, structure: s, donor: "KARIM BENALI", expectedName: "Karim Benali", codeMatch: { level: "exact" }, cross: { available: true, fields: { amount: "agree", donor: "agree", ccp_number: "agree", date: "agree", code: "agree" }, agree: ["amount", "donor", "ccp_number", "date", "code"], disagree: [] }, img: { error: null, flags: [] }, tamper: { signals: [] }, meta: { signals: [] }, stamp: null, startAt: 1.8e9, replay: {}, prior: [] }; };
 const V = (m) => { const i = base(); m(i); return decideForensic(i); };
 t.eq("all mandatory checks pass → VERIFIED", V(() => {}).verdict, "VERIFIED");
+// الدافع = المستفيد (نفس الشخص) مرفوض، ولو اختلفت التهجئة قليلاً (اسم الحساب في البريد غالباً يخالف تهجئة البطاقة)
+{ const same = V((i) => { i.holderName = "KARIM BENALI"; }); t.ok("donor == platform account holder → REJECTED_MISMATCH self_deposit", same.verdict === "REJECTED_MISMATCH" && same.reasons.includes("self_deposit"), same.reasons);
+  const near = V((i) => { i.donor = i.expectedName = "BALMAZI SALEH"; i.holderName = "BELMAZI SALAH"; }); t.ok("near-identical spelling of the same person (account vs ID spelling) → self_deposit", near.verdict === "REJECTED_MISMATCH" && near.reasons.includes("self_deposit"), [near.verdict, near.reasons]);
+  const onReceipt = V((i) => { i.structure = { ...i.structure, benef_name: "MR KARIM BENALI" }; }); t.ok("receipt beneficiary name equals the donor → self_deposit even with no stored holder", onReceipt.verdict === "REJECTED_MISMATCH" && onReceipt.reasons.includes("self_deposit"), [onReceipt.verdict, onReceipt.reasons]);
+  t.eq("different holder → unaffected (VERIFIED)", V((i) => { i.holderName = "OMAR HADDAD"; }).verdict, "VERIFIED");
+  t.eq("no holder known → check skipped, others still pass", V((i) => { i.holderName = null; }).verdict, "VERIFIED"); }
 t.eq("third-party donor + reader agreement → REJECTED_THIRD_PARTY", V((i) => { i.donor = "OMAR HADDAD"; }).verdict, "REJECTED_THIRD_PARTY");
 t.eq("near name never accepted (→ recapture)", V((i) => { i.donor = "KARIM BENALIE"; }).verdict === "VERIFIED", false);
 t.eq("name of order owner unknown → REVIEW (cannot verify), never VERIFIED", V((i) => { i.expectedName = null; }).verdict, "REVIEW_REQUIRED");
