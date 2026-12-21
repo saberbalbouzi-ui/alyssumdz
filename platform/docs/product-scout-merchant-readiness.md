@@ -68,3 +68,9 @@ node --no-warnings platform/api/test/scout-ws.test.mjs        # 37
 node --no-warnings platform/api/test/scout-proxy.test.mjs     # 27
 NODE_PATH=/opt/node-tools/node_modules node scripts/test-scout-e2e.js [مجلد_لقطات]   # 56 (Chromium)
 ```
+
+## سجل الإنتاج — ترحيلات D1 (2026-12-21)
+- القاعدة `alyssum-platform-api` (`f13c16d3-1fe3-47b1-8bb6-0251a13043c8`)، حارس `--expect-d1` مطابق.
+- نقطة Time Travel قبل التنفيذ: `000001b4-00002584-00005148-220130431c277258606ff478b1885429` (2026-12-21T00:45Z).
+- طُبِّقت بالترتيب (دفعة ذرّية لكل ترحيل): `0003_sourcing` (+8 كائن، sha 93cf742fe15b)، `0004_scout_deals` (+14، sha d3f8c175f40d)، `0006_scout_workspace` (+4، sha 0842ee50f104). لم يتغيّر أي كائن موجود.
+- بعد التنفيذ: 97 جدولاً (83+14)، `PRAGMA foreign_key_check` فارغ، الجداول الجديدة فارغة، `wl_tx`=0 كما كان، والـWorker لم يُنشر بعد (22 وحدة).
