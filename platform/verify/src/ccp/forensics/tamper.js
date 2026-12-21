@@ -7,8 +7,10 @@ import { boxResize } from "./image.js";
 const WORK_MAX = 1600;
 const clampI = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function prepare(img) { // يصغّر عند الحاجة لضبط الكلفة
-  const s = Math.max(img.w, img.h) > WORK_MAX ? WORK_MAX / Math.max(img.w, img.h) : 1; if (s === 1) return { w: img.w, h: img.h, g: img.gray, scale: 1 };
-  const w = Math.round(img.w * s), h = Math.round(img.h * s); return { w, h, g: boxResize(img.gray, img.w, img.h, w, h), scale: s };
+  const s = Math.max(img.w, img.h) > WORK_MAX ? WORK_MAX / Math.max(img.w, img.h) : 1, w = s === 1 ? img.w : Math.round(img.w * s), h = s === 1 ? img.h : Math.round(img.h * s);
+  /* مستوى الصبغة (أعلى قناة − أدنى قناة) بأخذ عيّنة بأقرب جار: يُستعمل لاستبعاد الأحزمة الملوّنة المطبوعة من مقارنة الضجيج */
+  let c = null; if (img.rgba) { c = new Float32Array(w * h); for (let y = 0; y < h; y++) { const sy = Math.min(img.h - 1, Math.floor(y / (s === 1 ? 1 : s))); for (let x = 0; x < w; x++) { const sx = Math.min(img.w - 1, Math.floor(x / (s === 1 ? 1 : s))), q = (sy * img.w + sx) * 4, r = img.rgba[q], g = img.rgba[q + 1], b = img.rgba[q + 2]; c[y * w + x] = Math.max(r, g, b) - Math.min(r, g, b); } } }
+  return s === 1 ? { w, h, g: img.gray, scale: 1, c } : { w, h, g: boxResize(img.gray, img.w, img.h, w, h), scale: s, c };
 }
 /** وسيط 3×3 (شبكة فرز) */
 function median3(g, w, h) {
@@ -27,12 +29,13 @@ function boxBlur(g, w, h, r) { const t = new Float32Array(g.length), o = new Flo
   for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[clampI(y, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { o[y * w + x] = s / n; s += t[clampI(y + r + 1, 0, h - 1) * w + x] - t[clampI(y - r, 0, h - 1) * w + x]; } }
   return o; }
 export function noiseMap(P, resid) {
-  const { w, h, g } = P, gs = boxBlur(g, w, h, 3), T = 24, tx = Math.floor(w / T), ty = Math.floor(h / T), sig = new Float32Array(tx * ty).fill(NaN);
+  const { w, h, g, c } = P, gs = boxBlur(g, w, h, 3), T = 24, tx = Math.floor(w / T), ty = Math.floor(h / T), sig = new Float32Array(tx * ty).fill(NaN), chr = new Float32Array(tx * ty).fill(NaN);
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
     const vals = []; for (let y = j * T; y < j * T + T; y += 2) for (let x = i * T; x < i * T + T; x += 2) vals.push(gs[y * w + x]); vals.sort((a, b) => a - b); const L = vals[Math.floor(vals.length * 0.75)]; if (L > 246 || L < 40) continue; // مناطق محروقة/مظلمة بلا ضجيج طبيعي
     let s = 0, s2 = 0, n = 0; for (let y = j * T + 4; y < j * T + T - 4; y++) for (let x = i * T + 4; x < i * T + T - 4; x++) { const p = y * w + x, gx = Math.abs(gs[p + 4] - gs[p - 4]) + Math.abs(gs[p + 4 * w] - gs[p - 4 * w]); if (gs[p] > L - 5 && gx < 5) { const r = resid[p]; s += r; s2 += r * r; n++; } }
-    if (n >= 120) sig[j * tx + i] = Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2));
+    if (n >= 120) { sig[j * tx + i] = Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)); if (c) { let cs = 0, cn = 0; for (let y = j * T; y < j * T + T; y += 3) for (let x = i * T; x < i * T + T; x += 3) { cs += c[y * w + x]; cn++; } chr[j * tx + i] = cs / cn; } }
   }
+  if (c) { const cv = [...chr].filter((v) => !Number.isNaN(v)); if (cv.length >= 12) { const mc = median(cv); for (let k = 0; k < sig.length; k++) if (chr[k] > mc + 14) sig[k] = NaN; } }
   const ok = [...sig].filter((v) => !Number.isNaN(v)); if (ok.length < 12) return { usable: false, tiles: ok.length, signals: [] };
   const m = median(ok), sd = Math.max(mad(ok, m), 0.06 * m), out = { usable: true, median: +m.toFixed(3), tiles: ok.length, clean: [], noisy: [] };
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) { const v = sig[j * tx + i]; if (Number.isNaN(v)) continue; const z = (v - m) / sd; if (v < 0.5 * m && z < -4) out.clean.push([i, j, v / m]); else if (v > 1.45 * m && z > 4) out.noisy.push([i, j, v / m]); }
