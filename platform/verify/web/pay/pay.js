@@ -321,7 +321,7 @@ function viewCcpName() {
   const form = h('form', { novalidate: true },
     registered && !isLatinRegistered ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'الاسم المسجَّل لهذا الطلب' }), h('span', { class: 'val', text: registered }))) : null,
     isLatinRegistered ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'الاسم المسجَّل لهذا الطلب' }), h('span', { class: 'val', dir: 'ltr', text: registered }))) : null,
-    needInput ? field(registered ? 'اسمك بالحروف اللاتينية كما يكتبه الموظف في خانة Donneur d\'ordre' : 'اسمك الكامل كما يكتبه الموظف في خانة Donneur d\'ordre (بالحروف اللاتينية)', inp, 'الاسم واللقب كما في بطاقة التعريف، مثال: Karim Benali') : null,
+    needInput ? field(registered ? 'اسمك بالحروف اللاتينية كما هو مسجَّل في حسابك لدى بريد الجزائر (يظهر آلياً في خانة Donneur d\'ordre)' : 'اسمك الكامل كما هو مسجَّل في حسابك لدى بريد الجزائر، وهو ما يظهر آلياً في خانة Donneur d\'ordre (بالحروف اللاتينية)', inp, 'الاسم واللقب المسجَّلان لدى البريد (كما في بطاقة التعريف)، مثال: Karim Benali') : null,
     notice('info', 'info', 'يجب أن تكون أنت المودِع بنفسك: وصل CCP الذي يحمل اسماً آخر يُرفض آلياً، حتى لو كان الاسم لأحد أقاربك، ولا يستطيع البائع تجاوز ذلك.'),
     err, go);
   form.addEventListener('submit', async (ev) => {

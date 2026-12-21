@@ -26,12 +26,12 @@ let process_domain = "";
 function resolveBuyerNames(o, b) {
   let name = o.buyer_name ?? null, src = o.buyer_name_src ?? null, latin = o.buyer_name_latin ?? null; const set = {};
   if (!name) {
-    const raw = sanitizeText(b.buyer_name ?? b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب اسمك الكامل كما سيكتبه الموظف على الوصل");
+    const raw = sanitizeText(b.buyer_name ?? b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب اسمك الكامل كما هو مسجَّل في حسابك لدى البريد (يظهر على الوصل)");
     const v = validateFullName(raw); if (!v.ok) throw new HttpError(400, "name_invalid", "الاسم غير صالح: اسمان على الأقل بحروف فقط");
     name = raw; src = "declared"; set.buyer_name = name; set.buyer_name_src = src; if (v.script === "lat") latin = name;
   }
   if (!latin) {
-    const raw = sanitizeText(b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب إملاء اسمك بالحروف اللاتينية كما سيكتبه الموظف", { field: "buyer_name_latin" });
+    const raw = sanitizeText(b.buyer_name_latin, 80); if (!raw) throw new HttpError(400, "name_required", "اكتب إملاء اسمك بالحروف اللاتينية كما هو مسجَّل في حسابك لدى البريد", { field: "buyer_name_latin" });
     const v = validateFullName(raw); if (!v.ok || v.script !== "lat") throw new HttpError(400, "name_invalid", "الإملاء اللاتيني غير صالح: اسمان على الأقل بحروف لاتينية فقط", { field: "buyer_name_latin" });
     if (!crossScriptConsistent(name, raw)) throw new HttpError(400, "name_mismatch", "الإملاء اللاتيني لا يطابق الاسم المسجَّل لهذا الطلب", { field: "buyer_name_latin" });
     latin = raw;
