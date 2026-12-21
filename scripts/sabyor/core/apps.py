@@ -3,6 +3,7 @@
 لا يغيّر مخرجات الصفحات الحالية: أصوله (css/js/صورة) ملفات منفصلة وأيقوناته في سبرايت خاص (a-…)."""
 import hashlib, json
 
+from . import config
 from .config import HERE, LANGS, content, page_dir, rel_to
 from .components import esc, em, ic, LOGO, SPRITE, brand_img, head, footer, rel
 
@@ -201,13 +202,17 @@ def s_cta(c, A):
 def _head(eyebrow, title, lead="", hid=None):
     return f'<div class="a-sh"><p class="a-eyebrow">{esc(eyebrow)}</p><h2 class="a-h2 big"' + (f' id="{hid}"' if hid else "") + f'>{em(title)}</h2>' + (f'<p class="lead">{esc(lead)}</p>' if lead else "") + '</div>'
 
+def _open_cta(H):
+    """زر فتح مساحة العمل الفعلية: يظهر فقط حين يُضبَط SABYOR_SCOUT_URL (https) عند البناء."""
+    return f'<a class="btn primary" href="{esc(config.SCOUT_URL)}" rel="noopener">{ai("arrow")}{esc(H["open_app"])}</a>' if config.SCOUT_URL else ""
+
 def sc_hero(c, A, ctx):
     page, lang = ctx
     S = c["apps"]["pages"]["scout"]; H = S["hero"]; it = c["apps"]["items"]["product-scout"]
     return f'''<section class="a-hero a-shero" id="top" aria-labelledby="h-sc"><div class="wrap a-hero-in">
 <div class="a-hero-txt"><nav class="a-crumb" aria-label="{esc(S["crumb"])}"><a href="{link(lang, page, "apps")}#apps">{ai("arrow","back")}{esc(S["crumb"])}</a></nav>
 <span class="a-pill rv">{esc(H["badge"])}</span><h1 class="h1 a-h1 rv" id="h-sc" style="--d:.05s">{em(H["title"])}</h1><p class="a-sub2 rv" style="--d:.08s">{esc(it["tag"])}</p><p class="lead rv" style="--d:.1s">{esc(H["lead"])}</p>
-<div class="a-cta rv" style="--d:.15s"><a class="btn primary" href="{link(lang, page, "login")}">{ai("login")}{esc(H["cta1"])}</a><a class="btn" href="#how">{ai("play")}{esc(H["cta2"])}</a></div></div>
+<div class="a-cta rv" style="--d:.15s">{_open_cta(H)}<a class="btn{'' if config.SCOUT_URL else ' primary'}" href="{link(lang, page, "login")}">{ai("login")}{esc(H["cta1"])}</a><a class="btn" href="#how">{ai("play")}{esc(H["cta2"])}</a></div></div>
 <figure class="a-shot rv" style="--d:.12s"><div class="a-frame">{_scout_img(A, H["alt"], True)}</div></figure></div></section>'''
 
 def sc_problem(c, A):

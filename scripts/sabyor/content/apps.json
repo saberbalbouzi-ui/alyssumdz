@@ -132,7 +132,7 @@
      "badge": "Available now · core tools",
      "title": "SABYOR *Product Scout*",
      "lead": "A tool that helps merchants spot products with a profitable sales opportunity in the Algerian market, by analysing purchase and shipping cost and comparing it with local market prices.",
-     "cta1": "Sign in to start",
+     "cta1": "Sign in to start", "open_app": "Open Product Scout",
      "cta2": "See how it works",
      "alt": "Product Scout scanner: verdict, landed cost and profit breakdown"
     },
@@ -438,7 +438,7 @@
      "badge": "Disponible · outils de base",
      "title": "SABYOR *Product Scout*",
      "lead": "Un outil qui aide le commerçant à repérer les produits offrant une opportunité de vente rentable sur le marché algérien, en analysant le coût d'achat et de livraison et en le comparant aux prix du marché local.",
-     "cta1": "Se connecter pour commencer",
+     "cta1": "Se connecter pour commencer", "open_app": "Ouvrir Product Scout",
      "cta2": "Voir comment ça marche",
      "alt": "Scanner Product Scout : verdict, coût rendu et détail du profit"
     },
@@ -744,7 +744,7 @@
      "badge": "متاح الآن · الأدوات الأساسية",
      "title": "SABYOR *Product Scout*",
      "lead": "أداة تساعد التاجر على اكتشاف المنتجات التي قد تحقق فرصة بيع مربحة في السوق الجزائري، من خلال تحليل تكلفة الشراء والشحن ومقارنتها بأسعار السوق المحلي.",
-     "cta1": "سجّل الدخول للبدء",
+     "cta1": "سجّل الدخول للبدء", "open_app": "افتح Product Scout",
      "cta2": "شاهد كيف يعمل",
      "alt": "ماسح Product Scout: الحكم والتكلفة الواصلة وتفصيل الربح"
     },
