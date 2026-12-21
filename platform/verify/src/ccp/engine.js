@@ -25,7 +25,8 @@ export function parseReceipt(text, expect) {
   const t = normDigits(text).replace(/\r/g, ""), f = { amounts: [], ccp_numbers: [] };
   // الطباعة النقطية الباهتة تُقرأ فيها O بدل 0 وl بدل 1: نصحّح داخل الحقول الرقمية فقط (لا في النص كله)
   const digitsOf = (x) => String(x).replace(/[Oo]/g, "0").replace(/[lI|]/g, "1");
-  const NUM = "[\\dOo][\\dOo\\s.,]{0,14}[\\dOo]";
+  // الحرف O يُقبل بديلاً عن 0 داخل الرقم فقط، لا حرفاً أول من كلمة تلي المبلغ («2000,00 OUBALI» ليست 2000,000)
+  const NUM = "[\\dOo][\\dOo\\s.,]{0,14}[\\dOo](?![A-Za-z])";
   const lab = (re) => { const m = new RegExp(`(?:${re})\\s*[:：]?\\s*(${NUM})`, "i").exec(t); return m ? parseAmountMinor(digitsOf(m[1])) : null; };
   for (const m of t.matchAll(/(\d[\d\s.,]{0,14}\d)\s*(?:DA|DZD|دج|د\.ج|دينار)/gi)) { const a = parseAmountMinor(m[1]); if (a) f.amounts.push(a); }
   for (const m of t.matchAll(/(?:montant|المبلغ)[^\d\n]{0,20}(\d[\d\s.,]{0,14}\d)/gi)) { const a = parseAmountMinor(m[1]); if (a) f.amounts.push(a); }
@@ -50,7 +51,7 @@ export function parseReceipt(text, expect) {
   }
   if (f.date_at == null) { const dm = /(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}(?:[ T,،à]+\d{1,2}[:h.]\d{2}(?::\d{2})?)?)/.exec(t); const d = dm ? parseDateAlgiers(dm[1]) : null; if (d) { f.date_at = d.at; f.date_only = d.dateOnly; } }
   // مرجع عام: لا يُقبل قصيراً (رقم مكتب البريد وحده ليس مرجعاً فريداً)
-  if (!f.op_ref) { const ref = /(?:n°|num[eé]ro|r[eé]f[eé]rence|op[eé]ration|رقم\s*(?:العملية|الوصل))\s*(?:d['e ]\s*)?(?:op[eé]ration|versement|ordre)?\s*[:：]?\s*([A-Z0-9][A-Z0-9\-/]{7,24})/i.exec(t); if (ref && /\d{4}/.test(ref[1])) f.op_ref = ref[1].toUpperCase(); }
+  if (!f.op_ref) { const ref = /(?:n°|num[eé]ro|r[eé]f[eé]rence|op[eé]ration|رقم\s*(?:العملية|الوصل))\s*(?:d['e ]\s*)?(?:op[eé]ration|versement|ordre)?\s*[:：]?\s*([A-Z0-9][A-Z0-9\-/]{7,24})/i.exec(t); if (ref && /\d{4}/.test(ref[1]) && !/^(TOTAL|VERSEMENT|TAXE|DONNEUR|ADRESSE|BENEF)/i.test(ref[1])) f.op_ref = ref[1].toUpperCase(); }
   return f;
 }
 /* ── فحوص الصورة بلا فك ترميز كامل: نوع/أبعاد/EXIF ── */

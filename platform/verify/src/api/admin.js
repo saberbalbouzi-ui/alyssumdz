@@ -9,7 +9,8 @@ const SETTABLE_SYS = { trusted_sender_domains: (v) => (Array.isArray(v) ? v.map(
   accept_upstream_auth: (v) => !!v, upstream_authserv_id: (v) => String(v ?? "").slice(0, 100), proof_window_min: (v) => clampInt(v, 15, 5, 120), ccp_window_hours: (v) => clampInt(v, 24, 1, 168), late_grace_min: (v) => clampInt(v, 30, 0, 240),
   transfer_skew_min: (v) => clampInt(v, 3, 0, 30), transfer_max_age_min: (v) => clampInt(v, 60, 5, 1440), max_proof_attempts: (v) => clampInt(v, 3, 1, 10), challenge_max_attempts: (v) => clampInt(v, 2, 1, 3),
   settle_window_min: (v) => clampInt(v, 180, 10, 2880), eccp_sender_patterns: (v) => (Array.isArray(v) ? v.map((x) => sanitizeText(x, 40)).filter(Boolean).slice(0, 20) : null), eccp_body_hints: (v) => (Array.isArray(v) ? v.map((x) => sanitizeText(x, 40)).filter(Boolean).slice(0, 30) : null),
-  min_masked_digits: (v) => clampInt(v, 12, 8, 20), ocr_min_confidence: (v) => Math.min(1, Math.max(0.3, +v || 0.6)), ccp_require_visual: (v) => !!v, otp_ttl_min: (v) => clampInt(v, 5, 1, 30), otp_max_attempts: (v) => clampInt(v, 5, 3, 10) };
+  min_masked_digits: (v) => clampInt(v, 12, 8, 20), ocr_min_confidence: (v) => Math.min(1, Math.max(0.3, +v || 0.6)), ccp_require_visual: (v) => !!v, otp_ttl_min: (v) => clampInt(v, 5, 1, 30), otp_max_attempts: (v) => clampInt(v, 5, 3, 10),
+  retention_days: (v) => { if (!v || typeof v !== "object") return null; const d = { proof_excerpt: 30, buyer_obs: 30, mail_orphans: 14, images: 90, images_open_max: 180 }; const o = { ...d }; for (const k of Object.keys(d)) if (v[k] !== undefined) o[k] = clampInt(v[k], d[k], k === "images" ? 7 : 1, k === "images_open_max" ? 730 : 365); if (o.images_open_max < o.images) o.images_open_max = o.images; return o; } };
 
 export function adminRoutes(r, ctx) {
   const A = { auth: "admin" }, page = (req) => ({ lim: clampInt(req.query.limit, 50, 1, 200), off: clampInt(req.query.offset, 0, 0, 100000) });

@@ -34,12 +34,14 @@ if (has("dataset")) {
   const ds = resolve(val("dataset")), mf = join(ds, "manifest.jsonl"); if (!existsSync(mf)) { console.error("لا يوجد manifest.jsonl"); process.exit(2); }
   for (const l of readFileSync(mf, "utf8").split("\n").filter(Boolean)) { const m = JSON.parse(l), buf = new Uint8Array(readFileSync(join(ds, "work", m.file)));
     const orig = createHash("sha256").update(readFileSync(join(ds, "originals", m.file))).digest("hex"); if (orig !== m.sha256) { console.error(`✗ تغيّر الأصل ${m.id} (البصمة لا تطابق)`); process.exit(3); }
-    rows.push({ truth: m.label, type: m.kind === "real" ? "real:" + (m.office ?? "office?") : m.type, real: true, label_confidence: m.label_confidence, id: m.id, ...decideImage(buf) });
+    rows.push({ split: m.split ?? "tune", truth: m.label, type: m.kind === "real" ? "real:" + (m.office ?? "office?") : m.type, real: true, label_confidence: m.label_confidence, id: m.id, ...decideImage(buf) });
     // --derive-tampered: تلاعبات رقمية مسجّلة النوع على نسخ عمل من الصور الحقيقية الأصلية (الموضع تقريبي نسبةً لأبعاد الصورة؛ التصنيف مؤكد لأننا صنعناه)
     if (has("derive-tampered") && m.label === "genuine") { const a = analyzeImage(buf), W = a.img.w, H = a.img.h; if (W) { const R = (x, y, w, h) => ({ x: Math.round(x * W), y: Math.round(y * H), w: Math.round(w * W), h: Math.round(h * H) }), A = R(.18, .40, .34, .07), Bx = R(.18, .62, .34, .07), C = R(.20, .30, .40, .06);
       const D = { "genuine/derived:messenger_recompress": () => F.whatsapp(buf), "forged/derived:copy_paste": () => F.copyMove(buf, A, Bx), "forged/derived:overwrite_text": () => F.editField(buf, C, "9000,00"), "forged/derived:overwrite_noise_matched": () => F.editField(buf, C, "9000,00", { noiseMatch: 2.4 }), "forged/derived:blur_region": () => F.blurRegion(buf, C), "forged/derived:overwrite_then_messenger": () => F.whatsapp(F.editField(buf, C, "9000,00")), "forged/derived:overwrite_then_recompress_q75": () => F.cropShiftRecompress(F.editField(buf, C, "9000,00"), { dx: 0, dy: 0, quality: 75 }) };
-      for (const [k, fn] of Object.entries(D)) { try { const [truth, type] = k.split("/"); rows.push({ truth, type, real: true, derived: true, id: m.id, ...decideImage(fn()) }); } catch { /* حالة لا تنطبق على هذه الصورة */ } } } } }
+      for (const [k, fn] of Object.entries(D)) { try { const [truth, type] = k.split("/"); rows.push({ split: m.split ?? "tune", truth, type, real: true, derived: true, id: m.id, ...decideImage(fn()) }); } catch { /* حالة لا تنطبق على هذه الصورة */ } } } } }
 }
+/* التقسيم: tune = صور استُعملت لضبط العتبات (القياس عليها داخل العينة ويُبالغ في تقدير الأداء)؛ holdout = صور لم تُستعمل في أي ضبط (القياس المستقل الوحيد). المانفست بلا حقل split يُعدّ tune. */
+const splitOnly = val("split"); if (splitOnly) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].split && rows[i].split !== splitOnly) rows.splice(i, 1); }
 const set = (f) => rows.filter(f), G = set((r) => r.truth === "genuine"), Fg = set((r) => r.truth === "forged"), R = set((r) => r.truth === "recapture");
 const bad = (r) => r.verdict !== "VERIFIED", REJ = (r) => r.verdict.startsWith("REJECTED_");
 out.counts = { total: rows.length, genuine: G.length, forged: Fg.length, recapture_cases: R.length };
@@ -49,6 +51,9 @@ out.metrics = {
   undecided_rate_pct: pct(rows.filter((r) => ["RECAPTURE_REQUIRED", "REVIEW_REQUIRED"].includes(r.verdict)).length, rows.length), recapture_handled_pct: pct(R.filter((r) => r.verdict === "RECAPTURE_REQUIRED").length, R.length),
   latency_ms: { mean: rows.length ? Math.round(rows.reduce((a, r) => a + r.ms, 0) / rows.length) : null, p95: p95(rows.map((r) => r.ms)) && Math.round(p95(rows.map((r) => r.ms))) }, external_cost_per_op: "0 (local analysis; OCR/Vision provider cost not measured)",
   ocr_field_accuracy: "not measured (needs OCR_ENDPOINT + reference field truth)" };
+{ const sm = (rs) => { const g = rs.filter((r) => r.truth === "genuine"), f = rs.filter((r) => r.truth === "forged"); return { n: rs.length, genuine: g.length, forged: f.length, false_rejection_rate_pct: pct(g.filter(bad).length, g.length), false_hard_rejection_pct: pct(g.filter(REJ).length, g.length), false_acceptance_rate_pct: pct(f.filter((r) => !bad(r)).length, f.length), undecided_pct: pct(rs.filter((r) => ["RECAPTURE_REQUIRED", "REVIEW_REQUIRED"].includes(r.verdict)).length, rs.length) }; };
+  const real = rows.filter((r) => r.real && !r.derived); out.by_split = { tune: sm(real.filter((r) => (r.split ?? "tune") === "tune")), holdout: sm(real.filter((r) => r.split === "holdout")) };
+  out.holdout_warning = out.by_split.holdout.n ? null : "لا توجد صور holdout: كل ما قيس مضبوط عليه (داخل العينة) ولا يصلح دليل تعميم"; if (has("dataset") && out.holdout_warning) console.error("تحذير: " + out.holdout_warning); }
 const byType = {}; for (const r of rows) { const k = `${r.truth}/${r.type}`; (byType[k] ??= { n: 0, VERIFIED: 0, REJECTED: 0, REVIEW_REQUIRED: 0, RECAPTURE_REQUIRED: 0 }); byType[k].n++; byType[k][REJ(r) ? "REJECTED" : r.verdict]++; }
 out.by_type = byType;
 // الطرف الثالث: دقة قرار الاسم (فاصل صارم؛ لا تقريب مقبول)

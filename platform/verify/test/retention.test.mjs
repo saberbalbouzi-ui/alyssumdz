@@ -1,0 +1,21 @@
+import { Tally, makeEnv, seedMerchant, newOrder } from "./_harness.mjs";
+import { retention } from "../src/jobs.js";
+const t = Tally("retention");
+const e = await makeEnv({}), m = await seedMerchant(e);
+const mk = async (state, ageDays, key) => { const o = await newOrder(e, m); await e.ctx.db.run("UPDATE vf_orders SET state=? WHERE id=?", state, o.id);
+  await e.ctx.db.run("INSERT INTO vf_proofs (order_id,kind,received_at,verdict,reasons,fields,evidence,raw_sha,image_key,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", o.id, "ccp_image", e.ctx.now(), "x", "[]", "{}", "{}", "sha-" + key, key, e.ctx.now() - ageDays * 86400);
+  await e.store.set(key, new Uint8Array([1])); return o; };
+await mk("TRANSFER_CONFIRMED", 100, "k-final-old"); await mk("TRANSFER_CONFIRMED", 10, "k-final-new"); await mk("REJECTED", 95, "k-rej-old");
+await mk("REVIEW_REQUIRED", 100, "k-review-100"); await mk("PAYMENT_PENDING", 120, "k-open-120"); await mk("REVIEW_REQUIRED", 200, "k-review-200");
+const out = await retention(e.ctx); const has = (k) => e.store.has(k), row = (k) => e.q("SELECT image_key,raw_sha FROM vf_proofs WHERE raw_sha=?", "sha-" + k);
+t.ok("final-state image older than 90d deleted", !has("k-final-old") && row("k-final-old").image_key === null);
+t.ok("final-state image newer than 90d kept", has("k-final-new"));
+t.ok("rejected order image older than 90d deleted", !has("k-rej-old"));
+t.ok("image of order under review kept at 100d (not final)", has("k-review-100") && row("k-review-100").image_key === "k-review-100");
+t.ok("open order image kept at 120d", has("k-open-120"));
+t.ok("open/review image deleted past hard cap (200d > 180d)", !has("k-review-200"));
+t.ok("hash and proof row survive image deletion", row("k-final-old").raw_sha === "sha-k-final-old");
+t.eq("job reports 3 images removed", out.images, 3);
+// الضبط عبر إعدادات النظام: لا يقبل قيماً متطرفة
+await e.ctx.setSetting("sys:retention_days", { proof_excerpt: 30, buyer_obs: 30, mail_orphans: 14, images: 7, images_open_max: 7 }); await mk("TRANSFER_CONFIRMED", 8, "k-tight"); await retention(e.ctx); t.ok("custom shorter retention applied", !has("k-tight"));
+t.done();

@@ -31,6 +31,11 @@ t.eq("code exact", findOrderCode("motif B-741 ok", "B-741").level, "exact"); t.e
   const a = parseReceipt(real({ ref: "310072 Z001 2026 11 29 1651 00001 1500,00" }), E), b = parseReceipt(real({ ref: "310072 Z001 2026 11 29 1652 00002 1500,00" }), E);
   t.ok("two receipts from the same office have different fingerprints", a.op_ref && b.op_ref && a.op_ref !== b.op_ref);
   t.ok("garbled Référence → no short office-only op_ref (would collide across receipts)", !parseReceipt(real({ ref: "310072 Z0?? ####" }), E).op_ref);
+  const g1 = parseReceipt(real().replace("VERSEMENT 1500,00\nTAXE 30,00", "VERSEMENT1500,00 OUBALIFATMA TAXE30,00"), E);
+  t.ok("glued OCR text 'VERSEMENT1500,00 NAME TAXE30,00' → 150000 (trailing letters must not be swallowed as zeros)", g1.amount_minor === 150000, g1.amount_minor);
+  const g2 = parseReceipt(real({ vers: "2000,00", total: "2030,00" }).replace("VERSEMENT 2000,00", "VERSEMENT2000,00 OUBALI FATMA"), E);
+  t.ok("'2000,00 OUBALI' is not read as 2,000,000", g2.amount_minor !== 200000000 && g2.amount_minor <= 203000, g2.amount_minor);
+  t.ok("a Référence line holding only TOTAL/VERSEMENT tokens gives no op_ref", !parseReceipt(real({ ref: "TOTAL2030,00" }), E).op_ref);
   const bad = parseReceipt(real({ ben: "0099999999/45" }), E); t.ok("wrong beneficiary number still detected", !bad.ccp_number_found);
   const badk = parseReceipt(real({ ben: "0012345678/99" }), E); t.ok("wrong key still detected", badk.ccp_number_found && badk.ccp_key_ok === false);
 }
