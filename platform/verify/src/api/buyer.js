@@ -25,9 +25,9 @@ export function buyerRoutes(r, ctx) {
   process_domain = ctx.cfg.MAIL_DOMAIN;
   /** تحميل الجلسة وتطبيق انتهاء الصلاحية قبل أي إجراء */
   async function load(req) {
-    await ctx.limit("buy:" + req.ip, 120, 300);
-    let o = await loadByToken(ctx, req.params.token); if (!o) throw new HttpError(404, "not_found", "الرابط غير صالح");
-    await ctx.limit("buyt:" + o.id, 90, 300);
+    await ctx.limit("buy:" + req.ip, 600, 300);   // عناوين الجوال في الجزائر مشتركة (CGNAT): حدّ ضيّق يحجب مشترين حقيقيين
+    let o = await loadByToken(ctx, req.params.token); if (!o) { await ctx.limit("badtok:" + req.ip, 30, 300); throw new HttpError(404, "not_found", "الرابط غير صالح"); }   // تخمين الروابط: حدّ ضيّق مستقل
+    await ctx.limit("buyt:" + o.id, 240, 300);
     if (PRE.includes(o.state) && ctx.now() > o.session_expires_at) { const t = await transitionFrom(ctx, o.id, o.state, "EXPIRED", { reason: "session_expired", source: "buyer" }); o = t.order ?? (await loadOrder(ctx, o.id)); }
     const m = await ctx.db.one("SELECT id,name,status,settings FROM vf_merchants WHERE id=?", o.merchant_id); return { o, m, prot: jsonParse(m.settings, {}).protection ?? {} };
   }

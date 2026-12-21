@@ -44,7 +44,9 @@ export function decide({ order, fields, missing, source, receivedS, date, mercha
   if (source.forged) return { verdict: "soft_fail", reasons: ["dkim_invalid_for_trusted_domain"], fraud: "forged_signature", checks, ben };
   const hard = []; if (complete) { if (!cur) hard.push("currency_mismatch"); if (!amt) hard.push(fields.amount_minor < order.amount_minor ? "amount_less" : "amount_greater"); if (ben.level === "none") hard.push("beneficiary_mismatch"); }
   if (!source.trusted) {
-    if (complete && !hard.length && timeOk) return { verdict: "review", reasons: ["source_unverified"], technical: "source_unverified", checks, ben };       // مطابق شكلياً لكن أصالته غير مثبتة: لا تأكيد آلي
+    // مطابق شكلياً لكن أصالته غير مثبتة (مثلاً توجيه مضمَّن فقد توقيع البنك): لا تأكيد آلي أبداً، ولا مراجعة بشرية افتراضياً —
+    // يعود الطلب إلى PAYMENT_PENDING فيُعيد المشتري الإرسال المباشر من تطبيق BaridiMob ضمن المهلة. المراجعة الاستثنائية اختيارية (إعداد التاجر review_unverified).
+    if (complete && !hard.length && timeOk && merchantSettings.review_unverified === true) return { verdict: "review", reasons: ["source_unverified"], technical: "source_unverified", checks, ben };
     return { verdict: "soft_fail", reasons: ["source_unverified", ...(complete ? hard : ["parse_failed"])], technical: "source_unverified", checks, ben };
   }
   if (!complete) return { verdict: "review", reasons: ["parse_failed"], technical: "parse_failed", checks, ben };

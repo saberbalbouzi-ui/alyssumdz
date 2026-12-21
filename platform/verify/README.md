@@ -9,7 +9,7 @@
 |---|---|---|
 | حماية الصفقة | Turnstile، Google اختياري، هاتف جزائري + OTP، بصمة جهاز، قائمة مخاطر بتظلّم، سؤال مطابقة بأربعة خيارات | `IDENTITY_CHECKED` ← `DEAL_MATCHED` ثم تُكشف بيانات الدفع |
 | BaridiMob | عنوان بريد مؤقت `pay-XXXX@domain` (15 دقيقة)، استقبال تلقائي عبر Email Worker، DKIM/SPF/DMARC، محلل رسائل، txid فريد ذرّي | `TRANSFER_CONFIRMED` |
-| CCP | رمز `B-741`، صورة وصل مباشرة، OCR/Vision، جودة/تلاعب/إعادة استخدام | `TRANSFER_CONFIRMED` بمستوى إثبات `receipt_ocr` (قراءة وصل لا تحقق مالي) أو `REVIEW_REQUIRED` |
+| CCP | رمز `B-741`، كاميرا داخل الصفحة بإطار أحمر←أخضر والتقاط تلقائي (`web/pay/capture.js`، `docscan.js`)، OCR/Vision، جودة/تلاعب/إعادة استخدام | `TRANSFER_CONFIRMED` بمستوى إثبات `receipt_ocr` (قراءة وصل لا تحقق مالي) أو `REVIEW_REQUIRED` |
 | ECCP SMS (اختياري) | تطبيق Android بـNotification Listener ← مطابقة وصول المبلغ | `SETTLEMENT_VERIFIED` (طبقة ثقة إضافية، لا شرط لشيء) |
 
 `TRANSFER_CONFIRMED` معناها: «تم التحقق من إثبات التحويل وبيانات العملية وفق معايير SABYOR Verify». لا تنتظر SMS ولا ظهور الرصيد.

@@ -63,11 +63,12 @@ export function viewProtection(box) {
     const att = input({ type: 'number', class: 'input ltr', dir: 'ltr', min: '1', max: '3', value: String(pr.max_challenge_attempts || 2) });
     const ccp = select([['auto', 'قبول آلي عند اجتياز كل الفحوص'], ['review', 'مراجعة استثنائية دائماً لوصل CCP']], pr.ccp_policy || 'auto');
     const mask = checkbox('السماح بإخفاء اسم المستفيد في إثبات التحويل', pr.allow_masked_beneficiary, 'بعض رسائل بريدي موب تُخفي جزءاً من اسم المستفيد؛ فعّله لقبولها بعد مطابقة بقية البيانات.');
+    const rvu = checkbox('إحالة الرسائل غير الموقَّعة إلى مراجعة استثنائية', pr.review_unverified, 'افتراضياً: إن وصلت رسالة تبدو صحيحة لكن أصالتها غير مثبتة (مثل توجيه مضمَّن) يُطلب من المشتري إعادة الإرسال مباشرة من تطبيق بريدي موب ضمن المهلة، دون تدخل بشري. فعّل هذا الخيار لتصلك هذه الحالات للمراجعة بدل ذلك.');
     const err = ErrBox(); const btn = h('button', { type: 'submit', class: 'btn primary' }, 'حفظ الإعدادات');
     const form = h('form', { novalidate: true },
       h('section', { class: 'card mb' }, h('h2', { text: 'عام' }), h('div', { class: 'form-row' }, field('اسم العرض للمشتري', name), field('مدة صلاحية الجلسة (بالدقائق)', ttl))),
       h('section', { class: 'card mb' }, h('h2', { text: 'الحماية من الاحتيال الثلاثي' }), ts.node, gg.node, h('div', { class: 'form-row' }, field('رمز OTP عبر SMS', otp), field('أقصى محاولات لمطابقة الصفقة', att, 'بعدها تُرفض الجلسة ويُتاح للمشتري الاعتراض.'))),
-      h('section', { class: 'card mb' }, h('h2', { text: 'سياسة التحقق' }), field('وصل CCP', ccp, 'وصل CCP يُقرأ آلياً ولا يُتحقق من تنفيذ التحويل لدى المصدر، لذلك يمكنك طلب مراجعة استثنائية دائماً.'), mask.node),
+      h('section', { class: 'card mb' }, h('h2', { text: 'سياسة التحقق' }), field('وصل CCP', ccp, 'وصل CCP يُقرأ آلياً ولا يُتحقق من تنفيذ التحويل لدى المصدر، لذلك يمكنك طلب مراجعة استثنائية دائماً.'), mask.node, rvu.node),
       err, btn);
     form.addEventListener('submit', (e) => {
       e.preventDefault(); mount(err);
@@ -77,7 +78,7 @@ export function viewProtection(box) {
       if (!(a >= 1 && a <= 3)) return mount(err, notice('err', 'alert', 'عدد المحاولات بين 1 و3.'));
       busy(btn, async () => {
         try {
-          await api('PUT', '/merchant/settings', { display_name: name.value.trim(), session_ttl_min: t, protection: { turnstile: ts.input.checked, require_google: gg.input.checked, otp: otp.value, max_challenge_attempts: a, ccp_policy: ccp.value, allow_masked_beneficiary: mask.input.checked } });
+          await api('PUT', '/merchant/settings', { display_name: name.value.trim(), session_ttl_min: t, protection: { turnstile: ts.input.checked, require_google: gg.input.checked, otp: otp.value, max_challenge_attempts: a, ccp_policy: ccp.value, allow_masked_beneficiary: mask.input.checked, review_unverified: rvu.input.checked } });
           toast('تم حفظ الإعدادات');
         } catch (ex) { showErr(err, ex); }
       });

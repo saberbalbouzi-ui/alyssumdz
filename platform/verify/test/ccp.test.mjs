@@ -23,6 +23,26 @@ async function setup({ settings = {}, text = null, conf = 0.9, ocrFail = false }
 t.eq("code exact", findOrderCode("motif B-741 ok", "B-741").level, "exact"); t.eq("code fuzzy (OCR 8 for B)", findOrderCode("motif 8-741", "B-741").level, "fuzzy"); t.eq("code none", findOrderCode("motif C-741", "B-741").level, "none"); t.eq("code missing", findOrderCode("nothing", "B-741").level, "none");
 { const p = parseReceipt(receiptText({}), { amount_minor: 150000, ccp_number: "0012345678", ccp_key: "45" }); t.ok("receipt parse", p.amount_minor === 150000 && p.ccp_number_found && p.ccp_key_ok === true && p.date_at && p.op_ref === "7788991122", p); }
 
+// 0b) بنية وصل مكتب البريد الحقيقية (نص تركيبي بلا أسماء حقيقية): VERSEMENT/TAXE/TOTAL وBénéficiaire رقم/مفتاح وRéférence
+{ const real = (o = {}) => `Reçu de l'opération\nVERSEMENT ESPECES FOUKA\nBénéficiaire ${o.ben ?? "0012345678/45"} MR TEST MERCHANT\nVERSEMENT ${o.vers ?? "1500,00"}\nTAXE ${o.taxe ?? "30,00"}\nTOTAL ${o.total ?? "1530,00"}\nRéférence ${o.ref ?? "310072 Z001 2026 11 29 1651 00000 1500,00"}\nDonneur d'ordre PERSON ONE\nAdresse ${o.adr ?? "B-741"}`;
+  const E = { amount_minor: 150000, ccp_number: "0012345678", ccp_key: "45" };
+  const p = parseReceipt(real(), E);
+  t.ok("real layout: amount = VERSEMENT (not TOTAL)", p.amount_minor === 150000 && p.versement_minor === 150000 && p.total_minor === 153000 && p.fee_minor === 3000, p);
+  t.ok("real layout: beneficiary NUMBER/KEY read together", p.ccp_number_found && p.ccp_key === "45" && p.ccp_key_ok === true, p);
+  t.ok("real layout: Référence parsed to a unique op_ref + date/time (not just the office code)", p.op_ref === "310072-Z001-202611291651-00000" && p.date_at === Date.UTC(2026, 10, 29, 16, 51) / 1000 - 3600, p.op_ref);
+  t.eq("order code can sit in the Adresse field", findOrderCode(real(), "B-741").level, "exact");
+  const p2 = parseReceipt(real({ vers: "1470,00", total: "1500,00", ref: "310072 Z001 2026 11 29 1651 00000 1470,00" }), E);
+  t.ok("TOTAL equal to the order but VERSEMENT lower → amount is the lower VERSEMENT (never accept fee-inclusive total)", p2.amount_minor === 147000, p2.amount_minor);
+  const p3 = parseReceipt(real().replace(/VERSEMENT 1500,00\n/, ""), E);
+  t.eq("VERSEMENT unreadable → amount = TOTAL − TAXE", p3.amount_minor, 150000);
+  const p4 = parseReceipt(real({ vers: "15OO,OO", ben: "OO12345678/45", ref: "31OO72 Z0O1 2026 11 29 1651 OOOOO 15OO,OO" }), E);
+  t.ok("faint print: O read for 0 inside numeric fields is repaired", p4.amount_minor === 150000 && p4.ccp_number_found && p4.op_ref === "310072-Z001-202611291651-00000", p4);
+  const a = parseReceipt(real({ ref: "310072 Z001 2026 11 29 1651 00001 1500,00" }), E), b = parseReceipt(real({ ref: "310072 Z001 2026 11 29 1652 00002 1500,00" }), E);
+  t.ok("two receipts from the same office have different fingerprints", a.op_ref && b.op_ref && a.op_ref !== b.op_ref);
+  t.ok("garbled Référence → no short office-only op_ref (would collide across receipts)", !parseReceipt(real({ ref: "310072 Z0?? ####" }), E).op_ref);
+  const bad = parseReceipt(real({ ben: "0099999999/45" }), E); t.ok("wrong beneficiary number still detected", !bad.ccp_number_found);
+  const badk = parseReceipt(real({ ben: "0012345678/99" }), E); t.ok("wrong key still detected", badk.ccp_number_found && badk.ccp_key_ok === false);
+}
 // 1) CCP: عرض بيانات الدفع
 { const S = await setup(); t.ok("buyer sees CCP number, key, holder, amount, code B-xxx, 24h window", S.pay.ccp_number === "0012345678" && S.pay.ccp_key === "45" && S.pay.holder_name && S.pay.amount_minor === 150000 && /^[A-Z]-\d{3}$/.test(S.code) && S.pay.proof_deadline - S.env.ctx.now() === 24 * 3600, S.pay); }
 // 2) وصل صحيح

@@ -19,14 +19,34 @@ export function findOrderCode(text, code) {
 /** يستخرج من نص الوصل: المبلغ (أقرب المطابقات للمبلغ المتوقع)، رقم CCP، المفتاح، التاريخ، مرجع العملية */
 export function parseReceipt(text, expect) {
   const t = normDigits(text).replace(/\r/g, ""), f = { amounts: [], ccp_numbers: [] };
+  // الطباعة النقطية الباهتة تُقرأ فيها O بدل 0 وl بدل 1: نصحّح داخل الحقول الرقمية فقط (لا في النص كله)
+  const digitsOf = (x) => String(x).replace(/[Oo]/g, "0").replace(/[lI|]/g, "1");
+  const NUM = "[\\dOo][\\dOo\\s.,]{0,14}[\\dOo]";
+  const lab = (re) => { const m = new RegExp(`(?:${re})\\s*[:：]?\\s*(${NUM})`, "i").exec(t); return m ? parseAmountMinor(digitsOf(m[1])) : null; };
   for (const m of t.matchAll(/(\d[\d\s.,]{0,14}\d)\s*(?:DA|DZD|دج|د\.ج|دينار)/gi)) { const a = parseAmountMinor(m[1]); if (a) f.amounts.push(a); }
   for (const m of t.matchAll(/(?:montant|المبلغ)[^\d\n]{0,20}(\d[\d\s.,]{0,14}\d)/gi)) { const a = parseAmountMinor(m[1]); if (a) f.amounts.push(a); }
+  // وصل مكتب البريد الحقيقي: VERSEMENT (المدفوع للمستفيد) + TAXE (رسم يدفعه المودِع) = TOTAL. المبلغ المعتمد هو VERSEMENT لا TOTAL أبداً،
+  // وإلا لقُبل مبلغ ناقص بحجة أن الإجمالي يطابق الطلب.
+  const vers = lab("versement|الدفع|المبلغ المودع"), total = lab("total|المجموع|الإجمالي"), taxe = lab("taxe|frais|commission|الرسم");
+  f.versement_minor = vers; f.total_minor = total; f.fee_minor = taxe;
+  if (vers) f.amounts = [vers];
+  else if (total && taxe && total > taxe) f.amounts = [total - taxe];
+  else if (total) f.amounts = f.amounts.filter((a) => a !== total);
   f.amount_minor = f.amounts.includes(expect.amount_minor) ? expect.amount_minor : f.amounts[0] ?? null;
-  for (const m of t.matchAll(/(?<!\d)(\d{7,10})(?!\d)/g)) f.ccp_numbers.push(m[1]);
+  for (const m of t.matchAll(/(?<![\dOo])([\dOo]{7,10})(?![\dOo])/g)) if (/\d/.test(m[1])) f.ccp_numbers.push(digitsOf(m[1]));
+  // «Bénéficiaire 0012345678/45 NOM»: الرقم/المفتاح معاً
+  const bn = /b[eé]n[eé]ficiaire\s*[:：]?\s*([\dOo]{7,10})\s*[\/\\-]\s*([\dOo]{2})(?![\dOo])/i.exec(t); if (bn) { f.ccp_numbers.push(digitsOf(bn[1])); f.ccp_key_slash = digitsOf(bn[2]); }
   const num = String(expect.ccp_number ?? "").replace(/\D/g, ""); f.ccp_number_found = !!num && f.ccp_numbers.some((x) => x === num || x.endsWith(num) || num.endsWith(x) && x.length >= 7);
-  const key = /(?:cl[eé]|clé|المفتاح)[^\d\n]{0,10}(\d{2})(?!\d)/i.exec(t); f.ccp_key = key?.[1] ?? null; f.ccp_key_ok = f.ccp_key ? f.ccp_key === String(expect.ccp_key ?? "") : null;
-  const dm = /(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}(?:[ T,،à]+\d{1,2}[:h.]\d{2}(?::\d{2})?)?)/.exec(t); const d = dm ? parseDateAlgiers(dm[1]) : null; if (d) { f.date_at = d.at; f.date_only = d.dateOnly; }
-  const ref = /(?:n°|num[eé]ro|r[eé]f[eé]rence|op[eé]ration|رقم\s*(?:العملية|الوصل))\s*(?:d['e ]\s*)?(?:op[eé]ration|versement|ordre)?\s*[:：]?\s*([A-Z0-9][A-Z0-9\-/]{5,24})/i.exec(t); if (ref && /\d{4}/.test(ref[1])) f.op_ref = ref[1].toUpperCase();
+  const key = /(?:cl[eé]|clé|المفتاح)[^\d\n]{0,10}(\d{2})(?!\d)/i.exec(t); f.ccp_key = key?.[1] ?? f.ccp_key_slash ?? null; f.ccp_key_ok = f.ccp_key ? f.ccp_key === String(expect.ccp_key ?? "") : null;
+  // «Référence 310072 Z001 2026 11 29 1651 00000 2000,00»: مكتب · طرفية · تاريخ · ساعة · تسلسل · مبلغ — فريدة لكل عملية فتصلح بصمة ضد إعادة الاستعمال
+  const rr = /r[eé]f[eé]rence\s*[:：]?\s*([\dOo]{4,8})\s*([A-Z])\s*([\dOo]{3})\s*(20\d{2})\s*(\d{2})\s*(\d{2})\s*(\d{2})\s*(\d{2})\s*([\dOo]{3,6})/i.exec(t);
+  if (rr) {
+    const [, off, tl, tn, yy, mo, dd, hh, mi, seq] = rr, d = parseDateAlgiers(`${dd}/${mo}/${yy} ${hh}:${mi}`);
+    if (d && +hh < 24 && +mi < 60) { f.date_at = d.at; f.date_only = false; f.op_ref = `${digitsOf(off)}-${tl.toUpperCase()}${digitsOf(tn)}-${yy}${mo}${dd}${hh}${mi}-${digitsOf(seq)}`; }
+  }
+  if (f.date_at == null) { const dm = /(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}(?:[ T,،à]+\d{1,2}[:h.]\d{2}(?::\d{2})?)?)/.exec(t); const d = dm ? parseDateAlgiers(dm[1]) : null; if (d) { f.date_at = d.at; f.date_only = d.dateOnly; } }
+  // مرجع عام: لا يُقبل قصيراً (رقم مكتب البريد وحده ليس مرجعاً فريداً)
+  if (!f.op_ref) { const ref = /(?:n°|num[eé]ro|r[eé]f[eé]rence|op[eé]ration|رقم\s*(?:العملية|الوصل))\s*(?:d['e ]\s*)?(?:op[eé]ration|versement|ordre)?\s*[:：]?\s*([A-Z0-9][A-Z0-9\-/]{7,24})/i.exec(t); if (ref && /\d{4}/.test(ref[1])) f.op_ref = ref[1].toUpperCase(); }
   return f;
 }
 /* ── فحوص الصورة بلا فك ترميز كامل: نوع/أبعاد/EXIF ── */

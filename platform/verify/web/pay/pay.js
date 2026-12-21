@@ -1,4 +1,5 @@
 // SABYOR Verify — buyer payment flow. Token lives in memory only (stripped from the URL immediately).
+import { startCapture } from './capture.js';
 import {
   h, mount, icon, ltr, api, errText, money, fmtDate, countdown, copyRow, copyButton, field, input, notice, loading, busy,
   safeUrl, stateBadge, assuranceBlock, proofInfo, sha256Hex, loadScript, brandMark, nowSec, reasonText,
@@ -298,7 +299,7 @@ function viewMethod() {
       try {
         const r = await api('POST', pth('/method'), { method: b.dataset.m });
         const { state, ...pay } = r;
-        session.pay = pay; session.state = state || 'PAYMENT_PENDING';
+        session.pay = pay; session.state = state || 'PAYMENT_PENDING'; session.state_reason = 'payment_details_revealed';
         route();
       } catch (ex) { if (await resync(ex)) return; btns.forEach((x) => { x.disabled = false; }); setErr(err, errText(ex)); }
     });
@@ -318,6 +319,7 @@ function viewPay() {
     nodes.push(card(h('div', { class: 'result r-wait' }, h('div', { class: 'big-ico pulse' }, icon('clock')), h('h2', { text: session.state === 'VERIFYING' ? 'جارٍ التحقق من إثبات التحويل…' : 'استلمنا الإثبات' }),
       h('p', { class: 'muted', text: 'لا تُغلق هذه الصفحة. ستظهر النتيجة تلقائياً خلال لحظات، ولا حاجة لإعادة الدفع.' }))));
   }
+  if (!waiting && session.state === 'PAYMENT_PENDING' && session.state_reason === 'source_unverified') nodes.push(notice('warn', 'alert', 'وصلتنا رسالة لكن لم نستطع إثبات أنها صادرة من بريدي موب مباشرة (قد تكون أُعيد توجيهها فضاع توقيع البنك). لم يُحتسب الدفع بعد: أعد إرسال وصل «Reçu pour virement» من تطبيق بريدي موب إلى العنوان المؤقت أدناه، أو أرسلها كمرفق، ضمن مهلة الإثبات.'));
   if (pay && pay.method === 'baridimob') nodes.push(payBaridi(pay, waiting));
   else if (pay && pay.method === 'ccp') nodes.push(payCcp(pay, waiting));
   else if (!waiting) nodes.push(card(notice('warn', 'alert', 'بيانات الدفع غير متاحة. أعد فتح الرابط.')));
@@ -334,7 +336,7 @@ function payBaridi(pay, waiting) {
     waiting ? null : h('div', null,
       h('ol', { class: 'how mb' },
         h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى الحساب أدناه من تطبيق بريدي موب.'),
-        h('li', null, h('b', { text: 'أعد توجيه (Forward) بريد التأكيد' }), ' الذي سيصلك من بريدي موب إلى العنوان المؤقت أدناه خلال 15 دقيقة.'),
+        h('li', null, h('b', { text: 'أرسل الوصل من التطبيق مباشرة:' }), ' في تطبيق بريدي موب اختر إرسال الوصل بالبريد واكتب العنوان المؤقت أدناه بدل بريدك، خلال 15 دقيقة.'),
         h('li', null, h('b', { text: 'انتظر هنا:' }), ' يتحقق النظام تلقائياً وتتحدّث الصفحة وحدها.')),
       copyRow('رقم الحساب (RIP)', pay.rip, { copyLabel: 'رقم RIP' }),
       pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
@@ -352,7 +354,7 @@ function proofGuide(pay) {
     h('ol', { class: 'how' },
       h('li', null, h('b', null, 'الأفضل والأسرع (من الهاتف): '), 'بعد إتمام التحويل، في تطبيق BaridiMob اختر إرسال الوصل بالبريد الإلكتروني واكتب هذا العنوان المؤقت بدل بريدك: ', ltr(pay.proof_email, 'mono'), ' ', copyButton(pay.proof_email, 'العنوان'), '. تصل رسالة ', h('b', null, '«', ltr('Reçu pour virement'), '»'), ' الأصلية من ', ltr('baridimob@poste.dz'), ' إلينا مباشرة بتوقيع البنك، فيتحقق النظام منها آلياً دون أي خطوة أخرى.'),
       h('li', null, 'إن أرسلتَ الوصل إلى بريدك أنت: وجّه الرسالة الأصلية إلى العنوان نفسه بـ«', ltr('Transférer en tant que pièce jointe'), '» (من Gmail على الحاسوب أو متصفح الهاتف بوضع سطح المكتب). هذه الطريقة تحفظ توقيع البنك أيضاً.'),
-      h('li', null, 'التوجيه المضمَّن العادي (من تطبيق Gmail على الجوال) يُغيّر الرسالة فيتعذّر إثبات أصالتها، وقد تُحال عندها إلى ', h('b', { text: 'مراجعة استثنائية' }), ' بدل التأكيد الآلي. لا نَعِد بتأكيد فوري في هذه الحالة.')),
+      h('li', null, 'التوجيه المضمَّن العادي (من تطبيق Gmail على الجوال) يُغيّر الرسالة فيتعذّر إثبات أصالتها فلا نؤكّدها آلياً. إن حدث ذلك ', h('b', { text: 'أعد الإرسال' }), ' مباشرة من تطبيق بريدي موب أو كمرفق، ضمن مهلة الإثبات.')),
     h('p', { class: 'xs muted', text: 'لا ترسل لقطة شاشة. يجب أن تكون الرسالة الأصلية نفسها.' }));
   d.open = true;
   return d;
@@ -370,8 +372,8 @@ function payCcp(pay, waiting) {
     waiting ? null : h('div', null,
       h('ol', { class: 'how mb' },
         h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه.'),
-        h('li', null, h('b', { text: 'اكتب رمز الطلب' }), ' الظاهر أدناه على الوصل نفسه (بخط واضح).'),
-        h('li', null, h('b', { text: 'صوّر الوصل وارفعه' }), ' خلال 24 ساعة.')),
+        h('li', null, h('b', { text: 'اطلب من الموظف كتابة رمز الطلب' }), ' الظاهر أدناه في خانة «العنوان / Adresse» عند الدفع، أو اكتبه بخط واضح على الوصل نفسه.'),
+        h('li', null, h('b', { text: 'صوّر الوصل من هنا' }), ' خلال 24 ساعة: ضعه على سطح داكن داخل الإطار بالضبط، فيصبح الإطار أخضر ويلتقط التطبيق الصورة وحده. الطباعة باهتة عادةً فسيُحسَّن تباينها تلقائياً.')),
       copyRow('رقم CCP', pay.ccp_number, { copyLabel: 'رقم CCP' }),
       copyRow('المفتاح', pay.ccp_key, { copyLabel: 'المفتاح' }),
       pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
@@ -410,8 +412,19 @@ function ccpUploader() {
   const prevBox = h('div', { class: 'mb' });
   let blob = null;
   const fileIn = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'sr-only', id: 'ccpfile' });
-  const pickBtn = h('label', { class: 'btn block big', for: 'ccpfile', tabindex: '0' }, icon('camera'), 'التقط صورة الوصل');
+  const camBtn = h('button', { type: 'button', class: 'btn primary block big', id: 'ccpcam' }, icon('camera'), 'افتح الكاميرا وصوّر الوصل');
+  const pickBtn = h('label', { class: 'btn block mt-s', for: 'ccpfile', tabindex: '0' }, icon('upload'), 'أو ارفع صورة من الجهاز');
   pickBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+  let cam = null;
+  onCleanup(() => { if (cam) cam.close(); });
+  camBtn.addEventListener('click', () => {
+    setErr(err, null); if (cam) cam.close();
+    cam = startCapture({
+      onDone: ({ blob: b, canvas }) => { cam = null; blob = b; canvas.className = 'preview'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'معاينة صورة الوصل'); mount(prevBox, canvas, h('p', { class: 'xs faint center', text: 'صورة محسّنة للقراءة · ' + (b.size / 1024).toFixed(0) + ' ك.ب. إن لم تكن الكتابة واضحة أعد التصوير.' })); camBtn.replaceChildren(icon('camera'), 'أعد التصوير'); sendBtn.classList.remove('hidden'); },
+      onCancel: () => { cam = null; },
+      onError: (m) => { cam = null; setErr(err, m); },
+    });
+  });
   const sendBtn = h('button', { type: 'button', class: 'btn primary block big hidden' }, icon('upload'), 'إرسال الوصل للتحقق');
   fileIn.addEventListener('change', async () => {
     setErr(err, null); mount(prevBox); sendBtn.classList.add('hidden'); blob = null;
@@ -439,24 +452,30 @@ function ccpUploader() {
       await refreshAndRoute();
     } catch (ex) { if (await resync(ex)) return; setErr(err, errText(ex)); }
   }));
-  return h('div', null, h('hr', { class: 'divider' }), h('h3', { text: 'رفع صورة الوصل' }), fileIn, pickBtn, h('div', { class: 'mt-s' }), prevBox, sendBtn, err);
+  return h('div', null, h('hr', { class: 'divider' }), h('h3', { text: 'تصوير الوصل' }), fileIn, camBtn, pickBtn, h('div', { class: 'mt-s' }), prevBox, sendBtn, err);
 }
 
 /* -------------------------------------------------------------- polling */
 function startPolling() {
   let stopped = false, inflight = false;
+  // سبب الحالة يُقارَن بما عُرض به المشهد فعلاً (يُحدَّث بعد اختيار الطريقة)؛ مقارنته بقيمة قديمة كانت تعيد رسم الصفحة بعد 4 ثوانٍ فتُغلق الكاميرا وتضيع المعاينة.
+  let baseReason = session.state_reason !== undefined ? session.state_reason ?? null : undefined;
   const tick = async () => {
     if (stopped || inflight || document.hidden) return;
     inflight = true;
     try {
-      const s = await loadStatus();
-      if (!stopped && s && s.state && s.state !== session.state) { stopped = true; await refreshAndRoute(); }
+      const s = await loadStatus(), r = s ? s.state_reason ?? null : null;
+      if (!stopped && s && s.state && baseReason === undefined && s.state === session.state) baseReason = r;
+      else if (!stopped && s && s.state && (s.state !== session.state || r !== baseReason)) { stopped = true; await refreshAndRoute(); }
     } catch { /* transient: next tick */ } finally { inflight = false; }
   };
-  const iv = setInterval(tick, 4000);
+  // استعلام متدرّج: كل 4 ث في أول دقيقة ثم 8 ث ثم 15 ث — يخفّف الحمل ويبقي المشتري تحت حدود المعدّل حتى خلف عنوان IP مشترك
+  const t0 = Date.now(); let tm = 0;
+  const loop = () => { if (stopped) return; const age = Date.now() - t0; tm = setTimeout(async () => { await tick(); loop(); }, age < 60_000 ? 4000 : age < 240_000 ? 8000 : 15000); };
+  loop();
   const vis = () => { if (!document.hidden) tick(); };
   document.addEventListener('visibilitychange', vis);
-  onCleanup(() => { stopped = true; clearInterval(iv); document.removeEventListener('visibilitychange', vis); });
+  onCleanup(() => { stopped = true; clearTimeout(tm); document.removeEventListener('visibilitychange', vis); });
 }
 
 /* --------------------------------------------------------------- result */

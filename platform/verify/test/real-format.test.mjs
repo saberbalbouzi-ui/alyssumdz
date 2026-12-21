@@ -50,7 +50,9 @@ for (const [name, b, reason] of [["amount less", REAL_BODY({ amount: "9999.00" }
   const raw = await buildSigned({ headers: mailHeaders({ from: "Buyer <buyer@gmail.com>", to: S.to, subject: "Fwd: Reçu pour virement", date: gm(S.env), ct: "text/plain; charset=UTF-8" }), body: quoted, key: gkey });
   S.env.dnsMap[gkey.dnsName] = [gkey.txt]; const r = await ingestEmail(S.env.ctx, { to: S.to, raw });
   t.ok("INLINE forward (mobile Gmail): original authenticity unprovable → never auto-confirmed", r.status !== "confirmed" && S.st().state !== "TRANSFER_CONFIRMED", r);
-  t.ok("…it is routed to review with an explicit technical reason (not silent)", S.st().state === "REVIEW_REQUIRED" || S.st().state === "PAYMENT_PENDING", S.st().state); }
+  t.ok("…no human review by default: soft_fail with explicit reason, order back to PAYMENT_PENDING so the buyer re-sends directly", r.status === "soft_fail" && r.technical === "source_unverified" && S.st().state === "PAYMENT_PENDING" && S.st().state_reason === "source_unverified", [r, S.st().state]);
+  const resend = await ingestEmail(S.env.ctx, { to: S.to, raw: await buildSigned({ headers: mailHeaders({ from: "baridimob@poste.dz", to: S.to, subject: "Reçu pour virement", date: gm(S.env), ct: "text/plain; charset=UTF-8" }), body: REAL_BODY(), key }) });
+  t.eq("buyer then re-sends the original directly from the BaridiMob app (same order, inside the window) → confirmed automatically, no human", resend.status, "confirmed", resend); }
 { // ج) بريد مزوَّر ادّعى أنه من poste.dz بلا توقيع صالح
   const S = await setup(); const raw = plainMail({ headers: mailHeaders({ from: "baridimob@poste.dz", to: S.to, subject: "Reçu pour virement", date: gm(S.env), ct: "text/plain; charset=UTF-8" }), body: REAL_BODY() });
   const r = await ingestEmail(S.env.ctx, { to: S.to, raw }); t.ok("From poste.dz without valid DKIM → not confirmed", r.status !== "confirmed" && S.st().state !== "TRANSFER_CONFIRMED", r); }

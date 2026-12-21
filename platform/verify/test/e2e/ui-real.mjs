@@ -46,18 +46,30 @@ async function nextStep(page) {
   return (await page.locator('.opt').count()) ? 'opt' : 'otp';
 }
 async function buyerIdentity(page, link, phone = rnd('05')) {
-  await page.goto(link); await page.waitForSelector('#phone');
+  await page.goto(link); await page.waitForSelector('#phone', { timeout: 15000 }).catch(async (e) => { console.log('PHONE STUCK link=', link, '| url=', page.url(), '|', (await page.locator('body').innerText().catch(() => '')).replace(/\n/g, ' | ').slice(0, 300)); await page.screenshot({ path: OUT + 'stuck-phone.png' }); throw e; });
   await page.fill('#phone', phone); await page.click('button[type=submit]');
   // OTP may be required by risk policy
   const next = await nextStep(page);
   if (next === 'otp') {
     const sb = page.getByRole('button', { name: 'أرسل رمز التحقق' }); await sb.waitFor({ timeout: 6000 }).then(() => sb.click()).catch(() => {});
-    await page.waitForSelector('#otp'); const { code } = await post('/__test/otp'); await page.fill('#otp', code); await page.getByText('تأكيد الرمز').click(); await page.waitForSelector('.opt');
+    await page.waitForSelector('#otp', { timeout: 15000 }).catch(async (e) => { console.log('IDENTITY STUCK:', (await page.locator('body').innerText()).replace(/\n/g, ' | ').slice(0, 400)); throw e; }); const { code } = await post('/__test/otp'); await page.fill('#otp', code); await page.getByText('تأكيد الرمز').click(); await page.waitForSelector('.opt');
   }
   return next;
 }
 
 const expiring = [];
+// كاميرا وهمية: Chromium هنا لا يحترم --use-file-for-media-stream، فنستبدل getUserMedia بتدفق canvas.captureStream() يرسم إطارات تركيبية
+// (بعيد ← مزاح ← مهزوز ← مضبوط على الإطار). يمر الكود الحقيقي كله (video/ملف الإطارات/التحليل/الالتقاط) عدا جهاز الكاميرا الفعلي. لا صور حقيقية.
+const { renderFrame } = await import('../_receipt-synth.mjs');
+const CAM_FRAMES = (() => { const W = 640, H = 480, mk = (o) => Buffer.from(renderFrame({ w: W, h: H, rw: 0.88, rh: 0.559, inkDepth: 0.14, noise: 2, ss: 1, ...o })).toString('base64');
+  return { W, H, far: mk({ rw: 0.88 * 0.62, rh: 0.559 * 0.62 }), shifted: mk({ cx: 0.64 }), blurred: mk({ blur: 3 }), aligned: mk({}) }; })();
+const installFakeCamera = (page) => page.evaluate((F) => {
+  const dec = (b64) => { const bin = atob(b64), g = new Uint8ClampedArray(bin.length); for (let i = 0; i < bin.length; i++) g[i] = bin.charCodeAt(i); const rgba = new Uint8ClampedArray(F.W * F.H * 4); for (let i = 0; i < g.length; i++) { rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = g[i]; rgba[i * 4 + 3] = 255; } return new ImageData(rgba, F.W, F.H); };
+  const imgs = { far: dec(F.far), shifted: dec(F.shifted), blurred: dec(F.blurred), aligned: dec(F.aligned) }, c = document.createElement('canvas'); c.width = F.W; c.height = F.H; const x = c.getContext('2d'), t0 = performance.now();
+  const paint = () => { const t = performance.now() - t0; x.putImageData(t < 1500 ? imgs.far : t < 3000 ? imgs.shifted : t < 4000 ? imgs.blurred : imgs.aligned, 0, 0); };
+  paint(); setInterval(paint, 100);
+  navigator.mediaDevices.getUserMedia = async () => c.captureStream(10);
+}, CAM_FRAMES);
 const browser = await chromium.launch();
 const info = await post('/__test/info');
 check('real server reachable (/__test/info)', !!info.merchant_id, JSON.stringify(info).slice(0, 80));
@@ -141,7 +153,7 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   check(tag + ' buyer: pay screen shows RIP, exact amount, temp proof email (@' + info.mail_domain + ')', !!rip && !!mail && mail[0].endsWith('@' + info.mail_domain) && /1[\s,.٬]?500/.test(payTxt), (rip && rip[0]) + ' ' + (mail && mail[0]));
   check(tag + ' buyer: 15-minute countdown visible', /1[0-5]:\d\d|1[0-5]\s*:\s*\d\d|14:|15:00/.test(payTxt) || (await bp.locator('.countdown').count()) > 0);
   const gd = await bp.locator('details.guide').innerText().catch(() => '');
-  check(tag + ' buyer: "كيف أرسل الإثبات؟" guide (Reçu pour virement, pièce jointe, inline->review, copy button, no instant promise)', gd.includes('كيف أرسل الإثبات؟') && gd.includes('Reçu pour virement') && gd.includes('baridimob@poste.dz') && gd.includes('Transférer en tant que pièce jointe') && gd.includes('تطبيق BaridiMob') && gd.includes('مباشرة بتوقيع البنك') && gd.includes('مراجعة استثنائية') && !/تأكيد فوري(?! في)/.test(gd.replace('لا نَعِد بتأكيد فوري', '')) && (await bp.locator('details.guide button').count()) >= 1, gd.replace(/\n/g, ' | ').slice(0, 100));
+  check(tag + ' buyer: "كيف أرسل الإثبات؟" guide (Reçu pour virement, pièce jointe, inline->re-send, copy button, no instant promise)', gd.includes('كيف أرسل الإثبات؟') && gd.includes('Reçu pour virement') && gd.includes('baridimob@poste.dz') && gd.includes('Transférer en tant que pièce jointe') && gd.includes('تطبيق BaridiMob') && gd.includes('مباشرة بتوقيع البنك') && gd.includes('أعد الإرسال') && !gd.includes('مراجعة استثنائية') && !/تأكيد فوري/.test(gd) && (await bp.locator('details.guide button').count()) >= 1, gd.replace(/\n/g, ' | ').slice(0, 100));
   await bp.screenshot({ path: OUT + `b-4-pay-${tag}.png`, fullPage: true }); await noOverflow(bp, tag + ' buyer pay screen');
   // merchant sees PAYMENT_PENDING
   await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(id)); await mp.waitForSelector('.drawer .timeline');
@@ -204,6 +216,28 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
     check(tag + ' merchant list: small CCP code chip on ccp order row', (await mp.locator('tbody tr', { hasText: 'حقيبة ظهر ' + tag }).first().innerText()).includes(code));
   }
   await cp.screenshot({ path: OUT + `b-7-ccp-${tag}.png`, fullPage: true }); await noOverflow(cp, tag + ' buyer ccp');
+  // --- كاميرا داخل الأداة: إطار هدف + إرشاد حي + أخضر عند الضبط + التقاط تلقائي (الفيديو تركيبي؛ لا يُثبت أداء الكاميرا الحقيقية)
+  { await installFakeCamera(cp); await cp.locator('#ccpcam').click(); await cp.waitForSelector('.vf-cam', { timeout: 8000 });
+    const seen = new Set(), t0 = Date.now(); let greenShot = false, farShot = false, captured = false, redFrame = null, greenFrame = null;
+    const frameColor = (pg) => pg.evaluate(() => { const c = document.querySelector('.vf-cam-overlay'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) { if (d[i] > 200 && d[i + 1] < 120) r++; else if (d[i + 1] > 180 && d[i] < 120) g++; } } return { red: r, green: g }; });
+    while (Date.now() - t0 < 30000) {
+      const m = await cp.locator('.vf-cam-msg').innerText().catch(() => null), cls = await cp.locator('.vf-cam-msg').getAttribute('class').catch(() => '');
+      if (m) { seen.add(m.replace(/[\d٠-٩]+٪/, '').trim()); if (!farShot && m.includes('قرّب')) { redFrame = await frameColor(cp); farShot = true; await cp.screenshot({ path: OUT + `cam-1-too-far-${tag}.png` }); } if (!greenShot && m.includes('الوصل مضبوط')) { greenFrame = await frameColor(cp); greenShot = true; await cp.screenshot({ path: OUT + `cam-2-aligned-green-${tag}.png` }); } }
+      if (await cp.locator('canvas.preview').count()) { captured = true; break; }
+      await cp.waitForTimeout(100);
+    }
+
+    const msgs = [...seen].join(' | ');
+    check(tag + ' camera: guides the buyer while the receipt is not on the frame (closer / move)', /قرّب/.test(msgs) && /حرّك/.test(msgs), msgs.slice(0, 240));
+    check(tag + ' camera: frame is RED while not aligned and GREEN once aligned (only the frame changes colour)', redFrame && greenFrame && redFrame.red > 50 && redFrame.green < 5 && greenFrame.green > 50 && greenFrame.red < 5, JSON.stringify({ redFrame, greenFrame }));
+    check(tag + ' camera: frame turns green when aligned, then captures by itself', greenShot && captured, JSON.stringify({ greenShot, captured }));
+    check(tag + ' camera: overlay closed and stream released after capture', (await cp.locator('.vf-cam').count()) === 0 && !(await cp.evaluate(() => document.body.classList.contains('vf-cam-open'))));
+    if (captured) {
+      const st = await cp.evaluate(() => { const c = document.querySelector('canvas.preview'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let s = 0, ink = 0, n = 0; for (let i = 0; i < d.length; i += 16) { s += d[i]; if (d[i] < 128) ink++; n++; } return { w: c.width, h: c.height, mean: s / n, ink: ink / n }; });
+      check(tag + ' camera: result is the straightened receipt (≈2.1:1, like the real postal slip), white paper, dark text', Math.abs(st.w / st.h - 2.1) < 0.25 && st.mean > 170 && st.ink > 0.005 && st.ink < 0.4, JSON.stringify(st));
+      await cp.screenshot({ path: OUT + `cam-3-preview-${tag}.png`, fullPage: true });
+    }
+  }
   const buf = await cp.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1800; const x = c.getContext('2d'); x.fillStyle = '#e8e8e8'; x.fillRect(0, 0, 2400, 1800); x.fillStyle = '#111'; x.font = '90px sans-serif'; x.fillText('CCP 2300.00 DA', 100, 300); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return Array.from(new Uint8Array(await b.arrayBuffer())); });
   await cp.setInputFiles('#ccpfile', { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(buf) });
   await cp.waitForSelector('canvas.preview'); const dims = await cp.evaluate(() => { const c = document.querySelector('canvas.preview'); return [c.width, c.height]; });
@@ -245,6 +279,14 @@ const reviewOrders = [];
     if (k === 'approve') { await B.page.screenshot({ path: OUT + 'b-10-review-d.png', fullPage: true }); const bt = await B.page.locator('body').innerText(); check('buyer review screen: no confirmation claim', !bt.includes('تم التحقق من إثبات التحويل وبيانات العملية') && !bt.includes(FORBIDDEN)); }
     reviewOrders.push({ ...o, title, k }); await B.ctx.close();
   }
+  // الافتراضي (بلا تفعيل المراجعة): رسالة غير موقَّعة لا تُؤكَّد ولا تُحال لبشر؛ يُطلب من المشتري إعادة الإرسال المباشر ضمن المهلة
+  { const title = 'غسالة صحون'; const o = await createPayment(page, { title, amount: '5200', category: 'appliances' });
+    const B = await newPage(browser, 1280, 800, 'retry-buyer'); await buyerIdentity(B.page, o.link, rnd('06'));
+    await B.page.locator('.opt', { hasText: title }).click(); await B.page.waitForSelector('.method'); await B.page.locator('.method[data-m=baridimob]').click(); await B.page.waitForSelector('.copy-row');
+    const r = await post('/__test/review', { order_id: o.id, opt_in: false }); check('default policy: unsigned forwarded mail -> soft_fail (no human review)', r.status === 'soft_fail' && r.technical === 'source_unverified', JSON.stringify(r).slice(0, 120));
+    await B.page.waitForSelector('text=أعد إرسال وصل', { timeout: 20000 }).then(() => check('buyer sees the re-send-directly notice (no review wording)', true), () => check('buyer sees the re-send-directly notice (no review wording)', false));
+    const bt = await B.page.locator('body').innerText(); check('retry screen: pay details still shown, no confirmation or review claim', /pay-[a-z0-9]+@/i.test(bt) && !bt.includes('مراجعة استثنائية') && !bt.includes('تم التحقق من إثبات التحويل'));
+    await B.page.screenshot({ path: OUT + 'b-11-resend.png', fullPage: true }); await B.ctx.close(); }
   await ctx.close();
 }
 
@@ -380,7 +422,7 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
 
 await browser.close();
 const csp = errs.filter((e) => /Content Security Policy|Refused to/.test(e));
-const other = errs.filter((e) => !/Content Security Policy|Refused to/.test(e));
+const other = errs.filter((e) => !/Content Security Policy|Refused to|willReadFrequently/.test(e));
 console.log('\nconsole CSP violations:', csp.length); csp.slice(0, 8).forEach((e) => console.log('  ' + e));
 // Expected: failed network responses (4xx the tests provoke deliberately) are reported by Chromium as console errors.
 const unexpected = other.filter((e) => !/status of (400|401|403|404|409|410|422|429)|Failed to load resource/.test(e));

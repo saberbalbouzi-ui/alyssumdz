@@ -9,7 +9,7 @@ import { resolveSms } from "../settle/eccp.js";
 import { DB } from "../lib/db.js";
 
 const RIP_RE = /^\d{20}$/;
-const defaults = { display_name: "", session_ttl_min: 60, protection: { turnstile: true, require_google: false, otp: "auto", max_challenge_attempts: 2, ccp_policy: "auto", allow_masked_beneficiary: true } };
+const defaults = { display_name: "", session_ttl_min: 60, protection: { turnstile: true, require_google: false, otp: "auto", max_challenge_attempts: 2, ccp_policy: "auto", allow_masked_beneficiary: true, review_unverified: false } };
 const csvCell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 export function merchantRoutes(r, ctx) {
@@ -22,7 +22,7 @@ export function merchantRoutes(r, ctx) {
   r.put("/v1/merchant/settings", M, async (req) => {
     const b = req.json(), m = await getMerchant(req), cur = jsonParse(m.settings, {}), p = { ...defaults.protection, ...(cur.protection ?? {}) }, bp = b.protection ?? {};
     const next = { ...cur, display_name: "display_name" in b ? sanitizeText(b.display_name, 60) : cur.display_name ?? "", session_ttl_min: "session_ttl_min" in b ? clampInt(b.session_ttl_min, 60, 5, 1440) : cur.session_ttl_min ?? 60,
-      protection: { turnstile: "turnstile" in bp ? !!bp.turnstile : p.turnstile, require_google: "require_google" in bp ? !!bp.require_google : p.require_google, otp: ["auto", "always", "never"].includes(bp.otp) ? bp.otp : p.otp, max_challenge_attempts: "max_challenge_attempts" in bp ? clampInt(bp.max_challenge_attempts, 2, 1, 3) : p.max_challenge_attempts, ccp_policy: ["auto", "review"].includes(bp.ccp_policy) ? bp.ccp_policy : p.ccp_policy, allow_masked_beneficiary: "allow_masked_beneficiary" in bp ? !!bp.allow_masked_beneficiary : p.allow_masked_beneficiary } };
+      protection: { turnstile: "turnstile" in bp ? !!bp.turnstile : p.turnstile, require_google: "require_google" in bp ? !!bp.require_google : p.require_google, otp: ["auto", "always", "never"].includes(bp.otp) ? bp.otp : p.otp, max_challenge_attempts: "max_challenge_attempts" in bp ? clampInt(bp.max_challenge_attempts, 2, 1, 3) : p.max_challenge_attempts, ccp_policy: ["auto", "review"].includes(bp.ccp_policy) ? bp.ccp_policy : p.ccp_policy, allow_masked_beneficiary: "allow_masked_beneficiary" in bp ? !!bp.allow_masked_beneficiary : p.allow_masked_beneficiary, review_unverified: "review_unverified" in bp ? !!bp.review_unverified : !!p.review_unverified } };
     await ctx.db.run("UPDATE vf_merchants SET settings=? WHERE id=?", JSON.stringify(next), m.id); let secret = null;
     if (b.webhook && "url" in b.webhook) { if (b.webhook.url === null || b.webhook.url === "") await ctx.db.run("DELETE FROM vf_webhooks WHERE merchant_id=?", m.id); else { const w = await setWebhook(ctx, m.id, String(b.webhook.url)); if (!w.ok) throw new HttpError(400, "validation_error", "عنوان Webhook يجب أن يكون https عاماً"); secret = w.secret; } }
     if (b.webhook?.rotate_secret) secret = await rotateWebhookSecret(ctx, m.id);
