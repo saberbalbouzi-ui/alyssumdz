@@ -308,7 +308,6 @@ img, svg { max-width: 100%; }
 .method:hover { border-color: var(--accent); }
 .method b { display: block; font-size: 1.05rem; } .method span { color: var(--muted); font-size: .85rem; }
 .method .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); color: var(--accent); flex: none; }
-.order-code { font-size: 3rem; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--c-gold); background: #17140a; border: 2px dashed var(--c-gold); border-radius: 18px; padding: .5rem; direction: ltr; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.6rem; direction: ltr; display: inline-block; }
 .countdown.low { color: var(--c-review); } .countdown.out { color: var(--c-rejected); }
 .how { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: h; display: flex; flex-direction: column; gap: .6rem; }

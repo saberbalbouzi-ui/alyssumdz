@@ -22,7 +22,7 @@ t.eq("unknown order 404", (await adm("POST", "/v1/admin/review/pay_nope", { deci
 
 /* رمز CCP ظاهر للتاجر */
 { const o = await newOrder(env, m), pay = await driveBuyer(env, o.token, { method: "ccp" }); const ak = (await (await import("../src/api/auth.js")).createApiKey(env.ctx, m.id, "k")).key;
-  const [s2, j2] = await env.call("GET", `/v1/merchant/payments/${o.id}`, null, { headers: { authorization: "Bearer " + ak } }); t.ok("merchant order view shows CCP order code + expires_at", s2 === 200 && /^[A-Z]-\d{3}$/.test(j2.ccp_code ?? j2.order?.ccp_code ?? "") && (j2.expires_at ?? j2.order?.expires_at) > 0, [s2, j2]); }
+  const [s2, j2] = await env.call("GET", `/v1/merchant/payments/${o.id}`, null, { headers: { authorization: "Bearer " + ak } }); t.ok("merchant order view shows expires_at and no order code", s2 === 200 && (j2.ccp_code ?? j2.order?.ccp_code ?? null) === null && (j2.expires_at ?? j2.order?.expires_at) > 0, [s2, j2]); }
 
 /* CSRF يُستعاد من /v1/me */
 { const e2 = await makeEnv({ env: { DEPLOYMENT: "integrated" } }), sso = async (sub) => { const { b64u, enc, hmacHex, randHex } = await import("../src/lib/util.js"); const n = e2.ctx.now(), p = b64u(enc.encode(JSON.stringify({ aud: "sabyor-verify", sub, name: "x", jti: "j" + randHex(6), iat: n, exp: n + 100, plan: { id: "p", ops_limit: 0, period_start: n - 10, period_end: n + 86400 } }))); const [, j3, h3] = await e2.call("POST", "/v1/auth/sso", { assertion: p + "." + await hmacHex(e2.ctx.cfg.SSO_SECRET, p) }); return { cookie: (h3["set-cookie"] ?? "").split(";")[0], csrf: j3.csrf }; };

@@ -234,7 +234,7 @@ const opsTable = (items, names) => table([
   { label: 'الحالة', render: (p) => h('div', null, stateBadge(p.state), (p.state === 'REJECTED' || p.state === 'EXPIRED' || p.state === 'REVIEW_REQUIRED') && p.state_reason ? h('div', { class: 'xs faint', text: reasonText(p.state_reason, true) }) : null) }, { label: 'التاريخ', render: (p) => when(p.created_at) },
 ], items);
 
-const FIELD_AR = { amount_minor: 'المبلغ المقروء', ccp_number_found: 'رقم CCP ظاهر في الوصل', ccp_key_ok: 'مفتاح CCP صحيح', code_match: 'مطابقة رمز الطلب', op_ref_tail: 'نهاية مرجع العملية', txid: 'معرّف العملية', txid_tail: 'نهاية معرّف العملية', currency: 'العملة', beneficiary_tail: 'نهاية حساب المستفيد (RIP)', beneficiary_match: 'مطابقة المستفيد', transfer_at: 'وقت التحويل', transfer_date_only: 'التاريخ فقط (بلا وقت)', amount: 'المبلغ', sender: 'المرسل', recipient: 'المستفيد', date: 'تاريخ العملية', rip: 'RIP' };
+const FIELD_AR = { amount_minor: 'المبلغ المقروء', ccp_number_found: 'رقم CCP ظاهر في الوصل', ccp_key_ok: 'مفتاح CCP صحيح', op_ref_tail: 'نهاية مرجع العملية', txid: 'معرّف العملية', txid_tail: 'نهاية معرّف العملية', currency: 'العملة', beneficiary_tail: 'نهاية حساب المستفيد (RIP)', beneficiary_match: 'مطابقة المستفيد', transfer_at: 'وقت التحويل', transfer_date_only: 'التاريخ فقط (بلا وقت)', amount: 'المبلغ', sender: 'المرسل', recipient: 'المستفيد', date: 'تاريخ العملية', rip: 'RIP' };
 const fieldVal = (k, v) => (k === 'amount_minor' && v != null ? moneyMinor(v) : k === 'transfer_at' && Number(v) > 1e9 ? fmtDate(Number(v)) : k === 'currency' && v === 'DZD' ? 'دج' : typeof v === 'boolean' ? (v ? 'نعم' : 'لا') : v == null ? '—' : typeof v === 'object' ? JSON.stringify(v) : k === 'code_match' || k === 'beneficiary_match' ? ({ exact: 'مطابق تماماً', fuzzy: 'تطابق تقريبي', none: 'غير ظاهر' }[v] || String(v)) : String(v));
 function reviewCard(p, names, done) {
   const pr = p.proof || {};
@@ -255,7 +255,7 @@ function reviewCard(p, names, done) {
   };
   return h('section', { class: 'card review-card' },
     h('div', { class: 'row between' }, h('div', null, h('h3', { text: p.title }), h('div', { class: 'small muted' }, 'التاجر: ', h('b', { text: p.merchant_name || mName(names, p.merchant_id) }), ' · ', ltr(shortId(p.id), 'mono'))), stateBadge(p.state)),
-    kv([['المبلغ', ltr(money(p), 'num')], ['الوسيلة', p.method ? methodLabel(p.method) : '—'], p.ccp_code ? ['رمز الطلب (CCP)', h('b', { class: 'ccp-code mono', dir: 'ltr', text: p.ccp_code })] : null,
+    kv([['المبلغ', ltr(money(p), 'num')], ['الوسيلة', p.method ? methodLabel(p.method) : '—'],
       ['وقت الإثبات', pr.received_at ? fmtDate(pr.received_at) : '—'], ['نوع الإثبات', pr.kind ? ({ transfer_email: 'بريد تحويل', email: 'بريد تحويل', ccp_image: 'صورة وصل CCP' }[pr.kind] || pr.kind) : '—'],
       pr.technical ? ['الحالة الفنية', reasonText(pr.technical, true)] : null]),
     reasons.length ? h('div', { class: 'mt-s' }, h('h4', { text: 'أسباب الإحالة' }), h('ul', { class: 'list-reset col gap-s' }, reasons.map((r) => h('li', null, h('span', { class: 'badge b-review', text: r }))))) : null,

@@ -204,16 +204,14 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   const C = await newPage(browser, w, h, 'ccp-' + tag); const cp = C.page;
   await buyerIdentity(cp, cc.link, rnd('07'));
   await cp.locator('.opt', { hasText: 'حقيبة ظهر ' + tag }).click(); await cp.waitForSelector('.method');
-  await cp.locator('.method[data-m=ccp]').click(); await cp.waitForSelector('.order-code', { timeout: 8000 });
+  await cp.locator('.method[data-m=ccp]').click(); await cp.waitForSelector('#ccpcam', { timeout: 8000 });
   const ctxt = await cp.locator('body').innerText();
-  check(tag + ' ccp: shows CCP number+key, exact amount, order code', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').innerText()).trim().length >= 3, (await cp.locator('.order-code').innerText()).trim());
-  { const code = (await cp.locator('.order-code').innerText()).trim();
-    await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(cc.id)); await mp.waitForSelector('.drawer .ccp-code', { timeout: 10000 }).catch(() => {});
+  check(tag + ' ccp: shows CCP number+key, exact amount, and NO order code / Adresse step', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').count()) === 0 && !/Adresse|رمز الطلب/.test(ctxt), ctxt.slice(0, 80));
+  { await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(cc.id)); await mp.waitForSelector('.drawer', { timeout: 10000 }).catch(() => {});
     const dd = await mp.locator('.drawer').innerText();
-    check(tag + ' merchant drawer shows CCP order code (= buyer code) with copy button', dd.includes(code) && (await mp.locator('.drawer .ccp-code').count()) === 1 && (await mp.locator('.drawer .ccp-code ~ button, .drawer .row:has(.ccp-code) button').count()) >= 1, code);
-    await mp.screenshot({ path: OUT + `m-4c-ccp-code-${tag}.png` }); await noOverflow(mp, tag + ' merchant drawer (ccp)');
+    check(tag + ' merchant drawer has no CCP order-code row', (await mp.locator('.drawer .ccp-code').count()) === 0 && !dd.includes('رمز الطلب (CCP)'));
+    await noOverflow(mp, tag + ' merchant drawer (ccp)');
     await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders'); await mp.waitForSelector('.tbl');
-    check(tag + ' merchant list: small CCP code chip on ccp order row', (await mp.locator('tbody tr', { hasText: 'حقيبة ظهر ' + tag }).first().innerText()).includes(code));
   }
   await cp.screenshot({ path: OUT + `b-7-ccp-${tag}.png`, fullPage: true }); await noOverflow(cp, tag + ' buyer ccp');
   // --- كاميرا داخل الأداة: إطار هدف + إرشاد حي + أخضر عند الضبط + التقاط تلقائي (الفيديو تركيبي؛ لا يُثبت أداء الكاميرا الحقيقية)

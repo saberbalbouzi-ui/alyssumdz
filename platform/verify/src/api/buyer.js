@@ -1,5 +1,5 @@
 import { HttpError, ok } from "../lib/http.js";
-import { jsonParse, localPhone, minorToDzd, randString, sanitizeText } from "../lib/util.js";
+import { jsonParse, localPhone, minorToDzd, sanitizeText } from "../lib/util.js";
 import { loadByToken, transition, transitionFrom, loadOrder } from "../core/orders.js";
 import { assuranceOf } from "../core/states.js";
 import { sys } from "../core/ctx.js";
@@ -8,7 +8,6 @@ import { scoreRisk, otpRequired, riskListHit, observe, gatherSignals } from "../
 import { currentChallenge, answerChallenge } from "../antiscam/challenge.js";
 import { sendOtp, verifyOtp, resendTarget } from "../antiscam/otp.js";
 import { processCcpProof } from "../ccp/engine.js";
-import { DB } from "../lib/db.js";
 
 const PRE = ["CREATED", "IDENTITY_CHECKED", "DEAL_MATCHED"];
 const PUBLIC_REASON = (r) => ({ txid_reused: "proof_already_used", receipt_reused: "proof_already_used", dkim_invalid_for_trusted_domain: "source_unverified" }[r] ?? r ?? null);
@@ -18,7 +17,7 @@ export function payInfo(o) {
   if (!o.method) return null;
   const base = { method: o.method, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), proof_deadline: o.proof_deadline };
   if (o.method === "baridimob") { const r = jsonParse(o.rip_snapshot, {}); return { ...base, rip: r.rip, holder_name: r.holder_name ?? o.holder_name, proof_email: `pay-${o.mail_token}@${process_domain}` }; }
-  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name, code: o.ccp_code };
+  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name };
 }
 let process_domain = "";
 export function buyerRoutes(r, ctx) {
@@ -87,12 +86,9 @@ export function buyerRoutes(r, ctx) {
     if (o.state === "PAYMENT_PENDING") { if (o.method !== method) throw new HttpError(409, "method_locked", "تم اختيار وسيلة أخرى"); return ok({ ...payInfo(o), state: o.state }); }
     if (o.state !== "DEAL_MATCHED") throw new HttpError(403, "deal_not_matched", "لا تُكشف بيانات الدفع قبل مطابقة الصفقة");
     const now = ctx.now(), deadline = method === "baridimob" ? now + (await sys(ctx, "proof_window_min")) * 60 : now + (await sys(ctx, "ccp_window_hours")) * 3600;
-    for (let i = 0; i < 6; i++) {
-      const code = method === "ccp" ? `${randString(1, "ACDEFGHJKMNPRSTUVWXY")}-${String(100 + Math.floor(Math.random() * 900))}`.toUpperCase() : null;
-      try { const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline, ccp_code: code } }); if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); } return ok({ ...payInfo(t.order), state: "PAYMENT_PENDING" }); }
-      catch (e) { if (DB.isUnique(e) && method === "ccp") continue; throw e; }
-    }
-    throw new HttpError(503, "code_unavailable", "تعذر توليد رمز الطلب");
+    const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline } });
+    if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); }
+    return ok({ ...payInfo(t.order), state: "PAYMENT_PENDING" });
   });
   r.post("/v1/pay/:token/ccp-proof", { auth: "public", raw: true }, async (req) => {
     const { o } = await load(req); await ctx.limit("ccp:" + o.id, 6, 3600); if (o.method !== "ccp") throw new HttpError(409, "wrong_method", "هذه الجلسة ليست CCP"); requireState(o, "PAYMENT_PENDING");

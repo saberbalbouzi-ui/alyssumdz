@@ -371,14 +371,13 @@ function payCcp(pay, waiting) {
     h('div', { class: 'card-head' }, h('h2', { text: 'الدفع عبر CCP' }), waiting ? null : h('div', { class: 'center' }, h('div', { class: 'xs muted', text: 'مهلة رفع الوصل' }), cdEl)),
     waiting ? null : h('div', null,
       h('ol', { class: 'how mb' },
-        h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه.'),
-        h('li', null, h('b', { text: 'اطلب من الموظف كتابة رمز الطلب' }), ' الظاهر أدناه في خانة «العنوان / Adresse» عند الدفع، أو اكتبه بخط واضح على الوصل نفسه.'),
-        h('li', null, h('b', { text: 'صوّر الوصل من هنا' }), ' خلال 24 ساعة: ضعه على سطح داكن داخل الإطار بالضبط، فيصبح الإطار أخضر ويلتقط التطبيق الصورة وحده. الطباعة باهتة عادةً فسيُحسَّن تباينها تلقائياً.')),
+        h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه، بعد فتح هذه الصفحة (يجب أن يكون وقت الوصل بعد بدء الطلب).'),
+        h('li', null, h('b', { text: 'صوّر الوصل من هنا' }), ' خلال 24 ساعة: ضعه على سطح داكن داخل الإطار بالضبط، فيصبح الإطار أخضر ويلتقط التطبيق الصورة وحده. الطباعة باهتة عادةً فسيُحسَّن تباينها تلقائياً.'),
+        h('li', null, h('b', { text: 'اجعل الوصل كاملاً' }), ' بحيث يظهر رقم المستفيد والمبلغ والمرجع والتاريخ.')),
       copyRow('رقم CCP', pay.ccp_number, { copyLabel: 'رقم CCP' }),
       copyRow('المفتاح', pay.ccp_key, { copyLabel: 'المفتاح' }),
       pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
       copyRow('المبلغ بالضبط (دج)', Number(pay.amount_dzd).toFixed(2), { copyLabel: 'المبلغ' }),
-      h('div', { class: 'mb' }, h('div', { class: 'small muted center', text: 'رمز الطلب — اكتبه على الوصل' }), h('div', { class: 'order-code', text: pay.code })),
       notice('info', 'info', 'مستوى التحقق من وصل CCP: تُقرأ صورة الوصل آلياً، ولا يتم التحقق من تنفيذ التحويل لدى المصدر.'),
       box, late));
 }
