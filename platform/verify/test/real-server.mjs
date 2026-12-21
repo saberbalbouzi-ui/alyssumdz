@@ -5,7 +5,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeEnv, makeDkimKey, seedMerchant, trustedMail, mailAddr } from "./_harness.mjs";
+import { makeEnv, makeDkimKey, seedMerchant, trustedMail, mailAddr, plainMail, mailHeaders, baridiBody } from "./_harness.mjs";
 import { ingestEmail } from "../src/engine/email.js";
 import { runJobs } from "../src/jobs.js";
 import { createApiKey } from "../src/api/auth.js";
@@ -38,6 +38,8 @@ http.createServer(async (req, res) => {
       if (url.pathname === "/__test/launch") return send({ url: `/merchant/#sso=${await mkAssertion({ sub: j.sub ?? "demo-tenant", name: j.name ?? "متجر النور", status: j.status ?? "active", plan: j.plan === null ? null : planSnap(j.plan ?? {}) })}` });   // ما تفعله المنصة عند «فتح SABYOR Verify»
       if (url.pathname === "/__test/info") return send({ merchant_id: m.id, api_key: apiKey, mail_domain: ctx.cfg.MAIL_DOMAIN });
       if (url.pathname === "/__test/mail") { const o = await ctx.db.one("SELECT * FROM vf_orders WHERE id=?", j.order_id), to = mailAddr(env, o); const raw = await trustedMail(env, key, { to, txid: j.txid ?? "E2E" + Math.random().toString(36).slice(2, 9).toUpperCase(), amountText: j.amountText ?? (o.amount_minor / 100).toFixed(2).replace(".", ",") + " DA", sentAt: env.clock.t }); return send(await ingestEmail(ctx, { to, raw, receivedAtMs: env.clock.t })); }
+      // مراجعة استثنائية حقيقية: بريد BaridiMob بلا توقيع DKIM (توجيه مضمَّن) → source_unverified → REVIEW_REQUIRED
+      if (url.pathname === "/__test/review") { const o = await ctx.db.one("SELECT * FROM vf_orders WHERE id=?", j.order_id), to = mailAddr(env, o), pad = (n) => String(n).padStart(2, "0"), l = new Date(env.clock.t - 60_000 + 3600_000); const body = baridiBody({ txid: j.txid ?? "RV" + Math.random().toString(36).slice(2, 9).toUpperCase(), amountText: (o.amount_minor / 100).toFixed(2).replace(".", ",") + " DA", dateText: `${pad(l.getUTCDate())}/${pad(l.getUTCMonth() + 1)}/${l.getUTCFullYear()} ${pad(l.getUTCHours())}:${pad(l.getUTCMinutes())}:${pad(l.getUTCSeconds())}` }); const raw = plainMail({ headers: mailHeaders({ to, date: new Date(env.clock.t).toUTCString() }), body }); return send(await ingestEmail(ctx, { to, raw, receivedAtMs: env.clock.t })); }
       if (url.pathname === "/__test/advance") { env.clock.t += (j.seconds ?? 60) * 1000; await runJobs(ctx); return send({ ok: true }); }
       if (url.pathname === "/__test/jobs") { await runJobs(ctx); return send({ ok: true }); }
       if (url.pathname === "/__test/otp") return send({ code: env.otpSent.at(-1)?.code ?? null });

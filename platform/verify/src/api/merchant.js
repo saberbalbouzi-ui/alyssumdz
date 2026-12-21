@@ -3,6 +3,7 @@ import { jsonParse, minorToDzd, randString, sanitizeText, sha256Hex, clampInt, r
 import { createOrder, loadOrder, merchantView, transitionFrom, guarded, transition, currentPeriod } from "../core/orders.js";
 import { assuranceOf, STATES } from "../core/states.js";
 import { createApiKey } from "./auth.js";
+import { resolveReview } from "../core/review.js";
 import { setWebhook, rotateWebhookSecret } from "../adapter/outbox.js";
 import { resolveSms } from "../settle/eccp.js";
 import { DB } from "../lib/db.js";
@@ -67,14 +68,8 @@ export function merchantRoutes(r, ctx) {
     if (!t.ok) throw new HttpError(409, "not_cancellable", "لا يمكن إلغاء الطلب في حالته الحالية"); await ctx.audit(req.actor, "payment.cancel", o.id); return ok({ ok: true });
   });
   r.post("/v1/merchant/payments/:id/review", { ...M, limit: { key: "mrev", max: 60, win: 3600 } }, async (req) => {
-    const o = await ownOrder(req), b = req.json(), decision = b.decision, note = sanitizeText(b.note, 300); if (!["approve", "reject"].includes(decision)) throw new HttpError(400, "validation_error", "decision: approve|reject");
-    if (o.state !== "REVIEW_REQUIRED") throw new HttpError(409, "not_in_review", "الطلب ليس قيد المراجعة");
-    if (decision === "reject") { const t = await transitionFrom(ctx, o.id, "REVIEW_REQUIRED", "REJECTED", { reason: "review_rejected", source: "merchant:" + req.actor, detail: { note } }); await ctx.audit(req.actor, "payment.review.reject", o.id, { note }); return ok({ ok: t.ok }); }
-    const last = await ctx.db.one("SELECT evidence FROM vf_proofs WHERE order_id=? ORDER BY id DESC LIMIT 1", o.id), th = jsonParse(last?.evidence, {}).txid_hash ?? (await ctx.h("txid", "manual:" + o.id));
-    const prior = await ctx.db.one("SELECT order_id FROM vf_txids WHERE txid_hash=?", th); if (prior && prior.order_id !== o.id) { await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,original_order_id,merchant_id,detail) VALUES (?,?,?,?,?,?,?)", ctx.now(), "txid_reused_at_review", th, o.id, prior.order_id, o.merchant_id, "{}"); throw new HttpError(409, "txid_reused", "معرّف العملية مستخدم في طلب آخر"); }
-    try { const r2 = await transition(ctx, o, "TRANSFER_CONFIRMED", { reason: "review_approved", source: "merchant:" + req.actor, detail: { note }, set: { confirmed_at: ctx.now(), proof_level: "manual_review", txid_hash: th }, extras: [guarded("INSERT INTO vf_txids (txid_hash,order_id,merchant_id,source,created_at) SELECT ?,?,?,?,? WHERE {GUARD}", th, o.id, o.merchant_id, "manual", ctx.now())] }); if (!r2.ok) throw new HttpError(409, "conflict", "تغيّرت الحالة"); }
-    catch (e) { if (DB.isUnique(e)) throw new HttpError(409, "txid_reused", "معرّف العملية مستخدم في طلب آخر"); throw e; }
-    await ctx.audit(req.actor, "payment.review.approve", o.id, { note }); return ok({ ok: true });
+    const o = await ownOrder(req), b = req.json(), decision = b.decision; if (!["approve", "reject"].includes(decision)) throw new HttpError(400, "validation_error", "decision: approve|reject");
+    return ok(await resolveReview(ctx, o, { decision, note: sanitizeText(b.note, 300), actor: req.actor, via: "merchant" }));
   });
   // ── الأجهزة وإشعارات ECCP (اختيارية) ──
   r.post("/v1/merchant/devices/pairing-code", M, async (req) => {

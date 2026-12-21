@@ -2,7 +2,7 @@
 import {
   h, append, mount, clear, icon, ltr, api, errText, money, moneyMinor, fmtDate, fmtDur, nowSec, countdown, copyRow, copyButton, field, input, select, checkbox,
   notice, loading, empty, busy, table, kv, stateBadge, STATES, STATE_KEYS, assuranceBlock, proofInfo, methodLabel, shortId, stateFilterOptions,
-  openDrawer, confirmBox, promptBox, transitionInfo, reasonText, safeUrl, debounce, pick, toast, unwrapList, ACTIVE_STATES, toSec,
+  openDrawer, confirmBox, promptBox, transitionInfo, reasonText, CHECK_AR, checkDetail, safeUrl, debounce, pick, toast, unwrapList, ACTIVE_STATES, toSec,
 } from '../assets/vf.js';
 
 const CANCELLABLE = ['CREATED', 'IDENTITY_CHECKED', 'DEAL_MATCHED', 'PAYMENT_PENDING'];
@@ -48,7 +48,7 @@ function ordersTable(items, onRow) {
   return table([
     { label: 'الطلب', render: (p) => h('div', null, h('b', { text: p.title || '—' }), h('div', { class: 'xs faint' }, ltr(shortId(p.id)))) },
     { label: 'المبلغ', render: (p) => h('span', { class: 'num' }, ltr(money(p))) },
-    { label: 'الوسيلة', render: (p) => methodLabel(p.method) },
+    { label: 'الوسيلة', render: (p) => (p.ccp_code ? h('span', { class: 'row gap-s' }, methodLabel(p.method), h('span', { class: 'chip mono', dir: 'ltr', title: 'رمز الطلب على وصل CCP', text: p.ccp_code })) : methodLabel(p.method)) },
     { label: 'الحالة', render: (p) => h('div', { class: 'col gap-s' }, stateBadge(p.state)) },
     { label: 'التاريخ', render: (p) => h('span', { class: 'nowrap', text: fmtDate(p.created_at) }) },
   ], items, { onRow });
@@ -109,6 +109,9 @@ export function viewOrders(box, ctx, param) {
 
 const CATEGORY_AR = { electronics: 'إلكترونيات', vehicles: 'مركبات', home: 'أثاث ومنزل', appliances: 'أجهزة منزلية', clothing: 'ملابس وأحذية', beauty: 'تجميل وعناية', food: 'مواد غذائية', realestate: 'عقارات', services: 'خدمات', digital: 'رقمي واشتراكات', education: 'كتب وتعليم', health: 'صحة ومعدات', construction: 'بناء وأدوات', other: 'أخرى' };
 const RISK_AR = { low: 'منخفض', medium: 'متوسط', high: 'مرتفع' };
+function ccpCodeCell(code) {
+  return h('span', { class: 'row gap-s' }, h('b', { class: 'ccp-code mono', dir: 'ltr', text: code }), copyButton(code, 'رمز الطلب'));
+}
 function detailBody(p, ctx, reload) {
   const wrap = h('div', { class: 'col gap-l' });
   const actions = h('div', { class: 'row' });
@@ -140,6 +143,7 @@ function detailBody(p, ctx, reload) {
     h('section', null, h('h3', { text: 'بيانات الطلب' }), kv([
       ['المبلغ الأصلي', h('b', { class: 'num' }, ltr(money(p)))],
       ['وسيلة الدفع', p.method ? methodLabel(p.method) : 'لم تُختر بعد'],
+      p.ccp_code ? ['رمز الطلب (CCP)', ccpCodeCell(p.ccp_code)] : null,
       ['المعرّف', ltr(p.id, 'mono')],
       ['اسم السلعة (للمشتري)', p.buyer_label], ['المرجع الخارجي', p.external_ref ? ltr(p.external_ref) : null], ['الفئة', CATEGORY_AR[p.category] || p.category], ['الوصف', p.description],
       ['هاتف المشتري (آخر رقمين)', p.buyer_phone_last2 ? ltr('••••••••' + p.buyer_phone_last2) : null],
@@ -172,20 +176,18 @@ function smsBlock(p, ctx) {
   return h('section', null, head, h('p', { class: 'small muted', text: !ctx.merchant || !Number(ctx.merchant.sms_layer)
     ? 'هذه الطبقة غير مفعّلة لحسابك. التحقق الأساسي من إثبات التحويل يعمل بدونها.' : 'لم يصل إشعار ECCP لهذا الطلب. هذا لا يؤثر على التحقق الأساسي من إثبات التحويل.' }));
 }
-const CHECK_AR = { image_quality: 'جودة الصورة وقابلية القراءة', order_code: 'ظهور رمز الطلب على الوصل', amount: 'مطابقة المبلغ', beneficiary: 'مطابقة المستفيد', date: 'تاريخ التحويل', tamper_signals: 'سلامة الصورة (لا علامات تعديل)',
-  source: 'أصالة مصدر البريد (DKIM)', dkim: 'توقيع DKIM للبريد', sender: 'المرسل المعتمد', recipient: 'العنوان المستلِم', time: 'وقت التحويل', txid: 'عدم إعادة استخدام المعرّف', rip: 'مطابقة الحساب المستفيد' };
 function checksBlock(checks) {
   if (!checks || !checks.length) return null;
   return h('section', null, h('h3', { text: 'فحوص التحقق' }), h('ul', { class: 'col gap-s list-reset' }, checks.map((c) => {
     const ok = c.ok !== undefined ? c.ok : c.passed;
-    const d = c.detail == null ? null : typeof c.detail === 'object' ? JSON.stringify(c.detail) : String(c.detail);
-    return h('li', { class: 'row' }, h('span', { class: ok ? 'b-confirmed badge' : 'b-rejected badge', text: ok ? 'نجح' : 'لم ينجح' }), h('span', { class: 'grow', text: CHECK_AR[c.id] || c.label || c.id || '—' }), d ? h('span', { class: 'xs faint break' }, ltr(d)) : null);
+    const d = checkDetail(c.detail);
+    return h('li', { class: 'row' }, h('span', { class: ok ? 'b-confirmed badge' : 'b-rejected badge', text: ok ? 'نجح' : 'لم ينجح' }), h('span', { class: 'grow' }, CHECK_AR[c.id] || c.label || c.id || '—', d ? h('span', { class: 'xs faint' }, ' — ' + d) : null));
   })));
 }
 const VERDICT_AR = { confirm: 'مقبول', reject: 'مرفوض', review: 'أُحيل إلى مراجعة', soft_fail: 'غير حاسم: أُعيدت المحاولة', late: 'وصل متأخراً', verified: 'مقبول' };
 function proofsBlock(proofs) {
   if (!proofs || !proofs.length) return null;
-  const K = { transfer_email: 'بريد تحويل موثَّق', ccp_image: 'صورة وصل CCP', email: 'بريد تحويل' };
+  const K = { transfer_email: 'بريد تحويل', ccp_image: 'صورة وصل CCP', email: 'بريد تحويل' };
   return h('section', null, h('h3', { text: 'الإثباتات المستلمة' }), table([
     { label: 'النوع', render: (x) => K[x.kind] || x.kind }, { label: 'وقت الاستلام', render: (x) => fmtDate(x.received_at) },
     { label: 'النتيجة', render: (x) => VERDICT_AR[x.verdict] || x.verdict },

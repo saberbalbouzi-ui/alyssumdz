@@ -34,7 +34,7 @@ const ALLOW: [string, RegExp][] = [
   ["DELETE", /^\/v1\/sources\/\d{1,12}$/],
   ["POST", /^\/v1\/sources\/orders\/\d{1,12}\/imported$/],
   // ماسح المنتجات المربحة: جلب AliExpress المخفّض + سعر السوق الجزائري + التنبيهات (قراءة/إعدادات/فحص يدوي)
-  ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts)$/],
+  ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts|credits)$/],
   ["PUT", /^\/v1\/sourcing\/config$/],
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
@@ -66,6 +66,10 @@ const ALLOW: [string, RegExp][] = [
   ["GET", /^\/v1\/appstore\/apps(\/\d{1,12})?$/],
   ["GET", /^\/v1\/appstore\/apps\/\d{1,12}\/reviews$/],
   ["POST", /^\/v1\/appstore\/apps\/\d{1,12}\/review$/],
+  // SABYOR Verify (تطبيق رسمي داخل Apps): بطاقة التطبيق، كتالوج الباقات والأرصدة، الشراء بـBaridiMob، طلباتي واستحقاقاتي، وفتح الخدمة بـSSO. الـWebhook الموقَّع (/v1/verify/webhook) وكل /admin/verify/* ممنوعة هنا عمداً
+  ["GET", /^\/v1\/verify\/(app|catalog|entitlements)$/],
+  ["GET", /^\/v1\/verify\/orders(\/[A-Za-z0-9._:-]{1,80})?$/],
+  ["POST", /^\/v1\/verify\/(checkout|launch)$/],
   // المنتجات الرقمية: مخزن المفاتيح، الطلبات الرقمية، وإثباتات الدفع اليدوي (BaridiMob/CCP). الرابط العام للتنزيل والمفاتيح العامة لا تمرّ هنا
   ["GET", /^\/v1\/digital\/(keys|orders|assets|wa)$/],
   ["POST", /^\/v1\/digital\/(keys|assets)$/],

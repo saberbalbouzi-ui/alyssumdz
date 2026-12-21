@@ -46,9 +46,10 @@ async function boot() {
     const me = await api('GET', '/me', null, { noAuthEvent: true });
     if (me.apps_url) sessionStorage.setItem(APPS_KEY, me.apps_url);
     if (me.user && me.user.role === 'admin') return launchScreen('هذه الصفحة للتجار. لوحة إدارة المنصة في /admin/.', me);
-    if (!csrf.get()) return launchScreen('انتهت الجلسة. افتح SABYOR Verify من جديد من صفحة SABYOR Apps.', me); // /me does not return a csrf token
+    if (me.csrf) csrf.set(me.csrf); // /me re-issues the (session-derived) csrf token, so a reload or a new tab restores the session from the cookie
+    if (!csrf.get()) return launchScreen('انتهت الجلسة. افتح SABYOR Verify من جديد من صفحة SABYOR Apps.', me);
     return enter(me);
-  } catch { return launchScreen(); }
+  } catch { return launchScreen(); } // 401: no valid session
 }
 // re-launching from SABYOR Apps while this tab is already open only changes the fragment
 window.addEventListener('hashchange', () => { if (/^#sso=/.test(location.hash)) boot(); });

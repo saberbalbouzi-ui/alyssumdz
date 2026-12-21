@@ -1,7 +1,7 @@
 // SABYOR Verify — admin console (role === "admin"). Same-origin session cookie + X-CSRF.
 import {
   h, append, mount, clear, icon, ltr, api, csrf, errText, money, fmtDate, field, input, select, checkbox, notice, loading, empty, busy, table, kv,
-  stateBadge, stateFilterOptions, methodLabel, shortId, openModal, confirmBox, promptBox, toast, unwrapList, pick, toSec, brandMark, $$, moneyMinor, reasonText,
+  stateBadge, stateFilterOptions, methodLabel, shortId, openModal, confirmBox, promptBox, toast, unwrapList, pick, toSec, brandMark, $$, moneyMinor, reasonText, CHECK_AR, checkDetail,
 } from '../assets/vf.js';
 
 const root = document.getElementById('root');
@@ -234,14 +234,48 @@ const opsTable = (items, names) => table([
   { label: 'الحالة', render: (p) => h('div', null, stateBadge(p.state), (p.state === 'REJECTED' || p.state === 'EXPIRED' || p.state === 'REVIEW_REQUIRED') && p.state_reason ? h('div', { class: 'xs faint', text: reasonText(p.state_reason, true) }) : null) }, { label: 'التاريخ', render: (p) => when(p.created_at) },
 ], items);
 
+const FIELD_AR = { amount_minor: 'المبلغ المقروء', ccp_number_found: 'رقم CCP ظاهر في الوصل', ccp_key_ok: 'مفتاح CCP صحيح', code_match: 'مطابقة رمز الطلب', op_ref_tail: 'نهاية مرجع العملية', txid: 'معرّف العملية', txid_tail: 'نهاية معرّف العملية', currency: 'العملة', beneficiary_tail: 'نهاية حساب المستفيد (RIP)', beneficiary_match: 'مطابقة المستفيد', transfer_at: 'وقت التحويل', transfer_date_only: 'التاريخ فقط (بلا وقت)', amount: 'المبلغ', sender: 'المرسل', recipient: 'المستفيد', date: 'تاريخ العملية', rip: 'RIP' };
+const fieldVal = (k, v) => (k === 'amount_minor' && v != null ? moneyMinor(v) : k === 'transfer_at' && Number(v) > 1e9 ? fmtDate(Number(v)) : k === 'currency' && v === 'DZD' ? 'دج' : typeof v === 'boolean' ? (v ? 'نعم' : 'لا') : v == null ? '—' : typeof v === 'object' ? JSON.stringify(v) : k === 'code_match' || k === 'beneficiary_match' ? ({ exact: 'مطابق تماماً', fuzzy: 'تطابق تقريبي', none: 'غير ظاهر' }[v] || String(v)) : String(v));
+function reviewCard(p, names, done) {
+  const pr = p.proof || {};
+  const checks = (pr.evidence && Array.isArray(pr.evidence.checks)) ? pr.evidence.checks : [];
+  const fields = Object.entries(pr.fields || {}).filter(([, v]) => v !== undefined);
+  const reasons = (pr.reasons && pr.reasons.length ? pr.reasons : (p.state_reason ? [p.state_reason] : [])).map((r) => reasonText(r, true));
+  const act = (decision) => {
+    const note = h('textarea', { class: 'textarea', maxlength: '300', rows: '3', 'aria-label': 'ملاحظة القرار' }); const err = ErrBox(); let mod;
+    const ok = h('button', { type: 'button', class: 'btn ' + (decision === 'approve' ? 'primary' : 'danger'), text: decision === 'approve' ? 'تأكيد الاعتماد' : 'تأكيد الرفض' });
+    ok.addEventListener('click', () => busy(ok, async () => {
+      if (note.value.trim().length < 5) return mount(err, notice('err', 'alert', 'اكتب ملاحظة من 5 أحرف على الأقل لتوثيق القرار.'));
+      try { await api('POST', '/admin/review/' + encodeURIComponent(p.id), { decision, note: note.value.trim() }); toast(decision === 'approve' ? 'تم الاعتماد' : 'تم الرفض'); mod.close(); done(); } catch (ex) { showErr(err, ex); }
+    }));
+    mod = openModal(decision === 'approve' ? 'اعتماد العملية يدوياً' : 'رفض العملية', h('div', null,
+      notice(decision === 'approve' ? 'warn' : 'info', 'alert', decision === 'approve' ? 'الاعتماد اليدوي يُسجَّل بمستوى «مراجعة يدوية» وليس «تحقق آلي»، ويُمنح الاستحقاق للتاجر بناءً على قرارك.' : 'سيُرفض الطلب ولن يُؤكَّد التحويل. يُسجَّل القرار والملاحظة في سجل التدقيق.'),
+      h('p', { class: 'small', text: p.title + ' — ' + money(p) }), field('ملاحظة القرار (إلزامية)', note), err,
+      h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', text: 'إلغاء', onclick: () => mod.close() }), ok)));
+  };
+  return h('section', { class: 'card review-card' },
+    h('div', { class: 'row between' }, h('div', null, h('h3', { text: p.title }), h('div', { class: 'small muted' }, 'التاجر: ', h('b', { text: p.merchant_name || mName(names, p.merchant_id) }), ' · ', ltr(shortId(p.id), 'mono'))), stateBadge(p.state)),
+    kv([['المبلغ', ltr(money(p), 'num')], ['الوسيلة', p.method ? methodLabel(p.method) : '—'], p.ccp_code ? ['رمز الطلب (CCP)', h('b', { class: 'ccp-code mono', dir: 'ltr', text: p.ccp_code })] : null,
+      ['وقت الإثبات', pr.received_at ? fmtDate(pr.received_at) : '—'], ['نوع الإثبات', pr.kind ? ({ transfer_email: 'بريد تحويل', email: 'بريد تحويل', ccp_image: 'صورة وصل CCP' }[pr.kind] || pr.kind) : '—'],
+      pr.technical ? ['الحالة الفنية', reasonText(pr.technical, true)] : null]),
+    reasons.length ? h('div', { class: 'mt-s' }, h('h4', { text: 'أسباب الإحالة' }), h('ul', { class: 'list-reset col gap-s' }, reasons.map((r) => h('li', null, h('span', { class: 'badge b-review', text: r }))))) : null,
+    checks.length ? h('div', { class: 'mt-s' }, h('h4', { text: 'الفحوص' }), h('ul', { class: 'list-reset col gap-s' }, checks.map((c) => h('li', { class: 'row' }, h('span', { class: 'badge ' + (c.ok ? 'b-confirmed' : 'b-rejected'), text: c.ok ? 'ناجح' : 'فاشل' }), h('span', { class: 'grow' }, CHECK_AR[c.id] || c.id, c.detail != null && checkDetail(c.detail) ? h('span', { class: 'xs faint' }, ' — ' + checkDetail(c.detail)) : null))))) : null,
+    fields.length ? h('div', { class: 'mt-s' }, h('h4', { text: 'الحقول المستخرجة' }), kv(fields.map(([k, v]) => [FIELD_AR[k] || k, h('span', { class: 'break' }, ltr(fieldVal(k, v)))]))) : null,
+    h('div', { class: 'row end mt' }, h('button', { type: 'button', class: 'btn danger', text: 'رفض', onclick: () => act('reject') }), h('button', { type: 'button', class: 'btn primary', text: 'اعتماد', onclick: () => act('approve') })));
+}
 function review(box) {
-  mount(box, notice('info', 'flag', 'عمليات تعذّر الجزم بها آلياً. يتخذ التاجر قرار الاعتماد أو الرفض من لوحته؛ هذه القائمة للمتابعة والإشراف.'), h('div', { class: 'mt' }));
-  const body = h('div'); box.appendChild(card('قائمة المراجعة الاستثنائية', body));
-  pagedList(body, '/admin/review-queue', (items, names) => table([
-    { label: 'العملية', render: (p) => h('div', null, h('b', { text: p.title }), h('div', { class: 'xs faint' }, ltr(shortId(p.id)))) }, { label: 'التاجر', render: (p) => mName(names, p.merchant_id) },
-    { label: 'المبلغ', render: (p) => ltr(money(p), 'num') }, { label: 'سبب الإحالة', render: (p) => (p.state_reason ? reasonText(p.state_reason, true) : '—') },
-    { label: 'الإثبات', render: (p) => (p.method ? methodLabel(p.method) : '—') }, { label: 'آخر تحديث', render: (p) => when(p.updated_at) },
-  ], items), 'لا توجد حالات قيد المراجعة.');
+  const body = h('div', { class: 'col gap-l' }); const more = h('div', { class: 'pager' }); let items = [], off = 0, names = {};
+  mount(box, notice('info', 'flag', 'عمليات تعذّر الجزم بها آلياً (مثل بريد مُعاد توجيهه دون توقيع، أو وصل CCP غير واضح). راجع الإثبات ثم اعتمد أو ارفض. ', h('b', { text: 'الاعتماد اليدوي يُسجَّل بمستوى «مراجعة يدوية» وليس «تحقق آلي».' })), h('div', { class: 'mt' }), body, more);
+  async function load(app) {
+    if (!app) { mount(body, loading()); items = []; off = 0; }
+    try {
+      names = await merchantNames();
+      const got = unwrapList(await api('GET', '/admin/review-queue?limit=20&offset=' + off)); items = items.concat(got); off += got.length;
+      mount(body, items.length ? items.map((p) => reviewCard(p, names, () => load())) : card('', empty('لا توجد حالات قيد المراجعة.')));
+      mount(more, got.length >= 20 ? h('button', { type: 'button', class: 'btn', text: 'تحميل المزيد', onclick: (e) => busy(e.currentTarget, () => load(true)) }) : null);
+    } catch (e) { showErr(body, e); }
+  }
+  load();
 }
 function reuse(box) {
   const body = h('div'); mount(box, notice('info', 'info', 'محاولات استخدام معرّف عملية أو بريد أو وصل سبق قبوله لطلب آخر.'), h('div', { class: 'mt' }), card('محاولات إعادة استخدام المعرّفات', body));

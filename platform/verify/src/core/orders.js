@@ -109,7 +109,7 @@ export async function expireDue(ctx, limit = 200) {
 
 /** تسلسل العرض: للتاجر (كامل) وللمشتري (محدود، بلا بيانات دفع قبل الكشف) */
 export function merchantView(o) {
-  return { id: o.id, external_ref: o.external_ref, title: o.title, buyer_label: o.buyer_label, category: o.category, description: o.description, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, methods: jsonParse(o.methods, []), method: o.method,
+  return { id: o.id, external_ref: o.external_ref, title: o.title, buyer_label: o.buyer_label, category: o.category, description: o.description, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, methods: jsonParse(o.methods, []), method: o.method, ccp_code: o.ccp_code ?? null, expires_at: o.proof_deadline ?? o.session_expires_at ?? null,
     state: o.state, state_reason: o.state_reason, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), risk_level: o.risk_level, buyer_phone_last2: o.buyer_phone_last2, return_url: o.return_url, metadata: jsonParse(o.metadata, {}),
     txid_hash: o.txid_hash, transfer_at: o.transfer_at, session_expires_at: o.session_expires_at, proof_deadline: o.proof_deadline, created_at: o.created_at, updated_at: o.updated_at, identity_at: o.identity_at, matched_at: o.matched_at, pending_at: o.pending_at, proof_at: o.proof_at, confirmed_at: o.confirmed_at, settled_at: o.settled_at };
 }

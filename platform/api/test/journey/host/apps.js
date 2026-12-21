@@ -1,0 +1,7 @@
+/* مضيف اختبار لصفحة Apps: يمرّر الطلبات إلى /v1 (وكيل الخادم يحقن المفتاح). لا أسرار هنا. */
+async function call(method, path, body) { const r = await fetch(path, { method, headers: { "content-type": "application/json", ...(method === "POST" ? { "idempotency-key": "ui-" + Math.random().toString(36).slice(2) + Date.now() } : {}) }, body: body == null ? undefined : JSON.stringify(body) }); let json = null; try { json = await r.json(); } catch (e) {} return { status: r.status, json }; }
+const card = SabyorVerifyCard.mount(document.getElementById("slot"), { call });
+async function scout() { const r = await call("GET", "/v1/sourcing/credits"); document.getElementById("scout-bal").textContent = r.json.unlimited ? "اشتراك Scout فعّال" : "الرصيد: " + r.json.balance; }
+document.getElementById("scout-scan").addEventListener("click", async () => { const r = await call("POST", "/v1/sourcing/scan", {}); document.getElementById("scout-msg").textContent = r.status === 200 ? "تم المسح" : r.json.error.code; await scout(); });
+document.getElementById("scout-buy").addEventListener("click", async () => { const r = await call("POST", "/v1/verify/checkout", { item_id: "pack-s" }); if (r.status === 201 && r.json.pay_url) window.open(r.json.pay_url, "_blank", "noopener"); else document.getElementById("scout-msg").textContent = r.json.error.code; });
+window.__refresh = async () => { await card.reload(); await scout(); }; scout();

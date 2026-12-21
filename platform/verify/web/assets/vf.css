@@ -357,3 +357,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: .7rem 
 .page-banner { padding: 1rem 1rem 0; }
 @media (min-width: 900px) { .page-banner { padding: 1.25rem 1.75rem 0; } }
 .kv-list { display: grid; gap: .6rem; }
+.ccp-code { font-size: 1.15rem; letter-spacing: .06em; color: var(--c-gold, #e6c25a); unicode-bidi: isolate; }
+
+.guide { margin: 1rem 0; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, rgba(255,255,255,.03)); }
+.guide > summary { cursor: pointer; font-weight: 700; }
+.guide .how { margin-top: .75rem; }

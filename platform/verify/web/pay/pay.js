@@ -1,6 +1,6 @@
 // SABYOR Verify — buyer payment flow. Token lives in memory only (stripped from the URL immediately).
 import {
-  h, mount, icon, ltr, api, errText, money, fmtDate, countdown, copyRow, field, input, notice, loading, busy,
+  h, mount, icon, ltr, api, errText, money, fmtDate, countdown, copyRow, copyButton, field, input, notice, loading, busy,
   safeUrl, stateBadge, assuranceBlock, proofInfo, sha256Hex, loadScript, brandMark, nowSec, reasonText,
 } from '../assets/vf.js';
 
@@ -243,6 +243,8 @@ function viewOtp() {
     });
   });
   show(card(h('h2', { text: 'رمز التحقق' }), h('p', { class: 'muted small', text: 'خطوة حماية إضافية لهذا الطلب.' }), info, sendBtn, codeForm, err));
+  // الخادم يرسل الرمز تلقائياً عند الوصول لهذه الخطوة: لا زر «أرسل» أولاً (كان يعطي 429 otp_too_soon)، بل حقل الرمز مباشرة مع إعادة إرسال بعد المهلة
+  sendBtn.classList.add('hidden'); codeForm.classList.remove('hidden'); mount(info, notice('info', 'phone', 'أرسلنا رمز التحقق برسالة نصية إلى هاتفك. إن لم يصل فيمكنك إعادة الإرسال بعد قليل.')); startCd(60); code.focus();
 }
 
 /* ------------------------------------------------------------ challenge */
@@ -339,8 +341,24 @@ function payBaridi(pay, waiting) {
       copyRow('المبلغ بالضبط (دج)', Number(pay.amount_dzd).toFixed(2), { copyLabel: 'المبلغ' }),
       copyRow('بريد الإثبات المؤقت', pay.proof_email, { copyLabel: 'البريد' }),
       notice('warn', 'alert', 'حوّل المبلغ بالضبط (', ltr(money(pay)), ') ولا تغيّر المبلغ أو الحساب. أي اختلاف يمنع التحقق الآلي.'),
+      proofGuide(pay),
       late));
 }
+
+/** Step-by-step: how to send the BaridiMob receipt e-mail so the bank signature survives. */
+function proofGuide(pay) {
+  const d = h('details', { class: 'guide' },
+    h('summary', { text: 'كيف أرسل الإثبات؟' }),
+    h('ol', { class: 'how' },
+      h('li', null, 'افتح في بريدك رسالة ', h('b', null, '«', ltr('Reçu pour virement'), '»'), ' الواصلة من ', ltr('baridimob@poste.dz'), ' بعد إتمام التحويل.'),
+      h('li', null, 'وجّه الرسالة إلى العنوان المؤقت: ', ltr(pay.proof_email, 'mono'), ' ', copyButton(pay.proof_email, 'العنوان')),
+      h('li', null, h('b', null, 'الأفضل: «', ltr('Transférer en tant que pièce jointe'), '»'), ' (إعادة التوجيه كمرفق، من Gmail على الحاسوب). هذه الطريقة تحفظ توقيع البنك فيتحقق النظام من أصالة الرسالة آلياً.'),
+      h('li', null, 'التوجيه المضمَّن العادي (من تطبيق الجوال) يُغيّر الرسالة فيتعذّر إثبات أصالتها، وقد تُحال عندها إلى ', h('b', { text: 'مراجعة استثنائية' }), ' بدل التأكيد الآلي. لا نَعِد بتأكيد فوري في هذه الحالة.')),
+    h('p', { class: 'xs muted', text: 'لا ترسل لقطة شاشة. يجب أن تكون الرسالة الأصلية نفسها.' }));
+  d.open = true;
+  return d;
+}
+
 
 function payCcp(pay, waiting) {
   const cdEl = h('span', { class: 'countdown' });

@@ -1,4 +1,4 @@
-/* استخراج حقول رسالة تحويل BaridiMob من النص (عربي/فرنسي/إنجليزي) بتسامح مع الاختلافات. تحذير صدق: القواميس مبنية على الحقول
+/* استخراج حقول رسالة تحويل BaridiMob من النص (عربي/فرنسي/إنجليزي) بتسامح مع الاختلافات. صيغة مرجعية حقيقية (لقطة من صاحب المنتج، 2026-12-20): الموضوع «Reçu pour virement» من baridimob@poste.dz، نص عادي بأربعة أسطر فقط: `Montant: 10000.00` / `Target account/card number: <RIP 20 رقماً>` / `Identifiant de la transaction: <12 رقماً>` / `Monnaie de l'Opération: DZD` — **بلا تاريخ في الجسم** (وقت التحويل = ترويسة Date). بقية الصيغ (عربي/إنجليزي/HTML) احتياطية لم تُرَ حقيقية. تحذير صدق: القواميس مبنية على الحقول
    التي حدّدتها المواصفة (Identifiant de la transaction، المبلغ، المستفيد…) ولم تُختبر على رسائل بريد حقيقية من BaridiMob؛ أي اختلاف سيظهر كحالة parse_failed (مراجعة) لا كتأكيد خاطئ. */
 import { normDigits, parseAmountMinor } from "../lib/util.js";
 
@@ -6,8 +6,8 @@ const L = (...a) => a.join("|");
 export const LABELS = {
   txid: L("identifiant\\s+(?:de\\s+la\\s+)?transaction", "id\\s+(?:de\\s+la\\s+)?transaction", "n°\\s*(?:de\\s+)?transaction", "num[eé]ro\\s+(?:de\\s+)?(?:la\\s+)?transaction", "r[eé]f[eé]rence\\s+(?:de\\s+la\\s+)?transaction", "transaction\\s*id", "transaction\\s+reference", "(?:رقم|معرّ?ف|معرف)\\s*(?:ال)?(?:عملية|معاملة|تحويل)"),
   amount: L("montant(?:\\s+(?:de\\s+(?:la\\s+)?transaction|transf[eé]r[eé]|du\\s+virement))?", "amount", "المبلغ(?:\\s+المحول)?", "مبلغ\\s+(?:العملية|التحويل)"),
-  currency: L("devise", "currency", "العملة"),
-  beneficiary: L("(?:compte|rip|carte|n°\\s*de\\s*carte|num[eé]ro\\s+de\\s+carte)\\s+(?:du\\s+)?b[eé]n[eé]ficiaire", "b[eé]n[eé]ficiaire", "destinataire", "compte\\s+destinataire", "carte\\s+destinataire", "beneficiary(?:\\s+account)?", "حساب\\s+المستفيد", "رقم\\s+(?:حساب\\s+)?(?:البطاقة|الحساب)\\s+المستهدف(?:ة)?", "رقم\\s+البطاقة", "المستفيد", "RIP"),
+  currency: L("monnaie(?:\\s+de\\s+l['’]\\s*op[eé]ration)?", "devise(?:\\s+de\\s+l['’]\\s*op[eé]ration)?", "currency", "العملة"),
+  beneficiary: L("target\\s+account(?:\\s*/\\s*card)?(?:\\s+number)?", "account\\s*/\\s*card\\s+number", "(?:compte|rip|carte|n°\\s*de\\s*carte|num[eé]ro\\s+de\\s+carte)\\s+(?:du\\s+)?b[eé]n[eé]ficiaire", "b[eé]n[eé]ficiaire", "destinataire", "compte\\s+destinataire", "carte\\s+destinataire", "beneficiary(?:\\s+account)?", "حساب\\s+المستفيد", "رقم\\s+(?:حساب\\s+)?(?:البطاقة|الحساب)\\s+المستهدف(?:ة)?", "رقم\\s+البطاقة", "المستفيد", "RIP"),
   date: L("date\\s+(?:et\\s+heure\\s+)?(?:de\\s+(?:la\\s+)?(?:transaction|op[eé]ration|virement|transfert))", "date\\s+(?:et\\s+heure)?", "date", "transaction\\s+date", "تاريخ\\s+(?:ال)?(?:عملية|تحويل|معاملة)", "التاريخ"),
 };
 const SEP = "\\s*(?:[:：]|\\||[-–—]{1,2}|\\s)\\s*";
@@ -56,6 +56,6 @@ export function extractTransfer(text) {
   const cu = extractLabeled(t, LABELS.currency, (v) => !!parseCurrency(v)); f.currency = parseCurrency(cu, am) ?? null;
   const be = extractLabeled(t, LABELS.beneficiary, (v) => !!parseMasked(v)); if (be) f.beneficiary = parseMasked(be);
   const dt = extractLabeled(t, LABELS.date, (v) => !!parseDateAlgiers(v)); if (dt) { const p = parseDateAlgiers(dt); f.transfer_at = p.at; f.transfer_date_only = p.dateOnly; }
-  for (const k of ["txid", "amount_minor", "currency", "beneficiary", "transfer_at"]) if (f[k] == null) missing.push(k);
+  for (const k of ["txid", "amount_minor", "currency", "beneficiary"]) if (f[k] == null) missing.push(k);      // وقت التحويل اختياري في الجسم (الرسالة الحقيقية بلا تاريخ): يُشتق من ترويسة Date في المحرك
   return { fields: f, missing, complete: missing.length === 0 };
 }

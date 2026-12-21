@@ -39,10 +39,10 @@ async function createPayment(page, { title, amount, category, label }) {
   await page.getByText('فتح تفاصيل الطلب').click();
   await page.waitForSelector('.drawer .timeline');
   const id = decodeURIComponent(page.url().split('#/orders/')[1] || '');
-  return { link, id };
+  return { link, id, drawerOpen: true };
 }
 async function nextStep(page) {
-  await page.locator('.opt, #otp:visible, button:has-text("أرسل رمز التحقق")').first().waitFor({ timeout: 8000 }).catch(() => {});
+  await page.locator('.opt, #otp:visible').first().waitFor({ timeout: 8000 }).catch(() => {});
   return (await page.locator('.opt').count()) ? 'opt' : 'otp';
 }
 async function buyerIdentity(page, link, phone = rnd('05')) {
@@ -81,7 +81,11 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   check(tag + ' replayed SSO assertion refused -> launch screen with reason', (await replay.page.locator('.notice.warn').innerText()).includes('تعذّر الدخول'), (await replay.page.locator('.notice.warn').innerText()).replace(/\n/g, ' '));
   await replay.ctx.close();
   await mp.reload(); await mp.waitForSelector('.stats, .tbl, .app', { timeout: 8000 });
+  await mp.evaluate(() => sessionStorage.clear()); await mp.reload(); await mp.waitForSelector('.stats, .app', { timeout: 8000 });
+  check(tag + ' reload WITHOUT sessionStorage restores the session via /v1/me csrf', (await mp.locator('.app').count()) === 1 && (await mp.evaluate(() => !!sessionStorage.getItem('vf_csrf'))));
+  { const tab2 = await mp.context().newPage(); await tab2.goto(BASE + '/merchant/'); await tab2.waitForSelector('.app, .auth-card', { timeout: 8000 }); check(tag + ' new tab (same cookie) opens the dashboard directly', (await tab2.locator('.app').count()) === 1); await tab2.close(); }
   const st = await mp.evaluate(() => fetch('/v1/me', { credentials: 'same-origin' }).then((r) => r.status));
+  { const mee = await mp.evaluate(() => fetch('/v1/me', { credentials: 'same-origin' }).then((r) => r.json())); check(tag + ' /v1/me returns csrf', typeof mee.csrf === 'string' && mee.csrf.length > 10); }
   check(tag + ' session survives reload (Secure cookie + sessionStorage csrf on http://127.0.0.1)', st === 200, 'status ' + st);
   const me = await mp.evaluate(() => fetch('/v1/me', { credentials: 'same-origin' }).then((r) => r.json()));
   check(tag + ' /v1/me exposes deployment/apps_url/entitled', me.deployment === 'integrated' && !!me.apps_url && me.merchant && 'entitled' in me.merchant, JSON.stringify({ d: me.deployment, a: me.apps_url, e: me.merchant && me.merchant.entitled }));
@@ -136,6 +140,8 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   const rip = payTxt.match(/\b\d{20}\b/); const mail = payTxt.match(/pay-[a-z0-9]+@[a-z0-9.-]+/i);
   check(tag + ' buyer: pay screen shows RIP, exact amount, temp proof email (@' + info.mail_domain + ')', !!rip && !!mail && mail[0].endsWith('@' + info.mail_domain) && /1[\s,.٬]?500/.test(payTxt), (rip && rip[0]) + ' ' + (mail && mail[0]));
   check(tag + ' buyer: 15-minute countdown visible', /1[0-5]:\d\d|1[0-5]\s*:\s*\d\d|14:|15:00/.test(payTxt) || (await bp.locator('.countdown').count()) > 0);
+  const gd = await bp.locator('details.guide').innerText().catch(() => '');
+  check(tag + ' buyer: "كيف أرسل الإثبات؟" guide (Reçu pour virement, pièce jointe, inline->review, copy button, no instant promise)', gd.includes('كيف أرسل الإثبات؟') && gd.includes('Reçu pour virement') && gd.includes('baridimob@poste.dz') && gd.includes('Transférer en tant que pièce jointe') && gd.includes('مراجعة استثنائية') && !/تأكيد فوري(?! في)/.test(gd.replace('لا نَعِد بتأكيد فوري', '')) && (await bp.locator('details.guide button').count()) >= 1, gd.replace(/\n/g, ' | ').slice(0, 100));
   await bp.screenshot({ path: OUT + `b-4-pay-${tag}.png`, fullPage: true }); await noOverflow(bp, tag + ' buyer pay screen');
   // merchant sees PAYMENT_PENDING
   await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(id)); await mp.waitForSelector('.drawer .timeline');
@@ -189,6 +195,14 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   await cp.locator('.method[data-m=ccp]').click(); await cp.waitForSelector('.order-code', { timeout: 8000 });
   const ctxt = await cp.locator('body').innerText();
   check(tag + ' ccp: shows CCP number+key, exact amount, order code', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').innerText()).trim().length >= 3, (await cp.locator('.order-code').innerText()).trim());
+  { const code = (await cp.locator('.order-code').innerText()).trim();
+    await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(cc.id)); await mp.waitForSelector('.drawer .ccp-code', { timeout: 10000 }).catch(() => {});
+    const dd = await mp.locator('.drawer').innerText();
+    check(tag + ' merchant drawer shows CCP order code (= buyer code) with copy button', dd.includes(code) && (await mp.locator('.drawer .ccp-code').count()) === 1 && (await mp.locator('.drawer .ccp-code ~ button, .drawer .row:has(.ccp-code) button').count()) >= 1, code);
+    await mp.screenshot({ path: OUT + `m-4c-ccp-code-${tag}.png` }); await noOverflow(mp, tag + ' merchant drawer (ccp)');
+    await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders'); await mp.waitForSelector('.tbl');
+    check(tag + ' merchant list: small CCP code chip on ccp order row', (await mp.locator('tbody tr', { hasText: 'حقيبة ظهر ' + tag }).first().innerText()).includes(code));
+  }
   await cp.screenshot({ path: OUT + `b-7-ccp-${tag}.png`, fullPage: true }); await noOverflow(cp, tag + ' buyer ccp');
   const buf = await cp.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1800; const x = c.getContext('2d'); x.fillStyle = '#e8e8e8'; x.fillRect(0, 0, 2400, 1800); x.fillStyle = '#111'; x.font = '90px sans-serif'; x.fillText('CCP 2300.00 DA', 100, 300); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return Array.from(new Uint8Array(await b.arrayBuffer())); });
   await cp.setInputFiles('#ccpfile', { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(buf) });
@@ -215,6 +229,23 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
     await mp.screenshot({ path: OUT + `m-6-${r}-${tag}.png`, fullPage: true }); await noOverflow(mp, tag + ' merchant ' + r);
   }
   await M.ctx.close();
+}
+
+// --- exceptional review: unsigned (inline-forwarded) BaridiMob mail -> REVIEW_REQUIRED
+const reviewOrders = [];
+{
+  console.log('\n=== review setup ===');
+  const { page, ctx } = await newPage(browser, 1280, 800, 'review-setup'); await merchantLogin(page);
+  for (const [k, title] of [['approve', 'ثلاجة صغيرة'], ['reject', 'مكنسة كهربائية']]) {
+    const o = await createPayment(page, { title, amount: k === 'approve' ? '3100' : '2750', category: 'appliances' });
+    const B = await newPage(browser, 1280, 800, 'review-buyer'); await buyerIdentity(B.page, o.link, rnd('05'));
+    await B.page.locator('.opt', { hasText: title }).click(); await B.page.waitForSelector('.method'); await B.page.locator('.method[data-m=baridimob]').click(); await B.page.waitForSelector('.copy-row');
+    const r = await post('/__test/review', { order_id: o.id }); check('review setup: unsigned forwarded mail -> status review (' + k + ')', r.status === 'review', JSON.stringify(r).slice(0, 120));
+    await B.page.waitForSelector('text=مراجعة استثنائية', { timeout: 15000 }).then(() => check('buyer sees "بحاجة إلى مراجعة استثنائية" (' + k + ')', true), () => check('buyer sees "بحاجة إلى مراجعة استثنائية" (' + k + ')', false, ''));
+    if (k === 'approve') { await B.page.screenshot({ path: OUT + 'b-10-review-d.png', fullPage: true }); const bt = await B.page.locator('body').innerText(); check('buyer review screen: no confirmation claim', !bt.includes('تم التحقق من إثبات التحويل وبيانات العملية') && !bt.includes(FORBIDDEN)); }
+    reviewOrders.push({ ...o, title, k }); await B.ctx.close();
+  }
+  await ctx.close();
 }
 
 // --- expired links. NOTE: /__test/advance moves the server clock but /__test/mail stamps mails with the real Date.now(),
@@ -292,6 +323,32 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
     check('admin merchants lists seeded + created merchants', (await page.locator('.tbl tbody tr').count()) >= 2);
     await page.goto(BASE + '/admin/#/payments'); await page.waitForSelector('.tbl');
     check('admin payments shows cross-merchant orders with merchant names', (await page.locator('.tbl tbody tr', { hasText: 'متجر النور' }).count()) >= 1);
+    // exceptional review page (cards, checks/reasons, decisions with mandatory note)
+    await page.goto(BASE + '/admin/#/review'); await page.waitForSelector('.review-card', { timeout: 8000 });
+    check('admin review: one card per review order', (await page.locator('.review-card').count()) >= 2, 'cards=' + await page.locator('.review-card').count());
+    const rc = page.locator('.review-card', { hasText: 'ثلاجة صغيرة' }).first(); const rtxt = await rc.innerText();
+    check('admin review card: merchant name, amount, method, proof time, Arabic reasons (no raw codes), manual-level warning on page', rtxt.includes('متجر النور') && /3[\s,.٬]?100/.test(rtxt) && rtxt.includes('BaridiMob') && rtxt.includes('وقت الإثبات') && /أسباب الإحالة/.test(rtxt) && !/source_unverified|authenticity|transfer_window/.test(rtxt) && (await page.locator('.page').innerText()).includes('مراجعة يدوية'), rtxt.replace(/\n/g, ' | ').slice(0, 200));
+    await page.screenshot({ path: OUT + 'a-4-review-cards-d.png', fullPage: true });
+    await rc.getByRole('button', { name: 'اعتماد' }).click(); await page.waitForSelector('.modal textarea');
+    check('admin review: approve dialog warns about "مراجعة يدوية" level', (await page.locator('.modal').innerText()).includes('مراجعة يدوية'));
+    await page.fill('.modal textarea', 'قصير'); await page.locator('.modal .btn.primary').click(); await page.waitForSelector('.modal .notice.err', { timeout: 4000 }).then(() => check('admin review: note shorter than 5 chars refused (client)', true), () => check('admin review: note shorter than 5 chars refused (client)', false));
+    await page.screenshot({ path: OUT + 'a-4b-review-modal-d.png' });
+    await page.fill('.modal textarea', 'تمت المطابقة مع كشف الحساب البنكي للتاجر'); await page.locator('.modal .btn.primary').click();
+    await page.waitForFunction(() => !document.body.innerText.includes('ثلاجة صغيرة'), null, { timeout: 8000 }).then(() => check('admin review: approved card leaves the queue', true), () => check('admin review: approved card leaves the queue', false));
+    const rc2 = page.locator('.review-card', { hasText: 'مكنسة كهربائية' }).first(); await rc2.getByRole('button', { name: 'رفض' }).click(); await page.waitForSelector('.modal textarea');
+    await page.fill('.modal textarea', 'الإثبات لا يطابق حساب التاجر'); await page.locator('.modal .btn.danger').click();
+    await page.waitForFunction(() => !document.body.innerText.includes('مكنسة كهربائية'), null, { timeout: 8000 }).then(() => check('admin review: rejected card leaves the queue', true), () => check('admin review: rejected card leaves the queue', false));
+    check('admin review: empty state after decisions', (await page.locator('.page').innerText()).includes('لا توجد حالات') || (await page.locator('.review-card').count()) === 0);
+    // merchant side: manual-review wording, never the automatic one
+    { const mctx = await newPage(browser, 1280, 800, 'review-merchant'); await merchantLogin(mctx.page);
+      for (const o of reviewOrders) {
+        await mctx.page.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(o.id)); await mctx.page.waitForSelector('.drawer .timeline'); await mctx.page.waitForTimeout(400);
+        const dt = await mctx.page.locator('.drawer').innerText();
+        if (o.k === 'approve') check('merchant sees manual-review approval (TRANSFER_CONFIRMED, level manual, not automatic)', dt.includes('تم التحقق من إثبات التحويل') && /مراجعة يدوية/.test(dt) && !/بريد تحويل موثَّق/.test(dt), dt.replace(/\n/g, ' | ').slice(0, 220));
+        else check('merchant sees rejected order after admin rejection', /مرفوض/.test(dt), dt.replace(/\n/g, ' | ').slice(0, 120));
+        if (o.k === 'approve') await mctx.page.screenshot({ path: OUT + 'm-4d-review-approved-d.png' });
+      }
+      await mctx.ctx.close(); }
     // integrated deployment: plans are owned by SABYOR billing -> read-only
     await page.goto(BASE + '/admin/#/plans'); await page.waitForSelector('.tbl');
     const pt = await page.locator('.page').innerText();

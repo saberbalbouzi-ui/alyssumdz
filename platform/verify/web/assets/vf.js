@@ -237,14 +237,14 @@ export const PROOF_LEVELS = {
   transfer_email: { label: 'بريد تحويل موثَّق', desc: 'بريد تأكيد التحويل موقَّع (DKIM) وطابقت بياناته الطلب.' },
   receipt_ocr: { label: 'وصل مقروء آلياً', desc: 'تمت قراءة الوصل آلياً ولم يُتحقق من تنفيذ التحويل لدى المصدر.' },
   receipt_read: { label: 'وصل مقروء آلياً', desc: 'تمت قراءة الوصل آلياً ولم يُتحقق من تنفيذ التحويل لدى المصدر.' },
-  manual_review: { label: 'مراجعة استثنائية', desc: 'اعتُمدت العملية بقرار مراجعة استثنائية.' },
-  manual: { label: 'مراجعة استثنائية', desc: 'اعتُمدت العملية بقرار مراجعة استثنائية.' },
+  manual_review: { label: 'مراجعة يدوية', desc: 'اعتُمدت العملية بقرار مراجعة يدوية، وليس بتحقق آلي من أصالة الإثبات.' },
+  manual: { label: 'مراجعة يدوية', desc: 'اعتُمدت العملية بقرار مراجعة يدوية، وليس بتحقق آلي من أصالة الإثبات.' },
 };
 export const proofInfo = (l) => PROOF_LEVELS[l] || null;
 export const ASSURANCE = {
   transfer_verified: { label: 'إثبات التحويل موثَّق ومطابق لبيانات الطلب', cls: 'a-confirmed', ic: 'shield-check' },
   receipt_read: { label: 'تمت قراءة الوصل آلياً', cls: 'a-review', ic: 'file' },
-  manual: { label: 'اعتُمد بمراجعة استثنائية', cls: 'a-review', ic: 'flag' },
+  manual: { label: 'اعتُمد بمراجعة يدوية', cls: 'a-review', ic: 'flag' },
   settlement_verified: { label: 'طبقة إضافية: تأكيد وصول المبلغ (إشعار ECCP)', cls: 'a-settled', ic: 'spark' },
 };
 /** Assurance block: base proof + (separately) the optional settlement layer. */
@@ -346,7 +346,9 @@ export function table(cols, rows, opts = {}) {
 }
 export function kv(pairs) {
   const dl = h('dl', { class: 'kv' });
-  for (const [k, v] of pairs) {
+  for (const pair of pairs) {
+    if (!pair) continue;
+    const [k, v] = pair;
     if (v === undefined || v === null || v === '') continue;
     dl.appendChild(h('dt', { text: k }));
     dl.appendChild(h('dd', null, v));
@@ -481,3 +483,14 @@ export function transitionInfo(e) {
 }
 /** epoch value that may be seconds or milliseconds -> seconds */
 export const toSec = (v) => (v == null ? null : Number(v) > 1e11 ? Number(v) / 1000 : Number(v));
+
+export const CHECK_AR = { image_quality: 'جودة الصورة وقابلية القراءة', order_code: 'ظهور رمز الطلب على الوصل', amount: 'مطابقة المبلغ', beneficiary: 'مطابقة المستفيد', date: 'تاريخ التحويل', tamper_signals: 'سلامة الصورة (لا علامات تعديل)',
+  authenticity: 'أصالة مصدر الإثبات (توقيع البنك)', parsed: 'قراءة بيانات الإثبات', currency: 'العملة', txid_present: 'وجود معرّف العملية', transfer_window: 'وقت التحويل ضمن المدة المسموحة', proof_deadline: 'وصول الإثبات ضمن المهلة', source: 'أصالة مصدر البريد (DKIM)', dkim: 'توقيع DKIM للبريد', sender: 'المرسل المعتمد', recipient: 'العنوان المستلِم', time: 'وقت التحويل', txid: 'عدم إعادة استخدام المعرّف', rip: 'مطابقة الحساب المستفيد' };
+
+const DETAIL_AR = { equal: 'مساوٍ للمطلوب', exact: 'مطابق تماماً', fuzzy: 'تطابق تقريبي', none: 'غير ظاهر', ok: 'سليم', on_time: 'في الوقت', late: 'متأخر', DZD: 'دج', less: 'أقل من المطلوب', greater: 'أكبر من المطلوب' };
+/** Human text for a check's `detail` value (string or small object). */
+export function checkDetail(d) {
+  if (d == null || d === '') return '';
+  if (typeof d === 'object') { if (d.forged === false) return 'لا علامات تزوير'; if (d.forged === true) return 'علامات تزوير'; return Object.entries(d).map(([k, x]) => k + ': ' + x).join(' · '); }
+  return DETAIL_AR[String(d)] || String(d);
+}

@@ -158,15 +158,25 @@ export const verify = {
     ctx.verifyInternal = { grant, poll, ensureRemote, syncTenant, planOf, snapshotOf: snapshot, hashOf: snapHash };
     /* ───────── خدمة الاستحقاقات للوحدات الأخرى (استثناء موثّق كـctx.wallet) ───────── */
     ctx.entitlements = {
-      /** يخصم وحدات من أرصدة المستأجر الصالحة (الأقدم انتهاءً أولاً) ذرّياً؛ يرجع false إن لم يكفِ الرصيد. */
+      /** يخصم وحدات من أرصدة المستأجر الصالحة (الأقدم انتهاءً أولاً). كل خصم شرطي (units_left>=); عند أي فشل وسط الطريق يُعاد ما خُصم فلا خصم جزئي. يرجع false إن لم يكفِ الرصيد. */
       async consume(tid, kind, n = 1) {
         n = Math.floor(+n); if (!(n >= 1) || !["scout_credits", "scout_pack"].includes(kind)) return false; const now = ctx.nowS();
         const rows = await db.all("SELECT id,units_left FROM pv_entitlements WHERE tenant_id=? AND kind IN ('scout_credits','scout_pack') AND units_left>0 AND (expires_at IS NULL OR expires_at>?) ORDER BY COALESCE(expires_at, 9e15), id", tid, now);
-        if (rows.reduce((a, x) => a + x.units_left, 0) < n) return false; let left = n;
-        for (const x of rows) { if (!left) break; const take = Math.min(x.units_left, left), c = await db.run("UPDATE pv_entitlements SET units_left=units_left-? WHERE id=? AND units_left>=?", take, x.id, take); if (!c.changes) return false; left -= take; }
-        return left === 0;
+        if (rows.reduce((a2, x) => a2 + x.units_left, 0) < n) return false; let left = n; const taken = [];
+        for (const x of rows) { if (!left) break; const take = Math.min(x.units_left, left), c = await db.run("UPDATE pv_entitlements SET units_left=units_left-? WHERE id=? AND units_left>=?", take, x.id, take); if (c.changes) { taken.push([x.id, take]); left -= take; } }
+        if (left > 0) { for (const [id, take] of taken) await db.run("UPDATE pv_entitlements SET units_left=units_left+? WHERE id=?", take, id); return false; }
+        return true;
       },
-      async active(tid, kind) { return !!(await db.val("SELECT 1 FROM pv_entitlements WHERE tenant_id=? AND kind=? AND (expires_at IS NULL OR expires_at>?) LIMIT 1", tid, kind, ctx.nowS())); },
+      /** رصيد Scout الصالح الآن (مجموع الوحدات غير المنتهية) */
+      async balance(tid) { return +(await db.val("SELECT COALESCE(SUM(units_left),0) FROM pv_entitlements WHERE tenant_id=? AND kind IN ('scout_credits','scout_pack') AND units_left>0 AND (expires_at IS NULL OR expires_at>?)", tid, ctx.nowS())) || 0; },
+      /** يعيد وحدات خُصمت لعملية فشلت (مرجع فريد: لا يُعاد مرتين). تُسجَّل كاستحقاق برصيد بلا انتهاء ومرجع refund:<ref> ويظهر في السجل المالي. */
+      async refund(tid, n, ref) {
+        n = Math.floor(+n); if (!(n >= 1) || !/^[A-Za-z0-9:_-]{6,80}$/.test(String(ref))) return false;
+        const c = await db.run("INSERT OR IGNORE INTO pv_entitlements (order_id,tenant_id,kind,plan,units_total,units_left,expires_at,created_at) VALUES (?,?,?,?,?,?,NULL,?)", "refund:" + ref, tid, "scout_credits", null, n, n, ctx.nowS());
+        if (c.changes) await fin(tid, "refund:" + ref, "scout_refund", n); return !!c.changes;
+      },
+      /** active: بلا options = أي استحقاق من النوع؛ {scoutOnly:true} للاشتراك يستثني باقات verify_* (اشتراك Scout وحده يُعفي من الخصم) */
+      async active(tid, kind, o = {}) { return !!(await db.val(`SELECT 1 FROM pv_entitlements WHERE tenant_id=? AND kind=? ${o.scoutOnly ? "AND COALESCE(plan,'') NOT LIKE 'verify%'" : ""} AND (expires_at IS NULL OR expires_at>?) LIMIT 1`, tid, kind, ctx.nowS())); },
     };
 
     /* ───────── واجهة المستأجر ───────── */

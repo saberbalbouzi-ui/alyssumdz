@@ -13,8 +13,14 @@
 ## ضمانات
 السعر والمنح من الكتالوج فقط · المستأجر من الطلب المخزَّن لا من الحمولة · تطابق payment_id والمبلغ والعملة · توقيع `t=,v1=` ونافذة 300 ث · dedupe بـevt id · منح واحد لكل طلب (UNIQUE + claim ذرّي) · إعادة محاولة تلقائية بـbackoff (10 محاولات) ثم يدوياً من الإدارة · استعلام احتياطي بالـcron إن لم يصل Webhook · إثبات `receipt_ocr` يُحجز لموافقة الإدارة ما لم تُضبط الأمور على قبوله.
 
-## نقطة الإنفاذ في Product Scout
-المنح يعمل ويُكشف عبر `ctx.entitlements.consume(tid, kind, n)` و`active(tid, kind)`. **ربط الاستهلاك داخل `sourcing.js` لم يُنفَّذ عمداً** (قرار منتج: ما الذي يُحجب دون رصيد/اشتراك).
+## نقطة الإنفاذ في Product Scout (منفَّذة، مُعطَّلة افتراضياً)
+`ctx.entitlements`: `consume(tid, kind, n)` (خصم ذرّي من الأقدم انتهاءً، بلا خصم جزئي) · `balance(tid)` · `refund(tid, n, ref)` (مرجع فريد، يُسجَّل في `pv_fin_log`) · `active(tid, kind, {scoutOnly})`.
+في `sourcing.js`: `POST /v1/sourcing/scan` تكلفتها 5 و`/check` تكلفتها 1 (`SCOUT_COST_SCAN/CHECK`)، و`GET /v1/sourcing/credits`. الخصم **يعمل فقط عند `SCOUT_ENFORCE=1`** (الافتراضي مُعطَّل فلا يتأثر المستأجرون الحاليون)، ولا يمسّ مفاتيح الاختبار. عند النفاد: `402 credits_required`؛ عند فشل الجلب/الفحص يُعاد الرصيد. اشتراك Scout فعّال يُعفي من الخصم، أما اشتراك `verify_*` فلا يُعفي. لا محفظة ولا نظام اشتراك موازٍ: الرصيد هو صفوف `pv_entitlements` نفسها.
+
+## بطاقة Apps وبوابة الوكيل
+- ودجت قابلة للتضمين خارج اللوحة المجمّدة: `platform/verify/web/apps-card/` (`SabyorVerifyCard.mount(el, {call})`؛ المضيف يملك المصادقة، والودجت بلا أسرار وتُدرج النصوص بـ`textContent`). تستعمل `GET /v1/verify/app` و`POST /v1/verify/launch` و`POST /v1/verify/checkout` فقط.
+- `platform-proxy` يسمح الآن بـ`GET /v1/verify/(app|catalog|entitlements|orders[/id])` و`POST /v1/verify/(checkout|launch)` و`GET /v1/sourcing/credits`. **`/v1/verify/webhook` و`/admin/verify/*` ممنوعان عمداً**. لم تُنشر الدالة.
+- **تركيب الودجت داخل صفحة SABYOR Apps/اللوحة نفسها يحتاج رفع التجميد (قرار صاحب المتجر)**؛ لم أعدّل أي ملف مجمّد.
 
 ## ما لم يُنفَّذ في واجهات المنصة
 واجهة SABYOR Apps/لوحة التحكم الحالية في هذا المستودع **مجمّدة** (قرار صاحب المتجر)، ولم أعدّلها. المنصة تكشف البطاقة والحالة والفتح عبر API (`first_party`, `/v1/verify/app`, `/v1/verify/launch`)؛ رسم البطاقة وزر «افتح» في صفحة SABYOR Apps نفسها يحتاجان تعديلاً هناك.

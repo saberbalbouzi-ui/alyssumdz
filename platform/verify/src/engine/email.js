@@ -85,6 +85,7 @@ export async function ingestEmail(ctx, { to, raw, receivedAtMs = ctx.nowMs() }) 
     if (!best || score > best.score) best = { ...c, source, ex, score };
   }
   const dateHdr = hget(best.parsed.headers, "date"), dateS = dateHdr && Number.isFinite(Date.parse(dateHdr)) ? nowS(Date.parse(dateHdr)) : null;
+  if (best.ex.fields.transfer_at == null) { if (dateS != null) { best.ex.fields.transfer_at = dateS; best.ex.fields.transfer_time_source = "header_date"; } else best.ex.missing.push("transfer_at"); }      // رسالة BaridiMob الحقيقية بلا تاريخ في الجسم: وقت التحويل = ترويسة Date
   const evidence = { via: best.via, source: best.source, subject: decodeWords(hget(best.parsed.headers, "subject")).slice(0, 120), date: dateS };
   // — حالة الطلب —
   const lateReopen = order.state === "EXPIRED" && order.state_reason === "proof_window_elapsed" && order.method === "baridimob";

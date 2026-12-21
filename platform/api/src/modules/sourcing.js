@@ -1,5 +1,5 @@
 import { HttpError, ok } from "../core.js";
-import { hmacHex } from "../util.js";
+import { hmacHex, randHex } from "../util.js";
 
 /**
  * ماسح المنتجات المربحة: (1) يجلب يومياً من AliExpress Affiliate API منتجات عليها تخفيض وتقييم عالٍ، (2) يبحث عن اسم كل منتج في سوق
@@ -204,6 +204,19 @@ export const sourcing = {
   id: "sourcing",
   async routes(r, ctx) {
     const db = ctx.db;
+    /* ───────── استهلاك Product Scout من الرصيد المركزي (استحقاقات SABYOR Verify/Apps) ─────────
+     * لا محفظة ولا نظام اشتراك هنا: الخصم عبر ctx.entitlements فقط، ويُفعَّل بالإعداد SCOUT_ENFORCE=1 (مُعطَّل افتراضياً فلا يتأثر المستأجرون الحاليون).
+     * اشتراك Scout فعّال يُعفي من الخصم. كل عملية فاشلة تُعيد الرصيد بمرجع فريد. */
+    const COST = { scan: () => +ctx.config?.SCOUT_COST_SCAN || 5, check: () => +ctx.config?.SCOUT_COST_CHECK || 1 };
+    const enforced = () => String(ctx.config?.SCOUT_ENFORCE ?? "") === "1" && !!ctx.entitlements;
+    async function spend(req, kind) {
+      if (!enforced() || req.mode !== "live") return null; const tid = req.tenant.id, cost = COST[kind]();
+      if (await ctx.entitlements.active(tid, "subscription", { scoutOnly: true })) return null;
+      if (!(await ctx.entitlements.consume(tid, "scout_credits", cost))) throw new HttpError(402, "credits_required", "رصيد Product Scout غير كافٍ؛ اشترِ رصيداً أو باقة من SABYOR Apps", { cost, balance: await ctx.entitlements.balance(tid) });
+      return { tid, cost, ref: `${kind}-${tid}-${randHex(8)}` };
+    }
+    const giveBack = (sp) => (sp ? ctx.entitlements.refund(sp.tid, sp.cost, sp.ref) : null);
+    r.get("/v1/sourcing/credits", { scope: "sourcing:read", summary: "رصيد Product Scout المركزي وتكلفة العمليات وهل الخصم مفعّل" }, async (req) => ok({ enforced: enforced(), balance: ctx.entitlements ? await ctx.entitlements.balance(req.tenant.id) : 0, unlimited: ctx.entitlements ? await ctx.entitlements.active(req.tenant.id, "subscription", { scoutOnly: true }) : false, cost: { scan: COST.scan(), check: COST.check() } }));
     r.get("/v1/sourcing/status", { scope: "sourcing:read", summary: "حالة الخدمة: هل مفاتيح AliExpress مضبوطة، آخر جلب، عدد المنتجات وما ينتظر فحص السوق" }, async (req) => {
       const c = await cfgOf(db, req.tenant.id), run = await db.one("SELECT * FROM sc_runs ORDER BY at DESC LIMIT 1");
       const n = (await db.one("SELECT COUNT(*) n FROM sc_items")).n, pend = (await db.one("SELECT COUNT(*) n FROM sc_items i LEFT JOIN sc_market m ON m.qkey=i.qkey WHERE m.qkey IS NULL")).n;
@@ -228,7 +241,8 @@ export const sourcing = {
     r.post("/v1/sourcing/scan", { scope: "sourcing:write", limit: { key: "scscan", max: 3, win: 3600 }, summary: "جلب فوري من AliExpress (يتطلب مفاتيح مضبوطة في الخادم)" }, async (req) => {
       if (!configured(ctx)) throw new HttpError(503, "provider_not_configured", "جلب AliExpress غير مفعّل بعد على الخادم");
       if (req.mode !== "live") return ok({ ok: true, sandbox: true });
-      const c = await cfgOf(db, req.tenant.id), res = await scanAli(ctx, c.keywords);
+      const sp = await spend(req, "scan"); let res; try { const c = await cfgOf(db, req.tenant.id); res = await scanAli(ctx, c.keywords); } catch (e) { await giveBack(sp); throw e; }
+      if (res.error) await giveBack(sp);      // لا خصم على جلب فاشل
       await db.run("INSERT OR REPLACE INTO sc_runs (day,ok,n,err,at,tries) VALUES (?,?,?,?,?,COALESCE((SELECT tries FROM sc_runs WHERE day=?),0))", dayOf(ctx), res.error ? 0 : 1, res.added, res.error, ctx.nowS(), dayOf(ctx));
       return ok({ ok: !res.error, ...res });
     });
@@ -236,7 +250,7 @@ export const sourcing = {
       const b = req.json() ?? {}, q = String(b.q ?? "").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
       if (q.length < 2) throw new HttpError(400, "validation_error", "كلمات البحث قصيرة");
       if (req.mode !== "live") return ok({ ok: true, sandbox: true });
-      const m = await checkMarket(ctx, q); let alerts = 0;
+      const sp = await spend(req, "check"); let m; try { m = await checkMarket(ctx, q); } catch (e) { await giveBack(sp); throw e; } let alerts = 0;
       if (b.pid) { const it = await db.one("SELECT pid FROM sc_items WHERE pid=?", String(b.pid).replace(/\D/g, "")); if (it) { await db.run("UPDATE sc_items SET q=?, qkey=? WHERE pid=?", q, qkeyOf(q), it.pid); alerts = await raiseAlerts(ctx, it.pid); } }
       return ok({ ok: true, market: m, alerts });
     });

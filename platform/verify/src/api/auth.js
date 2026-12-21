@@ -6,8 +6,10 @@ const COOKIE = "vf_sid", SESSION_TTL = 12 * 3600;
 const EMAIL_RE = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[^\s@<>]{2,24}$/;
 const originOf = (u) => { try { return new URL(u).origin; } catch { return ""; } };
 
+/** رمز CSRF مشتق من معرّف الجلسة (HMAC): يمكن إعادة إصداره من /v1/me لتبويب جديد/إعادة تحميل دون تخزين ولا تدوير يكسر تبويباً آخر. لا يقرؤه موقع آخر (SameSite=Strict + لا CORS). */
+export const csrfOf = async (ctx, sid) => (await ctx.h("csrfv", sid)).slice(0, 40);
 export async function createSession(ctx, user, ip) {
-  const sid = randToken(32), csrf = randToken(24), now = ctx.now();
+  const sid = randToken(32), csrf = await csrfOf(ctx, sid), now = ctx.now();
   await ctx.db.run("INSERT INTO vf_sessions (sid_hash,user_id,csrf_hash,created_at,expires_at,ip_hash) VALUES (?,?,?,?,?,?)", await ctx.h("sid", sid), user.id, await ctx.h("csrf", csrf), now, now + SESSION_TTL, ip ? await ctx.h("ip", ip) : null);
   return { sid, csrf, cookie: `${COOKIE}=${sid}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_TTL}` };
 }
@@ -61,7 +63,7 @@ export function authRoutes(r, ctx) {
     return ok({ csrf: s.csrf, ...(await meView(ctx, user)) }, 200, { "set-cookie": s.cookie });
   });
   r.post("/v1/auth/logout", { auth: "session" }, async (req) => { await ctx.db.run("DELETE FROM vf_sessions WHERE sid_hash=?", req.session.sid_hash); return ok({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` }); });
-  r.get("/v1/me", { auth: "session" }, async (req) => ok(await meView(ctx, req.user)));
+  r.get("/v1/me", { auth: "session" }, async (req) => { const sid = parseCookies(req.headers.cookie)[COOKIE]; return ok({ csrf: await csrfOf(ctx, sid), ...(await meView(ctx, req.user)) }); });
   /* الوضع A: تأكيد هوية SABYOR الموقَّع (HMAC) — مرة واحدة (jti)، صلاحية قصيرة، aud ثابتة. الحساب يُنشأ آلياً عند أول دخول بلا تسجيل جديد. */
   r.post("/v1/auth/sso", { auth: "public" }, async (req) => {
     if (!ctx.cfg.SSO_SECRET) throw new HttpError(503, "sso_disabled", "الدخول الموحّد غير مفعّل"); await ctx.limit("sso:" + req.ip, 30, 600);

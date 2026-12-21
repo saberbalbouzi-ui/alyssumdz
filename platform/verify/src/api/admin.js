@@ -2,7 +2,8 @@ import { HttpError, ok } from "../lib/http.js";
 import { clampInt, jsonParse, minorToDzd, sanitizeText, hashPassword } from "../lib/util.js";
 import { SYSTEM_DEFAULTS } from "../core/ctx.js";
 import { STATES } from "../core/states.js";
-import { merchantView } from "../core/orders.js";
+import { merchantView, loadOrder } from "../core/orders.js";
+import { resolveReview } from "../core/review.js";
 
 const SETTABLE_SYS = { trusted_sender_domains: (v) => (Array.isArray(v) ? v.map((x) => String(x).toLowerCase().trim()).filter((x) => /^[a-z0-9.-]{3,100}$/.test(x)).slice(0, 30) : null),
   accept_upstream_auth: (v) => !!v, upstream_authserv_id: (v) => String(v ?? "").slice(0, 100), proof_window_min: (v) => clampInt(v, 15, 5, 120), ccp_window_hours: (v) => clampInt(v, 24, 1, 168), late_grace_min: (v) => clampInt(v, 30, 0, 240),
@@ -31,7 +32,16 @@ export function adminRoutes(r, ctx) {
     await ctx.audit(req.actor, "admin.merchant.update", id, b); return ok({ ok: true });
   });
   r.get("/v1/admin/payments", A, async (req) => { const { lim, off } = page(req), st = STATES.includes(req.query.state) ? req.query.state : null; return ok({ items: (await ctx.db.all(`SELECT * FROM vf_orders ${st ? "WHERE state=?" : ""} ORDER BY created_at DESC LIMIT ? OFFSET ?`, ...(st ? [st] : []), lim, off)).map((o) => ({ ...merchantView(o), merchant_id: o.merchant_id })) }); });
-  r.get("/v1/admin/review-queue", A, async (req) => { const { lim, off } = page(req); return ok({ items: (await ctx.db.all("SELECT * FROM vf_orders WHERE state='REVIEW_REQUIRED' ORDER BY updated_at LIMIT ? OFFSET ?", lim, off)).map((o) => ({ ...merchantView(o), merchant_id: o.merchant_id })) }); });
+  /** طابور المراجعة الاستثنائية: كل عنصر مع آخر إثبات (الحقول المستخرجة والفحوص والسبب التقني) ليقرّر المشغّل بدليل لا بتخمين. أصل الصورة لا يُعاد هنا (يُحفظ بمفتاح خاص ويُحذف بسياسة الاحتفاظ). */
+  r.get("/v1/admin/review-queue", A, async (req) => { const { lim, off } = page(req); const rows = await ctx.db.all("SELECT * FROM vf_orders WHERE state='REVIEW_REQUIRED' ORDER BY updated_at LIMIT ? OFFSET ?", lim, off), items = [];
+    for (const o of rows) { const p = await ctx.db.one("SELECT kind,verdict,technical_status,reasons,fields,evidence,received_at FROM vf_proofs WHERE order_id=? ORDER BY id DESC LIMIT 1", o.id), m = await ctx.db.one("SELECT name FROM vf_merchants WHERE id=?", o.merchant_id);
+      items.push({ ...merchantView(o), merchant_id: o.merchant_id, merchant_name: m?.name ?? null, proof: p && { kind: p.kind, verdict: p.verdict, technical: p.technical_status, reasons: jsonParse(p.reasons, []), fields: jsonParse(p.fields, {}), evidence: jsonParse(p.evidence, {}), received_at: p.received_at } }); }
+    return ok({ items }); });
+  r.post("/v1/admin/review/:id", { ...A, limit: { key: "arev", max: 120, win: 3600 } }, async (req) => {
+    const b = req.json(), decision = b.decision, note = sanitizeText(b.note, 300); if (!["approve", "reject"].includes(decision)) throw new HttpError(400, "validation_error", "decision: approve|reject"); if (note.length < 5) throw new HttpError(400, "validation_error", "الملاحظة مطلوبة (5 أحرف فأكثر) لتوثيق القرار");
+    const o = await ctx.db.one("SELECT * FROM vf_orders WHERE id=?", String(req.params.id)); if (!o) throw new HttpError(404, "not_found", "غير موجود");
+    return ok(await resolveReview(ctx, await loadOrder(ctx, o.id), { decision, note, actor: req.actor, via: "admin" }));
+  });
   r.get("/v1/admin/reuse-attempts", A, async (req) => { const { lim, off } = page(req); return ok({ items: await ctx.db.all("SELECT * FROM vf_reuse_attempts ORDER BY id DESC LIMIT ? OFFSET ?", lim, off) }); });
   r.get("/v1/admin/fraud-events", A, async (req) => { const { lim, off } = page(req); return ok({ items: (await ctx.db.all("SELECT * FROM vf_fraud_events ORDER BY id DESC LIMIT ? OFFSET ?", lim, off)).map((e) => ({ ...e, detail: jsonParse(e.detail, {}) })) }); });
   // — قائمة المخاطر: كل إدخال بمصدر وتاريخ وانتهاء ومسار اعتراض —
