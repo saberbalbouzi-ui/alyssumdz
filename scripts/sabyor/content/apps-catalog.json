@@ -1,0 +1,10 @@
+{
+ "_": "كتالوج SABYOR APPS — المصدر الوحيد لقائمة التطبيقات (لغة محايدة). نصوص كل تطبيق (الاسم والوصف) في content/apps.json تحت apps.items.<id> بثلاث لغات. أسماء التطبيقات وحالاتها قابلة للتغيير حسب منتجات SABYOR: عدّل هذا الملف وapps.json ثم شغّل build.py. status: available | soon | beta. page: صفحة تفاصيل مبنية (id في pages.json) أو href نسبي من جذر الموقع لصفحة موجودة. tone: لون الأيقونة. لا أسعار ولا تقييمات ولا أرقام مستخدمين هنا إلا حين تُؤكَّد.",
+ "categories": ["research", "ecom", "design", "marketing", "seo", "ai", "dev"],
+ "apps": [
+  {"id": "product-scout", "cat": "research", "icon": "bag", "tone": "orange", "status": "available", "featured": true, "page": "apps_scout"},
+  {"id": "order-form", "cat": "ecom", "icon": "form", "tone": "pink", "status": "available", "featured": true, "href": "ecommerce#order"},
+  {"id": "image-studio", "cat": "design", "icon": "image", "tone": "teal", "status": "available", "featured": true, "href": "ecommerce#tools"},
+  {"id": "ai-content", "cat": "ai", "icon": "ai", "tone": "purple", "status": "soon", "featured": true}
+ ]
+}

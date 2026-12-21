@@ -48,6 +48,8 @@ def rel(lang, page=None):
 
 def _own_meta(c, page):
     """بيانات SEO الخاصة بصفحة غير الرئيسية (content[<id>].meta)، وإلا بيانات الرئيسية."""
+    if page and page.get("apps") and "apps" in c:               # SABYOR APPS: بيانات SEO من content/apps.json
+        m = dict(c["meta"]); m.update(c["apps"]["pages"][page["apps"]]["meta"]); return m
     if page and page.get("path", "").strip("/"):
         k = {"ecommerce": "ecom"}.get(page["id"], page["id"])
         if k in c and "meta" in c[k]:
@@ -87,7 +89,7 @@ def head(c, lang, ver, page=None):
 <meta name="description" content="{esc(d)}">
 <link rel="canonical" href="{page_url(lang, page)}">
 {alts}
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{"index,follow,max-image-preview:large" if not page or page.get("indexable", True) else "noindex,follow"}">
 {FRAME_CSP if page and page.get("id") == "ecommerce" else ""}<meta name="theme-color" content="#090b0a">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="{c["locale"]}">
