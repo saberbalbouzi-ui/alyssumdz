@@ -168,9 +168,10 @@ export const appstore = {
     /** تقييم ووسم «مميّز» وتوثيق النطاق لكل تطبيق (جداول app_reviews/app_flags) */
     const metaOf = async (id) => { const rt = await db.one("SELECT AVG(stars) avg, COUNT(*) n FROM app_reviews WHERE app_id=?", id), fl = await db.one("SELECT featured, domain_host FROM app_flags WHERE app_id=?", id);
       return { rating: rt && rt.n ? Math.round(rt.avg * 10) / 10 : null, rating_count: rt ? rt.n : 0, featured: !!(fl && fl.featured), domain_host: fl ? fl.domain_host : null }; };
-    r.get("/v1/appstore/apps", { scope: "appstore:read", summary: "التطبيقات المعتمدة في المتجر (المميّزة أولاً)" }, async () => {
+    r.get("/v1/appstore/apps", { scope: "appstore:read", summary: "التطبيقات المعتمدة في المتجر (المميّزة أولاً) + التطبيقات الرسمية للمنصة first_party (مثل SABYOR Verify)" }, async (req) => {
       const rows = await db.all("SELECT * FROM apps WHERE status='approved' ORDER BY id DESC LIMIT 100"), out = []; for (const a of rows) out.push(pubApp(a, await devName(a.developer_id), await metaOf(a.id)));
-      out.sort((x, y) => (y.featured - x.featured) || ((y.rating ?? 0) - (x.rating ?? 0))); return ok({ apps: out, commission_pct: await commission(), refund_days: REFUND_DAYS });
+      out.sort((x, y) => (y.featured - x.featured) || ((y.rating ?? 0) - (x.rating ?? 0))); const first_party = []; for (const f of ctx.firstPartyApps ?? []) { try { first_party.push(await f(req)); } catch { /* تطبيق رسمي معطّل لا يُسقط السوق */ } }
+      return ok({ apps: out, first_party, commission_pct: await commission(), refund_days: REFUND_DAYS });
     });
     r.get("/v1/appstore/apps/:id", { scope: "appstore:read", summary: "تفاصيل تطبيق معتمد" }, async (req) => {
       const a = await db.one("SELECT * FROM apps WHERE id=? AND status='approved'", +req.params.id); if (!a) throw new HttpError(404, "not_found", "التطبيق غير موجود"); return ok({ app: pubApp(a, await devName(a.developer_id), await metaOf(a.id)) });

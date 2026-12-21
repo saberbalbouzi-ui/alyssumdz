@@ -1,0 +1,495 @@
+// SABYOR Verify — buyer payment flow. Token lives in memory only (stripped from the URL immediately).
+import {
+  h, mount, icon, ltr, api, errText, money, fmtDate, countdown, copyRow, field, input, notice, loading, busy,
+  safeUrl, stateBadge, assuranceBlock, proofInfo, sha256Hex, loadScript, brandMark, nowSec, reasonText,
+} from '../assets/vf.js';
+
+const root = document.getElementById('app');
+const TERMINAL = ['TRANSFER_CONFIRMED', 'SETTLEMENT_VERIFIED', 'REJECTED', 'EXPIRED', 'REVIEW_REQUIRED'];
+const STEP_NAMES = ['الهوية', 'مطابقة الصفقة', 'الدفع', 'التأكيد'];
+
+let token = null;
+let session = null;
+let status = null;
+let cleanups = [];
+let viewEl = null;
+let stepperEl = null;
+let summaryEl = null;
+let flash = null; // one-shot notice shown on the next payment view (e.g. receipt could not be read)
+
+/* ---------------------------------------------------------------- shell */
+function takeToken() {
+  const raw = location.hash.replace(/^#/, '');
+  if (raw) { try { token = decodeURIComponent(raw); } catch { token = raw; } }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+function pth(rest) { return '/pay/' + encodeURIComponent(token) + (rest || ''); }
+function runCleanups() { for (const f of cleanups) { try { f(); } catch { /* ignore */ } } cleanups = []; }
+function onCleanup(f) { cleanups.push(f); return f; }
+
+function buildShell() {
+  summaryEl = h('section', { class: 'card summary mb', 'aria-live': 'polite' });
+  stepperEl = h('ol', { class: 'steps', 'aria-label': 'مراحل الدفع' });
+  viewEl = h('div', { 'aria-live': 'polite' });
+  mount(root,
+    h('header', { class: 'pay-top' },
+      h('a', { class: 'brand', href: '#', onclick: (e) => e.preventDefault() }, brandMark(), h('span', null, 'SABYOR Verify', h('small', { text: 'تحقق آلي من المدفوعات' }))),
+      h('span', { class: 'secure-tag' }, icon('lock'), 'اتصال مشفّر')),
+    summaryEl, stepperEl, viewEl,
+    h('p', { class: 'center faint xs mt', text: 'SABYOR Verify لا يستلم أموالك: التحويل يتم مباشرة إلى حساب البائع، ونحن نتحقق من إثباته فقط.' }));
+}
+function paintSummary() {
+  const s = session;
+  mount(summaryEl,
+    h('div', { class: 'muted small', text: s.merchant && s.merchant.name ? 'الدفع إلى: ' + s.merchant.name : 'طلب دفع' }),
+    h('div', { class: 'ttl', text: s.title || '' }),
+    h('div', { class: 'amt num' }, ltr(money(s))),
+    h('div', { class: 'row', style: null }, h('span', { class: 'grow' }), stateBadge(s.state), h('span', { class: 'grow' })));
+}
+function paintStepper(idx) {
+  mount(stepperEl, STEP_NAMES.map((n, i) => h('li', { class: i < idx ? 'done' : i === idx ? 'cur' : '', text: n, 'aria-current': i === idx ? 'step' : null })));
+}
+function show(...nodes) { mount(viewEl, ...nodes); viewEl.scrollIntoView && window.scrollTo({ top: 0 }); }
+const card = (...c) => h('section', { class: 'card' }, ...c);
+const errBox = () => h('div', { 'aria-live': 'assertive' });
+function setErr(box, msg) { mount(box, msg ? notice('err', 'alert', msg) : null); }
+
+/* ------------------------------------------------------------- loading */
+async function loadSession() {
+  const s = await api('GET', pth());
+  session = s;
+  return s;
+}
+async function loadStatus() { status = await api('GET', pth('/status')); return status; }
+
+async function start() {
+  takeToken();
+  buildShell();
+  if (!token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) {
+    mount(summaryEl);
+    summaryEl.remove(); stepperEl.remove();
+    show(card(h('div', { class: 'result r-expired' }, h('div', { class: 'big-ico' }, icon('link')), h('h2', { text: 'رابط الدفع غير صالح' }),
+      h('p', { class: 'muted', text: 'افتح رابط الدفع الذي أرسله لك البائع مباشرة. لأسباب أمنية لا تُحفظ شيفرة الرابط في الصفحة، لذا لا يعمل تحديث الصفحة بعد فتحها: أعد فتح الرابط الأصلي.' }))));
+    return;
+  }
+  show(loading('جارٍ تحميل تفاصيل الطلب…'));
+  try { await loadSession(); } catch (e) {
+    summaryEl.remove(); stepperEl.remove();
+    const gone = e.status === 404 || e.status === 410;
+    show(card(h('div', { class: 'result r-expired' }, h('div', { class: 'big-ico' }, icon('alert')),
+      h('h2', { text: gone ? 'رابط الدفع غير موجود أو انتهت صلاحيته' : 'تعذّر تحميل الطلب' }), h('p', { class: 'muted', text: errText(e) }),
+      h('button', { class: 'btn', type: 'button', onclick: () => location.reload(), text: 'إعادة المحاولة' }))));
+    return;
+  }
+  route();
+}
+
+/* --------------------------------------------------------------- router */
+async function route() {
+  runCleanups();
+  paintSummary();
+  const s = session, st = s.state, steps = s.steps || {};
+  if (TERMINAL.includes(st)) { paintStepper(3); return viewResult(); }
+  if (st === 'PROOF_RECEIVED' || st === 'VERIFYING' || (st === 'PAYMENT_PENDING' && s.pay)) { paintStepper(2); return viewPay(); }
+  if (st === 'CREATED' && !steps.phone_done) { paintStepper(0); return viewIdentity(); }
+  // identity leaves the order in CREATED with phone_done only when an OTP is still required
+  if (st === 'CREATED') { paintStepper(0); return viewOtp(); }
+  const dealDone = steps.challenge_done || st === 'DEAL_MATCHED' || st === 'PAYMENT_PENDING';
+  if (!dealDone) { paintStepper(1); return viewChallenge(); }
+  if (!s.pay) { paintStepper(2); return viewMethod(); }
+  paintStepper(2); return viewPay();
+}
+async function refreshAndRoute() { await loadSession(); return route(); }
+/** Server says the step is no longer valid (expired / wrong state): resync from the server instead of showing a dead end. */
+async function resync(ex) {
+  if (ex && (ex.status === 410 || ex.code === 'wrong_state' || ex.code === 'expired' || ex.code === 'challenge_exhausted' || ex.code === 'method_locked')) { try { await refreshAndRoute(); return true; } catch { return false; } }
+  return false;
+}
+
+/* ------------------------------------------------------------- identity */
+function normalizePhone(v) {
+  let d = String(v || '').replace(/[\s\-().]/g, '');
+  d = d.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)); // Arabic-Indic digits
+  if (d.startsWith('+213')) d = '0' + d.slice(4);
+  else if (d.startsWith('00213')) d = '0' + d.slice(5);
+  else if (/^213\d{9}$/.test(d)) d = '0' + d.slice(3);
+  return /^0[567]\d{8}$/.test(d) ? d : null;
+}
+async function deviceFp() {
+  const parts = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone].join('|');
+  try { return await sha256Hex(parts); } catch { return null; }
+}
+
+function viewIdentity() {
+  const need = session.steps || {};
+  let tsToken = null, tsWidget = null, gToken = null;
+  const phone = input({ id: 'phone', type: 'tel', inputmode: 'numeric', autocomplete: 'tel', class: 'input ltr', placeholder: '05 51 23 45 67', dir: 'ltr', maxlength: '20', 'aria-describedby': 'phone-h' });
+  const phoneErr = h('span', { class: 'err', role: 'alert' });
+  const err = errBox();
+  const tsBox = h('div', { class: 'mb' });
+  const gBox = h('div', { class: 'mb' });
+  const gStatus = h('div', { class: 'small' });
+  const btn = h('button', { type: 'submit', class: 'btn primary block big' }, 'متابعة', icon('chevron'));
+
+  const form = h('form', { novalidate: true, autocomplete: 'on' },
+    h('h2', { text: 'تأكيد هويتك' }),
+    h('p', { class: 'muted small', text: 'نطلب رقم هاتفك فقط لحمايتك أنت والبائع من الاحتيال الثلاثي. لن تُعرض بيانات الدفع قبل اجتياز التحقق.' }),
+    h('div', { class: 'field' }, h('label', { for: 'phone', text: 'رقم الهاتف' }), phone,
+      h('span', { class: 'hint', id: 'phone-h', text: 'رقم جزائري يبدأ بـ 05 أو 06 أو 07 (أو +213).' }), phoneErr),
+    need.turnstile && need.turnstile.required ? tsBox : null,
+    need.google && need.google.required ? h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'حساب Google' }), gBox, gStatus) : null,
+    err, btn,
+    h('p', { class: 'faint xs mt-s', text: 'نحسب بصمة جهاز مبسّطة (نوع المتصفح، اللغة، حجم الشاشة، المنطقة الزمنية) ولا نستخدم أي تتبّع مخفي.' }));
+  show(card(form));
+
+  if (need.turnstile && need.turnstile.required) {
+    mount(tsBox, loading('جارٍ تحميل التحقق الأمني…'));
+    loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit').then(() => {
+      mount(tsBox);
+      if (!window.turnstile) throw new Error('no turnstile');
+      tsWidget = window.turnstile.render(tsBox, { sitekey: need.turnstile.site_key, language: 'ar', callback: (t) => { tsToken = t; }, 'expired-callback': () => { tsToken = null; }, 'error-callback': () => { tsToken = null; } });
+    }).catch(() => mount(tsBox, notice('err', 'alert', 'تعذّر تحميل التحقق الأمني. تحقق من اتصالك ثم أعد تحميل الصفحة.')));
+  }
+  if (need.google && need.google.required) {
+    mount(gBox, loading('جارٍ تحميل تسجيل Google…'));
+    loadScript('https://accounts.google.com/gsi/client').then(() => {
+      mount(gBox);
+      if (!(window.google && google.accounts && google.accounts.id)) throw new Error('no gsi');
+      google.accounts.id.initialize({
+        client_id: need.google.client_id,
+        callback: (resp) => { gToken = resp && resp.credential; mount(gStatus, notice('ok', 'check', 'تم ربط حساب Google بنجاح.')); },
+        auto_select: false, cancel_on_tap_outside: true,
+      });
+      google.accounts.id.renderButton(gBox, { theme: 'filled_black', size: 'large', type: 'standard', text: 'continue_with', shape: 'pill', locale: 'ar', width: 280 });
+    }).catch(() => mount(gBox, notice('err', 'alert', 'تعذّر تحميل تسجيل Google. تحقق من اتصالك ثم أعد تحميل الصفحة.')));
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    setErr(err, null); phoneErr.textContent = ''; phone.removeAttribute('aria-invalid');
+    const p = normalizePhone(phone.value);
+    if (!p) { phoneErr.textContent = 'أدخل رقماً جزائرياً صحيحاً: 05/06/07 متبوعة بثمانية أرقام.'; phone.setAttribute('aria-invalid', 'true'); phone.focus(); return; }
+    if (need.turnstile && need.turnstile.required && !tsToken) { setErr(err, 'أكمل التحقق الأمني أولاً.'); return; }
+    if (need.google && need.google.required && !gToken) { setErr(err, 'سجّل الدخول بحساب Google أولاً.'); return; }
+    busy(btn, async () => {
+      const body = { phone: p, device_fp: await deviceFp() };
+      if (tsToken) body.turnstile_token = tsToken;
+      if (gToken) body.google_id_token = gToken;
+      if (!body.device_fp) delete body.device_fp;
+      try {
+        await api('POST', pth('/identity'), body);
+        await refreshAndRoute();
+      } catch (ex) {
+        if (ex.code === 'blocked' || (ex.raw && (ex.raw.appeal || (ex.raw.error && ex.raw.error.appeal)))) return viewBlocked(ex);
+        if (await resync(ex)) return;
+        setErr(err, errText(ex));
+        if (tsWidget !== null && window.turnstile) { tsToken = null; try { window.turnstile.reset(tsWidget); } catch { /* ignore */ } }
+        gToken = null; mount(gStatus);
+      }
+    });
+  });
+  phone.focus();
+}
+
+function viewBlocked(ex) {
+  paintStepper(0);
+  show(card(h('div', { class: 'result r-rejected' }, h('div', { class: 'big-ico' }, icon('ban')), h('h2', { text: 'تعذّر المتابعة في هذا الطلب' }),
+    h('p', { class: 'muted', text: 'لأسباب تتعلق بحماية المعاملات لا يمكننا المتابعة الآن. هذا القرار ليس نهائياً: يمكنك تقديم اعتراض وسيُراجَع.' }),
+    ex && ex.message ? h('p', { class: 'small faint', text: ex.message }) : null)), appealCard());
+}
+
+/* ------------------------------------------------------------------ OTP */
+function viewOtp() {
+  const err = errBox();
+  const info = h('div');
+  const code = input({ type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', class: 'input otp-input', placeholder: '••••••', 'aria-label': 'رمز التحقق' });
+  const sendBtn = h('button', { type: 'button', class: 'btn primary block big' }, icon('phone'), 'أرسل رمز التحقق إلى هاتفي');
+  const verifyBtn = h('button', { type: 'submit', class: 'btn primary block big' }, 'تأكيد الرمز');
+  const resend = h('button', { type: 'button', class: 'btn block', disabled: true });
+  const cd = h('span', { class: 'num' });
+  const codeForm = h('form', { class: 'hidden', novalidate: true }, h('div', { class: 'field' }, h('label', { for: 'otp', text: 'أدخل الرمز المكوّن من 6 أرقام' }), code), verifyBtn, h('div', { class: 'mt-s' }, resend));
+  code.id = 'otp';
+  let stopCd = null;
+  const startCd = (secs) => {
+    if (stopCd) stopCd();
+    resend.disabled = true;
+    mount(resend, 'إعادة الإرسال بعد ', cd);
+    stopCd = countdown(cd, nowSec() + secs, { noWarn: true, onDone: () => { resend.disabled = false; mount(resend, 'إعادة إرسال الرمز'); } });
+  };
+  onCleanup(() => stopCd && stopCd());
+  const send = async (btn) => busy(btn, async () => {
+    setErr(err, null);
+    try {
+      const r = await api('POST', pth('/otp/send'), {});
+      sendBtn.classList.add('hidden'); codeForm.classList.remove('hidden');
+      mount(info, notice('info', 'phone', 'أرسلنا رمز التحقق برسالة نصية إلى هاتفك.'));
+      startCd((r && r.resend_in) || 60);
+      code.focus();
+    } catch (ex) {
+      if (await resync(ex)) return;
+      if (ex && ex.code === 'otp_too_soon') { sendBtn.classList.add('hidden'); codeForm.classList.remove('hidden'); mount(info, notice('info', 'phone', 'أُرسل رمز قبل قليل. أدخله أدناه، أو انتظر ثم أعد الإرسال.')); startCd(60); code.focus(); return; }
+      setErr(err, errText(ex));
+    }
+  });
+  sendBtn.addEventListener('click', () => send(sendBtn));
+  resend.addEventListener('click', () => send(resend));
+  codeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(code.value.trim())) { setErr(err, 'الرمز مكوّن من 6 أرقام.'); return; }
+    busy(verifyBtn, async () => {
+      setErr(err, null);
+      try { await api('POST', pth('/otp/verify'), { code: code.value.trim() }); await refreshAndRoute(); }
+      catch (ex) { if (await resync(ex)) return; setErr(err, errText(ex)); code.value = ''; code.focus(); }
+    });
+  });
+  show(card(h('h2', { text: 'رمز التحقق' }), h('p', { class: 'muted small', text: 'خطوة حماية إضافية لهذا الطلب.' }), info, sendBtn, codeForm, err));
+}
+
+/* ------------------------------------------------------------ challenge */
+async function viewChallenge(flash) {
+  show(loading());
+  let ch;
+  try { ch = await api('GET', pth('/challenge')); } catch (ex) {
+    if (await resync(ex)) return;
+    show(card(notice('err', 'alert', errText(ex)), h('button', { class: 'btn', type: 'button', text: 'إعادة المحاولة', onclick: () => viewChallenge() })));
+    return;
+  }
+  const err = errBox();
+  const opts = h('div', { class: 'opt-list', role: 'group', 'aria-label': ch.question });
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  const buttons = (ch.options || []).map((o, i) => h('button', { type: 'button', class: 'opt', dataset: { id: o.id } }, h('span', { class: 'k', text: letters[i] || i + 1 }), h('span', { class: 'grow', text: o.label })));
+  for (const b of buttons) {
+    b.addEventListener('click', async () => {
+      buttons.forEach((x) => { x.disabled = true; });
+      setErr(err, null);
+      try {
+        const r = await api('POST', pth('/challenge'), { option_id: b.dataset.id });
+        if (r.matched) return refreshAndRoute();
+        if (r.retry) return viewChallenge('لم تتطابق إجابتك مع بيانات الطلب. لا بأس، لنحاول مرة أخرى بخيارات جديدة، وتأكد من السلعة أو الخدمة التي تنوي دفع ثمنها الآن.');
+        await loadSession();
+        return route();
+      } catch (ex) { if (await resync(ex)) return; buttons.forEach((x) => { x.disabled = false; }); setErr(err, errText(ex)); }
+    });
+    opts.appendChild(b);
+  }
+  show(card(
+    h('h2', { text: 'سؤال أمان سريع' }),
+    flash ? notice('warn', 'info', flash) : null,
+    h('p', { class: 'ttl', style: null, text: ch.question }),
+    h('p', { class: 'faint xs', text: 'المحاولة ' + (ch.attempt || 1) + ' من ' + (ch.max_attempts || '—') }),
+    opts, err));
+}
+
+/* --------------------------------------------------------------- method */
+const METHOD_INFO = {
+  baridimob: { name: 'BaridiMob', desc: 'حوّل من تطبيق بريدي موب، ثم مرّر بريد التأكيد ليتحقق منه النظام آلياً.', ic: 'phone' },
+  ccp: { name: 'CCP', desc: 'حوّل إلى حساب CCP ثم صوّر وصل التحويل وارفعه.', ic: 'bank' },
+};
+function viewMethod() {
+  const err = errBox();
+  const list = h('div', { class: 'method-list' });
+  const methods = (session.methods && session.methods.length ? session.methods : []).filter((m) => METHOD_INFO[m]);
+  const btns = methods.map((m) => h('button', { type: 'button', class: 'method', dataset: { m } }, h('span', { class: 'ico' }, icon(METHOD_INFO[m].ic, 'lg')), h('span', { class: 'grow' }, h('b', { text: METHOD_INFO[m].name }), h('span', { text: METHOD_INFO[m].desc })), icon('chevron')));
+  for (const b of btns) {
+    b.addEventListener('click', async () => {
+      btns.forEach((x) => { x.disabled = true; }); setErr(err, null);
+      try {
+        const r = await api('POST', pth('/method'), { method: b.dataset.m });
+        const { state, ...pay } = r;
+        session.pay = pay; session.state = state || 'PAYMENT_PENDING';
+        route();
+      } catch (ex) { if (await resync(ex)) return; btns.forEach((x) => { x.disabled = false; }); setErr(err, errText(ex)); }
+    });
+    list.appendChild(b);
+  }
+  show(card(h('h2', { text: 'اختر وسيلة الدفع' }), h('p', { class: 'muted small', text: 'تمت مطابقة الصفقة بنجاح. اختر الطريقة التي ستحوّل بها المبلغ.' }),
+    methods.length ? list : notice('warn', 'alert', 'لا توجد وسيلة دفع متاحة لهذا الطلب. تواصل مع البائع.'), err));
+}
+
+/* ----------------------------------------------------------- payment view */
+function viewPay() {
+  const pay = session.pay;
+  const waiting = session.state === 'PROOF_RECEIVED' || session.state === 'VERIFYING';
+  const nodes = [];
+  if (flash) { nodes.push(notice(flash.kind || 'warn', 'alert', flash.text)); flash = null; }
+  if (waiting) {
+    nodes.push(card(h('div', { class: 'result r-wait' }, h('div', { class: 'big-ico pulse' }, icon('clock')), h('h2', { text: session.state === 'VERIFYING' ? 'جارٍ التحقق من إثبات التحويل…' : 'استلمنا الإثبات' }),
+      h('p', { class: 'muted', text: 'لا تُغلق هذه الصفحة. ستظهر النتيجة تلقائياً خلال لحظات، ولا حاجة لإعادة الدفع.' }))));
+  }
+  if (pay && pay.method === 'baridimob') nodes.push(payBaridi(pay, waiting));
+  else if (pay && pay.method === 'ccp') nodes.push(payCcp(pay, waiting));
+  else if (!waiting) nodes.push(card(notice('warn', 'alert', 'بيانات الدفع غير متاحة. أعد فتح الرابط.')));
+  show(...nodes);
+  startPolling();
+}
+
+function payBaridi(pay, waiting) {
+  const cdEl = h('span', { class: 'countdown' });
+  const late = h('div');
+  onCleanup(countdown(cdEl, pay.proof_deadline, { onDone: () => mount(late, notice('warn', 'clock', 'انتهت مهلة الـ 15 دقيقة لإرسال الإثبات. إن كنت قد حوّلت وأرسلت البريد فسنتحقق منه، وإلا ستنتهي صلاحية الطلب.')) }));
+  return card(
+    h('div', { class: 'card-head' }, h('h2', { text: 'الدفع عبر BaridiMob' }), waiting ? null : h('div', { class: 'center' }, h('div', { class: 'xs muted', text: 'مهلة إرسال الإثبات' }), cdEl)),
+    waiting ? null : h('div', null,
+      h('ol', { class: 'how mb' },
+        h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى الحساب أدناه من تطبيق بريدي موب.'),
+        h('li', null, h('b', { text: 'أعد توجيه (Forward) بريد التأكيد' }), ' الذي سيصلك من بريدي موب إلى العنوان المؤقت أدناه خلال 15 دقيقة.'),
+        h('li', null, h('b', { text: 'انتظر هنا:' }), ' يتحقق النظام تلقائياً وتتحدّث الصفحة وحدها.')),
+      copyRow('رقم الحساب (RIP)', pay.rip, { copyLabel: 'رقم RIP' }),
+      pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
+      copyRow('المبلغ بالضبط (دج)', Number(pay.amount_dzd).toFixed(2), { copyLabel: 'المبلغ' }),
+      copyRow('بريد الإثبات المؤقت', pay.proof_email, { copyLabel: 'البريد' }),
+      notice('warn', 'alert', 'حوّل المبلغ بالضبط (', ltr(money(pay)), ') ولا تغيّر المبلغ أو الحساب. أي اختلاف يمنع التحقق الآلي.'),
+      late));
+}
+
+function payCcp(pay, waiting) {
+  const cdEl = h('span', { class: 'countdown' });
+  const late = h('div');
+  onCleanup(countdown(cdEl, pay.proof_deadline, { noWarn: true, onDone: () => mount(late, notice('warn', 'clock', 'انتهت مهلة الـ 24 ساعة. إن كنت قد رفعت الوصل فسنتحقق منه، وإلا ستنتهي صلاحية الطلب.')) }));
+  const box = h('div');
+  if (!waiting) mount(box, ccpUploader());
+  return card(
+    h('div', { class: 'card-head' }, h('h2', { text: 'الدفع عبر CCP' }), waiting ? null : h('div', { class: 'center' }, h('div', { class: 'xs muted', text: 'مهلة رفع الوصل' }), cdEl)),
+    waiting ? null : h('div', null,
+      h('ol', { class: 'how mb' },
+        h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه.'),
+        h('li', null, h('b', { text: 'اكتب رمز الطلب' }), ' الظاهر أدناه على الوصل نفسه (بخط واضح).'),
+        h('li', null, h('b', { text: 'صوّر الوصل وارفعه' }), ' خلال 24 ساعة.')),
+      copyRow('رقم CCP', pay.ccp_number, { copyLabel: 'رقم CCP' }),
+      copyRow('المفتاح', pay.ccp_key, { copyLabel: 'المفتاح' }),
+      pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
+      copyRow('المبلغ بالضبط (دج)', Number(pay.amount_dzd).toFixed(2), { copyLabel: 'المبلغ' }),
+      h('div', { class: 'mb' }, h('div', { class: 'small muted center', text: 'رمز الطلب — اكتبه على الوصل' }), h('div', { class: 'order-code', text: pay.code })),
+      notice('info', 'info', 'مستوى التحقق من وصل CCP: تُقرأ صورة الوصل آلياً، ولا يتم التحقق من تنفيذ التحويل لدى المصدر.'),
+      box, late));
+}
+
+/* CCP receipt capture: downscale to <=1600px JPEG before upload, <=3MB guard */
+const MAX_BYTES = 3 * 1024 * 1024;
+function canvasBlob(canvas, q) { return new Promise((res) => canvas.toBlob((b) => res(b), 'image/jpeg', q)); }
+async function prepareImage(file) {
+  if (!file.type.startsWith('image/')) throw new Error('الملف المختار ليس صورة.');
+  if (file.size > 25 * 1024 * 1024) throw new Error('الصورة كبيرة جداً. التقط صورة بدقة أقل.');
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch {
+    bmp = await new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => rej(new Error('تعذّرت قراءة الصورة.')); im.src = u; });
+  }
+  const w = bmp.width || bmp.naturalWidth, hh = bmp.height || bmp.naturalHeight;
+  const k = Math.min(1, 1600 / Math.max(w, hh));
+  const canvas = h('canvas', { class: 'preview', role: 'img', 'aria-label': 'معاينة صورة الوصل' });
+  canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(hh * k));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  if (bmp.close) bmp.close();
+  for (const q of [0.85, 0.7, 0.55]) {
+    const blob = await canvasBlob(canvas, q);
+    if (blob && blob.size <= MAX_BYTES) return { blob, canvas };
+  }
+  throw new Error('حجم الصورة بعد الضغط يتجاوز 3 ميغابايت. جرّب التقاط صورة أوضح بدقة أقل.');
+}
+function ccpUploader() {
+  const err = errBox();
+  const prevBox = h('div', { class: 'mb' });
+  let blob = null;
+  const fileIn = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'sr-only', id: 'ccpfile' });
+  const pickBtn = h('label', { class: 'btn block big', for: 'ccpfile', tabindex: '0' }, icon('camera'), 'التقط صورة الوصل');
+  pickBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+  const sendBtn = h('button', { type: 'button', class: 'btn primary block big hidden' }, icon('upload'), 'إرسال الوصل للتحقق');
+  fileIn.addEventListener('change', async () => {
+    setErr(err, null); mount(prevBox); sendBtn.classList.add('hidden'); blob = null;
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    mount(prevBox, loading('جارٍ تجهيز الصورة…'));
+    try {
+      const r = await prepareImage(f);
+      blob = r.blob;
+      mount(prevBox, r.canvas, h('p', { class: 'xs faint center', text: 'حجم الصورة بعد الضغط: ' + (blob.size / 1024).toFixed(0) + ' ك.ب' }));
+      sendBtn.classList.remove('hidden');
+    } catch (ex) { mount(prevBox); setErr(err, ex.message); }
+  });
+  sendBtn.addEventListener('click', () => busy(sendBtn, async () => {
+    if (!blob) return;
+    setErr(err, null);
+    try {
+      const r = await api('POST', pth('/ccp-proof'), null, { raw: blob, contentType: 'image/jpeg' });
+      if (r && r.outcome === 'retry') {
+        const why = (r.reasons || []).map((x) => reasonText(x)).filter(Boolean)[0];
+        flash = { kind: 'warn', text: 'لم نتمكن من قراءة الوصل بوضوح' + (why ? ' (' + why + ')' : '') + '. يمكنك تصويره من جديد بإضاءة جيدة مع ظهور رمز الطلب والمبلغ ورقم الحساب. لا يزال بإمكانك المحاولة ضمن المهلة.' };
+      } else if (r && r.outcome === 'ignored') {
+        flash = { kind: 'warn', text: (r.reasons || []).includes('attempts_exhausted') ? 'استُنفدت محاولات رفع الوصل لهذا الطلب. تواصل مع البائع.' : 'تعذّر معالجة الصورة الآن. حدّث الصفحة بعد لحظات.' };
+      }
+      await refreshAndRoute();
+    } catch (ex) { if (await resync(ex)) return; setErr(err, errText(ex)); }
+  }));
+  return h('div', null, h('hr', { class: 'divider' }), h('h3', { text: 'رفع صورة الوصل' }), fileIn, pickBtn, h('div', { class: 'mt-s' }), prevBox, sendBtn, err);
+}
+
+/* -------------------------------------------------------------- polling */
+function startPolling() {
+  let stopped = false, inflight = false;
+  const tick = async () => {
+    if (stopped || inflight || document.hidden) return;
+    inflight = true;
+    try {
+      const s = await loadStatus();
+      if (!stopped && s && s.state && s.state !== session.state) { stopped = true; await refreshAndRoute(); }
+    } catch { /* transient: next tick */ } finally { inflight = false; }
+  };
+  const iv = setInterval(tick, 4000);
+  const vis = () => { if (!document.hidden) tick(); };
+  document.addEventListener('visibilitychange', vis);
+  onCleanup(() => { stopped = true; clearInterval(iv); document.removeEventListener('visibilitychange', vis); });
+}
+
+/* --------------------------------------------------------------- result */
+function appealCard() {
+  const err = errBox();
+  const msg = h('textarea', { class: 'textarea', id: 'appeal-msg', maxlength: '1000', placeholder: 'اشرح ما حدث (مثلاً: أنا المشتري الفعلي وأريد دفع ثمن الطلب المذكور).' });
+  const btn = h('button', { type: 'submit', class: 'btn primary' }, 'إرسال الاعتراض');
+  const form = h('form', { novalidate: true }, h('h3', { text: 'تقديم اعتراض' }), h('p', { class: 'muted small', text: 'إن كنت ترى أن القرار خاطئ، أرسل اعتراضاً وسيُراجَع.' }), field('رسالتك', msg), err, btn);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const m = msg.value.trim();
+    if (m.length < 10) { setErr(err, 'اكتب رسالة لا تقل عن 10 أحرف.'); return; }
+    busy(btn, async () => {
+      try { await api('POST', pth('/appeal'), { message: m }); mount(form, notice('ok', 'check', 'تم إرسال اعتراضك. سنراجعه ونُعلم البائع بالنتيجة.')); }
+      catch (ex) { setErr(err, errText(ex)); }
+    });
+  });
+  return h('section', { class: 'card mt' }, form);
+}
+
+async function viewResult() {
+  show(loading('جارٍ جلب النتيجة…'));
+  let st = {};
+  try { st = await loadStatus(); } catch { st = { state: session.state }; }
+  const state = st.state || session.state;
+  const level = st.proof_level, assurance = st.assurance;
+  const retUrl = st.return_url ? safeUrl(st.return_url) : null;
+  const common = { state, proof_level: level, assurance };
+  const R = {
+    TRANSFER_CONFIRMED: { cls: 'r-confirmed', ic: 'check', title: 'تم التحقق من إثبات التحويل وبيانات العملية',
+      text: 'طابقت بيانات إثبات التحويل بيانات هذا الطلب. هذا التحقق يخصّ إثبات التحويل وبياناته؛ أما التأكد من وصول المبلغ إلى حساب البائع فهو طبقة إضافية اختيارية قد لا تكون مفعّلة لدى البائع.' },
+    SETTLEMENT_VERIFIED: { cls: 'r-settled', ic: 'spark', title: 'تم التحقق من إثبات التحويل، وتأكّد وصول المبلغ',
+      text: 'إضافةً إلى التحقق من إثبات التحويل، تأكّد وصول المبلغ عبر طبقة التحقق الإضافية لدى البائع.' },
+    REVIEW_REQUIRED: { cls: 'r-review', ic: 'flag', title: 'طلبك بحاجة إلى مراجعة استثنائية',
+      text: 'تعذّر الجزم آلياً في هذه العملية. لا تُعد الدفع: ستُراجَع العملية وسيتواصل معك البائع بالنتيجة.' },
+    EXPIRED: { cls: 'r-expired', ic: 'clock', title: 'انتهت صلاحية طلب الدفع',
+      text: 'انتهت مهلة هذا الطلب. إن كنت قد حوّلت المبلغ فعلاً فتواصل مع البائع واذكر رقم الطلب أدناه، ولا تُعد التحويل.' },
+    REJECTED: { cls: 'r-rejected', ic: 'ban', title: 'لم يُقبل طلب الدفع', text: 'تم إيقاف هذا الطلب.' },
+  }[state] || { cls: 'r-wait', ic: 'clock', title: 'جارٍ المعالجة', text: '' };
+  const nodes = [card(h('div', { class: 'result ' + R.cls },
+    h('div', { class: 'big-ico' }, icon(R.ic)),
+    h('h2', { text: R.title }),
+    h('p', { class: 'muted', text: R.text }),
+    reasonText(st.state_reason) && state !== 'TRANSFER_CONFIRMED' && state !== 'SETTLEMENT_VERIFIED' ? h('p', { class: 'small', text: (state === 'REJECTED' ? 'السبب: ' : 'ملاحظة: ') + reasonText(st.state_reason) }) : null,
+    h('div', { class: 'mt', style: null }, assuranceBlock(common)),
+    level && proofInfo(level) && state !== 'TRANSFER_CONFIRMED' && state !== 'SETTLEMENT_VERIFIED' ? h('p', { class: 'small muted', text: proofInfo(level).desc }) : null,
+    session.id ? h('p', { class: 'xs faint' }, 'رقم الطلب: ', ltr(String(session.id))) : null,
+    retUrl ? h('a', { class: 'btn primary big', href: retUrl, rel: 'noopener noreferrer' }, 'العودة إلى ' + (session.merchant && session.merchant.name ? session.merchant.name : 'المتجر')) : null))];
+  if (state === 'REJECTED') nodes.push(appealCard());
+  show(...nodes);
+}
+
+start();

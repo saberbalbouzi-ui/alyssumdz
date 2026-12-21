@@ -1,0 +1,2 @@
+{ "name": "sabyor-verify", "version": "0.1.0", "private": true, "type": "module", "description": "SABYOR Verify — التحقق الآلي من المدفوعات ومكافحة الاحتيال الثلاثي (Cloudflare Worker + D1 + Email Worker)",
+  "scripts": { "test": "node --no-warnings test/run-all.mjs" } }

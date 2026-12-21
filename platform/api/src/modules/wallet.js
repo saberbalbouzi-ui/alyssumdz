@@ -89,6 +89,9 @@ export const wallet = {
     const bal = async (tid, code) => Number(await db.val("SELECT balance FROM wl_accounts WHERE tenant_id=? AND code=? AND currency='DZD'", tid, code)) || 0;
     Object.assign(ctx.wallet, {
       balance: bal,
+      /* شحن المحفظة من دفع مؤكَّد خارجياً (SABYOR Verify): قيد مزدوج ext_deposits ← available بمرجع فريد يمنع التكرار؛ الاستدعاء الوحيد المسموح من وحدة verify (استثناء موثّق) */
+      topup: (tid, { ref, amount, memo = "" }) => { const n = Math.round(+amount); if (!Number.isSafeInteger(n) || n < 1 || n > MAX) throw new HttpError(400, "validation_error", "مبلغ غير صالح"); if (!/^pv:[A-Za-z0-9_]{6,60}$/.test(String(ref))) throw new HttpError(400, "validation_error", "مرجع غير مسموح");
+        return post(ctx, tid, { ref: String(ref), kind: "deposit", memo, legs: [{ code: "ext_deposits", ccy: "DZD", amount: -n }, { code: "available", ccy: "DZD", amount: n }] }); },
       mkHold: svc("mk_hold", "available", "mk_escrow"), mkBack: svc("mk_back", "mk_escrow", "available"), mkOut: svc("mk_payout_out", "mk_escrow", "mk_clearing"),
       mkIn: (tid, { ref, amount, fee = 0 }) => { const n = Math.round(+amount), f = Math.max(0, Math.min(n, Math.round(+fee) || 0)); if (!Number.isSafeInteger(n) || n < 1 || n > MAX) throw new HttpError(400, "validation_error", "مبلغ غير صالح");
         const legs = [{ code: "mk_clearing", ccy: "DZD", amount: -n }]; if (n - f) legs.push({ code: "available", ccy: "DZD", amount: n - f }); if (f) legs.push({ code: "platform_fees", ccy: "DZD", amount: f });

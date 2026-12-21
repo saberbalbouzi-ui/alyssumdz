@@ -1,0 +1,16 @@
+import { Tally } from "./_harness.mjs";
+import { STATES, TRANSITIONS, canTransition, EXPIRY_EXEMPT, assuranceOf, STATE_LABEL_AR } from "../src/core/states.js";
+const t = Tally("states");
+t.eq("11 states", STATES.length, 11);
+t.ok("every transition target is a known state", Object.values(TRANSITIONS).flat().every((s) => STATES.includes(s)));
+t.ok("no skipping: CREATED→TRANSFER_CONFIRMED forbidden", !canTransition("CREATED", "TRANSFER_CONFIRMED"));
+t.ok("no skipping: DEAL_MATCHED→TRANSFER_CONFIRMED forbidden", !canTransition("DEAL_MATCHED", "TRANSFER_CONFIRMED"));
+t.ok("PAYMENT_PENDING→TRANSFER_CONFIRMED forbidden (must pass PROOF_RECEIVED/VERIFYING)", !canTransition("PAYMENT_PENDING", "TRANSFER_CONFIRMED"));
+t.ok("only TRANSFER_CONFIRMED→SETTLEMENT_VERIFIED", canTransition("TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED") && !canTransition("VERIFYING", "SETTLEMENT_VERIFIED") && !canTransition("PAYMENT_PENDING", "SETTLEMENT_VERIFIED"));
+t.ok("SETTLEMENT_VERIFIED/REJECTED are terminal", TRANSITIONS.SETTLEMENT_VERIFIED.length === 0 && TRANSITIONS.REJECTED.length === 0);
+t.ok("TRANSFER_CONFIRMED cannot go back/reject", !canTransition("TRANSFER_CONFIRMED", "REJECTED") && !canTransition("TRANSFER_CONFIRMED", "EXPIRED") && !canTransition("TRANSFER_CONFIRMED", "VERIFYING"));
+t.ok("in-verification states are exempt from session expiry", ["PROOF_RECEIVED", "VERIFYING", "REVIEW_REQUIRED"].every((s) => EXPIRY_EXEMPT.includes(s)));
+t.ok("every state has an Arabic label", STATES.every((s) => STATE_LABEL_AR[s]));
+t.ok("base state wording never claims money arrived", !/وصل المال بالتأكيد/.test(STATE_LABEL_AR.TRANSFER_CONFIRMED) && /التحقق من إثبات التحويل/.test(STATE_LABEL_AR.TRANSFER_CONFIRMED));
+t.eq("assurance mapping", [assuranceOf("TRANSFER_CONFIRMED", "transfer_email"), assuranceOf("TRANSFER_CONFIRMED", "receipt_ocr"), assuranceOf("SETTLEMENT_VERIFIED", "transfer_email"), assuranceOf("REJECTED", null)], ["transfer_verified", "receipt_read", "settlement_verified", null]);
+t.done();

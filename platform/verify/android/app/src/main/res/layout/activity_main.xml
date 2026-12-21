@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:layoutDirection="rtl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/revokedNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="@string/revoked_notice"
+            android:textColor="@color/bad"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/intro_title"
+            android:textAlignment="viewStart"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/intro_body"
+            android:textAlignment="viewStart"
+            android:textSize="15sp" />
+
+        <!-- الخصوصية -->
+        <LinearLayout
+            android:id="@+id/privacySection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView style="@style/H" android:text="@string/privacy_title" />
+            <TextView style="@style/H2" android:text="@string/privacy_read_title" />
+            <TextView style="@style/Body" android:text="@string/privacy_read_body" />
+            <TextView style="@style/H2" android:text="@string/privacy_sent_title" />
+            <TextView style="@style/Body" android:text="@string/privacy_sent_body" />
+            <TextView style="@style/H2" android:text="@string/privacy_never_title" />
+            <TextView style="@style/Body" android:text="@string/privacy_never_body" />
+            <TextView style="@style/H2" android:text="@string/privacy_control_title" />
+            <TextView style="@style/Body" android:text="@string/privacy_control_body" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/consentSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="48dp"
+            android:text="@string/consent_label"
+            android:textAlignment="viewStart" />
+
+        <!-- الربط -->
+        <LinearLayout
+            android:id="@+id/pairSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView style="@style/H" android:text="@string/pair_title" />
+            <TextView style="@style/Body" android:text="@string/pair_hint" />
+
+            <EditText
+                android:id="@+id/codeInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/pair_code_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:maxLength="32"
+                android:minHeight="48dp"
+                android:textAlignment="viewStart" />
+
+            <EditText
+                android:id="@+id/nameInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/pair_name_hint"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="60"
+                android:minHeight="48dp"
+                android:textAlignment="viewStart" />
+
+            <Button
+                android:id="@+id/pairButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/pair_button" />
+
+            <TextView
+                android:id="@+id/pairMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/bad"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- الحالة -->
+        <LinearLayout
+            android:id="@+id/statusSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView style="@style/H" android:text="@string/status_title" />
+            <TextView android:id="@+id/statusPaired" style="@style/Body" android:textColor="@color/ok" android:text="@string/status_paired_yes" />
+            <TextView android:id="@+id/statusAccess" style="@style/Body" />
+            <TextView android:id="@+id/statusHeartbeat" style="@style/Body" />
+            <TextView android:id="@+id/statusCounts" style="@style/Body" />
+            <TextView android:id="@+id/statusUpdate" style="@style/Body" android:textColor="@color/warn" android:text="@string/status_update_required" android:visibility="gone" />
+
+            <Button
+                android:id="@+id/openAccessButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/open_access_button" />
+
+            <TextView style="@style/Body" android:layout_marginTop="12dp" android:text="@string/battery_hint" />
+            <Button
+                android:id="@+id/batteryButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/battery_button" />
+
+            <Button
+                android:id="@+id/unpairButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/unpair_button"
+                android:textColor="@color/bad" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

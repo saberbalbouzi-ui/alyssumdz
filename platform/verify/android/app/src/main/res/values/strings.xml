@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SABYOR Verify — جهاز التاجر</string>
+
+    <string name="intro_title">طبقة اختيارية: تأكيد وصول الأموال</string>
+    <string name="intro_body">هذا التطبيق اختياري تماماً. التحقق الأساسي من تحويلات BaridiMob وCCP في SABYOR Verify يعمل بدونه. استعمله فقط إن كنت مشتركاً في إشعارات ECCP (رسائل «تم قيد حسابكم») وتريد تأكيداً إضافياً بأن المبلغ وصل فعلاً إلى حسابك.</string>
+
+    <string name="privacy_title">ما الذي يقرؤه التطبيق وما الذي يرسله؟</string>
+    <string name="privacy_read_title">ما يقرؤه</string>
+    <string name="privacy_read_body">يقرأ فقط الإشعارات القادمة من تطبيق الرسائل، والتي يكون عنوانها اسم مرسل ECCP / الجزائر البريد، ونصها إشعار إيداع في حسابك. أي إشعار آخر يُتجاهل فوراً دون تخزين أو إرسال.</string>
+    <string name="privacy_sent_title">ما يرسله إلى خادم SABYOR</string>
+    <string name="privacy_sent_body">ثلاثة أشياء فقط لكل إشعار إيداع: المبلغ، ووقت الإشعار، ومعرّف عشوائي لمنع التكرار.</string>
+    <string name="privacy_never_title">ما لا يقرؤه ولا يرسله أبداً</string>
+    <string name="privacy_never_body">لا نص الرسالة، ولا اسم المرسل، ولا أرقام الهاتف، ولا جهات الاتصال، ولا رسائل الأصدقاء أو العائلة، ولا الصور، ولا تطبيقات أخرى. التطبيق لا يطلب إذن قراءة الرسائل (SMS) أصلاً.</string>
+    <string name="privacy_control_title">تحكمك</string>
+    <string name="privacy_control_body">يمكنك إيقاف القراءة في أي وقت من إعدادات «الوصول إلى الإشعارات»، أو إلغاء ربط الجهاز من هذا التطبيق أو من لوحة التاجر، فتُحذف المفاتيح والبيانات المحلية فوراً.</string>
+
+    <string name="consent_label">أفهم ما سيُقرأ وما سيُرسل، وأوافق على ذلك</string>
+
+    <string name="pair_title">ربط الجهاز بحسابك</string>
+    <string name="pair_hint">من لوحة التاجر اختر «الأجهزة» ثم «رمز ربط جديد»، واكتب الرمز هنا.</string>
+    <string name="pair_code_hint">رمز الربط</string>
+    <string name="pair_name_hint">اسم الجهاز (يظهر في اللوحة)</string>
+    <string name="pair_button">ربط الجهاز</string>
+    <string name="pair_busy">جارٍ الربط…</string>
+    <string name="pair_ok">تم ربط الجهاز بنجاح</string>
+    <string name="pair_err_empty">اكتب رمز الربط أولاً</string>
+    <string name="pair_err_network">تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً</string>
+    <string name="pair_err_generic">رمز الربط غير صحيح أو منتهي. أنشئ رمزاً جديداً من لوحة التاجر</string>
+    <string name="pair_err_https">عنوان الخادم غير آمن (يجب أن يبدأ بـ https)</string>
+
+    <string name="status_title">حالة الجهاز</string>
+    <string name="status_paired_yes">الربط: مرتبط بحساب التاجر</string>
+    <string name="status_access_yes">الوصول إلى الإشعارات: مُفعَّل</string>
+    <string name="status_access_no">الوصول إلى الإشعارات: غير مُفعَّل — لن تُقرأ أي إشعارات</string>
+    <string name="status_heartbeat_none">آخر اتصال بالخادم: لم يتم بعد</string>
+    <string name="status_heartbeat_fmt">آخر اتصال بالخادم: قبل %1$d دقيقة</string>
+    <string name="status_heartbeat_hours_fmt">آخر اتصال بالخادم: قبل %1$d ساعة</string>
+    <string name="status_counts_fmt">أحداث مرسلة: %1$d · بانتظار الإرسال: %2$d · مُهملة: %3$d</string>
+    <string name="status_update_required">يوجد إصدار أحدث مطلوب من التطبيق. حدّثه لضمان عمل الطبقة الاختيارية.</string>
+
+    <string name="open_access_button">فتح إعدادات «الوصول إلى الإشعارات»</string>
+    <string name="open_access_needs_consent">فعّل خيار الموافقة أعلاه أولاً</string>
+    <string name="battery_button">استثناء التطبيق من توفير البطارية</string>
+    <string name="battery_hint">بعض الهواتف توقف الخدمة في الخلفية لتوفير الطاقة. اسمح للتطبيق بالعمل دون قيود حتى لا تنقطع القراءة.</string>
+
+    <string name="unpair_button">إلغاء الربط وحذف البيانات</string>
+    <string name="unpair_confirm_title">إلغاء ربط الجهاز؟</string>
+    <string name="unpair_confirm_body">سيتوقف التطبيق عن إرسال أي حدث، وتُحذف المفاتيح والطابور المحلي.</string>
+    <string name="unpair_offline_title">تعذّر الاتصال بالخادم</string>
+    <string name="unpair_offline_body">يمكن حذف البيانات المحلية الآن، وإلغاء ربط الجهاز نهائياً من لوحة التاجر عند توفر الإنترنت.</string>
+    <string name="unpair_local_only">حذف محلياً</string>
+    <string name="unpair_done">تم إلغاء الربط وحذف البيانات المحلية</string>
+    <string name="revoked_notice">تم إلغاء ربط هذا الجهاز من حساب التاجر. أُزيلت البيانات المحلية.</string>
+
+    <string name="yes">نعم</string>
+    <string name="cancel">إلغاء</string>
+</resources>
