@@ -19,7 +19,7 @@
 - `GET /v1/pay/:token` → `{ id, merchant:{name}, title, amount_minor, amount_dzd, currency:"DZD", state, methods:["baridimob","ccp"], steps:{ turnstile:{required,site_key}, google:{required,client_id}, otp_required:bool, phone_done:bool, otp_done:bool, challenge_done:bool }, expires_at, pay:null | {…بعد الكشف…} }`
   - **`pay` يظل `null` حتى `DEAL_MATCHED`+اختيار وسيلة.** بعد الكشف:
     - baridimob: `{ method:"baridimob", rip, holder_name, amount_minor, amount_dzd, proof_email:"pay-XXXXXXXX@mail-domain", proof_deadline }`
-    - ccp: `{ method:"ccp", ccp_number, ccp_key, holder_name, amount_minor, amount_dzd, proof_deadline }`
+    - ccp: `{ method:"ccp", ccp_number, ccp_key, holder_name, amount_minor, amount_dzd, code:"B-741", proof_deadline }`
 - `POST /v1/pay/:token/identity` `{ phone, turnstile_token?, device_fp?, google_id_token? }` → `{ state, otp_required, risk_level }` (يرفض 403 `blocked` مع `appeal:true` إن وُجد إدراج حظر نشط)
 - `POST /v1/pay/:token/otp/send` `{}` → `{ sent:true, resend_in }`  ·  `POST /v1/pay/:token/otp/verify` `{ code }` → `{ verified:true }`
 - `GET /v1/pay/:token/challenge` → `{ question:"ما هي السلعة أو الخدمة التي تدفع مقابلها الآن؟", options:[{id,label}×4], attempt, max_attempts }`

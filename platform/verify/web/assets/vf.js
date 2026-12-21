@@ -455,7 +455,7 @@ export const REASONS = {
   verified: 'تم التحقق من إثبات التحويل', verifying: 'بدأ التحقق', review_approved: 'اعتمد التاجر العملية في المراجعة الاستثنائية', review_rejected: 'رفض التاجر العملية في المراجعة الاستثنائية',
   receipt_reused: 'صورة الوصل أو بياناته سبق استخدامها في عملية أخرى', txid_reused: 'معرّف التحويل سبق استخدامه في عملية أخرى', proof_already_used: 'الإثبات سبق استخدامه في عملية أخرى',
   source_unverified: 'تعذّر إثبات أصالة مصدر الإثبات', dkim_invalid_for_trusted_domain: 'توقيع البريد غير صالح', amount_less: 'المبلغ في الإثبات أقل من المطلوب', amount_greater: 'المبلغ في الإثبات أكبر من المطلوب',
-  amount_unreadable: 'تعذّرت قراءة المبلغ بوضوح', ocr_inconclusive: 'تعذّرت قراءة الوصل بوضوح', receipt_predates_order: 'وقت الوصل سابق لبدء الطلب',
+  amount_unreadable: 'تعذّرت قراءة المبلغ بوضوح', ocr_inconclusive: 'تعذّرت قراءة الوصل بوضوح', order_code_missing: 'رمز الطلب غير ظاهر على الوصل', order_code_fuzzy: 'رمز الطلب غير واضح تماماً',
   beneficiary_unclear: 'بيانات المستفيد غير واضحة في الوصل', masked_beneficiary: 'اسم المستفيد مخفي جزئياً في الإثبات', date_unclear: 'تاريخ الوصل غير واضح', low_resolution: 'دقة الصورة منخفضة',
   tamper_signals: 'ظهرت علامات تعديل على الصورة', merchant_policy_review: 'سياسة التاجر تتطلب مراجعة وصول CCP', parse_failed: 'تعذّرت قراءة بيانات الإثبات', proof_late: 'وصل الإثبات بعد انتهاء المهلة',
   bad_recipient: 'المستفيد في الإثبات لا يطابق حساب الطلب', order_not_pending: 'الطلب ليس في مرحلة انتظار الإثبات', attempts_exhausted: 'استُنفدت محاولات إرسال الإثبات', concurrent: 'تعارض مؤقت، أعد المحاولة',
@@ -484,7 +484,7 @@ export function transitionInfo(e) {
 /** epoch value that may be seconds or milliseconds -> seconds */
 export const toSec = (v) => (v == null ? null : Number(v) > 1e11 ? Number(v) / 1000 : Number(v));
 
-export const CHECK_AR = { image_quality: 'جودة الصورة وقابلية القراءة', unique_amount: 'عدم وجود طلبات مفتوحة بالمبلغ نفسه', amount: 'مطابقة المبلغ', beneficiary: 'مطابقة المستفيد', date: 'تاريخ التحويل', tamper_signals: 'سلامة الصورة (لا علامات تعديل)',
+export const CHECK_AR = { image_quality: 'جودة الصورة وقابلية القراءة', order_code: 'ظهور رمز الطلب على الوصل', amount: 'مطابقة المبلغ', beneficiary: 'مطابقة المستفيد', date: 'تاريخ التحويل', tamper_signals: 'سلامة الصورة (لا علامات تعديل)',
   authenticity: 'أصالة مصدر الإثبات (توقيع البنك)', parsed: 'قراءة بيانات الإثبات', currency: 'العملة', txid_present: 'وجود معرّف العملية', transfer_window: 'وقت التحويل ضمن المدة المسموحة', proof_deadline: 'وصول الإثبات ضمن المهلة', source: 'أصالة مصدر البريد (DKIM)', dkim: 'توقيع DKIM للبريد', sender: 'المرسل المعتمد', recipient: 'العنوان المستلِم', time: 'وقت التحويل', txid: 'عدم إعادة استخدام المعرّف', rip: 'مطابقة الحساب المستفيد' };
 
 const DETAIL_AR = { equal: 'مساوٍ للمطلوب', exact: 'مطابق تماماً', fuzzy: 'تطابق تقريبي', none: 'غير ظاهر', ok: 'سليم', on_time: 'في الوقت', late: 'متأخر', DZD: 'دج', less: 'أقل من المطلوب', greater: 'أكبر من المطلوب' };

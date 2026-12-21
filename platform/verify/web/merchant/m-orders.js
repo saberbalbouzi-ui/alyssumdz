@@ -48,7 +48,7 @@ function ordersTable(items, onRow) {
   return table([
     { label: 'الطلب', render: (p) => h('div', null, h('b', { text: p.title || '—' }), h('div', { class: 'xs faint' }, ltr(shortId(p.id)))) },
     { label: 'المبلغ', render: (p) => h('span', { class: 'num' }, ltr(money(p))) },
-    { label: 'الوسيلة', render: (p) => methodLabel(p.method) },
+    { label: 'الوسيلة', render: (p) => (p.ccp_code ? h('span', { class: 'row gap-s' }, methodLabel(p.method), h('span', { class: 'chip mono', dir: 'ltr', title: 'رمز الطلب على وصل CCP', text: p.ccp_code })) : methodLabel(p.method)) },
     { label: 'الحالة', render: (p) => h('div', { class: 'col gap-s' }, stateBadge(p.state)) },
     { label: 'التاريخ', render: (p) => h('span', { class: 'nowrap', text: fmtDate(p.created_at) }) },
   ], items, { onRow });
@@ -109,6 +109,9 @@ export function viewOrders(box, ctx, param) {
 
 const CATEGORY_AR = { electronics: 'إلكترونيات', vehicles: 'مركبات', home: 'أثاث ومنزل', appliances: 'أجهزة منزلية', clothing: 'ملابس وأحذية', beauty: 'تجميل وعناية', food: 'مواد غذائية', realestate: 'عقارات', services: 'خدمات', digital: 'رقمي واشتراكات', education: 'كتب وتعليم', health: 'صحة ومعدات', construction: 'بناء وأدوات', other: 'أخرى' };
 const RISK_AR = { low: 'منخفض', medium: 'متوسط', high: 'مرتفع' };
+function ccpCodeCell(code) {
+  return h('span', { class: 'row gap-s' }, h('b', { class: 'ccp-code mono', dir: 'ltr', text: code }), copyButton(code, 'رمز الطلب'));
+}
 function detailBody(p, ctx, reload) {
   const wrap = h('div', { class: 'col gap-l' });
   const actions = h('div', { class: 'row' });
@@ -140,6 +143,7 @@ function detailBody(p, ctx, reload) {
     h('section', null, h('h3', { text: 'بيانات الطلب' }), kv([
       ['المبلغ الأصلي', h('b', { class: 'num' }, ltr(money(p)))],
       ['وسيلة الدفع', p.method ? methodLabel(p.method) : 'لم تُختر بعد'],
+      p.ccp_code ? ['رمز الطلب (CCP)', ccpCodeCell(p.ccp_code)] : null,
       ['المعرّف', ltr(p.id, 'mono')],
       ['اسم السلعة (للمشتري)', p.buyer_label], ['المرجع الخارجي', p.external_ref ? ltr(p.external_ref) : null], ['الفئة', CATEGORY_AR[p.category] || p.category], ['الوصف', p.description],
       ['هاتف المشتري (آخر رقمين)', p.buyer_phone_last2 ? ltr('••••••••' + p.buyer_phone_last2) : null],
