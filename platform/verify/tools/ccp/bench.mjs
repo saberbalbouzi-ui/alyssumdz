@@ -34,7 +34,11 @@ if (has("dataset")) {
   const ds = resolve(val("dataset")), mf = join(ds, "manifest.jsonl"); if (!existsSync(mf)) { console.error("لا يوجد manifest.jsonl"); process.exit(2); }
   for (const l of readFileSync(mf, "utf8").split("\n").filter(Boolean)) { const m = JSON.parse(l), buf = new Uint8Array(readFileSync(join(ds, "work", m.file)));
     const orig = createHash("sha256").update(readFileSync(join(ds, "originals", m.file))).digest("hex"); if (orig !== m.sha256) { console.error(`✗ تغيّر الأصل ${m.id} (البصمة لا تطابق)`); process.exit(3); }
-    rows.push({ truth: m.label, type: m.kind === "real" ? "real:" + (m.office ?? "office?") : m.type, real: true, label_confidence: m.label_confidence, id: m.id, ...decideImage(buf) }); }
+    rows.push({ truth: m.label, type: m.kind === "real" ? "real:" + (m.office ?? "office?") : m.type, real: true, label_confidence: m.label_confidence, id: m.id, ...decideImage(buf) });
+    // --derive-tampered: تلاعبات رقمية مسجّلة النوع على نسخ عمل من الصور الحقيقية الأصلية (الموضع تقريبي نسبةً لأبعاد الصورة؛ التصنيف مؤكد لأننا صنعناه)
+    if (has("derive-tampered") && m.label === "genuine") { const a = analyzeImage(buf), W = a.img.w, H = a.img.h; if (W) { const R = (x, y, w, h) => ({ x: Math.round(x * W), y: Math.round(y * H), w: Math.round(w * W), h: Math.round(h * H) }), A = R(.18, .40, .34, .07), Bx = R(.18, .62, .34, .07), C = R(.20, .30, .40, .06);
+      const D = { "genuine/derived:messenger_recompress": () => F.whatsapp(buf), "forged/derived:copy_paste": () => F.copyMove(buf, A, Bx), "forged/derived:overwrite_text": () => F.editField(buf, C, "9000,00"), "forged/derived:overwrite_noise_matched": () => F.editField(buf, C, "9000,00", { noiseMatch: 2.4 }), "forged/derived:blur_region": () => F.blurRegion(buf, C), "forged/derived:overwrite_then_messenger": () => F.whatsapp(F.editField(buf, C, "9000,00")), "forged/derived:overwrite_then_recompress_q75": () => F.cropShiftRecompress(F.editField(buf, C, "9000,00"), { dx: 0, dy: 0, quality: 75 }) };
+      for (const [k, fn] of Object.entries(D)) { try { const [truth, type] = k.split("/"); rows.push({ truth, type, real: true, derived: true, id: m.id, ...decideImage(fn()) }); } catch { /* حالة لا تنطبق على هذه الصورة */ } } } } }
 }
 const set = (f) => rows.filter(f), G = set((r) => r.truth === "genuine"), Fg = set((r) => r.truth === "forged"), R = set((r) => r.truth === "recapture");
 const bad = (r) => r.verdict !== "VERIFIED", REJ = (r) => r.verdict.startsWith("REJECTED_");

@@ -88,7 +88,7 @@ export function gridConsistency(img) {
   const G = prof(0, 0, w, h); if (G.x.strength < 1.12 && G.y.strength < 1.12) return { present: false, signals: [] };
   const T = 96, tx = Math.floor(w / T), ty = Math.floor(h / T), bad = [];
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) { const L = prof(i * T, j * T, i * T + T, j * T + T); if (L.n < 1500) continue; const sx = L.x.strength > 1.45 && G.x.strength >= 1.12 && L.x.off !== G.x.off, sy = L.y.strength > 1.45 && G.y.strength >= 1.12 && L.y.off !== G.y.off; if (sx || sy) bad.push([i, j, 1]); }
-  const sg = []; for (const comp of clusters(bad, tx)) if (comp.length >= 2) { const xs = comp.map((c) => c[0]), ys = comp.map((c) => c[1]); sg.push({ id: "jpeg_grid_misaligned", level: comp.length >= 4 ? "strong" : "moderate", score: comp.length, box: { x: Math.min(...xs) * T, y: Math.min(...ys) * T, w: (Math.max(...xs) - Math.min(...xs) + 1) * T, h: (Math.max(...ys) - Math.min(...ys) + 1) * T }, detail: { tiles: comp.length } }); }
+  const sg = []; for (const comp of clusters(bad, tx)) if (comp.length >= 2) { const xs = comp.map((c) => c[0]), ys = comp.map((c) => c[1]); sg.push({ id: "jpeg_grid_misaligned", level: "moderate", score: comp.length, box: { x: Math.min(...xs) * T, y: Math.min(...ys) * T, w: (Math.max(...xs) - Math.min(...xs) + 1) * T, h: (Math.max(...ys) - Math.min(...ys) + 1) * T }, detail: { tiles: comp.length } }); }
   return { present: true, global: G, signals: sg };
 }
 

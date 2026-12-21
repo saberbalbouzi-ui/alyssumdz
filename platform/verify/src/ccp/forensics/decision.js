@@ -42,7 +42,11 @@ export function decideForensic(i) {
   const strong = pool.filter((s) => s.level === "strong" && !RECAPTURE_ONLY.has(s.id)), moder = pool.filter((s) => s.level === "moderate" && !RECAPTURE_ONLY.has(s.id)), weak = pool.filter((s) => s.level === "weak");
   c("tamper_signals", strong.length === 0 && moder.length === 0, { strong: strong.map((s) => s.id), moderate: moder.map((s) => s.id), weak: weak.length });
   if (sig.some((s) => s.id === "screen_recapture")) add("RECAPTURE_REQUIRED", "screen_recapture");
-  if (strong.length) add("REJECTED_TAMPERING", strong[0].id, { ids: strong.map((s) => s.id) });
+  // رفض نهائي بتلاعب يلزمه دليل حتمي (تعارض الصورة المصغّرة) أو كاشفان قويان مختلفان؛ إشارة بكسلات قوية واحدة = مراجعة مقيَّدة.
+  // السبب (قياس على وصولات حقيقية معاد ضغطها): إشارة واحدة أخطأت في وصل أصلي من كل عشرة، والرفض الخاطئ أغلى من التحويل إلى مشغّل.
+  const DETERMINISTIC = new Set(["exif_thumbnail_mismatch"]), strongIds = [...new Set(strong.map((s) => s.id))];
+  if (strong.some((s) => DETERMINISTIC.has(s.id)) || strongIds.length >= 2) add("REJECTED_TAMPERING", strong[0].id, { ids: strongIds });
+  else if (strong.length) add("REVIEW_REQUIRED", "forensic_" + strong[0].id, { ids: strongIds });
   else if (moder.length >= 2) add("REVIEW_REQUIRED", "forensic_multiple_moderate", { ids: moder.map((s) => s.id) });
   else if (moder.length === 1) add("REVIEW_REQUIRED", "forensic_" + moder[0].id);
   else if (new Set(weak.filter((s) => s.id !== "ink_too_uniform" && !s.ignored).map((s) => s.id)).size >= 3) add("REVIEW_REQUIRED", "forensic_weak_cluster");
