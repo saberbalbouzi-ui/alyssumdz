@@ -21,5 +21,5 @@ export const STATE_LABEL_AR = {
   CREATED: "تم إنشاء الطلب", IDENTITY_CHECKED: "تم فحص هوية المشتري التقنية", DEAL_MATCHED: "تمت مطابقة الصفقة", PAYMENT_PENDING: "بانتظار إثبات الدفع", PROOF_RECEIVED: "استُلم الإثبات",
   VERIFYING: "قيد التحقق", TRANSFER_CONFIRMED: "تم التحقق من إثبات التحويل وبيانات العملية", SETTLEMENT_VERIFIED: "تأكيد إضافي: طُوبق إشعار دخول الأموال", REJECTED: "مرفوض", EXPIRED: "منتهي", REVIEW_REQUIRED: "يحتاج مراجعة استثنائية",
 };
-export const PROOF_LEVELS = { transfer_email: "transfer_verified", receipt_ocr: "receipt_read", manual_review: "manual" };
+export const PROOF_LEVELS = { transfer_email: "transfer_verified", receipt_ocr: "receipt_read", receipt_forensic: "receipt_forensic", manual_review: "manual" };
 export const assuranceOf = (state, level) => (state === "SETTLEMENT_VERIFIED" ? "settlement_verified" : PROOF_LEVELS[level] ?? null);

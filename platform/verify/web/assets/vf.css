@@ -376,3 +376,13 @@ body.vf-cam-open { overflow: hidden; }
 .vf-cam-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 800; }
 .vf-cam-btn.on { background: #ffe27a; color: #1a1500; }
 .vf-cam-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* التقاط CCP الحي: ثلاثة إطارات */
+.vf-cam-top-in { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.vf-cam-code { font: 800 1.15rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 4px 10px; }
+.vf-cam-dots { display: flex; gap: 6px; }
+.vf-cam-dot { width: 26px; height: 6px; border-radius: 3px; background: #ffffff44; }
+.vf-cam-dot.on { background: #ffe27a; }
+.vf-cam-dot.done { background: #3ddc5a; }
+.vf-cam-hint { position: absolute; left: 12px; right: 12px; top: 74px; padding: 8px 12px; border-radius: 12px; font-size: .9rem; text-align: center; background: #000a; color: #fff; border: 1px solid #ffffff33; }
+.vf-cam-msg.busy { background: #0b3b1ab3; border-color: #3ddc5a88; }

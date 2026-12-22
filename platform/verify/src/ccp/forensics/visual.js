@@ -3,6 +3,7 @@
  * واجهة المحوّل: ctx.vision.read(u8, contentType) → { fields:{ amount_minor, donor, benef_name, ccp_number, ccp_key, date_at, op_ref, code }, confidence, boxes? }.
  * لا تُرسل صور حقيقية إلى مزوّد خارجي إلا بعد موافقة صريحة وتهيئة VISION_ENDPOINT. */
 import { compareNames } from "./names.js";
+import { reserveCall, settleCall, DEFAULT_MODEL } from "../../ai/meter.js";
 
 export const MANDATORY = ["amount", "donor", "ccp_number", "date"];
 /* القارئ الثاني الحقيقي: نموذج رؤية عبر Anthropic Messages API (تفعيل صريح: VISION_PROVIDER=anthropic|gemini + سرّ VISION_API_KEY).
@@ -53,8 +54,30 @@ export function geminiVision(ctx) {
     const out = normalizeVisionJson(obj); if (!out) throw new Error("vision_not_json"); return out;
   } };
 }
+/** Gemini باستدعاء واحد لثلاثة إطارات (كامل + مائل + تفصيل) مع قياس فعلي: يحجز محاولة (سقف 3 لكل طلب)، يرسل، ثم يسجّل usageMetadata كما أعادها المزوّد.
+ *  لا يُستبدل النموذج: معرّف غير مسعَّر ← لا استدعاء. الصور وحدها تغادر؛ لا اسم ولا رقم طلب. المخرج JSON يُتحقَّق منه حقلاً حقلاً ولا يملك أي صلاحية قرار. */
+const VISION_ASK_FRAMES = "These are three photographs of the SAME receipt in this order: 1) the full receipt, 2) the receipt tilted, 3) a close-up of the printed data and the handwritten code. Read the printed fields from the clearest frame, and report only what is actually visible. ";
+export function geminiFramesVision(ctx) {
+  if (ctx.cfg.VISION_PROVIDER !== "gemini" || !ctx.cfg.VISION_API_KEY) return null;
+  const want = String(ctx.cfg.VISION_MODEL || DEFAULT_MODEL), base = ctx.cfg.VISION_API_URL || "https://generativelanguage.googleapis.com/v1beta/models/";
+  return { model: want, async readFrames(frames, order) {
+    const slot = await reserveCall(ctx, order, want); if (!slot.ok) throw new Error(slot.reason === "cap" ? "ai_cap" : "ai_" + slot.reason);
+    const parts = frames.flatMap((f) => [{ inline_data: { mime_type: /^image\/(jpeg|png|webp)$/.test(f.contentType ?? "") ? f.contentType : "image/jpeg", data: B64(f.u8) } }]).concat([{ text: VISION_ASK_FRAMES + VISION_ASK }]);
+    const gc = { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 700 }; if (/gemini-2\.5/.test(want)) gc.thinkingConfig = { thinkingBudget: 0 };
+    const t0 = ctx.nowMs(); let usage = null;
+    try {
+      const r = await ctx.fetchFn(`${base}${want}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": ctx.cfg.VISION_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: VISION_SYSTEM }] }, contents: [{ role: "user", parts }], generationConfig: gc }), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
+      const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch { /* غير JSON */ }
+      const um = j && j.usageMetadata; if (um && Number.isFinite(um.promptTokenCount)) usage = { input: um.promptTokenCount, output: (um.candidatesTokenCount ?? 0) + (um.thoughtsTokenCount ?? 0) };
+      if (r.status !== 200) throw new Error("vision_http_" + r.status);
+      const txt = ((j && j.candidates?.[0]?.content?.parts) ?? []).map((p) => p.text ?? "").join(""), m = /\{[\s\S]*\}/.exec(txt); let obj; try { obj = JSON.parse(m ? m[0] : ""); } catch { throw new Error("vision_not_json"); }
+      const out = normalizeVisionJson(obj); if (!out) throw new Error("vision_not_json");
+      await settleCall(ctx, slot.request_id, { ok: true, usage, latency_ms: ctx.nowMs() - t0 }); return { ...out, usage, request_id: slot.request_id };
+    } catch (e) { await settleCall(ctx, slot.request_id, { ok: false, usage, latency_ms: ctx.nowMs() - t0, error: String(e?.message ?? e) }); throw e; }
+  } };
+}
 /** محوّل القارئ الثاني: Gemini أو Claude إن فُعِّل أحدهما صراحةً، وإلا نقطة HTTP عامة، وإلا لا شيء. */
-export const visionAdapter = (ctx) => geminiVision(ctx) ?? claudeVision(ctx) ?? httpVision(ctx);
+export const visionAdapter = (ctx) => { const g = geminiVision(ctx); if (g) { const f = geminiFramesVision(ctx); if (f) g.readFrames = f.readFrames; } return g ?? claudeVision(ctx) ?? httpVision(ctx); };
 export function httpVision(ctx) {
   if (!ctx.cfg.VISION_ENDPOINT) return null;
   return { async read(u8, contentType) { const r = await ctx.fetchFn(ctx.cfg.VISION_ENDPOINT, { method: "POST", headers: { "content-type": contentType || "application/octet-stream", ...(ctx.cfg.VISION_TOKEN ? { authorization: "Bearer " + ctx.cfg.VISION_TOKEN } : {}) }, body: u8 }); if (r.status !== 200) throw new Error("vision_http_" + r.status); const j = JSON.parse(await r.text()); return { fields: j.fields ?? {}, confidence: Number(j.confidence ?? 0), boxes: j.boxes ?? null }; } };

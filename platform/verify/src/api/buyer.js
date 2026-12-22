@@ -127,7 +127,7 @@ export function buyerRoutes(r, ctx) {
     const out = await processCcpProof(ctx, o, u8, ct); const fresh = await loadOrder(ctx, o.id); return ok({ state: fresh.state, outcome: out.outcome, reasons: out.reasons?.map(PUBLIC_REASON) ?? [] });
   });
   /* ── إثبات CCP الحي: الرمز يُنشأ عند الضغط على «دفعت في البريد ولدي الوصل الآن» فقط، ثم ثلاثة إطارات متتالية ثم تحليل واحد ── */
-  r.post("/v1/pay/:token/ccp/live/start", { auth: "public" }, async (req) => { const { o } = await load(req); return ok(await startLive(ctx, o)); });
+  r.post("/v1/pay/:token/ccp/live/start", { auth: "public" }, async (req) => { const { o } = await load(req); return ok(await startLive(ctx, o, { restart: req.json().restart === true })); });
   r.get("/v1/pay/:token/ccp/live", { auth: "public" }, async (req) => { const { o } = await load(req); return ok({ session: await currentLive(ctx, o), state: o.state }); });
   r.post("/v1/pay/:token/ccp/live/:sid/frame/:idx", { auth: "public", raw: true }, async (req) => {
     const { o } = await load(req); await ctx.limit("ccpf:" + o.id, 40, 3600);

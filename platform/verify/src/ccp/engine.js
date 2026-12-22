@@ -8,6 +8,7 @@ import { analyzeImage, decideForensic, crossCheck, analyzeStructure, ENGINE_VERS
 import { findNear, registerStmts } from "./forensics/replay.js";
 import { compareNames, normalizeName, scriptOf } from "./forensics/names.js";
 import { visionAdapter } from "./forensics/visual.js";
+import { chargeStatement } from "../ai/meter.js";
 
 /* ── مصفوفة رمز الطلب: B-741 ── */
 const CONFUSE = { O: "0", Q: "0", D: "0", I: "1", L: "1", "|": "1", Z: "2", S: "5", B: "8", G: "6", T: "7" };
@@ -111,8 +112,10 @@ export async function processCcpProof(ctx, order, u8, contentType, opts = {}) {
   const frameTexts = frameOcr.map((x) => x.text ?? "");
   // البيانات تُقرأ من الإطارين الكامل والتفصيل (الإطار المائل ضعيف القراءة)، والرمز يُبحث عنه في الثلاثة
   if (live) ocr = { ...ocr, text: [frameTexts[0], frameTexts[2]].join("\n"), confidence: Math.max(...frameOcr.map((x) => x.confidence ?? 0)), frames: frameOcr.map((x) => ({ confidence: x.confidence ?? null, chars: (x.text ?? "").length })) };
-  const vp = ctx.vision ?? visionAdapter(ctx); let vision = null, visionError = null; if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
-  if (live && vp) { try { vision = mergeVision(vision, await vp.read(live.bytes[2], "image/jpeg")); } catch (e) { visionError = visionError ?? String(e.message).slice(0, 60); } }
+  const vp = ctx.vision ?? visionAdapter(ctx); let vision = null, visionError = null;
+  if (vp && live && vp.readFrames) { try { vision = await vp.readFrames([{ u8, contentType }, { u8: live.bytes[1], contentType: "image/jpeg" }, { u8: live.bytes[2], contentType: "image/jpeg" }], order); } catch (e) { visionError = String(e.message).slice(0, 60); } }   // استدعاء واحد ثلاثة إطارات، مقيس ومسقوف
+  else if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
+  if (live && vp && !vp.readFrames) { try { vision = mergeVision(vision, await vp.read(live.bytes[2], "image/jpeg")); } catch (e) { visionError = visionError ?? String(e.message).slice(0, 60); } }
   const key = live ? live.frames[0].image_key : ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key && !live) await ctx.store.put(key, u8);
   const fz = analyzeImage(u8), fz3 = live ? analyzeImage(live.bytes[2]) : null, fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});
   if (fz3) { fz.tamper = { ...fz.tamper, signals: [...(fz.tamper?.signals ?? []), ...(fz3.tamper?.signals ?? []).map((x) => ({ ...x, frame: 3 }))] }; fz.meta = { ...fz.meta, signals: [...(fz.meta?.signals ?? []), ...(fz3.meta?.signals ?? []).filter((x) => !(fz.meta?.signals ?? []).some((y) => y.id === x.id)).map((x) => ({ ...x, frame: 3 }))] }; }
@@ -159,7 +162,7 @@ export async function processCcpProof(ctx, order, u8, contentType, opts = {}) {
     const cur = await loadOrder(ctx, order.id);
     const extras = [guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at,phash) SELECT ?,?,?,?,? WHERE {GUARD}", sha, fp, order.id, now, fz.hashes?.whole ?? null), guarded("INSERT INTO vf_txids (txid_hash,order_id,merchant_id,source,created_at) SELECT ?,?,?,?,? WHERE {GUARD}", th, order.id, order.merchant_id, "ccp", now)];
     if (refHash) extras.push(guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at) SELECT ?,?,?,? WHERE {GUARD}", "ref:" + refHash, refHash, order.id, now));
-    const r = await transition(ctx, cur, "TRANSFER_CONFIRMED", { reason: "receipt_verified", source: "ccp", set: { confirmed_at: ctx.now(), proof_level: "receipt_forensic", txid_hash: th, transfer_at: parsed.date_at ?? null }, extras: extras.concat(bandRows()) });
+    const r = await transition(ctx, cur, "TRANSFER_CONFIRMED", { reason: "receipt_verified", source: "ccp", set: { confirmed_at: ctx.now(), proof_level: "receipt_forensic", txid_hash: th, transfer_at: parsed.date_at ?? null }, extras: extras.concat(bandRows(), [guarded(...chargeStatement(order, now))]) });
     if (!r.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "VERIFYING" };
     await rec("confirm", null, [], fields, evidence, key); return { verdict: v, outcome: "confirmed", level: "receipt_forensic", checks: dec.checks, state: "TRANSFER_CONFIRMED" };
   } catch (e) {

@@ -237,6 +237,7 @@ export const PROOF_LEVELS = {
   transfer_email: { label: 'بريد تحويل موثَّق', desc: 'بريد تأكيد التحويل موقَّع (DKIM) وطابقت بياناته الطلب.' },
   receipt_ocr: { label: 'وصل مقروء آلياً', desc: 'تمت قراءة الوصل آلياً ولم يُتحقق من تنفيذ التحويل لدى المصدر.' },
   receipt_read: { label: 'وصل مقروء آلياً', desc: 'تمت قراءة الوصل آلياً ولم يُتحقق من تنفيذ التحويل لدى المصدر.' },
+  receipt_forensic: { label: 'وصل CCP اجتاز الفحص الآلي', desc: 'قُرئ الوصل بقارئين مستقلين وطابقت بياناته الطلب واجتاز فحص التلاعب والتكرار. هذا ليس تأكيداً مصرفياً لوصول المال.' },
   manual_review: { label: 'مراجعة يدوية', desc: 'اعتُمدت العملية بقرار مراجعة يدوية، وليس بتحقق آلي من أصالة الإثبات.' },
   manual: { label: 'مراجعة يدوية', desc: 'اعتُمدت العملية بقرار مراجعة يدوية، وليس بتحقق آلي من أصالة الإثبات.' },
 };
@@ -244,6 +245,7 @@ export const proofInfo = (l) => PROOF_LEVELS[l] || null;
 export const ASSURANCE = {
   transfer_verified: { label: 'إثبات التحويل موثَّق ومطابق لبيانات الطلب', cls: 'a-confirmed', ic: 'shield-check' },
   receipt_read: { label: 'تمت قراءة الوصل آلياً', cls: 'a-review', ic: 'file' },
+  receipt_forensic: { label: 'اجتاز الوصل الفحص الآلي (قراءة مزدوجة + كشف تلاعب)', cls: 'a-confirmed', ic: 'shield-check' },
   manual: { label: 'اعتُمد بمراجعة يدوية', cls: 'a-review', ic: 'flag' },
   settlement_verified: { label: 'طبقة إضافية: تأكيد وصول المبلغ (إشعار ECCP)', cls: 'a-settled', ic: 'spark' },
 };
@@ -255,7 +257,7 @@ export function assuranceBlock(p) {
   const state = p.state;
   const base = [];
   if (state === 'TRANSFER_CONFIRMED' || state === 'SETTLEMENT_VERIFIED') {
-    const key = assurance && assurance !== 'settlement_verified' ? assurance : (level === 'transfer_email' ? 'transfer_verified' : level === 'receipt_ocr' || level === 'receipt_read' ? 'receipt_read' : level ? 'manual' : 'transfer_verified');
+    const key = assurance && assurance !== 'settlement_verified' ? assurance : (level === 'transfer_email' ? 'transfer_verified' : level === 'receipt_forensic' ? 'receipt_forensic' : level === 'receipt_ocr' || level === 'receipt_read' ? 'receipt_read' : level ? 'manual' : 'transfer_verified');
     base.push(ASSURANCE[key] || ASSURANCE.transfer_verified);
   } else if (state === 'REVIEW_REQUIRED') base.push({ label: 'بحاجة إلى مراجعة استثنائية', cls: 'a-review', ic: 'flag' });
   else if (state === 'REJECTED') base.push({ label: 'مرفوض', cls: 'a-rejected', ic: 'ban' });
@@ -470,6 +472,11 @@ export const REASONS = {
   receipt_content_reused: 'بيانات هذا الوصل سبق استخدامها في طلب آخر', near_duplicate_image: 'الصورة قريبة جداً من إثبات سابق', near_duplicate_same_content: 'صورة مشابهة لإثبات سابق بالبيانات نفسها', readers_disagree: 'تعارضت قراءتا الوصل (المطابقة البصرية)',
   visual_check_unavailable: 'لا يتوفر قارئ بصري مستقل للتحقق', code_added_digitally: 'ظهرت علامات تعديل على الصورة', forensic_weak_cluster: 'ظهرت علامات تعديل على الصورة', screen_recapture: 'الصورة ملتقطة من شاشة؛ صوّر الوصل الورقي',
 };
+Object.assign(REASONS, {
+  angle_not_changed: 'أمِل الوصل قليلاً في الإطار الثاني ليظهر اختلاف الزاوية', detail_not_closer: 'قرّب الهاتف من البيانات في الإطار الثالث', frames_incomplete: 'أكمل الإطارات الثلاثة أولاً',
+  code_expired: 'انتهت صلاحية الرمز؛ ابدأ إثباتاً جديداً', live_required: 'إثبات CCP يتم بالتصوير الحي المباشر داخل الأداة', stream_mismatch: 'يجب التقاط الإطارات الثلاثة في جلسة كاميرا واحدة', frame_order: 'الإطارات تُرسل بالترتيب: كامل ثم مائل ثم قريب',
+  frame_duplicate: 'الإطار مطابق لإطار سابق؛ غيّر زاوية الوصل أو قرّب الهاتف', live_sessions_exhausted: 'تجاوزت عدد محاولات الإثبات المسموح بها لهذا الطلب', analysis_unavailable: 'تعذّر التحليل الآن، أعد المحاولة بعد لحظات', frame_too_fast: 'انتظر لحظة بين الإطارات',
+});
 export function reasonText(code, rawFallback) {
   if (!code) return null;
   const c = String(code);

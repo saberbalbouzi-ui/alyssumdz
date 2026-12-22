@@ -52,6 +52,13 @@ def rel_to(lang, pid, from_page=None):
     cur = page_dir(lang, from_page) if from_page else page_dir(lang, None)
     return posixpath.relpath(page_dir(lang, find_page(pid)) or ".", cur or ".") + "/"
 
+def rel_pub(lang, pid, from_page=None):
+    """رابط نسبي إلى صفحة عامة من pages.json حصراً (لا تتعارض معرّفاتها مع صفحات الحساب: «verify» صفحة التطبيق هنا لا صفحة تأكيد البريد)."""
+    import posixpath
+    tgt = next(p for p in pages() if p["id"] == pid)
+    cur = page_dir(lang, from_page) if from_page else page_dir(lang, None)
+    return posixpath.relpath(page_dir(lang, tgt) or ".", cur or ".") + "/"
+
 def home_prefix(lang, page=None):
     """بادئة روابط المراسي (#services…) في الصفحات غير الرئيسية: رابط الرئيسية النسبي؛ فارغة في الرئيسية نفسها."""
     return rel_to(lang, "home", page) if page and page.get("path", "").strip("/") else ""

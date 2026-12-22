@@ -19,7 +19,8 @@ let saltN = 0;
 /** يغيّر بصمة SHA-256 دون لمس البكسلات (مقطع تعليق JPEG): لإنتاج «إطار جديد» لكل طلب بسرعة */
 export function salt(jpg, tag = null) { const t = new TextEncoder().encode(tag ?? ("s" + (++saltN) + "-" + Math.random().toString(36).slice(2, 10))), len = t.length + 2, o = new Uint8Array(jpg.length + 4 + t.length); o.set(jpg.subarray(0, 2), 0); o.set([0xff, 0xfe, len >> 8, len & 255], 2); o.set(t, 6); o.set(jpg.subarray(2), 6 + t.length); return o; }
 /** مجموعة الإطارات الاصطناعية الأساسية: كامل، زاوية (دوران+منظور+تقريب مختلف)، تفصيل (تقريب قوي على منطقة البيانات) */
-export function baseFrames({ seed = 1 } = {}) {
-  const rec = F.renderReceipt({ seed }), flat = F.capture(rec, { seed: seed + 1 });
-  return { full: scene(flat, { scale: 0.84, seed: 11 }), angle: scene(flat, { scale: 0.72, rot: 11, persp: 0.14, tx: 40, ty: -25, seed: 12 }), detail: scene(flat, { scale: 2.3, tx: -110, ty: 10, seed: 13 }) };
+export function baseFrames({ seed = 1, variant = 0 } = {}) {
+  /* variant>0: وصل آخر فعلاً (مبلغ/تاريخ/كود مختلف) وتركيب مختلف: لتجارب لا يجوز فيها أن تُرصد الصورة «مكررة» من طلب سابق */
+  const rec = F.renderReceipt(variant ? { seed, amount: "1500,00", date: "2026 11 30 0912", code: "C-263" } : { seed }), flat = F.capture(rec, { seed: seed + 1 }), sh = variant ? 0.05 : 0;
+  return { full: scene(flat, { scale: 0.84 - sh, tx: variant * 18, ty: variant * -14, seed: 11 }), angle: scene(flat, { scale: 0.72 - sh, rot: 11 + variant * 3, persp: 0.14, tx: 40, ty: -25, seed: 12 }), detail: scene(flat, { scale: 2.3, tx: -110 + variant * 30, ty: 10, seed: 13 }) };
 }

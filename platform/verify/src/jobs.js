@@ -1,12 +1,13 @@
 import { expireDue } from "./core/orders.js";
 import { deliverDue } from "./adapter/outbox.js";
+import { postCharges } from "./ai/meter.js";
 import { reconcileSms } from "./settle/eccp.js";
 import { sys } from "./core/ctx.js";
 
 /** مهام دورية (cron كل دقيقة): انتهاء المهل، تسليم Webhooks، إعادة مطابقة إشعارات ECCP، وسياسة الاحتفاظ بالبيانات. */
 export async function runJobs(ctx) {
   const out = {}; const step = async (n, f) => { try { out[n] = await f(); } catch (e) { out[n] = "error:" + String(e?.message ?? e).slice(0, 80); console.error("job_" + n, e); } };
-  await step("expired", () => expireDue(ctx)); await step("webhooks", () => deliverDue(ctx)); await step("sms_reconcile", () => reconcileSms(ctx));
+  await step("expired", () => expireDue(ctx)); await step("webhooks", () => deliverDue(ctx)); await step("charges", () => postCharges(ctx)); await step("sms_reconcile", () => reconcileSms(ctx));
   if (ctx.now() % 600 < 60) await step("retention", () => retention(ctx));
   return out;
 }

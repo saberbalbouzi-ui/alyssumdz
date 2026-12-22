@@ -12,6 +12,7 @@ const SETTABLE_SYS = { trusted_sender_domains: (v) => (Array.isArray(v) ? v.map(
   min_masked_digits: (v) => clampInt(v, 12, 8, 20), ocr_min_confidence: (v) => Math.min(1, Math.max(0.3, +v || 0.6)), ccp_require_visual: (v) => !!v, otp_ttl_min: (v) => clampInt(v, 5, 1, 30), otp_max_attempts: (v) => clampInt(v, 5, 3, 10),
   retention_days: (v) => { if (!v || typeof v !== "object") return null; const d = { proof_excerpt: 30, buyer_obs: 30, mail_orphans: 14, images: 90, images_open_max: 180 }; const o = { ...d }; for (const k of Object.keys(d)) if (v[k] !== undefined) o[k] = clampInt(v[k], d[k], k === "images" ? 7 : 1, k === "images_open_max" ? 730 : 365); if (o.images_open_max < o.images) o.images_open_max = o.images; return o; } };
 
+import { usageStats, referenceCost, PRICING_USD_PER_M, USD_DZD, ASSUMED } from "../ai/meter.js";
 export function adminRoutes(r, ctx) {
   const A = { auth: "admin" }, page = (req) => ({ lim: clampInt(req.query.limit, 50, 1, 200), off: clampInt(req.query.offset, 0, 0, 100000) });
   r.get("/v1/admin/overview", A, async () => {
@@ -19,6 +20,10 @@ export function adminRoutes(r, ctx) {
     const ok2 = (by.TRANSFER_CONFIRMED ?? 0) + (by.SETTLEMENT_VERIFIED ?? 0), closed = ok2 + (by.REJECTED ?? 0) + (by.REVIEW_REQUIRED ?? 0);
     return ok({ merchants: await ctx.db.val("SELECT COUNT(*) FROM vf_merchants"), active_merchants: await ctx.db.val("SELECT COUNT(*) FROM vf_merchants WHERE status='active'"), orders: await ctx.db.val("SELECT COUNT(*) FROM vf_orders"), counts_by_state: by, success_rate: closed ? Math.round((ok2 / closed) * 1000) / 10 : null,
       reuse_attempts: await ctx.db.val("SELECT COUNT(*) FROM vf_reuse_attempts"), fraud_events_24h: await ctx.db.val("SELECT COUNT(*) FROM vf_fraud_events WHERE at>?", ctx.now() - 86400), review_queue: by.REVIEW_REQUIRED ?? 0, devices: await ctx.db.val("SELECT COUNT(*) FROM vf_devices WHERE status='active'"), outbox_pending: await ctx.db.val("SELECT COUNT(*) FROM vf_outbox WHERE state='pending'"), outbox_dead: await ctx.db.val("SELECT COUNT(*) FROM vf_outbox WHERE state='dead'") });
+  });
+  r.get("/v1/admin/ai-usage", A, async (req) => {   // استهلاك Gemini الفعلي لـVerify فقط (application='sabyor_verify')، منفصلاً عن Design Studio وصفحات الهبوط
+    const days = clampInt(req.query.days, 30, 1, 365), since = ctx.now() - days * 86400, recent = await ctx.db.all("SELECT feature,model_id,request_id,order_id,attempt_number,input_tokens,output_tokens,token_source,provider_cost_usd,exchange_rate,provider_cost_dzd,merchant_charge,status,latency_ms,created_at FROM vf_ai_usage WHERE created_at>=? ORDER BY id DESC LIMIT 100", since);
+    return ok({ days, application: "sabyor_verify", measured: await usageStats(ctx, { since }), assumptions_not_billing: { ...ASSUMED, usd_dzd: USD_DZD, pricing_usd_per_million_tokens: PRICING_USD_PER_M, per_call_reference: referenceCost(1), average_with_retries_reference: referenceCost(1.25), max_per_order_reference: referenceCost(3) }, pricing_policy: await ctx.setting("sys:ccp_pricing", SYSTEM_DEFAULTS.ccp_pricing), recent });
   });
   r.get("/v1/admin/merchants", A, async (req) => { const { lim, off } = page(req); return ok({ items: await ctx.db.all("SELECT m.id,m.name,m.status,m.mode,m.plan_id,m.sms_layer,m.ops_limit_override,m.created_at,(SELECT COUNT(*) FROM vf_orders o WHERE o.merchant_id=m.id) AS orders FROM vf_merchants m ORDER BY m.id DESC LIMIT ? OFFSET ?", lim, off) }); });
   r.put("/v1/admin/merchants/:id", A, async (req) => {

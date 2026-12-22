@@ -205,6 +205,26 @@ export const verify = {
       const out = await applyRemote(ev.data, "webhook"); await db.run("UPDATE pv_events SET done=1 WHERE event_id=?", eid); return ok({ ok: true, ...out });
     });
 
+    /* ───────── استهلاك Verify (وحدة واحدة لكل طلب CCP متحقَّق منه) من الرصيد المركزي نفسه ─────────
+       يرسله محرك Verify موقَّعاً بسرّ SSO بعد وصول الطلب إلى TRANSFER_CONFIRMED فقط. idempotent بمعرّف chg_<order>: الإعادة أو التكرار لا يخصم ثانية.
+       الترتيب: ضمن حد الباقة الجارية (الفترة الحالية) ← وإلا رصيد scout_credits/scout_pack ← وإلا يُسجَّل «غير مدفوع» في السجل المالي (الإيصال سبق تحققه ولا يُلغى بأثر رجعي). لا محفظة ولا نظام فوترة موازٍ. */
+    r.post("/v1/verify/usage", { auth: "public", limit: { key: "vfuse", max: 600, win: 60 }, summary: "(داخلي) خصم وحدة Verify الواحدة لكل طلب CCP متحقَّق منه: توقيع HMAC + معرّف chg_ فريد" }, async (req) => {
+      if (!(await verifySignature(cfg().VERIFY_SSO_SECRET, req.headers["x-sabyor-signature"], req.raw, ctx.nowS()))) throw new HttpError(401, "bad_signature", "توقيع غير صالح");
+      const b = req.json(), eid = String(b.event_id ?? ""), oid = String(b.order_id ?? ""), sub = String(b.sub ?? "");
+      if (!/^chg_[A-Za-z0-9_-]{6,80}$/.test(eid) || eid !== "chg_" + oid || !/^t\d{1,12}$/.test(sub) || b.units !== 1 || b.feature !== "ccp_receipt_verified") throw new HttpError(400, "bad_request", "حدث غير صالح");
+      const tid = +sub.slice(1); if (!(await db.val("SELECT 1 FROM pf_tenants WHERE id=?", tid))) throw new HttpError(404, "not_found", "المستأجر غير موجود");
+      const ins = await db.run("INSERT OR IGNORE INTO pv_events (event_id,type,at,done) VALUES (?,?,?,0)", eid, "usage.ccp", ctx.nowS());
+      if (!ins.changes) { const e = await db.one("SELECT done FROM pv_events WHERE event_id=?", eid); if (e?.done) return ok({ ok: true, duplicate: true }); }
+      const ref = "usage:" + oid, prior = await db.val("SELECT event FROM pv_fin_log WHERE order_id=? AND event IN ('verify_unit_charged','verify_unit_included','verify_unit_unpaid') LIMIT 1", ref);   // انقطاع بين الخصم وعلامة الإنجاز: لا خصم ثانٍ
+      let result = prior ? String(prior).replace("verify_unit_", "") : null;
+      if (!result) {
+        const plan = await planOf(tid);
+        if (plan && plan.ops_limit > 0) { const used = +(await db.val("SELECT COUNT(*) FROM pv_fin_log WHERE tenant_id=? AND event='verify_unit_included' AND at>=? AND at<=?", tid, plan.period_start, plan.period_end)) || 0; if (used < plan.ops_limit) { await fin(tid, ref, "verify_unit_included", 1, plan.id); result = "included"; } }
+        if (!result) { if (await ctx.entitlements.consume(tid, "scout_credits", 1)) { await fin(tid, ref, "verify_unit_charged", 1); result = "charged"; } else { await fin(tid, ref, "verify_unit_unpaid", 1); result = "unpaid"; } }
+      }
+      await db.run("UPDATE pv_events SET done=1 WHERE event_id=?", eid); return ok({ ok: true, result });
+    });
+
     /* ───────── الإدارة ───────── */
     r.get("/admin/verify/catalog", { auth: "admin" }, async () => ok({ items: await db.all("SELECT * FROM pv_catalog ORDER BY price") }));
     r.put("/admin/verify/catalog/:id", { auth: "admin" }, async (req) => {

@@ -1,5 +1,6 @@
 // SABYOR Verify — buyer payment flow. Token lives in memory only (stripped from the URL immediately).
 import { startCapture } from './capture.js';
+import { startLiveCapture } from './livecap.js';
 import {
   h, mount, icon, ltr, api, errText, money, fmtDate, countdown, copyRow, copyButton, field, input, notice, loading, busy,
   safeUrl, stateBadge, assuranceBlock, proofInfo, sha256Hex, loadScript, brandMark, nowSec, reasonText,
@@ -399,11 +400,17 @@ function payCcp(pay, waiting) {
   const late = h('div');
   onCleanup(countdown(cdEl, pay.proof_deadline, { noWarn: true, onDone: () => mount(late, notice('warn', 'clock', 'انتهت مهلة الـ 24 ساعة. إن كنت قد رفعت الوصل فسنتحقق منه، وإلا ستنتهي صلاحية الطلب.')) }));
   const box = h('div');
-  if (!waiting) mount(box, ccpUploader());
+  const live = pay.live_proof === true;
+  if (!waiting) mount(box, live ? ccpLive(pay) : ccpUploader());
   return card(
     h('div', { class: 'card-head' }, h('h2', { text: 'الدفع عبر CCP' }), waiting ? null : h('div', { class: 'center' }, h('div', { class: 'xs muted', text: 'مهلة رفع الوصل' }), cdEl)),
     waiting ? null : h('div', null,
-      h('ol', { class: 'how mb' },
+      live ? h('ol', { class: 'how mb' },
+        h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه، بعد فتح هذه الصفحة (يجب أن يكون وقت الوصل بعد بدء الطلب).'),
+        h('li', null, h('b', { text: 'عندما يصبح الوصل بيدك اضغط «دفعت في البريد ولدي الوصل الآن»' }), ': يظهر رمز مؤقت صالح 5 دقائق فقط من لحظة الضغط.'),
+        h('li', null, h('b', { text: 'اكتب الرمز بيدك على الوصل' }), ' بقلم داكن وبحروف وأرقام كبيرة في مساحة فارغة بعيداً عن الأرقام المطبوعة وعن الختم.'),
+        h('li', null, h('b', { text: 'صوّر الوصل بالكاميرا من هنا في ثلاثة إطارات متتالية' }), ': الوصل كاملاً، ثم مائلاً قليلاً، ثم قريباً من البيانات والرمز. لا يُقبل رفع صورة قديمة من المعرض.'))
+      : h('ol', { class: 'how mb' },
         h('li', null, h('b', { text: 'حوّل المبلغ بالضبط' }), ' إلى حساب CCP أدناه، بعد فتح هذه الصفحة (يجب أن يكون وقت الوصل بعد بدء الطلب).'),
         h('li', null, h('b', { text: 'اكتب رمز الطلب بيدك على الوصل' }), ' قبل التصوير: بقلم داكن وبحروف وأرقام كبيرة واضحة في مساحة فارغة (مثل B-741) بعيداً عن الأرقام المطبوعة وعن الختم.'),
         h('li', null, h('b', { text: 'صوّر الوصل من هنا' }), ' خلال 24 ساعة: ضعه على سطح داكن داخل الإطار بالضبط، فيصبح الإطار أخضر ويلتقط التطبيق الصورة وحده. الطباعة باهتة عادةً فسيُحسَّن تباينها تلقائياً.')),
@@ -412,9 +419,72 @@ function payCcp(pay, waiting) {
       copyRow('المفتاح', pay.ccp_key, { copyLabel: 'المفتاح' }),
       pay.holder_name ? h('div', { class: 'copy-row' }, h('div', { class: 'grow' }, h('span', { class: 'lbl', text: 'اسم صاحب الحساب' }), h('span', { class: 'val', text: pay.holder_name }))) : null,
       copyRow('المبلغ بالضبط (دج)', Number(pay.amount_dzd).toFixed(2), { copyLabel: 'المبلغ' }),
-      h('div', { class: 'mb' }, h('div', { class: 'small muted center', text: 'رمز الطلب — اكتبه بيدك على الوصل' }), h('div', { class: 'order-code', text: pay.code })),
+      live ? null : h('div', { class: 'mb' }, h('div', { class: 'small muted center', text: 'رمز الطلب — اكتبه بيدك على الوصل' }), h('div', { class: 'order-code', text: pay.code })),
       notice('info', 'info', 'مستوى التحقق من وصل CCP: تُقرأ صورة الوصل آلياً، ولا يتم التحقق من تنفيذ التحويل لدى المصدر.'),
       box, late));
+}
+
+/* ── إثبات CCP الحي: الرمز عند الضغط فقط ← كاميرا واحدة بثلاثة إطارات ← رفع قابل للاستئناف ← تحليل ← نتيجة ── */
+const LIVE_FINAL_OK = ['LIVE_PROOF_VERIFIED', 'REVIEW_REQUIRED', 'REJECTED_TAMPERING', 'REJECTED_MISMATCH', 'REJECTED_THIRD_PARTY', 'REJECTED_DUPLICATE'];
+function ccpLive(pay) {
+  const err = errBox(), body = h('div'); let sess = null, cam = null, cdStop = null, polling = 0, analyzing = false, note = null;
+  onCleanup(() => { if (cam) cam.close(); if (cdStop) cdStop(); clearTimeout(polling); });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), isNet = (e) => e && (e.code === 'network' || e.status === 0);
+  const stopCd = () => { if (cdStop) { cdStop(); cdStop = null; } };
+  async function load() { try { const r = await api('GET', pth('/ccp/live')); sess = r && r.session; } catch (e) { if (await resync(e)) return; setErr(err, errText(e)); } paint(); }
+  async function start(restart) { setErr(err, null); note = null; try { sess = await api('POST', pth('/ccp/live/start'), { restart: !!restart }); paint(); } catch (ex) { if (await resync(ex)) return; setErr(err, errText(ex)); } }
+  async function sendFrame(f) {
+    for (let a = 0; ; a++) {
+      try { sess = await api('POST', pth('/ccp/live/' + sess.session_id + '/frame/' + f.idx), null, { raw: f.blob, contentType: 'image/jpeg', headers: { 'X-VF-Stream': f.stream, 'X-VF-Offset': String(f.offset), 'X-VF-Device': encodeURIComponent(f.device || ''), 'X-VF-Quality': encodeURIComponent(JSON.stringify(f.quality || {})) } }); return; }
+      catch (e) { if (isNet(e) && a < 3) { await sleep(900 * 2 ** a); continue; } throw e; }   // الخادم يعامل إعادة رفع الإطار نفسه كعملية واحدة
+    }
+  }
+  function openCamera() {
+    setErr(err, null); if (cam) cam.close(); stopCd();
+    cam = startLiveCapture({ code: sess.code, onFrame: sendFrame, onDone: () => { cam = null; analyze(); }, onCancel: () => { cam = null; load(); },
+      onError: (m) => { cam = null; setErr(err, m); load(); } });
+  }
+  async function analyze() {
+    if (analyzing || !sess) return; analyzing = true; paint();
+    try {
+      for (let a = 0; ; a++) {
+        try { const r = await api('POST', pth('/ccp/live/' + sess.session_id + '/analyze')); sess = r.session; analyzing = false; if (r.state && r.state !== 'PAYMENT_PENDING') { await refreshAndRoute(); return; } break; }
+        catch (e) { if ((isNet(e) || e.status === 503) && a < 3) { await sleep(1200 * 2 ** a); continue; } throw e; }
+      }
+      if (sess && sess.status === 'RECAPTURE_REQUIRED') { const why = ((sess.result && sess.result.reasons) || []).map((x) => reasonText(x)).filter(Boolean)[0]; note = { kind: 'warn', text: 'لم يكتمل التحقق' + (why ? ': ' + why : '') + '. ابدأ إثباتاً جديداً برمز جديد وصوّر الوصل بوضوح.' }; }
+    } catch (ex) { analyzing = false; if (await resync(ex)) return; setErr(err, errText(ex)); }
+    paint();
+  }
+  function paint() {
+    stopCd(); clearTimeout(polling); const st = sess && sess.status;
+    if (analyzing || st === 'LIVE_PROOF_ANALYZING' || st === 'LIVE_PROOF_RECEIVED') {
+      mount(body, h('div', { class: 'center mt-s' }, loading('جارٍ رفع الإطارات وتحليلها… لا تغلق الصفحة')));
+      if (!analyzing) { if (st === 'LIVE_PROOF_RECEIVED') analyze(); else polling = setTimeout(load, 2500); }
+      return;
+    }
+    if (st && LIVE_FINAL_OK.includes(st)) { refreshAndRoute(); return; }
+    if (st === 'LIVE_PROOF_PENDING' && sess.remaining_s > 0) {
+      const partial = (sess.frames || []).length > 0, cd = h('span', { class: 'countdown', id: 'ccpcd' });
+      if (partial) {
+        mount(body, h('div', { class: 'mt-s' }, notice('warn', 'alert', 'انقطعت جلسة الكاميرا بعد الإطار ' + sess.frames.length + ' من 3. الإطارات الثلاثة تُلتقط في جلسة كاميرا واحدة، لذلك ابدأ من جديد برمز جديد.'),
+          h('button', { type: 'button', class: 'btn primary block big mt-s', id: 'ccprestart', onclick: () => start(true) }, icon('camera'), 'ابدأ من جديد')));
+        return;
+      }
+      cdStop = countdown(cd, nowSec() + sess.remaining_s, { onDone: () => { load(); } });
+      mount(body, h('div', { class: 'mt-s' },
+        h('div', { class: 'center' }, h('div', { class: 'small muted', text: 'رمز الطلب — اكتبه بيدك الآن على الوصل' }), h('div', { class: 'order-code', id: 'ccpcode', text: sess.code }), h('div', { class: 'xs muted mt-xs' }, 'صالح لمدة ', cd)),
+        h('p', { class: 'small muted center', text: 'بعد كتابة الرمز افتح الكاميرا: ستلتقط الأداة ثلاثة إطارات تلقائياً (كامل، مائل، قريب).' }),
+        h('button', { type: 'button', class: 'btn primary block big', id: 'ccpopen', onclick: openCamera }, icon('camera'), 'كتبت الرمز — افتح الكاميرا')));
+      return;
+    }
+    // لا جلسة فعّالة (لم تبدأ، أو انتهى الرمز، أو طُلبت إعادة التصوير)
+    const expired = st === 'EXPIRED' || (st === 'LIVE_PROOF_PENDING' && sess.remaining_s <= 0), again = !!st;   /* الجلسة تبقى PENDING خلال مهلة الرفع بعد انقضاء الرمز؛ للمشتري الرمز انتهى */
+    mount(body, h('div', { class: 'mt-s' }, note ? notice(note.kind, 'alert', note.text) : null, expired ? notice('warn', 'clock', 'انتهت صلاحية الرمز (5 دقائق). ابدأ من جديد للحصول على رمز جديد.') : null,
+      h('p', { class: 'small muted center', text: 'عندما يصبح الوصل بيدك اضغط الزر: لن يظهر الرمز ولن تبدأ مهلة الدقائق الخمس قبل ذلك.' }),
+      h('button', { type: 'button', class: 'btn primary block big', id: 'ccpstart', onclick: () => start(again) }, icon('camera'), again ? 'ابدأ إثباتاً جديداً' : 'دفعت في البريد ولدي الوصل الآن')));
+  }
+  load();
+  return h('div', null, h('hr', { class: 'divider' }), h('h3', { text: 'إثبات الدفع بالتصوير الحي' }), body, err);
 }
 
 /* CCP receipt capture: downscale to <=1600px JPEG before upload, <=3MB guard */

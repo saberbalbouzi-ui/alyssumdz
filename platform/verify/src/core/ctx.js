@@ -8,7 +8,7 @@ export function readConfig(env = {}) {
   const cfg = { ENVIRONMENT: s("ENVIRONMENT", "production"), PUBLIC_URL: s("PUBLIC_URL").replace(/\/+$/, ""), MAIL_DOMAIN: s("MAIL_DOMAIN").toLowerCase(),
     HASH_KEY: s("HASH_KEY"), SEAL_KEY: s("SEAL_KEY"), SSO_SECRET: s("SSO_SECRET"), DEPLOYMENT: s("DEPLOYMENT", "integrated") === "standalone" ? "standalone" : "integrated", APPS_URL: s("APPS_URL").replace(/\/+$/, ""), BOOTSTRAP_TOKEN: s("BOOTSTRAP_TOKEN"),
     TURNSTILE_SECRET: s("TURNSTILE_SECRET"), TURNSTILE_SITE_KEY: s("TURNSTILE_SITE_KEY"), GOOGLE_CLIENT_ID: s("GOOGLE_CLIENT_ID"),
-    OTP_URL: s("OTP_URL"), OTP_TOKEN: s("OTP_TOKEN"), OCR_ENDPOINT: s("OCR_ENDPOINT"), OCR_TOKEN: s("OCR_TOKEN"), OCR_MODEL: s("OCR_MODEL"), VISION_PROVIDER: s("VISION_PROVIDER"), VISION_API_KEY: s("VISION_API_KEY"), VISION_API_URL: s("VISION_API_URL"), VISION_MODEL: s("VISION_MODEL"), DOH_URL: s("DOH_URL", "https://cloudflare-dns.com/dns-query") };
+    OTP_URL: s("OTP_URL"), OTP_TOKEN: s("OTP_TOKEN"), OCR_ENDPOINT: s("OCR_ENDPOINT"), OCR_TOKEN: s("OCR_TOKEN"), OCR_MODEL: s("OCR_MODEL"), PLATFORM_API_URL: s("PLATFORM_API_URL").replace(/\/+$/, ""), VISION_PROVIDER: s("VISION_PROVIDER"), VISION_API_KEY: s("VISION_API_KEY"), VISION_API_URL: s("VISION_API_URL"), VISION_MODEL: s("VISION_MODEL"), DOH_URL: s("DOH_URL", "https://cloudflare-dns.com/dns-query") };
   const problems = [];
   if (cfg.HASH_KEY.length < 32) problems.push("HASH_KEY"); if (cfg.SEAL_KEY.length < 32) problems.push("SEAL_KEY"); if (!cfg.MAIL_DOMAIN) problems.push("MAIL_DOMAIN"); if (!/^https:\/\//.test(cfg.PUBLIC_URL) && cfg.ENVIRONMENT === "production") problems.push("PUBLIC_URL");
   if (problems.length) throw new Error("verify_config_invalid:" + problems.join(","));
@@ -37,6 +37,8 @@ export function createCtx({ d1, env, clock = () => Date.now(), fetchFn = (...a) 
 }
 /** إعدادات النظام الافتراضية (تُدمج فوقها قيم الإدارة) */
 export const SYSTEM_DEFAULTS = Object.freeze({
+  ai_max_calls_per_order: 3, ai_usd_dzd: 280,   // سقف استدعاءات Gemini لكل طلب CCP، وسعر الصرف المعتمد للحساب
+  ccp_pricing: { enforced: false, payg_dzd: 15, pack100_dzd: 1000, monthly_dzd: 2000, monthly_ops: 250 },   // أسعار بيع مرجعية قابلة للضبط؛ لا تُفرض قبل تفعيل سياسة التسعير
   trusted_sender_domains: [],            // نطاقات DKIM الموثوقة لرسائل التحويل (d=). فارغة = لا تأكيد آلي (يُحال للمراجعة) حتى تُضبط
   accept_upstream_auth: false, upstream_authserv_id: "",
   proof_window_min: 15, ccp_window_hours: 24, late_grace_min: 30, transfer_skew_min: 3, transfer_max_age_min: 60,

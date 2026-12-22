@@ -530,7 +530,8 @@
     "whatsapp": "WhatsApp",
     "email": "E-mail",
     "legal": "© 2026 Sabyor. Tous droits réservés.",
-    "availability": "Disponibles pour de nouveaux projets sur tous les marchés."
+    "availability": "Disponibles pour de nouveaux projets sur tous les marchés.",
+    "apps": "Applications"
   },
   "ld": {
     "orgDescription": "Sabyor est un studio numérique proposant stratégie de contenu SEO, conception et développement de sites web, optimisation e-commerce, audits de site et assistants IA pour sites web, en français, anglais et arabe.",
@@ -871,6 +872,10 @@
       "waMsg": "Bonjour Sabyor, je voudrais un accès anticipé à SABYOR Verify.",
       "tags": [
         [
+          "Votre application",
+          "myapp"
+        ],
+        [
           "Fonctionnement",
           "how"
         ],
@@ -893,7 +898,7 @@
         "d": "Vérification des virements BaridiMob et CCP, dans votre compte SABYOR.",
         "chips": [
           "BaridiMob : vérification automatique",
-          "CCP : en développement",
+          "@ccp",
           "Payeurs tiers refusés"
         ],
         "note": "Pas de compte, de portefeuille ni d'abonnement séparé : il utilise votre compte SABYOR."
@@ -934,8 +939,7 @@
         },
         {
           "t": "CCP",
-          "st": "En développement",
-          "d": "L'acheteur écrit le code de commande à la main sur le reçu et le photographie dans la page. Les contrôles tournent, mais la confirmation automatique n'est pas encore activée : chaque reçu CCP attend un examen manuel et n'est pas confirmé avant."
+          "ref": "ccp"
         },
         {
           "t": "SMS ECCP",
@@ -1005,6 +1009,81 @@
       "otherEcom": "Voir la plateforme e-commerce",
       "otherAll": "Voir tous les services",
       "waMsg": "Bonjour Sabyor, je voudrais un accès anticipé à SABYOR Verify."
+    },
+    "ccp": {
+      "chip": "CCP : en développement",
+      "st": "En développement",
+      "d": "L'acheteur écrit le code de commande à la main sur le reçu et le photographie dans la page. Les contrôles tournent, mais la confirmation automatique n'est pas encore activée : chaque reçu CCP attend un examen manuel et n'est pas confirmé avant."
+    },
+    "app": {
+      "eyebrow": "Votre compte SABYOR",
+      "title": "Ouvrez SABYOR Verify depuis votre compte.",
+      "lead": "Connectez-vous avec le compte SABYOR que vous utilisez déjà. Votre abonnement et votre crédit viennent de ce compte, et Verify ne garde aucun portefeuille à lui."
     }
+  },
+  "apps": {
+    "meta": {
+      "title": "SABYOR Apps : des applications pour votre compte SABYOR | Sabyor",
+      "description": "SABYOR Apps rassemble les applications qui fonctionnent avec votre compte SABYOR, à commencer par SABYOR Verify pour contrôler les paiements BaridiMob et CCP. Accès anticipé.",
+      "ogTitle": "SABYOR Apps : des applications pour votre compte SABYOR",
+      "ogDescription": "Un seul compte pour vos applications. SABYOR Verify contrôle les reçus de virement BaridiMob et CCP."
+    },
+    "hero": {
+      "eyebrow": "SABYOR Apps",
+      "title": "Des applications, un *seul* compte.",
+      "lead": "SABYOR Apps rassemble les applications créées par Sabyor. Vous vous connectez une fois, et chaque application utilise votre abonnement et votre crédit SABYOR au lieu de vous demander un autre compte."
+    },
+    "catalog": {
+      "eyebrow": "Disponible maintenant",
+      "title": "Applications officielles",
+      "card": {
+        "badge": "Application officielle",
+        "stage": "Accès anticipé",
+        "name": "SABYOR Verify",
+        "d": "Vérification des paiements par virement BaridiMob et CCP, dans votre compte SABYOR.",
+        "chips": [
+          "BaridiMob : vérification automatique",
+          "@ccp",
+          "Payeurs tiers refusés"
+        ],
+        "open": "Ouvrir",
+        "openLabel": "Ouvrir SABYOR Verify",
+        "learn": "Fonctionnement"
+      },
+      "note": "D'autres applications seront listées ici lorsqu'elles seront prêtes. Pour l'instant, SABYOR Verify est la seule application."
+    }
+  },
+  "appcard": {
+    "loading": "Vérification de votre compte...",
+    "signedOut": "Connectez-vous avec votre compte SABYOR pour ouvrir l'application.",
+    "signIn": "Se connecter",
+    "signedInAs": "Connecté en tant que %s",
+    "available": "Disponible",
+    "subOn": "Abonnement actif",
+    "subOff": "Aucun abonnement actif",
+    "until": "jusqu'au %s",
+    "plans": "Formules",
+    "days": "%n jours",
+    "ops": "%n opérations",
+    "opsFree": "Sans limite d'opérations",
+    "ccp": "CCP",
+    "eccp": "SMS ECCP",
+    "price": "%n DZD",
+    "open": "Ouvrir l'application",
+    "opening": "Ouverture de l'application...",
+    "buy": "Acheter cette formule",
+    "buying": "Création du paiement...",
+    "launchReady": "Votre lien est prêt.",
+    "launchOpen": "Ouvrir SABYOR Verify",
+    "payReady": "Votre lien de paiement est prêt.",
+    "payOpen": "Continuer vers le paiement",
+    "billing": "Le crédit et l'abonnement sont gérés par votre compte SABYOR. Rien n'est stocké dans cette carte.",
+    "disabled": "Ce service n'est pas encore activé sur votre compte. Écrivez-nous sur WhatsApp et nous le mettrons en place.",
+    "wa": "Nous écrire sur WhatsApp",
+    "waMsg": "Bonjour Sabyor, merci d'activer SABYOR Verify sur mon compte SABYOR.",
+    "network": "Problème de connexion. Vérifiez votre internet et réessayez.",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "seePlans": "Voir les formules"
   }
 }

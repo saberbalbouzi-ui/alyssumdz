@@ -35,8 +35,8 @@ def render_page(page, lang, ver, aver=None):
     body = "".join(SECTIONS[s](c, A, (page, lang)) if s in CTX_SECTIONS else SECTIONS[s](c, A) for s in page["sections"])
     html_ = (head(c, lang, ver, page) + header(c, lang, page) + body + footer(c, lang, page)).replace("JSVER", ver)
     if aver:                                                  # حساب التاجر مفعَّل: رابط دخول/حسابي (يُحقن قبل إصلاحات RTL كي يمرّ بها)
-        from .account import inject_public
-        html_ = inject_public(html_, lang, page, aver)
+        from .account import inject_public, inject_apps
+        html_ = inject_apps(inject_public(html_, lang, page, aver), lang, page, aver)
     html_ = stamp_imgs(html_)
     return rtl_fixups(html_) if lang == "ar" else html_
 

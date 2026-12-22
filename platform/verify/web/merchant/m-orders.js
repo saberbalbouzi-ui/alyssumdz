@@ -138,6 +138,7 @@ function detailBody(p, ctx, reload) {
   append(wrap, [
     h('div', { class: 'row between' }, stateBadge(p.state), p.proof_level && proofInfo(p.proof_level) ? h('span', { class: 'chip', text: 'مستوى الإثبات: ' + proofInfo(p.proof_level).label }) : null),
     assuranceBlock(p),
+    statusesBlock(p, reload),
     p.state === 'REVIEW_REQUIRED' ? notice('warn', 'flag', 'يحتاج هذا الطلب إلى قرارك: راجع الفحوص أدناه ثم اعتمد أو ارفض مع ملاحظة.') : null,
     (p.state === 'REJECTED' || p.state === 'EXPIRED' || p.state === 'REVIEW_REQUIRED') && p.state_reason ? notice('warn', 'info', 'السبب: ' + (reasonText(p.state_reason, true))) : null,
     h('section', null, h('h3', { text: 'بيانات الطلب' }), kv([
@@ -158,11 +159,36 @@ function detailBody(p, ctx, reload) {
       ['معرّف العملية (بصمة)', p.txid_hash ? ltr(String(p.txid_hash).slice(0, 16) + '…', 'mono') : null],
     ])),
     smsBlock(p, ctx),
+    liveBlock(p.live),
     checksBlock(p.checks),
     proofsBlock(p.proofs),
     eventsBlock(p.events),
     err, actions]);
   return wrap;
+}
+
+
+/* الحالات الثلاث منفصلة عمداً: تحقق الوصل ≠ وصول المال ≠ إقرار التاجر بالاستلام. لا يُوحي أي منها بالآخر. */
+function statusesBlock(p, reload) {
+  const st = p.statuses; if (!st) return null;
+  const row = (label, on, onText, offText) => h('li', { class: 'row' }, h('span', { class: on ? 'b-confirmed badge' : 'badge', text: on ? 'نعم' : 'لا' }), h('span', { class: 'grow' }, h('b', { text: label }), h('span', { class: 'xs faint' }, ' — ' + (on ? onText : offText))));
+  const ack = h('button', { type: 'button', class: 'btn' }, icon('check'), 'أقرّ باستلام المبلغ');
+  ack.addEventListener('click', () => busy(ack, async () => { try { await api('POST', '/merchant/payments/' + encodeURIComponent(p.id) + '/acknowledge'); toast('سُجّل إقرارك'); await reload(); } catch (e) { toast(errText(e)); } }));
+  return h('section', null, h('h3', { text: 'حالة الإثبات والاستلام' }), h('ul', { class: 'col gap-s list-reset' },
+    row('تحقق الوصل', st.receipt_verified, 'اجتاز الوصل الفحص الآلي. هذا ليس تأكيداً مصرفياً لوصول المال.', 'لم يُتحقق منه بعد'),
+    row('وصول المال', st.funds_settled, 'وصل إشعار ECCP مطابق للعملية', 'غير مؤكد مصرفياً (ECCP اختياري ولا يمنع قبول الوصل)'),
+    row('إقرار التاجر بالاستلام', st.seller_acknowledged, p.seller_ack_at ? 'سجّلتَه في ' + fmtDate(p.seller_ack_at) : 'سجّلتَه', 'لم تقرّ بعد: راجع حسابك ثم أقرّ'),
+  ), st.receipt_verified && !st.seller_acknowledged ? h('div', { class: 'row mt-s' }, ack) : null);
+}
+const LIVE_ST = { LIVE_PROOF_PENDING: 'بانتظار الإطارات', LIVE_PROOF_RECEIVED: 'استُلمت الإطارات', LIVE_PROOF_ANALYZING: 'قيد التحليل', LIVE_PROOF_VERIFIED: 'تحقق', RECAPTURE_REQUIRED: 'طُلبت إعادة التصوير', REVIEW_REQUIRED: 'أُحيل للمراجعة', REJECTED_TAMPERING: 'رُفض: علامات تعديل', REJECTED_MISMATCH: 'رُفض: بيانات لا تطابق الطلب', REJECTED_THIRD_PARTY: 'رُفض: دافع غير صاحب الطلب', REJECTED_DUPLICATE: 'رُفض: إثبات مستخدم سابقاً', EXPIRED: 'انتهت صلاحية الرمز' };
+const FRAME_AR = { full: 'كامل', angle: 'مائل', detail: 'تفصيل' };
+function liveBlock(live) {
+  if (!live || !live.length) return null;
+  return h('section', null, h('h3', { text: 'جلسات التصوير الحي (CCP)' }), table([
+    { label: 'بدأت', render: (x) => fmtDate(x.created_at) }, { label: 'الحالة', render: (x) => LIVE_ST[x.status] || x.status },
+    { label: 'الإطارات', render: (x) => (x.frames ? x.frames.map((f) => FRAME_AR[f.kind] || f.kind).join('، ') : null) },
+    { label: 'كاميرا الجهاز', render: (x) => (x.device_label ? h('span', { class: 'row gap-s' }, ltr(x.device_label, 'mono'), x.device_risk && x.device_risk !== 'none' ? h('span', { class: 'chip warn', text: 'إشارة مخاطر فقط' }) : null) : '—') },
+  ], live));
 }
 
 const SMS_ST = { pending: 'قيد المطابقة', matched: 'مطابق للطلب', resolved: 'حُسم يدوياً', ambiguous: 'ملتبس', unmatched: 'غير مطابق' };

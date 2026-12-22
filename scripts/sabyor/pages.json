@@ -13,10 +13,16 @@
       "sections": ["ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"]
     },
     {
+      "id": "apps",
+      "path": "apps",
+      "indexable": true,
+      "sections": ["ap_hero", "ap_catalog"]
+    },
+    {
       "id": "verify",
       "path": "apps/sabyor-verify",
       "indexable": true,
-      "sections": ["vf_hero", "vf_how", "vf_methods", "vf_protect", "vf_limits", "vf_cta"]
+      "sections": ["vf_hero", "vf_app", "vf_how", "vf_methods", "vf_protect", "vf_limits", "vf_cta"]
     }
   ]
 }

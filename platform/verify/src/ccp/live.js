@@ -35,13 +35,14 @@ const framesOf = (ctx, sid) => ctx.db.all("SELECT idx,kind,offset_ms,received_at
 const audit = (ctx, o, reason, detail) => ctx.db.run("INSERT INTO vf_order_events (order_id,at,from_state,to_state,reason,source,detail) VALUES (?,?,?,?,?,?,?)", o.id, ctx.now(), o.state, o.state, reason, "ccp_live", detail == null ? null : JSON.stringify(detail).slice(0, 600));
 
 /** يبدأ إثباتاً حياً. متكرر الاستدعاء: الجلسة الفعّالة تُعاد كما هي (لا رمز جديد ولا تمديد). */
-export async function startLive(ctx, order) {
+export async function startLive(ctx, order, { restart = false } = {}) {
   if (order.method !== "ccp") throw new HttpError(409, "wrong_method", "هذه الجلسة ليست CCP");
   if (order.state !== "PAYMENT_PENDING") throw new HttpError(order.state === "EXPIRED" ? 410 : 409, order.state === "EXPIRED" ? "expired" : "wrong_state", "الخطوة غير متاحة في الحالة الحالية: " + order.state);
   const now = ctx.now(); if (order.proof_deadline && now > order.proof_deadline) throw new HttpError(410, "expired", "انتهت مهلة الدفع");
   const ttl = await sys(ctx, "ccp_code_ttl_s"), maxSess = await sys(ctx, "ccp_live_max_sessions"), maxAttempts = await sys(ctx, "max_proof_attempts");
   for (let round = 0; round < 3; round++) {
     const cur = await ctx.db.one(`SELECT * FROM vf_ccp_sessions WHERE order_id=? AND status IN ('LIVE_PROOF_PENDING','LIVE_PROOF_RECEIVED','LIVE_PROOF_ANALYZING') ORDER BY created_at DESC LIMIT 1`, order.id);
+    if (cur && restart && cur.status !== "LIVE_PROOF_ANALYZING") { await ctx.db.run("UPDATE vf_ccp_sessions SET status='EXPIRED', ended_reason='restarted', updated_at=? WHERE id=? AND status IN ('LIVE_PROOF_PENDING','LIVE_PROOF_RECEIVED')", now, cur.id); continue; }
     if (cur) {
       if (cur.status === "LIVE_PROOF_PENDING" && now > cur.expires_at + (await sys(ctx, "ccp_upload_grace_s"))) { await ctx.db.run("UPDATE vf_ccp_sessions SET status='EXPIRED', ended_reason='code_expired', updated_at=? WHERE id=? AND status='LIVE_PROOF_PENDING'", now, cur.id); continue; }
       if (cur.status !== "LIVE_PROOF_PENDING" && now - cur.updated_at > 900) { await ctx.db.run("UPDATE vf_ccp_sessions SET status='EXPIRED', ended_reason='stale', updated_at=? WHERE id=? AND status IN ('LIVE_PROOF_RECEIVED','LIVE_PROOF_ANALYZING')", now, cur.id); continue; }

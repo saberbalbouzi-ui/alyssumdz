@@ -208,50 +208,20 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 800, 'd']]) {
   check(tag + ' ccp: name step shown BEFORE any payment details (no CCP number yet)', !/\b\d{10}\b/.test(await cp.locator('body').innerText()) && /Donneur/.test(await cp.locator('body').innerText()));
   await cp.locator('form button[type=submit]').click(); await cp.waitForTimeout(400);
   check(tag + ' ccp: empty name refused client-side, details still hidden', (await cp.locator('.order-code').count()) === 0);
-  await cp.locator('form input[autocomplete=name]').fill('Karim Benali'); await cp.locator('form button[type=submit]').click(); await cp.waitForSelector('.order-code', { timeout: 8000 });
+  await cp.locator('form input[autocomplete=name]').fill('Karim Benali'); await cp.locator('form button[type=submit]').click(); await cp.waitForSelector('#ccpstart', { timeout: 8000 });
   check(tag + ' ccp: page states the exact donor name expected on the receipt', /Donneur d'ordre: Karim Benali/.test(await cp.locator('body').innerText()));
   const ctxt = await cp.locator('body').innerText();
-  check(tag + ' ccp: shows CCP number+key, exact amount, order code', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').innerText()).trim().length >= 3, (await cp.locator('.order-code').innerText()).trim());
-  { const code = (await cp.locator('.order-code').innerText()).trim();
-    await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(cc.id)); await mp.waitForSelector('.drawer .ccp-code', { timeout: 10000 }).catch(() => {});
+  check(tag + ' ccp (live): CCP number+key and exact amount shown, but NO order code and NO gallery upload before the button', /\d{6,12}/.test(ctxt) && /2[\s,.٬]?300/.test(ctxt) && (await cp.locator('.order-code').count()) === 0 && (await cp.locator('#ccpfile').count()) === 0);
+  await cp.locator('#ccpstart').click(); await cp.waitForSelector('#ccpcode', { timeout: 8000 });
+  { const code = (await cp.locator('#ccpcode').innerText()).trim();
+    check(tag + ' ccp (live): code appears only after pressing the button, with camera button (the full 3-frame journey is covered by ui-live.mjs)', /^[A-Z]-\d{3}$/.test(code) && (await cp.locator('#ccpopen').count()) === 1);
+    await mp.getByText('إغلاق').click().catch(() => {}); await mp.goto(BASE + '/merchant/#/orders/' + encodeURIComponent(cc.id)); await mp.reload(); await mp.waitForSelector('.drawer', { timeout: 10000 }).catch(() => {});
     const dd = await mp.locator('.drawer').innerText();
-    check(tag + ' merchant drawer shows CCP order code (= buyer code) with copy button', dd.includes(code) && (await mp.locator('.drawer .ccp-code').count()) === 1 && (await mp.locator('.drawer .ccp-code ~ button, .drawer .row:has(.ccp-code) button').count()) >= 1, code);
+    check(tag + ' merchant drawer shows the live session with its code (and the three separate statuses)', dd.includes(code) && /جلسات التصوير الحي/.test(dd) && /حالة الإثبات والاستلام/.test(dd));
     await mp.screenshot({ path: OUT + `m-4c-ccp-code-${tag}.png` }); await noOverflow(mp, tag + ' merchant drawer (ccp)');
-    await mp.getByText('إغلاق').click(); await mp.goto(BASE + '/merchant/#/orders'); await mp.waitForSelector('.tbl');
-    check(tag + ' merchant list: small CCP code chip on ccp order row', (await mp.locator('tbody tr', { hasText: 'حقيبة ظهر ' + tag }).first().innerText()).includes(code));
+    await mp.getByText('إغلاق').click().catch(() => {}); await mp.goto(BASE + '/merchant/#/orders'); await mp.waitForSelector('.tbl');
   }
   await cp.screenshot({ path: OUT + `b-7-ccp-${tag}.png`, fullPage: true }); await noOverflow(cp, tag + ' buyer ccp');
-  // --- كاميرا داخل الأداة: إطار هدف + إرشاد حي + أخضر عند الضبط + التقاط تلقائي (الفيديو تركيبي؛ لا يُثبت أداء الكاميرا الحقيقية)
-  { await installFakeCamera(cp); await cp.locator('#ccpcam').click(); await cp.waitForSelector('.vf-cam', { timeout: 8000 });
-    const seen = new Set(), t0 = Date.now(); let greenShot = false, farShot = false, captured = false, redFrame = null, greenFrame = null;
-    const frameColor = (pg) => pg.evaluate(() => { const c = document.querySelector('.vf-cam-overlay'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) { if (d[i] > 200 && d[i + 1] < 120) r++; else if (d[i + 1] > 180 && d[i] < 120) g++; } } return { red: r, green: g }; });
-    while (Date.now() - t0 < 30000) {
-      const m = await cp.locator('.vf-cam-msg').innerText().catch(() => null), cls = await cp.locator('.vf-cam-msg').getAttribute('class').catch(() => '');
-      if (m) { seen.add(m.replace(/[\d٠-٩]+٪/, '').trim()); if (!farShot && m.includes('قرّب')) { redFrame = await frameColor(cp); farShot = true; await cp.screenshot({ path: OUT + `cam-1-too-far-${tag}.png` }); } if (!greenShot && m.includes('الوصل مضبوط')) { greenFrame = await frameColor(cp); greenShot = true; await cp.screenshot({ path: OUT + `cam-2-aligned-green-${tag}.png` }); } }
-      if (await cp.locator('canvas.preview').count()) { captured = true; break; }
-      await cp.waitForTimeout(100);
-    }
-
-    const msgs = [...seen].join(' | ');
-    check(tag + ' camera: guides the buyer while the receipt is not on the frame (closer / move)', /قرّب/.test(msgs) && /حرّك/.test(msgs), msgs.slice(0, 240));
-    check(tag + ' camera: frame is RED while not aligned and GREEN once aligned (only the frame changes colour)', redFrame && greenFrame && redFrame.red > 50 && redFrame.green < 5 && greenFrame.green > 50 && greenFrame.red < 5, JSON.stringify({ redFrame, greenFrame }));
-    check(tag + ' camera: frame turns green when aligned, then captures by itself', greenShot && captured, JSON.stringify({ greenShot, captured }));
-    check(tag + ' camera: overlay closed and stream released after capture', (await cp.locator('.vf-cam').count()) === 0 && !(await cp.evaluate(() => document.body.classList.contains('vf-cam-open'))));
-    if (captured) {
-      const st = await cp.evaluate(() => { const c = document.querySelector('canvas.preview'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let s = 0, ink = 0, n = 0; for (let i = 0; i < d.length; i += 16) { s += d[i]; if (d[i] < 128) ink++; n++; } return { w: c.width, h: c.height, mean: s / n, ink: ink / n }; });
-      check(tag + ' camera: result is the straightened receipt (≈2.1:1, like the real postal slip), white paper, dark text', Math.abs(st.w / st.h - 2.1) < 0.25 && st.mean > 170 && st.ink > 0.005 && st.ink < 0.4, JSON.stringify(st));
-      await cp.screenshot({ path: OUT + `cam-3-preview-${tag}.png`, fullPage: true });
-    }
-  }
-  const buf = await cp.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1800; const x = c.getContext('2d'); x.fillStyle = '#e8e8e8'; x.fillRect(0, 0, 2400, 1800); x.fillStyle = '#111'; x.font = '90px sans-serif'; x.fillText('CCP 2300.00 DA', 100, 300); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return Array.from(new Uint8Array(await b.arrayBuffer())); });
-  await cp.setInputFiles('#ccpfile', { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(buf) });
-  await cp.waitForSelector('canvas.preview'); const dims = await cp.evaluate(() => { const c = document.querySelector('canvas.preview'); return [c.width, c.height]; });
-  check(tag + ' ccp: client downscale to <=1600px', dims[0] <= 1600, JSON.stringify(dims));
-  await cp.getByText('إرسال الوصل للتحقق').click();
-  await cp.waitForTimeout(2500);
-  const ct = await cp.locator('body').innerText();
-  check(tag + ' ccp: honest outcome (retry/review), never claims confirmation without OCR', !ct.includes('تم التحقق من إثبات التحويل وبيانات العملية') && !ct.includes(FORBIDDEN) && /تعذّر|أعد|مراجعة|لم نتمكن|قراءة/.test(ct), ct.replace(/\n/g, ' | ').slice(0, 220));
-  await cp.screenshot({ path: OUT + `b-8-ccp-result-${tag}.png`, fullPage: true }); await noOverflow(cp, tag + ' buyer ccp result');
   await C.ctx.close();
 
   expiring.push({ link: (await createPayment(mp, { title: 'كتاب ' + tag, amount: '900', category: 'education' })).link, w, h, tag }); // expiry is checked after all clock-sensitive flows (see NOTE below)

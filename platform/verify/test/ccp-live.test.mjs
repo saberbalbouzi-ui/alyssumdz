@@ -4,6 +4,7 @@ import { parseReceipt } from "../src/ccp/engine.js";
 import { analyzeStructure } from "../src/ccp/forensics/index.js";
 import { baseFrames, salt } from "./_live-synth.mjs";
 import { createApiKey } from "../src/api/auth.js";
+import { assuranceOf } from "../src/core/states.js";
 const t = Tally("ccp-live");
 const B = baseFrames({ seed: 1 }), B2 = baseFrames({ seed: 4 });
 const realText = (o = {}) => `Reçu de l'opération\nVERSEMENT ESPCES FOUKA\nBénéficiare ${o.ben ?? "0012345678/45"} MR TEST MERCHANT\nVERSEMENT ${o.vers ?? "1500,00"}\nTAXE 30,00\nTOTAL ${o.total ?? "1530,00"}\nRéférence ${o.ref ?? "310072 Z001 2026 12 20 1105 00001 1500,00"}\nDonneur d'ordre ${o.donor ?? "KARIM BENALI"}\nAdresse ${o.code ?? ""}`;
@@ -148,4 +149,15 @@ async function setup({ vision = true, t1 = null, t2 = null, t3 = null, requireLi
 { const S = await setup(), ak = (await createApiKey(S.env.ctx, S.m.id, "k")).key, H = { headers: { authorization: "Bearer " + ak } }, r = await S.run({ frames: [B.full, B.full, B.detail], device: "OBS Virtual Camera" });
   t.eq("held for review", r.status, "REVIEW_REQUIRED");
   const ap = await S.env.call("POST", `/v1/merchant/payments/${S.o.id}/review`, { decision: "approve" }, H); t.ok("merchant cannot approve a forensic (restricted) review", ap[0] >= 400 && S.st().state === "REVIEW_REQUIRED", { s: ap[0], e: ap[1].error, st: S.st().state }); }
+// 14) إعادة التصوير بعد انقطاع الجلسة: restart=true يُنهي الجلسة المفتوحة ويُصدر رمزاً جديداً (لا يُعاد استعمال القديم)، والضغط العادي لا يفعل ذلك
+{ const S = await setup(), [, a] = await S.start(), [, again] = await S.start();
+  t.eq("a plain second press returns the SAME open session (no new code)", again.session_id + again.code, a.session_id + a.code);
+  const [st, b] = await S.env.call("POST", `/v1/pay/${S.o.token}/ccp/live/start`, { restart: true });
+  t.ok("restart=true gives a NEW session and a different code", st === 200 && b.session_id !== a.session_id && b.code !== a.code, [st, b.code, a.code]);
+  t.eq("the old session is closed as restarted", S.env.q("SELECT status || ':' || ended_reason AS v FROM vf_ccp_sessions WHERE id=?", a.session_id).v, "EXPIRED:restarted");
+  t.eq("exactly one open session remains", S.env.q("SELECT COUNT(*) c FROM vf_ccp_sessions WHERE order_id=? AND status='LIVE_PROOF_PENDING'", S.o.id).c, 1); }
+// 15) وسم الضمان: وصل اجتاز المحرك الجنائي لا يُعرض «مراجعة يدوية» (خلل واجهة سابق) ولا «تأكيداً مصرفياً»
+{ t.eq("assurance of a forensic-verified receipt", assuranceOf("TRANSFER_CONFIRMED", "receipt_forensic"), "receipt_forensic");
+  t.ok("not mapped to manual review / settlement", assuranceOf("TRANSFER_CONFIRMED", "receipt_forensic") !== "manual" && assuranceOf("TRANSFER_CONFIRMED", "receipt_forensic") !== "settlement_verified");
+  t.eq("settlement layer still wins only on SETTLEMENT_VERIFIED", assuranceOf("SETTLEMENT_VERIFIED", "receipt_forensic"), "settlement_verified"); }
 t.done();

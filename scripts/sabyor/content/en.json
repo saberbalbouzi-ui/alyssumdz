@@ -530,7 +530,8 @@
     "whatsapp": "WhatsApp",
     "email": "Email",
     "legal": "© 2026 Sabyor. All rights reserved.",
-    "availability": "Open to new projects in every market."
+    "availability": "Open to new projects in every market.",
+    "apps": "Apps"
   },
   "ld": {
     "orgDescription": "Sabyor is a digital studio offering SEO content strategy, website design and development, e-commerce optimization, website audits and AI website assistants in English, French and Arabic.",
@@ -871,6 +872,10 @@
       "waMsg": "Hello Sabyor, I would like early access to SABYOR Verify.",
       "tags": [
         [
+          "Your app",
+          "myapp"
+        ],
+        [
           "How it works",
           "how"
         ],
@@ -893,7 +898,7 @@
         "d": "Payment verification for BaridiMob and CCP transfers, inside your SABYOR account.",
         "chips": [
           "BaridiMob: automatic checks",
-          "CCP: in development",
+          "@ccp",
           "Third-party payers rejected"
         ],
         "note": "No separate account, wallet or subscription: it uses your SABYOR account."
@@ -934,8 +939,7 @@
         },
         {
           "t": "CCP",
-          "st": "In development",
-          "d": "The buyer writes the order code by hand on the receipt and photographs it in the page. The checks run, but automatic confirmation is not switched on yet: each CCP receipt waits for a manual review and is not confirmed before it."
+          "ref": "ccp"
         },
         {
           "t": "ECCP SMS",
@@ -1005,6 +1009,81 @@
       "otherEcom": "See the e-commerce platform",
       "otherAll": "See all services",
       "waMsg": "Hello Sabyor, I would like early access to SABYOR Verify."
+    },
+    "ccp": {
+      "chip": "CCP: in development",
+      "st": "In development",
+      "d": "The buyer writes the order code by hand on the receipt and photographs it in the page. The checks run, but automatic confirmation is not switched on yet: each CCP receipt waits for a manual review and is not confirmed before it."
+    },
+    "app": {
+      "eyebrow": "Your SABYOR account",
+      "title": "Open SABYOR Verify from your account.",
+      "lead": "Sign in with the SABYOR account you already use. Your subscription and credit come from that account, and Verify keeps no wallet of its own."
     }
+  },
+  "apps": {
+    "meta": {
+      "title": "SABYOR Apps: apps that work with your SABYOR account | Sabyor",
+      "description": "SABYOR Apps lists the apps that run on your SABYOR account, starting with SABYOR Verify for BaridiMob and CCP payment checks. Early access.",
+      "ogTitle": "SABYOR Apps: apps for your SABYOR account",
+      "ogDescription": "One account for the apps you use. SABYOR Verify checks BaridiMob and CCP transfer receipts."
+    },
+    "hero": {
+      "eyebrow": "SABYOR Apps",
+      "title": "Apps that work with *one* account.",
+      "lead": "SABYOR Apps brings together the apps made by Sabyor. You sign in once, and each app uses your SABYOR subscription and credit instead of asking you to open another account."
+    },
+    "catalog": {
+      "eyebrow": "Available now",
+      "title": "Official apps",
+      "card": {
+        "badge": "Official app",
+        "stage": "Early access",
+        "name": "SABYOR Verify",
+        "d": "Payment verification for BaridiMob and CCP transfers, inside your SABYOR account.",
+        "chips": [
+          "BaridiMob: automatic checks",
+          "@ccp",
+          "Third-party payers rejected"
+        ],
+        "open": "Open",
+        "openLabel": "Open SABYOR Verify",
+        "learn": "How it works"
+      },
+      "note": "More apps will be listed here when they are ready. For now, SABYOR Verify is the only app."
+    }
+  },
+  "appcard": {
+    "loading": "Checking your account...",
+    "signedOut": "Sign in with your SABYOR account to open the app.",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as %s",
+    "available": "Available",
+    "subOn": "Active subscription",
+    "subOff": "No active subscription",
+    "until": "until %s",
+    "plans": "Plans",
+    "days": "%n days",
+    "ops": "%n operations",
+    "opsFree": "No operations limit",
+    "ccp": "CCP",
+    "eccp": "ECCP SMS",
+    "price": "%n DZD",
+    "open": "Open the app",
+    "opening": "Opening the app...",
+    "buy": "Buy this plan",
+    "buying": "Creating payment...",
+    "launchReady": "Your link is ready.",
+    "launchOpen": "Open SABYOR Verify",
+    "payReady": "Your payment link is ready.",
+    "payOpen": "Continue to payment",
+    "billing": "Credit and subscription are managed by your SABYOR account. Nothing is stored in this card.",
+    "disabled": "This service is not yet enabled on your account. Contact us on WhatsApp and we will set it up.",
+    "wa": "Contact us on WhatsApp",
+    "waMsg": "Hello Sabyor, please enable SABYOR Verify on my SABYOR account.",
+    "network": "Connection problem. Check your internet and try again.",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "seePlans": "See plans"
   }
 }

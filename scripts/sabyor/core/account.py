@@ -8,14 +8,14 @@
 import json, hashlib, re
 from urllib.parse import urlparse
 
-from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
+from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, rel_pub, home_prefix
 from .components import esc, LOGO, rel, brand_img, icon_links
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
 ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التصميم المرجعي (EN FR AR)
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
-          "assets/js/portal-nav.js": ("js", "portal-nav.js"),
+          "assets/js/portal-nav.js": ("js", "portal-nav.js"), "assets/js/apps-card.js": ("js", "apps-card.js"),
           "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
           "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
           "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp")}
@@ -249,6 +249,7 @@ def render_account_page(page, lang, ver_site, ver_acct):
     if P == "register" and SIGNUP_OPEN: metas["sabyor-geo"] = f"{A}data/geo-dz.json?v={ver_acct}"
     for pg in ACCOUNT_PAGES: metas["sabyor-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
     metas["sabyor-url-ecommerce"] = rel_to(lang, "ecommerce", page)
+    metas["sabyor-url-apps"] = rel_pub(lang, "apps", page); metas["sabyor-url-appverify"] = rel_pub(lang, "verify", page)     # وجهتا returnTo=apps|appverify (قائمة بيضاء في portal-auth.js)
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
     sw = "".join(f'<a href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
     i18n = json.dumps(a, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -304,3 +305,14 @@ def inject_public(html_, lang, page, ver_acct):
     html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
     html_ = html_.replace("</body>", f'<script src="{A}js/portal-nav.js?v={ver_acct}" defer></script>\n</body>', 1)
     return html_
+
+
+def inject_apps(html_, lang, page, ver_acct):
+    """صفحتا /apps/ و/apps/sabyor-verify/ (حين يُفعَّل الحساب): يحقن ميتا خدمة الحساب العامة (رابط ومفتاح publishable كما في صفحات الحساب) + portal-auth.js (الجلسة sabyor_session وتجديدها وقفل التبويبات: مصدر واحد)
+    + apps-card.js (بطاقة التطبيق). لا شيء يُحقن في غيرهما."""
+    if page.get("id") not in ("apps", "verify"): return html_
+    A, _ = rel(lang, page)
+    mt = f'<meta name="sabyor-api" content="{esc(API_URL)}"><meta name="sabyor-key" content="{esc(API_KEY)}"><meta name="sabyor-lang" content="{lang}">'
+    assert html_.count("</head>") == 1 and html_.count("</body>") == 1, "inject_apps: القالب لا يطابق المتوقَّع"
+    html_ = html_.replace("</head>", mt + "\n</head>", 1)
+    return html_.replace("</body>", f'<script src="{A}js/portal-auth.js?v={ver_acct}" defer></script>\n<script src="{A}js/apps-card.js?v={ver_acct}" defer></script>\n</body>', 1)

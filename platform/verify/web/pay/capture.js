@@ -6,7 +6,7 @@ import { analyzeFrame, makeTracker, rgbaToGray, regionStats, targetRect, warpGra
 
 const RED = '#ff4d4d', GREEN = '#3ddc5a';   // الإطار وحده يتلوّن: أحمر حتى يُضبط الوصل، أخضر عند الضبط
 const MAX_BYTES = 3 * 1024 * 1024;
-const MSG = {
+export const MSG = {
   none: 'ضع الوصل بالعرض (الكتابة مستقيمة) داخل الإطار فوق سطح داكن',
   low_contrast_bg: 'ضع الوصل فوق سطح داكن ليظهر بوضوح داخل الإطار',
   too_far: 'قرّب الهاتف قليلاً حتى يملأ الوصل الإطار',
@@ -22,7 +22,7 @@ const MSG = {
   no_text: 'لا تظهر كتابة على الوصل: تأكد أنك تصوّر الوجه المطبوع',
   blurry: 'ثبّت الهاتف لحظة حتى تتضح الكتابة',
 };
-const FAINT_TIP = 'الكتابة باهتة: وجّه ضوءاً قوياً من الجانب أو شغّل الفلاش وتجنّب الظل، وسيُحسَّن التباين تلقائياً';
+export const FAINT_TIP = 'الكتابة باهتة: وجّه ضوءاً قوياً من الجانب أو شغّل الفلاش وتجنّب الظل، وسيُحسَّن التباين تلقائياً';
 
 const blobOf = (canvas, q) => new Promise((res) => canvas.toBlob((b) => res(b), 'image/jpeg', q));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

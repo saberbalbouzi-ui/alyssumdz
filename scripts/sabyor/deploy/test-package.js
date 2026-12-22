@@ -17,6 +17,13 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
   const env = { ASSETS: { fetch: async (rq) => new Response(new URL(rq.url).pathname === "/missing" ? "nf" : "<html>x</html>", { status: new URL(rq.url).pathname === "/missing" ? 404 : 200, headers: { "content-type": new URL(rq.url).pathname.endsWith(".css") ? "text/css" : "text/html" } }) } };
   let r = await W.fetch(new Request("https://www.sabyor.com/ar/ecommerce/?x=1"), env);
   ok("www ← 301 إلى النطاق الأساسي مع المسار والاستعلام", r.status === 301 && r.headers.get("location") === "https://sabyor.com/ar/ecommerce/?x=1", r.headers.get("location"));
+  for (const [from, to] of [["/apps/sabyour-verify", "/apps/sabyor-verify/"], ["/apps/sabyour-verify/", "/apps/sabyor-verify/"], ["/fr/apps/sabyour-verify", "/fr/apps/sabyor-verify/"], ["/ar/apps/sabyour-verify/?x=1", "/ar/apps/sabyor-verify/?x=1"], ["/apps/SABYOUR-verify/", "/apps/sabyor-verify/"]]) {
+    r = await W.fetch(new Request("https://sabyor.com" + from), env);
+    ok("الاسم البديل " + from + " ← 301 إلى " + to, r.status === 301 && r.headers.get("location") === "https://sabyor.com" + to, r.status + " " + r.headers.get("location"));
+  }
+  r = await W.fetch(new Request("https://sabyor.com/apps/sabyor-verify/"), env); ok("المسار الأساسي /apps/sabyor-verify/ لا يُحوَّل", r.status === 200);
+  r = await W.fetch(new Request("https://sabyor.com/apps/sabyour-verify-x/"), env); ok("مسار يشبه البديل لكنه مختلف لا يُحوَّل", r.status === 200);
+  r = await W.fetch(new Request("https://www.sabyor.com/apps/sabyour-verify"), env); ok("www + اسم بديل ← 301 إلى النطاق الأساسي أولاً", r.status === 301 && r.headers.get("location") === "https://sabyor.com/apps/sabyour-verify");
   r = await W.fetch(new Request("https://sabyor.com/"), env);
   ok("الرئيسية 200 مع رؤوس الأمان", r.status === 200 && r.headers.get("x-content-type-options") === "nosniff" && r.headers.get("content-security-policy") === "frame-ancestors 'none'" && /permissions-policy/i.test([...r.headers.keys()].join()));
   r = await W.fetch(new Request("https://sabyor.com/demo/form-ar.html"), env); ok("معاينات /demo/ تُضمَّن من الموقع نفسه فقط (frame-ancestors 'self')", r.headers.get("content-security-policy") === "frame-ancestors 'self'", r.headers.get("content-security-policy"));
@@ -33,7 +40,7 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
     await p.route("**/*", rt => { const u = rt.request().url(); if (u.startsWith("http://localhost:" + PORT) || u.startsWith("data:")) return rt.continue(); ext.push(u.slice(0, 90)); return rt.abort(); }); return p; };
   for (const vp of [{ w: 1280, h: 800, n: "desktop" }, { w: 390, h: 844, n: "mobile" }]) {
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
-    for (const u of ["/", "/fr/", "/ar/", "/ecommerce/", "/ar/ecommerce/", "/apps/sabyor-verify/", "/ar/apps/sabyor-verify/", "/account/login/", "/ar/account/login/", "/account/register/", "/fr/account/register/", "/account/workspace/", "/account/sites/", "/dashboard/"]) {
+    for (const u of ["/", "/fr/", "/ar/", "/ecommerce/", "/ar/ecommerce/", "/apps/", "/fr/apps/", "/ar/apps/", "/apps/sabyor-verify/", "/fr/apps/sabyor-verify/", "/ar/apps/sabyor-verify/", "/account/login/", "/ar/account/login/", "/account/register/", "/fr/account/register/", "/account/workspace/", "/account/sites/", "/dashboard/"]) {
       const p = await pg(ctx, u); const rsp = await p.goto("http://localhost:" + PORT + u, { waitUntil: "networkidle" }).catch(e => ({ status: () => 0 }));
       ok(vp.n + " " + u + " يفتح 200", rsp.status() === 200, rsp.status());
       const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(vp.n + " " + u + " بلا تمرير أفقي", sw <= 1, sw);
