@@ -22,7 +22,7 @@
 تجار/مستخدمون/جلسات/مفاتيح API، `vf_orders` + `vf_order_events` (غير قابل للتعديل)، `vf_txids`، `vf_challenges`، `vf_risk_list` + `vf_appeals`، `vf_otp`، `vf_devices` + `vf_sms_events`، `vf_ccp_receipts`، `vf_outbox` (Webhooks)، `vf_plans`/`vf_usage`، `vf_settings`، `vf_audit`.
 
 ## جانب SABYOR Apps (`platform/api`)
-جداول `pv_catalog, pv_orders, pv_events, pv_entitlements, pv_fin_log` (هجرة `0004_verify.sql`). دورة: `PAYMENT_CREATED → PAYMENT_PENDING → TRANSFER_CONFIRMED → ENTITLEMENT_PROCESSING → ENTITLEMENT_GRANTED` (+ `ENTITLEMENT_FAILED`, `PAYMENT_REJECTED`, `PAYMENT_EXPIRED`). تأكيد التحويل ومنح الاستحقاق حدثان منفصلان في `pv_fin_log` (غير قابل للتعديل). شحن المحفظة عبر `ctx.wallet.topup` على الدفتر القائم (قيد مزدوج، ref `pv:<order>` فريد) — استثناء موثّق وحيد لقاعدة عدم لمس الدفتر من وحدة أخرى.
+جداول `pv_catalog, pv_orders, pv_events, pv_entitlements, pv_fin_log` (هجرة `0007_verify.sql`). دورة: `PAYMENT_CREATED → PAYMENT_PENDING → TRANSFER_CONFIRMED → ENTITLEMENT_PROCESSING → ENTITLEMENT_GRANTED` (+ `ENTITLEMENT_FAILED`, `PAYMENT_REJECTED`, `PAYMENT_EXPIRED`). تأكيد التحويل ومنح الاستحقاق حدثان منفصلان في `pv_fin_log` (غير قابل للتعديل). شحن المحفظة عبر `ctx.wallet.topup` على الدفتر القائم (قيد مزدوج، ref `pv:<order>` فريد) — استثناء موثّق وحيد لقاعدة عدم لمس الدفتر من وحدة أخرى.
 
 ## الوضع المتكامل (نطاق الإطلاق) والفصل المستقبلي
 - `DEPLOYMENT=integrated` (الافتراضي): لا تسجيل ولا دخول بكلمة مرور للتجار، ولا باقات أو اشتراكات أو محفظة داخل الخدمة. الهوية = حساب المنصة؛ يصل التاجر بتأكيد SSO موقَّع (HMAC، `aud=sabyor-verify`، `jti` أحادي، ≤10 دقائق) يحمل **لقطة الاشتراك**: `{sub,name,status,as_of,plan{id,name,ops_limit,ccp,sms_layer,period_*}|null}`.

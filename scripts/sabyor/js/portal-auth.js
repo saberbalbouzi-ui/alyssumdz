@@ -16,9 +16,9 @@
   var $ = function (s, r) { return (r || doc).querySelector(s); };
 
   /* ───── returnTo: وجهة العودة بعد المصادقة ─────
-     مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce | apps | appverify) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
+     مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce | appverify) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
      وتُمسح معها أي وجهة محفوظة. تُحفظ 30 دقيقة (مع الجلسة/المتصفح) كي تصمد عبر register ← تأكيد البريد (رابط قد يُفتح في تبويب آخر)، وتُستهلك مرة واحدة عند النجاح. */
-  var RT_KEYS = ["workspace", "sites", "account", "ecommerce", "apps", "appverify"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
+  var RT_KEYS = ["workspace", "sites", "account", "ecommerce", "appverify"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
   function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sabyor-url-" + v); }
   function rtWrite(v) { var o = JSON.stringify({ k: v, t: now() }); stores().forEach(function (st) { try { if (st) st.setItem(RTK, o); } catch (e) { /* لا شيء */ } }); }
   function rtRead() {

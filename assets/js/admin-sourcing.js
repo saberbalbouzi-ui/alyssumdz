@@ -427,7 +427,7 @@ const AdminSourcing = (() => {
   const OUT = { scan: scanOut, cmp: cmpOut, parcel: parcelOut, saved: savedOut };
   function head() {
     const g = S.G, f = (k, l) => `<label><span>${esc(l)}</span><input type="number" inputmode="decimal" step="any" data-k="G.${k}" data-n="1" value="${esc(g[k])}"></label>`;
-    return `<div class="sr-h"><div><h2>ماسح المنتجات المربحة</h2><p>افحص ربحية أي منتج قبل الشراء: التكلفة واصلةً، مقارنة المصادر، وفلتر السوق الجزائري.</p></div></div>
+    return `<div class="sr-h"><div><h2>ماسح المنتجات المربحة</h2><p>افحص ربحية أي منتج قبل الشراء: التكلفة واصلةً، مقارنة المصادر، وفلتر السوق الجزائري.</p></div><button type="button" class="small" data-a="scoutq">تأهيل المنتجات والمجموعات</button><button type="button" class="small" data-a="packsq">حزم الدراسات</button>${typeof CONFIG !== "undefined" && CONFIG.SELLER ? '<button type="button" class="small gray" data-a="packsa">إدارة الحزم (داخلي)</button>' : ""}</div>
       <div class="sr-glob card">${f("target", "الربح المستهدف (دج)")}${f("goal", "هدف الشهر (دج)")}${f("EUR", "اليورو (دج)")}${f("USD", "الدولار (دج)")}${f("AED", "الدرهم (دج)")}</div>
       <div class="sr-tabs">${TABS.map(([k, t]) => `<button type="button" data-a="tab" data-v="${k}" class="${S.tab === k ? "on" : ""}">${esc(t)}${k === "auto" && A.unseen ? " (" + A.unseen + ")" : ""}</button>`).join("")}</div>`;
   }
@@ -462,6 +462,9 @@ const AdminSourcing = (() => {
     if (a === "aall") { A.all = b.checked; A.loaded = false; autoLoad(true); return; }
     if (b.tagName === "INPUT") return;
     if (a === "tab") { S.tab = v; draw(); }
+    else if (a === "scoutq") openScout();
+    else if (a === "packsq") openScout("packs", "حزم الدراسات");
+    else if (a === "packsa") openScout("packs-admin", "إدارة حزم الدراسات");
     else if (a === "mkt") { S.F.market = v; S.F.shipId = MARKETS[v].ship[0].id; saveSet(); draw(); }
     else if (a === "ship") { S.F.shipId = v; saveSet(); draw(); }
     else if (a === "preset") { const p = PRESETS[v]; if (p) { Object.assign(S.F, DEF_F(), p, { photo: true }); saveSet(); S.ex.res = null; draw(); toast("تم تحميل مثال: " + p.name); } }
@@ -594,6 +597,36 @@ const AdminSourcing = (() => {
   }
 
   /* ───────── 12) التركيب ───────── */
+  /* ───────── «تأهيل المنتجات والمجموعات» (Product Scout v2): الصفحة المستقلة داخل نافذة + جسر للعروض + مزامنة ملفات الشروط ─────────
+     الصفحة assets/tools/product-scout.html لا تستورد شيئاً من اللوحة؛ تتشارك معها localStorage (نفس الأصل) وتطلب العروض عبر postMessage
+     فتمرّ بجلسة اللوحة نفسها. الجسر يقبل مسارات /v1/deals/* فقط من إطار هذه النافذة وبنفس الأصل. */
+  let scoutBg = null, scoutKey = null;
+  const SC_OK = [["GET", /^\/v1\/deals\/(affiliate|suppliers)$/], ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
+    /* حزم الدراسات (شراء التاجر وقراءته فقط؛ /admin/packs/* لا يمرّ من هنا أبداً) */
+    ["GET", /^\/v1\/packs$/], ["GET", /^\/v1\/packs\/mine$/], ["GET", /^\/v1\/packs\/mine\/\d+$/], ["POST", /^\/v1\/packs\/\d+\/buy$/]];
+  function scoutMsg(e) {
+    if (!scoutBg || e.origin !== location.origin) return;
+    const fr = scoutBg.querySelector("iframe"); if (!fr || e.source !== fr.contentWindow) return;
+    if (e.data && e.data.scoutClose) { closeScout(); return; }
+    if (e.data && e.data.scoutSaved) { try { const v = localStorage.getItem("alyssum_src_profiles"); if (v != null) localStorage.setItem("alyssum_src_profiles", v); } catch (x) { } return; }
+    const m = e.data && e.data.scoutCall; if (!m || typeof m.id !== "string") return;
+    const reply = result => { try { fr.contentWindow.postMessage({ scoutCallId: m.id, result }, location.origin); } catch (x) { } };
+    if (!SC_OK.some(r => r[0] === m.method && r[1].test(String(m.path || "")))) return reply({ ok: false, st: 403 });
+    call(m.method, m.path, m.body && typeof m.body === "object" ? m.body : undefined, m.query && typeof m.query === "object" ? m.query : undefined).then(reply, () => reply({ ok: false, st: 0 }));
+  }
+  function closeScout() { if (!scoutBg) return; scoutBg.remove(); scoutBg = null; document.body.classList.remove("scq-on"); if (scoutKey) window.removeEventListener("keydown", scoutKey, true); scoutKey = null; }
+  function openScout(page, title) {
+    if (scoutBg) return;
+    page = page === "packs" ? "product-packs.html?embed=1" : page === "packs-admin" ? "product-packs-admin.html?embed=1" : "product-scout.html?embed=1"; title = title || "تأهيل المنتجات والمجموعات";
+    if (!$("scq-css")) { const st = document.createElement("style"); st.id = "scq-css"; st.textContent = "#scq{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#07130d}#scq .scq-h{flex:none;height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#f1f5ee;border-bottom:1px solid rgba(255,255,255,.16)}#scq .scq-h b{flex:1}#scq iframe{flex:1;border:0;width:100%;background:#07130d}body.scq-on{overflow:hidden}"; document.head.appendChild(st); }
+    scoutBg = document.createElement("div"); scoutBg.id = "scq";
+    scoutBg.innerHTML = '<div class="scq-h"><b>' + esc(tr(title)) + '</b><button type="button" class="small gray scq-x">' + esc(tr("إغلاق")) + '</button></div><iframe title="Product Scout" src="assets/tools/' + page + '"></iframe>';
+    document.body.appendChild(scoutBg); document.body.classList.add("scq-on");
+    scoutBg.querySelector(".scq-x").onclick = closeScout;
+    scoutKey = e => { if (String(e.key || "") === "Escape") { e.stopPropagation(); closeScout(); } }; window.addEventListener("keydown", scoutKey, true);
+  }
+  if (typeof window !== "undefined" && !window._scoutBridge) { window._scoutBridge = true; window.addEventListener("message", scoutMsg); }
+
   function render() {
     const host = $("src-content"); if (!host) return;
     if (!$("src-css")) { const st = document.createElement("style"); st.id = "src-css"; st.textContent = CSS; document.head.appendChild(st); }

@@ -1,7 +1,7 @@
 """أقسام صفحة البوابة (كل قسم دالة (محتوى، جذر الأصول) → HTML) + سجلّ SECTIONS الذي تستعمله الصفحات في pages.json.
 نص الأقسام منقول حرفياً من build.py القديم (P0)؛ لإضافة قسم جديد: دالة + مدخل في SECTIONS (لا لمس لمنطق الكتابة)."""
 from urllib.parse import quote
-from .config import WA, WA_SHOW, EMAIL, NAME, ACCOUNT, rel_to, rel_pub
+from .config import WA, WA_SHOW, EMAIL, NAME, ACCOUNT, rel_to
 from .components import esc, em, plain, ic, pic, sh, IMG
 import json, pathlib
 
@@ -226,90 +226,11 @@ def ecom_cta(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
-# ───────── صفحة تطبيق SABYOR Verify داخل SABYOR Apps (/apps/sabyor-verify/): صفحة تعريف عامة بحالة حقيقية (وصول مبكر؛ CCP قيد التطوير) ─────────
-def _wa(msg): return f"https://wa.me/{WA}?text=" + quote(msg, safe="")
-
-def _chip(c, x):
-    """رقاقة الحالة: «@ccp» تُستبدل بنص الحالة الوحيد content.verify.ccp.chip (مكان واحد لتعديل حالة CCP في كل الصفحات)."""
-    return c["verify"]["ccp"]["chip"] if x == "@ccp" else x
-
-def _appcard(c, lang, page, mode):
-    """حاوية بطاقة التطبيق الحيّة (js/apps-card.js تملؤها بعد فحص الجلسة). محتوى الاحتياط يعمل بلا JS: رابط الدخول (أو واتساب إن عُطّل الحساب).
-    كل نصوص الواجهة تُدمج هنا كـJSON غير منفَّذ (لا ترجمة وقت التشغيل). المفتاح/الرابط يأتيان من الميتا (sabyor-api/key) الذي يحقنه account.inject_apps."""
-    ui = c["appcard"]; login = ""
-    if ACCOUNT:
-        from .account import acct_url
-        login = acct_url(lang, "login", page) + "?returnTo=" + ("appverify" if page["id"] == "verify" else "apps")
-    wa = _wa(ui["waMsg"])
-    fb = (f'<a class="btn primary sm" href="{login}" data-ac-fb>{esc(ui["signIn"])}</a>' if login else f'<a class="btn primary sm" href="{wa}" target="_blank" rel="noopener noreferrer" data-ac-fb>{esc(ui["wa"])}</a>')
-    blob = json.dumps(ui, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (f'<div class="appcard" data-appcard="{mode}" data-login="{login}" data-wa="{esc(wa)}" data-plans="{rel_pub(lang, "verify", page)}#myapp" aria-live="polite">'
-            f'<p class="ac-msg">{esc(ui["signedOut"])}</p><div class="ac-act">{fb}</div></div>'
-            f'<script type="application/json" id="appcard-i18n">{blob}</script>')
-
-def vf_app(c, A, ctx):
-    page, lang = ctx; p = c["verify"]["app"]
-    return f'''<section class="sec ecs" id="myapp" aria-labelledby="h-app"><div class="wrap"><div class="sg"><div class="stx">{_txt("h-app", p["eyebrow"], p["title"], p["lead"])}</div><div class="svis">{_appcard(c, lang, page, "full")}</div></div></div></section>'''
-
-def ap_hero(c, A, ctx):
-    h = c["apps"]["hero"]
-    return f'''<section class="hero ecom-hero apps-hero" id="top" aria-labelledby="h-apps"><div class="wrap"><div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-apps">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p></div></div></section>'''
-
-def ap_catalog(c, A, ctx):
-    page, lang = ctx; p = c["apps"]["catalog"]; k = p["card"]
-    app = rel_pub(lang, "verify", page)
-    chips = "".join(f"<li>{esc(_chip(c, x))}</li>" for x in k["chips"])
-    return f'''<section class="sec ecs" id="catalog" aria-labelledby="h-catalog"><div class="wrap"><div class="sh"><p class="eyebrow rv">{esc(p["eyebrow"])}</p><div class="st"><h2 class="h2 rv" id="h-catalog" style="--d:.06s">{em(p["title"])}</h2></div></div>
-<ul class="apps-list"><li class="rv"><article class="appc" aria-labelledby="h-app-verify"><div class="appc-head"><span class="appc-ic" aria-hidden="true">{ic("shield")}</span><div class="appc-t"><h3 id="h-app-verify">{esc(k["name"])}</h3><p class="appc-badges"><span class="hl-badge">{esc(k["badge"])}</span><span class="hl-badge soft">{esc(k["stage"])}</span></p></div></div>
-<p class="appc-d">{esc(k["d"])}</p><ul class="hl-chips">{chips}</ul>
-<div class="cta-row"><a class="btn primary" href="{app}" id="apps-open-verify" aria-label="{esc(k["openLabel"])}">{esc(k["open"])}{ic("arrow","arr")}</a><a class="tl" href="{app}#how">{esc(k["learn"])}</a></div>
-{_appcard(c, lang, page, "compact")}</article></li></ul>
-<p class="eother">{esc(p["note"])}</p></div></section>'''
-
-def vf_hero(c, A, ctx):
-    page, lang = ctx; h = c["verify"]["hero"]; k = h["card"]
-    tags = "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for t, a in h["tags"])
-    chips = "".join(f"<li>{esc(_chip(c, x))}</li>" for x in k["chips"])
-    return f'''<section class="hero ecom-hero" id="top" aria-labelledby="h-vf"><div class="wrap"><div class="grid">
-<div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-vf">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
-<div class="cta-row"><a class="btn primary" href="{_wa(h["waMsg"])}" target="_blank" rel="noopener noreferrer" id="vf-access">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div>
-<ul class="tags">{tags}</ul></div>
-<div class="hr"><div class="pl-hl rv"><span class="hl-badge">{esc(k["badge"])}</span><h3>{esc(k["name"])}</h3><p>{esc(k["d"])}</p><ul class="hl-chips">{chips}</ul><p class="hl-all">{esc(k["note"])}</p></div></div>
-</div></div></section>'''
-
-def vf_how(c, A, ctx):
-    h = c["verify"]["how"]
-    steps = "".join(f'<li class="rv" style="--d:{.06*k}s"><span class="dot" aria-hidden="true">{k + 1}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(h["steps"]))
-    return f'''<section class="sec ecs" id="how" aria-labelledby="h-how"><div class="wrap">{sh(1, "h-how", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
-
-def vf_methods(c, A, ctx):
-    p = c["verify"]["methods"]
-    items = [dict(x, **c["verify"][x["ref"]]) if "ref" in x else x for x in p["items"]]     # CCP: الحالة من مفتاح واحد content.verify.ccp
-    rows = "".join(f'<li class="rv" style="--d:{.06 * k}s">{ic("check")}<div><b>{esc(x["t"])} <em class="pro">{esc(x["st"])}</em></b><span>{esc(x["d"])}</span></div></li>' for k, x in enumerate(items))
-    return f'''<section class="sec ecs esh band" id="methods" aria-labelledby="h-methods"><div class="wrap"><div class="sg"><div class="stx">{_txt("h-methods", p["eyebrow"], p["title"], p["lead"])}</div><div class="svis"><ul class="epts">{rows}</ul></div></div></div></section>'''
-
-def vf_protect(c, A, ctx):
-    p = c["verify"]["protect"]
-    rows = "".join(f'<li class="rv" style="--d:{.05 * k}s"><span class="mn" aria-hidden="true">{k + 1:02d}</span><div><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for k, x in enumerate(p["items"]))
-    return f'''<section class="sec ecs" id="protect" aria-labelledby="h-protect"><div class="wrap">{sh(2, "h-protect", p["eyebrow"], p["title"])}<ul class="mlist">{rows}</ul></div></section>'''
-
-def vf_limits(c, A, ctx):
-    p = c["verify"]["limits"]
-    return f'''<section class="sec ecs esh band" id="limits" aria-labelledby="h-limits"><div class="wrap"><div class="sg rev"><div class="stx">{_txt("h-limits", p["eyebrow"], p["title"], p["lead"])}</div><div class="svis">{_pts(p["points"])}</div></div></div></section>'''
-
-def vf_cta(c, A, ctx):
-    page, lang = ctx; t = c["verify"]["cta"]
-    more = rel_to(lang, "ecommerce", page); hp = rel_to(lang, "home", page)
-    return f'''<section class="sec ecs band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
-<div class="cta-row"><a class="btn primary" href="{_wa(t["waMsg"])}" target="_blank" rel="noopener noreferrer" id="vf-access-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
-<p class="eother">{esc(t["otherText"])} <a class="tl" href="{more}">{esc(t["otherEcom"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
-
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta", "vf_hero", "vf_app", "vf_how", "vf_methods", "vf_protect", "vf_limits", "vf_cta", "ap_hero", "ap_catalog"}
+CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
     "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
-    "vf_hero": vf_hero, "vf_app": vf_app, "ap_hero": ap_hero, "ap_catalog": ap_catalog, "vf_how": vf_how, "vf_methods": vf_methods, "vf_protect": vf_protect, "vf_limits": vf_limits, "vf_cta": vf_cta,
 }

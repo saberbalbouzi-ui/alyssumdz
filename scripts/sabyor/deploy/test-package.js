@@ -40,7 +40,7 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
     await p.route("**/*", rt => { const u = rt.request().url(); if (u.startsWith("http://localhost:" + PORT) || u.startsWith("data:")) return rt.continue(); ext.push(u.slice(0, 90)); return rt.abort(); }); return p; };
   for (const vp of [{ w: 1280, h: 800, n: "desktop" }, { w: 390, h: 844, n: "mobile" }]) {
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
-    for (const u of ["/", "/fr/", "/ar/", "/ecommerce/", "/ar/ecommerce/", "/apps/", "/fr/apps/", "/ar/apps/", "/apps/sabyor-verify/", "/fr/apps/sabyor-verify/", "/ar/apps/sabyor-verify/", "/account/login/", "/ar/account/login/", "/account/register/", "/fr/account/register/", "/account/workspace/", "/account/sites/", "/dashboard/"]) {
+    for (const u of ["/", "/fr/", "/ar/", "/ecommerce/", "/ar/ecommerce/", "/apps/", "/fr/apps/", "/ar/apps/", "/apps/product-scout/", "/apps/sabyor-verify/", "/fr/apps/sabyor-verify/", "/ar/apps/sabyor-verify/", "/account/login/", "/ar/account/login/", "/account/register/", "/fr/account/register/", "/account/workspace/", "/account/sites/", "/dashboard/"]) {
       const p = await pg(ctx, u); const rsp = await p.goto("http://localhost:" + PORT + u, { waitUntil: "networkidle" }).catch(e => ({ status: () => 0 }));
       ok(vp.n + " " + u + " يفتح 200", rsp.status() === 200, rsp.status());
       const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(vp.n + " " + u + " بلا تمرير أفقي", sw <= 1, sw);

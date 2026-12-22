@@ -12,19 +12,33 @@ ENABLED = os.environ.get("SABYOR_DASHBOARD", "1") == "1"
 ENV_LABEL = os.environ.get("SABYOR_ENV_LABEL", "")
 ASSETS = [("assets/css/dashboard.css", "dashboard.css")] + [(f"assets/js/{n}", n) for n in
           ("dash-i18n.js", "dashboard.js", "dash-views-a.js", "dash-views-b.js", "dash-views-c.js", "dash-boot.js")]
+APPS_DATA = "assets/js/dash-apps-data.js"      # مولَّد من الكتالوج الواحد (content/apps-catalog.json + apps.json): السياسة CSP تمنع جلب JSON، فيُضمَّن كسكربت
 JS_ORDER = [out for out, _ in ASSETS if out.endswith(".js")]
+JS_ORDER.insert(JS_ORDER.index("assets/js/dash-views-c.js"), APPS_DATA)
 
 def _csp():
     api = urlparse(API_URL)
     return (f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src {api.scheme}://{api.netloc}; "
             "base-uri 'none'; form-action 'none'; object-src 'none'")
 
+def apps_data():
+    """بيانات كتالوج SABYOR APPS للقراءة في اللوحة: التطبيقات وحالاتها وصفحاتها + نصوص اللغات الثلاث. لا يُحدَّث إلا بإعادة بناء الموقع."""
+    import json
+    from .apps import catalog, texts
+    cat = catalog()
+    d = {"cats": cat["categories"], "apps": [{k: a[k] for k in ("id", "cat", "icon", "status", "featured", "page", "href") if k in a} for a in cat["apps"]],
+         "tx": {l: {k: texts(l)[k] for k in ("cats", "status", "items")} for l in ("en", "fr", "ar")}}
+    return ("window.SBD_APPS = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n").encode("utf-8")
+
 def asset_files():
-    return {out: (HERE / "dashboard" / f).read_bytes() for out, f in ASSETS}
+    files = {out: (HERE / "dashboard" / f).read_bytes() for out, f in ASSETS}
+    files[APPS_DATA] = apps_data()
+    return files
 
 def asset_version():
     h = hashlib.md5()
     for out, f in ASSETS: h.update((HERE / "dashboard" / f).read_bytes())
+    h.update(apps_data())
     return h.hexdigest()[:8]
 
 def render_dashboard(ver):

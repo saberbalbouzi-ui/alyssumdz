@@ -4,5 +4,5 @@
 3. Cloudflare Email Routing: وجّه `*@mail.<domain>` (catch-all) إلى Worker `sabyor-verify`؛ فعّل DNS لـMX.
 4. `wrangler deploy`. أنشئ مدير بـ`X-Bootstrap-Token` ثم عطّله بإزالة السرّ.
 5. من الإدارة: أضف `trusted_sender_domains` الفعلية لـBaridiMob بعد فحص رسائل حقيقية، وحدّد خطط الاشتراك.
-6. المنصة: أضف متغيرات `VERIFY_*` وطبّق `migrations/0004_verify.sql` على D1 المنصة، ثم أنشئ الكتالوج.
+6. المنصة: أضف متغيرات `VERIFY_*` وطبّق `migrations/0007_verify.sql` على D1 المنصة، ثم أنشئ الكتالوج.
 7. الرجوع: أبقِ `VERIFY_API_URL` فارغاً لتعطيل التكامل فوراً دون مسّ بقية المنصة.

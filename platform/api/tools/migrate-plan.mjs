@@ -1,0 +1,15 @@
+/** تخطيط ترحيل منفرد للنشر (خطوة migrate): إضافي فقط، اسم الملف مقيَّد، وكل جملة CREATE TABLE/INDEX IF NOT EXISTS. نقي بلا شبكة. */
+import { createHash } from "node:crypto";
+export const splitStatements = (sql) => sql.replace(/--[^\n]*/g, "").split(/;\s*(?:\n|$)/).map((s) => s.trim()).filter(Boolean);
+const TABLE = /^CREATE TABLE IF NOT EXISTS ([a-z_][a-z0-9_]*)\s*\(/i, INDEX = /^CREATE (?:UNIQUE )?INDEX IF NOT EXISTS ([a-z_][a-z0-9_]*) ON ([a-z_][a-z0-9_]*)\s*\(/i;
+export function planMigration(file, text) {
+  if (!/^[0-9]{4}_[a-z0-9_]+\.sql$/.test(String(file))) throw new Error("اسم ترحيل غير صالح: " + file);
+  const statements = splitStatements(text), tables = [], indexes = [];
+  if (!statements.length) throw new Error("ترحيل فارغ");
+  for (const s of statements) {
+    const t = TABLE.exec(s), i = INDEX.exec(s);
+    if (t) tables.push(t[1]); else if (i) indexes.push(i[1]); else throw new Error("جملة غير مسموحة في ترحيل منفرد (المسموح: CREATE TABLE/INDEX IF NOT EXISTS فقط): " + s.slice(0, 70));
+  }
+  for (const s of statements) { const i = INDEX.exec(s); if (i && !tables.includes(i[2])) throw new Error("فهرس على جدول خارج الترحيل: " + i[2]); }
+  return { file, sha256: createHash("sha256").update(text).digest("hex"), statements, tables, indexes };
+}

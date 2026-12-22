@@ -36,7 +36,20 @@ const ALLOW: [string, RegExp][] = [
   // ماسح المنتجات المربحة: جلب AliExpress المخفّض + سعر السوق الجزائري + التنبيهات (قراءة/إعدادات/فحص يدوي)
   ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts|credits)$/],
   ["PUT", /^\/v1\/sourcing\/config$/],
+  // استيراد منتج AliExpress ببحث/رابط + محفوظات التاجر وسجل نشاطه (عزل بمفتاح التاجر في الخادم)
+  ["POST", /^\/v1\/sourcing\/(import|search)$/],
+  ["GET", /^\/v1\/scout\/(saved|activity)$/],
+  ["PUT", /^\/v1\/scout\/saved$/],
+  ["DELETE", /^\/v1\/scout\/saved\/\d{1,12}$/],
+  ["POST", /^\/v1\/scout\/activity$/],
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
+  ["GET", /^\/v1\/deals\/(affiliate|suppliers)$/],
+  ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
+  // Product Packs (حزم دراسات تجارية مدفوعة): للتاجر فقط التصفح والشراء والمحتوى المشترى. إدارة الحزم /admin/packs/* ممنوعة هنا عمداً (تحتاج ADMIN_TOKEN ولا يُمرَّر لمدير متجر).
+  ["GET", /^\/v1\/packs$/],
+  ["GET", /^\/v1\/packs\/(mine|\d+)$/],
+  ["GET", /^\/v1\/packs\/mine\/\d+$/],
+  ["POST", /^\/v1\/packs\/\d+\/buy$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
   ["PUT", /^\/v1\/ads\/accounts$/],
   ["POST", /^\/v1\/ads\/accounts\/\d{1,12}\/(sync|pause)$/],

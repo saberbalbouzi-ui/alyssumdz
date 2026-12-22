@@ -52,13 +52,6 @@ def rel_to(lang, pid, from_page=None):
     cur = page_dir(lang, from_page) if from_page else page_dir(lang, None)
     return posixpath.relpath(page_dir(lang, find_page(pid)) or ".", cur or ".") + "/"
 
-def rel_pub(lang, pid, from_page=None):
-    """رابط نسبي إلى صفحة عامة من pages.json حصراً (لا تتعارض معرّفاتها مع صفحات الحساب: «verify» صفحة التطبيق هنا لا صفحة تأكيد البريد)."""
-    import posixpath
-    tgt = next(p for p in pages() if p["id"] == pid)
-    cur = page_dir(lang, from_page) if from_page else page_dir(lang, None)
-    return posixpath.relpath(page_dir(lang, tgt) or ".", cur or ".") + "/"
-
 def home_prefix(lang, page=None):
     """بادئة روابط المراسي (#services…) في الصفحات غير الرئيسية: رابط الرئيسية النسبي؛ فارغة في الرئيسية نفسها."""
     return rel_to(lang, "home", page) if page and page.get("path", "").strip("/") else ""
@@ -70,6 +63,9 @@ def page_url(lang, page=None):
 
 # ───────── حساب التاجر (M2–M4): خلف علم SABYOR_ACCOUNT — معطَّل افتراضياً ليبقى المخرج الحالي مطابقاً بايتاً ببايت ─────────
 ACCOUNT = os.environ.get("SABYOR_ACCOUNT", "1") == "1"
+# رابط مساحة عمل Product Scout المنشورة (https فقط). فارغ افتراضياً ⇒ لا يظهر زر «افتح» في صفحة /apps/product-scout ولا يتغيّر ناتج البناء.
+_su = os.environ.get("SABYOR_SCOUT_URL", "").strip()
+SCOUT_URL = _su if _su.startswith("https://") else ""
 # خدمة الحساب: مشروع المنصة نفسه (alyssumdz). الرابط والمفتاح العام (publishable) آمنان للنشر العلني، وهما نفسهما في assets/js/config.js.
 # لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SABYOR_API_URL=http://127.0.0.1:PORT (محاكاة).
 API_URL = os.environ.get("SABYOR_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")

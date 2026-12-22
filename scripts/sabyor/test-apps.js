@@ -1,302 +1,151 @@
 #!/usr/bin/env node
-/* اختبار SABYOR Apps (/apps/ و/apps/sabyor-verify/) وبطاقة التطبيق الحيّة في متصفح حقيقي (Playwright) — على **محاكاة** (mock-auth-server.js + معالج وسيط منصة محاكى هنا)، لا على أي خدمة حيّة.
-   يبني الموقع بـSABYOR_ACCOUNT=1 إلى مجلد مؤقت (SABYOR_API_URL = المحاكاة) ويبني نسخة بـSABYOR_ACCOUNT=0 لفحص محتوى الاحتياط.
-   ما لا يثبته: سلوك وسيط المنصة الحقيقي/SSO/Verify الحيّ (غير منشورة)؛ يثبت فقط عقد الواجهة معها كما يوثّقه platform/api/src/modules/verify.js.
-   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/sabyor/test-apps.js [مجلد_لقطات] */
+/* اختبار SABYOR APPS (/apps و/apps/product-scout و/apps/account) بثلاث لغات وثلاثة أحجام.
+   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/sabyor/test-apps.js [مجلد_اللقطات]
+   يبني في مجلد مؤقت (لا يمسّ المخرجات الحية) ثم يخدمه محلياً. لا يختبر: الدفع/التراخيص/الحسابات الفعلية (غير موجودة بعد)، ولا خدمة الحساب الحية. */
 "use strict";
 const { chromium } = require("playwright");
-const cp = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
-const { start } = require("./mock-auth-server.js");
-
+const cp = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const ROOT = path.resolve(__dirname, "../..");
-const API = 8898, WEB = 8897, BASE = "http://127.0.0.1:" + WEB, MOCK = "http://127.0.0.1:" + API;
+const OUT = fs.mkdtempSync(path.join(os.tmpdir(), "sabyor-apps-"));
 const SHOTS = process.argv[2] ? path.resolve(process.argv[2]) : "";
-const OUT = fs.mkdtempSync(path.join(os.tmpdir(), "sabyor-apps-")), OUT0 = fs.mkdtempSync(path.join(os.tmpdir(), "sabyor-apps0-"));
-let pass = 0, fail = 0; const failures = [];
-function ok(c, name, extra) { if (c) { pass++; } else { fail++; failures.push(name + (extra ? " — " + extra : "")); console.log("  ✗ " + name + (extra ? " — " + extra : "")); } }
-const LANGS = ["en", "fr", "ar"];
+const PORT = 8903, BASE = "http://127.0.0.1:" + PORT;
+const rows = []; let cur = "?";
+const T = (n) => { cur = n; };
+function ok(c, name, extra) { rows.push({ t: cur, name, pass: !!c }); if (!c) console.log("  ✗ [" + cur + "] " + name + (extra ? " — " + extra : "")); }
 const U = (lang, p) => BASE + (lang === "en" ? "" : "/" + lang) + p;
-const APPS = (lang) => U(lang, "/apps/"), VER = (lang) => U(lang, "/apps/sabyor-verify/");
-const C = {}; for (const l of LANGS) C[l] = JSON.parse(fs.readFileSync(path.join(__dirname, "content", l + ".json"), "utf8"));
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/* ───── وسيط المنصة المحاكى (عقد: POST {method,path,body,idempotencyKey} ← {ok,status,data}) ───── */
-const PX = { mode: "plans", log: [], orders: {}, launch: null };
-const PLANS = [
-  { item_id: "vf_basic", title: "Verify Basic", price: 3000, currency: "DZD", days: 30, plan: "verify_basic", ops_limit: 200, ccp: false, sms_layer: false },
-  { item_id: "vf_pro", title: "Verify Pro", price: 7500, currency: "DZD", days: 30, plan: "verify_pro", ops_limit: 0, ccp: true, sms_layer: true },
-];
-const EXPIRES = Math.floor(Date.UTC(2027, 5, 15) / 1000);
-async function proxy(req, res, h) {
-  const b = await h.readBody(req), u = h.authUser(req);
-  PX.log.push({ method: b.method, path: b.path, body: b.body, idem: b.idempotencyKey, auth: req.headers["authorization"] || "", apikey: req.headers["apikey"] || "", user: u && u.email });
-  const m = PX.mode, J = (code, o) => h.json(res, code, o);
-  if (m === "404") return J(404, { error: "not_found" });
-  if (!u) return J(401, { error: "unauthorized" });
-  if (m === "401") return J(401, { error: "unauthorized" });
-  if (m === "403") return J(403, { error: "forbidden" });
-  if (m === "pna") return J(400, { error: "path_not_allowed" });
-  if (m === "502") return J(502, { error: "upstream_failed" });
-  if (m === "inner503") return J(200, { ok: true, status: 503, data: { error: { code: "verify_unavailable" } } });
-  const base = { slug: "sabyor-verify", first_party: true, name: "SABYOR Verify", description: "x", billing: "central", plans: PLANS };
-  if (b.method === "GET" && b.path === "/v1/verify/app") {
-    if (m === "entitled") return J(200, { ok: true, status: 200, data: Object.assign({}, base, { available: true, entitled: true, plan: { id: "verify_pro", name: "Verify Pro", ops_limit: 0, ccp: 1, sms_layer: 1, period_start: EXPIRES - 2592000, expires_at: EXPIRES } }) });
-    if (m === "entitled-pe") return J(200, { ok: true, status: 200, data: Object.assign({}, base, { available: true, entitled: true, plan: { id: "verify_pro", period_end: EXPIRES } }) });
-    if (m === "unavailable") return J(200, { ok: true, status: 200, data: Object.assign({}, base, { available: false, entitled: false, plan: null }) });
-    if (m === "xss") return J(200, { ok: true, status: 200, data: Object.assign({}, base, { name: "<img src=x onerror=window.__xss=1>V", available: true, entitled: false, plan: null, plans: [Object.assign({}, PLANS[0], { title: "<img src=x onerror=window.__xss=1>Plan" })] }) });
-    return J(200, { ok: true, status: 200, data: Object.assign({}, base, { available: true, entitled: false, plan: null }) });
-  }
-  if (b.method === "POST" && b.path === "/v1/verify/launch") {
-    if (m === "sandbox") return J(200, { ok: true, status: 200, data: { sandbox: true, launch_url: null } });
-    return J(200, { ok: true, status: 200, data: { launch_url: PX.launch || (BASE + "/__ext/launch#sso=abc.def"), entitled: m === "entitled", expires_in: 120 } });
-  }
-  if (b.method === "POST" && b.path === "/v1/verify/checkout") {
-    const k = b.idempotencyKey || ""; if (!/^vf-/.test(k)) return J(400, { error: "no_idem" });
-    const o = PX.orders[k] || (PX.orders[k] = { id: "pvo_" + (Object.keys(PX.orders).length + 1) });
-    return J(200, { ok: true, status: 201, data: { id: o.id, item_id: b.body && b.body.item_id, pay_url: BASE + "/__ext/pay/" + o.id } });
-  }
-  return J(200, { ok: true, status: 404, data: { error: { code: "not_found" } } });
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".txt": "text/plain", ".webmanifest": "application/manifest+json" };
+function serve(root) {
+  return new Promise((res) => {
+    const s = http.createServer((q, r) => {
+      let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
+      const f = path.join(root, p);
+      if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end("nf"); }
+      r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f));
+    }).listen(PORT, "127.0.0.1", () => res(s));
+  });
 }
-
-const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, DESKTOP = { viewport: { width: 1280, height: 800 } };
+const PAGES = [["home", "/apps/"], ["scout", "/apps/product-scout/"], ["acc", "/apps/account/"]];
 
 (async () => {
-  const env = (extra) => Object.assign({}, process.env, extra);
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: env({ SABYOR_ACCOUNT: "1", SABYOR_API_URL: MOCK }), stdio: "pipe" });
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT0], { cwd: ROOT, env: env({ SABYOR_ACCOUNT: "0" }), stdio: "pipe" });
-  for (const d of ["assets/fonts", "assets/img", "assets/brand"]) { fs.cpSync(path.join(ROOT, require("./cfg").out_dir, d), path.join(OUT, d), { recursive: true }); }
-  fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
-  const srv = await start({ apiPort: API, webPort: WEB, root: OUT, proxy });
+  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SABYOR_ACCOUNT: "1" }), stdio: "pipe" });
+  for (const d of ["assets/fonts", "assets/img", "assets/brand"]) fs.cpSync(path.join(ROOT, require("./cfg").out_dir, d), path.join(OUT, d), { recursive: true });
+  const srv = await serve(OUT);
   const br = await chromium.launch({ args: ["--no-sandbox"] });
-  const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.addStyleTag({ content: ".hdr{position:absolute!important}.rv{opacity:1!important;transform:none!important}" }); await page.screenshot({ path: path.join(SHOTS, name + ".png"), fullPage: true }); } };
-  const mk = async (em) => {
-    await fetch(MOCK + "/auth/v1/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em, password: "Passw0rd!x" }) });
-    const code = (await (await fetch(MOCK + "/__mock/otp?email=" + encodeURIComponent(em))).json()).code;
-    const r = await (await fetch(MOCK + "/auth/v1/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "signup", email: em, token: code }) })).json();
-    return { access_token: r.access_token, refresh_token: r.refresh_token, expires_at: r.expires_at, email: em };
-  };
-  const SESS = await mk("merchant@test.local");
-  const ctxFor = async (view, signed) => {
-    const ctx = await br.newContext(view);
-    if (signed) await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("sabyor_session", s); sessionStorage.setItem("__seeded", "1"); } } catch (e) { /* لا شيء */ } }, JSON.stringify(SESS));
-    return ctx;
-  };
-  const mkPage = async (ctx) => { const p = await ctx.newPage(); p.__errs = []; p.__perr = []; p.on("console", (m) => { if (m.type() === "error") p.__errs.push(m.text().slice(0, 160)); }); p.on("pageerror", (e) => p.__perr.push(String(e).slice(0, 160))); return p; };
-  const settle = (p) => p.waitForFunction(() => { const e = document.querySelector("[data-appcard]"); const s = e && e.getAttribute("data-state"); return !!s && s !== "loading"; }, null, { timeout: 8000 });
-  const goCard = async (ctx, url, mode) => { PX.mode = mode || PX.mode; const p = await mkPage(ctx); await p.goto(url, { waitUntil: "load" }); await settle(p); return p; };
-  const state = (p) => p.getAttribute("[data-appcard]", "data-state");
-  const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  const apiCalls = () => PX.log.filter((x) => x.path);
 
-  /* ───── 1) فتح مباشر لكل رابط جديد: 200، عنوان وH1 وcanonical/hreflang، RTL، تذييل بروابط التطبيقات، بلا أخطاء ───── */
-  {
-    const ctx = await br.newContext(DESKTOP);
-    for (const lang of LANGS) for (const [id, url, path_] of [["apps", APPS(lang), "apps"], ["verify", VER(lang), "apps/sabyor-verify"]]) {
-      const tag = `[${lang}/${path_}]`, p = await mkPage(ctx); const r = await p.goto(url, { waitUntil: "load" });
-      ok(r.status() === 200, `${tag} يفتح مباشرةً 200`, String(r.status()));
-      ok(await p.locator("h1").count() === 1 && (await p.title()).length > 10, `${tag} H1 واحد وعنوان صفحة`);
-      const canon = await p.getAttribute('link[rel="canonical"]', "href");
-      ok(canon.endsWith("/" + (lang === "en" ? "" : lang + "/") + path_ + "/"), `${tag} canonical يطابق المسار`, canon);
-      ok(await p.locator('link[rel="alternate"][hreflang]').count() === 4, `${tag} hreflang لثلاث لغات + x-default`);
-      ok(await p.evaluate(() => document.documentElement.dir) === (lang === "ar" ? "rtl" : "ltr"), `${tag} اتجاه الصفحة`);
-      ok(await p.locator(".ft a", { hasText: C[lang].footer.apps }).count() >= 1, `${tag} تذييل فيه رابط «${C[lang].footer.apps}»`);
-      ok(await p.locator("[data-appcard]").count() === 1 && await p.locator("script#appcard-i18n").count() === 1, `${tag} حاوية بطاقة التطبيق + JSON النصوص`);
-      ok(await p.locator('script[src*="portal-auth.js"]').count() === 1 && await p.locator('script[src*="apps-card.js"]').count() === 1, `${tag} سكربتا الجلسة والبطاقة محقونان`);
-      await settle(p); ok(await state(p) === "signedout", `${tag} بلا جلسة ⇒ حالة signedout`, await state(p));
-      ok(p.__perr.length === 0 && p.__errs.length === 0, `${tag} بلا أخطاء JS/console`, [...p.__perr, ...p.__errs].join(" | "));
-      await p.close();
-    }
-    /* رابط «افتح» في كتالوج /apps/ يقود إلى صفحة التطبيق */
-    for (const lang of LANGS) {
-      const p = await mkPage(ctx); await p.goto(APPS(lang)); const a = p.locator("#apps-open-verify");
-      ok((await a.getAttribute("href")) === "sabyor-verify/" || (await a.getAttribute("href")).endsWith("apps/sabyor-verify/"), `[${lang}] زر «${C[lang].apps.catalog.card.open}» في /apps/ يشير إلى صفحة التطبيق`, await a.getAttribute("href"));
-      ok((await a.getAttribute("aria-label")) === C[lang].apps.catalog.card.openLabel, `[${lang}] زر الفتح باسم قابل للقراءة`);
-      await Promise.all([p.waitForURL(/apps\/sabyor-verify\/$/), a.click()]);
-      ok(await p.locator("#myapp [data-appcard=full]").count() === 1, `[${lang}] صفحة التطبيق فيها البطاقة الكاملة`);
-      await p.close();
-    }
-    await ctx.close();
+  T("1 البنية والمخرجات");
+  const cat = JSON.parse(fs.readFileSync(path.join(__dirname, "content/apps-catalog.json"), "utf8"));
+  const txt = JSON.parse(fs.readFileSync(path.join(__dirname, "content/apps.json"), "utf8"));
+  const shape = (o) => Array.isArray(o) ? "[" + (o.length ? shape(o[0]) : "") + "]#" + o.length : (o && typeof o === "object") ? "{" + Object.keys(o).sort().map((k) => k + ":" + shape(o[k])).join(",") + "}" : typeof o;
+  ok(shape(txt.en) === shape(txt.fr) && shape(txt.en) === shape(txt.ar), "apps.json: مخطط متطابق بالإنجليزية والفرنسية والعربية");
+  for (const l of ["en", "fr", "ar"]) {
+    ok(cat.apps.every((a) => txt[l].items[a.id] && txt[l].status[a.status] && cat.categories.includes(a.cat)), l + ": كل تطبيق في الكتالوج له نص وحالة وتصنيف");
+    ok(cat.categories.every((c) => txt[l].cats[c]), l + ": نص لكل تصنيف");
+    for (const [k, v] of Object.entries(txt[l].pages)) ok(v.meta.title && v.meta.description && v.meta.description.length >= 100, l + ": بيانات SEO لصفحة " + k, v.meta.description && v.meta.description.length);
   }
+  const live = require("./cfg").out_dir;
+  for (const f of ["index.html", "ecommerce/index.html", "fr/index.html", "ar/index.html", "assets/css/site.css", "assets/js/site.js"]) {
+    ok(fs.readFileSync(path.join(OUT, f)).equals(fs.readFileSync(path.join(ROOT, live, f))), "الصفحة الحالية لم تتغير بايتاً: " + f);
+  }
+  const sm = fs.readFileSync(path.join(OUT, "seo-urls.txt"), "utf8");
+  ok(/\/apps\/\n/.test(sm) && /apps\/product-scout\/\n/.test(sm) && !/apps\/account/.test(sm), "خريطة الموقع: /apps و/product-scout فقط (تطبيقاتي noindex)");
 
-  /* ───── 2) حالة CCP: مفتاح واحد content.verify.ccp يغذّي كل مواضع الحالة، ولا نص حالة CCP صلباً في غيره ───── */
-  {
-    const ctx = await br.newContext(DESKTOP);
-    for (const lang of LANGS) {
-      const k = C[lang].verify.ccp, rest = JSON.stringify([C[lang].verify.hero, C[lang].verify.how, C[lang].verify.methods, C[lang].verify.protect, C[lang].verify.limits, C[lang].verify.cta, C[lang].apps, C[lang].verify.app]);
-      ok(k && k.chip && k.st && k.d, `[${lang}] المفتاح الوحيد verify.ccp فيه chip/st/d`);
-      ok(!/in development|en développement|قيد التطوير|not switched on|pas encore activée|لم يُفعَّل/i.test(rest), `[${lang}] لا نص حالة CCP صلب خارج verify.ccp`);
-      let p = await mkPage(ctx); await p.goto(VER(lang)); const txt = await p.locator("main").innerText();
-      ok(txt.includes(k.chip) && txt.includes(k.st) && txt.includes(k.d.slice(0, 40)), `[${lang}] صفحة التطبيق تعرض chip/st/d من verify.ccp`);
-      await p.close(); p = await mkPage(ctx); await p.goto(APPS(lang)); ok((await p.locator("main").innerText()).includes(k.chip), `[${lang}] كتالوج /apps/ يعرض رقاقة CCP من verify.ccp`); await p.close();
-    }
-    await ctx.close();
-  }
-
-  /* ───── 3) بلا جلسة: لا طلب شبكة للخدمة، رابط الدخول بوجهة صحيحة، ودخول حقيقي (محاكى) يعيد إلى صفحة التطبيق مع بطاقة جاهزة ───── */
-  {
-    const ctx = await br.newContext(DESKTOP);
-    for (const lang of LANGS) {
-      PX.log.length = 0;
-      let p = await goCard(ctx, VER(lang), "plans");
-      const fb = p.locator("[data-ac-fb]"); const href = await fb.getAttribute("href");
-      ok(/account\/login\/\?returnTo=appverify$/.test(href), `[${lang}/verify] زر الدخول يحمل returnTo=appverify`, href);
-      ok((await fb.innerText()).trim() === C[lang].appcard.signIn && (await p.locator("[data-appcard] .ac-msg").innerText()).trim() === C[lang].appcard.signedOut, `[${lang}/verify] نصوص «غير مسجَّل» من الـJSON`);
-      ok(apiCalls().length === 0, `[${lang}/verify] زائر بلا جلسة: لا طلب لوسيط المنصة`, JSON.stringify(PX.log));
-      await p.close();
-      p = await goCard(ctx, APPS(lang), "plans");
-      ok(/account\/login\/\?returnTo=apps$/.test(await p.locator("[data-ac-fb]").getAttribute("href")), `[${lang}/apps] زر الدخول يحمل returnTo=apps`);
-      await p.close();
-    }
-    /* الدخول الفعلي: صفحة التطبيق ← الدخول ← العودة تلقائياً ← بطاقة ready */
-    for (const lang of LANGS) {
-      const c2 = await br.newContext(DESKTOP), p = await mkPage(c2); PX.mode = "plans"; PX.log.length = 0;
-      await p.goto(VER(lang)); await settle(p);
-      await Promise.all([p.waitForURL(/account\/login\//), p.click("[data-ac-fb]")]); await p.waitForSelector("input[name=email]");
-      await p.fill("input[name=email]", "merchant@test.local"); await p.fill("input[name=password]", "Passw0rd!x"); await p.click("button[type=submit]");
-      await p.waitForURL(new RegExp((lang === "en" ? "" : "/" + lang) + "/apps/sabyor-verify/$"), { timeout: 8000 }); await settle(p);
-      ok(await state(p) === "ready", `[${lang}] دخول حقيقي (محاكى) ← عودة إلى صفحة التطبيق ← البطاقة جاهزة`, await state(p));
-      ok(p.__perr.length === 0, `[${lang}] بلا أخطاء JS بعد الدخول`, p.__perr.join("|"));
-      await c2.close();
-    }
-    /* قيم returnTo الخارجية/المخادعة لا تُقبل، و apps/appverify تُقبل */
-    const p = await mkPage(ctx);
-    await p.goto(BASE + "/account/login/?returnTo=appverify"); await p.waitForSelector("input[name=email]");
-    ok(await p.evaluate(() => /"k":"appverify"/.test(sessionStorage.getItem("sabyor_rt") || "")), "returnTo=appverify مقبول من القائمة البيضاء");
-    await p.goto(BASE + "/account/login/?returnTo=apps"); await p.waitForSelector("input[name=email]");
-    ok(await p.evaluate(() => /"k":"apps"/.test(sessionStorage.getItem("sabyor_rt") || "")), "returnTo=apps مقبول");
-    for (const bad of ["https://evil.example", "//evil.example", "javascript:alert(1)", "appverify/../x", "apps%2F..%2Fx"]) {
-      await p.goto(BASE + "/account/login/?returnTo=" + encodeURIComponent(bad)); await p.waitForSelector("input[name=email]");
-      ok(await p.evaluate(() => !sessionStorage.getItem("sabyor_rt") && !localStorage.getItem("sabyor_rt")), "returnTo مخادع مرفوض: " + bad);
-    }
-    await ctx.close();
-  }
-
-  /* ───── 4) مشترك فعّال: الحالة والتاريخ، زر الفتح ← launch_url (نافذة جديدة)، ولا شيء غير المسارات الثلاثة (لا محفظة) ───── */
-  for (const lang of LANGS) {
-    const ctx = await ctxFor(DESKTOP, true), T = C[lang].appcard;
-    PX.log.length = 0; const p = await goCard(ctx, VER(lang), "entitled");
-    ok(await state(p) === "ready", `[${lang}/entitled] ready`, await state(p));
-    const t = await p.locator("[data-appcard]").innerText();
-    ok(t.includes("SABYOR Verify") && t.includes(T.subOn) && t.includes(T.available) && t.includes(T.billing) && t.includes("merchant@test.local"), `[${lang}/entitled] اسم التطبيق + الاشتراك + التوفّر + ملاحظة الفوترة المركزية + البريد`);
-    ok(/2027/.test(t), `[${lang}/entitled] تاريخ الانتهاء من plan.expires_at ظاهر`, t.slice(0, 160));
-    ok(await p.locator("[data-ac-buy]").count() === 0 && await p.locator(".ac-plans").count() === 0, `[${lang}/entitled] لا قائمة باقات للمشترك`);
-    ok(await p.locator("[data-ac-open]").count() === 1 && (await p.locator("[data-ac-open]").innerText()).trim() === T.open, `[${lang}/entitled] زر «${T.open}» موجود`);
-    const [pop] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-ac-open]")]);
-    await pop.waitForURL(/__ext\/launch#sso=abc\.def$/, { timeout: 8000 });
-    ok(true, `[${lang}/entitled] «فتح» ← launch_url في نافذة جديدة`);
-    await p.waitForSelector("[data-ac-link]"); ok((await p.getAttribute("[data-ac-link]", "href")).endsWith("/__ext/launch#sso=abc.def") && (await p.getAttribute("[data-ac-link]", "rel")).includes("noopener"), `[${lang}/entitled] رابط احتياطي ظاهر (noopener) إن حجب المتصفح النافذة`);
-    const calls = apiCalls();
-    ok(calls.length === 2 && calls[0].method === "GET" && calls[0].path === "/v1/verify/app" && calls[1].method === "POST" && calls[1].path === "/v1/verify/launch" && JSON.stringify(calls[1].body) === "{}", `[${lang}/entitled] الطلبات: GET app ثم POST launch {} فقط (لا محفظة ولا مسار آخر)`, JSON.stringify(calls.map((x) => x.method + " " + x.path)));
-    ok(calls.every((x) => x.auth === "Bearer " + SESS.access_token && x.apikey.length > 5), `[${lang}/entitled] كل طلب يحمل JWT المستخدم ومفتاح apikey العام`);
-    ok(p.__perr.length === 0 && p.__errs.length === 0, `[${lang}/entitled] بلا أخطاء`, [...p.__perr, ...p.__errs].join("|"));
-    if (lang === "en") await shot(p, "verify-en-desktop-entitled");
-    await ctx.close();
-  }
-  { // plan.period_end بديلاً عن expires_at (شكل ما تعيده planOf في المنصة الآن)
-    const ctx = await ctxFor(DESKTOP, true), p = await goCard(ctx, VER("en"), "entitled-pe");
-    ok(/2027/.test(await p.locator(".ac-until").innerText()), "plan.period_end يُقبل بديلاً عن plan.expires_at"); await ctx.close();
-  }
-
-  /* ───── 5) غير مشترك: باقات + شراء ← pay_url، مفتاح Idempotency ثابت عند انقطاع الشبكة ويتجدّد بعد النجاح ───── */
-  for (const lang of LANGS) {
-    const ctx = await ctxFor(DESKTOP, true), T = C[lang].appcard;
-    PX.log.length = 0; PX.orders = {}; const p = await goCard(ctx, VER(lang), "plans");
-    const t = await p.locator("[data-appcard]").innerText();
-    ok(t.includes(T.subOff) && t.includes(T.plans) && await p.locator("[data-ac-buy]").count() === 2, `[${lang}/plans] «لا اشتراك» + قائمة باقتين بزر شراء لكل منهما`);
-    ok(t.includes("Verify Basic") && t.includes("3000") && t.includes(T.ccp) && t.includes(T.eccp) && t.includes(T.opsFree), `[${lang}/plans] تفاصيل الباقة (السعر، CCP، ECCP، بلا حد)`);
-    const idems = []; let cut = false;
-    await p.route("**/functions/v1/platform-proxy", (route) => { const b = route.request().postDataJSON(); if (b.path === "/v1/verify/checkout") { idems.push(b.idempotencyKey); if (!cut) { cut = true; return route.abort(); } } return route.continue(); });
-    await p.click('[data-ac-buy="vf_pro"]'); await p.waitForSelector(".ac-out .ac-msg.err");
-    ok((await p.locator(".ac-out .ac-msg").innerText()).trim() === T.network, `[${lang}/plans] انقطاع الشبكة أثناء الشراء ⇒ رسالة «${T.network}»`);
-    ok(await p.locator('[data-ac-buy="vf_pro"]').isEnabled(), `[${lang}/plans] الزر يعود فعّالاً للمحاولة`);
-    const [pop] = await Promise.all([ctx.waitForEvent("page"), p.click('[data-ac-buy="vf_pro"]')]);
-    await pop.waitForURL(/__ext\/pay\/pvo_1$/, { timeout: 8000 });
-    ok(idems.length === 2 && idems[0] === idems[1] && /^vf-[0-9a-f]{24}$/.test(idems[0]), `[${lang}/plans] إعادة المحاولة بعد الانقطاع تستعمل مفتاح Idempotency نفسه`, JSON.stringify(idems));
-    await p.waitForSelector("[data-ac-link]"); ok((await p.locator("[data-ac-link]").innerText()).trim() === T.payOpen, `[${lang}/plans] رابط «${T.payOpen}» ظاهر`);
-    const co = apiCalls().filter((x) => x.path === "/v1/verify/checkout");
-    ok(co.length === 1 && JSON.stringify(co[0].body) === JSON.stringify({ item_id: "vf_pro" }), `[${lang}/plans] الخادم استقبل طلب شراء واحداً {item_id}`, JSON.stringify(co));
-    const [pop2] = await Promise.all([ctx.waitForEvent("page"), p.click('[data-ac-buy="vf_pro"]')]); await pop2.waitForURL(/__ext\/pay\//);
-    ok(idems.length === 3 && idems[2] !== idems[0], `[${lang}/plans] بعد نجاح الشراء يُجدَّد المفتاح لعملية جديدة`);
-    ok(apiCalls().every((x) => ["/v1/verify/app", "/v1/verify/checkout", "/v1/verify/launch"].includes(x.path)), `[${lang}/plans] لا مسار خارج المسارات الثلاثة`);
-    if (lang === "ar") { await shot(p, "verify-ar-desktop-plans"); }
-    await ctx.close();
-  }
-
-  /* ───── 6) البطاقة المصغَّرة في /apps/ ───── */
-  for (const lang of LANGS) {
-    const T = C[lang].appcard;
-    let ctx = await ctxFor(DESKTOP, true); let p = await goCard(ctx, APPS(lang), "plans");
-    ok(await state(p) === "ready" && await p.locator("[data-appcard=compact] [data-ac-buy]").count() === 0, `[${lang}/apps] مصغَّرة: ready بلا قائمة باقات`);
-    const see = p.locator("[data-appcard=compact] a.btn.ghost"); ok((await see.innerText()).trim() === T.seePlans && /sabyor-verify\/#myapp$/.test(await see.getAttribute("href")), `[${lang}/apps] «${T.seePlans}» يقود إلى بطاقة صفحة التطبيق`);
-    const [pop] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-appcard=compact] [data-ac-open]")]); await pop.waitForURL(/__ext\/launch/);
-    ok(true, `[${lang}/apps] مصغَّرة: «${T.open}» تفتح launch_url`);
-    if (lang === "en") await shot(p, "apps-en-desktop-compact");
-    await ctx.close(); ctx = await ctxFor(DESKTOP, true); p = await goCard(ctx, APPS(lang), "entitled");
-    ok(await p.locator("[data-appcard=compact] a.btn.ghost").count() === 0 && (await p.locator("[data-appcard]").innerText()).includes(T.subOn), `[${lang}/apps] مصغَّرة للمشترك: حالة «${T.subOn}» بلا «${T.seePlans}»`);
-    await ctx.close();
-  }
-
-  /* ───── 7) تدهور الخدمة: الوسيط غير منشور/غير مفعّل ⇒ رسالة واضحة + واتساب، لا بطاقة فارغة ولا زر ميت ───── */
-  for (const mode of ["404", "401", "403", "pna", "inner503", "unavailable"]) for (const lang of LANGS) {
-    const ctx = await ctxFor(DESKTOP, true), T = C[lang].appcard, p = await goCard(ctx, VER(lang), mode); const tag = `[${lang}/${mode}]`;
-    ok(await state(p) === "disabled", `${tag} حالة disabled`, await state(p));
-    const txt = (await p.locator("[data-appcard]").innerText()).replace(/\s+/g, " ");
-    ok(txt.includes(T.disabled) && txt.length > 40, `${tag} رسالة «الخدمة غير مفعّلة على حسابك» بلا مصطلحات تقنية`);
-    ok(!/proxy|404|401|403|503|path_not_allowed|supabase|function|json|error/i.test(txt), `${tag} لا مصطلحات تقنية ظاهرة`, txt.slice(0, 120));
-    const wa = p.locator("[data-appcard] a.btn.primary"); ok(/^https:\/\/wa\.me\/\d+\?text=/.test(await wa.getAttribute("href")) && await wa.getAttribute("target") === "_blank", `${tag} رابط واتساب حقيقي`);
-    ok(await p.locator("[data-ac-open], [data-ac-buy], button[disabled]").count() === 0, `${tag} لا زر ميت/معطَّل`);
-    ok(p.__perr.length === 0, `${tag} بلا أخطاء JS`, p.__perr.join("|"));
-    if (mode === "404" && lang === "ar") await shot(p, "verify-ar-desktop-disabled");
-    await ctx.close();
-  }
-  { // أخطاء مؤقتة: 502 وانقطاع الشبكة عند التحميل ⇒ رسالة + إعادة المحاولة تعمل
-    for (const kind of ["502", "net"]) for (const lang of LANGS) {
-      const ctx = await ctxFor(DESKTOP, true), T = C[lang].appcard; PX.mode = kind === "502" ? "502" : "entitled";
-      const p = await mkPage(ctx); if (kind === "net") await p.route("**/functions/v1/platform-proxy", (r) => r.abort());
-      await p.goto(VER(lang)); await settle(p); const tag = `[${lang}/${kind}]`;
-      ok(await state(p) === "error", `${tag} حالة error`, await state(p));
-      ok((await p.locator("[data-appcard] .ac-msg").innerText()).trim() === (kind === "net" ? T.network : T.error) && await p.locator("[data-ac-retry]").count() === 1, `${tag} رسالة مناسبة + زر «${T.retry}»`);
-      PX.mode = "entitled"; if (kind === "net") await p.unroute("**/functions/v1/platform-proxy");
-      await p.click("[data-ac-retry]"); await p.waitForFunction(() => document.querySelector("[data-appcard]").getAttribute("data-state") === "ready");
-      ok(true, `${tag} إعادة المحاولة تستعيد البطاقة`); await ctx.close();
+  const ctx = (vp, extra) => br.newContext(Object.assign({ viewport: vp }, extra || {}));
+  const VPS = [["desk", { width: 1440, height: 900 }], ["tab", { width: 820, height: 1100 }], ["phone", { width: 390, height: 844 }]];
+  for (const lang of ["en", "fr", "ar"]) {
+    for (const [vn, vp] of VPS) {
+      const c = await ctx(vp, vn === "phone" ? { isMobile: true, hasTouch: true } : {}); const page = await c.newPage();
+      const errs = [], ext = [];
+      page.on("console", (m) => { if (m.type() === "error") errs.push(m.text() + " @" + (m.location() || {}).url); }); page.on("pageerror", (e) => errs.push(e.message));
+      page.on("request", (r) => { if (!r.url().startsWith(BASE)) ext.push(r.url()); });
+      for (const [id, p] of PAGES) {
+        T("2 " + lang + "/" + vn + "/" + id);
+        const resp = await page.goto(U(lang, p), { waitUntil: "networkidle" });
+        ok(resp.status() === 200, "الصفحة تُفتح (200)");
+        await page.evaluate(() => { document.querySelectorAll(".rv").forEach((e) => e.classList.add("in")); document.querySelectorAll("img[loading=lazy]").forEach((i) => { i.loading = "eager"; }); });
+        await page.waitForLoadState("networkidle"); await page.waitForTimeout(300);
+        const g = await page.evaluate(() => {
+          const de = document.documentElement, bad = [];
+          document.querySelectorAll("body *").forEach((el) => {
+            if (!el.checkVisibility || !el.checkVisibility() || el.closest("svg,script,style,noscript,.sr")) return;
+            const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) return;
+            const px = parseFloat(getComputedStyle(el).fontSize); if (px < 12.5) bad.push((el.className || el.tagName) + ":" + px);
+          });
+          const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+          const names = [...document.querySelectorAll("a,button,summary")].filter((e) => e.checkVisibility && e.checkVisibility() && !(e.textContent || "").trim() && !e.getAttribute("aria-label")).length;
+          const imgs = [...document.images].filter((i) => !i.complete || !i.naturalWidth).length;
+          return { dir: de.dir, lang: de.lang, ovf: de.scrollWidth - de.clientWidth, bad: bad.slice(0, 5), hrefs, names, imgs, h1: document.querySelectorAll("h1").length, robots: (document.querySelector('meta[name=robots]') || {}).content, alt: document.querySelectorAll("html[lang] link[hreflang]").length, canon: (document.querySelector('link[rel=canonical]') || {}).href };
+        });
+        ok(g.dir === (lang === "ar" ? "rtl" : "ltr") && g.lang === lang, "اتجاه ولغة الصفحة");
+        ok(g.ovf <= 1, "لا تمرير أفقي", g.ovf);
+        ok(g.bad.length === 0, "لا خط أصغر من 12.5px", g.bad.join(" | "));
+        ok(g.names === 0, "كل رابط/زر له اسم مفهوم");
+        ok(g.imgs === 0, "كل الصور تُحمَّل");
+        ok(g.h1 === 1, "عنوان h1 واحد", g.h1);
+        ok(g.hrefs.every((h) => h && h !== "#" && !/^javascript:/i.test(h)), "لا روابط فارغة أو ميتة (#)");
+        ok(g.robots && (id === "acc" ? /noindex/.test(g.robots) : /^index/.test(g.robots)), "robots مناسب للصفحة", g.robots);
+        ok(g.alt >= 4, "روابط hreflang موجودة");
+        if (vn === "desk") {                                    // فحص الروابط الداخلية فعلياً مرة واحدة لكل لغة/صفحة
+          const bad = [];
+          for (const h of [...new Set(g.hrefs.filter((h) => !/^(https?:|mailto:|#)/.test(h)))]) {
+            const url = new URL(h, page.url()); const r = await fetch(url.origin + url.pathname).catch(() => null);
+            if (!r || r.status !== 200) bad.push(h);
+          }
+          ok(bad.length === 0, "كل الروابط الداخلية تفتح صفحة موجودة", bad.join(","));
+          for (const h of g.hrefs.filter((h) => h.startsWith("#") && h.length > 1)) { if (!(await page.$(h))) bad.push(h); }
+          ok(bad.length === 0, "كل المراسي لها هدف", bad.join(","));
+        }
+        if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${id}-${lang}-${vn}.png`), fullPage: true }); }
+      }
+      T("3 " + lang + "/" + vn + " الرئيسية");
+      await page.goto(U(lang, "/apps/"), { waitUntil: "networkidle" });
+      await page.evaluate(() => document.querySelectorAll(".rv").forEach((e) => e.classList.add("in")));
+      const n = await page.$$eval(".a-card", (a) => a.length), nCat = await page.$$eval(".a-cat", (a) => a.length);
+      ok(n === cat.apps.filter((a) => a.featured).length && nCat === 7, "عدد البطاقات والتصنيفات من الكتالوج", n + "/" + nCat);
+      const soon = await page.$$eval(".a-card", (cs) => cs.filter((c) => c.querySelector(".s-soon")).map((c) => ({ a: !!c.querySelector("a"), off: !!c.querySelector(".a-off") })));
+      ok(soon.every((s) => !s.a && s.off), "تطبيق «قريباً»: لا رابط ونص حالة معطَّل");
+      ok(await page.$$eval(".a-card:not(:has(.s-soon)) a[href]", (a) => a.length) === n - soon.length, "كل تطبيق متاح له رابط");
+      // التصفية: تصنيف بلا تطبيقات ← حالة فارغة؛ تصنيف فيه تطبيق ← بطاقة واحدة؛ إعادة ← الكل
+      await page.click('.a-cat[data-cat="seo"]');
+      ok(await page.$$eval(".a-card:not([hidden])", (a) => a.length) === 0 && await page.isVisible("[data-empty]"), "تصنيف بلا تطبيقات يعرض حالة فارغة");
+      await page.click('.a-cat[data-cat="research"]');
+      ok(await page.$$eval(".a-card:not([hidden])", (a) => a.length) === 1 && !(await page.isVisible("[data-empty]")), "تصنيف البحث: بطاقة واحدة");
+      ok((await page.getAttribute('.a-cat[data-cat="research"]', "aria-pressed")) === "true", "aria-pressed يعكس التصنيف المختار");
+      await page.click("[data-reset]");
+      ok(await page.$$eval(".a-card:not([hidden])", (a) => a.length) === n, "«عرض الكل» يعيد كل التطبيقات");
+      if (vn === "phone") {                                     // قائمة الهاتف
+        await page.click(".menu-btn"); await page.waitForTimeout(450);
+        ok(await page.isVisible("#panel a[href]") && (await page.getAttribute(".menu-btn", "aria-expanded")) === "true", "قائمة الهاتف تفتح وفيها روابط");
+        ok(await page.$$eval("#panel a", (a) => a.length) === 7, "قائمة الهاتف: 5 روابط + دخول + إنشاء حساب");
+        await page.keyboard.press("Escape"); await page.waitForTimeout(450);
+        ok((await page.getAttribute(".menu-btn", "aria-expanded")) === "false", "Escape يغلق القائمة");
+      } else {                                                  // قائمة اللغة
+        await page.click(".a-lang summary");
+        ok(await page.isVisible(".a-lang-m a[hreflang=fr]"), "قائمة اللغة تفتح");
+        await page.mouse.click(5, 300); await page.waitForTimeout(100);
+        ok(!(await page.isVisible(".a-lang-m")), "النقر خارجها يغلقها");
+      }
+      ok(ext.length === 0, "لا طلبات لأطراف ثالثة", ext.slice(0, 3).join(","));
+      ok(errs.length === 0, "لا أخطاء JS/Console", errs.slice(0, 3).join(" | "));
+      await c.close();
     }
   }
 
-  /* ───── 8) أمان: روابط غير آمنة لا تُفتح، XSS من بيانات الخادم يبقى نصاً، sandbox بلا launch_url ───── */
-  for (const bad of ["javascript:alert(1)", "http://evil.example/x", "data:text/html,<script>1</script>", "//evil.example", ""]) {
-    const ctx = await ctxFor(DESKTOP, true); PX.launch = bad || "x"; if (!bad) PX.launch = null;
-    const p = await goCard(ctx, VER("en"), "entitled"); if (!bad) PX.mode = "sandbox";
-    await p.click("[data-ac-open]"); await p.waitForSelector(".ac-out .ac-msg.err"); await sleep(250);
-    ok(await p.locator("[data-ac-link]").count() === 0 && ctx.pages().length === 1, "launch_url غير آمن/فارغ لا يُفتح ولا يظهر له رابط: " + JSON.stringify(bad));
-    ok(await p.locator("[data-ac-open]").isEnabled(), "الزر يعود فعّالاً بعد رفض الرابط");
-    PX.launch = null; PX.mode = "entitled"; await ctx.close();
-  }
-  { const ctx = await ctxFor(DESKTOP, true), p = await goCard(ctx, VER("en"), "xss");
-    ok(await p.evaluate(() => window.__xss === undefined) && await p.locator("[data-appcard] img").count() === 0, "بيانات الخادم (الاسم/الباقة) تُدرج نصاً: لا HTML ولا تنفيذ");
-    ok((await p.locator("[data-appcard]").innerText()).includes("<img src=x"), "الوسم يظهر نصاً حرفياً"); await ctx.close(); }
-
-  /* ───── 9) الهاتف 390×844: لا تمرير أفقي في كل الحالات واللغات (RTL في العربية)، أزرار ≥ 44px، لقطات ───── */
-  for (const lang of LANGS) for (const [url, mode, signed, nm] of [[VER(lang), "plans", true, "verify-plans"], [VER(lang), "404", true, "verify-disabled"], [VER(lang), "entitled", true, "verify-entitled"], [VER(lang), "plans", false, "verify-signedout"], [APPS(lang), "plans", true, "apps-compact"], [APPS(lang), "plans", false, "apps-signedout"]]) {
-    const ctx = await ctxFor(MOBILE, signed), p = await goCard(ctx, url, mode), tag = `[${lang}/mobile/${nm}]`;
-    const ov = await overflow(p); ok(ov <= 1, `${tag} بلا تمرير أفقي`, String(ov));
-    const box = await p.evaluate(() => { const r = document.querySelector("[data-appcard]").getBoundingClientRect(); return { l: r.left, r: r.right }; });
-    ok(box.l >= -1 && box.r <= 391, `${tag} البطاقة داخل الشاشة`, JSON.stringify(box));
-    const small = await p.evaluate(() => [...document.querySelectorAll("[data-appcard] a.btn, [data-appcard] button")].filter((b) => b.getBoundingClientRect().height < 43.5).map((b) => b.textContent.trim().slice(0, 20)));
-    ok(small.length === 0, `${tag} أزرار البطاقة ≥ 44px`, small.join(","));
-    if (lang === "ar") ok(await p.evaluate(() => getComputedStyle(document.querySelector("[data-appcard]")).direction) === "rtl", `${tag} اتجاه RTL`);
-    if ((lang === "en" || lang === "ar") && ["verify-plans", "apps-compact", "verify-signedout", "verify-disabled"].includes(nm)) await shot(p, `${nm}-${lang}-mobile`);
-    await ctx.close();
-  }
-
-  /* ───── 10) بناء الحساب المعطَّل (SABYOR_ACCOUNT=0): لا سكربتات جلسة، ومحتوى الاحتياط رابط واتساب حقيقي ───── */
-  for (const lang of LANGS) for (const p_ of ["apps", "apps/sabyor-verify"]) {
-    const h = fs.readFileSync(path.join(OUT0, (lang === "en" ? "" : lang + "/") + p_ + "/index.html"), "utf8");
-    ok(!/portal-auth\.js|apps-card\.js|sabyor-api/.test(h) && /data-appcard/.test(h) && /data-ac-fb[^>]*>/.test(h) && /href="https:\/\/wa\.me\/\d+\?text=[^"]+" target="_blank" rel="noopener noreferrer" data-ac-fb/.test(h), `[${lang}/${p_}] حساب معطَّل ⇒ بلا سكربتات ومحتوى الاحتياط واتساب`);
-  }
+  T("4 تنقّل بين الصفحات (Product Scout)");
+  const c2 = await ctx({ width: 1440, height: 900 }); const p2 = await c2.newPage();
+  await p2.goto(U("ar", "/apps/"), { waitUntil: "networkidle" });
+  await p2.click('.a-card[data-app="product-scout"] a'); await p2.waitForLoadState("networkidle");
+  ok(/\/ar\/apps\/product-scout\/$/.test(p2.url()), "بطاقة Product Scout ← صفحتها بنفس اللغة", p2.url());
+  await p2.click(".a-crumb a"); await p2.waitForLoadState("networkidle");
+  ok(/\/ar\/apps\/#apps$/.test(p2.url()), "رابط «كل التطبيقات» يعيد إلى المركز", p2.url());
+  await p2.goto(U("en", "/apps/product-scout/"), { waitUntil: "networkidle" });
+  ok(await p2.$$eval(".a-list.yes li", (a) => a.length) >= 5 && await p2.$$eval(".a-list.soon li", (a) => a.length) >= 3, "قسم الإتاحة يفصل المتاح عمّا لا يعمل بعد");
+  const fake = (await p2.evaluate(() => document.body.innerText)).match(/\b\d[\d,.]*\+?\s?(users|customers|merchants)|★|⭐|\bstars?\b/i);
+  ok(!fake, "لا أرقام استخدام أو تقييمات مختلقة", fake && fake[0]);
+  await c2.close();
 
   await br.close(); srv.close();
-  console.log(`\nPASS=${pass} FAIL=${fail}`);
-  if (fail) { console.log("\nالإخفاقات:\n" + failures.map((f) => " - " + f).join("\n")); }
-  fs.rmSync(OUT, { recursive: true, force: true }); fs.rmSync(OUT0, { recursive: true, force: true });
-  process.exit(fail ? 1 : 0);
+  const f = rows.filter((r) => !r.pass);
+  console.log(`\nSABYOR APPS: ${rows.length - f.length}/${rows.length} نجحت` + (f.length ? " — فشل: " + f.length : ""));
+  fs.rmSync(OUT, { recursive: true, force: true });
+  process.exit(f.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
