@@ -203,8 +203,8 @@ def _head(eyebrow, title, lead="", hid=None):
     return f'<div class="a-sh"><p class="a-eyebrow">{esc(eyebrow)}</p><h2 class="a-h2 big"' + (f' id="{hid}"' if hid else "") + f'>{em(title)}</h2>' + (f'<p class="lead">{esc(lead)}</p>' if lead else "") + '</div>'
 
 def _open_cta(H):
-    """زر فتح مساحة العمل الفعلية: يظهر فقط حين يُضبَط SABYOR_SCOUT_URL (https) عند البناء."""
-    return f'<a class="btn primary" href="{esc(config.SCOUT_URL)}" rel="noopener">{ai("arrow")}{esc(H["open_app"])}</a>' if config.SCOUT_URL else ""
+    """زر فتح مساحة العمل الفعلية: يظهر فقط حين يُضبَط SABYOR_SCOUT_URL (https) عند البناء؛ الرابط #app يلتقطه scout-open.js المحقون في حزمة sabyor.com ويفتح الأداة على الصفحة نفسها."""
+    return f'<a class="btn primary" href="#app">{ai("arrow")}{esc(H["open_app"])}</a>' if config.SCOUT_URL else ""
 
 def sc_hero(c, A, ctx):
     page, lang = ctx

@@ -25,6 +25,7 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
   r = await W.fetch(new Request("https://sabyor.com/dashboard/"), env); ok("لوحة المدير noindex بالرأس", /noindex/.test(r.headers.get("x-robots-tag") || ""));
   r = await W.fetch(new Request("https://sabyor.com/ar/"), env); ok("الصفحة العامة بلا noindex", !r.headers.get("x-robots-tag"));
   r = await W.fetch(new Request("https://sabyor.com/assets/css/site.css"), env); ok("الأصول: cache أسبوع", /max-age=604800/.test(r.headers.get("cache-control") || ""));
+  r = await W.fetch(new Request("https://sabyor.com/apps/scout/"), env); ok("الرابط القديم /apps/scout/ ← 301 إلى صفحة التعريف الموحّدة بـ#app", r.status === 301 && r.headers.get("location") === "https://sabyor.com/apps/product-scout/#app", r.headers.get("location"));
   r = await W.fetch(new Request("https://sabyor.com/missing"), env); ok("404 تمرَّر كما هي", r.status === 404);
   // 2) المتصفح
   const b = await chromium.launch(); const errs = [], ext = [], bad = [];
@@ -46,6 +47,20 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; 
   ok("التسجيل مفتوح في الحزمة: نموذج التسجيل بحقل بريد وكلمة مرور", await p.locator('form input[type="password"]').count() >= 1 && await p.locator('form input[type="email"]').count() >= 1, await p.locator('form input[type="password"]').count());
   await p.close();
   p = await pg(ctx, "/nope"); const nf = await p.goto("http://localhost:" + PORT + "/nope"); ok("صفحة 404 ثلاثية اللغات", nf.status() === 404 && (await p.content()).includes("Page introuvable") && (await p.content()).includes("الصفحة غير موجودة"));
+  // 3) Product Scout على رابط واحد: التعريف أولاً، والأداة تُفتح على الرابط نفسه بالنقر أو بـ#app، بكل لغة
+  for (const [u, lg] of [["/apps/product-scout/", "en"], ["/fr/apps/product-scout/", "fr"], ["/ar/apps/product-scout/", "ar"]]) {
+    const cx = await b.newContext({ viewport: { width: 390, height: 844 } }); let q = await pg(cx, u);
+    await q.goto("http://localhost:" + PORT + u, { waitUntil: "networkidle" });
+    ok("Scout " + lg + ": صفحة التعريف تظهر أولاً بلا مساحة العمل", await q.locator("#sw-root").count() === 0 && await q.locator('a[href="#app"]').count() >= 1);
+    await q.locator('a[href="#app"]').first().click(); await q.waitForSelector("#sw-root", { state: "attached", timeout: 8000 });
+    await q.waitForFunction(() => document.querySelector("#sw-root").children.length > 0, null, { timeout: 8000 });
+    const st = await q.evaluate(() => ({ path: location.pathname, hash: location.hash, lang: document.documentElement.lang, dir: document.documentElement.dir, saved: localStorage.getItem("scout_lang"), txt: document.querySelector("#sw-root").innerText.length }));
+    ok("Scout " + lg + ": النقر يفتح الأداة على الرابط نفسه (#app) بلغة الصفحة", st.path === u && st.hash === "#app" && st.lang === lg && st.dir === (lg === "ar" ? "rtl" : "ltr") && st.saved === lg && st.txt > 20, JSON.stringify(st));
+    await q.close();
+    q = await pg(cx, u); await q.goto("http://localhost:" + PORT + u + "#app", { waitUntil: "networkidle" });
+    await q.waitForSelector("#sw-root", { state: "attached", timeout: 8000 }); ok("Scout " + lg + ": فتح الرابط بـ#app مباشرة يعرض الأداة", await q.locator("#sw-root").count() === 1);
+    await q.close(); await cx.close();
+  }
   await b.close(); srv.close();
   ok("لا أخطاء JS ولا أخطاء console", errs.length === 0, errs.slice(0, 4));
   ok("لا طلبات محلية فاشلة (404/5xx) لأصول الحزمة", bad.length === 0, bad.slice(0, 4));

@@ -27,7 +27,7 @@ for f in files:
 ok("alyssumdz.com لا يظهر إلا كرابط لوحة الإدارة", not bad, bad[:3])
 # canonical / hreflang / og:url على sabyor.com
 idx = [f for f in htmls if "demo" not in f.parts and "dashboard" not in f.parts and f.name == "index.html"]
-badc = [f.relative_to(SITE).as_posix() for f in idx if f.parent.name not in ("login", "register", "reset", "verify", "account", "sites", "workspace", "scout") and not re.search(r'rel="canonical" href="%s/' % re.escape(BASE), f.read_text(encoding="utf-8"))]
+badc = [f.relative_to(SITE).as_posix() for f in idx if f.parent.name not in ("login", "register", "reset", "verify", "account", "sites", "workspace") and not re.search(r'rel="canonical" href="%s/' % re.escape(BASE), f.read_text(encoding="utf-8"))]
 ok("canonical على sabyor.com في صفحات الفهرسة", not badc, badc[:3])
 badh = [f.relative_to(SITE).as_posix() for f in idx if 'hreflang=' in f.read_text(encoding="utf-8") and re.search(r'hreflang="[^"]+" href="(?!%s)' % re.escape(BASE), f.read_text(encoding="utf-8"))]
 ok("كل hreflang على sabyor.com", not badh, badh[:3])

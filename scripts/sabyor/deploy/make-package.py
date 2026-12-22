@@ -14,7 +14,7 @@ PANEL = "https://alyssumdz.com/admin.html"
 
 def build():
     if PKG.exists(): shutil.rmtree(PKG)
-    env = dict(os.environ, SABYOR_BASE=BASE, SABYOR_PANEL_URL=PANEL, SABYOR_SCOUT_URL=BASE + "/apps/scout/")
+    env = dict(os.environ, SABYOR_BASE=BASE, SABYOR_PANEL_URL=PANEL, SABYOR_SCOUT_URL=BASE + "/apps/product-scout/#app")
     env["SABYOR_SIGNUP_OPEN"] = os.environ.get("SABYOR_SIGNUP_OPEN", "1")
     r = subprocess.run([sys.executable, str(ROOT / "scripts/sabyor/build.py"), "--out", str(SITE)], env=env, cwd=ROOT, capture_output=True, text=True)
     if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
@@ -30,34 +30,22 @@ def static_assets():
     for f in (src / "assets").glob("og-*.jpg"): shutil.copy2(f, SITE / "assets" / f.name); n += 1
     return n
 
-SCOUT_HTML = """<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product Scout — Sabyor</title>
-<meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="/apps/scout/scout-workspace.css">
-<script src="/apps/scout/scout-cfg.js"></script>
-</head>
-<body>
-<div id="sw-root" aria-live="polite"></div>
-<noscript>JavaScript is required.</noscript>
-<script src="/apps/scout/scout-workspace.js"></script>
-</body>
-</html>
-"""
+INTRO_PAGES = ("apps/product-scout", "fr/apps/product-scout", "ar/apps/product-scout")
 
 def scout_workspace():
-    """مساحة عمل Product Scout على /apps/scout/ (صفحة واحدة ثلاثية اللغة داخلياً). الإعداد من config.py (رابط الخدمة والمفتاح العام فقط، لا أسرار): scout-cfg.js."""
+    """مساحة عمل Product Scout على رابط صفحة التعريف نفسه (/apps/product-scout/#app): أصولها في assets/scout/ ويحمّلها scout-open.js المحقون في صفحات التعريف الثلاث (ar/fr/en). الإعداد من config.py (رابط الخدمة والمفتاح العام فقط، لا أسرار): scout-cfg.js."""
     sys.path.insert(0, str(ROOT / "scripts/sabyor"))
     from core import config
-    d = SITE / "apps" / "scout"; d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(SCOUT_HTML, encoding="utf-8")
+    d = SITE / "assets" / "scout"; d.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / "assets/css/scout-workspace.css", d / "scout-workspace.css")
     shutil.copy(ROOT / "assets/js/scout-workspace.js", d / "scout-workspace.js")
+    shutil.copy(HERE / "scout-open.js", d / "open.js")
     cfg = {"auth": config.API_URL + "/auth/v1", "anon": config.API_KEY, "proxy": config.API_URL + "/functions/v1/scout-proxy"}
     (d / "scout-cfg.js").write_text("window.SCOUT_CFG=" + __import__("json").dumps(cfg, separators=(",", ":")) + ";\n", encoding="utf-8")
+    for pg in INTRO_PAGES:
+        f = SITE / pg / "index.html"; h = f.read_text(encoding="utf-8")
+        assert "</head>" in h and "/assets/scout/open.js" not in h, pg
+        f.write_text(h.replace("</head>", '<script src="/assets/scout/open.js"></script></head>', 1), encoding="utf-8")
 
 def sitemap():
     urls = [u.strip() for u in (SITE / "seo-urls.txt").read_text(encoding="utf-8").splitlines() if u.strip()]
@@ -78,7 +66,7 @@ def sitemap():
             out.append("  </url>")
     out.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(out) + "\n", encoding="utf-8")
-    (SITE / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /fr/account/\nDisallow: /ar/account/\nDisallow: /dashboard/\nDisallow: /demo/\nDisallow: /apps/scout/\n\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8")
+    (SITE / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /fr/account/\nDisallow: /ar/account/\nDisallow: /dashboard/\nDisallow: /demo/\nDisallow: /apps/scout/\nDisallow: /assets/scout/\n\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8")
     return len(urls)
 
 NF = """<!doctype html>

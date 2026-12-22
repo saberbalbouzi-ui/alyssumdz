@@ -5,6 +5,8 @@ export default {
   async fetch(request, env) {
     const u = new URL(request.url);
     if (u.hostname === "www.sabyor.com") { u.hostname = "sabyor.com"; return Response.redirect(u.toString(), 301); }
+    // الرابط القديم للأداة ← صفحة التعريف الموحّدة (تفتح الأداة بـ#app)
+    if (/^\/apps\/scout(\/|$)/.test(u.pathname)) return Response.redirect(u.origin + "/apps/product-scout/#app", 301);
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
     h.set("x-content-type-options", "nosniff");
@@ -16,8 +18,8 @@ export default {
     const ct = h.get("content-type") || "";
     if (p.startsWith("/assets/") || p.startsWith("/demo/assets/")) h.set("cache-control", "public, max-age=604800");
     else if (ct.includes("text/html")) h.set("cache-control", "public, max-age=300, must-revalidate");
-    if (/^\/(dashboard|demo)(\/|$)|^\/(fr\/|ar\/)?account(\/|$)|^\/apps\/scout(\/|$)/.test(p)) h.set("x-robots-tag", "noindex, nofollow");
-    if (/^\/apps\/scout\//.test(p)) h.set("cache-control", "no-cache");
+    if (/^\/(dashboard|demo)(\/|$)|^\/(fr\/|ar\/)?account(\/|$)/.test(p)) h.set("x-robots-tag", "noindex, nofollow");
+    if (/^\/assets\/scout\//.test(p)) h.set("cache-control", "no-cache");
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   }
 };
