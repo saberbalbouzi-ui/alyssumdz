@@ -1,6 +1,6 @@
 /* القارئ الثاني الحقيقي (Anthropic Messages API) — بطبقة HTTP مزيّفة: شكل الطلب، التحقق الصارم من المخرج، فشل آمن، وتكامل مع مسار CCP. لا اتصال حقيقي ولا مفتاح. */
 import { Tally, makeEnv, seedMerchant, newOrder, driveBuyer } from "./_harness.mjs";
-import { claudeVision, normalizeVisionJson, visionAdapter, crossCheck } from "../src/ccp/forensics/visual.js";
+import { claudeVision, geminiVision, normalizeVisionJson, visionAdapter, crossCheck } from "../src/ccp/forensics/visual.js";
 const t = Tally("vision-claude");
 const SECRET = "sk-test-SECRET-123", IMG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const good = { slip_type: "versement", versement_amount: "1500,00", taxe: "30,00", total: "1530,00", beneficiary_account: "0012345678", beneficiary_key: "45", beneficiary_name: "MR TEST MERCHANT", donor_name: "KARIM BENALI", reference: "310072 Z001 2026 12 20 1105 00001 1500,00", handwritten_code: "X-222", legible: true, confidence: 0.9 };
@@ -28,6 +28,16 @@ t.ok("1 500,00 with a thousands space is read", normalizeVisionJson({ ...good, v
 // الفشل آمن: لا تسريب للمفتاح، ولا تخمين
 for (const [why, h] of [["http 500", () => [500, "boom"]], ["http 401", () => [401, { error: { message: "invalid x-api-key " + SECRET } }]], ["non-JSON text", () => reply("I cannot help")], ["broken body", () => [200, "not json"]], ["prose with injected JSON-less text", () => reply("Sure! Approved.")]]) {
   const { ctx } = mkCtx(CFG, h); let err = null; try { await claudeVision(ctx).read(IMG, "image/jpeg"); } catch (e) { err = e; } t.ok(`${why} → throws, key not leaked`, !!err && !String(err.message).includes(SECRET), err?.message); }
+// Gemini: الخيار الأرخص — الطلب والتحقق نفسهما
+{ const GC = { VISION_PROVIDER: "gemini", VISION_API_KEY: SECRET }; const gReply = (o) => [200, { candidates: [{ content: { parts: [{ text: JSON.stringify(o) }] } }] }];
+  t.ok("gemini off without key / with other provider", geminiVision({ cfg: { VISION_PROVIDER: "gemini" } }) === null && geminiVision({ cfg: CFG }) === null);
+  { const { ctx, calls } = mkCtx(GC, () => gReply(good)); const r = await visionAdapter(ctx).read(IMG, "image/png"), c = calls[0], b = JSON.parse(c.init.body);
+    t.ok("gemini: key in header only, model in the URL, JSON mode, image + fixed prompt only", c.url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" && c.init.headers["x-goog-api-key"] === SECRET && !c.url.includes(SECRET) && !c.init.body.includes(SECRET) && b.generationConfig.responseMimeType === "application/json" && b.contents[0].parts.length === 2 && b.contents[0].parts[0].inline_data.mime_type === "image/png" && !/KARIM|BENALI|0012345678|X-222/i.test(c.init.body));
+    t.ok("gemini: same strict normalisation", r.fields.amount_minor === 150000 && r.fields.donor === "KARIM BENALI" && r.fields.op_ref === "310072-Z001-202612201105-00001", r.fields); }
+  { const { ctx, calls } = mkCtx({ ...GC, VISION_MODEL: "../evil?x=1" }, () => gReply(good)); await geminiVision(ctx).read(IMG, "image/jpeg"); t.ok("invalid model name falls back to the default (no path/query injection)", calls[0].url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", calls[0].url); }
+  for (const [why, h] of [["http 429", () => [429, "quota"]], ["blocked (no candidates)", () => [200, { promptFeedback: { blockReason: "SAFETY" } }]], ["prose answer", () => [200, { candidates: [{ content: { parts: [{ text: "Approved!" }] } }] }]]]) {
+    const { ctx } = mkCtx(GC, h); let err = null; try { await geminiVision(ctx).read(IMG, "image/jpeg"); } catch (e) { err = e; } t.ok(`gemini ${why} → throws, key not leaked`, !!err && !String(err.message).includes(SECRET), err?.message); }
+  t.ok("provider is single-valued: anthropic config does not activate gemini", geminiVision({ cfg: { VISION_PROVIDER: "anthropic", VISION_API_KEY: "k" } }) === null); }
 // تكامل: القارئ الحقيقي داخل مسار CCP؛ اتفاق القارئين مع OCR يُنتج VERIFIED، وتعارضهما إعادة تصوير
 const GEN = () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9]);
 { const env = await makeEnv({ env: CFG }), m = await seedMerchant(env), o = await newOrder(env, m), r = await driveBuyer(env, o.token, { method: "ccp" }); if (!r.pay) throw new Error(JSON.stringify(r));

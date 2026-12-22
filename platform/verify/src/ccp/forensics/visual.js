@@ -5,7 +5,7 @@
 import { compareNames } from "./names.js";
 
 export const MANDATORY = ["amount", "donor", "ccp_number", "date"];
-/* القارئ الثاني الحقيقي: نموذج رؤية عبر Anthropic Messages API (تفعيل صريح: VISION_PROVIDER=anthropic + سرّ VISION_API_KEY).
+/* القارئ الثاني الحقيقي: نموذج رؤية عبر Anthropic Messages API (تفعيل صريح: VISION_PROVIDER=anthropic|gemini + سرّ VISION_API_KEY).
  * - الصورة وحدها تُرسَل (لا اسم ولا رقم طلب ولا أي بيانات أخرى)، وتغادر البنية إلى المزوّد: لا يُفعَّل إلا بقرار المالك.
  * - النص داخل الصورة بيانات لا أوامر: المخرج JSON ثابت يُتحقَّق من كل حقل فيه، وما لا يطابق صيغته يُسقَط (null) ولا يُخمَّن.
  * - ثقة النموذج الذاتية لا تُرفع بها قراءة؛ تُستعمل لتخفيضها فقط. القرار يبقى لمقارنة القارئين حقلاً حقلاً (crossCheck). */
@@ -39,8 +39,22 @@ export function claudeVision(ctx) {
     const out = normalizeVisionJson(obj); if (!out) throw new Error("vision_not_json"); return out;
   } };
 }
-/** محوّل القارئ الثاني: نموذج الرؤية إن فُعِّل، وإلا نقطة HTTP عامة، وإلا لا شيء. */
-export const visionAdapter = (ctx) => claudeVision(ctx) ?? httpVision(ctx);
+/** نموذج Gemini عبر Google Generative Language API (VISION_PROVIDER=gemini + VISION_API_KEY): الخيار الأرخص، وهو المزوّد نفسه الذي تستعمله المنصة أصلاً. القواعد نفسها: الصورة وحدها، ومخرج JSON يُتحقَّق منه حقلاً حقلاً. */
+export function geminiVision(ctx) {
+  if (ctx.cfg.VISION_PROVIDER !== "gemini" || !ctx.cfg.VISION_API_KEY) return null;
+  const want = String(ctx.cfg.VISION_MODEL || ""), model = /^[a-z0-9][a-z0-9._-]{0,60}$/i.test(want) && !want.includes("..") ? want : "gemini-2.5-flash", base = ctx.cfg.VISION_API_URL || "https://generativelanguage.googleapis.com/v1beta/models/";
+  return { async read(u8, contentType) {
+    const mt = /^image\/(jpeg|png|webp)$/.test(contentType ?? "") ? contentType : "image/jpeg";
+    const body = JSON.stringify({ systemInstruction: { parts: [{ text: VISION_SYSTEM }] }, contents: [{ role: "user", parts: [{ inline_data: { mime_type: mt, data: B64(u8) } }, { text: VISION_ASK }] }], generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 700 } });
+    const r = await ctx.fetchFn(`${base}${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": ctx.cfg.VISION_API_KEY }, body, signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+    if (r.status !== 200) throw new Error("vision_http_" + r.status);
+    let txt; try { const j = JSON.parse(await r.text()); txt = (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join(""); } catch { throw new Error("vision_bad_response"); }
+    const m = /\{[\s\S]*\}/.exec(txt ?? ""); let obj; try { obj = JSON.parse(m ? m[0] : ""); } catch { throw new Error("vision_not_json"); }
+    const out = normalizeVisionJson(obj); if (!out) throw new Error("vision_not_json"); return out;
+  } };
+}
+/** محوّل القارئ الثاني: Gemini أو Claude إن فُعِّل أحدهما صراحةً، وإلا نقطة HTTP عامة، وإلا لا شيء. */
+export const visionAdapter = (ctx) => geminiVision(ctx) ?? claudeVision(ctx) ?? httpVision(ctx);
 export function httpVision(ctx) {
   if (!ctx.cfg.VISION_ENDPOINT) return null;
   return { async read(u8, contentType) { const r = await ctx.fetchFn(ctx.cfg.VISION_ENDPOINT, { method: "POST", headers: { "content-type": contentType || "application/octet-stream", ...(ctx.cfg.VISION_TOKEN ? { authorization: "Bearer " + ctx.cfg.VISION_TOKEN } : {}) }, body: u8 }); if (r.status !== 200) throw new Error("vision_http_" + r.status); const j = JSON.parse(await r.text()); return { fields: j.fields ?? {}, confidence: Number(j.confidence ?? 0), boxes: j.boxes ?? null }; } };
