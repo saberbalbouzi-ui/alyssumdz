@@ -60,7 +60,8 @@ section{position:relative}
 /* header */
 .hdr{position:fixed;inset-block-start:0;inset-inline:0;z-index:100;transition:background .35s,backdrop-filter .35s,border-color .35s,transform .4s var(--ease);border-block-end:1px solid transparent}
 .hdr.stuck{background:rgba(9,11,10,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
-.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:76px}
+.hdr .wrap{--wrap:1400px}
+.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px}
 .logo{display:inline-flex;align-items:center;gap:.7rem;font-weight:700;letter-spacing:.04em;line-height:1}
 .logo .mk{width:34px;height:34px;flex:none}
 .logo-img{display:block;height:46px;width:auto;flex:none}
@@ -69,7 +70,7 @@ section{position:relative}
 .logo i{font-style:normal;font-size:.79rem;letter-spacing:.2em;color:var(--lime);display:block;margin-block-start:.36rem;font-weight:600}
 .logo span{display:block}
 .nav{display:flex;gap:.2rem;align-items:center}
-.nav a{padding:.55rem .85rem;border-radius:999px;font-size:.92rem;color:var(--muted);font-weight:500;transition:color .25s,background .25s}
+.nav a{padding:.55rem .52rem;border-radius:999px;font-size:.9rem;white-space:nowrap;color:var(--muted);font-weight:500;transition:color .25s,background .25s}
 .nav a:hover,.nav a.on{color:var(--text);background:var(--glassHi)}
 .actions{display:flex;align-items:center;gap:.7rem}
 .lang{display:inline-flex;direction:ltr;justify-self:start;padding:3px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
@@ -93,6 +94,17 @@ section{position:relative}
   .panel .btn{width:100%}
   .panel nav a svg{width:20px;height:20px;color:var(--lime)}
 }
+/* ترويسة تتكيّف (site.js يضيف html.hmin حين لا يتسع الصف: لغة أطول، رابط Apps، حساب مسجَّل…): تُطوى القائمة إلى زر القائمة بدل التفاف/تداخل مشوّه؛ نفس قواعد ≤1080 */
+html.hmin .nav,html.hmin .actions .btn{display:none}
+html.hmin .menu-btn{display:inline-flex}
+html.hmin .actions{margin-inline-start:auto}
+html.hmin .panel{display:block;position:fixed;inset:0;z-index:99;background:rgba(9,11,10,.96);backdrop-filter:blur(22px);padding:104px var(--gut) 40px;overflow:auto;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .3s}
+html.hmin .panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .4s var(--ease)}
+html.hmin .panel nav{display:grid;gap:.2rem;margin-block-end:2rem}
+html.hmin .panel nav a{font:var(--dw) clamp(1.3rem,5.6vw,1.7rem)/1.3 var(--ff-display);padding:.95rem 0;border-block-end:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+html.hmin:lang(ar) .panel nav a{font-weight:700}
+html.hmin .panel .btn{width:100%}
+html.hmin .panel nav a svg{width:20px;height:20px;color:var(--lime)}
 /* shared editorial atoms */
 .lb{display:flex;align-items:center;gap:.5rem;font:600 .8rem/1.2 var(--ff-body);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 .6rem}
 :lang(ar) .lb{letter-spacing:0;text-transform:none;font-size:.9rem}

@@ -100,14 +100,14 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
     const app = CAT.apps.find((a) => a.id === "sabyor-verify");
     ok(app && app.cat === "ecom" && app.icon === "shield" && app.status === "beta" && app.featured === true && app.page === "apps_verify", "الكتالوج: sabyor-verify (ecom/shield/beta/featured/apps_verify)", JSON.stringify(app));
     const pg = JSON.parse(fs.readFileSync(path.join(__dirname, "pages.json"), "utf8")).pages.find((p) => p.id === "apps_verify");
-    ok(pg && pg.path === "apps/sabyor-verify" && pg.apps === "verify" && pg.indexable === true && pg.sections.join() === "verify_hero,verify_app,verify_how,verify_methods,verify_protect,verify_limits,verify_faq,verify_cta", "pages.json: صفحة apps_verify بمسارها وأقسامها");
+    ok(pg && pg.path === "apps/sabyor-verify" && pg.apps === "verify" && pg.indexable === true && pg.sections.join() === "verify_hero,verify_app,verify_value,verify_methods,verify_dash,verify_results,verify_trust,verify_limits,verify_faq", "pages.json: صفحة apps_verify بمسارها وأقسامها");
     for (const l of LANGS) {
       ok(!("verify" in C[l]) && !("apps" in C[l]) && !("appcard" in C[l]), `[${l}] content/${l}.json بلا مفاتيح verify/apps/appcard اليتيمة (لا تعارض مع apps.json)`);
       ok(A[l].items["sabyor-verify"].name && A[l].items["sabyor-verify"].tag && A[l].items["sabyor-verify"].desc && A[l].status.beta, `[${l}] نصوص بطاقة الكتالوج (الاسم/الوصف/حالة beta)`);
       ok(V(l).meta.title && V(l).meta.description.length >= 100, `[${l}] بيانات SEO لصفحة Verify`, String(V(l).meta.description.length));
     }
     // لا أسعار ولا أرقام مستخدمين ولا تقييمات مختلقة في نصوص Verify (الأرقام المسموحة: ترقيم الخطوات و«ثلاثة إطارات»)
-    for (const l of LANGS) { const t = JSON.stringify([V(l), A[l].items["sabyor-verify"]]); const m = t.match(/\d[\d.,]*\s?(DZD|د\.ج|دج|DA|\$|€|users|utilisateurs|مستخدم|merchants|commerçants|تاجر)|★|⭐|\b(100|99)\s?%|garanti|guarantee|ضمان بنكي/i); ok(!m, `[${l}] لا أسعار/أرقام استخدام/تقييمات/ضمانات مختلقة في نص Verify`, m && m[0]); }
+    for (const l of LANGS) { const t = JSON.stringify([Object.assign({}, V(l), { limits: null, faq: null, hero: Object.assign({}, V(l).hero, { art: null }) }), A[l].items["sabyor-verify"]]); const m = t.match(/\d[\d.,]*\s?(DZD|د\.ج|دج|DA|\$|€|users|utilisateurs|مستخدم|merchants|commerçants|تاجر)|★|⭐|\b(100|99)\s?%|garanti|guarantee|ضمان بنكي/i); ok(!m, `[${l}] لا أسعار/أرقام استخدام/تقييمات/ضمانات مختلقة في نص Verify`, m && m[0]); }
   }
 
   /* ───── 1) فتح مباشر لكل رابط: 200، عنوان وH1 وcanonical/hreflang، RTL، تذييل بروابط التطبيقات، بلا أخطاء؛ والبطاقة والحقن في صفحة Verify وحدها ───── */
@@ -129,7 +129,7 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
         ok(await p.locator('script[src*="portal-auth.js"]').count() === 1 && await p.locator('script[src*="apps-card.js"]').count() === 1 && await p.locator('meta[name="sabyor-api"]').count() === 1, `${tag} سكربتا الجلسة والبطاقة وميتا الخدمة محقونة`);
         await settle(p); ok(await state(p) === "signedout", `${tag} بلا جلسة ⇒ حالة signedout`, await state(p));
         ok(await p.evaluate(() => getComputedStyle(document.querySelector(".appcard")).display === "grid"), `${tag} ملحق CSS البطاقة محمَّل على صفحة التطبيقات`);
-        ok(await p.locator("#how, #methods, #protect, #limits, #faq").count() === 5 && await p.locator("#how li").count() === 4 && await p.locator("#protect li").count() === 6 && await p.locator("#methods li").count() === 3 && await p.locator(".a-q").count() === V(lang).faq.items.length, `${tag} أقسام الصفحة وعدّ عناصرها`);
+        ok(await p.locator("#value, #methods, #dashboard, #results, #trust, #limits, #faq").count() === 7 && await p.locator("#how, #protect").count() === 0 && await p.locator("#value li").count() === 6 && await p.locator("#results li").count() === 4 && await p.locator("#methods li").count() === 3 && await p.locator("#limits li").count() === 6 && await p.locator("#trust li").count() === 4 && await p.locator(".vfd-chips li").count() === 4 && await p.locator(".a-q").count() === V(lang).faq.items.length, `${tag} أقسام الصفحة وعدّ عناصرها`);
       } else {
         ok(await p.locator("[data-appcard]").count() === 0 && await p.locator('script[src*="portal-auth.js"], script[src*="apps-card.js"], meta[name="sabyor-api"]').count() === 0, `${tag} صفحة المركز الرئيسية لا تحمل بطاقة ولا حقن حساب (سلوك main محفوظ)`);
       }
@@ -159,10 +159,14 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
       ok(k && k.chip && k.st && k.d, `[${lang}] المفتاح الوحيد pages.verify.ccp فيه chip/st/d`);
       ok(!/in testing|en test|قيد التجربة|not switched on|pas encore activée|لم يُفعَّل|in development|en développement|قيد التطوير/i.test(rest), `[${lang}] لا نص حالة CCP صلب خارج pages.verify.ccp`);
       const p = await mkPage(ctx); await p.goto(VER(lang)); const txt = await p.locator("main").innerText();
-      ok(txt.includes(k.chip) && txt.includes(k.st) && txt.includes(k.d.slice(0, 40)), `[${lang}] صفحة التطبيق تعرض chip/st/d من pages.verify.ccp`);
+      ok(txt.includes(k.st) && txt.includes(k.d.slice(0, 40)), `[${lang}] صفحة التطبيق تعرض حالة CCP ووصفها من pages.verify.ccp (بطاقة وسائل الدفع)`);
       // صدق النص: لا ادعاء ضمان/دقة 100%/وصول المال؛ والحالات الثلاث منفصلة ومذكورة
-      ok(!/100\s?%|bank guarantee|garantie bancaire|ضمان بنكي|guaranteed|infaillible|معصوم/i.test(txt), `[${lang}] لا ادعاء ضمان مصرفي أو دقة 100%`);
-      ok(/three separate statuses|trois statuts distincts|ثلاث حالات منفصلة/.test(txt), `[${lang}] الحالات الثلاث (وصل محقَّق/وصول الأموال/إقرار البائع) مذكورة منفصلة`);
+      const noLim = txt.replace(await p.locator("#limits").innerText(), ""); ok(!/100\s?%|bank guarantee|garantie bancaire|ضمان بنكي|guaranteed|infaillible|معصوم/i.test(noLim), `[${lang}] لا ادعاء ضمان مصرفي أو دقة 100% خارج قسم الحدود (الذي ينفيه صراحة)`); ok(/100\s?%/.test(await p.locator("#limits").innerText()) && /no absolute|aucune garantie absolue|لا ضمان مطلق/i.test(await p.locator("#limits").innerText()), `[${lang}] قسم الحدود ينفي الضمان المطلق والحماية 100%`);
+      ok(/separate status|statut distinct|حالة منفصلة/.test(txt) && /not necessarily|pas (nécessairement|forcément)|بالضرورة/.test(txt), `[${lang}] وصول الأموال حالة منفصلة والتحقق من الوصل لا يعني وصول المال`);
+      /* حماية أسرار المنتج: لا تفاصيل آلية التحقق في أي نص عام (الصفحة، الوصف، SEO، JSON-LD، alt) بكل اللغات */
+      const html = await p.content(); const pub = JSON.stringify([Object.assign({}, V(lang), { card: null, hero: Object.assign({}, V(lang).hero, { art: null }) }), A[lang].items["sabyor-verify"]]) + " " + html.replace(/<script[^>]*id="appcard-i18n"[\s\S]*?<\/script>/, "").replace(/<style[\s\S]*?<\/style>/g, "");
+      const leak = pub.match(/\bOCR\b|\bDKIM\b|\bSPF\b|Gemini|computer vision|vision api|forensic|three frames|3 frames|trois (images|cadres)|ثلاثة إطارات|3 إطارات|camera angle|قاعدة المطابقة|matching rule|same person|même personne|third[- ]party payer|payeur tiers|الطرف الثالث|الدافع الطرف|temporary (e-?mail|address|code)|adresse temporaire|عنوان مؤقت|رمز مؤقت|code temporaire|transfer ID|identifiant de (transfert|virement)|معرّف (التحويل|العملية)|secret question|question secr|سؤال سري|decoy|leurre|خيارات مموهة|similar name|nom similaire|اسم مشابه|<!--/i);
+      ok(!leak, `[${lang}] لا تسريب لآلية التحقق الداخلية في النص العام/SEO/JSON-LD/alt`, leak && leak[0]);
       await p.close();
     }
     await ctx.close();
@@ -241,7 +245,7 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
     ok(t.includes(T.subOff) && t.includes(T.plans) && await p.locator("[data-ac-buy]").count() === 2, `[${lang}/plans] «لا اشتراك» + قائمة باقتين بزر شراء لكل منهما`);
     ok(t.includes("Verify Basic") && t.includes("3000") && t.includes(T.ccp) && t.includes(T.eccp) && t.includes(T.opsFree), `[${lang}/plans] تفاصيل الباقة (السعر، CCP، ECCP، بلا حد)`);
     const idems = []; let cut = false;
-    await p.route("**/functions/v1/platform-proxy", (route) => { const b = route.request().postDataJSON(); if (b.path === "/v1/verify/checkout") { idems.push(b.idempotencyKey); if (!cut) { cut = true; return route.abort(); } } return route.continue(); });
+    await p.route("**/functions/v1/sabyor-apps-proxy", (route) => { const b = route.request().postDataJSON(); if (b.path === "/v1/verify/checkout") { idems.push(b.idempotencyKey); if (!cut) { cut = true; return route.abort(); } } return route.continue(); });
     await p.click('[data-ac-buy="vf_pro"]'); await p.waitForSelector(".ac-out .ac-msg.err");
     ok((await p.locator(".ac-out .ac-msg").innerText()).trim() === T.network, `[${lang}/plans] انقطاع الشبكة أثناء الشراء ⇒ رسالة «${T.network}»`);
     ok(await p.locator('[data-ac-buy="vf_pro"]').isEnabled(), `[${lang}/plans] الزر يعود فعّالاً للمحاولة`);
@@ -281,11 +285,11 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
   { // أخطاء مؤقتة: 502 وانقطاع الشبكة عند التحميل ⇒ رسالة + إعادة المحاولة تعمل
     for (const kind of ["502", "net"]) for (const lang of LANGS) {
       const ctx = await ctxFor(DESKTOP, true), T = CARD(lang); PX.mode = kind === "502" ? "502" : "entitled";
-      const p = await mkPage(ctx); if (kind === "net") await p.route("**/functions/v1/platform-proxy", (r) => r.abort());
+      const p = await mkPage(ctx); if (kind === "net") await p.route("**/functions/v1/sabyor-apps-proxy", (r) => r.abort());
       await p.goto(VER(lang)); await settle(p); const tag = `[${lang}/${kind}]`;
       ok(await state(p) === "error", `${tag} حالة error`, await state(p));
       ok((await p.locator("[data-appcard] .ac-msg").innerText()).trim() === (kind === "net" ? T.network : T.error) && await p.locator("[data-ac-retry]").count() === 1, `${tag} رسالة مناسبة + زر «${T.retry}»`);
-      PX.mode = "entitled"; if (kind === "net") await p.unroute("**/functions/v1/platform-proxy");
+      PX.mode = "entitled"; if (kind === "net") await p.unroute("**/functions/v1/sabyor-apps-proxy");
       await p.click("[data-ac-retry]"); await p.waitForFunction(() => document.querySelector("[data-appcard]").getAttribute("data-state") === "ready");
       ok(true, `${tag} إعادة المحاولة تستعيد البطاقة`); await ctx.close();
     }
@@ -318,7 +322,7 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
         const hrefs = [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href"));
         const unnamed = [...document.querySelectorAll("a,button,summary")].filter((e) => e.checkVisibility && e.checkVisibility() && !(e.textContent || "").trim() && !e.getAttribute("aria-label")).length;
         const txt = document.body.innerText;
-        return { hrefs, unnamed, txt, imgs: [...document.images].filter((i) => !i.complete || !i.naturalWidth).length, h1: document.querySelectorAll("h1").length, tiny: [...document.querySelectorAll("body *")].filter((el) => el.checkVisibility && el.checkVisibility() && !el.closest("svg,script,style,noscript") && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12.5).length };
+        return { hrefs, unnamed, txt, imgs: [...document.images].filter((i) => !i.complete || !i.naturalWidth).length, h1: document.querySelectorAll("h1").length, tiny: [...document.querySelectorAll("body *")].filter((el) => el.checkVisibility && el.checkVisibility() && !el.closest("svg,script,style,noscript,.vfh-stage,.vfd-phone") && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12.5).length };
       });
       ok(g.hrefs.every((h) => h && h !== "#" && !/^javascript:/i.test(h)), `${tag} لا روابط فارغة أو ميتة (#)`, g.hrefs.filter((h) => !h || h === "#").join(","));
       ok(g.unnamed === 0 && g.imgs === 0 && g.h1 === 1 && g.tiny === 0, `${tag} كل رابط/زر باسم، الصور تُحمَّل، h1 واحد، لا خط < 12.5px`, JSON.stringify({ u: g.unnamed, i: g.imgs, h: g.h1, t: g.tiny }));

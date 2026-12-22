@@ -7,6 +7,7 @@
    "cats": "Categories",
    "how": "How it works",
    "mine": "My apps",
+   "site": "Website",
    "signin": "Sign in",
    "signup": "Create account",
    "aria": "Apps navigation",
@@ -39,8 +40,8 @@
    },
    "sabyor-verify": {
     "name": "SABYOR Verify",
-    "tag": "Payment receipt checks",
-    "desc": "Checks BaridiMob and CCP transfer receipts and rejects third-party payers and reused receipts. Early access."
+    "tag": "Payment proof checks",
+    "desc": "Helps you verify payment proofs, reduce the risk of fake ones and get a clear result before you continue the sale. Early access."
    },
    "order-form": {
     "name": "Order Form",
@@ -137,7 +138,8 @@
      "badge": "Available now · core tools",
      "title": "SABYOR *Product Scout*",
      "lead": "A tool that helps merchants spot products with a profitable sales opportunity in the Algerian market, by analysing purchase and shipping cost and comparing it with local market prices.",
-     "cta1": "Sign in to start", "open_app": "Open Product Scout",
+     "cta1": "Sign in to start",
+     "open_app": "Open Product Scout",
      "cta2": "See how it works",
      "alt": "Product Scout scanner: verdict, landed cost and profit breakdown"
     },
@@ -296,172 +298,123 @@
    },
    "verify": {
     "meta": {
-     "title": "SABYOR Verify: confirm BaridiMob and CCP payments | Sabyor",
-     "description": "SABYOR Verify checks BaridiMob and CCP transfer receipts for Algerian merchants and rejects third-party payers and reused receipts. Early access.",
-     "ogTitle": "SABYOR Verify: confirm BaridiMob and CCP payments",
-     "ogDescription": "An app inside SABYOR Apps that checks transfer receipts and rejects third-party payers and reused receipts."
+     "title": "SABYOR Verify: verify payment proofs before you hand over the order | Sabyor",
+     "description": "SABYOR Verify helps Algerian merchants reduce the risk of fake payment proofs and get a clear result before continuing a sale. Early access inside SABYOR Apps.",
+     "ogTitle": "SABYOR Verify: verify payment proofs before you hand over the order",
+     "ogDescription": "Extra protection for every sale, inside your SABYOR account."
     },
     "crumb": "All apps",
     "hero": {
-     "badge": "Early access",
-     "title": "Know the payment is *real* before you ship.",
-     "lead": "SABYOR Verify is an app inside SABYOR Apps. It checks the BaridiMob or CCP receipt of each order, matches it to the buyer, and tells you whether it is confirmed, rejected or needs a review, so you do not have to judge receipts by hand.",
-     "cta1": "Open from your account",
-     "cta2": "See how it works",
-     "card": {
-      "name": "SABYOR Verify",
-      "d": "Payment verification for BaridiMob and CCP transfers, inside your SABYOR account.",
-      "chips": [
-       "BaridiMob: automatic checks",
-       "@ccp",
-       "Third-party payers rejected"
+     "badge": "SMART PAYMENT VERIFICATION",
+     "title": "Verify *your payments.*",
+     "title2": "Before you *hand over* the order.",
+     "lead": "SABYOR Verify gives you a clearer view of payment proofs, helps you reduce the risk of fraud, and lets you manage your transactions with confidence.",
+     "art": {
+      "chip": "PAYMENT VERIFICATION",
+      "amount": "12,500",
+      "cur": "DZD",
+      "status": "RECEIPT VERIFIED",
+      "methods": [
+       "BaridiMob",
+       "CCP",
+       "ECCP"
       ],
-      "note": "No separate account, wallet or subscription: it uses your SABYOR account."
-     }
+      "cap": "Illustrative preview of the verification interface"
+     },
+     "cta1": "Open SABYOR Verify",
+     "cta2": "Discover the benefits"
     },
     "app": {
      "eyebrow": "Your SABYOR account",
      "title": "Open SABYOR Verify from your account.",
      "lead": "Sign in with the SABYOR account you already use. Your subscription and credit come from that account, and Verify keeps no wallet of its own."
     },
-    "how": {
-     "eyebrow": "How it works",
-     "title": "From order to result in four steps.",
-     "lead": "The merchant keeps one SABYOR account. Verify adds the checking, not a new place to manage money.",
-     "steps": [
-      {
-       "t": "Create a payment request",
-       "d": "In your SABYOR account, enter the amount and the buyer's name. Verify gives you a payment page to send to the buyer."
-      },
-      {
-       "t": "The buyer pays",
-       "d": "The buyer picks BaridiMob or CCP and transfers to your account. Payment details only appear after the buyer answers a question about the deal."
-      },
-      {
-       "t": "Verify checks the proof",
-       "d": "A BaridiMob receipt is read from the e-mail the buyer sends to a temporary address made for that order. A CCP receipt is photographed live in the page, in three frames."
-      },
-      {
-       "t": "You see the result",
-       "d": "Each order ends as confirmed, rejected or needs review, with the reason. Confirmed means the transfer receipt checked out; it is not a bank statement."
-      }
-     ]
-    },
     "methods": {
-     "eyebrow": "Payment methods",
-     "title": "What is checked today, and what comes next.",
-     "lead": "We show the real state of each method, so you know what to rely on.",
+     "eyebrow": "Supported payments",
+     "title": "Built for how trade works *in Algeria.*",
+     "lead": "SABYOR Verify supports the main payment methods your customers rely on, so it fits the way your store works.",
+     "btn": "Open SABYOR Verify",
      "items": [
       {
        "t": "BaridiMob",
-       "st": "Early access",
-       "d": "The receipt e-mail is verified: the sender's signature, the amount, your account, the transfer time and a unique transfer ID that can be used only once. No photo is needed.",
-       "icon": "bolt",
-       "tone": "beta"
+       "icon": "phone",
+       "d": "Verification of transfer proofs linked to your orders."
       },
       {
        "t": "CCP",
-       "ref": "ccp",
-       "icon": "capture",
-       "tone": "beta"
+       "icon": "card",
+       "ref": "ccp"
       },
       {
-       "t": "ECCP SMS",
-       "st": "Optional, later",
-       "d": "A bank SMS can add a second signal for merchants who subscribe to it. It is never required to confirm a BaridiMob transfer.",
-       "icon": "clock",
-       "tone": "soon"
-      }
-     ]
-    },
-    "protect": {
-     "eyebrow": "Protection",
-     "title": "Built against the usual tricks.",
-     "items": [
-      {
-       "t": "Third-party payers are rejected",
-       "d": "The name on a CCP receipt must match the buyer's name. A similar name, a relative or a friend is not accepted.",
-       "icon": "user"
-      },
-      {
-       "t": "Paying yourself is rejected",
-       "d": "A receipt where the sender and the receiving account are the same person is refused, so nobody can confirm an order they made up.",
-       "icon": "scale"
-      },
-      {
-       "t": "A receipt works once",
-       "d": "The transfer ID and the receipt image are remembered. Sending the same proof for another order is refused and recorded.",
-       "icon": "doc"
-      },
-      {
-       "t": "A question only the real seller can answer",
-       "d": "Before payment details appear, the buyer answers a question about the deal. Someone relaying between two strangers does not know the answer.",
-       "icon": "help"
-      },
-      {
-       "t": "Unclear proof is not accepted",
-       "d": "A blurry, cropped or edited receipt is sent back for a new photo or to review. It is never accepted by guess.",
-       "icon": "search"
-      },
-      {
-       "t": "You do not judge the receipt",
-       "d": "Verify gives the decision and the reason. You do not have to spot a forged receipt yourself.",
-       "icon": "check"
+       "t": "ECCP messages",
+       "icon": "mail",
+       "d": "An optional extra verification layer for merchants who use the service."
       }
      ]
     },
     "limits": {
-     "eyebrow": "Limits",
-     "title": "What SABYOR Verify does not do.",
-     "lead": "Better to know this before you start.",
+     "eyebrow": "Transparency",
+     "title": "Limits, stated plainly.",
+     "lead": "",
      "points": [
       {
-       "t": "It does not hold or move your money",
-       "d": "Buyers pay straight into your own account. SABYOR Verify has no wallet and keeps no balance."
+       "t": "No money held",
+       "d": "SABYOR Verify does not hold the merchant's money and does not carry out bank transfers."
       },
       {
-       "t": "A confirmed receipt is not a bank statement",
-       "d": "Verify checks the proof the buyer sends. It does not read your bank account, so keep your usual bank checks for large orders."
+       "t": "A verified proof is not a bank statement",
+       "d": "A successful check of the proof does not necessarily mean the money has reached the merchant's account."
       },
       {
-       "t": "Photo checks have limits",
-       "d": "Looking for edits in a photo helps, but it cannot prove on its own that a receipt is genuine. This is why unclear cases go to review."
+       "t": "Arrival of funds is a separate status",
+       "d": "It is only shown when suitable evidence is available."
       },
       {
-       "t": "Early access",
-       "d": "We are opening it step by step. Request access and we will get back to you."
+       "t": "No absolute guarantee",
+       "d": "The system does not offer an absolute banking guarantee or 100% protection."
+      },
+      {
+       "t": "Undecided cases are not confirmed payments",
+       "d": "They should never be treated as confirmed payments."
       }
      ]
     },
     "faq": {
-     "eyebrow": "Questions",
-     "title": "Frequently asked questions.",
+     "eyebrow": "Frequently asked questions",
+     "title": "Everything you want to know about *SABYOR Verify*",
+     "lead": "Answers to the most common questions about the service and how it helps you manage your payments with confidence.",
      "items": [
       {
-       "q": "Do I need another account or a wallet?",
-       "a": "No. Verify works with the SABYOR account you already have. Your subscription and credit come from that account, and Verify keeps no wallet of its own."
+       "q": "What is SABYOR Verify?",
+       "a": "An app inside SABYOR Apps that helps you verify payment proofs, reduce the risk of fake ones and get a clear result for every order. It runs from your own SABYOR account, with no separate account or wallet."
       },
       {
-       "q": "Does a confirmed result mean the money reached my account?",
-       "a": "No. Confirmed means the receipt checked out; it is not a bank statement. For CCP, \"receipt verified\", \"funds settled\" and \"seller acknowledged\" are three separate statuses, and a verified receipt does not mean the money has arrived. Keep your usual bank checks for large orders."
+       "q": "Which payment methods does it support?",
+       "a": "BaridiMob proofs and CCP receipts, with an optional extra layer for ECCP messages."
       },
       {
-       "q": "What happens when the receipt photo is unclear?",
-       "a": "It is sent back for a new photo or goes to a manual review. An unclear receipt is never accepted by guess."
+       "q": "What is the role of ECCP messages?",
+       "a": "An optional extra verification layer for merchants who use the service. It is not required to use SABYOR Verify."
       },
       {
-       "q": "Is the decision made by artificial intelligence?",
-       "a": "The receipt can be read automatically, and anything suspicious is flagged. The decision itself (confirmed, rejected or needs review) comes from Verify's own fixed rules, so the reading step can never confirm a payment on its own."
+       "q": "How does the service help me reduce fraud risk?",
+       "a": "It gives you a clear status for every payment proof, so you continue the sale with more peace of mind. It does not offer an absolute banking guarantee."
       },
       {
-       "q": "How much does it cost?",
-       "a": "No price is listed on this page. Plans and credit appear in your SABYOR account once Verify is enabled for it."
+       "q": "How do I follow the verification status?",
+       "a": "From one dashboard inside your SABYOR account you follow each order's status, the verification result and the payment method, and see what needs further action."
       },
       {
-       "q": "Who can use it today?",
-       "a": "It is in early access and opens step by step. Sign in to see whether it is enabled on your account, or message us on WhatsApp."
+       "q": "How do I start using SABYOR Verify?",
+       "a": "Sign in with your SABYOR account and open SABYOR Verify from this page. If access is not yet enabled for your account, message us on WhatsApp and we will enable it."
       }
-     ]
+     ],
+     "support": {
+      "title": "Have another question?",
+      "text": "Our team is ready to help and answer your questions.",
+      "btn": "Open SABYOR Verify",
+      "wa": "Message us on WhatsApp"
+     }
     },
     "cta": {
      "title": "Want to try SABYOR Verify?",
@@ -471,9 +424,9 @@
      "waMsg": "Hello Sabyor, I would like early access to SABYOR Verify."
     },
     "ccp": {
-     "chip": "CCP: in testing, manual review",
-     "st": "In testing · manual review",
-     "d": "The buyer photographs the receipt live in the page, in three frames, with the order code written by hand. The receipt is read automatically and anything suspicious is flagged, but the decision comes from Verify's own rules, not from the reading. Automatic confirmation is not switched on yet: each CCP receipt waits for a manual review. \"Receipt verified\", \"funds settled\" and \"seller acknowledged\" are three separate statuses, and a verified receipt does not mean the money has arrived."
+     "chip": "Early access",
+     "st": "The service is in early access. CCP receipt checks are still in testing, and each case is reviewed manually.",
+     "d": "Payment receipt checks and an assessment of how reliable the proof is."
     },
     "card": {
      "loading": "Checking your account...",
@@ -507,6 +460,132 @@
      "error": "Something went wrong. Please try again.",
      "retry": "Try again",
      "seePlans": "See plans"
+    },
+    "value": {
+     "eyebrow": "Why SABYOR Verify?",
+     "title": "Extra *protection* for every sale.",
+     "lead": "Smart tools that help you verify payment proofs, reduce risk and manage your transactions with confidence and professionalism.",
+     "items": [
+      {
+       "t": "Lower fraud risk",
+       "d": "Extra protection against fake payment proofs and tampering attempts."
+      },
+      {
+       "t": "A clear result for every order",
+       "d": "Know the status of the proof right away (confirmed, needs review, or rejected)."
+      },
+      {
+       "t": "Time and effort saved",
+       "d": "Fast, automatic verification of payment proofs, with no tiring manual checks."
+      },
+      {
+       "t": "Support for local payment methods",
+       "d": "Verification of BaridiMob and CCP proofs, with optional ECCP message support."
+      },
+      {
+       "t": "Central management",
+       "d": "Follow all your verifications and their statistics from one account inside SABYOR."
+      },
+      {
+       "t": "Fits your business",
+       "d": "Make verification part of how you manage orders in your store."
+      }
+     ],
+     "cta": {
+      "btn": "Open SABYOR Verify"
+     }
+    },
+    "results": {
+     "eyebrow": "Your results",
+     "title": "A clearer view before you continue the order.",
+     "items": [
+      {
+       "t": "Proof verified",
+       "d": "The proof checked out, so you can move forward with more confidence.",
+       "icon": "check"
+      },
+      {
+       "t": "Needs completing or resubmitting",
+       "d": "Something is missing or unclear, and the buyer is asked to complete or resubmit it.",
+       "icon": "doc"
+      },
+      {
+       "t": "Rejected, with the reason",
+       "d": "You see why the proof was not accepted.",
+       "icon": "search"
+      },
+      {
+       "t": "Arrival of funds",
+       "d": "An additional status confirming the funds arrived, shown when a suitable source of confirmation is available.",
+       "icon": "clock"
+      }
+     ]
+    },
+    "dash": {
+     "eyebrow": "Verification dashboard",
+     "title": "Follow your transactions clearly in *one place.*",
+     "lead": "A unified interface that gives you a quick view of every order's status, the verification result and the payment method.",
+     "chips": [
+      "A clear verification result",
+      "Organised, easy follow-up",
+      "Instant status for each order",
+      "Simple statistics"
+     ],
+     "cap": "Illustrative preview of the interface",
+     "btn": "Open SABYOR Verify",
+     "phone": {
+      "tabs": [
+       "Orders",
+       "Statistics"
+      ],
+      "status": [
+       "Verified",
+       "Under review",
+       "Mismatch"
+      ],
+      "nav": [
+       "Home",
+       "Orders",
+       "Reports",
+       "Settings"
+      ],
+      "methods": [
+       "BaridiMob",
+       "CCP",
+       "ECCP"
+      ]
+     }
+    },
+    "trust": {
+     "eyebrow": "Security & reliability",
+     "title": "A reliable, secure service *to manage your payments.*",
+     "lead": "SABYOR Verify is built to support your business steadily, with data protection and clarity at every step.",
+     "btn": "Open SABYOR Verify",
+     "items": [
+      {
+       "t": "Security and privacy",
+       "d": "Protection for your transaction data."
+      },
+      {
+       "t": "Transparency",
+       "d": "A clear status for every order and an organised record."
+      },
+      {
+       "t": "Stability and reliability",
+       "d": "A service designed for continuous commercial use."
+      },
+      {
+       "t": "A professional service",
+       "d": "Suited to stores and brands."
+      }
+     ]
+    },
+    "foot": {
+     "items": [
+      "Ongoing support",
+      "Fast and simple",
+      "Protection and trust"
+     ]
     }
    },
    "account": {
@@ -533,6 +612,7 @@
    "cats": "Catégories",
    "how": "Comment ça marche ?",
    "mine": "Mes apps",
+   "site": "Site web",
    "signin": "Connexion",
    "signup": "Créer un compte",
    "aria": "Navigation des apps",
@@ -565,8 +645,8 @@
    },
    "sabyor-verify": {
     "name": "SABYOR Verify",
-    "tag": "Contrôle des reçus de paiement",
-    "desc": "Vérifie les reçus de virement BaridiMob et CCP et refuse les payeurs tiers et les reçus réutilisés. Accès anticipé."
+    "tag": "Contrôle des preuves de paiement",
+    "desc": "Vous aide à vérifier les preuves de paiement, à réduire le risque de fausses preuves et à obtenir un résultat clair avant de poursuivre la vente. Accès anticipé."
    },
    "order-form": {
     "name": "Order Form",
@@ -663,7 +743,8 @@
      "badge": "Disponible · outils de base",
      "title": "SABYOR *Product Scout*",
      "lead": "Un outil qui aide le commerçant à repérer les produits offrant une opportunité de vente rentable sur le marché algérien, en analysant le coût d'achat et de livraison et en le comparant aux prix du marché local.",
-     "cta1": "Se connecter pour commencer", "open_app": "Ouvrir Product Scout",
+     "cta1": "Se connecter pour commencer",
+     "open_app": "Ouvrir Product Scout",
      "cta2": "Voir comment ça marche",
      "alt": "Scanner Product Scout : verdict, coût rendu et détail du profit"
     },
@@ -822,172 +903,123 @@
    },
    "verify": {
     "meta": {
-     "title": "SABYOR Verify : confirmez les paiements BaridiMob et CCP | Sabyor",
-     "description": "SABYOR Verify vérifie les reçus BaridiMob et CCP des commerçants algériens et refuse les payeurs tiers et les reçus réutilisés. Accès anticipé.",
-     "ogTitle": "SABYOR Verify : confirmer les paiements BaridiMob et CCP",
-     "ogDescription": "Une app de SABYOR Apps qui vérifie les reçus de virement et refuse les payeurs tiers et les reçus réutilisés."
+     "title": "SABYOR Verify : vérifiez les preuves de paiement avant de livrer la commande | Sabyor",
+     "description": "SABYOR Verify aide les commerçants algériens à réduire le risque de fausses preuves de paiement et à obtenir un résultat clair avant de poursuivre une vente. Accès anticipé dans SABYOR Apps.",
+     "ogTitle": "SABYOR Verify : vérifiez les preuves de paiement avant de livrer la commande",
+     "ogDescription": "Une protection supplémentaire pour chaque vente, depuis votre compte SABYOR."
     },
     "crumb": "Toutes les apps",
     "hero": {
-     "badge": "Accès anticipé",
-     "title": "Sachez que le paiement est *réel* avant d'expédier.",
-     "lead": "SABYOR Verify est une app de SABYOR Apps. Elle vérifie le reçu BaridiMob ou CCP de chaque commande, le rapproche de l'acheteur et vous indique s'il est confirmé, refusé ou à examiner, sans que vous ayez à juger les reçus à la main.",
-     "cta1": "Ouvrir depuis votre compte",
-     "cta2": "Voir comment ça marche",
-     "card": {
-      "name": "SABYOR Verify",
-      "d": "Vérification des virements BaridiMob et CCP, dans votre compte SABYOR.",
-      "chips": [
-       "BaridiMob : vérification automatique",
-       "@ccp",
-       "Payeurs tiers refusés"
+     "badge": "VÉRIFICATION INTELLIGENTE DES PAIEMENTS",
+     "title": "Vérifiez *vos paiements.*",
+     "title2": "Avant de *livrer* la commande.",
+     "lead": "SABYOR Verify vous donne une vision plus claire des preuves de paiement, vous aide à réduire le risque de fraude et à gérer vos transactions en confiance.",
+     "art": {
+      "chip": "PAYMENT VERIFICATION",
+      "amount": "12,500",
+      "cur": "DZD",
+      "status": "RECEIPT VERIFIED",
+      "methods": [
+       "BaridiMob",
+       "CCP",
+       "ECCP"
       ],
-      "note": "Pas de compte, de portefeuille ni d'abonnement séparé : il utilise votre compte SABYOR."
-     }
+      "cap": "Aperçu illustratif de l'interface de vérification"
+     },
+     "cta1": "Ouvrir SABYOR Verify",
+     "cta2": "Découvrir les avantages"
     },
     "app": {
      "eyebrow": "Votre compte SABYOR",
      "title": "Ouvrez SABYOR Verify depuis votre compte.",
      "lead": "Connectez-vous avec le compte SABYOR que vous utilisez déjà. Votre abonnement et votre crédit viennent de ce compte, et Verify ne garde aucun portefeuille à lui."
     },
-    "how": {
-     "eyebrow": "Fonctionnement",
-     "title": "De la commande au résultat en quatre étapes.",
-     "lead": "Le marchand garde un seul compte SABYOR. Verify ajoute la vérification, pas un nouvel endroit où gérer de l'argent.",
-     "steps": [
-      {
-       "t": "Créez une demande de paiement",
-       "d": "Dans votre compte SABYOR, saisissez le montant et le nom de l'acheteur. Verify vous donne une page de paiement à envoyer à l'acheteur."
-      },
-      {
-       "t": "L'acheteur paie",
-       "d": "L'acheteur choisit BaridiMob ou CCP et vire sur votre compte. Les coordonnées de paiement n'apparaissent qu'après sa réponse à une question sur la transaction."
-      },
-      {
-       "t": "Verify vérifie la preuve",
-       "d": "Un reçu BaridiMob est lu depuis l'e-mail que l'acheteur envoie à une adresse temporaire créée pour la commande. Un reçu CCP est photographié en direct dans la page, en trois images."
-      },
-      {
-       "t": "Vous voyez le résultat",
-       "d": "Chaque commande se termine confirmée, refusée ou à examiner, avec le motif. Confirmé signifie que le reçu de virement est conforme ; ce n'est pas un relevé bancaire."
-      }
-     ]
-    },
     "methods": {
-     "eyebrow": "Moyens de paiement",
-     "title": "Ce qui est vérifié aujourd'hui, et la suite.",
-     "lead": "Nous affichons l'état réel de chaque moyen, pour que vous sachiez sur quoi compter.",
+     "eyebrow": "Paiements pris en charge",
+     "title": "Pensé pour le commerce *en Algérie.*",
+     "lead": "SABYOR Verify prend en charge les principaux moyens de paiement sur lesquels s'appuient vos clients, pour s'adapter à la façon dont fonctionne votre boutique.",
+     "btn": "Ouvrir SABYOR Verify",
      "items": [
       {
        "t": "BaridiMob",
-       "st": "Accès anticipé",
-       "d": "L'e-mail du reçu est vérifié : la signature de l'expéditeur, le montant, votre compte, l'heure du virement et un identifiant de transaction unique, utilisable une seule fois. Aucune photo n'est nécessaire.",
-       "icon": "bolt",
-       "tone": "beta"
+       "icon": "phone",
+       "d": "Vérification des preuves de virement liées à vos commandes."
       },
       {
        "t": "CCP",
-       "ref": "ccp",
-       "icon": "capture",
-       "tone": "beta"
+       "icon": "card",
+       "ref": "ccp"
       },
       {
-       "t": "SMS ECCP",
-       "st": "Optionnel, plus tard",
-       "d": "Un SMS bancaire peut ajouter un second signal pour les marchands qui y sont abonnés. Il n'est jamais exigé pour confirmer un virement BaridiMob.",
-       "icon": "clock",
-       "tone": "soon"
-      }
-     ]
-    },
-    "protect": {
-     "eyebrow": "Protection",
-     "title": "Conçu contre les astuces habituelles.",
-     "items": [
-      {
-       "t": "Les payeurs tiers sont refusés",
-       "d": "Le nom sur un reçu CCP doit correspondre à celui de l'acheteur. Un nom proche, un proche ou un ami n'est pas accepté.",
-       "icon": "user"
-      },
-      {
-       "t": "Se payer soi-même est refusé",
-       "d": "Un reçu dont l'expéditeur et le compte destinataire sont la même personne est refusé : personne ne peut confirmer une commande inventée.",
-       "icon": "scale"
-      },
-      {
-       "t": "Un reçu ne sert qu'une fois",
-       "d": "L'identifiant du virement et l'image du reçu sont mémorisés. Renvoyer la même preuve pour une autre commande est refusé et consigné.",
-       "icon": "doc"
-      },
-      {
-       "t": "Une question que seul le vrai vendeur peut résoudre",
-       "d": "Avant l'affichage des coordonnées, l'acheteur répond à une question sur la transaction. Celui qui fait l'intermédiaire entre deux inconnus ne connaît pas la réponse.",
-       "icon": "help"
-      },
-      {
-       "t": "Une preuve peu claire n'est pas acceptée",
-       "d": "Un reçu flou, recadré ou retouché est renvoyé pour une nouvelle photo ou examiné. Il n'est jamais accepté au hasard.",
-       "icon": "search"
-      },
-      {
-       "t": "Vous ne jugez pas le reçu",
-       "d": "Verify donne la décision et le motif. Vous n'avez pas à repérer vous-même un faux reçu.",
-       "icon": "check"
+       "t": "Messages ECCP",
+       "icon": "mail",
+       "d": "Une couche de vérification supplémentaire optionnelle pour les commerçants qui utilisent le service."
       }
      ]
     },
     "limits": {
-     "eyebrow": "Limites",
-     "title": "Ce que SABYOR Verify ne fait pas.",
-     "lead": "Mieux vaut le savoir avant de commencer.",
+     "eyebrow": "Transparence",
+     "title": "Les limites, en toute clarté.",
+     "lead": "",
      "points": [
       {
-       "t": "Il ne détient ni ne déplace votre argent",
-       "d": "Les acheteurs paient directement sur votre propre compte. SABYOR Verify n'a pas de portefeuille et ne garde aucun solde."
+       "t": "Aucun fonds détenu",
+       "d": "SABYOR Verify ne détient pas l'argent du commerçant et n'effectue aucun virement bancaire."
       },
       {
-       "t": "Un reçu confirmé n'est pas un relevé bancaire",
-       "d": "Verify contrôle la preuve envoyée par l'acheteur. Il ne lit pas votre compte bancaire : gardez vos vérifications habituelles pour les grosses commandes."
+       "t": "Une preuve vérifiée n'est pas un relevé bancaire",
+       "d": "La vérification réussie d'une preuve ne signifie pas forcément que l'argent est arrivé sur le compte du commerçant."
       },
       {
-       "t": "Le contrôle des photos a des limites",
-       "d": "Chercher des retouches dans une photo aide, mais ne prouve pas à lui seul qu'un reçu est authentique. C'est pourquoi les cas peu clairs passent en examen."
+       "t": "L'arrivée des fonds est un statut distinct",
+       "d": "Il n'est affiché que lorsqu'une preuve adaptée est disponible."
       },
       {
-       "t": "Accès anticipé",
-       "d": "Nous l'ouvrons progressivement. Demandez l'accès et nous reviendrons vers vous."
+       "t": "Aucune garantie absolue",
+       "d": "Le système n'offre ni garantie bancaire absolue ni protection à 100 %."
+      },
+      {
+       "t": "Un cas non tranché n'est pas un paiement confirmé",
+       "d": "Il ne doit jamais être présenté comme un paiement confirmé."
       }
      ]
     },
     "faq": {
-     "eyebrow": "Questions",
-     "title": "Questions fréquentes.",
+     "eyebrow": "Questions fréquentes",
+     "title": "Tout ce que vous voulez savoir sur *SABYOR Verify*",
+     "lead": "Les réponses aux questions les plus courantes sur le service et sur la façon dont il vous aide à gérer vos paiements en confiance.",
      "items": [
       {
-       "q": "Faut-il un autre compte ou un portefeuille ?",
-       "a": "Non. Verify fonctionne avec le compte SABYOR que vous avez déjà. Votre abonnement et votre crédit viennent de ce compte, et Verify ne garde aucun portefeuille à lui."
+       "q": "Qu'est-ce que SABYOR Verify ?",
+       "a": "Une application de SABYOR Apps qui vous aide à vérifier les preuves de paiement, à réduire le risque de fausses preuves et à obtenir un résultat clair pour chaque commande. Elle fonctionne depuis votre compte SABYOR, sans compte ni portefeuille séparé."
       },
       {
-       "q": "Un résultat confirmé veut-il dire que l'argent est arrivé sur mon compte ?",
-       "a": "Non. Confirmé signifie que le reçu est conforme ; ce n'est pas un relevé bancaire. Pour le CCP, « reçu vérifié », « fonds réglés » et « pris acte par le vendeur » sont trois statuts distincts, et un reçu vérifié ne signifie pas que l'argent est arrivé. Gardez vos vérifications bancaires habituelles pour les grosses commandes."
+       "q": "Quels moyens de paiement sont pris en charge ?",
+       "a": "Les preuves BaridiMob et les reçus CCP, avec une couche supplémentaire optionnelle pour les messages ECCP."
       },
       {
-       "q": "Que se passe-t-il si la photo du reçu n'est pas claire ?",
-       "a": "Elle est renvoyée pour une nouvelle photo ou passe en examen manuel. Un reçu peu clair n'est jamais accepté au hasard."
+       "q": "Quel est le rôle des messages ECCP ?",
+       "a": "Une couche de vérification supplémentaire optionnelle pour les commerçants qui utilisent le service. Elle n'est pas nécessaire pour utiliser SABYOR Verify."
       },
       {
-       "q": "La décision est-elle prise par une intelligence artificielle ?",
-       "a": "Le reçu peut être lu automatiquement et tout élément suspect est signalé. La décision elle-même (confirmé, refusé ou à examiner) vient des règles propres à Verify : l'étape de lecture ne peut donc jamais confirmer un paiement à elle seule."
+       "q": "Comment le service m'aide-t-il à réduire le risque de fraude ?",
+       "a": "Il vous donne un statut clair pour chaque preuve de paiement, pour poursuivre la vente plus sereinement. Il n'offre pas de garantie bancaire absolue."
       },
       {
-       "q": "Combien ça coûte ?",
-       "a": "Aucun prix n'est indiqué sur cette page. Les formules et le crédit apparaissent dans votre compte SABYOR une fois Verify activé pour lui."
+       "q": "Comment suivre l'état de la vérification ?",
+       "a": "Depuis un seul tableau dans votre compte SABYOR, vous suivez l'état de chaque commande, le résultat de la vérification et le moyen de paiement, et voyez ce qui demande une action."
       },
       {
-       "q": "Qui peut l'utiliser aujourd'hui ?",
-       "a": "Il est en accès anticipé et s'ouvre progressivement. Connectez-vous pour voir s'il est activé sur votre compte, ou écrivez-nous sur WhatsApp."
+       "q": "Comment commencer à utiliser SABYOR Verify ?",
+       "a": "Connectez-vous avec votre compte SABYOR et ouvrez SABYOR Verify depuis cette page. Si l'accès n'est pas encore activé pour votre compte, écrivez-nous sur WhatsApp et nous l'activerons."
       }
-     ]
+     ],
+     "support": {
+      "title": "Une autre question ?",
+      "text": "Notre équipe est prête à vous aider et à répondre à vos questions.",
+      "btn": "Ouvrir SABYOR Verify",
+      "wa": "Écrivez-nous sur WhatsApp"
+     }
     },
     "cta": {
      "title": "Envie d'essayer SABYOR Verify ?",
@@ -997,9 +1029,9 @@
      "waMsg": "Bonjour Sabyor, je voudrais un accès anticipé à SABYOR Verify."
     },
     "ccp": {
-     "chip": "CCP : en test, examen manuel",
-     "st": "En test · examen manuel",
-     "d": "L'acheteur photographie le reçu en direct dans la page, en trois images, avec le code de commande écrit à la main. Le reçu est lu automatiquement et tout élément suspect est signalé, mais la décision vient des règles propres à Verify, pas de la lecture. La confirmation automatique n'est pas encore activée : chaque reçu CCP attend un examen manuel. « Reçu vérifié », « fonds réglés » et « pris acte par le vendeur » sont trois statuts distincts, et un reçu vérifié ne signifie pas que l'argent est arrivé."
+     "chip": "Accès anticipé",
+     "st": "Le service est en accès anticipé. Le contrôle des reçus CCP est encore en test, et chaque cas est revu à la main.",
+     "d": "Contrôle des reçus de paiement et évaluation de la fiabilité de la preuve."
     },
     "card": {
      "loading": "Vérification de votre compte...",
@@ -1033,6 +1065,132 @@
      "error": "Une erreur est survenue. Veuillez réessayer.",
      "retry": "Réessayer",
      "seePlans": "Voir les formules"
+    },
+    "value": {
+     "eyebrow": "Pourquoi SABYOR Verify ?",
+     "title": "Une *protection* supplémentaire pour chaque vente.",
+     "lead": "Des outils intelligents qui vous aident à vérifier les preuves de paiement, réduire les risques et gérer vos transactions avec confiance et professionnalisme.",
+     "items": [
+      {
+       "t": "Moins de risque de fraude",
+       "d": "Une protection supplémentaire contre les fausses preuves de paiement et les tentatives de manipulation."
+      },
+      {
+       "t": "Un résultat clair pour chaque commande",
+       "d": "Connaissez tout de suite l'état de la preuve (confirmée, à revoir ou refusée)."
+      },
+      {
+       "t": "Du temps et de l'énergie gagnés",
+       "d": "Une vérification rapide et automatique des preuves de paiement, sans contrôle manuel fastidieux."
+      },
+      {
+       "t": "Prise en charge des moyens de paiement locaux",
+       "d": "Vérification des preuves BaridiMob et CCP, avec prise en charge optionnelle des messages ECCP."
+      },
+      {
+       "t": "Une gestion centralisée",
+       "d": "Suivez toutes vos vérifications et leurs statistiques depuis un seul compte SABYOR."
+      },
+      {
+       "t": "Intégré à votre activité",
+       "d": "Faites de la vérification une partie de la gestion des commandes de votre boutique."
+      }
+     ],
+     "cta": {
+      "btn": "Ouvrir SABYOR Verify"
+     }
+    },
+    "results": {
+     "eyebrow": "Vos résultats",
+     "title": "Une vision plus claire avant de poursuivre la commande.",
+     "items": [
+      {
+       "t": "Preuve vérifiée",
+       "d": "La preuve est vérifiée : vous avancez avec plus de confiance.",
+       "icon": "check"
+      },
+      {
+       "t": "À compléter ou à renvoyer",
+       "d": "Il manque un élément ou il n'est pas clair, et l'acheteur est invité à compléter ou renvoyer la preuve.",
+       "icon": "doc"
+      },
+      {
+       "t": "Refusée, avec la raison",
+       "d": "Vous voyez pourquoi la preuve n'a pas été acceptée.",
+       "icon": "search"
+      },
+      {
+       "t": "Arrivée des fonds",
+       "d": "Un statut supplémentaire confirmant l'arrivée des fonds, affiché lorsqu'une source de confirmation adaptée est disponible.",
+       "icon": "clock"
+      }
+     ]
+    },
+    "dash": {
+     "eyebrow": "Tableau de vérification",
+     "title": "Suivez vos transactions clairement en *un seul endroit.*",
+     "lead": "Une interface unifiée qui vous donne un aperçu rapide de l'état de chaque commande, du résultat de la vérification et du moyen de paiement.",
+     "chips": [
+      "Un résultat de vérification clair",
+      "Un suivi organisé et simple",
+      "Statut immédiat pour chaque commande",
+      "Statistiques simplifiées"
+     ],
+     "cap": "Aperçu illustratif de l'interface",
+     "btn": "Ouvrir SABYOR Verify",
+     "phone": {
+      "tabs": [
+       "Commandes",
+       "Statistiques"
+      ],
+      "status": [
+       "Vérifié",
+       "En revue",
+       "Non conforme"
+      ],
+      "nav": [
+       "Accueil",
+       "Commandes",
+       "Rapports",
+       "Paramètres"
+      ],
+      "methods": [
+       "BaridiMob",
+       "CCP",
+       "ECCP"
+      ]
+     }
+    },
+    "trust": {
+     "eyebrow": "Sécurité et fiabilité",
+     "title": "Un service fiable et sécurisé *pour gérer vos paiements.*",
+     "lead": "SABYOR Verify est conçu pour accompagner votre activité avec constance, avec une protection des données et de la clarté à chaque étape.",
+     "btn": "Ouvrir SABYOR Verify",
+     "items": [
+      {
+       "t": "Sécurité et confidentialité",
+       "d": "Protection des données de vos transactions."
+      },
+      {
+       "t": "Transparence",
+       "d": "Un statut clair pour chaque commande et un historique organisé."
+      },
+      {
+       "t": "Stabilité et fiabilité",
+       "d": "Un service conçu pour un usage commercial continu."
+      },
+      {
+       "t": "Un service professionnel",
+       "d": "Adapté aux boutiques et aux marques."
+      }
+     ]
+    },
+    "foot": {
+     "items": [
+      "Support continu",
+      "Rapide et simple",
+      "Protection et confiance"
+     ]
     }
    },
    "account": {
@@ -1059,6 +1217,7 @@
    "cats": "التصنيفات",
    "how": "كيف تعمل المنصة؟",
    "mine": "تطبيقاتي",
+   "site": "الموقع",
    "signin": "تسجيل الدخول",
    "signup": "إنشاء حساب",
    "aria": "التنقل في التطبيقات",
@@ -1091,8 +1250,8 @@
    },
    "sabyor-verify": {
     "name": "SABYOR Verify",
-    "tag": "فحص وصولات الدفع",
-    "desc": "يفحص وصولات تحويل بريدي موب وCCP ويرفض الدافع الطرف الثالث والوصل المعاد استعماله. وصول مبكر."
+    "tag": "فحص إثباتات الدفع",
+    "desc": "يساعدك على التحقق من إثباتات الدفع وتقليل مخاطر المزيف منها، والحصول على نتيجة واضحة قبل متابعة عملية البيع. وصول مبكر."
    },
    "order-form": {
     "name": "Order Form",
@@ -1189,7 +1348,8 @@
      "badge": "متاح الآن · الأدوات الأساسية",
      "title": "SABYOR *Product Scout*",
      "lead": "أداة تساعد التاجر على اكتشاف المنتجات التي قد تحقق فرصة بيع مربحة في السوق الجزائري، من خلال تحليل تكلفة الشراء والشحن ومقارنتها بأسعار السوق المحلي.",
-     "cta1": "سجّل الدخول للبدء", "open_app": "افتح Product Scout",
+     "cta1": "سجّل الدخول للبدء",
+     "open_app": "افتح Product Scout",
      "cta2": "شاهد كيف يعمل",
      "alt": "ماسح Product Scout: الحكم والتكلفة الواصلة وتفصيل الربح"
     },
@@ -1348,172 +1508,123 @@
    },
    "verify": {
     "meta": {
-     "title": "SABYOR Verify: تأكيد مدفوعات بريدي موب وCCP | Sabyor",
-     "description": "SABYOR Verify يفحص وصولات التحويل عبر بريدي موب وCCP للتجّار الجزائريين ويرفض الدافع الطرف الثالث والوصل المعاد استعماله. وصول مبكر.",
-     "ogTitle": "SABYOR Verify: تأكيد مدفوعات بريدي موب وCCP",
-     "ogDescription": "تطبيق ضمن SABYOR Apps يفحص وصولات التحويل ويرفض الدافع الطرف الثالث والوصل المعاد استعماله."
+     "title": "SABYOR Verify: تحقّق من إثباتات الدفع قبل أن تسلّم الطلب | Sabyor",
+     "description": "يساعد SABYOR Verify التجار الجزائريين على تقليل مخاطر إثباتات الدفع المزيفة والحصول على نتيجة واضحة قبل متابعة عملية البيع. وصول مبكر داخل SABYOR Apps.",
+     "ogTitle": "SABYOR Verify: تحقّق من إثباتات الدفع قبل أن تسلّم الطلب",
+     "ogDescription": "حماية إضافية لكل عملية بيع، من داخل حسابك في SABYOR."
     },
     "crumb": "كل التطبيقات",
     "hero": {
-     "badge": "وصول مبكر",
-     "title": "اعرف أن الدفع *حقيقي* قبل أن تشحن.",
-     "lead": "SABYOR Verify تطبيق داخل SABYOR Apps. يفحص وصل بريدي موب أو CCP لكل طلب، ويطابقه مع المشتري، ويخبرك إن كان مؤكداً أو مرفوضاً أو يحتاج مراجعة، فلا تحتاج إلى الحكم على الوصولات بنفسك.",
-     "cta1": "افتحه من حسابك",
-     "cta2": "كيف يعمل",
-     "card": {
-      "name": "SABYOR Verify",
-      "d": "التحقق من تحويلات بريدي موب وCCP داخل حساب SABYOR الخاص بك.",
-      "chips": [
-       "بريدي موب: فحص آلي",
-       "@ccp",
-       "رفض الدافع الطرف الثالث"
+     "badge": "SMART PAYMENT VERIFICATION",
+     "title": "تحقق من *مدفوعاتك.*",
+     "title2": "قبل أن *تسلّم* طلبك.",
+     "lead": "SABYOR Verify يمنحك رؤية أوضح لإثباتات الدفع، ويساعدك على تقليل مخاطر الاحتيال وإدارة معاملاتك بثقة.",
+     "art": {
+      "chip": "PAYMENT VERIFICATION",
+      "amount": "12,500",
+      "cur": "DZD",
+      "status": "RECEIPT VERIFIED",
+      "methods": [
+       "بريدي موب",
+       "CCP",
+       "ECCP"
       ],
-      "note": "بلا حساب أو محفظة أو اشتراك منفصل: يعمل بحساب SABYOR نفسه."
-     }
+      "cap": "معاينة توضيحية لواجهة التحقق"
+     },
+     "cta1": "افتح SABYOR Verify",
+     "cta2": "اكتشف المزايا"
     },
     "app": {
      "eyebrow": "حسابك في SABYOR",
      "title": "افتح SABYOR Verify من حسابك.",
      "lead": "سجّل الدخول بحساب SABYOR الذي تستعمله أصلاً. اشتراكك ورصيدك يأتيان من هذا الحساب، ولا تحتفظ Verify بمحفظة خاصة بها."
     },
-    "how": {
-     "eyebrow": "كيف يعمل",
-     "title": "من الطلب إلى النتيجة في أربع خطوات.",
-     "lead": "يبقى للتاجر حساب SABYOR واحد. يضيف Verify الفحص فقط، لا مكاناً جديداً لإدارة الأموال.",
-     "steps": [
-      {
-       "t": "أنشئ طلب دفع",
-       "d": "في حساب SABYOR أدخل المبلغ واسم المشتري. يعطيك Verify صفحة دفع ترسلها إلى المشتري."
-      },
-      {
-       "t": "المشتري يدفع",
-       "d": "يختار المشتري بريدي موب أو CCP ويحوّل إلى حسابك. لا تظهر بيانات الدفع إلا بعد أن يجيب عن سؤال حول الصفقة."
-      },
-      {
-       "t": "Verify يفحص الإثبات",
-       "d": "يُقرأ وصل بريدي موب من البريد الذي يرسله المشتري إلى عنوان مؤقت أُنشئ لذلك الطلب. ويُصوَّر وصل CCP مباشرة داخل الصفحة في ثلاثة إطارات."
-      },
-      {
-       "t": "ترى النتيجة",
-       "d": "ينتهي كل طلب مؤكداً أو مرفوضاً أو يحتاج مراجعة، مع السبب. «مؤكد» يعني أن وصل التحويل سليم؛ وليس كشف حساب بنكي."
-      }
-     ]
-    },
     "methods": {
-     "eyebrow": "طرق الدفع",
-     "title": "ما يُفحص اليوم وما يأتي بعده.",
-     "lead": "نعرض الحالة الحقيقية لكل طريقة، لتعرف على ماذا تعتمد.",
+     "eyebrow": "وسائل الدفع المدعومة",
+     "title": "مصمم لواقع التجارة *في الجزائر.*",
+     "lead": "يدعم SABYOR Verify أهم وسائل الدفع التي يعتمد عليها عملاؤك، ليتوافق مع طريقة عمل متجرك.",
+     "btn": "افتح SABYOR Verify",
      "items": [
       {
        "t": "بريدي موب",
-       "st": "وصول مبكر",
-       "d": "يُفحص بريد الوصل: توقيع المرسل والمبلغ وحسابك ووقت التحويل ومعرّف تحويل فريد لا يُستعمل إلا مرة واحدة. لا حاجة إلى صورة.",
-       "icon": "bolt",
-       "tone": "beta"
+       "icon": "phone",
+       "d": "التحقق من إثباتات التحويل المرتبطة بطلباتك."
       },
       {
        "t": "CCP",
-       "ref": "ccp",
-       "icon": "capture",
-       "tone": "beta"
+       "icon": "card",
+       "ref": "ccp"
       },
       {
        "t": "رسائل ECCP",
-       "st": "اختياري، لاحقاً",
-       "d": "قد تضيف رسالة بنكية إشارة ثانية للتجّار المشتركين فيها. وهي غير مطلوبة أبداً لتأكيد تحويل بريدي موب.",
-       "icon": "clock",
-       "tone": "soon"
-      }
-     ]
-    },
-    "protect": {
-     "eyebrow": "الحماية",
-     "title": "مبني ضد الحيل المعتادة.",
-     "items": [
-      {
-       "t": "يُرفض الدافع الطرف الثالث",
-       "d": "يجب أن يطابق الاسم على وصل CCP اسم المشتري. لا يُقبل اسم قريب ولا قريب ولا صديق.",
-       "icon": "user"
-      },
-      {
-       "t": "يُرفض الدفع لنفسك",
-       "d": "يُرفض الوصل الذي يكون فيه المرسل وصاحب الحساب المستلم شخصاً واحداً، فلا يستطيع أحد تأكيد طلب اخترعه.",
-       "icon": "scale"
-      },
-      {
-       "t": "الوصل يُستعمل مرة واحدة",
-       "d": "يُحفظ معرّف التحويل وصورة الوصل. يُرفض إرسال الإثبات نفسه لطلب آخر ويُسجَّل.",
-       "icon": "doc"
-      },
-      {
-       "t": "سؤال لا يجيب عنه إلا البائع الحقيقي",
-       "d": "قبل ظهور بيانات الدفع يجيب المشتري عن سؤال حول الصفقة. ومن ينقل الكلام بين غريبين لا يعرف الجواب.",
-       "icon": "help"
-      },
-      {
-       "t": "الإثبات غير الواضح لا يُقبل",
-       "d": "الوصل المشوّش أو المقصوص أو المعدَّل يُرد لصورة جديدة أو يُحال إلى مراجعة. ولا يُقبل بالتخمين أبداً.",
-       "icon": "search"
-      },
-      {
-       "t": "لا تحكم أنت على الوصل",
-       "d": "يعطيك Verify القرار وسببه. ولا تحتاج إلى كشف الوصل المزوّر بنفسك.",
-       "icon": "check"
+       "icon": "mail",
+       "d": "طبقة تحقق إضافية اختيارية للتجار الذين يستخدمون الخدمة."
       }
      ]
     },
     "limits": {
-     "eyebrow": "الحدود",
-     "title": "ما لا يفعله SABYOR Verify.",
-     "lead": "من الأفضل أن تعرف هذا قبل أن تبدأ.",
+     "eyebrow": "الشفافية",
+     "title": "الحدود، بوضوح.",
+     "lead": "",
      "points": [
       {
-       "t": "لا يحتفظ بأموالك ولا ينقلها",
-       "d": "يدفع المشترون مباشرة إلى حسابك. ليس لدى SABYOR Verify محفظة ولا يحتفظ برصيد."
+       "t": "لا يحتفظ بأموالك",
+       "d": "SABYOR Verify لا يحتفظ بأموال التاجر ولا ينفذ التحويلات البنكية."
       },
       {
-       "t": "الوصل المؤكَّد ليس كشف حساب بنكي",
-       "d": "يفحص Verify الإثبات الذي يرسله المشتري، ولا يقرأ حسابك البنكي. أبقِ فحوصك البنكية المعتادة للطلبات الكبيرة."
+       "t": "التحقق من الوصل ليس كشفاً بنكياً",
+       "d": "التحقق الناجح من الوصل لا يعني بالضرورة أن الأموال وصلت فعلياً إلى حساب التاجر."
       },
       {
-       "t": "لفحص الصور حدود",
-       "d": "البحث عن آثار التعديل في الصورة يفيد، لكنه لا يثبت وحده أن الوصل أصلي. ولهذا تُحال الحالات غير الواضحة إلى مراجعة."
+       "t": "وصول الأموال حالة منفصلة",
+       "d": "لا تُعرض إلا عند توفر دليل مناسب."
       },
       {
-       "t": "وصول مبكر",
-       "d": "نفتحه تدريجياً. اطلب الوصول وسنعود إليك."
+       "t": "لا ضمان مطلق",
+       "d": "لا يقدم النظام ضماناً مصرفياً مطلقاً أو حماية بنسبة 100%."
+      },
+      {
+       "t": "الحالة غير المحسومة ليست دفعة مؤكدة",
+       "d": "ولا ينبغي تقديمها على أنها مدفوعات مؤكدة."
       }
      ]
     },
     "faq": {
-     "eyebrow": "أسئلة",
-     "title": "الأسئلة الشائعة.",
+     "eyebrow": "الأسئلة الشائعة",
+     "title": "كل ما تريد معرفته عن *SABYOR Verify*",
+     "lead": "إجابات عن أكثر الأسئلة شيوعًا حول الخدمة وكيف تساعدك في إدارة مدفوعاتك بثقة.",
      "items": [
       {
-       "q": "هل أحتاج إلى حساب آخر أو محفظة؟",
-       "a": "لا. يعمل Verify بحساب SABYOR الذي لديك أصلاً. اشتراكك ورصيدك يأتيان من هذا الحساب، ولا تحتفظ Verify بمحفظة خاصة بها."
+       "q": "ما هي خدمة SABYOR Verify؟",
+       "a": "تطبيق داخل SABYOR Apps يساعدك على التحقق من إثباتات الدفع وتقليل مخاطر المزيف منها، والحصول على نتيجة واضحة لكل طلب. يعمل من حساب SABYOR نفسه دون حساب أو محفظة منفصلة."
       },
       {
-       "q": "هل «مؤكَّد» يعني أن المال وصل إلى حسابي؟",
-       "a": "لا. «مؤكَّد» يعني أن الوصل سليم، وليس كشف حساب بنكي. وفي CCP تبقى «وصل متحقَّق منه» و«وصول الأموال» و«إقرار البائع» ثلاث حالات منفصلة، والوصل المتحقَّق منه لا يعني أن المال وصل. أبقِ فحوصك البنكية المعتادة للطلبات الكبيرة."
+       "q": "ما هي وسائل الدفع المدعومة؟",
+       "a": "إثباتات بريدي موب ووصولات CCP، مع طبقة إضافية اختيارية لرسائل ECCP."
       },
       {
-       "q": "ماذا يحدث إذا كانت صورة الوصل غير واضحة؟",
-       "a": "تُرَدّ لالتقاط صورة جديدة أو تُحال إلى مراجعة يدوية. ولا يُقبل الوصل غير الواضح بالتخمين أبداً."
+       "q": "ما هو دور رسائل ECCP؟",
+       "a": "طبقة تحقق إضافية اختيارية للتجار الذين يستخدمون الخدمة. ليست شرطاً لاستخدام SABYOR Verify."
       },
       {
-       "q": "هل يتخذ الذكاء الاصطناعي القرار؟",
-       "a": "يمكن أن يُقرأ الوصل آلياً وتُعلَّم أي إشارة مريبة. أما القرار نفسه (مؤكَّد أو مرفوض أو يحتاج مراجعة) فيأتي من قواعد Verify الثابتة، فلا تستطيع خطوة القراءة أن تؤكد دفعة وحدها."
+       "q": "كيف تساعدني الخدمة على تقليل مخاطر الاحتيال؟",
+       "a": "تمنحك حالة واضحة لكل إثبات دفع، فتتابع عملية البيع وأنت أكثر اطمئناناً. وهي لا تقدّم ضماناً مصرفياً مطلقاً."
       },
       {
-       "q": "كم يكلّف؟",
-       "a": "لا يُذكر سعر في هذه الصفحة. تظهر الباقات والرصيد في حساب SABYOR الخاص بك بعد تفعيل Verify عليه."
+       "q": "كيف أتابع حالة التحقق؟",
+       "a": "من لوحة واحدة داخل حسابك في SABYOR تتابع حالة كل طلب ونتيجة التحقق ووسيلة الدفع، وتعرف ما يحتاج منك إجراءً إضافياً."
       },
       {
-       "q": "من يستطيع استعماله اليوم؟",
-       "a": "هو في وصول مبكر ويُفتح تدريجياً. سجّل الدخول لترى إن كان مفعّلاً على حسابك، أو راسلنا على واتساب."
+       "q": "كيف أبدأ استخدام SABYOR Verify؟",
+       "a": "سجّل الدخول بحساب SABYOR وافتح SABYOR Verify من هذه الصفحة. وإن لم يكن الوصول مفعّلاً لحسابك بعد، راسلنا على واتساب لنفعّله لك."
       }
-     ]
+     ],
+     "support": {
+      "title": "لديك سؤال آخر؟",
+      "text": "فريقنا جاهز لمساعدتك والإجابة عن استفساراتك.",
+      "btn": "افتح SABYOR Verify",
+      "wa": "راسلنا على واتساب"
+     }
     },
     "cta": {
      "title": "هل تريد تجربة SABYOR Verify؟",
@@ -1523,9 +1634,9 @@
      "waMsg": "مرحباً Sabyor، أرغب في وصول مبكر إلى SABYOR Verify."
     },
     "ccp": {
-     "chip": "CCP: قيد التجربة، مراجعة يدوية",
-     "st": "قيد التجربة · مراجعة يدوية",
-     "d": "يصوّر المشتري الوصل مباشرة داخل الصفحة في ثلاثة إطارات، ويكتب رمز الطلب بخط يده عليه. يُقرأ الوصل آلياً وتُعلَّم أي إشارة مريبة، لكن القرار يأتي من قواعد Verify نفسها لا من القراءة. لم يُفعَّل التأكيد الآلي بعد: ينتظر كل وصل CCP مراجعة يدوية. «وصل متحقَّق منه» و«وصول الأموال» و«إقرار البائع» ثلاث حالات منفصلة، والوصل المتحقَّق منه لا يعني أن المال وصل."
+     "chip": "وصول مبكر",
+     "st": "الخدمة في مرحلة الوصول المبكر، وفحص وصولات CCP ما زال قيد التجربة وتُراجَع كل حالة يدوياً.",
+     "d": "فحص وصولات الدفع وتقييم موثوقية الإثبات."
     },
     "card": {
      "loading": "جارٍ فحص حسابك...",
@@ -1559,6 +1670,132 @@
      "error": "حدث خطأ. حاول مجدداً.",
      "retry": "حاول مجدداً",
      "seePlans": "شاهد الباقات"
+    },
+    "value": {
+     "eyebrow": "لماذا SABYOR Verify؟",
+     "title": "حماية *إضافية* لكل عملية بيع.",
+     "lead": "أدوات ذكية تساعدك على التحقق من إثباتات الدفع، تقليل المخاطر، وإدارة معاملاتك بثقة واحترافية.",
+     "items": [
+      {
+       "t": "تقليل مخاطر الاحتيال",
+       "d": "حماية إضافية ضد إثباتات الدفع المزيفة ومحاولات التلاعب."
+      },
+      {
+       "t": "نتيجة واضحة لكل طلب",
+       "d": "تعرف حالة الإثبات فوراً (مؤكَّد، يحتاج مراجعة، أو مرفوض)."
+      },
+      {
+       "t": "توفير الوقت والجهد",
+       "d": "تحقق تلقائي وسريع لإثباتات الدفع دون فحص يدوي مرهق."
+      },
+      {
+       "t": "دعم وسائل الدفع المحلية",
+       "d": "التحقق من إثباتات بريدي موب وCCP، مع دعم رسائل ECCP الاختيارية."
+      },
+      {
+       "t": "إدارة مركزية",
+       "d": "تابع جميع عمليات التحقق وإحصاءاتها من حساب واحد داخل SABYOR."
+      },
+      {
+       "t": "تكامل مع تجارتك",
+       "d": "اجعل التحقق جزءاً من سير إدارة الطلبات في متجرك."
+      }
+     ],
+     "cta": {
+      "btn": "افتح SABYOR Verify"
+     }
+    },
+    "results": {
+     "eyebrow": "نتائجك",
+     "title": "رؤية أوضح قبل متابعة الطلب.",
+     "items": [
+      {
+       "t": "إثبات تم التحقق منه",
+       "d": "تم التحقق من الإثبات، فتتابع بثقة أكبر.",
+       "icon": "check"
+      },
+      {
+       "t": "يحتاج إلى استكمال أو إعادة تقديم",
+       "d": "ينقص شيء أو غير واضح، فيُطلب من المشتري استكماله أو إعادة تقديمه.",
+       "icon": "doc"
+      },
+      {
+       "t": "مرفوض مع توضيح السبب",
+       "d": "ترى لماذا لم يُقبل الإثبات.",
+       "icon": "search"
+      },
+      {
+       "t": "وصول الأموال",
+       "d": "حالة إضافية لتأكيد وصول الأموال، تظهر عند توفر مصدر تأكيد مناسب.",
+       "icon": "clock"
+      }
+     ]
+    },
+    "dash": {
+     "eyebrow": "لوحة التحقق",
+     "title": "تابع معاملاتك بوضوح في *مكان واحد.*",
+     "lead": "واجهة موحدة تمنحك نظرة سريعة على حالة كل طلب، ونتيجة التحقق، ووسيلة الدفع.",
+     "chips": [
+      "نتيجة تحقق واضحة",
+      "متابعة منظمة وسهلة",
+      "حالة فورية لكل طلب",
+      "إحصائيات مبسطة"
+     ],
+     "cap": "معاينة توضيحية للواجهة",
+     "btn": "افتح SABYOR Verify",
+     "phone": {
+      "tabs": [
+       "الطلبات",
+       "الإحصائيات"
+      ],
+      "status": [
+       "تم التحقق",
+       "قيد المراجعة",
+       "غير مطابق"
+      ],
+      "nav": [
+       "الرئيسية",
+       "الطلبات",
+       "التقارير",
+       "الإعدادات"
+      ],
+      "methods": [
+       "بريدي موب",
+       "CCP",
+       "ECCP"
+      ]
+     }
+    },
+    "trust": {
+     "eyebrow": "الأمان والموثوقية",
+     "title": "خدمة موثوقة وآمنة *لإدارة مدفوعاتك.*",
+     "lead": "صُمّم SABYOR Verify ليرافق تجارتك بثبات، مع حماية للبيانات ووضوح في كل خطوة.",
+     "btn": "افتح SABYOR Verify",
+     "items": [
+      {
+       "t": "الأمان والخصوصية",
+       "d": "حماية بيانات المعاملات."
+      },
+      {
+       "t": "الشفافية",
+       "d": "حالة واضحة لكل طلب وسجل منظم."
+      },
+      {
+       "t": "الاستقرار والموثوقية",
+       "d": "خدمة مصممة للاستخدام التجاري المستمر."
+      },
+      {
+       "t": "خدمة احترافية",
+       "d": "مناسبة للمتاجر والعلامات التجارية."
+      }
+     ]
+    },
+    "foot": {
+     "items": [
+      "دعم مستمر",
+      "سرعة وسهولة",
+      "حماية وثقة"
+     ]
     }
    },
    "account": {

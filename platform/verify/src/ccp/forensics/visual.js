@@ -4,6 +4,7 @@
  * لا تُرسل صور حقيقية إلى مزوّد خارجي إلا بعد موافقة صريحة وتهيئة VISION_ENDPOINT. */
 import { compareNames } from "./names.js";
 import { reserveCall, settleCall, DEFAULT_MODEL } from "../../ai/meter.js";
+import { hmacHex, sha256Hex } from "../../lib/util.js";
 
 export const MANDATORY = ["amount", "donor", "ccp_number", "date"];
 /* القارئ الثاني الحقيقي: نموذج رؤية عبر Anthropic Messages API (تفعيل صريح: VISION_PROVIDER=anthropic|gemini + سرّ VISION_API_KEY).
@@ -57,16 +58,16 @@ export function geminiVision(ctx) {
 /** Gemini باستدعاء واحد لثلاثة إطارات (كامل + مائل + تفصيل) مع قياس فعلي: يحجز محاولة (سقف 3 لكل طلب)، يرسل، ثم يسجّل usageMetadata كما أعادها المزوّد.
  *  لا يُستبدل النموذج: معرّف غير مسعَّر ← لا استدعاء. الصور وحدها تغادر؛ لا اسم ولا رقم طلب. المخرج JSON يُتحقَّق منه حقلاً حقلاً ولا يملك أي صلاحية قرار. */
 const VISION_ASK_FRAMES = "These are three photographs of the SAME receipt in this order: 1) the full receipt, 2) the receipt tilted, 3) a close-up of the printed data and the handwritten code. Read the printed fields from the clearest frame, and report only what is actually visible. ";
-export function geminiFramesVision(ctx) {
-  if (ctx.cfg.VISION_PROVIDER !== "gemini" || !ctx.cfg.VISION_API_KEY) return null;
-  const want = String(ctx.cfg.VISION_MODEL || DEFAULT_MODEL), base = ctx.cfg.VISION_API_URL || "https://generativelanguage.googleapis.com/v1beta/models/";
+const TIMEOUT = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+/** قارئ الإطارات المقيس: مشترك بين النقل المباشر إلى Google والنقل عبر وسيط Supabase المركزي. send(bodyObj) ← استجابة fetch. الحجز والتسوية والسقف واحدة في الحالتين. */
+function framesReader(ctx, want, send) {
   return { model: want, async readFrames(frames, order) {
     const slot = await reserveCall(ctx, order, want); if (!slot.ok) throw new Error(slot.reason === "cap" ? "ai_cap" : "ai_" + slot.reason);
-    const parts = frames.flatMap((f) => [{ inline_data: { mime_type: /^image\/(jpeg|png|webp)$/.test(f.contentType ?? "") ? f.contentType : "image/jpeg", data: B64(f.u8) } }]).concat([{ text: VISION_ASK_FRAMES + VISION_ASK }]);
+    const parts = frames.flatMap((f) => [{ inline_data: { mime_type: /^image\/(jpeg|png|webp)$/.test(f.contentType ?? "") ? f.contentType : "image/jpeg", data: B64(f.u8) } }]).concat([{ text: (frames.length === 3 ? VISION_ASK_FRAMES : "") + VISION_ASK }]);
     const gc = { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 700 }; if (/gemini-2\.5/.test(want)) gc.thinkingConfig = { thinkingBudget: 0 };
     const t0 = ctx.nowMs(); let usage = null;
     try {
-      const r = await ctx.fetchFn(`${base}${want}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": ctx.cfg.VISION_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: VISION_SYSTEM }] }, contents: [{ role: "user", parts }], generationConfig: gc }), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
+      const r = await send({ systemInstruction: { parts: [{ text: VISION_SYSTEM }] }, contents: [{ role: "user", parts }], generationConfig: gc });
       const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch { /* غير JSON */ }
       const um = j && j.usageMetadata; if (um && Number.isFinite(um.promptTokenCount)) usage = { input: um.promptTokenCount, output: (um.candidatesTokenCount ?? 0) + (um.thoughtsTokenCount ?? 0) };
       if (r.status !== 200) throw new Error("vision_http_" + r.status);
@@ -76,8 +77,25 @@ export function geminiFramesVision(ctx) {
     } catch (e) { await settleCall(ctx, slot.request_id, { ok: false, usage, latency_ms: ctx.nowMs() - t0, error: String(e?.message ?? e) }); throw e; }
   } };
 }
-/** محوّل القارئ الثاني: Gemini أو Claude إن فُعِّل أحدهما صراحةً، وإلا نقطة HTTP عامة، وإلا لا شيء. */
-export const visionAdapter = (ctx) => { const g = geminiVision(ctx); if (g) { const f = geminiFramesVision(ctx); if (f) g.readFrames = f.readFrames; } return g ?? claudeVision(ctx) ?? httpVision(ctx); };
+export function geminiFramesVision(ctx) {
+  if (ctx.cfg.VISION_PROVIDER !== "gemini" || !ctx.cfg.VISION_API_KEY) return null;
+  const want = String(ctx.cfg.VISION_MODEL || DEFAULT_MODEL), base = ctx.cfg.VISION_API_URL || "https://generativelanguage.googleapis.com/v1beta/models/";
+  return framesReader(ctx, want, (obj) => ctx.fetchFn(`${base}${want}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": ctx.cfg.VISION_API_KEY }, body: JSON.stringify(obj), signal: TIMEOUT(30000) }));
+}
+/** المزوّد المركزي الموصى به (VISION_PROVIDER=central): Worker لا يحمل مفتاح Google؛ يرسل إلى دالة Supabase verify-vision (VISION_API_URL، متغيّر لا سرّ) موقَّعاً بـ
+ *  HMAC-SHA256(VISION_SECRET, ts + "." + sha256hex(body)) في X-Verify-Ts/X-Verify-Sig. المفتاح المركزي نفسه يبقى في Supabase. القياس والسقف والفصل المحاسبي كما في gemini المباشر (meter.js).
+ *  الجسم يحمل model فقط؛ الدالة تقبل قائمة سماح (VERIFY_VISION_MODELS) وترفض غيرها. فشل الدالة (401/409/429/5xx) = فشل مسجَّل، لا خصم ولا تخمين. */
+export function centralVision(ctx) {
+  if (ctx.cfg.VISION_PROVIDER !== "central" || !ctx.cfg.VISION_SECRET || !/^https:\/\//.test(String(ctx.cfg.VISION_API_URL ?? ""))) return null;
+  const want = String(ctx.cfg.VISION_MODEL || DEFAULT_MODEL), url = String(ctx.cfg.VISION_API_URL);
+  const rd = framesReader(ctx, want, async (obj) => {
+    const body = JSON.stringify({ model: want, ...obj }), ts = ctx.now(), sig = await hmacHex(ctx.cfg.VISION_SECRET, ts + "." + (await sha256Hex(body)));
+    return ctx.fetchFn(url, { method: "POST", headers: { "content-type": "application/json", "x-verify-ts": String(ts), "x-verify-sig": sig }, body, redirect: "manual", signal: TIMEOUT(45000) });
+  });
+  return { model: want, readFrames: rd.readFrames, read: async (u8, contentType, order) => { if (!order) throw new Error("ai_needs_order"); return rd.readFrames([{ u8, contentType }], order); } };   // لا قراءة غير مقيسة: كل استدعاء يحجز محاولة لطلب
+}
+/** محوّل القارئ الثاني: central (الموصى به) أو Gemini المباشر أو Claude إن فُعِّل أحدهما صراحةً، وإلا نقطة HTTP عامة، وإلا لا شيء. */
+export const visionAdapter = (ctx) => { const c = centralVision(ctx); if (c) return c; const g = geminiVision(ctx); if (g) { const f = geminiFramesVision(ctx); if (f) g.readFrames = f.readFrames; } return g ?? claudeVision(ctx) ?? httpVision(ctx); };
 export function httpVision(ctx) {
   if (!ctx.cfg.VISION_ENDPOINT) return null;
   return { async read(u8, contentType) { const r = await ctx.fetchFn(ctx.cfg.VISION_ENDPOINT, { method: "POST", headers: { "content-type": contentType || "application/octet-stream", ...(ctx.cfg.VISION_TOKEN ? { authorization: "Bearer " + ctx.cfg.VISION_TOKEN } : {}) }, body: u8 }); if (r.status !== 200) throw new Error("vision_http_" + r.status); const j = JSON.parse(await r.text()); return { fields: j.fields ?? {}, confidence: Number(j.confidence ?? 0), boxes: j.boxes ?? null }; } };

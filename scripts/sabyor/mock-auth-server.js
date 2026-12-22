@@ -156,7 +156,7 @@ function start(opts) {
     const m = /^\/rest\/v1\/rpc\/((?:portal_[a-z_]+)|staff_me)$/.exec(p);
     if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); if (m[1] === "staff_me" && S.staffFail) return json(res, 500, { code: "XX000", message: "boom" }); if (m[1] === "portal_workspace" && S.wsFail) return json(res, 404, { code: "PGRST202", message: "Could not find the function" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
     /* ── وسيط المنصة (محاكاة): يُمرَّر لمعالج يوفّره الاختبار (opts.proxy)؛ بلا معالج ⇒ 404 كما لو لم تُنشر الدالة ── */
-    if (p === "/functions/v1/platform-proxy" && opts.proxy) return opts.proxy(req, res, { authUser, readBody, json, S });
+    if ((p === "/functions/v1/sabyor-apps-proxy" || p === "/functions/v1/platform-proxy") && opts.proxy) return opts.proxy(req, res, { authUser, readBody, json, S });
     json(res, 404, { error: "not_found" });
   });
 

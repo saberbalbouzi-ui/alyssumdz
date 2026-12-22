@@ -114,7 +114,7 @@ export async function processCcpProof(ctx, order, u8, contentType, opts = {}) {
   if (live) ocr = { ...ocr, text: [frameTexts[0], frameTexts[2]].join("\n"), confidence: Math.max(...frameOcr.map((x) => x.confidence ?? 0)), frames: frameOcr.map((x) => ({ confidence: x.confidence ?? null, chars: (x.text ?? "").length })) };
   const vp = ctx.vision ?? visionAdapter(ctx); let vision = null, visionError = null;
   if (vp && live && vp.readFrames) { try { vision = await vp.readFrames([{ u8, contentType }, { u8: live.bytes[1], contentType: "image/jpeg" }, { u8: live.bytes[2], contentType: "image/jpeg" }], order); } catch (e) { visionError = String(e.message).slice(0, 60); } }   // استدعاء واحد ثلاثة إطارات، مقيس ومسقوف
-  else if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
+  else if (vp) { try { vision = await vp.read(u8, contentType, order); } catch (e) { visionError = String(e.message).slice(0, 60); } }
   if (live && vp && !vp.readFrames) { try { vision = mergeVision(vision, await vp.read(live.bytes[2], "image/jpeg")); } catch (e) { visionError = visionError ?? String(e.message).slice(0, 60); } }
   const key = live ? live.frames[0].image_key : ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key && !live) await ctx.store.put(key, u8);
   const fz = analyzeImage(u8), fz3 = live ? analyzeImage(live.bytes[2]) : null, fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});

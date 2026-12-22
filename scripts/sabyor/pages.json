@@ -68,12 +68,13 @@
       "sections": [
         "verify_hero",
         "verify_app",
-        "verify_how",
+        "verify_value",
         "verify_methods",
-        "verify_protect",
+        "verify_dash",
+        "verify_results",
+        "verify_trust",
         "verify_limits",
-        "verify_faq",
-        "verify_cta"
+        "verify_faq"
       ]
     },
     {

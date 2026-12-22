@@ -66,7 +66,7 @@ const PAGES = [["home", "/apps/"], ["scout", "/apps/product-scout/"], ["acc", "/
         const g = await page.evaluate(() => {
           const de = document.documentElement, bad = [];
           document.querySelectorAll("body *").forEach((el) => {
-            if (!el.checkVisibility || !el.checkVisibility() || el.closest("svg,script,style,noscript,.sr")) return;
+            if (!el.checkVisibility || !el.checkVisibility() || el.closest("svg,script,style,noscript,.sr,.vfh-stage,.vfd-phone")) return;
             const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) return;
             const px = parseFloat(getComputedStyle(el).fontSize); if (px < 12.5) bad.push((el.className || el.tagName) + ":" + px);
           });

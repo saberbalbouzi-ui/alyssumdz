@@ -103,7 +103,8 @@ LANG_NAMES = {"en": "English", "fr": "Français", "ar": "العربية"}
 def apps_header(c, lang, page, active):
     T = c["apps"]; N = T["nav"]; A, L = rel(lang, page)
     home = link(lang, page, "apps"); hub = lambda frag: home + "#" + frag
-    items = [("home", "home", home, N["home"], "home"), ("explore", "grid", hub("apps"), N["explore"], "explore"),
+    # أول عنصر «الموقع» = عودة إلى الموقع العام SABYOR (الشعار يبقى رابط مركز التطبيقات)
+    items = [("home", "home", link(lang, page, "home"), N["site"], "home"), ("explore", "grid", hub("apps"), N["explore"], "explore"),
              ("cats", "grid", hub("cats"), N["cats"], "cats"), ("how", "help", hub("how"), N["how"], "how"),
              ("mine", "cube", link(lang, page, "apps_account"), N["mine"], "mine")]
     icons = {"home": "home", "explore": "search", "cats": "grid", "how": "help", "mine": "cube"}
@@ -252,7 +253,7 @@ def sc_access(c, A):
 def sc_faq(c, A):
     P = c["apps"]["pages"]["scout"]["faq"]
     it = "".join(f'<details class="a-q"><summary>{esc(q["q"])}{ai("chev","chev")}</summary><p>{esc(q["a"])}</p></details>' for q in P["items"])
-    return f'<section class="a-sec" id="faq" aria-labelledby="h-fq"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], "", "h-fq")}<div class="a-faq">{it}</div></div></section>'
+    return f'<section class="a-sec alt" id="faq" aria-labelledby="h-fq"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], "", "h-fq")}<div class="a-faq">{it}</div></div></section>'
 
 def sc_cta(c, A, ctx):
     page, lang = ctx
@@ -285,46 +286,165 @@ def _appcard(V, lang, page):
             f'<p class="ac-msg">{esc(ui["signedOut"])}</p><div class="ac-act">{fb}</div></div>'
             f'<script type="application/json" id="appcard-i18n">{blob}</script>')
 
+_VI = {  # أيقونات رسم الواجهة التوضيحية (خطية، تأخذ لون النص)
+ "coins": '<ellipse cx="9" cy="7" rx="5.5" ry="2.8"/><path d="M3.5 7v4c0 1.500 2.500 2.800 5.500 2.800S14.500 12.500 14.500 11V7M3.500 11v4c0 1.500 2.500 2.800 5.500 2.800s5.500-1.300 5.500-2.800v-4"/><path d="M14.700 9.700c2.700.2 5.800 1.200 5.800 2.800v4c0 1.500-2.700 2.700-5.800 2.800"/>',
+ "phone": '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
+ "card": '<rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M6 15h4"/>',
+ "mail": '<rect x="2.500" y="4.500" width="19" height="15" rx="3"/><path d="M3.500 7l8.500 6.500L20.500 7"/>',
+ "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.1"/>',
+ "tick": '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+ "star": '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.8z"/>',
+ "diag": '<path d="M7 17L17 7M9 7h8v8"/>',
+ "plus": '<path d="M12 5v14M5 12h14"/>',
+ "x": '<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>',
+ "bars": '<path d="M6 20v-6M12 20V8M18 20V4" stroke-width="3.2"/>',
+ "gear": '<circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.200M12 18.300v2.200M3.500 12h2.200M18.300 12h2.200M6 6l1.500 1.500M16.500 16.500L18 18M18 6l-1.500 1.500M7.500 16.500L6 18"/>',
+ "bell": '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',
+ "chevl": '<path d="M14.500 6l-6 6 6 6"/>',
+ "rocket": '<path d="M12 3c3.200 2 5 5 5 9l-2 3H9l-2-3c0-4 1.800-7 5-9zM9 15l-2.500 4 3.500-1M15 15l2.500 4-3.500-1"/><circle cx="12" cy="10" r="1.600"/>',
+ "headset": '<path d="M4.500 14v-2a7.500 7.500 0 0 1 15 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19c0 1.500-2 2.500-5 2.500"/>',
+ "bolt": '<path d="M13 3.500L5.500 13.500H11l-1 7 7.500-10H12z"/>'}
+def _vi(n, cls="vfh-i"):
+    return f'<svg class="{cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{_VI[n]}</svg>'
+
+def _vf_art(H):
+    """الواجهة التوضيحية (بطاقة ثلاثية الأبعاد على منصة متوهجة): رسم CSS/SVG بلا صور، المبلغ توضيحي والعبارة تحته تصرّح بذلك."""
+    K = H["art"]
+    m = K["methods"]
+    shield = '<svg class="vfh-sh" aria-hidden="true" viewBox="0 0 120 140"><defs><linearGradient id="vfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ff5a"/><stop offset="1" stop-color="#7fb800"/></linearGradient></defs><path d="M60 8l46 18v36c0 34-19 58-46 70C33 120 14 96 14 62V26z" fill="url(#vfg)" fill-opacity=".92"/><path d="M60 8l46 18v36c0 34-19 58-46 70" fill="none" stroke="#f3ffc4" stroke-opacity=".55" stroke-width="2"/><path d="M38 70l16 16 30-34" fill="none" stroke="#f2ffb8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/></svg>'
+    return (f'<figure class="vfh-art" role="img" aria-label="{esc(K["cap"])}"><div class="vfh-stage" aria-hidden="true">'
+            f'<span class="vfh-disc"></span><span class="vfh-ring r1"></span><span class="vfh-ring r2"></span>{shield}'
+            f'<div class="vfh-card"><div class="vfh-top"><span class="vfh-brand">{ai("shield","vfh-bi")}<span>SABYOR <b>Verify</b></span></span><span class="vfh-chip">{esc(K["chip"])}</span></div>'
+            f'<div class="vfh-mid"><div class="vfh-scan"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><div class="vfh-rc"><b>CCP</b><u></u><u></u><u></u><u class="s"></u></div><span class="vfh-ck">{_vi("tick","vfh-ci")}</span></div>'
+            f'<div class="vfh-rt"><div class="vfh-amt">{_vi("coins","vfh-co")}<b>{esc(K["amount"])}</b><small>{esc(K["cur"])}</small></div><div class="vfh-ok">{_vi("tick","vfh-oi")}<span>{esc(K["status"])}</span></div></div></div>'
+            f'<div class="vfh-ms"><span>{_vi("phone")}{esc(m[0])}</span><i></i><span>{_vi("card")}{esc(m[1])}</span><i></i><span>{_vi("mail")}{esc(m[2])}</span></div></div></div>'
+            f'<figcaption class="vfh-cap">{_vi("info","vfh-ii")}<span>{esc(K["cap"])}</span></figcaption></figure>')
+
 def vf_hero(c, A, ctx):
     page, lang = ctx
-    V = _vp(c); H = V["hero"]; K = H["card"]; it = c["apps"]["items"]["sabyor-verify"]
-    chips = "".join(f'<li>{ai("clock" if x == "@ccp" else "check")}<span>{esc(_vchip(V, x))}</span></li>' for x in K["chips"])
-    return f'''<section class="a-hero a-shero" id="top" aria-labelledby="h-vf"><div class="wrap a-hero-in">
-<div class="a-hero-txt"><nav class="a-crumb" aria-label="{esc(V["crumb"])}"><a href="{link(lang, page, "apps")}#apps">{ai("arrow","back")}{esc(V["crumb"])}</a></nav>
-<span class="a-pill rv">{esc(H["badge"])}</span><h1 class="h1 a-h1 rv" id="h-vf" style="--d:.05s">{em(H["title"])}</h1><p class="a-sub2 rv" style="--d:.08s">{esc(it["tag"])}</p><p class="lead rv" style="--d:.1s">{esc(H["lead"])}</p>
-<div class="a-cta rv" style="--d:.15s"><a class="btn primary" href="#myapp">{ai("arrow")}{esc(H["cta1"])}</a><a class="btn" href="#how">{ai("play")}{esc(H["cta2"])}</a></div></div>
-<div class="a-shot rv" style="--d:.12s"><div class="a-list yes"><h3>{esc(K["name"])}</h3><p class="muted">{esc(K["d"])}</p><ul>{chips}</ul><p class="muted">{esc(K["note"])}</p></div></div></div></section>'''
+    V = _vp(c); H = V["hero"]
+    return f'''<section class="a-hero vf-hero" id="top" aria-labelledby="h-vf"><div class="wrap vfh-in">
+<span class="vfh-pill vfh-ph rv">{ai("shield","vfh-pi")}<span>{esc(H["badge"])}</span></span>
+<h1 class="vfh-h1 rv" id="h-vf" style="--d:.05s"><span>{em(H["title"])}</span><span>{em(H["title2"])}</span></h1>
+<p class="vfh-lead rv" style="--d:.1s">{esc(H["lead"])}</p>
+<div class="vfh-cta rv" style="--d:.15s"><a class="btn primary" href="#myapp"><span>{esc(H["cta1"])}</span>{ai("arrow","ai vfh-arr")}</a><a class="btn" href="#value"><span>{esc(H["cta2"])}</span>{ai("play")}</a></div>
+<div class="rv" style="--d:.12s">{_vf_art(H)}</div></div></section>'''
 
 def vf_app(c, A, ctx):
     page, lang = ctx
     V = _vp(c); P = V["app"]
     return f'''<section class="a-sec alt" id="myapp" aria-labelledby="h-vapp"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], P["lead"], "h-vapp")}{_appcard(V, lang, page)}</div></section>'''
 
-def vf_how(c, A):
-    P = _vp(c)["how"]
-    st = "".join(f'<li><span class="a-n">{i + 1}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for i, s in enumerate(P["steps"]))
-    return f'<section class="a-sec" id="how" aria-labelledby="h-vhw"><div class="wrap">{_head(P["eyebrow"], P["title"], P["lead"], "h-vhw")}<ol class="a-steps wide four">{st}</ol></div></section>'
+_MART = {  # رسوم وسائل الدفع: أجهزة/بطاقات عامة بنصّ الاسم فقط. لا تقليد لشعارات الجهات الرسمية (تُضاف الأصول الرسمية المزوَّدة من أصحابها فقط)
+ "phone": '<rect x="38" y="6" width="58" height="104" rx="12" transform="rotate(10 67 58)" fill="url(#vfD)" stroke="#6b736a" stroke-width="3"/><g transform="rotate(10 67 58)"><rect x="43" y="14" width="48" height="88" rx="7" fill="#0b0e0a"/><text x="67" y="64" text-anchor="middle" font-family="Cairo,Arial,sans-serif" font-weight="800" font-size="11" fill="#f2f5ef">{n}</text></g>',
+ "card": '<rect x="10" y="24" width="96" height="62" rx="10" transform="rotate(-8 58 55)" fill="url(#vfG)"/><text x="58" y="62" transform="rotate(-8 58 55)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="#23406b">CCP</text>',
+ "mail": '<g transform="rotate(-8 58 60)"><rect x="12" y="30" width="92" height="64" rx="9" fill="url(#vfG)"/><path d="M14 34l44 32 44-32" fill="none" stroke="#9aa597" stroke-width="3" stroke-linejoin="round"/><text x="58" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#23406b" transform="rotate(-2 58 26)">ECCP</text></g>'}
+_MICON = {"phone": "phone", "card": "card", "mail": "mail"}
 
 def vf_methods(c, A):
     V = _vp(c); P = V["methods"]
-    items = [dict(x, **V[x["ref"]]) if "ref" in x else x for x in P["items"]]            # CCP: الحالة من مفتاح واحد pages.verify.ccp
-    it = "".join(f'<li><span class="a-wico">{ai(x["icon"])}</span><h3>{esc(x["t"])}</h3><span class="a-badge s-{x["tone"]}">{esc(x["st"])}</span><p>{esc(x["d"])}</p></li>' for x in items)
-    return f'<section class="a-sec alt" id="methods" aria-labelledby="h-vmt"><div class="wrap">{_head(P["eyebrow"], P["title"], P["lead"], "h-vmt")}<ul class="a-feats">{it}</ul></div></section>'
+    items = [dict(x, **V[x["ref"]]) if "ref" in x else x for x in P["items"]]            # CCP: وصف البطاقة من مفتاح واحد pages.verify.ccp
+    it = ""
+    for x in items:
+        k = x["icon"]
+        art = _MART[k].replace("{n}", esc(x["t"]))
+        it += (f'<li><span class="vfm-ico">{_vi(_MICON[k], "vfm-i")}</span><div class="vfm-tx"><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div><i class="vfm-sep" aria-hidden="true"></i>'
+               f'<span class="vfm-art"><svg aria-hidden="true" focusable="false" viewBox="0 0 116 116">{art}</svg><span class="vfm-ok">{_vi("tick", "vfm-oi")}</span></span></li>')
+    return (f'<section class="a-sec vfm" id="methods" aria-labelledby="h-vmt"><div class="wrap"><div class="vfv-head"><span class="vfh-pill vfh-ph">{_vi("card","vfh-pi")}<span>{esc(P["eyebrow"])}</span></span>'
+            f'<h2 class="vfv-h2 vfm-h2" id="h-vmt">{em(P["title"])}</h2><p class="vfv-lead">{esc(P["lead"])}</p></div><ul class="vfm-list">{it}</ul>'
+            f'<div class="vfv-open"><a class="btn primary vfv-btn" href="#myapp"><span>{esc(P["btn"])}</span>{ai("arrow","ai vfh-arr")}</a></div></div></section>')
 
-def vf_protect(c, A):
-    P = _vp(c)["protect"]
+def _vf_cards(c, key, sid, hid, alt=False):
+    P = _vp(c)[key]
     it = "".join(f'<li><span class="a-wico">{ai(x["icon"])}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for x in P["items"])
-    return f'<section class="a-sec" id="protect" aria-labelledby="h-vpr"><div class="wrap">{_head(P["eyebrow"], P["title"], "", "h-vpr")}<ul class="a-feats">{it}</ul></div></section>'
+    return f'<section class="a-sec{" alt" if alt else ""}" id="{sid}" aria-labelledby="{hid}"><div class="wrap">{_head(P["eyebrow"], P["title"], P.get("lead", ""), hid)}<ul class="a-feats">{it}</ul></div></section>'
+
+_VG = ('<svg class="vfv-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+       '<linearGradient id="vfL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4ff7a"/><stop offset="1" stop-color="#8fc800"/></linearGradient>'
+       '<linearGradient id="vfD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a332a"/><stop offset="1" stop-color="#101410"/></linearGradient>'
+       '<linearGradient id="vfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3ee"/><stop offset="1" stop-color="#8f978c"/></linearGradient></defs></svg>')
+_VART = {  # رسوم البطاقات (SVG خطي/متدرّج، لا صور)
+ "shield": '<ellipse cx="48" cy="82" rx="34" ry="7" fill="none" stroke="#c9ff2f" stroke-width="3" opacity=".85"/><ellipse cx="48" cy="82" rx="26" ry="4.500" fill="#c9ff2f" opacity=".18"/><path d="M48 10l28 10v26c0 18-12 30-28 36C32 76 20 64 20 46V20z" fill="url(#vfD)" stroke="url(#vfL)" stroke-width="5" stroke-linejoin="round"/><path d="M34 46l10 10 20-22" fill="none" stroke="#c9ff2f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+ "list": '<rect x="20" y="16" width="56" height="70" rx="9" fill="url(#vfG)"/><rect x="27" y="25" width="42" height="55" rx="5" fill="#f4f6f1"/><rect x="36" y="8" width="24" height="14" rx="5" fill="url(#vfL)" stroke="#161d12" stroke-width="3"/><g fill="none" stroke="#7fb800" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M32 38l3 3 5-6M32 53l3 3 5-6M32 68l3 3 5-6"/></g><g stroke="#5c645a" stroke-width="3.500" stroke-linecap="round"><path d="M46 38h17M46 53h17M46 68h17"/></g>',
+ "timer": '<g stroke="#c9ff2f" stroke-width="3.500" stroke-linecap="round"><path d="M4 40h18M8 52h16M2 64h14"/></g><rect x="44" y="6" width="16" height="9" rx="3" fill="url(#vfG)"/><circle cx="55" cy="55" r="30" fill="url(#vfG)"/><circle cx="55" cy="55" r="23" fill="#151b12" stroke="url(#vfL)" stroke-width="3"/><path d="M55 55V38M55 55l12 7" stroke="#c9ff2f" stroke-width="4" stroke-linecap="round"/><circle cx="55" cy="55" r="3" fill="#c9ff2f"/>',
+ "local": '<rect x="10" y="8" width="42" height="76" rx="9" fill="url(#vfD)" stroke="url(#vfL)" stroke-width="4"/><circle cx="31" cy="38" r="14" fill="url(#vfL)"/><path d="M26 46V30h7a5 5 0 0 1 0 10h-7" fill="none" stroke="#10140e" stroke-width="3.500" stroke-linecap="round"/><rect x="20" y="66" width="22" height="5" rx="2.500" fill="#c9ff2f"/><rect x="46" y="38" width="46" height="32" rx="6" fill="url(#vfG)"/><text x="69" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="14" fill="#2b312a">CCP</text>',
+ "chart": '<rect x="18" y="14" width="64" height="46" rx="5" fill="url(#vfD)" stroke="url(#vfG)" stroke-width="4"/><g fill="url(#vfL)"><rect x="28" y="42" width="9" height="10" rx="1.500"/><rect x="42" y="34" width="9" height="18" rx="1.500"/><rect x="56" y="26" width="9" height="26" rx="1.500"/></g><path d="M26 28h14M26 34h9" stroke="#9aa597" stroke-width="2.500" stroke-linecap="round"/><path d="M6 66h88l-8 10H14z" fill="url(#vfG)"/>',
+ "layers": '<path d="M48 54l32 14-32 14-32-14z" fill="url(#vfD)" stroke="#c9ff2f" stroke-width="2.500" stroke-linejoin="round"/><path d="M48 40l32 14-32 14-32-14z" fill="url(#vfL)" stroke="#e4ff7a" stroke-width="2" stroke-linejoin="round"/><path d="M48 24l32 14-32 14-32-14z" fill="url(#vfG)" stroke="#f1f3ee" stroke-width="2" stroke-linejoin="round"/>'}
+_VART.update({
+ "lock": '<path d="M30 42V32a18 18 0 0 1 36 0v10" fill="none" stroke="url(#vfG)" stroke-width="8" stroke-linecap="round"/><rect x="18" y="42" width="60" height="44" rx="11" fill="url(#vfL)"/><circle cx="48" cy="60" r="6.500" fill="#161d12"/><rect x="45" y="62" width="6" height="14" rx="3" fill="#161d12"/>',
+ "eye": '<path d="M6 48c10-18 24-27 42-27s32 9 42 27c-10 18-24 27-42 27S16 66 6 48z" fill="url(#vfD)" stroke="url(#vfL)" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="48" r="15" fill="url(#vfL)"/><circle cx="48" cy="48" r="6.500" fill="#10140e"/>',
+ "pulse": '<rect x="8" y="14" width="80" height="62" rx="12" fill="url(#vfD)" stroke="url(#vfG)" stroke-width="4"/><path d="M16 48h18l8-20 12 38 8-18h18" fill="none" stroke="#c9ff2f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="80" width="36" height="6" rx="3" fill="url(#vfG)"/>',
+ "award": '<path d="M30 54L22 88l26-10 26 10-8-34" fill="url(#vfD)" stroke="url(#vfL)" stroke-width="4" stroke-linejoin="round"/><circle cx="48" cy="36" r="26" fill="url(#vfL)"/><circle cx="48" cy="36" r="18" fill="none" stroke="#10140e" stroke-width="3.500"/><path d="M38 36l7 7 13-14" fill="none" stroke="#10140e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'})
+_VORDER = ["shield", "list", "timer", "local", "chart", "layers"]
+
+def vf_value(c, A, ctx):
+    page, lang = ctx
+    P = _vp(c)["value"]
+    it = "".join(f'<li><svg class="vfv-ic" aria-hidden="true" focusable="false" viewBox="0 0 96 96">{_VART[_VORDER[i]]}</svg><div class="vfv-tx"><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for i, x in enumerate(P["items"]))
+    return (f'<section class="a-sec vfv" id="value" aria-labelledby="h-vva"><div class="wrap">{_VG}<div class="vfv-head"><span class="vfh-pill">{_vi("star","vfh-pi")}<span>{esc(P["eyebrow"])}</span></span>'
+            f'<h2 class="vfv-h2" id="h-vva">{em(P["title"])}</h2><p class="vfv-lead">{esc(P["lead"])}</p></div><ul class="vfv-grid">{it}</ul>'
+            f'<div class="vfv-open"><a class="btn primary vfv-btn" href="#myapp"><span>{esc(P["cta"]["btn"])}</span>{ai("arrow","ai vfh-arr")}</a></div></div></section>')
+
+_DROWS = [("#ORD-4587", 0, "12,500", "ok", 1), ("#ORD-4586", 1, "7,900", "wait", 2), ("#ORD-4585", 2, "9,500", "bad", 3)]
+def vf_dash(c, A):
+    P = _vp(c)["dash"]; U = P["phone"]
+    rows = ""
+    for oid, mi, amt, st, si in _DROWS:
+        ico = ["phone", "card", "mail"][mi]
+        mark = {"ok": "tick", "wait": "info", "bad": "x"}[st]
+        rows += (f'<div class="vfd-row"><span class="vfd-id">{oid}</span><span class="vfd-m">{_vi(ico)}{esc(U["methods"][mi])}</span>'
+                 f'<span class="vfd-amt">{amt} DZD</span><span class="vfd-st s-{st}">{esc(U["status"][si - 1])}{_vi(mark)}</span>{_vi("chevl","vfd-ch")}</div>')
+    nav = "".join(f'<span class="{"on" if i == 1 else ""}">{ico}<em>{esc(U["nav"][i if i < 2 else i - 1])}</em></span>' if i != 2 else '<span class="vfd-plus">' + _vi("plus") + '</span>'
+                  for i, ico in enumerate([ai("home"), ai("cube"), "", _vi("bars"), _vi("gear")]))
+    phone = (f'<div class="vfd-phone" aria-hidden="true"><div class="vfd-scr"><div class="vfd-sb"><span>10:24</span><i></i><span>5G</span></div>'
+             f'<div class="vfd-hd"><span class="vfd-lg">{ai("shield")}<b>SABYOR <u>Verify</u></b></span><span class="vfd-bell">{_vi("bell")}</span></div>'
+             f'<div class="vfd-tabs"><span class="on">{ai("cube")}{esc(U["tabs"][0])}</span><span>{_vi("bars")}{esc(U["tabs"][1])}</span></div>{rows}<div class="vfd-nav">{nav}</div></div></div>')
+    chips = "".join(f'<li>{ai(ic) if ic in ("shield", "layers", "bolt") else _vi(ic)}<span>{esc(t)}</span></li>' for ic, t in zip(["shield", "layers", "bolt", "bars"], P["chips"]))
+    lines = ('<svg class="vfd-lines" aria-hidden="true" viewBox="0 0 100 102" preserveAspectRatio="none"><g fill="none" stroke="#c9ff2f" stroke-width=".5" stroke-linecap="round">'
+             '<path d="M25 24C28 24 27 30 30 30"/><path d="M75 24C72 24 73 30 70 30"/><path d="M25 56C28 56 27 50 30 50"/><path d="M75 56C72 56 73 50 70 50"/></g></svg>')
+    return (f'<section class="a-sec vfd" id="dashboard" aria-labelledby="h-vdb"><div class="wrap"><div class="vfv-head"><span class="vfh-pill vfh-ph">{_vi("bars","vfh-pi")}<span>{esc(P["eyebrow"])}</span></span>'
+            f'<h2 class="vfv-h2 vfm-h2" id="h-vdb">{em(P["title"])}</h2><p class="vfv-lead">{esc(P["lead"])}</p></div>'
+            f'<div class="vfd-stage"><span class="vfd-disc"></span><span class="vfd-ring"></span>{lines}{phone}<ul class="vfd-chips">{chips}</ul></div>'
+            f'<p class="vfd-cap">{esc(P["cap"])}</p><div class="vfv-open"><a class="btn primary vfv-btn" href="#myapp"><span>{esc(P["btn"])}</span>{ai("arrow","ai vfh-arr")}</a></div></div></section>')
+
+def vf_trust(c, A):
+    P = _vp(c)["trust"]
+    it = "".join(f'<li><svg class="vfv-ic" aria-hidden="true" focusable="false" viewBox="0 0 96 96">{_VART[k]}</svg><div class="vfv-tx"><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for k, x in zip(["lock", "eye", "pulse", "award"], P["items"]))
+    return (f'<section class="a-sec vfv vft" id="trust" aria-labelledby="h-vtr"><div class="wrap"><div class="vfv-head"><span class="vfh-pill vfh-ph">{ai("shield","vfh-pi")}<span>{esc(P["eyebrow"])}</span></span>'
+            f'<h2 class="vfv-h2 vfm-h2" id="h-vtr">{em(P["title"])}</h2><p class="vfv-lead">{esc(P["lead"])}</p></div><ul class="vfv-grid">{it}</ul>'
+            f'<div class="vfv-open"><a class="btn primary vfv-btn" href="#myapp"><span>{esc(P["btn"])}</span>{ai("arrow","ai vfh-arr")}</a></div></div></section>')
+
+def vf_results(c, A):
+    return _vf_cards(c, "results", "results", "h-vrs")
 
 def vf_limits(c, A):
     P = _vp(c)["limits"]
-    it = "".join(f'<li>{ai("clock")}<span><b>{esc(x["t"])}</b>{esc(x["d"])}</span></li>' for x in P["points"])
-    return f'<section class="a-sec alt" id="limits" aria-labelledby="h-vlm"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], P["lead"], "h-vlm")}<div class="a-list soon"><ul>{it}</ul></div></div></section>'
+    pts = list(P["points"]) + [{"t": _vp(c)["ccp"]["chip"], "d": _vp(c)["ccp"]["st"]}]            # الوصول المبكر وحالة CCP من مفتاح واحد
+    it = "".join(f'<li>{ai("clock")}<span><b>{esc(x["t"])}</b>{esc(x["d"])}</span></li>' for x in pts)
+    return f'<section class="a-sec" id="limits" aria-labelledby="h-vlm"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], P["lead"], "h-vlm")}<div class="a-list soon"><ul>{it}</ul></div></div></section>'
 
-def vf_faq(c, A):
-    P = _vp(c)["faq"]
-    it = "".join(f'<details class="a-q"><summary>{esc(q["q"])}{ai("chev","chev")}</summary><p>{esc(q["a"])}</p></details>' for q in P["items"])
-    return f'<section class="a-sec" id="faq" aria-labelledby="h-vfq"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], "", "h-vfq")}<div class="a-faq">{it}</div></div></section>'
+_FIC = ["layers", "card", "mail", "shield", "bell", "rocket"]
+_FART = ('<svg class="vff-art" aria-hidden="true" focusable="false" viewBox="0 0 150 130"><defs><linearGradient id="vfb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e04a" stop-opacity=".95"/><stop offset="1" stop-color="#2f7a1e" stop-opacity=".95"/></linearGradient></defs>'
+         '<ellipse cx="75" cy="112" rx="64" ry="12" fill="#070906" stroke="rgba(255,255,255,.1)"/><ellipse cx="75" cy="108" rx="48" ry="8" fill="none" stroke="#c9ff2f" stroke-width="3" opacity=".9"/>'
+         '<g stroke="#c9ff2f" stroke-width="3" stroke-linecap="round"><path d="M104 22l8-9M116 34l11-4M92 14l2-10"/></g>'
+         '<path d="M92 46h26a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14h-4l4 14-18-14H92a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14z" fill="url(#vfb)" opacity=".7"/>'
+         '<path d="M28 20h58a18 18 0 0 1 18 18v32a18 18 0 0 1-18 18H58l-22 18 4-18h-12a18 18 0 0 1-18-18V38a18 18 0 0 1 18-18z" fill="url(#vfb)" stroke="#e7ffa6" stroke-opacity=".6" stroke-width="2"/>'
+         '<text x="57" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="48" fill="#d9ff4a" stroke="#f3ffc4" stroke-width="1.500">?</text></svg>')
+_FHEAD = ('<svg class="vff-hs" aria-hidden="true" focusable="false" viewBox="0 0 150 130"><ellipse cx="75" cy="114" rx="62" ry="11" fill="#12170d" stroke="rgba(255,255,255,.25)"/><ellipse cx="75" cy="110" rx="46" ry="7" fill="none" stroke="#e7ff7a" stroke-width="3"/>'
+          '<path d="M30 74V62a45 45 0 0 1 90 0v12" fill="none" stroke="#f1f3ee" stroke-width="8" stroke-linecap="round"/><rect x="18" y="62" width="20" height="36" rx="10" fill="#1c2118" stroke="#f1f3ee" stroke-width="3"/><rect x="112" y="62" width="20" height="36" rx="10" fill="#1c2118" stroke="#f1f3ee" stroke-width="3"/>'
+          '<path d="M122 96c0 12-14 16-32 16" fill="none" stroke="#1c2118" stroke-width="5" stroke-linecap="round"/><rect x="78" y="104" width="14" height="10" rx="5" fill="#1c2118"/>'
+          '<rect x="42" y="42" width="66" height="46" rx="16" fill="url(#vfL)"/><path d="M62 88l-8 14 20-14z" fill="#9fd800"/><g fill="#f4ffd0"><circle cx="60" cy="65" r="4.500"/><circle cx="75" cy="65" r="4.500"/><circle cx="90" cy="65" r="4.500"/></g></svg>')
+
+def vf_faq(c, A, ctx):
+    page, lang = ctx
+    V = _vp(c); P = V["faq"]; S = P["support"]; F = V["foot"]
+    it = "".join(f'<details class="a-q vff-q"><summary><span class="vff-ic">{ai(_FIC[i]) if _FIC[i] in ("layers", "shield") else _vi(_FIC[i], "vff-i")}</span><span class="vff-qt">{esc(q["q"])}</span><span class="vff-chev">{ai("chev","chev")}</span></summary><p>{esc(q["a"])}</p></details>' for i, q in enumerate(P["items"]))
+    foot = "".join(f'<li>{ai(ic) if ic == "shield" else _vi(ic, "vff-fi")}<span>{esc(t)}</span></li>' for ic, t in zip(["headset", "bolt", "shield"], F["items"]))
+    return (f'<section class="a-sec vff" id="faq" aria-labelledby="h-vfq"><div class="wrap"><div class="vff-head"><div class="vff-ht"><span class="vfh-pill vfh-ph">{ai("help","vfh-pi")}<span>{esc(P["eyebrow"])}</span></span>'
+            f'<h2 class="vfv-h2 vfm-h2" id="h-vfq">{em(P["title"])}</h2><p class="vfv-lead">{esc(P["lead"])}</p></div>{_FART}</div><div class="vff-list">{it}</div>'
+            f'<div class="vff-help"><div class="vff-hx"><h3>{esc(S["title"])}</h3><p>{esc(S["text"])}</p><a class="vff-hb" href="#myapp"><span>{esc(S["btn"])}</span>{ai("arrow","ai vfh-arr")}</a>'
+            f'<a class="vff-wa" href="{esc(_wa(V["cta"]["waMsg"]))}" target="_blank" rel="noopener noreferrer">{esc(S["wa"])}</a></div><i class="vff-sep" aria-hidden="true"></i>{_FHEAD}</div>'
+            f'<div class="vff-foot"><span class="vff-brand">{brand_img(A)}</span><ul>{foot}</ul></div></div></section>')
 
 def vf_cta(c, A, ctx):
     page, lang = ctx
@@ -343,9 +463,9 @@ def acc_main(c, A, ctx):
 APPS_SECTIONS = {"apps_hero": s_hero, "apps_cats": s_cats, "apps_featured": s_featured, "apps_how": s_how, "apps_cta": s_cta,
                  "scout_hero": sc_hero, "scout_problem": sc_problem, "scout_how": sc_how, "scout_features": sc_features, "scout_shots": sc_shots,
                  "scout_use": sc_use, "scout_access": sc_access, "scout_faq": sc_faq, "scout_cta": sc_cta, "apps_account": acc_main,
-                 "verify_hero": vf_hero, "verify_app": vf_app, "verify_how": vf_how, "verify_methods": vf_methods, "verify_protect": vf_protect,
+                 "verify_hero": vf_hero, "verify_app": vf_app, "verify_methods": vf_methods, "verify_value": vf_value, "verify_dash": vf_dash, "verify_trust": vf_trust, "verify_results": vf_results,
                  "verify_limits": vf_limits, "verify_faq": vf_faq, "verify_cta": vf_cta}
-CTX = {"apps_featured", "scout_hero", "scout_cta", "apps_account", "verify_hero", "verify_app", "verify_cta"}
+CTX = {"verify_faq", "apps_featured", "scout_hero", "scout_cta", "apps_account", "verify_hero", "verify_app", "verify_value", "verify_cta"}
 
 def validate():
     """اتساق الكتالوج مع النصوص (3 لغات) والصفحات: يُستدعى من الاختبار."""

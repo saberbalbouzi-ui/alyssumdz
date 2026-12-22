@@ -19,6 +19,7 @@ const handle = makeHandler({
   verifyUser: async (token: string) => { const r = await fetch(URL_ + "/auth/v1/user", { headers: { apikey: ANON, Authorization: "Bearer " + token } }); if (!r.ok) return null; const u = await r.json().catch(() => null); return u && u.id ? { id: String(u.id), email: u.email } : null; },
   loadMap: async (uid: string) => { const r = await sb(`scout_tenants?user_id=eq.${encodeURIComponent(uid)}&select=tenant_id,key_enc`); const a = r.ok ? await r.json() : []; return a[0] ?? null; },
   saveMap: async (uid: string, rec: { tenant_id: number; key_enc: string }) => { const r = await sb("scout_tenants", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ user_id: uid, ...rec }) }); return r.status === 201; },
+  setKey: async (uid: string, key_enc: string) => { const r = await sb(`scout_tenants?user_id=eq.${encodeURIComponent(uid)}&key_enc=eq.`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ key_enc }) }); const a = r.ok ? await r.json().catch(() => []) : []; return Array.isArray(a) && a.length === 1; },
   admin: (m: string, p: string, b: unknown) => pf(m, p, undefined, b, ADMIN),
   call: (m: string, p: string, q: Record<string, string> | undefined, b: unknown, key: string, idem: string) => pf(m, p, q, b, key, idem),
 });

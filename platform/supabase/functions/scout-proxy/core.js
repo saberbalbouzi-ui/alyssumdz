@@ -43,6 +43,7 @@ export async function openKey(secret, sealed) {
  * deps: {
  *   secret, verifyUser(token) -> {id,email}|null,
  *   loadMap(userId) -> {tenant_id,key_enc}|null, saveMap(userId,{tenant_id,key_enc}) -> bool (false إن سبقه طلب آخر),
+ *   setKey(userId, key_enc) -> bool (يحدّث صفّاً key_enc فيه فارغ فقط؛ false إن سبقه طلب آخر),
  *   admin(method,path,body) -> {status,data}, call(method,path,query,body,key,idem) -> {status,data}
  * }
  */
@@ -59,8 +60,19 @@ export function makeHandler(deps) {
     if (!(await deps.saveMap(user.id, rec))) { const m = await deps.loadMap(user.id); if (m) return m; throw Object.assign(new Error("provision_failed"), { code: "provision_failed" }); }
     return rec;
   }
+  /* مستأجر أنشأه وسيط SABYOR Apps (Verify) قبل أي استعمال لـScout: صفّ بلا مفتاح Scout (key_enc فارغ) ← نُصدر مفتاح Scout على المستأجر نفسه (رصيد مركزي واحد) */
+  async function mintKey(user, rec) {
+    const k = await deps.admin("POST", `/admin/tenants/${rec.tenant_id}/keys`, { scopes: SCOPES, label: "sabyor:" + user.id.slice(0, 8) });
+    const key = k.data && (k.data.key ?? k.data.data?.key);
+    if (!(k.status >= 200 && k.status < 300) || !key) throw Object.assign(new Error("provision_failed"), { code: "provision_failed" });
+    const next = { tenant_id: rec.tenant_id, key_enc: await sealKey(deps.secret, key) };
+    if (deps.setKey && (await deps.setKey(user.id, next.key_enc))) return next;
+    const again = await deps.loadMap(user.id);                      // سبقه طلب آخر: نستعمل ما حفظه
+    if (again && again.key_enc) return again;
+    throw Object.assign(new Error("provision_failed"), { code: "provision_failed" });
+  }
   const ensure = (user) => {
-    if (!inflight.has(user.id)) inflight.set(user.id, (async () => (await deps.loadMap(user.id)) || (await provision(user)))().finally(() => inflight.delete(user.id)));
+    if (!inflight.has(user.id)) inflight.set(user.id, (async () => { const m = await deps.loadMap(user.id); if (m && m.key_enc) return m; if (m) return mintKey(user, m); return provision(user); })().finally(() => inflight.delete(user.id)));
     return inflight.get(user.id);
   };
   return async function handle({ method, headers, body }) {

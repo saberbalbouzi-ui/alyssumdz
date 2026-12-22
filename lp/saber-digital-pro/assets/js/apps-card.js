@@ -1,6 +1,6 @@
 /* Sabyor — بطاقة تطبيق SABYOR Verify داخل SABYOR Apps (صفحتا /apps/ و/apps/sabyor-verify/).
    - الجلسة من portal-auth.js (window.SabyorAuth: المفتاح sabyor_session وتجديده وقفل التبويبات)؛ لا نسخة ثانية من منطق الجلسة هنا.
-   - البيانات من وسيط المنصة الحالي: POST <api>/functions/v1/platform-proxy {method,path,body,idempotencyKey} ← {ok,status,data}.
+   - البيانات من وسيط تجار SABYOR المستقل (sabyor-apps-proxy: مستأجر لكل تاجر، لا is_admin): POST <api>/functions/v1/sabyor-apps-proxy {method,path,body,idempotencyKey} ← {ok,status,data}.
      المسارات الثلاثة فقط: GET /v1/verify/app · POST /v1/verify/launch · POST /v1/verify/checkout.
    - الاشتراك والرصيد من النظام المركزي فقط: لا محفظة ولا نظام اشتراك موازٍ، ولا يُخزَّن شيء من بياناته هنا (مفتاح Idempotency مؤقت في sessionStorage فقط).
    - كل نص بـtextContent (لا innerHTML ببيانات الخادم)؛ الروابط https أو http://localhost فقط؛ كل نصوص الواجهة من JSON مدمج وقت البناء (appcard-i18n) بلا ترجمة وقت التشغيل.
@@ -50,7 +50,7 @@
     return A.session().then(function (s) {
       if (!s) return { kind: "signedout" };
       var b = { method: method, path: path }; if (body) b.body = body; if (idem) b.idempotencyKey = idem;
-      return fetch(A.api + "/functions/v1/platform-proxy", {
+      return fetch(A.api + "/functions/v1/sabyor-apps-proxy", {
         method: "POST", headers: { "apikey": A.meta("sabyor-key"), "Authorization": "Bearer " + s.access_token, "Content-Type": "application/json" },
         body: JSON.stringify(b), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer"
       }).then(function (r) {

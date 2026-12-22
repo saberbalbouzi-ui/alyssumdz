@@ -77,7 +77,8 @@ jobs:
           node --no-warnings platform/gateway/test/gateway.test.mjs
           node --no-warnings platform/gateway/test/carriers.parity.test.mjs
           node scripts/test-shipagg.js
-          for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz migrations sourcing scout-deals scout-ws scout-proxy packs packs-purchase staged-modules packs-package migrate-core verify-e2e scout-credits; do node --no-warnings platform/api/test/$t.test.mjs; done
+          for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz migrations sourcing scout-deals scout-ws scout-proxy sabyor-apps-proxy packs packs-purchase staged-modules packs-package migrate-core verify-e2e scout-credits; do node --no-warnings platform/api/test/$t.test.mjs; done
+          node --no-warnings platform/api/test/verify-vision.test.mjs
           node --no-warnings platform/verify/test/run-all.mjs
   isolation-guards:
     # حراسات المنصة (Production/Local): وظيفة مستقلة لا تعتمد على نجاح domain/ui ولا يحجبها إخفاقهما؛ كل حارس خطوة منفصلة تعمل ولو فشل سابقها. بلا Beta ولا شبكة ولا أسرار.

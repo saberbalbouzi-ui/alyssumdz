@@ -2,7 +2,7 @@
 منطق مُنتَقَل حرفياً من build.py القديم (P0)؛ الوحيد الجديد: معاملات `page` (مدخل السجل) لبناء المسارات/الروابط بدل ثوابت الصفحة الرئيسية — وتُنتج للصفحة home البايتات نفسها."""
 import html, json, posixpath, re
 
-from .config import HERE, BASE, LANGS, NAME, WA, WA_SHOW, EMAIL, content, page_dir, page_url, home_prefix, _json_if_exists
+from .config import HERE, BASE, LANGS, NAME, WA, WA_SHOW, EMAIL, content, page_dir, page_url, home_prefix, rel_to, _json_if_exists
 
 def esc(s): return html.escape(str(s), quote=True)
 def em(s):  return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", esc(s))
@@ -104,10 +104,18 @@ def head(c, lang, ver, page=None):
 <script type="application/ld+json">{jld(c, lang, page)}</script>
 </head>'''
 
+def apps_link(c, lang, page=None, li=False, arrow=False, key="nav"):
+    """رابط SABYOR Apps (/apps/) في الترويسة والقائمة والتذييل: مسار نسبي من rel_to (مركز التطبيقات صفحة واحدة؛ لا كتالوج موازٍ).
+    في صفحات المركز نفسها (apps/…) يحمل aria-current حين تكون الصفحة هي /apps/ نفسها."""
+    href = rel_to(lang, "apps", page)
+    cur = ' aria-current="page"' if page and page.get("id") == "apps" else ""
+    a = f'<a class="nav-apps" href="{href}"{cur}>{esc(c[key]["apps"])}{ic("arrow","arr") if arrow else ""}</a>'
+    return f"<li>{a}</li>" if li else a
+
 def header(c, lang, page=None):
     A, L = rel(lang, page)
     hp = home_prefix(lang, page); logo_href = hp or L[lang]
-    nav = "".join(f'<a href="{hp}#{i["id"]}" data-spy="{i["id"]}">{esc(i["label"])}</a>' for i in c["nav"]["items"])
+    nav = "".join(f'<a href="{hp}#{i["id"]}" data-spy="{i["id"]}">{esc(i["label"])}</a>' for i in c["nav"]["items"]) + apps_link(c, lang, page)
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''<body>
 {SPRITE}
@@ -118,7 +126,7 @@ def header(c, lang, page=None):
 <div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
 </div></header>
-<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{hp}#{i["id"]}">{esc(i["label"])}{ic("arrow","arr")}</a>' for i in c["nav"]["items"])}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
+<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{hp}#{i["id"]}">{esc(i["label"])}{ic("arrow","arr")}</a>' for i in c["nav"]["items"])}{apps_link(c, lang, page, arrow=True)}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
 <main id="main">'''
 
 def sh(n, hid, eyebrow, title, lead=""):
@@ -148,7 +156,7 @@ def footer(c, lang, page=None):
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
 <footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
-<nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
+<nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}{apps_link(c, lang, page, li=True, key="footer")}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
 <div class="ct"><h4>{esc(f["colContact"])}</h4><ul><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span>{esc(f["whatsapp"])} · <bdi dir="ltr">{WA_SHOW}</bdi></span></a></li><li><a href="mailto:{EMAIL}">{ic("mail")}<span><bdi dir="ltr">{EMAIL}</bdi></span></a></li></ul>{social_html}<p class="avail">{esc(f["availability"])}</p></div></div>
 <nav class="fsvc" aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><div class="fgs">{svc}</div></nav>
 <div class="bot"><span>{esc(f["legal"])}</span><a href="#top">{esc(c["ui"]["backToTop"])} ↑</a></div></div></footer>

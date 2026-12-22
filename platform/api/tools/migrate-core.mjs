@@ -22,9 +22,9 @@ export async function migrateOnce({ cf, account, dbName, expectUuid, file, text,
   const q = (sql) => cf("POST", `/accounts/${account}/d1/database/${expectUuid}/query`, { sql });
   const before = rowsOf(await q(SNAP)), byName = new Map(before.map((o) => [o.name, o]));
   /* تعارض نوع الكائن (مثلاً جدول بنفس اسم فهرس مخطَّط) يُكتشف قبل الكتابة */
-  const planned = [...mp.tables.map((n) => [n, "table"]), ...mp.indexes.map((n) => [n, "index"])];
+  const planned = [...mp.tables.map((n) => [n, "table"]), ...mp.indexes.map((n) => [n, "index"]), ...(mp.triggers || []).map((n) => [n, "trigger"])];
   for (const [n, type] of planned) if (byName.has(n) && byName.get(n).type !== type) throw new Error(`guard: الكائن '${n}' موجود بنوع '${byName.get(n).type}' ≠ '${type}' — أُوقف قبل أي كتابة`);
-  log(`ترحيل ${mp.file} · sha256 ${mp.sha256.slice(0, 12)} · ${mp.tables.length} جدول · ${mp.indexes.length} فهرس · القاعدة ${dbName} (${expectUuid}) · ${atomic ? "دفعة ذرّية" : "تسلسلي"}`);
+  log(`ترحيل ${mp.file} · sha256 ${mp.sha256.slice(0, 12)} · ${mp.tables.length} جدول · ${mp.indexes.length} فهرس · ${(mp.triggers || []).length} مُشغِّل · القاعدة ${dbName} (${expectUuid}) · ${atomic ? "دفعة ذرّية" : "تسلسلي"}`);
   let applied = 0;
   try {
     if (atomic) { await cf("POST", `/accounts/${account}/d1/database/${expectUuid}/query`, { batch: mp.statements.map((sql) => ({ sql })) }); applied = mp.statements.length; }

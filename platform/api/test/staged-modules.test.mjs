@@ -32,6 +32,11 @@ ok("الجداول المرحلية الستة + pf_meta + beta = 32 = ما ين
 /* 2) ترحيل منفرد: 0005 = 6 جداول و4 فهارس فقط، ويطابق جداول packs في STAGED */
 const mp = planMigration("0005_product_packs.sql", M5);
 ok("0005 ينشئ جداول pk_* الستة فقط", JSON.stringify([...mp.tables].sort()) === JSON.stringify([...STAGED.packs].sort()) && mp.indexes.length === 4, mp.tables);
+const M7 = readFileSync(new URL("../migrations/0007_verify.sql", import.meta.url), "utf8"), mv = planMigration("0007_verify.sql", M7);
+ok("0007 (SABYOR Verify) ينشئ جداول pv_* الستة + 4 فهارس + مُشغِّلي سجلّ-لا-يُعدَّل فقط", JSON.stringify([...mv.tables].sort()) === JSON.stringify([...STAGED.verify].sort()) && mv.indexes.length === 4 && JSON.stringify(mv.triggers) === JSON.stringify(["pv_fin_no_update", "pv_fin_no_delete"]), mv);
+for (const [t, why] of [["CREATE TABLE IF NOT EXISTS a (id INTEGER);\nCREATE TRIGGER IF NOT EXISTS t1 BEFORE UPDATE ON a BEGIN DELETE FROM a; END;", "مُشغِّل بجسم غير RAISE(ABORT)"], ["CREATE TABLE IF NOT EXISTS a (id INTEGER);\nCREATE TRIGGER IF NOT EXISTS t1 BEFORE UPDATE ON b BEGIN SELECT RAISE(ABORT, 'x'); END;", "مُشغِّل على جدول خارج الترحيل"], ["CREATE TABLE IF NOT EXISTS a (id INTEGER);\nCREATE TRIGGER IF NOT EXISTS t1 AFTER INSERT ON a BEGIN SELECT RAISE(ABORT, 'x'); END;", "مُشغِّل AFTER INSERT"]]) {
+  let rej = false; try { planMigration("0009_x.sql", t); } catch { rej = true; } ok("الترحيل المنفرد يرفض: " + why, rej);
+}
 for (const [f, t, why] of [["0009_x.sql", "DROP TABLE pk_packs;", "حذف"], ["0009_x.sql", "CREATE TABLE IF NOT EXISTS a (id INTEGER);\nALTER TABLE a ADD COLUMN b TEXT;", "تعديل جدول"], ["0009_x.sql", "INSERT INTO pf_meta (k,v,at) VALUES ('a','b','c');", "كتابة بيانات"], ["../evil.sql", "CREATE TABLE IF NOT EXISTS a (id INTEGER);", "اسم بمسار"], ["0009_x.sql", "CREATE INDEX IF NOT EXISTS ix ON other_tbl (id);", "فهرس خارج الترحيل"], ["0009_x.sql", "", "فارغ"]]) {
   let rej = false; try { planMigration(f, t); } catch { rej = true; } ok("الترحيل المنفرد يرفض: " + why, rej);
 }
@@ -51,6 +56,13 @@ const L1 = mkD1((db) => { legacy(db); db.exec(M5); }); const m1b = await modules
 ok("بعد 0005: packs وحدها تُضاف (23 وحدة)", m1b.length === 23 && m1b.includes("packs") && !m1b.some((m) => ["sourcing", "scout-deals", "scout-ws", "laura", "verify"].includes(m)), m1b);
 ok("مسارات packs مسجَّلة وحدها: 401 بلا مفتاح، وأي وحدة مرحلية أخرى غائبة من /health", (await get(env(L1), "/v1/packs"))[0] === 401 && !(await modulesOf(env(L1))).includes("laura"));
 ok("إدارة الحزم تعمل بتوكن الإدارة (200) على القاعدة المرحَّلة بـ0005 فقط", (await get(env(L1), "/admin/packs", "prod-admin-token-0123456789abcdef"))[0] === 200);
+
+/* 4ب) بعد 0007 وحده (SABYOR Verify): verify وحدها تُضاف، ومُشغِّلا سجلّ المال يمنعان التعديل والحذف */
+const LV = mkD1((db) => { legacy(db); db.exec(M7); }); const mv1 = await modulesOf(env(LV));
+ok("بعد 0007: verify وحدها تُضاف (23 وحدة) ولا وحدة مرحلية أخرى", mv1.length === 23 && mv1.includes("verify") && !mv1.some((m) => ["sourcing", "scout-deals", "scout-ws", "packs", "laura"].includes(m)), mv1);
+LV.db.exec("INSERT INTO pv_fin_log (at,tenant_id,order_id,event) VALUES (1,1,'o1','e')");
+let upd = false, del = false; try { LV.db.exec("UPDATE pv_fin_log SET event='x'"); } catch { upd = true; } try { LV.db.exec("DELETE FROM pv_fin_log"); } catch { del = true; }
+ok("pv_fin_log: التعديل والحذف مرفوضان بعد ترحيل 0007", upd && del);
 
 /* 5) فشل مُغلَق: خلل في فحص sqlite_master ← لا وحدات مرحلية والخدمة تعمل */
 const broken = { prepare: (sql) => { if (/sqlite_master/.test(sql)) throw new Error("boom"); return L1.d1.prepare(sql); }, batch: L1.d1.batch };

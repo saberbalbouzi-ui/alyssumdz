@@ -244,3 +244,176 @@
 .ac-ptx strong{font-weight:700;overflow-wrap:anywhere}.ac-ptx span{color:var(--muted);font-size:.88rem;line-height:1.5}
 .ac-price{font:700 1rem/1.3 var(--ff-mono);white-space:nowrap}
 @media(max-width:560px){.ac-plan{grid-template-columns:minmax(0,1fr) auto}.ac-plan .btn{grid-column:1/-1}}
+
+/* ───────── SABYOR Verify: الشاشة الأولى + قسم «لماذا» (حسب نموذج صاحب المنتج) ───────── */
+.vf-hero{position:relative;text-align:center;padding-block:calc(76px + clamp(18px,3vw,36px)) clamp(18px,3vw,36px);overflow:hidden}
+.vf-hero::before,.vf-hero::after{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0}
+.vf-hero::before{width:120vw;max-width:1500px;aspect-ratio:1;inset-inline-start:-72%;top:18%;border:2px solid transparent;border-top-color:rgba(201,255,47,.55);box-shadow:0 -10px 60px -20px rgba(201,255,47,.55);transform:rotate(-14deg);opacity:.55;mask-image:linear-gradient(180deg,#000 0,transparent 30%);-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 30%)}
+.vf-hero::after{width:min(900px,120vw);aspect-ratio:1;inset-inline-end:-62%;top:46%;background:radial-gradient(closest-side,rgba(201,255,47,.2),transparent 70%)}
+.vfh-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.vfh-pill{display:inline-flex;align-items:center;gap:.55rem;max-width:100%;padding:.55rem 1.15rem;border:1.5px solid var(--lime);border-radius:999px;background:rgba(201,255,47,.05);color:var(--text);font:800 .82rem/1.2 var(--ff-body);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 24px -8px rgba(201,255,47,.45)}
+.vfh-pill .vfh-pi{width:22px;height:22px;flex:none;color:var(--lime)}
+.vfh-pill .vfh-i{width:20px;height:20px;color:var(--lime)}
+:lang(ar) .vfh-pill{letter-spacing:.04em}
+.vfh-ph{direction:ltr}
+.vfh-h1{display:flex;flex-direction:column;align-items:center;margin:1.4rem 0 1rem;font:800 clamp(1.7rem,7.6vw,3.6rem)/1.34 var(--ff-display);color:var(--text)}
+.vfh-h1 em{font-style:normal;color:var(--lime);position:relative;display:inline-block}
+.vfh-h1 span:nth-child(2) em::after{content:"";position:absolute;inset-inline:-4%;bottom:-.12em;height:.18em;border-bottom:3px solid var(--lime);border-radius:0 0 60% 60%/0 0 100% 100%;transform:rotate(-1.5deg);filter:drop-shadow(0 0 8px rgba(201,255,47,.6))}
+.vfh-lead{max-width:34rem;margin:0 auto;color:var(--muted);font-size:clamp(1.02rem,3.9vw,1.25rem);line-height:1.75}
+.vfh-cta{display:flex;gap:.75rem;margin-block:1.8rem 0;width:100%;max-width:34rem}
+.vfh-cta .btn{flex:1 1 0;min-width:0;min-height:58px;padding:.6rem .8rem;gap:.5rem;line-height:1.25;text-align:center;font-weight:800;font-size:clamp(.86rem,3.6vw,1.05rem)}
+.vfh-cta .btn svg{width:17px;height:17px}
+.vfh-cta .btn.primary{flex:1.45 1 0}
+.vfh-cta .btn{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.18)}
+.vfh-cta .btn.primary{background:var(--lime);border-color:var(--lime)}
+[dir=rtl] .vfh-cta .vfh-arr{transform:scaleX(-1)}
+[dir=rtl] .vfh-cta .btn:hover .vfh-arr{transform:scaleX(-1) translateX(4px)}
+.vfh-art{margin:clamp(26px,5vw,44px) 0 0;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center}
+.vfh-stage{position:relative;width:100%;aspect-ratio:1/.86;direction:ltr;perspective:1100px}
+.vfh-disc{position:absolute;inset-inline:6%;bottom:2%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#0b0e0a,#050605);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.7)}
+.vfh-ring{position:absolute;border-radius:50%;border:3px solid var(--lime);box-shadow:0 0 18px rgba(201,255,47,.8),inset 0 0 18px rgba(201,255,47,.5)}
+.vfh-ring.r1{inset-inline:10%;bottom:5%;height:15%}
+.vfh-ring.r2{inset-inline:2%;bottom:1%;height:21%;border-width:1px;opacity:.45;box-shadow:0 0 24px rgba(201,255,47,.5)}
+.vfh-sh{position:absolute;width:22%;right:-2%;top:-7%;transform:rotate(9deg);filter:drop-shadow(0 0 24px rgba(201,255,47,.6));z-index:3}
+.vfh-card{position:absolute;inset-inline:4%;top:12%;height:66%;z-index:2;padding:4.2% 4.6% 3.6%;border-radius:clamp(18px,4.6vw,28px);background:linear-gradient(160deg,rgba(40,48,40,.96),rgba(12,15,12,.97));border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(201,255,47,.2),0 30px 60px -18px rgba(0,0,0,.85),0 0 46px -14px rgba(201,255,47,.55),inset 0 1px 0 rgba(255,255,255,.14);transform:rotateY(-13deg) rotateX(5deg) rotateZ(4deg);transform-origin:50% 60%;display:flex;flex-direction:column;justify-content:space-between;color:var(--text)}
+.vfh-top{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.vfh-brand{display:inline-flex;align-items:center;gap:.4rem;font:800 clamp(.8rem,3.9vw,1.3rem)/1 var(--ff-body);white-space:nowrap}
+.vfh-brand b{color:var(--lime)}
+.vfh-brand .vfh-bi{width:1.6em;height:1.6em;color:var(--lime)}
+.vfh-chip{padding:.35em .8em;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--muted);font:700 clamp(.46rem,2.2vw,.72rem)/1 var(--ff-body);letter-spacing:.08em;white-space:nowrap}
+.vfh-mid{display:flex;gap:4%;align-items:center}
+.vfh-scan{position:relative;flex:0 0 36%;aspect-ratio:1;display:grid;place-items:center}
+.vfh-scan i{position:absolute;width:20%;height:20%;border:0 solid var(--lime);filter:drop-shadow(0 0 6px rgba(201,255,47,.8))}
+.vfh-scan .c1{top:0;left:0;border-width:3px 0 0 3px;border-top-left-radius:10px}.vfh-scan .c2{top:0;right:0;border-width:3px 3px 0 0;border-top-right-radius:10px}
+.vfh-scan .c3{bottom:0;left:0;border-width:0 0 3px 3px;border-bottom-left-radius:10px}.vfh-scan .c4{bottom:0;right:0;border-width:0 3px 3px 0;border-bottom-right-radius:10px}
+.vfh-rc{width:62%;height:78%;background:linear-gradient(#f3f4f0,#c9cdc6);border-radius:6px;padding:12% 12% 8%;display:flex;flex-direction:column;gap:7%;color:#3a403a}
+.vfh-rc b{font:800 clamp(.6rem,3vw,1rem)/1 var(--ff-body);text-align:center;letter-spacing:.04em}
+.vfh-rc u{display:block;height:5%;min-height:2px;background:#7d847b;border-radius:2px;text-decoration:none}.vfh-rc u.s{width:60%}
+.vfh-ck{position:absolute;inset-inline-end:2%;bottom:4%;width:38%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#d8ff5a,#86c000);color:#0a0c07;display:grid;place-items:center;box-shadow:0 0 18px rgba(201,255,47,.7)}
+.vfh-ck .vfh-ci{width:58%;height:58%;stroke-width:3.2}
+.vfh-rt{flex:1;display:flex;flex-direction:column;gap:12%;min-width:0}
+.vfh-amt{display:flex;align-items:center;gap:.45rem;padding:.55em .8em;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.vfh-amt .vfh-co{width:1.5em;height:1.5em;color:var(--lime);flex:none}
+.vfh-amt b{font:800 clamp(1rem,5.4vw,1.9rem)/1 var(--ff-body)}
+.vfh-amt small{font:700 clamp(.6rem,3vw,1.05rem)/1 var(--ff-body);color:var(--muted)}
+.vfh-ok{display:flex;align-items:center;gap:.45rem;padding:.55em .7em;border-radius:999px;background:linear-gradient(180deg,rgba(201,255,47,.25),rgba(201,255,47,.1));border:1.5px solid var(--lime);color:var(--lime);font:800 clamp(.58rem,2.9vw,1rem)/1 var(--ff-body);letter-spacing:.03em;white-space:nowrap;box-shadow:0 0 22px -6px rgba(201,255,47,.6)}
+.vfh-ok .vfh-oi{width:1.5em;height:1.5em;padding:.2em;border-radius:50%;background:var(--lime);color:#0a0c07;flex:none}
+.vfh-ms{display:flex;align-items:center;justify-content:space-around;gap:.3rem;padding:.55em .5em;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);font:700 clamp(.62rem,3vw,1rem)/1 var(--ff-body);color:var(--text)}
+.vfh-ms span{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.vfh-ms .vfh-i{width:1.35em;height:1.35em;color:var(--lime)}
+.vfh-ms i{width:1px;height:1.5em;background:rgba(255,255,255,.18)}
+.vfh-cap{margin-top:clamp(16px,3vw,26px);display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.4rem;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font-weight:600;font-size:.95rem}
+.vfh-cap .vfh-ii{width:20px;height:20px;flex:none}
+/* قسم «لماذا» + بطاقة الدعوة */
+.vfv{text-align:center}
+.vfv-defs{position:absolute}
+.vfv-head{display:flex;flex-direction:column;align-items:center;margin-block-end:clamp(26px,4vw,44px)}
+.vfv-head .vfh-pill{text-transform:none;letter-spacing:0;font-size:.95rem}
+.vfv-h2{text-wrap:balance;margin:1.2rem 0 .8rem;font:800 clamp(1.9rem,6.6vw,3.2rem)/1.3 var(--ff-display)}
+.vfv-h2 em{font-style:normal;color:var(--lime)}
+.vfv-lead{max-width:36rem;margin:0 auto;color:var(--muted);font-size:clamp(1rem,3.7vw,1.2rem);line-height:1.8}
+.vfv-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:clamp(10px,1.6vw,18px);text-align:start}
+.vfv-grid li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);padding:clamp(12px,2.4vw,22px) clamp(14px,3vw,26px);border-radius:24px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));transition:border-color .3s,transform .3s}
+.vfv-grid li:hover{border-color:rgba(201,255,47,.4);transform:translateY(-3px)}
+.vfv-ic{width:clamp(72px,21vw,108px);height:auto;aspect-ratio:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.vfv-grid h3{margin:0 0 .3rem;font:800 clamp(1.05rem,4.4vw,1.35rem)/1.35 var(--ff-body)}
+.vfv-grid p{margin:0;color:var(--muted);font-size:clamp(.92rem,3.6vw,1.05rem);line-height:1.7}
+.vfv-open{margin-top:clamp(20px,3vw,34px);display:flex;justify-content:center}
+.vfv-btn{width:100%;max-width:34rem;min-height:64px;font:800 clamp(1.05rem,4.6vw,1.35rem)/1 var(--ff-body)}
+.vfv-grid,.vfv-open{max-width:760px;margin-inline:auto}
+.vfv-open{margin-top:clamp(20px,3vw,34px)}
+@media(prefers-reduced-motion:reduce){.vfv-grid li{transition:none}}
+/* SABYOR Verify: قسم وسائل الدفع (حسب نموذج صاحب المنتج) — رسوم عامة بنص الاسم، بلا تقليد لشعارات الجهات الرسمية */
+.vfm{text-align:center}
+.vfm-h2 em{position:relative;display:inline-block}
+.vfm-h2 em::after{content:"";position:absolute;inset-inline:-3%;bottom:-.1em;height:.16em;border-bottom:3px solid var(--lime);border-radius:0 0 60% 60%/0 0 100% 100%;transform:rotate(-1.5deg);filter:drop-shadow(0 0 8px rgba(201,255,47,.6))}
+.vfm-list{list-style:none;margin:0 auto;padding:0;max-width:760px;display:grid;gap:clamp(10px,1.6vw,18px);text-align:start}
+.vfm-list li{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) 1px auto;align-items:center;gap:clamp(8px,2.4vw,24px);padding:clamp(12px,2.6vw,24px) clamp(12px,3vw,26px);border-radius:26px;border:1px solid rgba(201,255,47,.32);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.vfm-list li::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 130% at 0% 100%,rgba(201,255,47,.3),transparent 65%)}
+[dir=ltr] .vfm-list li::before{background:radial-gradient(70% 130% at 100% 100%,rgba(201,255,47,.3),transparent 65%)}
+.vfm-list li>*{position:relative}
+.vfm-ico{width:clamp(38px,11vw,58px);aspect-ratio:1;display:grid;place-items:center;border-radius:16px;border:1.5px solid rgba(201,255,47,.55);background:rgba(201,255,47,.07);color:var(--lime);align-self:start}
+.vfm-ico .vfm-i{width:56%;height:56%}
+.vfm-tx h3{margin:0 0 .3rem;font:800 clamp(1.15rem,4.8vw,1.5rem)/1.3 var(--ff-body)}
+.vfm-tx p{margin:0;color:var(--muted);font-size:clamp(.92rem,3.7vw,1.08rem);line-height:1.7}
+.vfm-sep{align-self:stretch;background:linear-gradient(180deg,transparent,rgba(201,255,47,.55),transparent)}
+.vfm-art{position:relative;width:clamp(84px,24vw,150px);aspect-ratio:1}
+.vfm-art svg{width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.vfm-ok{position:absolute;inset-inline-end:2%;bottom:6%;width:34%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#d8ff5a,#76b000);color:#0a0c07;display:grid;place-items:center;box-shadow:0 0 16px rgba(201,255,47,.7)}
+.vfm-ok .vfm-oi{width:62%;height:62%;stroke-width:3.2}
+@media(max-width:340px){.vfm-list li{grid-template-columns:auto minmax(0,1fr)}.vfm-sep{display:none}.vfm-art{grid-column:1/-1;justify-self:center;width:120px}}
+/* SABYOR Verify: لوحة التحقق (معاينة توضيحية للواجهة — حسب نموذج صاحب المنتج). بيانات الطلبات في الهاتف توضيحية وتحتها عبارة تصرّح بذلك */
+.vfd{text-align:center}
+.vfd-stage{position:relative;max-width:560px;margin:clamp(8px,2vw,20px) auto 0;aspect-ratio:1/.93}
+.vfd-disc{position:absolute;inset-inline:3%;bottom:0;height:17%;border-radius:50%;background:radial-gradient(closest-side,#0b0e0a,#050605);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.7)}
+.vfd-ring{position:absolute;inset-inline:7%;bottom:3.5%;height:11%;border-radius:50%;border:3px solid var(--lime);box-shadow:0 0 18px rgba(201,255,47,.8),inset 0 0 18px rgba(201,255,47,.5)}
+.vfd-lines{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(201,255,47,.8))}
+.vfd-phone{position:absolute;left:50%;top:0;width:52%;aspect-ratio:1/1.5;transform:translateX(-50%) perspective(900px) rotateY(-9deg) rotateX(3deg) rotateZ(-3deg);border-radius:12% / 10%;padding:2.4%;background:linear-gradient(150deg,#3b463a,#0d100c 40%,#1c231b);box-shadow:0 0 0 1px rgba(201,255,47,.35),0 28px 50px -18px rgba(0,0,0,.9),0 0 50px -12px rgba(201,255,47,.5);z-index:2}
+.vfd-scr{height:100%;border-radius:10% / 8%;background:#0a0d09;padding:4.5% 4.5% 2.5%;display:flex;flex-direction:column;gap:2.2%;overflow:hidden;font-size:clamp(5.2px,1.75vw,10px);line-height:1.25;color:var(--text)}
+.vfd-sb{display:flex;align-items:center;justify-content:space-between;font-size:.85em;color:#cfd5cb}
+.vfd-sb i{width:6%;aspect-ratio:1;border-radius:50%;background:#1b211a}
+.vfd-hd{display:flex;align-items:center;justify-content:space-between}
+.vfd-lg{display:inline-flex;align-items:center;gap:.4em;font-weight:800;font-size:1.25em}
+.vfd-lg svg{width:1.6em;height:1.6em;color:var(--lime)}.vfd-lg u{text-decoration:none;color:var(--lime)}
+.vfd-bell svg{width:1.7em;height:1.7em;color:#cfd5cb}
+.vfd-tabs{display:grid;grid-template-columns:1.2fr 1fr;gap:3%;padding:2.5%;border-radius:999px;background:#151a14;font-weight:700}
+.vfd-tabs span{display:flex;align-items:center;justify-content:center;gap:.4em;padding:.4em 0;border-radius:999px;color:#cfd5cb}
+.vfd-tabs .on{background:var(--lime);color:#0a0c07}
+.vfd-tabs svg{width:1.3em;height:1.3em}
+.vfd-row{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"id amt ch" "m st ch";align-items:center;gap:.35em .6em;padding:.55em .7em;border-radius:.9em;background:#12170f;border:1px solid rgba(255,255,255,.08)}
+.vfd-id,.vfd-amt{direction:ltr;unicode-bidi:isolate}
+.vfd-id{grid-area:id;text-align:start;font-weight:800;color:#e6ebe2}.vfd-m{grid-area:m;display:inline-flex;align-items:center;gap:.4em;color:#cfd5cb}
+.vfd-m svg{width:1.3em;height:1.3em;color:var(--lime)}
+.vfd-amt{grid-area:amt;font-weight:700;white-space:nowrap}
+.vfd-st{grid-area:st;display:inline-flex;align-items:center;justify-content:center;gap:.35em;padding:.35em .8em;border-radius:999px;font-weight:800;white-space:nowrap;border:1px solid transparent}
+.vfd-st svg{width:1.2em;height:1.2em}
+.vfd-st.s-ok{background:#1c6b21;color:#eaffd0;border-color:#59d04a}
+.vfd-st.s-wait{background:#6b4a08;color:#ffd96b;border-color:#e0a920}
+.vfd-st.s-bad{background:#8c1d1d;color:#ffe3e0;border-color:#ee5a52}
+.vfd-ch{grid-area:ch;width:1.4em;height:1.4em;color:#9aa597}
+[dir=ltr] .vfd-ch{transform:scaleX(-1)}
+.vfd-nav{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:.5em .3em 0;border-top:1px solid rgba(255,255,255,.08);color:#9aa597}
+.vfd-nav span{display:flex;flex-direction:column;align-items:center;gap:.25em;font-size:.8em}
+.vfd-nav svg{width:1.7em;height:1.7em}.vfd-nav em{font-style:normal}
+.vfd-nav .on{color:var(--lime)}
+.vfd-nav .vfd-plus{width:2.6em;height:2.6em;border-radius:50%;background:var(--lime);color:#0a0c07;justify-content:center;box-shadow:0 0 16px rgba(201,255,47,.7)}
+.vfd-chips{list-style:none;margin:0;padding:0}
+.vfd-chips li{position:absolute;z-index:3;width:25%;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.55rem .3rem;border-radius:14px;background:rgba(14,18,13,.92);border:1px solid rgba(201,255,47,.3);font-weight:800;font-size:clamp(.8rem,3vw,1.05rem);line-height:1.3;text-align:center}
+.vfd-chips li svg{width:1.7em;height:1.7em;color:var(--lime)}
+.vfd-chips li:nth-child(1){inset-inline-start:0;top:14%}.vfd-chips li:nth-child(2){inset-inline-start:0;top:46%}
+.vfd-chips li:nth-child(3){inset-inline-end:0;top:14%}.vfd-chips li:nth-child(4){inset-inline-end:0;top:46%}
+.vfd-cap{margin:clamp(14px,2.4vw,22px) 0 0;color:var(--faint);font-size:.9rem}
+@media(min-width:760px){.vfd-scr{font-size:10px}}
+/* SABYOR Verify: الأسئلة الشائعة + شريط الدعم + تذييل الهوية (حسب نموذج صاحب المنتج) */
+.vff-head{display:flex;align-items:center;gap:clamp(8px,3vw,28px);max-width:760px;margin:0 auto clamp(18px,3vw,30px)}
+.vff-ht{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:start}
+.vff-ht .vfv-h2{font-size:clamp(1.5rem,6.2vw,2.6rem);margin:1rem 0 .6rem}
+.vff-ht .vfv-lead{margin:0;font-size:clamp(.9rem,3.5vw,1.1rem);line-height:1.8}
+.vff-art{flex:0 0 clamp(96px,32vw,210px);width:clamp(96px,32vw,210px);height:auto;filter:drop-shadow(0 0 22px rgba(201,255,47,.35))}
+.vff-list{max-width:760px;margin:0 auto;display:grid;gap:clamp(8px,1.4vw,14px)}
+.vff-q{padding:0 clamp(10px,2vw,16px);border:1.5px solid rgba(201,255,47,.3);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.vff-q[open]{border-color:rgba(201,255,47,.6);box-shadow:0 0 28px -12px rgba(201,255,47,.5)}
+.vff-q summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,2.6vw,18px);padding:clamp(10px,2vw,14px) 0;min-height:64px}
+.vff-ic{width:clamp(42px,11vw,56px);aspect-ratio:1;display:grid;place-items:center;border-radius:15px;background:rgba(201,255,47,.08);border:1px solid rgba(201,255,47,.25);color:var(--lime);position:relative}
+.vff-ic svg{width:56%;height:56%}
+.vff-ic::after{content:"";position:absolute;inset-block:-4px;inset-inline-end:calc(-1 * clamp(5px,1.3vw,9px));width:1px;background:rgba(255,255,255,.14)}
+.vff-qt{font:800 clamp(.98rem,4vw,1.3rem)/1.45 var(--ff-body)}
+.vff-chev{width:clamp(34px,9vw,44px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(201,255,47,.08);border:1px solid rgba(201,255,47,.2)}
+.vff-chev .chev{width:55%;height:55%}
+.vff-q p{margin:0;padding:0 .4rem 1.1rem;color:var(--muted);line-height:1.8;font-size:clamp(.95rem,3.7vw,1.08rem)}
+.vff-help{max-width:760px;margin:clamp(18px,3vw,30px) auto 0;display:grid;grid-template-columns:minmax(0,1fr) 1px auto;align-items:center;gap:clamp(10px,3vw,24px);padding:clamp(16px,3vw,28px);border-radius:28px;color:#10140e;background:linear-gradient(135deg,#a8e000,#d6ff4a 55%,#c9ff2f);box-shadow:0 26px 60px -30px rgba(201,255,47,.6)}
+.vff-hx h3{margin:0 0 .3rem;font:800 clamp(1.3rem,5.4vw,2rem)/1.3 var(--ff-display)}
+.vff-hx p{margin:0 0 .9rem;color:rgba(16,20,14,.78);font-weight:600;font-size:clamp(.92rem,3.6vw,1.1rem)}
+.vff-hb{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:56px;padding:.7rem .9rem;white-space:nowrap;border-radius:999px;background:#0c100b;color:var(--text);font:800 clamp(.98rem,4vw,1.2rem)/1 var(--ff-body);text-decoration:none}
+.vff-hb svg{width:20px;height:20px}
+[dir=rtl] .vff-hb .vfh-arr{transform:scaleX(-1)}
+.vff-wa{display:inline-block;margin-top:.6rem;color:#10140e;font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}
+.vff-sep{align-self:stretch;background:rgba(16,20,14,.25)}
+.vff-hs{width:clamp(84px,26vw,190px);height:auto}
+.vff-foot{max-width:760px;margin:clamp(22px,4vw,40px) auto 0;padding-top:clamp(16px,3vw,26px);border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:clamp(10px,3vw,24px)}
+.vff-brand .logo-img{height:clamp(34px,9vw,52px);width:auto}
+.vff-foot ul{list-style:none;margin:0;padding:0;display:flex;gap:clamp(4px,1.6vw,20px)}
+.vff-foot li{display:flex;align-items:center;gap:.5rem;padding-inline-start:clamp(8px,2.4vw,20px);border-inline-start:1px solid rgba(255,255,255,.14);font-weight:800;font-size:clamp(.8rem,3.2vw,1rem);line-height:1.3;max-width:6.5em}
+.vff-foot li svg{width:24px;height:24px;color:var(--lime);flex:none}
+@media(max-width:560px){.vff-help{grid-template-columns:minmax(0,1fr) auto}.vff-sep{display:none}}
+@media(max-width:380px){.vff-foot{flex-direction:column;align-items:center}}

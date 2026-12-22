@@ -49,6 +49,7 @@
         "label": "FAQ"
       }
     ],
+    "apps": "Apps",
     "cta": "Lancer votre projet"
   },
   "hero": {
@@ -523,6 +524,7 @@
   },
   "footer": {
     "tagline": "Contenu SEO, sites web et optimisation pour les entreprises et les marques de tous les marchés, en français, anglais et arabe.",
+    "apps": "Apps",
     "colServices": "Services",
     "colCompany": "Studio",
     "colContact": "Contact",

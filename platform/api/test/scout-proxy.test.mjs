@@ -63,6 +63,15 @@ const post = (h, tok, body) => h({ method: "POST", headers: tok ? { authorizatio
   const r = await post(h1, "tokA", { method: "GET", path: "/v1/wallet" });
   ok("سباق تزويد: يُستعمل سجل الفائز لا مفتاح الخاسر", r.status === 200 && d1.calls.up.at(-1).key === "pk_live_winner", JSON.stringify(r.json));
 }
+{ /* مستأجر أنشأه وسيط Apps (Verify) قبل Scout: صفّ بلا مفتاح Scout ⇒ يُصدر مفتاح على المستأجر نفسه ولا مستأجر ثانٍ */
+  const maps = new Map([["uA", { tenant_id: 77, key_enc: "" }]]), d = mkDeps({ maps, loadMap: async (u) => maps.get(u) ?? null, setKey: async (u, k) => { const r = maps.get(u); if (!r || r.key_enc) return false; r.key_enc = k; return true; } }), h = makeHandler(d);
+  const r = await post(h, "tokA", { method: "GET", path: "/v1/wallet" });
+  ok("صفّ key_enc فارغ: يُصدَر مفتاح Scout على المستأجر القائم (لا إنشاء مستأجر)", r.status === 200 && d.calls.admin.length === 1 && d.calls.admin[0][1] === "/admin/tenants/77/keys" && maps.get("uA").tenant_id === 77 && maps.get("uA").key_enc.includes("."));
+  const rs = await Promise.all(Array.from({ length: 8 }, () => post(h, "tokA", { method: "GET", path: "/v1/packs" })));
+  ok("الطلبات التالية لا تصدر مفتاحاً جديداً", rs.every((x) => x.status === 200) && d.calls.admin.length === 1);
+  const maps2 = new Map([["uA", { tenant_id: 5, key_enc: "" }]]), d2 = mkDeps({ maps: maps2, loadMap: async (u) => maps2.get(u) ?? null, setKey: async () => false }), r2 = await post(makeHandler(d2), "tokA", { method: "GET", path: "/v1/wallet" });
+  ok("خسارة سباق setKey بلا مفتاح محفوظ ⇒ 502 لا 500", r2.status === 502 && r2.json.error === "provision_failed");
+}
 { /* فشل التزويد والمنصة */
   const h = makeHandler(mkDeps({ admin: async () => ({ status: 500, data: {} }) }));
   const r = await post(h, "tokA", { method: "GET", path: "/v1/wallet" });
