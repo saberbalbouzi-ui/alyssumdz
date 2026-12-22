@@ -54,6 +54,21 @@ export function decideForensic(i) {
   for (const inc of i.structure?.inconsistencies ?? []) { const key = "structure_" + inc.kind, both = hasVision ? inc.fields.every((f) => (i.cross.fields[f] ?? "agree") !== "disagree") && (i.cross.agree.length > 0) : prior.has(key); if (both) add("REJECTED_TAMPERING", key); else add("RECAPTURE_REQUIRED", key + "_unconfirmed", { persist: key }); }
   c("structure", (i.structure?.inconsistencies ?? []).length === 0, { template: i.structure?.template ?? false, score: i.structure?.score ?? null });
 
+  // ── 2ب) الإثبات الحي: ثلاثة إطارات من جلسة كاميرا واحدة. اسم الجهاز إشارة مخاطر لا يرفض وحده؛ يُجمع مع ثبات الإطارات فقط ──
+  if (i.live) {
+    const L = i.live, X = L.cross ?? {}, virt = L.device?.risk === "virtual_label";
+    c("live_frames", L.frames === 3, { frames: L.frames }); c("live_device", true, { risk: L.device?.risk ?? "unknown" });
+    if (L.frames !== 3) add("RECAPTURE_REQUIRED", "frames_incomplete");
+    c("live_angle_changed", !!X.angle_changed, X.pairs?.["1-2"] ?? null);
+    if (X.static && virt) add("REVIEW_REQUIRED", "live_virtual_camera_static"); else if (!X.angle_changed) add("RECAPTURE_REQUIRED", "angle_not_changed");
+    c("live_detail_closer", !!X.detail_closer, X.pairs?.["1-3"] ?? null); if (!X.detail_closer) add("RECAPTURE_REQUIRED", "detail_not_closer");
+    c("live_same_document", X.same_document !== false, X.same_document == null ? "unknown" : null);
+    if (X.same_document === false) add(prior.has("frames_unrelated") ? "REVIEW_REQUIRED" : "RECAPTURE_REQUIRED", "frames_unrelated", { persist: "frames_unrelated" });
+    c("live_field_conflicts", !(X.conflicts?.length), X.conflicts ?? []);
+    if (X.conflicts?.length) add(prior.has("frames_field_conflict") ? "REVIEW_REQUIRED" : "RECAPTURE_REQUIRED", "frames_field_conflict", { persist: "frames_field_conflict" });
+    c("live_code_frames", (L.code_frames ?? []).length > 0, L.code_frames ?? []);
+    if (i.codeMatch.level === "exact" && !(L.code_frames ?? []).some((n) => n === 1 || n === 3)) add("RECAPTURE_REQUIRED", "code_frame_mismatch");
+  }
   if (i.structure?.kind === "withdrawal") add("RECAPTURE_REQUIRED", "receipt_type_not_deposit");
   // ── 3) الطرف الثالث: اسم المودع = اسم صاحب الطلب، تطابقاً شكلياً صارماً ──
   const p = i.parsed;

@@ -42,6 +42,6 @@ export const SYSTEM_DEFAULTS = Object.freeze({
   proof_window_min: 15, ccp_window_hours: 24, late_grace_min: 30, transfer_skew_min: 3, transfer_max_age_min: 60,
   max_proof_attempts: 3, challenge_max_attempts: 2, otp_ttl_min: 5, otp_max_attempts: 5,
   settle_window_min: 180, eccp_sender_patterns: ["ECCP", "AlgeriePoste", "Algérie Poste", "CCP"], eccp_body_hints: ["crédit", "credit", "versement", "دائن", "إيداع"],
-  min_masked_digits: 12, ocr_min_confidence: 0.6, ccp_require_visual: true, max_image_bytes: 3_000_000, retention_days: { proof_excerpt: 30, buyer_obs: 30, mail_orphans: 14, images: 90, images_open_max: 180 },
+  min_masked_digits: 12, ocr_min_confidence: 0.6, ccp_require_visual: true, max_image_bytes: 3_000_000, ccp_live_required: true, ccp_code_ttl_s: 300, ccp_upload_grace_s: 180, ccp_frame_min_gap_ms: 1200, ccp_live_max_sessions: 5, ccp_live_vision_frames: [1, 3], retention_days: { proof_excerpt: 30, buyer_obs: 30, mail_orphans: 14, images: 90, images_open_max: 180 },
 });
 export async function sys(ctx, k) { const v = await ctx.setting("sys:" + k, undefined); return v === undefined ? SYSTEM_DEFAULTS[k] : v; }

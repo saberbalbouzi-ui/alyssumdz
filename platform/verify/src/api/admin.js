@@ -6,7 +6,7 @@ import { merchantView, loadOrder } from "../core/orders.js";
 import { resolveReview } from "../core/review.js";
 
 const SETTABLE_SYS = { trusted_sender_domains: (v) => (Array.isArray(v) ? v.map((x) => String(x).toLowerCase().trim()).filter((x) => /^[a-z0-9.-]{3,100}$/.test(x)).slice(0, 30) : null),
-  accept_upstream_auth: (v) => !!v, upstream_authserv_id: (v) => String(v ?? "").slice(0, 100), proof_window_min: (v) => clampInt(v, 15, 5, 120), ccp_window_hours: (v) => clampInt(v, 24, 1, 168), late_grace_min: (v) => clampInt(v, 30, 0, 240),
+  accept_upstream_auth: (v) => !!v, upstream_authserv_id: (v) => String(v ?? "").slice(0, 100), proof_window_min: (v) => clampInt(v, 15, 5, 120), ccp_window_hours: (v) => clampInt(v, 24, 1, 168), ccp_live_required: (v) => !!v, ccp_code_ttl_s: (v) => clampInt(v, 300, 120, 900), ccp_live_max_sessions: (v) => clampInt(v, 5, 1, 20), late_grace_min: (v) => clampInt(v, 30, 0, 240),
   transfer_skew_min: (v) => clampInt(v, 3, 0, 30), transfer_max_age_min: (v) => clampInt(v, 60, 5, 1440), max_proof_attempts: (v) => clampInt(v, 3, 1, 10), challenge_max_attempts: (v) => clampInt(v, 2, 1, 3),
   settle_window_min: (v) => clampInt(v, 180, 10, 2880), eccp_sender_patterns: (v) => (Array.isArray(v) ? v.map((x) => sanitizeText(x, 40)).filter(Boolean).slice(0, 20) : null), eccp_body_hints: (v) => (Array.isArray(v) ? v.map((x) => sanitizeText(x, 40)).filter(Boolean).slice(0, 30) : null),
   min_masked_digits: (v) => clampInt(v, 12, 8, 20), ocr_min_confidence: (v) => Math.min(1, Math.max(0.3, +v || 0.6)), ccp_require_visual: (v) => !!v, otp_ttl_min: (v) => clampInt(v, 5, 1, 30), otp_max_attempts: (v) => clampInt(v, 5, 3, 10),

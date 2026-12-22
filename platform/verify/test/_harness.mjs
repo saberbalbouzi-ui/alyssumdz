@@ -23,7 +23,7 @@ export function makeD1() {
 }
 export const ENV = { ENVIRONMENT: "test", DEPLOYMENT: "standalone", PUBLIC_URL: "https://verify.test", MAIL_DOMAIN: "mail.verify.test", HASH_KEY: "h".repeat(40), SEAL_KEY: "s".repeat(40), SSO_SECRET: "sso-secret-0123456789abcdef0123456789", BOOTSTRAP_TOKEN: "bootstrap-token-0123456789", TURNSTILE_SECRET: "", GOOGLE_CLIENT_ID: "" };
 
-export async function makeEnv({ env = {}, trustedDomains = ["baridimob.test"], dnsMap = {} } = {}) {
+export async function makeEnv({ env = {}, trustedDomains = ["baridimob.test"], dnsMap = {}, live = false } = {}) {
   const dbx = makeD1(), clock = { t: T0 }, fetchLog = [];
   const fake = { handler: null, calls: fetchLog };
   const fetchFn = async (url, init = {}) => { fetchLog.push({ url, init }); const r = fake.handler ? await fake.handler(url, init) : [200, "{}"]; return { status: r[0], headers: { get: () => null }, text: async () => (typeof r[1] === "string" ? r[1] : JSON.stringify(r[1])), json: async () => (typeof r[1] === "string" ? JSON.parse(r[1]) : r[1]) }; };
@@ -31,6 +31,7 @@ export async function makeEnv({ env = {}, trustedDomains = ["baridimob.test"], d
   const store = new Map(), otpSent = [];
   const ctx = createCtx({ d1: dbx.d1, env: { ...ENV, ...env }, clock: () => clock.t, fetchFn, dns, store: { put: async (k, v) => store.set(k, v), get: async (k) => store.get(k) ?? null, delete: async (k) => store.delete(k) }, otp: { send: async (phone, code) => { otpSent.push({ phone, code }); return true; } } });
   await ctx.setSetting("sys:trusted_sender_domains", trustedDomains);
+  await ctx.setSetting("sys:ccp_live_required", !!live);   // الاختبارات القديمة تستعمل رفع الصورة الواحدة؛ اختبارات الإثبات الحي تمرّر live:true
   const app = createApp(ctx);
   async function call(method, path, body = null, { cookie = "", csrf = "", headers = {}, query = {}, ip = "9.9.9.9", rawBody = null } = {}) {
     const h = { ...(cookie ? { cookie } : {}), ...(csrf ? { "x-csrf": csrf } : {}), ...headers };

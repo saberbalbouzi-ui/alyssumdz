@@ -8,18 +8,19 @@ import { verifyTurnstile, verifyGoogleIdToken } from "../antiscam/external.js";
 import { scoreRisk, otpRequired, riskListHit, observe, gatherSignals } from "../antiscam/risk.js";
 import { currentChallenge, answerChallenge } from "../antiscam/challenge.js";
 import { sendOtp, verifyOtp, resendTarget } from "../antiscam/otp.js";
-import { processCcpProof } from "../ccp/engine.js";
+import { processCcpProof, publicReasons } from "../ccp/engine.js";
+import { startLive, currentLive, acceptFrame, analyzeLive } from "../ccp/live.js";
 import { DB } from "../lib/db.js";
 
 const PRE = ["CREATED", "IDENTITY_CHECKED", "DEAL_MATCHED"];
 const PUBLIC_REASON = (r) => ({ txid_reused: "proof_already_used", receipt_reused: "proof_already_used", dkim_invalid_for_trusted_domain: "source_unverified" }[r] ?? r ?? null);
 
 /** بيانات الدفع تُبنى هنا فقط وتُسلَّم بعد DEAL_MATCHED واختيار الوسيلة */
-export function payInfo(o) {
+export function payInfo(o, { live = false } = {}) {
   if (!o.method) return null;
   const base = { method: o.method, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), proof_deadline: o.proof_deadline };
   if (o.method === "baridimob") { const r = jsonParse(o.rip_snapshot, {}); return { ...base, rip: r.rip, holder_name: r.holder_name ?? o.holder_name, proof_email: `pay-${o.mail_token}@${process_domain}` }; }
-  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name, code: o.ccp_code, donor_name_expected: o.buyer_name_latin ?? null };
+  const c = jsonParse(o.ccp_snapshot, {}); return { ...base, ccp_number: c.ccp_number, ccp_key: c.ccp_key, holder_name: c.holder_name ?? o.holder_name, code: live ? null : o.ccp_code, live_proof: live, donor_name_expected: o.buyer_name_latin ?? null };
 }
 let process_domain = "";
 /** يحسم اسم صاحب الطلب والإملاء اللاتيني المتوقع على الوصل (Donneur d'ordre). أخطاء 400: name_required | name_invalid | name_mismatch */
@@ -56,7 +57,7 @@ export function buyerRoutes(r, ctx) {
     const showPay = ["PAYMENT_PENDING", "PROOF_RECEIVED", "VERIFYING", "REVIEW_REQUIRED"].includes(o.state);
     return { id: o.id, merchant: { name: jsonParse(m.settings, {}).display_name || m.name }, title: o.title, amount_minor: o.amount_minor, amount_dzd: minorToDzd(o.amount_minor), currency: o.currency, state: o.state, state_reason: PUBLIC_REASON(o.state_reason), methods: jsonParse(o.methods, []),
       steps: { turnstile: { required: turnstile, site_key: turnstile ? ctx.cfg.TURNSTILE_SITE_KEY : null }, google: { required: google, client_id: google ? ctx.cfg.GOOGLE_CLIENT_ID : null }, otp_required: o.risk_level !== "low" ? otpRequired(o.risk_level, mode) : otpRequired("low", mode), phone_done: !!o.buyer_phone_hash, otp_done: !!o.otp_done, challenge_done: !PRE.slice(0, 2).includes(o.state) && o.state !== "CREATED" },
-      expires_at: o.state === "PAYMENT_PENDING" ? o.proof_deadline : o.session_expires_at, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), return_url: ["TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED"].includes(o.state) ? o.return_url : null, buyer_name: o.buyer_name ?? null, buyer_name_latin: o.buyer_name_latin ?? null, pay: showPay ? payInfo(o) : null };
+      expires_at: o.state === "PAYMENT_PENDING" ? o.proof_deadline : o.session_expires_at, proof_level: o.proof_level, assurance: assuranceOf(o.state, o.proof_level), return_url: ["TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED"].includes(o.state) ? o.return_url : null, buyer_name: o.buyer_name ?? null, buyer_name_latin: o.buyer_name_latin ?? null, pay: showPay ? payInfo(o, { live: !!(await sys(ctx, "ccp_live_required")) }) : null };
   };
   const requireState = (o, ...states) => { if (o.state === "EXPIRED") throw new HttpError(410, "expired", "انتهت صلاحية الجلسة"); if (!states.includes(o.state)) throw new HttpError(409, "wrong_state", "الخطوة غير متاحة في الحالة الحالية: " + o.state); };
 
@@ -104,25 +105,37 @@ export function buyerRoutes(r, ctx) {
   r.post("/v1/pay/:token/method", { auth: "public" }, async (req) => {
     const { o } = await load(req), method = String(req.json().method ?? ""), methods = jsonParse(o.methods, []);
     if (!["baridimob", "ccp"].includes(method) || !methods.includes(method)) throw new HttpError(400, "validation_error", "وسيلة دفع غير متاحة");
-    if (o.state === "PAYMENT_PENDING") { if (o.method !== method) throw new HttpError(409, "method_locked", "تم اختيار وسيلة أخرى"); return ok({ ...payInfo(o), state: o.state }); }
+    const liveReq = !!(await sys(ctx, "ccp_live_required"));
+    if (o.state === "PAYMENT_PENDING") { if (o.method !== method) throw new HttpError(409, "method_locked", "تم اختيار وسيلة أخرى"); return ok({ ...payInfo(o, { live: liveReq }), state: o.state }); }
     if (o.state !== "DEAL_MATCHED") throw new HttpError(403, "deal_not_matched", "لا تُكشف بيانات الدفع قبل مطابقة الصفقة");
     // CCP: لا إيداع باسم طرف ثالث ← يجب أن نعرف اسم صاحب الطلب وإملاءه اللاتيني قبل كشف بيانات الدفع
     let nameSet = {}; if (method === "ccp") nameSet = resolveBuyerNames(o, req.json());
     const now = ctx.now(), deadline = method === "baridimob" ? now + (await sys(ctx, "proof_window_min")) * 60 : now + (await sys(ctx, "ccp_window_hours")) * 3600;
     for (let i = 0; i < 6; i++) {
-      const code = method === "ccp" ? `${randString(1, "ACDEFGHJKMNPRSTUVWXY")}-${String(100 + Math.floor(Math.random() * 900))}`.toUpperCase() : null;
-      try { const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline, ccp_code: code, ...nameSet } }); if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); } return ok({ ...payInfo(t.order), state: "PAYMENT_PENDING" }); }
+      const code = method === "ccp" && !liveReq ? `${randString(1, "ACDEFGHJKMNPRSTUVWXY")}-${String(100 + Math.floor(Math.random() * 900))}`.toUpperCase() : null;
+      try { const cur = await loadOrder(ctx, o.id), t = await transition(ctx, cur, "PAYMENT_PENDING", { reason: "payment_details_revealed", source: "buyer", set: { method, pending_at: now, proof_deadline: deadline, ccp_code: code, ...nameSet } }); if (!t.ok) { const f = await loadOrder(ctx, o.id); if (f.state === "PAYMENT_PENDING" && f.method === method) return ok({ ...payInfo(f, { live: liveReq }), state: f.state }); throw new HttpError(409, "conflict", "تعارض؛ أعد المحاولة"); } return ok({ ...payInfo(t.order, { live: liveReq }), state: "PAYMENT_PENDING" }); }
       catch (e) { if (DB.isUnique(e) && method === "ccp") continue; throw e; }
     }
     throw new HttpError(503, "code_unavailable", "تعذر توليد رمز الطلب");
   });
   r.post("/v1/pay/:token/ccp-proof", { auth: "public", raw: true }, async (req) => {
-    const { o } = await load(req); await ctx.limit("ccp:" + o.id, 6, 3600); if (o.method !== "ccp") throw new HttpError(409, "wrong_method", "هذه الجلسة ليست CCP"); requireState(o, "PAYMENT_PENDING");
+    const { o } = await load(req); if (await sys(ctx, "ccp_live_required")) throw new HttpError(409, "live_required", "إثبات CCP يتم بالتصوير الحي المباشر داخل الأداة"); await ctx.limit("ccp:" + o.id, 6, 3600); if (o.method !== "ccp") throw new HttpError(409, "wrong_method", "هذه الجلسة ليست CCP"); requireState(o, "PAYMENT_PENDING");
     const max = await sys(ctx, "max_image_bytes"), u8 = req.bytes; if (!u8.length || u8.length > max) throw new HttpError(413, "image_size", `حجم الصورة غير مقبول (حتى ${Math.floor(max / 1e6)}MB)`);
     const ct = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase(), magicOk = (u8[0] === 0xff && u8[1] === 0xd8) || (u8[0] === 0x89 && u8[1] === 0x50) || (u8[0] === 0x52 && u8[8] === 0x57);
     if (!["image/jpeg", "image/png", "image/webp"].includes(ct) || !magicOk) throw new HttpError(415, "image_type", "صورة JPEG/PNG/WebP فقط");
     if (ctx.now() > o.proof_deadline) throw new HttpError(410, "expired", "انتهت مهلة الدفع");
     const out = await processCcpProof(ctx, o, u8, ct); const fresh = await loadOrder(ctx, o.id); return ok({ state: fresh.state, outcome: out.outcome, reasons: out.reasons?.map(PUBLIC_REASON) ?? [] });
+  });
+  /* ── إثبات CCP الحي: الرمز يُنشأ عند الضغط على «دفعت في البريد ولدي الوصل الآن» فقط، ثم ثلاثة إطارات متتالية ثم تحليل واحد ── */
+  r.post("/v1/pay/:token/ccp/live/start", { auth: "public" }, async (req) => { const { o } = await load(req); return ok(await startLive(ctx, o)); });
+  r.get("/v1/pay/:token/ccp/live", { auth: "public" }, async (req) => { const { o } = await load(req); return ok({ session: await currentLive(ctx, o), state: o.state }); });
+  r.post("/v1/pay/:token/ccp/live/:sid/frame/:idx", { auth: "public", raw: true }, async (req) => {
+    const { o } = await load(req); await ctx.limit("ccpf:" + o.id, 40, 3600);
+    return ok(await acceptFrame(ctx, o, String(req.params.sid), +req.params.idx, req.bytes, { stream: req.headers["x-vf-stream"], device: req.headers["x-vf-device"] ? decodeURIComponent(String(req.headers["x-vf-device"])).slice(0, 160) : "", offset: req.headers["x-vf-offset"], quality: req.headers["x-vf-quality"] ? decodeURIComponent(String(req.headers["x-vf-quality"])).slice(0, 600) : "{}" }));
+  });
+  r.post("/v1/pay/:token/ccp/live/:sid/analyze", { auth: "public" }, async (req) => {
+    const { o } = await load(req); await ctx.limit("ccpa:" + o.id, 12, 3600); const v = await analyzeLive(ctx, o, String(req.params.sid)), fresh = await loadOrder(ctx, o.id);
+    return ok({ session: { ...v, result: v.result ? { ...v.result, reasons: (v.result.reasons ?? []).map(PUBLIC_REASON) } : null }, state: fresh.state });
   });
   r.post("/v1/pay/:token/appeal", { auth: "public" }, async (req) => {
     const { o } = await load(req); await ctx.limit("appeal:" + o.id, 3, 86400); const msg = sanitizeText(req.json().message, 500); if (msg.length < 5) throw new HttpError(400, "validation_error", "اكتب رسالة الاعتراض");

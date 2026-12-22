@@ -76,12 +76,19 @@ export function publicReasons(v, reasons) {
   if (v === "REJECTED_DUPLICATE") return ["receipt_reused"];
   if (v === "REJECTED_THIRD_PARTY") return ["third_party_deposit"];
   if (v === "REVIEW_REQUIRED") return ["pending_review"];
-  if (v === "RECAPTURE_REQUIRED") return [...new Set(reasons.map((r) => (/^(structure_|screen_|forensic_|readers_|image_|screenshot|low_res)/.test(r) ? "recapture_needed" : r.replace(/_unconfirmed$/, ""))))];
+  if (v === "RECAPTURE_REQUIRED") return [...new Set(reasons.map((r) => (/^(structure_|screen_|forensic_|readers_|image_|screenshot|low_res|frames_|live_|code_frame)/.test(r) ? "recapture_needed" : r.replace(/_unconfirmed$/, ""))))];
   return reasons.map((r) => r.replace(/_unconfirmed$/, ""));
 }
 
+/** دمج قراءة Vision لإطارين: حقول الإطار الأول تُملأ فراغاتها من الثالث، وأي حقل مختلف في القراءتين يُسجَّل تعارضاً ويُترك فارغاً (لا يُختار أحدهما) */
+function mergeVision(a, b) {
+  if (!a) return b ?? null; if (!b) return a;
+  const f = { ...a.fields }, conflicts = []; for (const [k, v] of Object.entries(b.fields ?? {})) { if (f[k] == null || f[k] === "") f[k] = v; else if (v != null && v !== "" && String(f[k]) !== String(v) && ["amount_minor", "ccp_number", "op_ref", "date_at", "donor"].includes(k)) { conflicts.push(k); f[k] = null; } }
+  return { fields: f, confidence: Math.min(a.confidence ?? 0.5, b.confidence ?? 0.5), conflicts };
+}
 /** مدخل رفع الوصل (من واجهة المشتري). يعيد { outcome, reasons, state } ويُحدِّث الحالة. */
-export async function processCcpProof(ctx, order, u8, contentType) {
+export async function processCcpProof(ctx, order, u8, contentType, opts = {}) {
+  const live = opts.live ?? null;   // إثبات حي: ثلاثة إطارات من جلسة واحدة (انظر live.js)
   const s = { ocr_min_confidence: await sys(ctx, "ocr_min_confidence"), max_proof_attempts: await sys(ctx, "max_proof_attempts"), require_visual: !!(await sys(ctx, "ccp_require_visual")) };
   const flags = inspectImage(u8), now = ctx.now(), sha = await sha256Hex(u8);
   const merchant = await ctx.db.one("SELECT * FROM vf_merchants WHERE id=?", order.merchant_id), prot = jsonParse(merchant.settings, {}).protection ?? {};
@@ -99,10 +106,23 @@ export async function processCcpProof(ctx, order, u8, contentType) {
   const t2 = await transitionFrom(ctx, order.id, "PROOF_RECEIVED", "VERIFYING", { reason: "forensics", source: "ccp" }); if (!t2.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "PROOF_RECEIVED" };
   // القارئان المستقلان: لا يصحّح أحدهما الآخر؛ النص الأصلي ودرجة الثقة يُحفظان
   let ocr; try { if (!ctx.ocr) throw new Error("ocr_unavailable"); ocr = await ctx.ocr.read(u8, contentType); } catch (e) { ocr = { text: "", confidence: 0, error: String(e.message).slice(0, 60) }; }
+  const frameOcr = [ocr];
+  if (live) for (const k of [1, 2]) { try { frameOcr.push(await ctx.ocr.read(live.bytes[k], "image/jpeg")); } catch (e) { frameOcr.push({ text: "", confidence: 0, error: String(e.message).slice(0, 60) }); } }
+  const frameTexts = frameOcr.map((x) => x.text ?? "");
+  // البيانات تُقرأ من الإطارين الكامل والتفصيل (الإطار المائل ضعيف القراءة)، والرمز يُبحث عنه في الثلاثة
+  if (live) ocr = { ...ocr, text: [frameTexts[0], frameTexts[2]].join("\n"), confidence: Math.max(...frameOcr.map((x) => x.confidence ?? 0)), frames: frameOcr.map((x) => ({ confidence: x.confidence ?? null, chars: (x.text ?? "").length })) };
   const vp = ctx.vision ?? visionAdapter(ctx); let vision = null, visionError = null; if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
-  const key = ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key) await ctx.store.put(key, u8);
-  const fz = analyzeImage(u8), fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});
-  const text = ocr.text ?? "", parsed = parseReceipt(text, { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), structure = analyzeStructure(text, parsed), codeMatch = findOrderCode(text, order.ccp_code ?? "");
+  if (live && vp) { try { vision = mergeVision(vision, await vp.read(live.bytes[2], "image/jpeg")); } catch (e) { visionError = visionError ?? String(e.message).slice(0, 60); } }
+  const key = live ? live.frames[0].image_key : ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key && !live) await ctx.store.put(key, u8);
+  const fz = analyzeImage(u8), fz3 = live ? analyzeImage(live.bytes[2]) : null, fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});
+  if (fz3) { fz.tamper = { ...fz.tamper, signals: [...(fz.tamper?.signals ?? []), ...(fz3.tamper?.signals ?? []).map((x) => ({ ...x, frame: 3 }))] }; fz.meta = { ...fz.meta, signals: [...(fz.meta?.signals ?? []), ...(fz3.meta?.signals ?? []).filter((x) => !(fz.meta?.signals ?? []).some((y) => y.id === x.id)).map((x) => ({ ...x, frame: 3 }))] }; }
+  const text = ocr.text ?? "", parsed = parseReceipt(text, { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), structure = analyzeStructure(text, parsed);
+  const codeOf = (t) => findOrderCode(t, order.ccp_code ?? ""), RANK = { exact: 3, fuzzy: 2, wrong: 1, none: 0 };
+  const perFrameCode = live ? frameTexts.map(codeOf) : [], codeMatch = live ? perFrameCode.reduce((b, c) => (RANK[c.level] > RANK[b.level] ? c : b), { level: "none" }) : codeOf(text);
+  const codeFrames = perFrameCode.map((c, i) => (c.level === "exact" ? i + 1 : null)).filter(Boolean);
+  // مقارنة الإطارات: هندسة/إضاءة/بصمات + تناقض الحقول بين الإطارين الكامل والتفصيل + انتماؤهما لوثيقة واحدة
+  const liveCross = live ? live.compareFrames(live.geos, { texts: frameTexts, parsed: [parseReceipt(frameTexts[0], { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), null, parseReceipt(frameTexts[2], { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key })] }) : null;
+  const liveInfo = live ? { frames: live.frames.length, device: live.device, cross: liveCross, code_frames: codeFrames } : null;
   const cross = crossCheck({ amount_minor: parsed.amount_minor, donor: structure.donor, ccp_number: parsed.ccp_numbers.find((x) => x) ?? null, date_at: parsed.date_at, op_ref: parsed.op_ref, code: codeMatch.level === "exact" ? String(order.ccp_code).toUpperCase() : null }, vision);
   // إعادة الاستعمال: المحتوى (حساب+مرجع+مبلغ)، مرجع العملية وحده (حتى لو عُدّل المبلغ)، والبصمات الإدراكية
   const fp = parsed.op_ref ? await ctx.h("receipt", `${ccp.ccp_number}:${parsed.op_ref}:${parsed.amount_minor}`) : null, th = await ctx.h("txid", "ccp:" + (fp ?? sha)), refHash = parsed.op_ref ? await ctx.h("receipt", `ccpref:${ccp.ccp_number}:${parsed.op_ref}`) : null;
@@ -117,22 +137,22 @@ export async function processCcpProof(ctx, order, u8, contentType) {
   }
   const priorRows = await ctx.db.all("SELECT reasons, evidence FROM vf_proofs WHERE order_id=? AND kind='ccp_image' ORDER BY id", order.id), prior = priorRows.map((r) => ({ reasons: [...jsonParse(r.reasons, []), ...(jsonParse(r.evidence, {}).persist ?? [])] }));
   const expectedName = fresh.buyer_name_latin || (scriptOf(fresh.buyer_name) === "lat" ? fresh.buyer_name : null);
-  const dec = decideForensic({ order: fresh, now, sys: s, policy: prot.ccp_policy === "review" ? "review" : "auto", ocr, parsed, structure, donor: structure.donor, holderName: [ccp.holder_name, fresh.holder_name].filter(Boolean), expectedName, codeMatch, cross, img: { error: fz.img.error ?? null, flags: flags.flags, exif_at: flags.exif_at ?? null }, tamper: fz.tamper, meta: fz.meta, stamp: fz.stamp, startAt: fresh.pending_at ?? fresh.created_at, replay, prior });
+  const dec = decideForensic({ order: fresh, now, sys: s, policy: prot.ccp_policy === "review" ? "review" : "auto", ocr, parsed, structure, donor: structure.donor, holderName: [ccp.holder_name, fresh.holder_name].filter(Boolean), expectedName, codeMatch, cross, img: { error: fz.img.error ?? null, flags: flags.flags, exif_at: flags.exif_at ?? null }, tamper: fz.tamper, meta: fz.meta, stamp: fz.stamp, startAt: fresh.pending_at ?? fresh.created_at, replay, prior, live: liveInfo });
   const v = dec.verdict, donorCmp = expectedName && structure.donor ? compareNames(expectedName, structure.donor) : null;
   const fields = { verdict_code: v, amount_minor: parsed.amount_minor, ccp_number_found: parsed.ccp_number_found, ccp_key_ok: parsed.ccp_key_ok, code_match: codeMatch.level, op_ref_tail: parsed.op_ref ? "…" + parsed.op_ref.slice(-4) : null, date_at: parsed.date_at ?? null, donor_norm: normalizeName(structure.donor ?? "") || null, donor_match: donorCmp?.level ?? null };
-  const evidence = { engine: ENGINE_VERSION, level: "receipt_forensic", verdict_code: v, restricted: dec.restricted, persist: dec.persist, checks: dec.checks, signals: dec.signals, image: { type: flags.type, width: fz.img.w ?? flags.width, height: fz.img.h ?? flags.height, bytes: u8.length, quality_est: fz.img.quality ?? null, error: fz.img.error ?? null, flags: flags.flags }, ocr: { confidence: ocr.confidence ?? null, error: ocr.error ?? null }, vision: vision ? { confidence: vision.confidence ?? null } : { error: visionError }, cross: { available: cross.available, agree: cross.agree, disagree: cross.disagree }, structure: { template: structure.template, score: structure.score }, forensics_ms: fz.ms, stamp: fz.stamp ? { present: fz.stamp.present, aspect: fz.stamp.aspect ?? null } : null, replay: { near: replay.near_count ?? 0 }, reasons: dec.reasons };
+  const evidence = { engine: ENGINE_VERSION, level: "receipt_forensic", verdict_code: v, restricted: dec.restricted, persist: dec.persist, checks: dec.checks, signals: dec.signals, image: { type: flags.type, width: fz.img.w ?? flags.width, height: fz.img.h ?? flags.height, bytes: u8.length, quality_est: fz.img.quality ?? null, error: fz.img.error ?? null, flags: flags.flags }, ocr: { confidence: ocr.confidence ?? null, error: ocr.error ?? null }, vision: vision ? { confidence: vision.confidence ?? null } : { error: visionError }, cross: { available: cross.available, agree: cross.agree, disagree: cross.disagree }, structure: { template: structure.template, score: structure.score }, forensics_ms: fz.ms, stamp: fz.stamp ? { present: fz.stamp.present, aspect: fz.stamp.aspect ?? null } : null, replay: { near: replay.near_count ?? 0 }, reasons: dec.reasons, live: live ? { session: live.session.id, frames: live.frames.map((f) => ({ idx: f.idx, kind: f.kind, sha8: f.sha256.slice(0, 8), bytes: f.bytes, offset_ms: f.offset_ms, w: f.width, h: f.height, q: jsonParse(f.quality, {}) })), device: live.device, cross: liveCross, code_frames: codeFrames, ocr_frames: ocr.frames ?? null, vision_conflicts: vision?.conflicts ?? null } : undefined };
   const back = (reason) => transitionFrom(ctx, order.id, "VERIFYING", "PAYMENT_PENDING", { reason, source: "ccp" });
   const pub = publicReasons(v, dec.reasons), legacy = LEGACY[v] ?? "reject", stateReason = dec.reasons[0] ?? v.toLowerCase();
   const bandRows = () => (fz.hashes ? registerStmts(guarded, fz.hashes, order.id, order.merchant_id, now) : []);
-  if (v === "RECAPTURE_REQUIRED") { await rec(legacy, stateReason, dec.reasons, fields, evidence, key); await back(stateReason); return { outcome: "retry", reasons: pub, checks: dec.checks, state: "PAYMENT_PENDING" }; }
+  if (v === "RECAPTURE_REQUIRED") { await rec(legacy, stateReason, dec.reasons, fields, evidence, key); await back(stateReason); return { verdict: v, outcome: "retry", reasons: pub, checks: dec.checks, state: "PAYMENT_PENDING" }; }
   if (v === "REVIEW_REQUIRED") {
     await transitionFrom(ctx, order.id, "VERIFYING", "REVIEW_REQUIRED", { reason: stateReason, source: "ccp", detail: { reasons: dec.reasons }, extras: bandRows() });
-    await rec(legacy, stateReason, dec.reasons, fields, evidence, key); return { outcome: "review", reasons: pub, state: "REVIEW_REQUIRED" };
+    await rec(legacy, stateReason, dec.reasons, fields, evidence, key); return { verdict: v, outcome: "review", reasons: pub, state: "REVIEW_REQUIRED" };
   }
   if (v !== "VERIFIED") { // REJECTED_*
     await rec(legacy, stateReason, dec.reasons, fields, evidence, key); await transitionFrom(ctx, order.id, "VERIFYING", "REJECTED", { reason: stateReason, source: "ccp", detail: { verdict: v } });
     if (v === "REJECTED_DUPLICATE") await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,merchant_id,detail) VALUES (?,?,?,?,?,?)", now, "receipt_content_reused", fp ?? refHash ?? sha.slice(0, 32), order.id, order.merchant_id, "{}");
-    await fraud("ccp_" + v.toLowerCase(), v === "REJECTED_MISMATCH" ? "medium" : "high"); return { outcome: "rejected", reasons: pub, state: "REJECTED" };
+    await fraud("ccp_" + v.toLowerCase(), v === "REJECTED_MISMATCH" ? "medium" : "high"); return { verdict: v, outcome: "rejected", reasons: pub, state: "REJECTED" };
   }
   // VERIFIED: استهلاك بصمات الوصل ذرّياً مع الانتقال (بصمة المحتوى + مرجع العملية وحده عبر فهرس فريد + بصمة الصورة)
   try {
@@ -141,7 +161,7 @@ export async function processCcpProof(ctx, order, u8, contentType) {
     if (refHash) extras.push(guarded("INSERT INTO vf_receipts (sha256,fingerprint,order_id,created_at) SELECT ?,?,?,? WHERE {GUARD}", "ref:" + refHash, refHash, order.id, now));
     const r = await transition(ctx, cur, "TRANSFER_CONFIRMED", { reason: "receipt_verified", source: "ccp", set: { confirmed_at: ctx.now(), proof_level: "receipt_forensic", txid_hash: th, transfer_at: parsed.date_at ?? null }, extras: extras.concat(bandRows()) });
     if (!r.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "VERIFYING" };
-    await rec("confirm", null, [], fields, evidence, key); return { outcome: "confirmed", level: "receipt_forensic", checks: dec.checks, state: "TRANSFER_CONFIRMED" };
+    await rec("confirm", null, [], fields, evidence, key); return { verdict: v, outcome: "confirmed", level: "receipt_forensic", checks: dec.checks, state: "TRANSFER_CONFIRMED" };
   } catch (e) {
     if (!DB.isUnique(e)) throw e;
     await ctx.db.run("INSERT INTO vf_reuse_attempts (at,kind,txid_hash,order_id,merchant_id,detail) VALUES (?,?,?,?,?,?)", now, "receipt_content_reused", fp ?? refHash ?? sha.slice(0, 32), order.id, order.merchant_id, "{}");

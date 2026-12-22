@@ -61,11 +61,20 @@ export function merchantRoutes(r, ctx) {
     const o = await ownOrder(req), events = await ctx.db.all("SELECT at,from_state,to_state,reason,source FROM vf_order_events WHERE order_id=? ORDER BY id", o.id);
     const proofs = (await ctx.db.all("SELECT id,kind,received_at,verdict,technical_status,reasons,fields,evidence,raw_excerpt FROM vf_proofs WHERE order_id=? ORDER BY id", o.id)).map((p) => ({ ...p, reasons: jsonParse(p.reasons, []), fields: jsonParse(p.fields, {}), evidence: jsonParse(p.evidence, {}) }));
     const checks = proofs.length ? proofs[proofs.length - 1].evidence.checks ?? [] : [], sms = await ctx.db.one("SELECT id,amount_minor,sms_at,status FROM vf_sms_events WHERE order_id=?", o.id);
-    return ok({ ...merchantView(o), events, proofs, checks, sms });
+    const live = (await ctx.db.all("SELECT id,status,created_at,expires_at,device_label,device_risk,ended_reason FROM vf_ccp_sessions WHERE order_id=? ORDER BY created_at DESC LIMIT 10", o.id)), liveFrames = live.length ? await ctx.db.all("SELECT session_id,idx,kind,received_at,bytes,width,height FROM vf_ccp_frames WHERE session_id=? ORDER BY idx", live[0].id) : [];
+    return ok({ ...merchantView(o), events, proofs, checks, sms, live: live.map((x, i) => ({ ...x, frames: i === 0 ? liveFrames : undefined })) });
   });
   r.post("/v1/merchant/payments/:id/cancel", M, async (req) => {
     const o = await ownOrder(req); const t = await transitionFrom(ctx, o.id, ["CREATED", "IDENTITY_CHECKED", "DEAL_MATCHED", "PAYMENT_PENDING"], "EXPIRED", { reason: "cancelled_by_merchant", source: "merchant:" + req.actor });
     if (!t.ok) throw new HttpError(409, "not_cancellable", "لا يمكن إلغاء الطلب في حالته الحالية"); await ctx.audit(req.actor, "payment.cancel", o.id); return ok({ ok: true });
+  });
+  /* إقرار التاجر بالاستلام: علم منفصل عن تحقق الإثبات وعن ثبوت المال؛ لا يغيّر الحالة ولا يُطلق استحقاقاً. متكرر الاستدعاء بلا أثر. */
+  r.post("/v1/merchant/payments/:id/acknowledge", { ...M, limit: { key: "mack", max: 120, win: 3600 } }, async (req) => {
+    const o = await ownOrder(req); if (!["TRANSFER_CONFIRMED", "SETTLEMENT_VERIFIED"].includes(o.state)) throw new HttpError(409, "not_verified", "لا يُقَرّ بالاستلام قبل تحقق الإثبات");
+    if (o.seller_ack_at) return ok({ ok: true, already: true, seller_ack_at: o.seller_ack_at });
+    const now = ctx.now(), r2 = await ctx.db.run("UPDATE vf_orders SET seller_ack_at=?, seller_ack_by=? WHERE id=? AND merchant_id=? AND seller_ack_at IS NULL AND state IN ('TRANSFER_CONFIRMED','SETTLEMENT_VERIFIED')", now, String(req.actor ?? "merchant").slice(0, 60), o.id, o.merchant_id);
+    if (r2.changes) { await ctx.db.run("INSERT INTO vf_order_events (order_id,at,from_state,to_state,reason,source,detail) VALUES (?,?,?,?,?,?,?)", o.id, now, o.state, o.state, "seller_acknowledged", "merchant:" + req.actor, null); await ctx.audit(req.actor, "payment.acknowledge", o.id); }
+    return ok({ ok: true, already: !r2.changes, seller_ack_at: r2.changes ? now : (await loadOrder(ctx, o.id)).seller_ack_at });
   });
   r.post("/v1/merchant/payments/:id/review", { ...M, limit: { key: "mrev", max: 60, win: 3600 } }, async (req) => {
     const o = await ownOrder(req), b = req.json(), decision = b.decision; if (!["approve", "reject"].includes(decision)) throw new HttpError(400, "validation_error", "decision: approve|reject");
