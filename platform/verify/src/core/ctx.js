@@ -8,7 +8,7 @@ export function readConfig(env = {}) {
   const cfg = { ENVIRONMENT: s("ENVIRONMENT", "production"), PUBLIC_URL: s("PUBLIC_URL").replace(/\/+$/, ""), MAIL_DOMAIN: s("MAIL_DOMAIN").toLowerCase(),
     HASH_KEY: s("HASH_KEY"), SEAL_KEY: s("SEAL_KEY"), SSO_SECRET: s("SSO_SECRET"), DEPLOYMENT: s("DEPLOYMENT", "integrated") === "standalone" ? "standalone" : "integrated", APPS_URL: s("APPS_URL").replace(/\/+$/, ""), BOOTSTRAP_TOKEN: s("BOOTSTRAP_TOKEN"),
     TURNSTILE_SECRET: s("TURNSTILE_SECRET"), TURNSTILE_SITE_KEY: s("TURNSTILE_SITE_KEY"), GOOGLE_CLIENT_ID: s("GOOGLE_CLIENT_ID"),
-    OTP_URL: s("OTP_URL"), OTP_TOKEN: s("OTP_TOKEN"), OCR_ENDPOINT: s("OCR_ENDPOINT"), OCR_TOKEN: s("OCR_TOKEN"), OCR_MODEL: s("OCR_MODEL"), DOH_URL: s("DOH_URL", "https://cloudflare-dns.com/dns-query") };
+    OTP_URL: s("OTP_URL"), OTP_TOKEN: s("OTP_TOKEN"), OCR_ENDPOINT: s("OCR_ENDPOINT"), OCR_TOKEN: s("OCR_TOKEN"), OCR_MODEL: s("OCR_MODEL"), VISION_PROVIDER: s("VISION_PROVIDER"), VISION_API_KEY: s("VISION_API_KEY"), VISION_API_URL: s("VISION_API_URL"), VISION_MODEL: s("VISION_MODEL"), DOH_URL: s("DOH_URL", "https://cloudflare-dns.com/dns-query") };
   const problems = [];
   if (cfg.HASH_KEY.length < 32) problems.push("HASH_KEY"); if (cfg.SEAL_KEY.length < 32) problems.push("SEAL_KEY"); if (!cfg.MAIL_DOMAIN) problems.push("MAIL_DOMAIN"); if (!/^https:\/\//.test(cfg.PUBLIC_URL) && cfg.ENVIRONMENT === "production") problems.push("PUBLIC_URL");
   if (problems.length) throw new Error("verify_config_invalid:" + problems.join(","));

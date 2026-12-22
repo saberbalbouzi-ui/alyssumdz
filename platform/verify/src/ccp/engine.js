@@ -7,7 +7,7 @@ import { DB } from "../lib/db.js";
 import { analyzeImage, decideForensic, crossCheck, analyzeStructure, ENGINE_VERSION } from "./forensics/index.js";
 import { findNear, registerStmts } from "./forensics/replay.js";
 import { compareNames, normalizeName, scriptOf } from "./forensics/names.js";
-import { httpVision } from "./forensics/visual.js";
+import { visionAdapter } from "./forensics/visual.js";
 
 /* ── مصفوفة رمز الطلب: B-741 ── */
 const CONFUSE = { O: "0", Q: "0", D: "0", I: "1", L: "1", "|": "1", Z: "2", S: "5", B: "8", G: "6", T: "7" };
@@ -99,7 +99,7 @@ export async function processCcpProof(ctx, order, u8, contentType) {
   const t2 = await transitionFrom(ctx, order.id, "PROOF_RECEIVED", "VERIFYING", { reason: "forensics", source: "ccp" }); if (!t2.ok) return { outcome: "ignored", reasons: ["concurrent"], state: "PROOF_RECEIVED" };
   // القارئان المستقلان: لا يصحّح أحدهما الآخر؛ النص الأصلي ودرجة الثقة يُحفظان
   let ocr; try { if (!ctx.ocr) throw new Error("ocr_unavailable"); ocr = await ctx.ocr.read(u8, contentType); } catch (e) { ocr = { text: "", confidence: 0, error: String(e.message).slice(0, 60) }; }
-  const vp = ctx.vision ?? httpVision(ctx); let vision = null, visionError = null; if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
+  const vp = ctx.vision ?? visionAdapter(ctx); let vision = null, visionError = null; if (vp) { try { vision = await vp.read(u8, contentType); } catch (e) { visionError = String(e.message).slice(0, 60); } }
   const key = ctx.store ? `ccp/${order.id}/${sha.slice(0, 16)}` : null; if (key) await ctx.store.put(key, u8);
   const fz = analyzeImage(u8), fresh = await loadOrder(ctx, order.id), ccp = jsonParse(order.ccp_snapshot, {});
   const text = ocr.text ?? "", parsed = parseReceipt(text, { amount_minor: order.amount_minor, ccp_number: ccp.ccp_number, ccp_key: ccp.ccp_key }), structure = analyzeStructure(text, parsed), codeMatch = findOrderCode(text, order.ccp_code ?? "");

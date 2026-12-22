@@ -29,4 +29,4 @@ bucket_name = "sabyor-verify-proofs"
 [triggers]
 crons = ["* * * * *"]
 
-# أسرار (wrangler secret put): HASH_KEY SEAL_KEY SSO_SECRET(مشترك مع المنصة: VERIFY_SSO_SECRET) BOOTSTRAP_TOKEN TURNSTILE_SECRET TURNSTILE_SITE_KEY(var) GOOGLE_CLIENT_ID(var) OTP_URL OTP_TOKEN OCR_ENDPOINT OCR_TOKEN
+# أسرار (wrangler secret put): HASH_KEY SEAL_KEY SSO_SECRET(مشترك مع المنصة: VERIFY_SSO_SECRET) BOOTSTRAP_TOKEN TURNSTILE_SECRET TURNSTILE_SITE_KEY(var) GOOGLE_CLIENT_ID(var) OTP_URL OTP_TOKEN OCR_ENDPOINT OCR_TOKEN VISION_API_KEY(سرّ؛ مع المتغيّرين VISION_PROVIDER=anthropic وVISION_MODEL، لا يُفعَّل إلا بقرار صريح لأن صورة الوصل تغادر إلى المزوّد)
