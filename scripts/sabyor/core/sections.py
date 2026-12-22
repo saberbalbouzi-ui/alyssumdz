@@ -226,11 +226,52 @@ def ecom_cta(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
+# ───────── صفحة تطبيق SABYOR Verify داخل SABYOR Apps (/apps/sabyor-verify/): صفحة تعريف عامة بحالة حقيقية (وصول مبكر؛ CCP قيد التطوير) ─────────
+def _wa(msg): return f"https://wa.me/{WA}?text=" + quote(msg, safe="")
+
+def vf_hero(c, A, ctx):
+    page, lang = ctx; h = c["verify"]["hero"]; k = h["card"]
+    tags = "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for t, a in h["tags"])
+    chips = "".join(f"<li>{esc(x)}</li>" for x in k["chips"])
+    return f'''<section class="hero ecom-hero" id="top" aria-labelledby="h-vf"><div class="wrap"><div class="grid">
+<div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-vf">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
+<div class="cta-row"><a class="btn primary" href="{_wa(h["waMsg"])}" target="_blank" rel="noopener noreferrer" id="vf-access">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#how">{esc(h["cta2"])}</a></div>
+<ul class="tags">{tags}</ul></div>
+<div class="hr"><div class="pl-hl rv"><span class="hl-badge">{esc(k["badge"])}</span><h3>{esc(k["name"])}</h3><p>{esc(k["d"])}</p><ul class="hl-chips">{chips}</ul><p class="hl-all">{esc(k["note"])}</p></div></div>
+</div></div></section>'''
+
+def vf_how(c, A, ctx):
+    h = c["verify"]["how"]
+    steps = "".join(f'<li class="rv" style="--d:{.06*k}s"><span class="dot" aria-hidden="true">{k + 1}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(h["steps"]))
+    return f'''<section class="sec ecs" id="how" aria-labelledby="h-how"><div class="wrap">{sh(1, "h-how", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
+
+def vf_methods(c, A, ctx):
+    p = c["verify"]["methods"]
+    rows = "".join(f'<li class="rv" style="--d:{.06 * k}s">{ic("check")}<div><b>{esc(x["t"])} <em class="pro">{esc(x["st"])}</em></b><span>{esc(x["d"])}</span></div></li>' for k, x in enumerate(p["items"]))
+    return f'''<section class="sec ecs esh band" id="methods" aria-labelledby="h-methods"><div class="wrap"><div class="sg"><div class="stx">{_txt("h-methods", p["eyebrow"], p["title"], p["lead"])}</div><div class="svis"><ul class="epts">{rows}</ul></div></div></div></section>'''
+
+def vf_protect(c, A, ctx):
+    p = c["verify"]["protect"]
+    rows = "".join(f'<li class="rv" style="--d:{.05 * k}s"><span class="mn" aria-hidden="true">{k + 1:02d}</span><div><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for k, x in enumerate(p["items"]))
+    return f'''<section class="sec ecs" id="protect" aria-labelledby="h-protect"><div class="wrap">{sh(2, "h-protect", p["eyebrow"], p["title"])}<ul class="mlist">{rows}</ul></div></section>'''
+
+def vf_limits(c, A, ctx):
+    p = c["verify"]["limits"]
+    return f'''<section class="sec ecs esh band" id="limits" aria-labelledby="h-limits"><div class="wrap"><div class="sg rev"><div class="stx">{_txt("h-limits", p["eyebrow"], p["title"], p["lead"])}</div><div class="svis">{_pts(p["points"])}</div></div></div></section>'''
+
+def vf_cta(c, A, ctx):
+    page, lang = ctx; t = c["verify"]["cta"]
+    more = rel_to(lang, "ecommerce", page); hp = rel_to(lang, "home", page)
+    return f'''<section class="sec ecs band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
+<div class="cta-row"><a class="btn primary" href="{_wa(t["waMsg"])}" target="_blank" rel="noopener noreferrer" id="vf-access-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
+<p class="eother">{esc(t["otherText"])} <a class="tl" href="{more}">{esc(t["otherEcom"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
+
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
+CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta", "vf_hero", "vf_how", "vf_methods", "vf_protect", "vf_limits", "vf_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
     "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
+    "vf_hero": vf_hero, "vf_how": vf_how, "vf_methods": vf_methods, "vf_protect": vf_protect, "vf_limits": vf_limits, "vf_cta": vf_cta,
 }

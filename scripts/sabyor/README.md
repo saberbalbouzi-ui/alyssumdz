@@ -7,6 +7,7 @@
 | `/lp/saber-digital-pro/` (EN، الافتراضية) | `lp/saber-digital-pro/index.html` |
 | `/lp/saber-digital-pro/fr/` | `lp/saber-digital-pro/fr/index.html` |
 | `/lp/saber-digital-pro/ar/` (RTL كامل) | `lp/saber-digital-pro/ar/index.html` |
+| `/lp/saber-digital-pro/apps/sabyor-verify/` (+`fr/` `ar/`) | صفحة تعريف تطبيق SABYOR Verify داخل SABYOR Apps (`pages.json` id=`verify`، أقسام `vf_*` في `core/sections.py`، نصوصها `content/*.json` تحت `verify`). حالتها الحقيقية: وصول مبكر؛ بريدي موب فحص آلي؛ CCP قيد التطوير (لا تأكيد آلي بعد). زر الطلب = واتساب لأن بطاقة Apps في اللوحة المجمّدة لم تُركَّب بعد؛ حدّث الحالة هنا عند اكتمال CCP أو تركيب البطاقة. |
 
 الأصول: `lp/saber-digital-pro/assets/` (`css/site.css`، `js/site.js`، `img/` صور WebP/AVIF، خطوط woff2 محلية OFL، `og-*.jpg`، `favicon.svg`). لا مكتبات ولا طلبات لطرف ثالث.
 

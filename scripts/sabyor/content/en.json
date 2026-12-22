@@ -854,5 +854,157 @@
       "pro": "PRO",
       "proNote": "Tools marked PRO use PRO credit; the rest are free."
     }
+  },
+  "verify": {
+    "meta": {
+      "title": "SABYOR Verify: confirm BaridiMob and CCP payments | Sabyor",
+      "description": "SABYOR Verify checks BaridiMob and CCP transfer receipts for Algerian merchants and rejects third-party payers and reused receipts. Early access.",
+      "ogTitle": "SABYOR Verify: confirm BaridiMob and CCP payments",
+      "ogDescription": "An app inside SABYOR Apps that checks transfer receipts and rejects third-party payers and reused receipts."
+    },
+    "hero": {
+      "eyebrow": "SABYOR Apps · Early access",
+      "title": "Know the payment is *real* before you ship.",
+      "lead": "SABYOR Verify is an app inside SABYOR Apps. It checks the BaridiMob or CCP receipt of each order, matches it to the buyer, and tells you whether it is confirmed, rejected or needs a review, so you do not have to judge receipts by hand.",
+      "cta": "Request early access",
+      "cta2": "See how it works",
+      "waMsg": "Hello Sabyor, I would like early access to SABYOR Verify.",
+      "tags": [
+        [
+          "How it works",
+          "how"
+        ],
+        [
+          "Payment methods",
+          "methods"
+        ],
+        [
+          "Protection",
+          "protect"
+        ],
+        [
+          "Limits",
+          "limits"
+        ]
+      ],
+      "card": {
+        "badge": "Early access",
+        "name": "SABYOR Verify",
+        "d": "Payment verification for BaridiMob and CCP transfers, inside your SABYOR account.",
+        "chips": [
+          "BaridiMob: automatic checks",
+          "CCP: in development",
+          "Third-party payers rejected"
+        ],
+        "note": "No separate account, wallet or subscription: it uses your SABYOR account."
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From order to result in four steps.",
+      "lead": "The merchant keeps one SABYOR account. Verify adds the checking, not a new place to manage money.",
+      "steps": [
+        {
+          "t": "Create a payment request",
+          "d": "In your SABYOR account, enter the amount and the buyer's name. Verify gives you a payment page to send to the buyer."
+        },
+        {
+          "t": "The buyer pays",
+          "d": "The buyer picks BaridiMob or CCP and transfers to your account. Payment details only appear after the buyer answers a question about the deal."
+        },
+        {
+          "t": "Verify checks the proof",
+          "d": "A BaridiMob receipt is read from the e-mail the buyer sends to a temporary address made for that order. A CCP receipt is checked from a photo taken in the page."
+        },
+        {
+          "t": "You see the result",
+          "d": "Each order ends as confirmed, rejected or needs review, with the reason. Confirmed means the transfer receipt checked out; it is not a bank statement."
+        }
+      ]
+    },
+    "methods": {
+      "eyebrow": "Payment methods",
+      "title": "What is checked today, and what comes next.",
+      "lead": "We show the real state of each method, so you know what to rely on.",
+      "items": [
+        {
+          "t": "BaridiMob",
+          "st": "Early access",
+          "d": "The receipt e-mail is verified: the sender's signature, the amount, your account, the transfer time and a unique transfer ID that can be used only once. No photo is needed."
+        },
+        {
+          "t": "CCP",
+          "st": "In development",
+          "d": "The buyer writes the order code by hand on the receipt and photographs it in the page. The checks run, but automatic confirmation is not switched on yet: each CCP receipt waits for a manual review and is not confirmed before it."
+        },
+        {
+          "t": "ECCP SMS",
+          "st": "Optional, later",
+          "d": "A bank SMS can add a second signal for merchants who subscribe to it. It is never required to confirm a BaridiMob transfer."
+        }
+      ]
+    },
+    "protect": {
+      "eyebrow": "Protection",
+      "title": "Built against the usual tricks.",
+      "items": [
+        {
+          "t": "Third-party payers are rejected",
+          "d": "The name on a CCP receipt must match the buyer's name. A similar name, a relative or a friend is not accepted."
+        },
+        {
+          "t": "Paying yourself is rejected",
+          "d": "A receipt where the sender and the receiving account are the same person is refused, so nobody can confirm an order they made up."
+        },
+        {
+          "t": "A receipt works once",
+          "d": "The transfer ID and the receipt image are remembered. Sending the same proof for another order is refused and recorded."
+        },
+        {
+          "t": "A question only the real seller can answer",
+          "d": "Before payment details appear, the buyer answers a question about the deal. Someone relaying between two strangers does not know the answer."
+        },
+        {
+          "t": "Unclear proof is not accepted",
+          "d": "A blurry, cropped or edited receipt is sent back for a new photo or to review. It is never accepted by guess."
+        },
+        {
+          "t": "You do not judge the receipt",
+          "d": "Verify gives the decision and the reason. You do not have to spot a forged receipt yourself."
+        }
+      ]
+    },
+    "limits": {
+      "eyebrow": "Limits",
+      "title": "What SABYOR Verify does not do.",
+      "lead": "Better to know this before you start.",
+      "points": [
+        {
+          "t": "It does not hold or move your money",
+          "d": "Buyers pay straight into your own account. SABYOR Verify has no wallet and keeps no balance."
+        },
+        {
+          "t": "A confirmed receipt is not a bank statement",
+          "d": "Verify checks the proof the buyer sends. It does not read your bank account, so keep your usual bank checks for large orders."
+        },
+        {
+          "t": "Photo checks have limits",
+          "d": "Looking for edits in a photo helps, but it cannot prove on its own that a receipt is genuine. This is why unclear cases go to review."
+        },
+        {
+          "t": "Early access",
+          "d": "We are opening it step by step. Request access and we will get back to you."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Want to try SABYOR Verify?",
+      "text": "Tell us about your business on WhatsApp. We will add you to early access and explain how to connect it to your SABYOR account.",
+      "button": "Request early access",
+      "otherText": "Looking for the store first?",
+      "otherEcom": "See the e-commerce platform",
+      "otherAll": "See all services",
+      "waMsg": "Hello Sabyor, I would like early access to SABYOR Verify."
+    }
   }
 }

@@ -11,6 +11,12 @@
       "path": "ecommerce",
       "indexable": true,
       "sections": ["ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"]
+    },
+    {
+      "id": "verify",
+      "path": "apps/sabyor-verify",
+      "indexable": true,
+      "sections": ["vf_hero", "vf_how", "vf_methods", "vf_protect", "vf_limits", "vf_cta"]
     }
   ]
 }
