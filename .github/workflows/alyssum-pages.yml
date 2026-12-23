@@ -1,4 +1,4 @@
-# نشر alyssumdz.com من مخرجات ALYSSUM فقط (بلا صفحات SABYOR ولا مصادرها): scripts/build-alyssum-site.py + scripts/alyssum-pages-exclude.txt.
+# نشر alyssumdz.com من مخرجات ALYSSUM فقط (بلا صفحات SABYOR ولا مصادرها؛ تغيير يخصّ SABYOR وحده لا يُطلق هذا النشر): scripts/build-alyssum-site.py من خريطة الملكية scripts/ownership/ownership.json (قائمة سماح، لا استثناءات).
 # غير مفعّل افتراضياً: لا يعمل إلا إذا ضُبط متغيّر المستودع ALYSSUM_PAGES_ACTIONS=true، وذلك بعد أن يحوّل المالك
 # Settings ← Pages ← Source إلى «GitHub Actions» (قرار إنتاجي مستقل؛ انظر docs/architecture/sabyor-gateway/ALYSSUM-PAGES-ISOLATION.md).
 # قبل ذلك يبقى النشر الحالي (من جذر main) كما هو، ولا تغيير على الموقع الحي.
@@ -7,6 +7,37 @@ name: alyssum-pages
 on:
   push:
     branches: [main]
+    # BEGIN ownership-paths:alyssum-deploy (مولَّد من scripts/ownership/ownership.json — لا تعدّله يدوياً)
+    paths:
+      - "**"
+      - "!.env.example"
+      - "!.gitignore"
+      - "!CLAUDE.md"
+      - "!HANDOVER.md"
+      - "!PANEL_FREEZE"
+      - "!.claude/**"
+      - "!.github/**"
+      - "!apps-script/**"
+      - "!docs/**"
+      - "!lp/saber-digital-pro/**"
+      - "!platform/**"
+      - "platform/supabase/ruqya-followup-v2-migrate.sql"
+      - "platform/supabase/ruqya-followup.sql"
+      - "platform/supabase/tests/ruqya-followup-stubs.sql"
+      - "platform/supabase/tests/ruqya-followup-test.sh"
+      - "platform/supabase/tests/ruqya-followup-test.sql"
+      - "!sales/**"
+      - "!scripts/**"
+      - "scripts/gen-blog.py"
+      - "scripts/gen-i18n-fr.py"
+      - "scripts/gen-order-embeds.py"
+      - "scripts/social-publish.js"
+      - "!spatial-logs/**"
+      - "!tests/**"
+      - "scripts/ownership/**"
+      - "scripts/build-alyssum-site.py"
+      - ".github/workflows/alyssum-pages.yml"
+    # END ownership-paths:alyssum-deploy
   # التزامات روبوت seo-refresh تُدفع بـGITHUB_TOKEN فلا تُطلق push: نلحقها بنشر بعد اكتمال seo-refresh
   workflow_run:
     workflows: [seo-refresh]

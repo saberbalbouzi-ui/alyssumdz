@@ -1,5 +1,7 @@
 # عزل نشر alyssumdz.com عن SABYOR (2026-12-23)
 
+> **تحديث (قرار الفصل المعماري):** استُبدلت قائمة الاستثناء `scripts/alyssum-pages-exclude.txt` بخريطة ملكية `scripts/ownership/ownership.json`؛ مخرجات ALYSSUM صارت **قائمة سماح** مشتقّة منها، وبطاقة Sabyor أُزيلت من `static-pages.json`. المرجع الحاكم الآن: `docs/architecture/ALYSSUM-SABYOR-SEPARATION.md`. ما يلي يبقى سجلاً لمسار النشر وخطوات التفعيل.
+
 **القرار الملزم من المالك:** النشر والعمل على SABYOR يكونان على sabyor فقط؛ alyssumdz.com ينشر ALYSSUM فقط. لا rollback لـmain ولا إعادة كتابة تاريخ ولا force push ولا دمج أو دفع جديد إلى `main` قبل معالجة العزل.
 
 ## 1) المسار الدقيق الذي ينشر alyssumdz.com (مُثبَت بالأدلة)
@@ -15,7 +17,7 @@
 ## 2) ما نُفِّذ (محلياً على الفرع، لا على main ولا على الإنتاج)
 | الملف | الدور |
 |---|---|
-| `scripts/alyssum-pages-exclude.txt` | قائمة واحدة بمسارات SABYOR المستثناة من نشر alyssumdz.com (16 قاعدة، 831 ملفاً). الملفات **كلها باقية في Git** |
+| ~~`scripts/alyssum-pages-exclude.txt`~~ | حُذفت: حلّت محلّها `scripts/ownership/ownership.json` (الملفات **كلها باقية في Git**) |
 | `scripts/build-alyssum-site.py` | يبني مخرجات ALYSSUM = كل الملفات المتتبَّعة − المستثنى، نسخاً حرفياً (4820 ملفاً) |
 | `scripts/test-alyssum-isolation.py` | يثبت العزل (قواعد حيّة، حارس أسماء جديدة، مجموعة الملفات، مطابقة بايتية لـGit، الخريطة، محتوى الويب، خادم حقيقي: صفحات SABYOR → 404 وصفحات ALYSSUM → 200). يعمل في CI (`tests.yml`) وقبل أي نشر |
 | `scripts/seo.py` | لا يضيف `lp/<slug>/seo-urls.txt` لمسارات SABYOR إلى خريطة أليسوم (يقرأ القائمة نفسها) |

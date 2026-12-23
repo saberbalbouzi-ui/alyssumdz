@@ -3,7 +3,185 @@ name: tests
 on:
   push:
     branches: ['**']
+    # BEGIN ownership-paths:engine-tests (مولَّد من scripts/ownership/ownership.json — لا تعدّله يدوياً)
+    paths:
+      - "**"
+      - "!.github/workflows/sabyor-pages.yml"
+      - "!.github/workflows/sabyor-tests.yml"
+      - "!assets/css/scout-workspace.css"
+      - "!assets/css/scout.css"
+      - "!assets/js/packs-admin.js"
+      - "!assets/js/packs-core.js"
+      - "!assets/js/packs-ui.js"
+      - "!assets/js/scout-deals.js"
+      - "!assets/js/scout-engine.js"
+      - "!assets/js/scout-ui.js"
+      - "!assets/js/scout-workspace.js"
+      - "!assets/tools/**"
+      - "assets/tools/magic-layers.html"
+      - "!docs/architecture/sabyor-gateway/**"
+      - "!docs/reports/**"
+      - "!lp/saber-digital-pro/**"
+      - "!platform/README.md"
+      - "!platform/api/**"
+      - "!platform/d1-poc/**"
+      - "!platform/docs/**"
+      - "platform/docs/changelog.md"
+      - "!platform/env/**"
+      - "!platform/functions/**"
+      - "!platform/gateway/**"
+      - "!platform/landing-kit/**"
+      - "!platform/sabyor-router/**"
+      - "!platform/sql/**"
+      - "!platform/supabase/**"
+      - "platform/supabase/functions/ai-video/index.ts"
+      - "platform/supabase/functions/bg-remove/index.ts"
+      - "platform/supabase/functions/courier/index.ts"
+      - "platform/supabase/functions/hub/index.ts"
+      - "platform/supabase/functions/page-fetch/index.ts"
+      - "platform/supabase/functions/pixabay-proxy/index.ts"
+      - "platform/supabase/functions/ship-admin/index.ts"
+      - "platform/supabase/functions/ship-gateway/index.ts"
+      - "platform/supabase/functions/staff-admin/index.ts"
+      - "platform/supabase/ruqya-followup-v2-migrate.sql"
+      - "platform/supabase/ruqya-followup.sql"
+      - "platform/supabase/tests/ruqya-followup-stubs.sql"
+      - "platform/supabase/tests/ruqya-followup-test.sh"
+      - "platform/supabase/tests/ruqya-followup-test.sql"
+      - "!platform/tenancy/**"
+      - "!platform/tools/**"
+      - "!platform/verify/**"
+      - "!platform/worker/**"
+      - "!saas/README.md"
+      - "!saas/agency.js"
+      - "!saas/app.css"
+      - "!saas/app.js"
+      - "!saas/appstore.js"
+      - "!saas/brand.json"
+      - "!saas/calibration.js"
+      - "!saas/config.js"
+      - "!saas/domains-ui.js"
+      - "!saas/expert.html"
+      - "!saas/expert.js"
+      - "!saas/experts-admin.js"
+      - "!saas/experts.css"
+      - "!saas/experts.html"
+      - "!saas/experts.js"
+      - "!saas/index.html"
+      - "!saas/marketplace.js"
+      - "!saas/release.js"
+      - "!saas/shipping.js"
+      - "!saas/supplier.html"
+      - "!saas/supplier.js"
+      - "!saas/wallet.js"
+      - "!saas/guide/**"
+      - "!scripts/check-new-packs.py"
+      - "!scripts/packs-test-server.mjs"
+      - "!scripts/prep-pack-images.py"
+      - "!scripts/scout-dev-server.mjs"
+      - "!scripts/test-packs-core.js"
+      - "!scripts/test-packs-ui.js"
+      - "!scripts/test-scout-e2e.js"
+      - "!scripts/test-scout-engine.js"
+      - "!scripts/test-scout-golden.js"
+      - "!scripts/test-scout-page.js"
+      - "!scripts/test-scout-panel.js"
+      - "!scripts/test-shipagg.js"
+      - "!scripts/fixtures/scout-golden.json"
+      - "!scripts/sabyor/**"
+      - "scripts/ownership/**"
+      - ".github/workflows/tests.yml"
+    # END ownership-paths:engine-tests
   pull_request:
+    # BEGIN ownership-paths:engine-tests-pr (مولَّد من scripts/ownership/ownership.json — لا تعدّله يدوياً)
+    paths:
+      - "**"
+      - "!.github/workflows/sabyor-pages.yml"
+      - "!.github/workflows/sabyor-tests.yml"
+      - "!assets/css/scout-workspace.css"
+      - "!assets/css/scout.css"
+      - "!assets/js/packs-admin.js"
+      - "!assets/js/packs-core.js"
+      - "!assets/js/packs-ui.js"
+      - "!assets/js/scout-deals.js"
+      - "!assets/js/scout-engine.js"
+      - "!assets/js/scout-ui.js"
+      - "!assets/js/scout-workspace.js"
+      - "!assets/tools/**"
+      - "assets/tools/magic-layers.html"
+      - "!docs/architecture/sabyor-gateway/**"
+      - "!docs/reports/**"
+      - "!lp/saber-digital-pro/**"
+      - "!platform/README.md"
+      - "!platform/api/**"
+      - "!platform/d1-poc/**"
+      - "!platform/docs/**"
+      - "platform/docs/changelog.md"
+      - "!platform/env/**"
+      - "!platform/functions/**"
+      - "!platform/gateway/**"
+      - "!platform/landing-kit/**"
+      - "!platform/sabyor-router/**"
+      - "!platform/sql/**"
+      - "!platform/supabase/**"
+      - "platform/supabase/functions/ai-video/index.ts"
+      - "platform/supabase/functions/bg-remove/index.ts"
+      - "platform/supabase/functions/courier/index.ts"
+      - "platform/supabase/functions/hub/index.ts"
+      - "platform/supabase/functions/page-fetch/index.ts"
+      - "platform/supabase/functions/pixabay-proxy/index.ts"
+      - "platform/supabase/functions/ship-admin/index.ts"
+      - "platform/supabase/functions/ship-gateway/index.ts"
+      - "platform/supabase/functions/staff-admin/index.ts"
+      - "platform/supabase/ruqya-followup-v2-migrate.sql"
+      - "platform/supabase/ruqya-followup.sql"
+      - "platform/supabase/tests/ruqya-followup-stubs.sql"
+      - "platform/supabase/tests/ruqya-followup-test.sh"
+      - "platform/supabase/tests/ruqya-followup-test.sql"
+      - "!platform/tenancy/**"
+      - "!platform/tools/**"
+      - "!platform/verify/**"
+      - "!platform/worker/**"
+      - "!saas/README.md"
+      - "!saas/agency.js"
+      - "!saas/app.css"
+      - "!saas/app.js"
+      - "!saas/appstore.js"
+      - "!saas/brand.json"
+      - "!saas/calibration.js"
+      - "!saas/config.js"
+      - "!saas/domains-ui.js"
+      - "!saas/expert.html"
+      - "!saas/expert.js"
+      - "!saas/experts-admin.js"
+      - "!saas/experts.css"
+      - "!saas/experts.html"
+      - "!saas/experts.js"
+      - "!saas/index.html"
+      - "!saas/marketplace.js"
+      - "!saas/release.js"
+      - "!saas/shipping.js"
+      - "!saas/supplier.html"
+      - "!saas/supplier.js"
+      - "!saas/wallet.js"
+      - "!saas/guide/**"
+      - "!scripts/check-new-packs.py"
+      - "!scripts/packs-test-server.mjs"
+      - "!scripts/prep-pack-images.py"
+      - "!scripts/scout-dev-server.mjs"
+      - "!scripts/test-packs-core.js"
+      - "!scripts/test-packs-ui.js"
+      - "!scripts/test-scout-e2e.js"
+      - "!scripts/test-scout-engine.js"
+      - "!scripts/test-scout-golden.js"
+      - "!scripts/test-scout-page.js"
+      - "!scripts/test-scout-panel.js"
+      - "!scripts/test-shipagg.js"
+      - "!scripts/fixtures/scout-golden.json"
+      - "!scripts/sabyor/**"
+      - "scripts/ownership/**"
+      - ".github/workflows/tests.yml"
+    # END ownership-paths:engine-tests-pr
 # تراكم الطابور: كل دفعة جديدة على الفرع نفسه تُلغي تشغيل الاختبارات الأقدم (لا يتغيّر ما يُفحص؛ يمنع ازدحام الطابور فلا يتأخر نشر الموقع)
 concurrency:
   group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -31,8 +209,6 @@ jobs:
           git diff --quiet -- admin.html || { echo "::error file=admin.html::admin.html غير محدَّث من المصادر — شغّل python3 scripts/build-admin-pb.py وأضفه للإيداع"; exit 1; }
       - name: الأوامر الصوتية
         run: node scripts/test-voice.js
-      - name: موزّع Sabyor (platform/sabyor-router، بلا شبكة)
-        run: node --test platform/sabyor-router/test/router.test.mjs
       - name: مكتبة القوالب (صياغة + صور + معاينات + تنوّع الأسئلة)
         run: node scripts/test-templates.js
       - name: الفرنسية — كل نص عربي في قوالب المكتبة له ترجمة، والقاموس المولَّد مطابق للمصدر
@@ -71,18 +247,12 @@ jobs:
           php scripts/test-webhook-php.php
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: بوابة الشحن (Worker + D1)
-        run: |
-          node scripts/test-toolpages.js
-          node --no-warnings platform/gateway/test/gateway.test.mjs
-          node --no-warnings platform/gateway/test/carriers.parity.test.mjs
-          node scripts/test-shipagg.js
-          for t in platform core-modules commerce-modules growth-modules carts tryon payments sms commerce commerce-strict commerce-strict-catalog sources ads adsoauth wallet agency appstore logistics digital-vault boundaries hardening reservations isolation isolation-fuzz migrations sourcing scout-deals scout-ws scout-proxy sabyor-apps-proxy packs packs-purchase staged-modules packs-package migrate-core verify-e2e scout-credits; do node --no-warnings platform/api/test/$t.test.mjs; done
-          node --no-warnings platform/api/test/verify-vision.test.mjs
-          node --no-warnings platform/verify/test/run-all.mjs
+      - name: صفحات أدوات الاستوديو
+        run: node scripts/test-toolpages.js
+      # اختبارات المنصة (API/بوابة الشحن/Verify/Scout/Apps) انتقلت إلى .github/workflows/sabyor-tests.yml: دورة مستقلة يملكها SABYOR.
   isolation-guards:
     # حراسات المنصة (Production/Local): وظيفة مستقلة لا تعتمد على نجاح domain/ui ولا يحجبها إخفاقهما؛ كل حارس خطوة منفصلة تعمل ولو فشل سابقها. بلا Beta ولا شبكة ولا أسرار.
-    name: حراسات المنصة والبيئات (مستقلة)
+    name: حراسات النشر والملكية (مستقلة)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -90,20 +260,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: سجل البيئات متزامن مع الملفات المولَّدة
-        run: node platform/env/sync.mjs --check
-      - name: حارس البيئات (فشل مُغلَق، حارس الخروج، تطابق نسختَي envguard)
-        if: ${{ !cancelled() }}
-        run: node --no-warnings platform/api/test/envguard.test.mjs
-      - name: الهجرات (هوية القاعدة، checksum، عدم انجراف المخطط)
-        if: ${{ !cancelled() }}
-        run: node --no-warnings platform/api/test/migrations.test.mjs
-      - name: عزل بيئة غير إنتاجية عن Production على كود Worker الفعلي (قاعدتان وبيئتان)
-        if: ${{ !cancelled() }}
-        run: node --no-warnings platform/api/test/env-isolation.test.mjs
-      - name: إقلاع بوابة الشحن المحروس
-        if: ${{ !cancelled() }}
-        run: node --no-warnings platform/gateway/test/env-boot.test.mjs
       - name: حارس أدوات النشر (production فقط، تأكيدان، --keep-existing)
         if: ${{ !cancelled() }}
         run: node scripts/test-deploy-guard.js
@@ -115,6 +271,9 @@ jobs:
       - name: عزل نشر alyssumdz.com عن SABYOR (مخرجات ALYSSUM فقط)
         if: ${{ !cancelled() }}
         run: python3 scripts/test-alyssum-isolation.py
+      - name: خريطة الملكية والحواف واستقلال دورات البناء (ALYSSUM ↔ SABYOR)
+        if: ${{ !cancelled() }}
+        run: python3 scripts/ownership/test-independence.py
   ui:
     name: اختبار اللوحة في متصفح حقيقي
     # مثبَّت على 24.04: ubuntu-latest صار 26.04 وPlaywright 1.56.1 لا يدعم Chromium عليه (ERROR: Playwright does not support chromium on ubuntu26.04-x64)

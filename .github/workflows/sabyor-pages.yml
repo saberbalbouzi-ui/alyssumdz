@@ -1,8 +1,23 @@
-# حزمة sabyor.com لـCloudflare Pages: بناء وفحص واختبار بلا أسرار، ويرفع الحزمة كأرتيفاكت (14 يوماً).
-# لا نشر هنا: سياسة المشروع (scripts/test-workflow-policy.py، قاعدة W1) تمنع أي workflow من أسرار Cloudflare ومن أدوات النشر.
+# حزمة sabyor.com لـCloudflare Pages (يدوي): تبني وتفحص وترفع الحزمة كأرتيفاكت (14 يوماً). بلا أسرار ولا نشر (قاعدة W1).
 # النشر يدوي من جهاز صاحب المتجر: scripts/sabyor/deploy/deploy.sh (انظر scripts/sabyor/deploy/README.md). لا يمسّ ALYSSUM ولا لوحتها.
 name: sabyor-pages
 on:
   workflow_dispatch:
-    inputs:
-    
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: python3 scripts/sabyor/build.py --check
+      - run: |
+          python3 scripts/sabyor/deploy/make-package.py
+          python3 scripts/sabyor/deploy/verify-package.py dist/sabyor-pages/site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sabyor-site
+          path: dist/sabyor-site.zip
+          retention-days: 14

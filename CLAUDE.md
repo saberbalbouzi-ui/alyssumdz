@@ -42,6 +42,7 @@
 - المنصة كلها في `platform/` (`api` `gateway` `supabase` `php-edition` `docs`…)؛ اللوحة `admin.html` + `assets/js/admin-*.js`؛ المتجر `index.html` `p/` `assets/js/app.js`.
 
 ## قواعد دائمة
+- **ملكية الملفات (فصل ALYSSUM/SABYOR):** كل ملف جديد يحتاج مالكاً في `scripts/ownership/ownership.json` (وإلا يفشل `python3 scripts/ownership/test-independence.py`)؛ بعد تغيير الملكية شغّل `python3 scripts/ownership/workflow_paths.py --write` و`edges.py --write` (قرار الحواف بشري). المرجع: `docs/architecture/ALYSSUM-SABYOR-SEPARATION.md`.
 - **المطوّر (مطوّر الصفحات واللوحة) للمنصة كلها لا للوحة واحدة:** كل تعديل في `scripts/pagebuilder*.js` و`assets/js/admin-*.js` وCSS اللوحة يصل كل العملاء عبر `shared-files.json`؛ فلا تضع فيه شيئاً خاصاً بمتجر أليسوم (slugs/نصوص/صور/منتجات)، وإصلاح صفحة بعينها يُكتب في ملف الصفحة (`assets/pages/*.json` + `lp/`) لا في المطوّر، وأي ملف جديد يُسجَّل في `shared-files.json`.
 - **إصلاح صفحة = منع تكراره في كل الصفحات:** أي خلل ظهر في صفحة (قيم أجهزة شاذة، هامش سالب، ارتفاع نموذج…) يُصلَح في كود المطوّر/المُصيِّر (عام، في `shared-files.json`) أولاً مع تنظيف تلقائي عند الفتح/النشر (`cleanStrayAll`)، ثم تُصحَّح الصفحة نفسها بالفرق؛ والصفحات المنشورة سابقاً تحتاج إعادة نشر لتحمل الإصلاح.
 - **التحديث لا يُضيّع العمل:** `admin-update.js` يحفظ حالة المطوّر عند أي إعادة تحميل ويعيد فتحها، ويحدّث تلقائياً بعد 45 ثانية خمولاً (عدّاد 10 ثوانٍ مع إلغاء) دون رفع صور أو نشر جارٍ.

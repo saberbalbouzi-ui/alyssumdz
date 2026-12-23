@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""اختبار عزل نشر alyssumdz.com عن SABYOR (محلي، بلا شبكة خارجية؛ يبني مخرجات النشر في مجلد مؤقت ويفحصها).
+"""اختبار عزل نشر alyssumdz.com عن SABYOR (محلي، بلا شبكة خارجية؛ يبني مخرجات النشر من خريطة الملكية في مجلد مؤقت ويفحصها).
 
   python3 scripts/test-alyssum-isolation.py
 
@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("bas", ROOT / "scripts" / "build-alyssum-site.py")
 bas = importlib.util.module_from_spec(spec); spec.loader.exec_module(bas)
+sys.path.insert(0, str(ROOT / "scripts" / "ownership"))
+import lib  # noqa: E402
 
 ok_n = fail_n = 0
 def ok(m, c, x=""):
@@ -23,9 +25,14 @@ def ok(m, c, x=""):
 
 def blob_sha(data): return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
-rules = bas.load_rules()
-tracked = bas.tracked_files()
+tracked = lib.tracked_files()
 tset = set(tracked)
+_cls, _un = lib.classify_all(tracked)
+ok("[ملكية] كل الملفات المتتبَّعة لها مالك", not _un, _un[:5])
+pubset = {p for p, (_o, pub, _r) in _cls.items() if "alyssum" in pub}
+def is_excluded(p): return p not in pubset
+# «قواعد» الاستثناء المشتقّة: مجلدات/ملفات يملكها sabyor ولا تُنشَر على alyssum (تُستعمل للعيّنات)
+rules = [r[:-2] if r.endswith("/**") else r for r in lib.maximal_dirs([p for p, (o, pub, _r) in _cls.items() if o == "sabyor" and "alyssum" not in pub], tracked)]
 
 # (1) القواعد حيّة
 for r in rules:
@@ -34,16 +41,16 @@ for r in rules:
 
 # (2) حارس الأسماء: أي مسار متتبَّع باسم SABYOR ولم يُستثنَ = فشل (يمنع نسيان مسار جديد)
 NAME_RX = re.compile(r"sabyor|saber-digital-pro|(^|/)platform/verify/", re.I)
-unlisted = [p for p in tracked if NAME_RX.search(p) and not bas.is_excluded(p, rules)]
-ok("[حارس] لا مسار باسم SABYOR خارج قائمة الاستثناء", not unlisted, unlisted[:8])
+unlisted = [p for p in tracked if NAME_RX.search(p) and p in pubset]
+ok("[حارس] لا مسار باسم SABYOR منشور على alyssumdz.com", not unlisted, unlisted[:8])
 
 with tempfile.TemporaryDirectory(prefix="alyssum-site-") as tmp:
-    out, kept, dropped, _ = bas.build(Path(tmp) / "site")
+    out, kept, dropped = bas.build(Path(tmp) / "site")
     files = {str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file()}
     expected = {p for p in kept if (ROOT / p).is_file()}
     # (3) المجموعة
     ok(f"[مخرجات] {len(files)} ملفاً = المتتبَّع ({len(tracked)}) − المستثنى ({len(dropped)})", files == expected, (sorted(files ^ expected))[:6])
-    ok("[مخرجات] لا ملف مستثنى وصل إلى المخرجات", not [f for f in files if bas.is_excluded(f, rules)])
+    ok("[مخرجات] لا ملف مستثنى وصل إلى المخرجات", not [f for f in files if is_excluded(f)])
     ok("[مخرجات] مجلد lp/saber-digital-pro غير موجود", not (out / "lp" / "saber-digital-pro").exists())
     # (4) مطابقة بايتية لـGit
     ls = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=ROOT, check=True, capture_output=True).stdout.split(b"\0")
@@ -69,14 +76,14 @@ with tempfile.TemporaryDirectory(prefix="alyssum-site-") as tmp:
     ok(f"[SEO] كل رابط في الخريطة ({len(locs)}) له ملف في المخرجات", not dangling, dangling[:6])
     # (6) إشارات داخل محتوى الويب
     WEB_RX = re.compile(r"lp/saber-digital-pro|apps/sabyor-verify|platform/verify/")
-    ALLOW = {"assets/data/static-pages.json": "بطاقة Sabyor في قائمة صفحات لوحة أليسوم (قرار المالك معلّق: تبقى أو تُحذف)"}
+    ALLOW = {}   # بطاقة Sabyor أُزيلت من assets/data/static-pages.json: لا استثناءات
     web = [f for f in files if re.match(r"(assets|p|lp|blog|policy)/", f) or "/" not in f]
     hits = []
     for f in web:
         if f.rsplit(".", 1)[-1].lower() not in ("html", "js", "json", "css", "xml", "txt", "svg", "webmanifest"): continue
         t = (out / f).read_text(encoding="utf-8", errors="ignore")
         if WEB_RX.search(t) and f not in ALLOW: hits.append(f)
-    ok(f"[محتوى] لا إشارة لمسارات SABYOR داخل {len(web)} ملف ويب منشور (عدا المعلَّق: {', '.join(ALLOW)})", not hits, hits[:8])
+    ok(f"[محتوى] لا إشارة لمسارات SABYOR داخل {len(web)} ملف ويب منشور ", not hits, hits[:8])
     # (7) خادم حقيقي على المخرجات
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass

@@ -1,0 +1,1171 @@
+{
+ "_doc": "سجل الحواف المعروفة بين ALYSSUM وSABYOR (يولّده scripts/ownership/edges.py --write بعد قرار بشري؛ حافة جديدة غير مسجَّلة تُفشل الاختبار). decisions: لماذا بقيت الحافة ومتى تزول.",
+ "decisions": {
+  "D-BRAND": {
+   "status": "kept",
+   "why": "أسماء «Sabyor Builder/Studio/Form/Page Builder» علامات تجارية لمحرّك التجارة نفسه في اللوحة؛ لا اعتماد تشغيلي ولا مسار ولا نطاق.",
+   "exit": "بلا إجراء: المحرّك هو SABYOR Commerce (الهدف: مالكه sabyor عند فصل المستودع)."
+  },
+  "D-GOV": {
+   "status": "kept",
+   "why": "أدوات حوكمة/اختبار/CI/توثيق تحتاج أن تذكر المشروعين لتفرض الفصل؛ لا تُنشَر على أي موقع (publish_on=[]).",
+   "exit": "تنتقل مع المستودع الذي يملكها عند الفصل."
+  },
+  "D-TEXT": {
+   "status": "kept",
+   "why": "إشارة نصية فقط (مقال مساعدة، تعليق، وثيقة، سجل تغييرات) بلا استدعاء أو رابط تشغيلي.",
+   "exit": "تنظيف تحريري عند الفصل."
+  },
+  "D-SCOUT-PANEL": {
+   "status": "transitional",
+   "why": "لوحة المحرّك (الموزَّعة للعملاء) تفتح واجهة Product Scout/Packs التي يملكها SABYOR وتُخدَم اليوم من alyssumdz.com عبر shared-files.json.",
+   "exit": "تُخدَم من sabyor.com/apps ويُحوَّل رابط اللوحة إليها (M-Scout في خطة الانتقال)."
+  },
+  "D-PUB-SAAS": {
+   "status": "transitional",
+   "why": "أدوات مزوّد SaaS (saas/*.js|html: محفظة، مورّد، شحن، سوق، خبراء) يملكها SABYOR وما زالت تُخدَم من alyssumdz.com/saas/.",
+   "exit": "تنتقل إلى sabyor.com/dashboard (المرحلة P3 في MIGRATION-SABYOR-COM) ثم تُحذف من مخرجات ALYSSUM بتغيير publish_on فقط."
+  },
+  "D-PUB-SCOUT": {
+   "status": "transitional",
+   "why": "واجهات scout/packs (JS/CSS/HTML) يملكها SABYOR وتُحمَّل من لوحة المحرّك المستضافة على alyssumdz.com.",
+   "exit": "مع D-SCOUT-PANEL."
+  },
+  "D-SITE-PANEL": {
+   "status": "transitional",
+   "why": "صفحات SABYOR تُحيل إلى لوحة التجارة المستضافة على alyssumdz.com (SABYOR_PANEL_URL) إلى أن تُخدَم اللوحة من نطاق sabyor.",
+   "exit": "نطاق لوحة تحت sabyor.com + تحويل 301 من الرابط القديم."
+  },
+  "D-SITE-TEXT": {
+   "status": "kept",
+   "why": "نصوص صفحات/عروض SABYOR تذكر ALYSSUM كمثال أو عميل أول (محتوى، لا تشغيل).",
+   "exit": "مراجعة المحتوى التسويقي قبل الإطلاق العام."
+  },
+  "D-PLATFORM-TENANT": {
+   "status": "kept",
+   "why": "كود المنصة يذكر alyssumdz.com كمستأجر/أصل مسموح (CORS/سجل المواقع) أو يدير بيانات مشروع Supabase الحالي؛ تهيئة لا اعتماد معماري، لكن قاعدة البيانات مشتركة (R1 في تقرير التدقيق).",
+   "exit": "فصل مشروع Supabase لـSABYOR (قرار إنتاجي مستقل، خطة الانتقال §DB)."
+  },
+  "D-STORE-PLATFORM": {
+   "status": "kept",
+   "why": "واجهة متجر ALYSSUM تستدعي منصة API (سلال متروكة، تجربة، دفع رقمي، طلبات) بمفاتيح عامة؛ كلها اختيارية وتتعطّل بلا أثر حين يُترك PLATFORM_URL فارغاً (مثبت باختبار).",
+   "exit": "لا إجراء: ميزة اختيارية؛ تُفصَل بإفراغ الإعداد."
+  },
+  "D-TEST-FIXTURE": {
+   "status": "kept",
+   "why": "اختبارات/لقطات معاينة تحوي مسارات المنصة كبيانات (لا تُنفَّذ في الإنتاج).",
+   "exit": "تنتقل مع أدوات الاختبار."
+  }
+ },
+ "classify": [
+  {
+   "kind": "PUB",
+   "match": "saas/",
+   "decision": "D-PUB-SAAS"
+  },
+  {
+   "kind": "PUB",
+   "match": "re:^assets/",
+   "decision": "D-PUB-SCOUT"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "re:^(\\.github/|scripts/|tests/)",
+   "decision": "D-GOV"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "platform/docs/changelog.md",
+   "decision": "D-GOV"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "re:^assets/data/admin-help",
+   "decision": "D-TEXT"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "assets/data/static-pages.json",
+   "decision": "D-TEXT"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "assets/js/admin-sourcing.js",
+   "decision": "D-SCOUT-PANEL"
+  },
+  {
+   "kind": "S-in-A",
+   "match": "shared-files.json",
+   "decision": "D-SCOUT-PANEL"
+  },
+  {
+   "kind": "DEP-A",
+   "match": "assets/js/config.js",
+   "decision": "D-STORE-PLATFORM"
+  },
+  {
+   "kind": "DEP-A",
+   "match": "admin-preview/",
+   "decision": "D-TEST-FIXTURE"
+  },
+  {
+   "kind": "A-in-S",
+   "match": "re:^(lp/saber-digital-pro|scripts/sabyor)/",
+   "decision": "D-SITE-PANEL"
+  },
+  {
+   "kind": "A-in-S",
+   "match": "re:^(docs|platform/docs)/",
+   "decision": "D-SITE-TEXT"
+  },
+  {
+   "kind": "A-in-S",
+   "match": "saas/",
+   "decision": "D-PLATFORM-TENANT"
+  },
+  {
+   "kind": "A-in-S",
+   "match": "re:^scripts/test-",
+   "decision": "D-TEST-FIXTURE"
+  },
+  {
+   "kind": "A-in-S",
+   "match": "platform/",
+   "decision": "D-PLATFORM-TENANT"
+  }
+ ],
+ "edges": [
+  {
+   "file": ".github/workflows/alyssum-pages.yml",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 4
+  },
+  {
+   "file": ".github/workflows/seo.yml",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 1
+  },
+  {
+   "file": ".github/workflows/tests.yml",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 14
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-admin-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-exec-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-lang-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-payments-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-phone-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-settings-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-shipping-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-stats-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 2
+  },
+  {
+   "file": "admin-preview/spatial-os/test/laura-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 3
+  },
+  {
+   "file": "admin-preview/spatial-os/test/phase12b-rls-result.json",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 1
+  },
+  {
+   "file": "admin-preview/spatial-os/test/phase12b1c-ui.js",
+   "kind": "DEP-A",
+   "decision": "D-TEST-FIXTURE",
+   "n": 1
+  },
+  {
+   "file": "assets/css/scout-workspace.css",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/css/scout.css",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/data/admin-help.fr.json",
+   "kind": "S-in-A",
+   "decision": "D-TEXT",
+   "n": 4
+  },
+  {
+   "file": "assets/data/admin-help.json",
+   "kind": "S-in-A",
+   "decision": "D-TEXT",
+   "n": 3
+  },
+  {
+   "file": "assets/js/admin-sourcing.js",
+   "kind": "S-in-A",
+   "decision": "D-SCOUT-PANEL",
+   "n": 4
+  },
+  {
+   "file": "assets/js/config.js",
+   "kind": "DEP-A",
+   "decision": "D-STORE-PLATFORM",
+   "n": 2
+  },
+  {
+   "file": "assets/js/packs-admin.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/packs-core.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/packs-ui.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/scout-deals.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/scout-engine.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/scout-ui.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/js/scout-workspace.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/tools/product-packs-admin.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/tools/product-packs.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/tools/product-scout.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "assets/tools/scout-workspace.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SCOUT",
+   "n": 1
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/ALYSSUM-PAGES-ISOLATION.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 9
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/IA-FINAL.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/M2-M4-EXECUTION.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/MIGRATION-SABYOR-COM.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 11
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/MY-WORKSPACE.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/TENANT-SITES-ARCHITECTURE.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 6
+  },
+  {
+   "file": "docs/architecture/sabyor-gateway/spec-my-sites-template-picker.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "docs/reports/SABYOR-ARCHITECTURE-AUDIT.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 16
+  },
+  {
+   "file": "lp/saber-digital-pro/account/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/login/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/register/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/reset/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/sites/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/account/workspace/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/apps/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/apps/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/apps/product-scout/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/apps/sabyor-verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/login/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/register/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/reset/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/sites/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/account/workspace/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/apps/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/apps/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/apps/product-scout/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/apps/sabyor-verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/ecommerce/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/ar/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/dashboard/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/demo/assets/js/api.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "lp/saber-digital-pro/demo/assets/js/app.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 4
+  },
+  {
+   "file": "lp/saber-digital-pro/demo/assets/js/data-fr.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "lp/saber-digital-pro/demo/assets/js/data.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "lp/saber-digital-pro/demo/assets/js/wilayas.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "lp/saber-digital-pro/ecommerce/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/login/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/register/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/reset/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/sites/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/account/workspace/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/apps/account/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/apps/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/apps/product-scout/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/apps/sabyor-verify/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/ecommerce/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 26
+  },
+  {
+   "file": "lp/saber-digital-pro/fr/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/index.html",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 27
+  },
+  {
+   "file": "lp/saber-digital-pro/seo-urls.txt",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 15
+  },
+  {
+   "file": "platform/README.md",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 2
+  },
+  {
+   "file": "platform/api/src/env-registry.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 4
+  },
+  {
+   "file": "platform/api/src/modules/sourcing.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/api/test/env-isolation.test.mjs",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/api/test/envguard.test.mjs",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 7
+  },
+  {
+   "file": "platform/api/test/suppliers.test.mjs",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 2
+  },
+  {
+   "file": "platform/docs/aliexpress-tool-report.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/cahier-des-charges.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 6
+  },
+  {
+   "file": "platform/docs/changelog.md",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 72
+  },
+  {
+   "file": "platform/docs/codex-brief.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 15
+  },
+  {
+   "file": "platform/docs/expert-review-2026-10.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 3
+  },
+  {
+   "file": "platform/docs/laura.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 2
+  },
+  {
+   "file": "platform/docs/multitenant-plan.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 6
+  },
+  {
+   "file": "platform/docs/product-packs-plan.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/product-scout-merchant-readiness.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/product-scout-v2-audit-and-plan.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 5
+  },
+  {
+   "file": "platform/docs/project-structure.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 8
+  },
+  {
+   "file": "platform/docs/shipping-gateway-product.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/shopify-admin-modules.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/shopify-architecture-report.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/sourcing.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 1
+  },
+  {
+   "file": "platform/docs/spatial-performance.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-TEXT",
+   "n": 5
+  },
+  {
+   "file": "platform/env/environments.json",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 4
+  },
+  {
+   "file": "platform/functions/saas-notify/index.ts",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/gateway/src/env-registry.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 4
+  },
+  {
+   "file": "platform/sabyor-router/wrangler.toml",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/sql/ai-credits.sql",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 2
+  },
+  {
+   "file": "platform/sql/schema.sql",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 3
+  },
+  {
+   "file": "platform/supabase/README.md",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 2
+  },
+  {
+   "file": "platform/supabase/apply-pending.sql",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 3
+  },
+  {
+   "file": "platform/supabase/auth-templates/apply-confirmation-template.sh",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/supabase/portal-core-postcheck.sh",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/supabase/tenancy-core.sql",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/supabase/tenancy-test/base-live.sql",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/tenancy/src/switch.mjs",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/tools/publish-site.py",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 2
+  },
+  {
+   "file": "platform/verify/DEPLOYMENT-PLAN.md",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "platform/worker/wrangler.toml",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "saas/README.md",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/agency.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/app.css",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/app.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "saas/app.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/appstore.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/brand.json",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/calibration.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/config.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "saas/config.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/domains-ui.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/expert.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/expert.js",
+   "kind": "A-in-S",
+   "decision": "D-PLATFORM-TENANT",
+   "n": 1
+  },
+  {
+   "file": "saas/expert.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/experts-admin.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/experts.css",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/experts.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/experts.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/guide/tools.json",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/index.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/marketplace.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/release.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/shipping.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/supplier.html",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/supplier.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "saas/wallet.js",
+   "kind": "PUB",
+   "decision": "D-PUB-SAAS",
+   "n": 1
+  },
+  {
+   "file": "scripts/build-alyssum-site.py",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/core/config.py",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/core/dashboard.py",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/dashboard/README.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/demo/assets/js/api.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/demo/assets/js/app.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 4
+  },
+  {
+   "file": "scripts/sabyor/demo/assets/js/data-fr.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/demo/assets/js/data.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/demo/assets/js/wilayas.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/deploy/README.md",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "scripts/sabyor/deploy/make-package.py",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 3
+  },
+  {
+   "file": "scripts/sabyor/deploy/verify-package.py",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 6
+  },
+  {
+   "file": "scripts/sabyor/make-landing-demo.py",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 2
+  },
+  {
+   "file": "scripts/sabyor/out.json",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/test-account.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/sabyor/test-ia.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 3
+  },
+  {
+   "file": "scripts/sabyor/test-sites.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 5
+  },
+  {
+   "file": "scripts/sabyor/test-verify-page.js",
+   "kind": "A-in-S",
+   "decision": "D-SITE-PANEL",
+   "n": 1
+  },
+  {
+   "file": "scripts/seo.py",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 2
+  },
+  {
+   "file": "scripts/test-alyssum-isolation.py",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 64
+  },
+  {
+   "file": "scripts/test-pages-oneline.js",
+   "kind": "S-in-A",
+   "decision": "D-GOV",
+   "n": 2
+  },
+  {
+   "file": "scripts/test-scout-panel.js",
+   "kind": "A-in-S",
+   "decision": "D-TEST-FIXTURE",
+   "n": 1
+  },
+  {
+   "file": "shared-files.json",
+   "kind": "S-in-A",
+   "decision": "D-SCOUT-PANEL",
+   "n": 1
+  }
+ ]
+}

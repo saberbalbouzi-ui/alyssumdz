@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate sitemap, robots, product metadata and legacy redirects from the current store data."""
-import json, re, html, pathlib, urllib.parse
+import json, re, html, pathlib, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 cfg = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
@@ -152,10 +152,12 @@ for slug in ("privacy", "returns", "shipping", "terms"):
 if (ROOT / "shop.html").exists() and not excluded("", "/shop.html"):
     urls.append(f"{BASE}/shop.html")
 # صفحات هبوط مستقلة مكتوبة يدوياً (lp/<slug>/seo-urls.txt: رابط مطلق في كل سطر، مثل lp/saber-digital-pro): تُضاف إلى الخريطة كما هي
-# صفحات SABYOR (scripts/alyssum-pages-exclude.txt) لا تدخل خريطة أليسوم: تُنشَر على sabyor.com ولها خريطتها هناك
-_SABYOR_LP = {l.strip() for l in (ROOT / "scripts" / "alyssum-pages-exclude.txt").read_text(encoding="utf-8").splitlines() if l.strip().startswith("lp/") and l.strip().endswith("/")}
+# صفحات لا يملكها ALYSSUM (حسب scripts/ownership/ownership.json، مثل lp/saber-digital-pro) لا تدخل خريطة أليسوم: تُنشَر على موقعها ولها خريطتها هناك
+sys.path.insert(0, str(ROOT / "scripts" / "ownership"))
+import lib as _own
 for f in sorted((ROOT / "lp").glob("*/seo-urls.txt")):
-    if f"lp/{f.parent.name}/" in _SABYOR_LP:
+    _r = _own.resolve(f"lp/{f.parent.name}/seo-urls.txt")
+    if _r is None or "alyssum" not in _r[1]:
         continue
     for line in f.read_text(encoding="utf-8").splitlines():
         u = line.strip()

@@ -1,0 +1,470 @@
+{
+  "_doc": "خريطة الملكية: المصدر الوحيد لمن يملك كل ملف متتبَّع في Git ولأين يُنشَر حالياً. كل ملف له مالك واحد. القواعد: override أولاً، ثم المشتق من shared-files.json (shared→engine، owner_only→alyssum)، ثم أطول بادئة مجلد، ثم regex. publish_on = المواقع التي يصلها الملف اليوم (alyssum = alyssumdz.com، sabyor = sabyor.com). ملك sabyor منشور على alyssum = حافة انتقالية موثَّقة في edges.json.",
+  "owners": {
+    "alyssum": {
+      "title": "ALYSSUM — علامة المتجر (alyssumdz.com)",
+      "publish_on": [
+        "alyssum"
+      ]
+    },
+    "engine": {
+      "title": "محرّك التجارة المشترك (متجر + لوحة + مطوّر صفحات + قوالب) يُشحَن لكل العملاء ويُستضاف تحديثه على alyssumdz.com حالياً",
+      "publish_on": [
+        "alyssum"
+      ]
+    },
+    "sabyor": {
+      "title": "SABYOR — منصة SaaS (sabyor.com): Apps وVerify وProduct Scout والتجارة والمنصة",
+      "publish_on": []
+    },
+    "repo": {
+      "title": "حوكمة المستودع وأدوات التطوير المشتركة (لا تُنشر)",
+      "publish_on": []
+    },
+    "other": {
+      "title": "منتج ثالث/غير محسوم (IMAGINIA وغيره) — لا يُنشر",
+      "publish_on": []
+    }
+  },
+  "rules": [
+    {
+      "match": "lp/saber-digital-pro/",
+      "owner": "sabyor",
+      "publish_on": [
+        "sabyor"
+      ],
+      "override": true
+    },
+    {
+      "match": "scripts/sabyor/",
+      "owner": "sabyor",
+      "publish_on": [
+        "sabyor"
+      ],
+      "override": true
+    },
+    {
+      "match": "platform/verify/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/sabyor-router/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/supabase/functions/sabyor-apps-proxy/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/supabase/functions/verify-vision/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/supabase/functions/scout-proxy/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/supabase/sabyor-apps.sql",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/supabase/scout-tenants.sql",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "platform/api/migrations/0007_verify.sql",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "docs/architecture/sabyor-gateway/",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "docs/reports/SABYOR-ARCHITECTURE-AUDIT.md",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": ".github/workflows/sabyor-pages.yml",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": ".github/workflows/sabyor-tests.yml",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": ".github/workflows/alyssum-pages.yml",
+      "owner": "alyssum",
+      "publish_on": [],
+      "override": true
+    },
+    {
+      "match": "re:^assets/(js|css)/(scout[-.]|scout\\.|packs-)",
+      "owner": "sabyor",
+      "publish_on": [
+        "alyssum"
+      ],
+      "override": true
+    },
+    {
+      "match": "re:^assets/tools/(scout-workspace|product-scout|product-packs)",
+      "owner": "sabyor",
+      "publish_on": [
+        "alyssum"
+      ],
+      "override": true
+    },
+    {
+      "match": "re:^scripts/(scout-|test-scout|test-packs|packs-test-server|check-new-packs|prep-pack-images)",
+      "owner": "sabyor",
+      "publish_on": [],
+      "override": true
+    },
+    {
+      "match": "scripts/test-shipagg.js",
+      "owner": "sabyor",
+      "publish_on": [],
+      "override": true
+    },
+    {
+      "match": "scripts/fixtures/scout-golden.json",
+      "owner": "sabyor",
+      "publish_on": [],
+      "override": true
+    },
+    {
+      "match": "re:^platform/api/test/(scout|sabyor|verify|packs|journey)",
+      "owner": "sabyor",
+      "override": true
+    },
+    {
+      "match": "index.html",
+      "owner": "alyssum"
+    },
+    {
+      "match": "shop.html",
+      "owner": "alyssum"
+    },
+    {
+      "match": "account.html",
+      "owner": "alyssum"
+    },
+    {
+      "match": "order-embed.html",
+      "owner": "alyssum"
+    },
+    {
+      "match": "404.html",
+      "owner": "alyssum"
+    },
+    {
+      "match": "sitemap.xml",
+      "owner": "alyssum"
+    },
+    {
+      "match": "robots.txt",
+      "owner": "alyssum"
+    },
+    {
+      "match": "redirects.json",
+      "owner": "alyssum"
+    },
+    {
+      "match": "CNAME",
+      "owner": "alyssum"
+    },
+    {
+      "match": ".nojekyll",
+      "owner": "alyssum"
+    },
+    {
+      "match": "manifest.webmanifest",
+      "owner": "alyssum"
+    },
+    {
+      "match": "re:^1\\.89\\.\\d+$",
+      "owner": "alyssum"
+    },
+    {
+      "match": "admin.html",
+      "owner": "engine"
+    },
+    {
+      "match": "sw.js",
+      "owner": "engine"
+    },
+    {
+      "match": "shared-files.json",
+      "owner": "engine"
+    },
+    {
+      "match": "manifest-admin.webmanifest",
+      "owner": "engine"
+    },
+    {
+      "match": "VERSION",
+      "owner": "engine"
+    },
+    {
+      "match": "CLAUDE.md",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "HANDOVER.md",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "PANEL_FREEZE",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": ".gitignore",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": ".env.example",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "assets/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "admin-preview/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "p/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "produit/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "blog/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "suivi/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "policy/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "ruqya-followup/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "ruqya-patient/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "ruqya-avis/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "rdv/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "lp/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "extensions/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "apps-script/",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": "sales/",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": "spatial-logs/",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "re:^(uroflow|tarkiz|takiz|tachouih-pack|tachouih-el-jamal|rose-water|pack4|pack13|pack-djin-el-achiq|nocturna-honey|misk-noir|miel-sidr|miel-oranger|miel-de-montagne|miel-de-cresson|memory-drops|massage-oil|ithmed|huile-a-barbe|henna|hemorroides|flexi-relief|eczema|creme-tachouih|breatyfresh|barbarie|anti-rides|anti-rides-2|anti-colon|anti-chute|anti-acne)/",
+      "owner": "alyssum"
+    },
+    {
+      "match": "editor/",
+      "owner": "engine"
+    },
+    {
+      "match": "releases/",
+      "owner": "engine"
+    },
+    {
+      "match": "tests/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "saas/landing/",
+      "owner": "engine"
+    },
+    {
+      "match": "saas/",
+      "owner": "sabyor",
+      "publish_on": [
+        "alyssum"
+      ]
+    },
+    {
+      "match": "platform/php-edition/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/extension/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/docs/changelog.md",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/staff-admin/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/hub/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/page-fetch/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/pixabay-proxy/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/bg-remove/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/ai-video/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "re:^platform/supabase/functions/(ecom|dhd|yalidine|zr|carrier)-?(webhook|relay)",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/courier/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/ship-gateway/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/functions/ship-admin/",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "re:^platform/supabase/(ruqya|owner-inbox|shared-settings|tests/ruqya)",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": "re:^platform/supabase/(schema|hardening|roles|editor|hub|pixabay-cache|apply-pending|portal-core|auth-templates|admin-console-test)",
+      "owner": "engine",
+      "publish_on": []
+    },
+    {
+      "match": "platform/supabase/",
+      "owner": "sabyor",
+      "publish_on": []
+    },
+    {
+      "match": "platform/",
+      "owner": "sabyor",
+      "publish_on": []
+    },
+    {
+      "match": "docs/dream-city/",
+      "owner": "other",
+      "publish_on": []
+    },
+    {
+      "match": "docs/",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": ".claude/",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": ".github/workflows/seo.yml",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": ".github/workflows/social-publish.yml",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": ".github/",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "re:^scripts/(gen-(honey|focus|memory|ruqya|landing|blog|stickers)|templates/|social-publish|seo\\.py|publish-lp|build-alyssum-site|alyssum-pages-exclude)",
+      "owner": "alyssum",
+      "publish_on": []
+    },
+    {
+      "match": "scripts/ownership/",
+      "owner": "repo",
+      "publish_on": []
+    },
+    {
+      "match": "scripts/",
+      "owner": "repo",
+      "publish_on": []
+    }
+  ]
+}
