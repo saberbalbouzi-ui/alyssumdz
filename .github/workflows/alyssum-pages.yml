@@ -1,0 +1,43 @@
+# نشر alyssumdz.com من مخرجات ALYSSUM فقط (بلا صفحات SABYOR ولا مصادرها): scripts/build-alyssum-site.py + scripts/alyssum-pages-exclude.txt.
+# غير مفعّل افتراضياً: لا يعمل إلا إذا ضُبط متغيّر المستودع ALYSSUM_PAGES_ACTIONS=true، وذلك بعد أن يحوّل المالك
+# Settings ← Pages ← Source إلى «GitHub Actions» (قرار إنتاجي مستقل؛ انظر docs/architecture/sabyor-gateway/ALYSSUM-PAGES-ISOLATION.md).
+# قبل ذلك يبقى النشر الحالي (من جذر main) كما هو، ولا تغيير على الموقع الحي.
+# لا أسرار ولا Cloudflare ولا wrangler هنا (سياسة W1)؛ لا دفع إلى Git (contents: read).
+name: alyssum-pages
+on:
+  push:
+    branches: [main]
+  # التزامات روبوت seo-refresh تُدفع بـGITHUB_TOKEN فلا تُطلق push: نلحقها بنشر بعد اكتمال seo-refresh
+  workflow_run:
+    workflows: [seo-refresh]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: alyssum-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: vars.ALYSSUM_PAGES_ACTIONS == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: اختبار العزل (يمنع النشر إن تسرّب أي مسار SABYOR أو تغيّر ملف ALYSSUM)
+        run: python3 scripts/test-alyssum-isolation.py
+      - name: بناء مخرجات ALYSSUM فقط
+        run: python3 scripts/build-alyssum-site.py --out dist/alyssum-site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/alyssum-site
+      - id: deployment
+        uses: actions/deploy-pages@v4

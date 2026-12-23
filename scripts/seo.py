@@ -152,7 +152,11 @@ for slug in ("privacy", "returns", "shipping", "terms"):
 if (ROOT / "shop.html").exists() and not excluded("", "/shop.html"):
     urls.append(f"{BASE}/shop.html")
 # صفحات هبوط مستقلة مكتوبة يدوياً (lp/<slug>/seo-urls.txt: رابط مطلق في كل سطر، مثل lp/saber-digital-pro): تُضاف إلى الخريطة كما هي
+# صفحات SABYOR (scripts/alyssum-pages-exclude.txt) لا تدخل خريطة أليسوم: تُنشَر على sabyor.com ولها خريطتها هناك
+_SABYOR_LP = {l.strip() for l in (ROOT / "scripts" / "alyssum-pages-exclude.txt").read_text(encoding="utf-8").splitlines() if l.strip().startswith("lp/") and l.strip().endswith("/")}
 for f in sorted((ROOT / "lp").glob("*/seo-urls.txt")):
+    if f"lp/{f.parent.name}/" in _SABYOR_LP:
+        continue
     for line in f.read_text(encoding="utf-8").splitlines():
         u = line.strip()
         if u.startswith(BASE + "/") and u not in urls:

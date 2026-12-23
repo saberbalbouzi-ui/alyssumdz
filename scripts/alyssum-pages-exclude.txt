@@ -1,0 +1,28 @@
+# ما لا يُنشَر على alyssumdz.com (مخرجات ALYSSUM فقط). مصدر واحد تقرؤه:
+#   scripts/build-alyssum-site.py  (بناء مخرجات النشر)
+#   scripts/test-alyssum-isolation.py  (اختبار العزل)
+#   scripts/seo.py  (لا يضيف صفحات SABYOR إلى sitemap.xml الخاص بأليسوم)
+# كل سطر مسار نسبي من جذر المستودع: ينتهي بـ/ = مجلد كامل، وإلا ملف واحد. التعليقات تبدأ بـ#.
+# الاستثناء يخصّ **النشر العام على alyssumdz.com فقط**: الملفات كلها تبقى في Git وتُبنى وتُختبر كما كانت،
+# والنشر على sabyor.com له حزمته الخاصة (scripts/sabyor/deploy/) ولا يمسّه هذا الملف.
+# أي مسار SABYOR جديد (اسمه يحوي sabyor أو saber-digital-pro أو platform/verify) يجب أن يُضاف هنا وإلا يفشل اختبار العزل.
+
+# صفحات الموقع (مخرجات البناء) ومصدر البناء
+lp/saber-digital-pro/
+scripts/sabyor/
+# تطبيق Verify ووسيط التجار وموزّع sabyor.com
+platform/verify/
+platform/sabyor-router/
+platform/supabase/functions/sabyor-apps-proxy/
+platform/supabase/functions/verify-vision/
+platform/supabase/sabyor-apps.sql
+platform/api/migrations/0007_verify.sql
+platform/api/src/modules/verify.js
+platform/api/test/journey/
+platform/api/test/sabyor-apps-proxy.test.mjs
+platform/api/test/verify-e2e.test.mjs
+platform/api/test/verify-vision.test.mjs
+# وثائق ودلائل تخصّ SABYOR
+docs/architecture/sabyor-gateway/
+docs/reports/SABYOR-ARCHITECTURE-AUDIT.md
+.github/workflows/sabyor-pages.yml
