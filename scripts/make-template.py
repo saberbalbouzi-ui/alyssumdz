@@ -287,7 +287,7 @@ if a.target == "php":
     code = "-".join(secrets.token_hex(2).upper() for _ in range(4))
     import subprocess
     h = subprocess.check_output(["php", "-r", "echo password_hash($argv[1], PASSWORD_DEFAULT);", code], text=True)
-    ins = (ROOT / "platform/php-edition/install.php").read_text(encoding="utf-8").replace("__INSTALL_CODE_HASH__", h).replace("__DEFAULT_NAME__", a.name).replace("__DEFAULT_WA__", a.wa)
+    ins = (ROOT / "platform/php-edition/install.php").read_text(encoding="utf-8").replace("__INSTALL_CODE_HASH__", h).replace("__DEFAULT_NAME__", a.name).replace("__DEFAULT_WA__", a.wa).replace("__COMMERCE__", "0" if a.kind == "web" else "1")
     (OUT / "install.php").write_text(ins, encoding="utf-8")
     (OUT / "api/update-config.php").write_text("<?php\nreturn " + "['channel' => " + json.dumps(a.channel) + "];\n", encoding="utf-8")
     pk = ROOT / a.pubkey

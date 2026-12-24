@@ -44,6 +44,7 @@ async function boot(kind, port) {
   /* ---------- A: لوحة موقع الويب ---------- */
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } }), p = await ctx.newPage(), errs = [], reqs = [];
   p.on("pageerror", e => errs.push(e.message)); p.on("request", r => reqs.push(r.url()));
+  const apiCalls = []; p.on("response", async r => { const u = r.url(); if (/\/api\/index\.php\?r=/.test(u)) { let b = ""; try { b = await r.text(); } catch (e) { } apiCalls.push({ route: /[?&]r=([a-z_]+)/.exec(u)[1], status: r.status(), blocked: /commerce_disabled/.test(b) }); } });
   await p.goto(W.base + "/admin.html"); await p.waitForTimeout(1200);
   await p.evaluate(pw => { const e = document.getElementById("login-pass"); e.classList.remove("hidden"); e.value = pw; Admin.login(); }, PW);
   await p.waitForFunction(() => typeof Admin !== "undefined" && Admin.products && document.querySelector("#app .top"), null, { timeout: 25000 });
@@ -55,6 +56,13 @@ async function boot(kind, port) {
   ok("A1 web: القائمة قصيرة (أقسام الموقع فقط)", st.nav > 0 && st.nav <= 10, st.nav);
   const commerceReqs = reqs.filter(u => /[?&]action=(orders|questions)|\/api\/.*orders|orders\.php|\bsheets\b/.test(u));
   ok("A1 web: لا طلبات تجارة (طلبات/أسئلة/حزم) أثناء إقلاع اللوحة", commerceReqs.length === 0, commerceReqs.slice(0, 4).map(u => u.replace(W.base, "")));
+  const routes = [...new Set(apiCalls.map(c => c.route))].sort(); console.log("ℹ مسارات api/index.php التي استدعتها لوحة web أثناء الإقلاع:", routes.join(", "));
+  /* باقٍ معروف (موثَّق في تقرير TASK 02): admin-shipagg.js يطلب ship_carriers عند الإقلاع؛ يُرفض خادمياً 403 فيعود load() بصمت (S.cat=null) بلا رسالة.
+     إزالته من العميل تحتاج سطراً في admin-shipagg.js (ملف مجمّد، خارج تصريح TASK 01). أي مسار محجوب غيره = فشل. */
+  const KNOWN_RESIDUAL = ["ship_carriers"], unexpected = apiCalls.filter(c => c.blocked && !KNOWN_RESIDUAL.includes(c.route));
+  ok("A1 web (خادمياً): لا استدعاء من اللوحة لمسار تجارة محجوب أثناء الإقلاع سوى الباقي المعروف (ship_carriers)", unexpected.length === 0, unexpected);
+  const bodyTxt = await p.evaluate(() => document.body.innerText);
+  ok("A1 web: الرفض الخادمي الصامت لا يظهر للمستخدم (لا commerce_disabled ولا ❌ في الصفحة)", !/commerce_disabled|❌/.test(bodyTxt), bodyTxt.slice(0, 120));
 
   await p.evaluate(() => Admin.tab("builder", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'builder'")))); await p.waitForTimeout(2500);
   ok("A2 web: قسم مطوّر الصفحات يفتح", await p.evaluate(() => typeof PBAdmin !== "undefined" && !!document.getElementById("pb-list")));

@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$need) {
         file_put_contents("$root/assets/img/.htaccess", "<FilesMatch \"\\.(php|phtml|phar|php[0-9])$\">\n  Require all denied\n</FilesMatch>\nOptions -Indexes\n");
         file_put_contents("$root/.htaccess", "Options -Indexes\n<FilesMatch \"^(install\\.php\\.bak)$\">\n  Require all denied\n</FilesMatch>\n");
         /* 3) كلمة مرور المدير — يُكتب أخيراً: وجوده يعني اكتمال التثبيت */
-        $cfg = "<?php\nreturn " . var_export(['admin_hash' => password_hash($pw, PASSWORD_DEFAULT), 'max_upload_mb' => 8], true) . ";\n";
+        $cfg = "<?php\nreturn " . var_export(['admin_hash' => password_hash($pw, PASSWORD_DEFAULT), 'max_upload_mb' => 8] + ('__COMMERCE__' === '0' ? ['commerce' => false] : [])   /* حزمة web: يُستبدل العنصر النائب بـ0 عند البناء */, true) . ";\n";
         file_put_contents($cfgFile, $cfg, LOCK_EX); @chmod($cfgFile, 0640);
         $done = true;
         @unlink(__FILE__);

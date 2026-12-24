@@ -17,6 +17,13 @@ function out(int $code, array $body): never { http_response_code($code); echo js
 if (!is_file($cfgFile)) out(503, ['error' => 'not_installed']);
 $cfg = require $cfgFile;                      // ['admin_hash' => ..., 'max_upload_mb' => 8]
 
+/* TASK02 — فصل التجارة خادمياً: موقع ويب (config.php: 'commerce' => false) يرفض كل مسارات التجارة لأي مستدعٍ، حتى المدير ومباشرةً بلا واجهة.
+   غياب المفتاح (كل المواقع المثبَّتة سابقاً) = التجارة مفعّلة كما كانت. لا تُحذف جداول؛ التفعيل لاحقاً بتبديل المفتاح فقط. */
+const COMMERCE_ROUTES = ['order', 'form_token', 'track', 'webhook', 'orders', 'pack_orders', 'pack_mark', 'order_update', 'order_delete',
+    'promo_check', 'promo_create', 'customer_register', 'customer_login', 'customer_me', 'customer_update', 'customer_logout', 'customer_link_order',
+    'customer_claim_gift', 'customer_my_gifts', 'courier'];      // + كل ship_* (وحدة شركات التوصيل) بالبادئة أدناه
+if (($cfg['commerce'] ?? true) === false && (in_array($_GET['r'] ?? '', COMMERCE_ROUTES, true) || str_starts_with((string)($_GET['r'] ?? ''), 'ship_'))) out(403, ['error' => 'commerce_disabled']);
+
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 session_name('store_admin');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
