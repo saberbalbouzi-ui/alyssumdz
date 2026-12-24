@@ -50,7 +50,7 @@ const ShipAgg = (() => {
   const say = (t, k) => { const m = (k === "err" ? "❌ " : k === "ok" ? "✅ " : "") + t; typeof toast === "function" ? toast(m) : alert(m); };
 
   async function load() {
-    if (!mode()) return false;
+    if (!mode() || (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false)) return false;
     const r = await call("ship_carriers", undefined);
     if (!r.ok) { S.cat = null; S.err = (r.j && r.j.error) || ""; return false; }
     S.cat = r.j.carriers || []; S.on = r.j.connected || []; S.base = r.j.webhook_base || ""; S.err = "";

@@ -57,10 +57,9 @@ async function boot(kind, port) {
   const commerceReqs = reqs.filter(u => /[?&]action=(orders|questions)|\/api\/.*orders|orders\.php|\bsheets\b/.test(u));
   ok("A1 web: لا طلبات تجارة (طلبات/أسئلة/حزم) أثناء إقلاع اللوحة", commerceReqs.length === 0, commerceReqs.slice(0, 4).map(u => u.replace(W.base, "")));
   const routes = [...new Set(apiCalls.map(c => c.route))].sort(); console.log("ℹ مسارات api/index.php التي استدعتها لوحة web أثناء الإقلاع:", routes.join(", "));
-  /* باقٍ معروف (موثَّق في تقرير TASK 02): admin-shipagg.js يطلب ship_carriers عند الإقلاع؛ يُرفض خادمياً 403 فيعود load() بصمت (S.cat=null) بلا رسالة.
-     إزالته من العميل تحتاج سطراً في admin-shipagg.js (ملف مجمّد، خارج تصريح TASK 01). أي مسار محجوب غيره = فشل. */
-  const KNOWN_RESIDUAL = ["ship_carriers"], unexpected = apiCalls.filter(c => c.blocked && !KNOWN_RESIDUAL.includes(c.route));
-  ok("A1 web (خادمياً): لا استدعاء من اللوحة لمسار تجارة محجوب أثناء الإقلاع سوى الباقي المعروف (ship_carriers)", unexpected.length === 0, unexpected);
+  /* بعد استثناء TASK 01 المحدود (سطر في admin-shipagg.js): موقع web لا يطلب ship_carriers ولا أي مسار تجارة محجوب أثناء الإقلاع */
+  ok("A1 web: لا يُرسَل طلب ship_carriers أثناء الإقلاع", !apiCalls.some(c => c.route === "ship_carriers"), apiCalls.filter(c => c.route === "ship_carriers").length);
+  ok("A1 web (خادمياً): لا استدعاء من اللوحة لأي مسار تجارة محجوب أثناء الإقلاع", apiCalls.filter(c => c.blocked).length === 0, apiCalls.filter(c => c.blocked));
   const bodyTxt = await p.evaluate(() => document.body.innerText);
   ok("A1 web: الرفض الخادمي الصامت لا يظهر للمستخدم (لا commerce_disabled ولا ❌ في الصفحة)", !/commerce_disabled|❌/.test(bodyTxt), bodyTxt.slice(0, 120));
 
@@ -105,12 +104,14 @@ async function boot(kind, port) {
   /* ---------- B: المتجر القائم: اللوحة كما كانت (pro + سؤال النوع يظهر) ---------- */
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 850 } }), q = await ctx2.newPage(), qe = [];
   q.on("pageerror", e => qe.push(e.message));
+  const qApi = []; q.on("request", r => { const m = /\/api\/index\.php\?r=([a-z_]+)/.exec(r.url()); if (m) qApi.push(m[1]); });
   await q.goto(P.base + "/admin.html"); await q.waitForTimeout(1200);
   await q.evaluate(pw => { const e = document.getElementById("login-pass"); e.classList.remove("hidden"); e.value = pw; Admin.login(); }, PW);
   await q.waitForFunction(() => typeof Admin !== "undefined" && Admin.products && document.querySelector("#app .top"), null, { timeout: 25000 });
   await q.waitForTimeout(3000);
   const sp = await q.evaluate(() => ({ cls: document.documentElement.className, prods: Admin.products.length, nav: document.querySelectorAll(".side-nav .nav-btn").length }));
   ok("B2 physical: لوحة المتجر تفتح كاملة (pro) وبمنتجها التجريبي وكل أزرار أقسامها (أكثر من 10 في الصفحة)", !/ed-design/.test(sp.cls) && sp.prods >= 1 && sp.nav > 10 && qe.length === 0, { sp, qe: qe.slice(0, 2) });
+  ok("B3 physical: لوحة المتجر القائم ما زالت ترسل ship_carriers عند الإقلاع (السلوك التجاري محفوظ)", qApi.includes("ship_carriers"), [...new Set(qApi)]);
 
   await browser.close();
   console.log("\n" + (total - fails) + "/" + total + " نجح" + (fails ? " — " + fails + " فشل" : ""));

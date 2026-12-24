@@ -88,3 +88,16 @@
 - وثيقة الفصل المذكورة في التكليف غير موجودة.
 - `test-hand.js`: يفشل فحص «بريكة بلدية تابعة لباتنة» ويتوقف بعد الفحص 160 على HEAD النظيف (قبل أي تعديل مني)، وبعد تعديلات اللوحة بالنتيجة نفسها (160 ✓ / 1 ✗).
 - اختبارا `test-hand.js` و`test-edition-real.js` يبنيان في المجلد نفسه `dist/hand-test`، فلا يُشغَّلان معاً.
+
+## 8. استثناء لاحق محدود (بتصريح صاحب المتجر، تابع لهذه المهمة وليس رفعاً جديداً للتجميد)
+اكتُشف عند مراقبة كل استدعاءات الإقلاع (TASK 02) أن `admin-shipagg.js` يطلب `ship_carriers` مرتين عند فتح لوحة web. صُرِّح بتعديل **سطر واحد**:
+
+| الملف | قبل | بعد |
+|---|---|---|
+| `assets/js/admin-shipagg.js` (السطر 53، `load()`) **[panel-ok]** | `if (!mode()) return false;` | `if (!mode() \|\| (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false)) return false;` |
+
+- لا إعادة تنسيق ولا أي سطر آخر (`git diff`: سطر مُضاف وسطر محذوف فقط)؛ غياب `COMMERCE:false` = السلوك القديم حرفياً.
+- **الدليل:** `test-web-only.js` (26/26): موقع web لا يرسل `ship_carriers` ولا أي مسار تجارة محجوب؛ مسارات إقلاعه الآن `file, kv, login, me, update_check` فقط. والمتجر القائم (physical) **ما زال يرسل `ship_carriers`** (فحص B3). `test-shipagg.js` 37 فحصاً ناجحاً (كما قبل التعديل)، و`test-ship-own` 2/2، و`test-edition*` و`test-kind` و`test-roles` و`test-edition-real` و`test-web-server-gate` (23/23) و`package-audit` (25/25) ناجحة.
+- `test-shipco-throttle.js` يفشل فحصاً واحداً («تغيّر + نُشر قبل يوم ← لا commit») **بالنتيجة نفسها على النسخة النظيفة** — إخفاق قديم لا صلة له.
+- لم يُدمج ولم يُنشر ولم يُرفع `VERSION`.
+
