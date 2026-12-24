@@ -1,0 +1,1 @@
+jpeg-js 0.4.4 (BSD-3-Clause + Apache-2.0 for the decoder), vendored as ESM with Buffer replaced by Uint8Array. Used for server-side pixel access in CCP forensics (Cloudflare Worker has no Node Buffer by default).

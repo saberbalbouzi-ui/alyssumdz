@@ -1,0 +1,6 @@
+186c4e70ca870de90dce0bee97a67e53a4308cab9e84c174e985cc34b91f2542  api/migrations/0005_product_packs.sql
+d4f8ae72cd2c49b620b2e3ec5bd8d7fbf8e85035c7a86ebf34537a3f107b9ea9  api/tools/migrate-plan.mjs
+00c4898d762c31e04c358c81155cdc8e2b0d9c87c966270e6d07d6adbb7a30dd  docs/packs-deploy/rollback-0005.sql
+6fd061c5d0b307bfc66c37b897ca9cebb4285e6efb79f533bde6febe4c97c5ad  docs/packs-deploy/baseline-prod-ddl.sql
+5ad1b5fd36de652eb137f0b5992c1e671d08c667f8ed0a8b62d0549dd34ec4d4  api/tools/packs-fingerprint.mjs
+ef81789b57684a3eca378b6661a42481ded513d63b2fe91366b31f9bd1d8ef02  api/tools/migrate-core.mjs

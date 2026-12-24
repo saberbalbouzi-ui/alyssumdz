@@ -87,3 +87,9 @@ Router (core.js) ─► وحدة.routes ─► خدمة نقية (دوال بل�
 `commerce` يملك `cm_meta` و`cm_price_hist` و`cm_calc` (بادئة `cm_` ضمن خريطة الملكية). `payments` لا يقرأ جداول `commerce`؛ يتلقى مستوى الثقة في حدث `order.created` (توقيع HMAC بسرّ المنصة). التفاصيل والتفعيل والرجوع: `platform/docs/strict-pricing.md`.
 
 - **دفتر حجز المخزون (A-05)**: `cm_resv` (وحدة `commerce`) سطر لكل (طلب، صنف): `pending` (مهلة `settings.hold_hours`، الافتراضي 72س) ← `committed` عند `order.confirmed|delivered` | `released` عند `order.cancelled` أو انتهاء المهلة (cron). كل انتقال مشروط بالحالة ولا يُعاد المخزون إلا إن تغيّر السطر؛ التأكيد المتأخر يعيد الحجز كل-أو-لا-شيء ويوسم `reservation_lost` عند النقص.
+
+## وحدة `verify` — SABYOR Verify كتطبيق رسمي (بادئة `pv_`)
+- محوّل دفع + استحقاقات + فتح الخدمة بحساب المنصة: `POST /v1/verify/checkout` (السعر والمنح من كتالوج الخادم)، Webhook موقَّع من خدمة Verify المستقلة (`platform/verify`)، منح ذرّي مرة واحدة، سجل مالي غير قابل للتعديل `pv_fin_log`.
+- **الاستثناءان الموثّقان:** (1) `ctx.wallet.topup` (قيد مزدوج `ext_deposits ← available`، مرجع `pv:<order>` فريد) هو المنفذ الوحيد لوحدة غير المحفظة؛ لا محفظة موازية. (2) `ctx.firstPartyApps`: سجلّ التطبيقات الرسمية التي يعرضها `GET /v1/appstore/apps` في الحقل `first_party` بجوار تطبيقات المطوّرين.
+- الاشتراك/الحدود مركزية: باقة `verify_*` في `pv_entitlements` ← لقطة موقَّعة إلى Verify (`/v1/platform/sync` وتأكيد SSO في `POST /v1/verify/launch`). `ctx.entitlements.consume/active` لوحدات Product Scout.
+- **غير موصول عمداً:** نقطة الإنفاذ داخل `sourcing.js` (ما يُحجب دون رصيد/باقة) — قرار منتج معلّق.

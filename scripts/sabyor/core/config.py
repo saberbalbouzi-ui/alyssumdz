@@ -63,6 +63,9 @@ def page_url(lang, page=None):
 
 # ───────── حساب التاجر (M2–M4): خلف علم SABYOR_ACCOUNT — معطَّل افتراضياً ليبقى المخرج الحالي مطابقاً بايتاً ببايت ─────────
 ACCOUNT = os.environ.get("SABYOR_ACCOUNT", "1") == "1"
+# رابط مساحة عمل Product Scout المنشورة (https فقط). فارغ افتراضياً ⇒ لا يظهر زر «افتح» في صفحة /apps/product-scout ولا يتغيّر ناتج البناء.
+_su = os.environ.get("SABYOR_SCOUT_URL", "").strip()
+SCOUT_URL = _su if _su.startswith("https://") else ""
 # خدمة الحساب: مشروع المنصة نفسه (alyssumdz). الرابط والمفتاح العام (publishable) آمنان للنشر العلني، وهما نفسهما في assets/js/config.js.
 # لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SABYOR_API_URL=http://127.0.0.1:PORT (محاكاة).
 API_URL = os.environ.get("SABYOR_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")

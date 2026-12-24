@@ -1,0 +1,275 @@
+{
+ "at": "2026-12-20T20:09:47.130Z",
+ "seconds": 57,
+ "cloudflare_calls": 194,
+ "production_read_only_calls": 1,
+ "test_dbs_created": 7,
+ "passed": 44,
+ "total": 44,
+ "results": [
+  {
+   "exp": "E0 تجهيز",
+   "name": "قاعدة اختبار حقيقية بنسخة DDL الإنتاج: بصمة = baseline.json (77 جدولاً · 125 كائناً)",
+   "ok": true,
+   "detail": "f4e20a9634e5"
+  },
+  {
+   "exp": "E0 تجهيز",
+   "name": "الهدف الاختباري ≠ قاعدة الإنتاج",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: بلا --expect-d1",
+   "ok": true,
+   "detail": "guard: --expect-d1 <معرّف D1> إلزامي وبصيغة uuid — لا ترحيل بلا معرّف مستهدف صريح"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: معرّف بصيغة غير صالحة",
+   "ok": true,
+   "detail": "guard: --expect-d1 <معرّف D1> إلزامي وبصيغة uuid — لا ترحيل بلا معرّف مستهدف صريح"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: معرّف الإنتاج لقاعدة اختبار الاسم",
+   "ok": true,
+   "detail": "guard: معرّف القاعدة 'alyssum-packs-migtest-a-mxwa424m' هو d1403644-be3c-4488-8b77-661a7ebeaa9a ≠ المتوقع f13c16d3-1fe3-47b1-8bb6-0251a13043c8 — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: معرّف عشوائي صالح الصيغة",
+   "ok": true,
+   "detail": "guard: معرّف القاعدة 'alyssum-packs-migtest-a-mxwa424m' هو d1403644-be3c-4488-8b77-661a7ebeaa9a ≠ المتوقع 00000000-0000-4000-8000-000000000000 — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: اسم قاعدة غير موجود",
+   "ok": true,
+   "detail": "guard: وُجدت 0 قاعدة باسم 'alyssum-packs-migtest-nope' (المطلوب واحدة بالضبط) — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: اسم قاعدة الإنتاج مع معرّف قاعدة الاختبار",
+   "ok": true,
+   "detail": "guard: معرّف القاعدة 'alyssum-platform-api' هو f13c16d3-1fe3-47b1-8bb6-0251a13043c8 ≠ المتوقع d1403644-be3c-4488-8b77-661a7ebeaa9a — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: Worker الإنتاج الحقيقي لا يربط قاعدة الاختبار",
+   "ok": true,
+   "detail": "guard: ربط D1 في Worker 'alyssum-platform-api' = [f13c16d3-1fe3-47b1-8bb6-0251a13043c8] لا يتضمن d1403644-be3c-4488-8b77-661a7ebeaa9a — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: ترحيل بجملة DROP",
+   "ok": true,
+   "detail": "جملة غير مسموحة في ترحيل منفرد (المسموح: CREATE TABLE/INDEX IF NOT EXISTS فقط): DROP TABLE wl_tx"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: ترحيل بجملة ALTER",
+   "ok": true,
+   "detail": "جملة غير مسموحة في ترحيل منفرد (المسموح: CREATE TABLE/INDEX IF NOT EXISTS فقط): ALTER TABLE wl_tx ADD COLUMN x TEXT"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "يُرفض قبل أي كتابة: ترحيل DELETE/UPDATE",
+   "ok": true,
+   "detail": "جملة غير مسموحة في ترحيل منفرد (المسموح: CREATE TABLE/INDEX IF NOT EXISTS فقط): DELETE FROM wl_tx"
+  },
+  {
+   "exp": "E1 حارس المعرّف",
+   "name": "بيانات القاعدة لم تتغيّر بعد كل الرفضات",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "أُضيف 10 كائنات بالضبط (6 جداول + 4 فهارس) وكلها pk_/ix_pk_",
+   "ok": true,
+   "detail": "ix_pk_entlog,ix_pk_packs,ix_pk_purchases,ix_pk_studies,pk_entitlement_log,pk_pack_versions,pk_packs,pk_purchases,pk_studies,pk_study_versions"
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "الجداول الستة والفهارس الأربعة بالأسماء المخطَّطة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "بصمة الكائنات غير pk_ = baseline.json (لا كائن موجود تغيّر)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "عدد صفوف كل الجداول الـ77 وبيانات wl_* لم تتغيّر",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "PRAGMA foreign_key_check فارغ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "جداول pk_ فارغة بعد الترحيل",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E2 تنفيذ migrate",
+   "name": "pf_meta لم يُنشأ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E3 إعادة التنفيذ",
+   "name": "إعادة تنفيذ نفس الترحيل تنجح وبلا أي تغيير (idempotent)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E3 إعادة التنفيذ",
+   "name": "إعادة التنفيذ مع وجود بيانات pk_ لا تمسّها",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E4 فشل جزئي",
+   "name": "الوضع التسلسلي: يفشل بعد 10 جمل ويترك حالة جزئية (10 كائنات pk_ بلا الفهرس المعطوب)",
+   "ok": true,
+   "detail": "migrate: فشل بعد 10/11 جملة مطبَّقة (تسلسلي: ما قبل الفشل طُبِّق): POST /accounts/…/d1/database/0b08d2ea/query → 400 [{\"code\":7500,\"message\":\"no such column: no_such_column at offset 50: SQLITE_ERROR\"}]"
+  },
+  {
+   "exp": "E4 فشل جزئي",
+   "name": "إعادة تشغيل الترحيل الصحيح بعد الفشل الجزئي تُكمل الحالة وتطابق التنفيذ النظيف",
+   "ok": true,
+   "detail": "05feaecbc74f"
+  },
+  {
+   "exp": "E4 فشل جزئي",
+   "name": "الوضع الذرّي (الافتراضي في deploy.mjs): الفشل لا يترك أي كائن (تراجع كامل)",
+   "ok": true,
+   "detail": "migrate: فشل بعد 0/11 جملة مطبَّقة (الدفعة ذرّية: لم يُطبَّق شيء): POST /accounts/…/d1/database/92443223/query → 400 [{\"code\":7500,\"message\":\"no such column: no_such_column at offset 50: SQLITE_ERROR\"}]"
+  },
+  {
+   "exp": "E4 فشل جزئي",
+   "name": "تعارض اسم (جدول بنفس اسم فهرس مخطَّط) يُكتشف قبل الكتابة",
+   "ok": true,
+   "detail": "guard: الكائن 'ix_pk_packs' موجود بنوع 'table' ≠ 'index' — أُوقف قبل أي كتابة"
+  },
+  {
+   "exp": "E4 فشل جزئي",
+   "name": "حتى لو تجاوز أحدٌ الحارس: D1 نفسها ترفض الدفعة كاملة (ذرّية) دون أثر جزئي",
+   "ok": true,
+   "detail": "POST /accounts/…/d1/database/58e41115/query → 400 [{\"code\":7500,\"message\":\"there is already a table named ix_pk_packs: SQLITE_ERROR\"}]"
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "شرط التراجع المسبق على قاعدة مرحَّلة بلا مشتريات = (0,0,0) ⇒ آمن",
+   "ok": true,
+   "detail": "{\"purchases\":0,\"log\":0,\"ledger\":0}"
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "بعد شراء واحد: الشرط المسبق يكشفه (purchases=1، ledger=1) ⇒ التراجع ممنوع",
+   "ok": true,
+   "detail": "{\"purchases\":1,\"log\":1,\"ledger\":1}"
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "D1 الحقيقية ترفض حذف الأب قبل الأبناء مع بيانات (المفاتيح الأجنبية مفروضة)",
+   "ok": true,
+   "detail": "POST /accounts/…/d1/database/d1403644/query → 400 [{\"code\":7500,\"message\":\"FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)\"}]"
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "الرفض لم يترك أثراً (135 كائناً)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "تنفيذ rollback-0005.sql بالترتيب على D1 الحقيقية ينجح (مع بيانات pk_)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "بعد التراجع: بصمة المخطط = baseline.json (مطابقة بايتاً ببايت)",
+   "ok": true,
+   "detail": "f4e20a9634e5"
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "بيانات wl_accounts/wl_deposits/wl_tx الأصلية سليمة بعد التراجع (+ صف pack: الاختباري فقط)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E5 تراجع",
+   "name": "إعادة الترحيل بعد التراجع تعيد الحالة المرحَّلة نفسها",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "قبل الاسترجاع: الحالة مرحَّلة وفيها كتابات لاحقة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "Time Travel: استرجاع القاعدة إلى نقطة ما قبل الترحيل يُزيل pk_* ويعيد المخطط = baseline",
+   "ok": true,
+   "detail": "f4e20a9634e5"
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "Time Travel: البيانات = لحظة النقطة (الكتابات اللاحقة زالت)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "Time Travel: يردّ previous_bookmark (للتراجع عن الاسترجاع نفسه)",
+   "ok": true,
+   "detail": "{\"bookmark\":\"00000000-00000014-00005147-241113319ec755439ae2c5b1d415fa16\",\"previous_bookmark\":\"00000000-ffffffff-00005147-ccf6cc7b60a043b99b01cf2b6ee4e6b3\",\"mes"
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "تصدير SQL عبر واجهة Cloudflare وتنزيله",
+   "ok": true,
+   "detail": "30465 بايت"
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "استيراد التصدير في قاعدة جديدة: المخطط (135 كائناً) مطابق للمصدر بالبصمة",
+   "ok": true,
+   "detail": "05feaecbc74f"
+  },
+  {
+   "exp": "E6 استرجاع",
+   "name": "استيراد التصدير: البيانات مطابقة (wl_* وpk_packs)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "exp": "E7 إنتاج وتنظيف",
+   "name": "قاعدة الإنتاج لم تُمسّ: بصمة المخطط الحية = baseline.json وبلا pk_*",
+   "ok": true,
+   "detail": "f4e20a9634e5"
+  },
+  {
+   "exp": "E7 إنتاج وتنظيف",
+   "name": "حُذفت كل قواعد الاختبار التي أنشأها هذا التشغيل (7)",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

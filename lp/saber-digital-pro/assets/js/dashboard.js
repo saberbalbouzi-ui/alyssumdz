@@ -245,7 +245,7 @@
       try { await signIn(f.email.value.trim(), f.password.value); await enter(); } catch (e) { m.textContent = e.message || t("تعذّر الدخول"); m.hidden = false; b.disabled = false; }
     });
   }
-  /* الشريط الجانبي: القائمة الرئيسية، وفي صفحات «إعدادات المنصة» قائمة أقسام الإعدادات الثمانية */
+  /* الشريط الجانبي: القائمة الرئيسية، وفي صفحات «إعدادات المنصة» قائمة أقسام الإعدادات التسعة */
   function sbHtml(mode) {
     if (mode === "settings") {
       var sec = SBD.SETSEC || [];

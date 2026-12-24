@@ -1,0 +1,39 @@
+# SABYOR Verify — خدمة مستقلة. النشر الإنتاجي والتعديلات على القاعدة الحية تحتاج إذناً صريحاً مستقلاً (لا يُنفَّذ من هنا).
+name = "sabyor-verify"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+routes = [{ pattern = "verify.sabyor.com", custom_domain = true }]
+
+[assets]
+directory = "./web"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+ENVIRONMENT = "production"
+DEPLOYMENT = "integrated"               # داخل SABYOR Apps: دخول SSO فقط، والاشتراك/الحدود تأتي من المنصة (standalone للمستقبل فقط)
+APPS_URL = "https://sabyor.com/apps/"    # صفحة SABYOR Apps الرسمية (رجوع وإدارة الاشتراك)
+PUBLIC_URL = "https://verify.sabyor.com"
+MAIL_DOMAIN = "mail.sabyor.com"          # عنوان الإثبات: pay-XXXXXXXXXX@mail.sabyor.com (Cloudflare Email Routing ← Email Worker)
+# القارئ الثاني (Vision) — الموصى به: central = دالة Supabase مستقلة verify-vision تحمل مفتاح Gemini المركزي (لا مفتاح في Worker ولا في المتصفح).
+# لا يعمل شيء منه إلا بوجود السرّ VISION_SECRET (وإلا يبقى القارئ الثاني معطّلاً: لا VERIFIED). صورة الوصل تغادر إلى المزوّد فلا يُفعَّل إلا بقرار صريح من المالك.
+VISION_PROVIDER = "central"
+VISION_MODEL = "gemini-2.5-flash"        # المسعَّر المعتمد فقط (إدخال 0.30$ / إخراج 2.50$ لكل مليون رمز؛ 1$ = 280 دج في sys:ai_usd_dzd)
+VISION_API_URL = ""                      # يُملأ بعد نشر الدالة: https://<project-ref>.supabase.co/functions/v1/verify-vision (متغيّر عام لا سرّ)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sabyor-verify"
+database_id = "<يُملأ بعد الإنشاء>"
+
+[[r2_buckets]]                           # صور وصولات CCP (اختياري؛ تُحذف بسياسة الاحتفاظ)
+binding = "PROOFS"
+bucket_name = "sabyor-verify-proofs"
+
+[triggers]
+crons = ["* * * * *"]
+
+# أسرار (wrangler secret put): HASH_KEY SEAL_KEY SSO_SECRET(مشترك مع المنصة: VERIFY_SSO_SECRET) BOOTSTRAP_TOKEN TURNSTILE_SECRET TURNSTILE_SITE_KEY(var) GOOGLE_CLIENT_ID(var) OTP_URL OTP_TOKEN OCR_ENDPOINT OCR_TOKEN
+#   VISION_SECRET (يطابق VERIFY_VISION_SECRET في دالة Supabase verify-vision؛ 32 حرفاً فأكثر؛ يوقّع الطلبات HMAC-SHA256)
+#   — لا يوجد VISION_API_KEY في الوضع central: مفتاح Google المركزي يبقى سرّاً في Supabase فقط. VISION_API_KEY لا يُستعمل إلا مع VISION_PROVIDER=gemini (تطوير مباشر) أو anthropic.

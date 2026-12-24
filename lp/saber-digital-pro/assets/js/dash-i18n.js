@@ -1039,7 +1039,19 @@ window.SBD_I18N = {
   "المستخدمون وأدوارهم وإضافتهم وإزالتهم وسجل النشاط حقيقية. أما مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية فتُسجَّل الآن ولم تُفرض بعد؛ الجلسات وكلمات المرور يديرها نظام المصادقة، ولا يدخل اللوحة إلا حساب مدير مسجَّل.": "Les utilisateurs, leurs rôles, leur ajout et leur retrait ainsi que le journal d'activité sont réels. La matrice des permissions, les politiques de sécurité et l'état de la protection sont enregistrés pour l'instant, sans être encore appliqués ; les sessions et mots de passe sont gérés par le système d'authentification, et seul un compte administrateur enregistré accède au tableau de bord.",
   "حُفظت إعدادات الأمان": "Paramètres de sécurité enregistrés",
   "ستعود مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية إلى الافتراضي؛ المستخدمون لا يتغيّرون.": "La matrice des permissions, les politiques de sécurité et l'état de la protection reviendront aux valeurs par défaut ; les utilisateurs ne changent pas.",
-  "{n} دقيقة": "{n} min"
+  "{n} دقيقة": "{n} min",
+  "كتالوج التطبيقات والأدوات المعروضة في مركز SABYOR APPS: أسماؤها وتصنيفاتها وحالاتها وصفحاتها.": "Catalogue des applications et outils présentés dans le centre SABYOR APPS : noms, catégories, statuts et pages.",
+  "إجمالي التطبيقات": "Total des applications",
+  "تطبيقات متاحة": "Applications disponibles",
+  "تطبيقات قريباً": "Applications à venir",
+  "تصنيفات التطبيقات": "Catégories d'applications",
+  "فتح الصفحة": "Ouvrir la page",
+  "التطبيق": "Application",
+  "الصفحة": "Page",
+  "فتح مركز SABYOR APPS": "Ouvrir le centre SABYOR APPS",
+  "تطبيقات المركز ({n})": "Applications du centre ({n})",
+  "للقراءة فقط:": "Lecture seule :",
+  "المركز يقرأ قائمة التطبيقات من مصدر واحد، ولا توجد نسخة ثانية تُعدَّل هنا. لا مدفوعات ولا تراخيص ولا حسابات مستخدمين في المركز بعد؛ تُضاف أسعار التطبيقات وخيارات الشراء عند اعتمادها.": "Le centre lit la liste des applications depuis une source unique ; il n'y a pas de seconde copie à modifier ici. Pas encore de paiements, de licences ni de comptes utilisateurs dans le centre ; les prix et options d'achat seront ajoutés une fois validés."
  },
  "en": {
   "إعدادات المنصة العامة": "General platform settings",
@@ -2080,6 +2092,18 @@ window.SBD_I18N = {
   "المستخدمون وأدوارهم وإضافتهم وإزالتهم وسجل النشاط حقيقية. أما مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية فتُسجَّل الآن ولم تُفرض بعد؛ الجلسات وكلمات المرور يديرها نظام المصادقة، ولا يدخل اللوحة إلا حساب مدير مسجَّل.": "Users, their roles, adding and removing them, and the activity log are real. The permission matrix, security policies and protection status are recorded for now and not yet enforced; sessions and passwords are handled by the authentication system, and only a registered admin account can enter the dashboard.",
   "حُفظت إعدادات الأمان": "Security settings saved",
   "ستعود مصفوفة الصلاحيات وسياسات الأمان وحالة الحماية إلى الافتراضي؛ المستخدمون لا يتغيّرون.": "The permission matrix, security policies and protection status will return to defaults; users are unchanged.",
-  "{n} دقيقة": "{n} min"
+  "{n} دقيقة": "{n} min",
+  "كتالوج التطبيقات والأدوات المعروضة في مركز SABYOR APPS: أسماؤها وتصنيفاتها وحالاتها وصفحاتها.": "Catalogue of the apps and tools shown in the SABYOR APPS hub: names, categories, statuses and pages.",
+  "إجمالي التطبيقات": "Total apps",
+  "تطبيقات متاحة": "Available apps",
+  "تطبيقات قريباً": "Coming soon apps",
+  "تصنيفات التطبيقات": "App categories",
+  "فتح الصفحة": "Open page",
+  "التطبيق": "App",
+  "الصفحة": "Page",
+  "فتح مركز SABYOR APPS": "Open the SABYOR APPS hub",
+  "تطبيقات المركز ({n})": "Hub apps ({n})",
+  "للقراءة فقط:": "Read-only:",
+  "المركز يقرأ قائمة التطبيقات من مصدر واحد، ولا توجد نسخة ثانية تُعدَّل هنا. لا مدفوعات ولا تراخيص ولا حسابات مستخدمين في المركز بعد؛ تُضاف أسعار التطبيقات وخيارات الشراء عند اعتمادها.": "The hub reads its app list from a single source; there is no second copy to edit here. There are no payments, licences or user accounts in the hub yet; app prices and purchase options will be added once confirmed."
  }
 };

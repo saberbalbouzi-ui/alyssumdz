@@ -1,5 +1,5 @@
 import { HttpError, ok } from "../core.js";
-import { hmacHex } from "../util.js";
+import { hmacHex, randHex } from "../util.js";
 
 /**
  * ماسح المنتجات المربحة: (1) يجلب يومياً من AliExpress Affiliate API منتجات عليها تخفيض وتقييم عالٍ، (2) يبحث عن اسم كل منتج في سوق
@@ -133,6 +133,7 @@ export function evaluate(item, mkt, cfg) {
 }
 
 /* ───────── الوحدة ───────── */
+
 const cfgOf = async (db, tid) => { const r = await db.one("SELECT cfg FROM sc_cfg WHERE tenant_id=?", tid); let o = {}; try { o = JSON.parse(r?.cfg || "{}"); } catch { /* افتراضي */ } return cleanCfg(o); };
 const pubItem = (r) => ({ pid: r.pid, title: r.title, img: r.img, url: r.url, cat: r.cat, price: r.price, orig: r.orig, discount: r.discount, rating: r.rating, volume: r.volume, w_g: r.w_g, w_src: r.w_src, qkey: r.qkey, q: r.q, first_seen: r.first_seen, last_seen: r.last_seen });
 const histOf = (r) => { try { const h = JSON.parse(r.hist || "[]"); return Array.isArray(h) ? h : []; } catch { return []; } };
@@ -144,6 +145,30 @@ async function fetchJson(ctx, url, init, ms = 20000) {
   let j = null; try { j = await r.json(); } catch { /* غير JSON */ }
   return { status: r.status, json: j, err: null };
 }
+
+/* ───────── استيراد منتج بالرابط/المعرّف + بحث بكلمات (واجهة AliExpress الرسمية فقط؛ لا كشط صفحات) ───────── */
+export function pidFromInput(input) {
+  const s = String(input ?? "").trim().slice(0, 600); if (!s) return { pid: "", error: "empty" };
+  if (/^\d{8,20}$/.test(s)) return { pid: s, error: null };
+  let u; try { u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); } catch { return { pid: "", error: "bad_url" }; }
+  const h = u.hostname.toLowerCase();
+  if (!/(^|\.)aliexpress\.(com|us|ru)$/.test(h)) return { pid: "", error: "not_aliexpress" };
+  const m = u.pathname.match(/\/(?:item|i)\/(\d{8,20})(?:\.html)?/) || u.search.match(/[?&](?:productIds?|item_id|itemId)=(\d{8,20})/);
+  if (m) return { pid: m[1], error: null };
+  return { pid: "", error: /^(a|s\.click|click)\.aliexpress\.(com|us|ru)$/.test(h) ? "short_link" : "no_product_id" };
+}
+/** يخزّن/يحدّث منتجاً في الكاش العام ويعيد صفّه (نفس منطق scanAli للحقول، بلا عتبات استبعاد: التاجر طلبه صراحةً) */
+async function storeItem(ctx, it) {
+  const db = ctx.db, now = ctx.nowS(), ex = await db.one("SELECT pid, hist, w_g, w_src, q, qkey FROM sc_items WHERE pid=?", it.pid), w = estimateWeight(it.title, it.cat), q = buildQuery(it.title);
+  if (ex) {
+    const h = histOf(ex); if (!h.length || h[h.length - 1][0] < now - 20 * 3600) h.push([now, it.price]); while (h.length > HIST_MAX) h.shift();
+    await db.run("UPDATE sc_items SET title=?,img=?,url=?,cat=?,price=?,orig=?,discount=?,rating=?,volume=?,hist=?,last_seen=? WHERE pid=?", it.title, it.img, it.url, it.cat, it.price, it.orig, it.discount, it.rating, it.volume, JSON.stringify(h), now, it.pid);
+  } else {
+    await db.run("INSERT INTO sc_items (pid,title,img,url,cat,price,orig,discount,rating,volume,w_g,w_src,hist,q,qkey,first_seen,last_seen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", it.pid, it.title, it.img, it.url, it.cat, it.price, it.orig, it.discount, it.rating, it.volume, w.g, w.src, JSON.stringify([[now, it.price]]), q, qkeyOf(q), now, now);
+  }
+  return db.one("SELECT i.*, m.avg3 m_avg3, m.n m_n, m.min m_min, m.status m_status, m.checked_at m_at FROM sc_items i LEFT JOIN sc_market m ON m.qkey=i.qkey WHERE i.pid=?", it.pid);
+}
+const withEval = (x, c) => { const mk = x.m_status ? { avg3: x.m_avg3, n: x.m_n, min: x.m_min, status: x.m_status } : null; return { ...pubItem(x), ...evaluate({ ...x, hist: histOf(x) }, mk, c), market_at: x.m_at ?? null }; };
 
 /** يجلب القائمة العامة ويحدّث sc_items؛ لا يخزّن إلا ما يتجاوز عتبة واسعة (تُشدَّد عند العرض لكل مستأجر) */
 export async function scanAli(ctx, keywords) {
@@ -204,6 +229,19 @@ export const sourcing = {
   id: "sourcing",
   async routes(r, ctx) {
     const db = ctx.db;
+    /* ───────── استهلاك Product Scout من الرصيد المركزي (استحقاقات SABYOR Verify/Apps) ─────────
+     * لا محفظة ولا نظام اشتراك هنا: الخصم عبر ctx.entitlements فقط، ويُفعَّل بالإعداد SCOUT_ENFORCE=1 (مُعطَّل افتراضياً فلا يتأثر المستأجرون الحاليون).
+     * اشتراك Scout فعّال يُعفي من الخصم. كل عملية فاشلة تُعيد الرصيد بمرجع فريد. */
+    const COST = { scan: () => +ctx.config?.SCOUT_COST_SCAN || 5, check: () => +ctx.config?.SCOUT_COST_CHECK || 1 };
+    const enforced = () => String(ctx.config?.SCOUT_ENFORCE ?? "") === "1" && !!ctx.entitlements;
+    async function spend(req, kind) {
+      if (!enforced() || req.mode !== "live") return null; const tid = req.tenant.id, cost = COST[kind]();
+      if (await ctx.entitlements.active(tid, "subscription", { scoutOnly: true })) return null;
+      if (!(await ctx.entitlements.consume(tid, "scout_credits", cost))) throw new HttpError(402, "credits_required", "رصيد Product Scout غير كافٍ؛ اشترِ رصيداً أو باقة من SABYOR Apps", { cost, balance: await ctx.entitlements.balance(tid) });
+      return { tid, cost, ref: `${kind}-${tid}-${randHex(8)}` };
+    }
+    const giveBack = (sp) => (sp ? ctx.entitlements.refund(sp.tid, sp.cost, sp.ref) : null);
+    r.get("/v1/sourcing/credits", { scope: "sourcing:read", summary: "رصيد Product Scout المركزي وتكلفة العمليات وهل الخصم مفعّل" }, async (req) => ok({ enforced: enforced(), balance: ctx.entitlements ? await ctx.entitlements.balance(req.tenant.id) : 0, unlimited: ctx.entitlements ? await ctx.entitlements.active(req.tenant.id, "subscription", { scoutOnly: true }) : false, cost: { scan: COST.scan(), check: COST.check() } }));
     r.get("/v1/sourcing/status", { scope: "sourcing:read", summary: "حالة الخدمة: هل مفاتيح AliExpress مضبوطة، آخر جلب، عدد المنتجات وما ينتظر فحص السوق" }, async (req) => {
       const c = await cfgOf(db, req.tenant.id), run = await db.one("SELECT * FROM sc_runs ORDER BY at DESC LIMIT 1");
       const n = (await db.one("SELECT COUNT(*) n FROM sc_items")).n, pend = (await db.one("SELECT COUNT(*) n FROM sc_items i LEFT JOIN sc_market m ON m.qkey=i.qkey WHERE m.qkey IS NULL")).n;
@@ -228,7 +266,8 @@ export const sourcing = {
     r.post("/v1/sourcing/scan", { scope: "sourcing:write", limit: { key: "scscan", max: 3, win: 3600 }, summary: "جلب فوري من AliExpress (يتطلب مفاتيح مضبوطة في الخادم)" }, async (req) => {
       if (!configured(ctx)) throw new HttpError(503, "provider_not_configured", "جلب AliExpress غير مفعّل بعد على الخادم");
       if (req.mode !== "live") return ok({ ok: true, sandbox: true });
-      const c = await cfgOf(db, req.tenant.id), res = await scanAli(ctx, c.keywords);
+      const sp = await spend(req, "scan"); let res; try { const c = await cfgOf(db, req.tenant.id); res = await scanAli(ctx, c.keywords); } catch (e) { await giveBack(sp); throw e; }
+      if (res.error) await giveBack(sp);      // لا خصم على جلب فاشل
       await db.run("INSERT OR REPLACE INTO sc_runs (day,ok,n,err,at,tries) VALUES (?,?,?,?,?,COALESCE((SELECT tries FROM sc_runs WHERE day=?),0))", dayOf(ctx), res.error ? 0 : 1, res.added, res.error, ctx.nowS(), dayOf(ctx));
       return ok({ ok: !res.error, ...res });
     });
@@ -236,9 +275,34 @@ export const sourcing = {
       const b = req.json() ?? {}, q = String(b.q ?? "").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
       if (q.length < 2) throw new HttpError(400, "validation_error", "كلمات البحث قصيرة");
       if (req.mode !== "live") return ok({ ok: true, sandbox: true });
-      const m = await checkMarket(ctx, q); let alerts = 0;
+      const sp = await spend(req, "check"); let m; try { m = await checkMarket(ctx, q); } catch (e) { await giveBack(sp); throw e; } let alerts = 0;
       if (b.pid) { const it = await db.one("SELECT pid FROM sc_items WHERE pid=?", String(b.pid).replace(/\D/g, "")); if (it) { await db.run("UPDATE sc_items SET q=?, qkey=? WHERE pid=?", q, qkeyOf(q), it.pid); alerts = await raiseAlerts(ctx, it.pid); } }
       return ok({ ok: true, market: m, alerts });
+    });
+    r.post("/v1/sourcing/import", { scope: "sourcing:write", limit: { key: "scimp", max: 60, win: 3600 }, summary: "استيراد منتج AliExpress برابطه أو معرّفه {url} عبر واجهة Affiliate الرسمية؛ يُخزَّن في الكاش ويُقيَّم بإعدادات هذا التاجر" }, async (req) => {
+      const b = req.json() ?? {}, p = pidFromInput(b.url ?? b.pid);
+      if (p.error === "short_link") throw new HttpError(422, "short_link", "رابط مختصر: افتح المنتج وانسخ الرابط الكامل من شريط العنوان");
+      if (p.error) throw new HttpError(422, "bad_input", p.error);
+      if (!configured(ctx)) throw new HttpError(503, "provider_not_configured", "استيراد AliExpress غير مفعّل بعد على الخادم");
+      if (req.mode !== "live") return ok({ ok: true, sandbox: true });
+      const url = await aliRequest(ctx.config, "aliexpress.affiliate.productdetail.get", { target_currency: "USD", target_language: "EN", country: "DZ", product_ids: p.pid, ...(ctx.config.ALI_TRACKING_ID ? { tracking_id: ctx.config.ALI_TRACKING_ID } : {}) }, ctx.clock());
+      const x = await fetchJson(ctx, url, { method: "GET" });
+      if (x.status === 0 || x.status >= 500 || !x.json) throw new HttpError(502, "provider_error", "تعذّر الاتصال بـAliExpress الآن، أعد المحاولة");
+      const pr = parseAffiliate(x.json); if (pr.error) throw new HttpError(502, "provider_error", "ردّ AliExpress: " + pr.error);
+      const it = pr.items.find((i) => i.pid === p.pid) ?? pr.items[0]; if (!it) throw new HttpError(404, "not_found", "لم يُعثر على المنتج (قد لا يكون ضمن برنامج Affiliate أو الرابط غير صحيح)");
+      const row = await storeItem(ctx, it); return ok({ ok: true, item: withEval(row, await cfgOf(db, req.tenant.id)) });
+    });
+    r.post("/v1/sourcing/search", { scope: "sourcing:write", limit: { key: "scsrch", max: 30, win: 3600 }, summary: "بحث منتجات AliExpress بكلمات {q} (≤20 نتيجة) وتخزينها في الكاش وتقييمها بإعدادات التاجر" }, async (req) => {
+      const q = String(req.json()?.q ?? "").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (q.length < 2) throw new HttpError(400, "validation_error", "كلمات البحث قصيرة");
+      if (!configured(ctx)) throw new HttpError(503, "provider_not_configured", "بحث AliExpress غير مفعّل بعد على الخادم");
+      if (req.mode !== "live") return ok({ ok: true, sandbox: true, items: [] });
+      const url = await aliRequest(ctx.config, "aliexpress.affiliate.product.query", { target_currency: "USD", target_language: "EN", ship_to_country: "DZ", page_no: "1", page_size: "20", sort: "LAST_VOLUME_DESC", keywords: q, ...(ctx.config.ALI_TRACKING_ID ? { tracking_id: ctx.config.ALI_TRACKING_ID } : {}) }, ctx.clock());
+      const x = await fetchJson(ctx, url, { method: "GET" });
+      if (x.status === 0 || x.status >= 500 || !x.json) throw new HttpError(502, "provider_error", "تعذّر الاتصال بـAliExpress الآن، أعد المحاولة");
+      const pr = parseAffiliate(x.json); if (pr.error) throw new HttpError(502, "provider_error", "ردّ AliExpress: " + pr.error);
+      const c = await cfgOf(db, req.tenant.id), out = []; for (const it of pr.items.slice(0, 20)) out.push(withEval(await storeItem(ctx, it), c));
+      return ok({ ok: true, items: out, count: out.length });
     });
     r.get("/v1/sourcing/alerts", { scope: "sourcing:read", summary: "تنبيهات الفرص (الأحدث أولاً) مع بيانات المنتج" }, async (req) => {
       const rows = await db.all("SELECT a.id,a.pid,a.profit,a.created_at,a.seen,i.title,i.img,i.url,i.price FROM sc_alerts a LEFT JOIN sc_items i ON i.pid=a.pid WHERE a.tenant_id=? ORDER BY a.created_at DESC, a.id DESC LIMIT 100", req.tenant.id);

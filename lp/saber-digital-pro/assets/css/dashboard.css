@@ -7,7 +7,7 @@
 .dash [hidden]{display:none!important}
 .dash a{color:inherit}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left}
-.mut{color:var(--mut)}.b{font-weight:800}.warn{color:var(--warn)}.err{display:block;color:var(--bad);font-size:12.5px}
+.mut{color:var(--mut)}.mut.blk{display:block}.b{font-weight:800}.warn{color:var(--warn)}.err{display:block;color:var(--bad);font-size:12.5px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ns{padding:24px;text-align:center}
 .envbar{position:sticky;top:0;z-index:70;background:#3a2a00;color:#ffd978;text-align:center;font-weight:700;font-size:13px;padding:6px 12px;border-bottom:1px solid #6b4d00;height:34px}

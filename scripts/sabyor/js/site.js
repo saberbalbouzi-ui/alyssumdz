@@ -39,6 +39,24 @@
     window.matchMedia("(min-width:1081px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
   }
 
+  /* ترويسة تتكيّف: إن ضاق الصف عن روابطه (لغة أطول، رابط Apps، حساب مسجَّل…) يُضاف html.hmin فتُطوى القائمة إلى زر القائمة (CSS) بدل تداخل/التفاف */
+  var hin = hdr && $(".in", hdr), fitQ = 0;
+  function fit() {
+    fitQ = 0;
+    if (!hin) return;
+    root.classList.remove("hmin");
+    if (hin.scrollWidth > hin.clientWidth + 1) root.classList.add("hmin");
+    if (btn && panel && btn.getAttribute("aria-expanded") === "true" && getComputedStyle(btn).display === "none") setMenu(false);
+  }
+  function fitSoon() { if (!fitQ) fitQ = requestAnimationFrame(fit); }
+  if (hin) {
+    fit();
+    window.addEventListener("resize", fitSoon);
+    window.addEventListener("load", fitSoon);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fitSoon);
+    if (window.MutationObserver) new MutationObserver(fitSoon).observe($(".actions", hdr) || hdr, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["hidden", "class"] });
+  }
+
   /* reveal on scroll */
   var rv = $$(".rv");
   if ("IntersectionObserver" in window && !reduce) {

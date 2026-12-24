@@ -310,7 +310,7 @@ const SMALL_FONT_FN = () => {   /* أي نص مرئي أو حقل/قائمة أ�
     ok(await page.evaluate(() => !localStorage.getItem("sabyor_session") && !!sessionStorage.getItem("sabyor_session")), `${tag} تذكّرني مطفأ ⇒ sessionStorage فقط`);
 
     /* الرابط في الصفحة العامة */
-    const navLink = async () => { if (vname === "phone") await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor({ timeout: 5000 }); return a; };
+    const navLink = async () => { await page.waitForTimeout(700); /* الترويسة تتكيّف (site.js fit): إن لم تتسع روابط الحساب تُطوى إلى زر القائمة حتى على 1280 */ if (vname === "phone" || await page.locator(".menu-btn").isVisible()) await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor({ timeout: 5000 }); return a; };
     await page.goto(HOME(lang)); let nl = await navLink();
     ok((await nl.textContent()).length > 1 && (await nl.getAttribute("href")).includes("account/sites"), `${tag} الصفحة العامة (${vname === "phone" ? "قائمة الهاتف" : "الترويسة"}): رابط «مواقعي» بعد الدخول`);
     { const me = page.locator("[data-acct-me]:visible").first(); await me.waitFor({ timeout: 5000 });

@@ -12,7 +12,7 @@ function start(opts) {
   const S = { signups: [], users: {}, tokens: {}, refresh: {}, sites: [], tickets: [], settings: { google: false, apple: false }, staffFail: false, log: [] };
   const uid = () => crypto.randomUUID();
   const reset = () => { S.signups = []; S.opens = []; S.users = {}; S.tokens = {}; S.refresh = {}; S.sites = []; S.tickets = []; S.settings = { google: false, apple: false }; S.staffFail = false; S.wsFail = false; S.log = []; };
-  const json = (res, code, obj, extra) => { res.writeHead(code, Object.assign({ "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS" }, extra || {})); res.end(obj == null ? "" : JSON.stringify(obj)); };
+  const json = (res, code, obj, extra) => { res.writeHead(code, Object.assign({ "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, *", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS" }, extra || {})); res.end(obj == null ? "" : JSON.stringify(obj)); };
   const issue = (u) => {
     const at = "mock." + u.id + "." + crypto.randomBytes(6).toString("hex"), rt = "rt." + crypto.randomBytes(8).toString("hex");
     S.tokens[at] = u.id; S.refresh[rt] = u.id;
@@ -155,12 +155,15 @@ function start(opts) {
     /* ── PostgREST rpc ── */
     const m = /^\/rest\/v1\/rpc\/((?:portal_[a-z_]+)|staff_me)$/.exec(p);
     if (m && req.method === "POST") { const u = authUser(req); if (!u) return json(res, 401, { code: "PGRST301", message: "JWT" }); if (m[1] === "staff_me" && S.staffFail) return json(res, 500, { code: "XX000", message: "boom" }); if (m[1] === "portal_workspace" && S.wsFail) return json(res, 404, { code: "PGRST202", message: "Could not find the function" }); const b = await readBody(req); return json(res, 200, rpc(m[1], u, b)); }
+    /* ── وسيط المنصة (محاكاة): يُمرَّر لمعالج يوفّره الاختبار (opts.proxy)؛ بلا معالج ⇒ 404 كما لو لم تُنشر الدالة ── */
+    if ((p === "/functions/v1/sabyor-apps-proxy" || p === "/functions/v1/platform-proxy") && opts.proxy) return opts.proxy(req, res, { authUser, readBody, json, S });
     json(res, 404, { error: "not_found" });
   });
 
   const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".txt": "text/plain" };
   const web = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html";
+    if (/^\/__ext\//.test(p)) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end("<!doctype html><title>external</title><p>external page stub</p>"); }   // وجهة رابط الفتح/الدفع في اختبار بطاقة التطبيق
     const f = path.join(root, p); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end("404"); }
     res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
   });

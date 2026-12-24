@@ -356,3 +356,119 @@ CREATE TABLE IF NOT EXISTS sc_alerts (
   created_at INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0, UNIQUE (tenant_id, pid)
 );
 CREATE INDEX IF NOT EXISTS ix_sc_alerts ON sc_alerts (tenant_id, seen, created_at);
+-- SABYOR Verify × SABYOR Apps: محوّل الدفع ومنح الاستحقاقات (وحدة verify، بادئة pv_). إضافية (IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS pv_catalog (
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, price INTEGER NOT NULL, grants TEXT NOT NULL DEFAULT '{}', active INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pv_orders (
+  id TEXT PRIMARY KEY, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE, item_id TEXT NOT NULL, title TEXT NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL,
+  grants TEXT NOT NULL, state TEXT NOT NULL, verify_id TEXT UNIQUE, pay_url_enc TEXT, verify_state TEXT, proof_level TEXT, note TEXT, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, confirmed_at INTEGER, granted_at INTEGER, processing_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_pv_orders_tenant ON pv_orders (tenant_id, created_at);
+CREATE INDEX IF NOT EXISTS ix_pv_orders_state ON pv_orders (state, updated_at);
+CREATE TABLE IF NOT EXISTS pv_events (event_id TEXT PRIMARY KEY, type TEXT NOT NULL, at INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS pv_entitlements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL UNIQUE, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE, kind TEXT NOT NULL, plan TEXT,
+  units_total INTEGER, units_left INTEGER CHECK (units_left IS NULL OR units_left >= 0), expires_at INTEGER, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pv_ent_tenant ON pv_entitlements (tenant_id, kind);
+-- السجل المالي: إلحاق فقط (لا تعديل ولا حذف)، بلا مفتاح أجنبي ليبقى بعد حذف المستأجر
+CREATE TABLE IF NOT EXISTS pv_fin_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, tenant_id INTEGER NOT NULL, order_id TEXT NOT NULL, event TEXT NOT NULL, amount INTEGER, detail TEXT
+);
+CREATE TABLE IF NOT EXISTS pv_links (tenant_id INTEGER PRIMARY KEY REFERENCES pf_tenants(id) ON DELETE CASCADE, sync_hash TEXT NOT NULL, synced_at INTEGER NOT NULL);   -- آخر لقطة اشتراك أُرسلت إلى Verify
+CREATE INDEX IF NOT EXISTS ix_pv_fin_order ON pv_fin_log (order_id, id);
+CREATE TRIGGER IF NOT EXISTS pv_fin_no_update BEFORE UPDATE ON pv_fin_log BEGIN SELECT RAISE(ABORT, 'pv_fin_log_immutable'); END;
+CREATE TRIGGER IF NOT EXISTS pv_fin_no_delete BEFORE DELETE ON pv_fin_log BEGIN SELECT RAISE(ABORT, 'pv_fin_log_immutable'); END;
+
+-- Product Scout — عروض Affiliate وعروض الموردين (Scout Deals، بادئة sd_). إضافية فقط (IF NOT EXISTS): لا تمسّ 0003 ولا بيانات موجودة.
+-- الفصل تام بين النوعين: sd_aff_* برامج Affiliate الخارجية (SABYOR تربح عمولة الإحالة)، وsd_sup_* موردون باتفاق مباشر.
+-- ملاحظة تسمية: وحدة marketplace تستعمل كلمة affiliate لمتجر يعيد بيع منتج مورّد داخل المنصة؛ ذلك غير هذه الجداول.
+-- لا تُعرض أي صفوف للتاجر إلا بعد: aff: verified=1 وstatus='active' ؛ sup: agreement='approved'. الحقول الداخلية (program_ref وcommission_* وnote_internal وterms_internal) لا تظهر في أي استجابة للتاجر.
+CREATE TABLE IF NOT EXISTS sd_aff_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT NOT NULL DEFAULT '', title TEXT NOT NULL, img TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', cat TEXT NOT NULL DEFAULT '',
+  price REAL NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'USD', weight_g INTEGER NOT NULL DEFAULT 0, weight_src TEXT NOT NULL DEFAULT 'unknown', market_price INTEGER NOT NULL DEFAULT 0,
+  program TEXT NOT NULL DEFAULT '', program_ref TEXT NOT NULL DEFAULT '', verified INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'draft',
+  commission_pct REAL NOT NULL DEFAULT 0, note_internal TEXT NOT NULL DEFAULT '', source_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_aff_items ON sd_aff_items (status, verified, cat);
+CREATE TABLE IF NOT EXISTS sd_aff_clicks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL REFERENCES sd_aff_items(id) ON DELETE CASCADE, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE, at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_aff_clicks ON sd_aff_clicks (item_id, at);
+CREATE TABLE IF NOT EXISTS sd_aff_conversions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL REFERENCES sd_aff_items(id) ON DELETE CASCADE, order_ref TEXT NOT NULL DEFAULT '', amount REAL NOT NULL DEFAULT 0,
+  commission_expected REAL NOT NULL DEFAULT 0, commission_approved REAL NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'expected', reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_aff_conv ON sd_aff_conversions (item_id, state);
+CREATE TABLE IF NOT EXISTS sd_suppliers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, about TEXT NOT NULL DEFAULT '', city TEXT NOT NULL DEFAULT '', regions TEXT NOT NULL DEFAULT '', contact_public TEXT NOT NULL DEFAULT '',
+  agreement TEXT NOT NULL DEFAULT 'none', agreement_ref TEXT NOT NULL DEFAULT '', verified_at INTEGER NOT NULL DEFAULT 0, terms_internal TEXT NOT NULL DEFAULT '', commission_terms_internal TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_suppliers ON sd_suppliers (agreement);
+CREATE TABLE IF NOT EXISTS sd_sup_offers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL REFERENCES sd_suppliers(id) ON DELETE CASCADE, title TEXT NOT NULL, img TEXT NOT NULL DEFAULT '', cat TEXT NOT NULL DEFAULT '',
+  price_special REAL NOT NULL DEFAULT 0, price_regular REAL NOT NULL DEFAULT 0, weight_g INTEGER NOT NULL DEFAULT 0, min_qty INTEGER NOT NULL DEFAULT 1, stock INTEGER NULL, regions TEXT NOT NULL DEFAULT '',
+  payment_terms TEXT NOT NULL DEFAULT '', lead_days INTEGER NOT NULL DEFAULT 0, discount_note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_sup_offers ON sd_sup_offers (supplier_id, status);
+CREATE TABLE IF NOT EXISTS sd_sup_leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL REFERENCES sd_suppliers(id) ON DELETE CASCADE, offer_id INTEGER NULL, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE,
+  message TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_sup_leads ON sd_sup_leads (supplier_id, status, created_at);
+CREATE TABLE IF NOT EXISTS sd_sup_commissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, supplier_id INTEGER NOT NULL REFERENCES sd_suppliers(id) ON DELETE CASCADE, offer_id INTEGER NULL, tenant_id INTEGER NULL, order_ref TEXT NOT NULL DEFAULT '',
+  amount REAL NOT NULL DEFAULT 0, commission REAL NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'expected', reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sd_sup_comm ON sd_sup_commissions (supplier_id, state);
+
+-- Product Scout — مساحة عمل التاجر (محفوظاتي + سجل النشاط). إضافية فقط (IF NOT EXISTS): لا تمسّ 0003/0004/0005 ولا بيانات موجودة.
+-- sc_saved: منتجات حفظها التاجر للمقارنة (لقطة بيانات مقيَّدة الحقول) · sc_activity: سجل عمليات التاجر الخاصة به. كلاهما مفتاحه tenant_id.
+CREATE TABLE IF NOT EXISTS sc_saved (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE, ref TEXT NOT NULL, title TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}', note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE (tenant_id, ref)
+);
+CREATE INDEX IF NOT EXISTS ix_sc_saved ON sc_saved (tenant_id, updated_at);
+CREATE TABLE IF NOT EXISTS sc_activity (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL REFERENCES pf_tenants(id) ON DELETE CASCADE, kind TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '',
+  data TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_sc_activity ON sc_activity (tenant_id, created_at);
+
+-- Product Packs — حزم دراسات تجارية مدفوعة تبيعها SABYOR للتاجر (بادئة pk_). إضافية فقط (IF NOT EXISTS).
+-- الدراسة (study) بحث موثّق عن منتج واحد، والحزمة (pack) مجموعة دراسات مستقلة يشتريها التاجر معاً بسعر واحد؛ ليست باقة منتجات للبيع ولا شراء مخزون.
+-- الإصدارات مجمّدة: pk_study_versions وpk_pack_versions لا تُعدَّل؛ حق الوصول (pk_purchases) يثبّت نسخة الحزمة المشتراة، وكل ترقية تُسجَّل في pk_entitlement_log.
+-- الدراسات والحزم ملك المنصة (لا tenant_id)؛ التاجر لا يقرأها إلا عبر مسارات /v1/packs/* بعد الشراء، والإدارة بـ ADMIN_TOKEN فقط (/admin/packs/*).
+CREATE TABLE IF NOT EXISTS pk_studies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft',
+  version INTEGER NOT NULL DEFAULT 1, verified_at INTEGER NOT NULL DEFAULT 0, body TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pk_studies ON pk_studies (status, category);
+CREATE TABLE IF NOT EXISTS pk_study_versions (
+  study_id INTEGER NOT NULL REFERENCES pk_studies(id) ON DELETE CASCADE, version INTEGER NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT '',
+  verified_at INTEGER NOT NULL DEFAULT 0, body TEXT NOT NULL, actor TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (study_id, version)
+);
+CREATE TABLE IF NOT EXISTS pk_packs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 0, draft_items TEXT NOT NULL DEFAULT '[]', valid_until INTEGER NOT NULL DEFAULT 0,
+  reviewed_at INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pk_packs ON pk_packs (status);
+CREATE TABLE IF NOT EXISTS pk_pack_versions (
+  pack_id INTEGER NOT NULL REFERENCES pk_packs(id) ON DELETE CASCADE, version INTEGER NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL DEFAULT 0, items TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '', free_update INTEGER NOT NULL DEFAULT 0,
+  actor TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (pack_id, version)
+);
+CREATE TABLE IF NOT EXISTS pk_purchases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL, pack_id INTEGER NOT NULL REFERENCES pk_packs(id), version INTEGER NOT NULL, price INTEGER NOT NULL,
+  ledger_ref TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE (tenant_id, pack_id)
+);
+CREATE INDEX IF NOT EXISTS ix_pk_purchases ON pk_purchases (tenant_id, status);
+CREATE TABLE IF NOT EXISTS pk_entitlement_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, purchase_id INTEGER NOT NULL REFERENCES pk_purchases(id) ON DELETE CASCADE, tenant_id INTEGER NOT NULL, pack_id INTEGER NOT NULL,
+  event TEXT NOT NULL, from_version INTEGER NOT NULL DEFAULT 0, to_version INTEGER NOT NULL DEFAULT 0, actor TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pk_entlog ON pk_entitlement_log (purchase_id);

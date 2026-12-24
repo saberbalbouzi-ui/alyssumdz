@@ -170,10 +170,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ── 11) الإعدادات ──
   await go("settings"); await shot("10-settings-hub");
-  ok(await pg.locator(".hubg .hcard").count() === 8 && await pg.locator(".hubs .hc").count() === 3 && await pg.locator(".hubart").count() === 1, "الإعدادات: البوابة = 8 بطاقات + شريط معلومات من 3 خلايا + رسم الترس");
-  ok((await pg.locator(".hubg .hn").allTextContents()).join(",") === "01,02,03,04,05,06,07,08", "الإعدادات: ترقيم البطاقات 01 إلى 08");
+  ok(await pg.locator(".hubg .hcard").count() === 9 && await pg.locator(".hubs .hc").count() === 3 && await pg.locator(".hubart").count() === 1, "الإعدادات: البوابة = 9 بطاقات + شريط معلومات من 3 خلايا + رسم الترس");
+  ok((await pg.locator(".hubg .hn").allTextContents()).join(",") === "01,02,03,04,05,06,07,08,09", "الإعدادات: ترقيم البطاقات 01 إلى 09");
   ok(await pg.locator(".tp .tlogo img").count() === 1 && /sabyor-logo\.png/.test(await pg.getAttribute(".tp .tlogo img", "src")), "الشريط العلوي: يحمل شعار Sabyor");
-  ok(await pg.locator('.sb[data-m=settings] a.nv[data-nav]').count() === 8 && await pg.locator('.sb[data-m=settings] a.sbk').count() === 1 && /مركز إعدادات المنصة/.test(await pg.textContent(".sb .brand")), "الإعدادات: الشريط الجانبي يتحول إلى قائمة الأقسام الثمانية + رجوع إلى لوحة المنصة");
+  ok(await pg.locator('.sb[data-m=settings] a.nv[data-nav]').count() === 9 && await pg.locator('.sb[data-m=settings] a.sbk').count() === 1 && /مركز إعدادات المنصة/.test(await pg.textContent(".sb .brand")), "الإعدادات: الشريط الجانبي يتحول إلى قائمة الأقسام الثمانية + رجوع إلى لوحة المنصة");
+  await go("settings/apps");
+  ok(await pg.locator("#view .cstats .cst").count() === 4 && await pg.locator("#view .tw tbody tr").count() === 4 && /09/.test(await pg.textContent("#view .shn")), "SABYOR Apps: 4 إحصاءات + 4 تطبيقات من الكتالوج الواحد (قراءة فقط)");
+  ok(await pg.locator('#view .tw a[href$="apps/product-scout/"]').count() === 1 && await pg.locator("#view .tw .pill.ok").count() === 3 && await pg.locator('#view .tw tbody tr:has-text("AI Content") .pill.ok').count() === 0, "SABYOR Apps: حالات التطبيقات (3 متاحة وواحد قريباً) وروابط الصفحات");
+  ok(!(await pg.locator("#view").textContent()).match(/\$|دج|DZD|%/), "SABYOR Apps: لا أسعار ولا أرقام مختلقة");
+  await shot("apps-settings");
+  await go("settings");
   for (const k of ["general", "ecommerce", "plans", "catalog", "fulfilment", "ai", "notices", "security"]) { await go("settings/" + k); if (k === "general") await shot("10-settings"); ok(await pg.locator("#view .kleg .kc").count() === 4 && await pg.locator("#view .crumbs a").count() === 2 && await pg.locator("#view .crumbs [aria-current=page]").count() === 1 && await pg.locator("#view h1 .shn").count() === 1 && (await pg.getAttribute(".sb a.nv.on", "data-nav")) === k, "الإعدادات: صفحة القسم " + k + " (فتات خبز + رقم + عنصر نشط في القائمة الجانبية + وسم الفئات الأربع)"); }
   await pg.click(".sb a.sbk"); await sleep(900); ok(await pg.locator('.sb[data-m=main] a.nv[data-nav]').count() === 10 && /#\/overview/.test(pg.url()), "الإعدادات: «العودة إلى لوحة المنصة» تعيد القائمة الرئيسية (10 أقسام)");
   await go("settings/notices"); await pg.fill("[data-form=platform] [data-f=contact_email]", "hello@sabyor.test"); await pg.click("[data-a=set-save][data-v=platform]"); await sleep(900);

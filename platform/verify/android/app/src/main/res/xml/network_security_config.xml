@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- HTTPS مع التحقق من الشهادة فقط؛ ممنوع النص الصريح بكل النطاقات. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- يُفعَّل فقط في نسخ debuggable: يسمح بشهادة CA مثبّتة من المطوّر لاختبار خادم تطوير بـ HTTPS. -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

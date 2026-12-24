@@ -34,9 +34,22 @@ const ALLOW: [string, RegExp][] = [
   ["DELETE", /^\/v1\/sources\/\d{1,12}$/],
   ["POST", /^\/v1\/sources\/orders\/\d{1,12}\/imported$/],
   // ماسح المنتجات المربحة: جلب AliExpress المخفّض + سعر السوق الجزائري + التنبيهات (قراءة/إعدادات/فحص يدوي)
-  ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts)$/],
+  ["GET", /^\/v1\/sourcing\/(status|config|feed|alerts|credits)$/],
   ["PUT", /^\/v1\/sourcing\/config$/],
+  // استيراد منتج AliExpress ببحث/رابط + محفوظات التاجر وسجل نشاطه (عزل بمفتاح التاجر في الخادم)
+  ["POST", /^\/v1\/sourcing\/(import|search)$/],
+  ["GET", /^\/v1\/scout\/(saved|activity)$/],
+  ["PUT", /^\/v1\/scout\/saved$/],
+  ["DELETE", /^\/v1\/scout\/saved\/\d{1,12}$/],
+  ["POST", /^\/v1\/scout\/activity$/],
   ["POST", /^\/v1\/sourcing\/(scan|check|alerts\/seen)$/],
+  ["GET", /^\/v1\/deals\/(affiliate|suppliers)$/],
+  ["POST", /^\/v1\/deals\/(affiliate\/\d+\/click|suppliers\/\d+\/lead)$/],
+  // Product Packs (حزم دراسات تجارية مدفوعة): للتاجر فقط التصفح والشراء والمحتوى المشترى. إدارة الحزم /admin/packs/* ممنوعة هنا عمداً (تحتاج ADMIN_TOKEN ولا يُمرَّر لمدير متجر).
+  ["GET", /^\/v1\/packs$/],
+  ["GET", /^\/v1\/packs\/(mine|\d+)$/],
+  ["GET", /^\/v1\/packs\/mine\/\d+$/],
+  ["POST", /^\/v1\/packs\/\d+\/buy$/],
   ["GET", /^\/v1\/ads\/(accounts|spend)$/],
   ["PUT", /^\/v1\/ads\/accounts$/],
   ["POST", /^\/v1\/ads\/accounts\/\d{1,12}\/(sync|pause)$/],
@@ -66,6 +79,10 @@ const ALLOW: [string, RegExp][] = [
   ["GET", /^\/v1\/appstore\/apps(\/\d{1,12})?$/],
   ["GET", /^\/v1\/appstore\/apps\/\d{1,12}\/reviews$/],
   ["POST", /^\/v1\/appstore\/apps\/\d{1,12}\/review$/],
+  // SABYOR Verify (تطبيق رسمي داخل Apps): بطاقة التطبيق، كتالوج الباقات والأرصدة، الشراء بـBaridiMob، طلباتي واستحقاقاتي، وفتح الخدمة بـSSO. الـWebhook الموقَّع (/v1/verify/webhook) وكل /admin/verify/* ممنوعة هنا عمداً
+  ["GET", /^\/v1\/verify\/(app|catalog|entitlements)$/],
+  ["GET", /^\/v1\/verify\/orders(\/[A-Za-z0-9._:-]{1,80})?$/],
+  ["POST", /^\/v1\/verify\/(checkout|launch)$/],
   // المنتجات الرقمية: مخزن المفاتيح، الطلبات الرقمية، وإثباتات الدفع اليدوي (BaridiMob/CCP). الرابط العام للتنزيل والمفاتيح العامة لا تمرّ هنا
   ["GET", /^\/v1\/digital\/(keys|orders|assets|wa)$/],
   ["POST", /^\/v1\/digital\/(keys|assets)$/],

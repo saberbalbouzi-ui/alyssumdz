@@ -15,7 +15,7 @@ ok("الزِّب موجود وأقل من 25MB", ZIP.exists() and ZIP.stat().st_
 if ZIP.exists():
     names = set(zipfile.ZipFile(ZIP).namelist()); disk = {f.relative_to(SITE).as_posix() for f in files}
     ok("الزِّب يطابق المجلد حرفياً (نفس الملفات)", names == disk, len(names ^ disk))
-for need in ("index.html", "ar/index.html", "fr/index.html", "ecommerce/index.html", "account/login/index.html", "account/register/index.html", "account/workspace/index.html", "account/sites/index.html", "dashboard/index.html", "404.html", "robots.txt", "sitemap.xml", "_worker.js"):
+for need in ("index.html", "ar/index.html", "fr/index.html", "ecommerce/index.html", "apps/index.html", "fr/apps/index.html", "ar/apps/index.html", "apps/product-scout/index.html", "apps/sabyor-verify/index.html", "fr/apps/sabyor-verify/index.html", "ar/apps/sabyor-verify/index.html", "account/login/index.html", "account/register/index.html", "account/workspace/index.html", "account/sites/index.html", "dashboard/index.html", "404.html", "robots.txt", "sitemap.xml", "_worker.js"):
     ok("وجود " + need, (SITE / need).exists())
 ok("لا مسار lp/saber-digital-pro في أي ملف", not any("lp/saber-digital-pro" in f.read_text(encoding="utf-8", errors="ignore") for f in files if f.suffix in (".html", ".js", ".css", ".xml", ".txt", ".json")))
 # alyssumdz.com مسموح فقط كرابط لوحة الإدارة
@@ -70,5 +70,11 @@ def _jwt_roles(txt):
 allroles = [r for f in files if f.suffix in (".html", ".js", ".json") for r in _jwt_roles(f.read_text(encoding="utf-8", errors="ignore"))]
 ok("لا مفتاح service_role حقيقي ولا مفاتيح Stripe: أي JWT في الحزمة دوره anon فقط", all(r == "anon" for r in allroles) and not any(re.search(r"sk_live|sk_test", f.read_text(encoding="utf-8", errors="ignore")) for f in files if f.suffix in (".html", ".js", ".json")), allroles)
 w = (SITE / "_worker.js").read_text(encoding="utf-8")
+ok("_worker.js يحوّل /apps/sabyour-verify (الاسم البديل) إلى /apps/sabyor-verify/", "sabyour-verify" in w and "apps/sabyor-verify/" in w)
+ok("الحزمة تحوي سكربتا بطاقة التطبيق وصفحتي المركز والتطبيق في sitemap (وصفحة apps/account خارجه)", (SITE / "assets/js/apps-card.js").is_file() and (SITE / "assets/js/portal-auth.js").is_file() and BASE + "/apps/" in sm and BASE + "/apps/product-scout/" in sm and BASE + "/apps/sabyor-verify/" in sm and "/apps/account/" not in sm)
+def _h(p): return (SITE / p / "index.html").read_text(encoding="utf-8")
+ok("صفحة Verify (3 لغات) تحمل البطاقة وميتا الحساب وسكربتيها؛ وصفحتا المركز وProduct Scout لا تحملانها", all("data-appcard" in _h(p) and 'name="sabyor-api"' in _h(p) and "apps-card.js" in _h(p) for p in ("apps/sabyor-verify", "fr/apps/sabyor-verify", "ar/apps/sabyor-verify")) and not any("data-appcard" in _h(p) or "apps-card.js" in _h(p) for p in ("apps", "ar/apps", "fr/apps", "apps/product-scout")))
+ok("ميتا returnTo=appverify في صفحة الدخول تشير إلى /apps/sabyor-verify/ (لا المسار القديم)", 'name="sabyor-url-appverify" content="../../apps/sabyor-verify/"' in _h("account/login") and 'name="sabyor-url-apps"' not in _h("account/login"))
+ok("بطاقة Verify في كتالوج /apps/ تقود إلى صفحتها", 'data-app="sabyor-verify"' in _h("apps") and 'href="sabyor-verify/"' in _h("apps"))
 ok("_worker.js يحوّل www إلى النطاق الأساسي ويمرّر ASSETS", "www.sabyor.com" in w and "env.ASSETS.fetch" in w)
 f = sum(1 for _, c, _ in res if not c); print("\nPASS=%d FAIL=%d" % (len(res) - f, f)); sys.exit(1 if f else 0)
