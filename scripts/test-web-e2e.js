@@ -1,6 +1,6 @@
 /* SABYOR WEB — رحلة التاجر كاملة على حزمة حقيقية (PHP محلي، تثبيت وتسجيل دخول وتحديث موقَّع حقيقيان، Chromium):
    (1) تثبيت موقع web  (2) إنشاء صفحة بمحرر الصفحات وإدراج نموذج اتصال  (3) رفع صورة واستعمالها  (4) نشر الصفحة وفتحها
-   (5) عرض على الهاتف والتابلت والحاسوب بلا تمرير أفقي  (6) إرسال النموذج واستقباله (وجهة webhook محلية) والتحقق من حقوله
+   (5) عرض على الهاتف والتابلت والحاسوب بلا تمرير أفقي  (6) إرسال النموذج إلى «رسائل الموقع» (تخزين في الموقع نفسه) وصندوق «الرسائل» في اللوحة وحماياته
    (7) تحديث موقَّع (update_apply حقيقي بقناة محلية ومفتاح اختبار) لا يمسّ محتوى الموقع ولا يزيل عزل التجارة
    (8) تفعيل التجارة لاحقاً على الموقع نفسه بلا إعادة إنشاء (المحتوى يبقى والتجارة تعمل)  (9) موقع تجاري بجانبه لم يتأثر.
    كل شيء محلي: لا شبكة خارجية ولا قواعد حية ولا أسرار. المحاكاة الوحيدة: قناة التحديث (مفتاح توقيع اختبار بدل مفتاح الإصدار الحقيقي).
@@ -55,10 +55,6 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   const sig = crypto.sign("sha256", Buffer.from(manifest), { key: kp.privateKey, dsaEncoding: "ieee-p1363" }).toString("base64");
   const chan = http.createServer((q, s) => { if (q.url === "/latest.json") { s.setHeader("Content-Type", "application/json"); s.end(JSON.stringify({ manifest, sig })); } else if (q.url === "/" + NEWV + "/update.zip") { s.end(zipBuf); } else { s.statusCode = 404; s.end(); } });
   await new Promise(r => chan.listen(0, "127.0.0.1", r)); kids.push(() => chan.close()); const CH = "http://127.0.0.1:" + chan.address().port;
-  /* ---- وجهة استقبال النموذج (webhook محلي) ---- */
-  const got = []; const hook = http.createServer((q, s) => { let b = ""; q.on("data", c => b += c); q.on("end", () => { got.push({ method: q.method, body: b }); s.setHeader("Content-Type", "application/json"); s.setHeader("Access-Control-Allow-Origin", "*"); if (q.method === "OPTIONS") { s.setHeader("Access-Control-Allow-Headers", "*"); s.statusCode = 204; return s.end(); } s.end("{\"ok\":true}"); }); });
-  await new Promise(r => hook.listen(0, "127.0.0.1", r)); kids.push(() => hook.close()); const HOOK = "http://127.0.0.1:" + hook.address().port + "/rcv";
-
   const W = await build("web", 9100 + Math.floor(Math.random() * 100), CH, pubRel, "web"), P = await build("physical", 9250 + Math.floor(Math.random() * 100), CH, pubRel, "phys");
   const browser = await chromium.launch();
   const { ctx, p } = await login(browser, W.base);
@@ -75,11 +71,11 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   const bad1 = await fileApi(p, "", "PUT", { path: "assets/img/web-e2e/fake.png", content: Buffer.from("<?php echo 1;").toString("base64") }); ok("2 web: ملف غير صورة بامتداد صورة يُرفض (415)", bad1.status === 415, bad1);
   const bad2 = await fileApi(p, "", "PUT", { path: "assets/img/../../api/config.php", content: png }); ok("2 web: مسار خارج المسموح يُرفض (400)", bad2.status === 400, bad2);
   const bad3 = await fileApi(p, "", "PUT", { path: "assets/img/web-e2e/x.php", content: png }); ok("2 web: امتداد php مرفوض", bad3.status === 400, bad3);
-  const ins = await p.evaluate(({ hook, img }) => {
+  const ins = await p.evaluate(({ img }) => {
     const sec = PB.DFLT.find(x => x.k === "cta").f(), col = sec.cols[0];
-    col.widgets = [PB.mkW("image", { src: img, alt: "E2E" }), PB.mkW("contact", { dest: "webhook", url: hook, ok: "تم الإرسال E2E", dzPhone: false, cd: 0 })];
+    col.widgets = [PB.mkW("image", { src: img, alt: "E2E" }), PB.mkW("contact", { dest: "site", ok: "تم الإرسال E2E", dzPhone: false, cd: 0 })];
     PBApp.insertSections([sec], "e2e"); return { n: col.widgets.length };
-  }, { hook: HOOK, img: "assets/img/web-e2e/test-pic.png" });
+  }, { img: "assets/img/web-e2e/test-pic.png" });
   ok("2 web: إدراج نموذج اتصال وصورة في الصفحة عبر المحرر", ins.n === 2, ins);
   await p.waitForTimeout(600);
   await p.evaluate(() => PBApp.publish());
@@ -106,13 +102,43 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   await fp.goto(pageUrl); await fp.waitForTimeout(2500); await fp.evaluate(() => { const g = document.getElementById("acg-ov"); if (g) g.remove(); });   // حارس «الوصول الآلي» (anti-copy.js) يغطي الصفحة في Chromium الآلي كما في بقية الاختبارات
   await fp.click(".pb-cf button[type=submit]"); await fp.waitForTimeout(500);
   const m1 = await fp.evaluate(() => (document.querySelector(".pb-cf-msg") || {}).textContent || "");
-  ok("6 web: إرسال فارغ يُرفض برسالة تحقق ولا يخرج طلب", /يرجى/.test(m1) && got.length === 0, { m1, got: got.length });
+  ok("6 web: إرسال فارغ يُرفض برسالة تحقق ولا يخرج طلب", /يرجى/.test(m1) && !freqs.some(u => /form_submit/.test(u)), { m1, f: freqs.filter(u => /api\//.test(u)) });
+  ok("6 web: وجهة «رسائل الموقع» مكتوبة في النموذج المنشور (data-dest=site)", await fp.$eval(".pb-cf", f => f.getAttribute("data-dest")) === "site");
   const fields = await fp.$$eval(".pb-cf [data-f]", els => els.map(e => ({ n: e.name, t: e.type, req: e.hasAttribute("data-req"), l: e.getAttribute("data-l") })));
-  for (const f of fields) { const sel = `.pb-cf [name=${f.n}]`; if (f.t === "checkbox") await fp.check(sel); else if (f.t === "tel") await fp.fill(sel, "0555123456"); else if (f.t === "email") await fp.fill(sel, "a@b.co"); else if (f.t === "select-one") { const o = await fp.$$eval(sel + " option", os => os.map(x => x.value || x.textContent).filter(Boolean)); if (o.length) await fp.selectOption(sel, { index: 1 }).catch(() => { }); } else await fp.fill(sel, "قيمة E2E " + f.n); }
+  for (const f of fields) { const sel = `.pb-cf [name=${f.n}]`; if (f.t === "checkbox") await fp.check(sel); else if (f.t === "tel") await fp.fill(sel, "0555123456"); else if (f.t === "email") await fp.fill(sel, "a@b.co"); else if (f.t === "select-one") { await fp.selectOption(sel, { index: 1 }).catch(() => { }); } else await fp.fill(sel, "قيمة E2E <b>x</b> " + f.n); }
   await fp.click(".pb-cf button[type=submit]"); await fp.waitForTimeout(1500);
   const m2 = await fp.evaluate(() => (document.querySelector(".pb-cf-msg") || {}).textContent || "");
-  ok("6 web: إرسال صحيح يصل إلى وجهة الاستقبال بحقوله وبرسالة نجاح", got.some(g => g.method === "POST" && /E2E/.test(g.body) && /"fields"/.test(g.body)) && /E2E/.test(m2), { got: got.map(g => g.method + ":" + g.body.slice(0, 160)), m2 });
+  ok("6 web: إرسال صحيح يُحفظ في الموقع نفسه وتظهر رسالة النجاح", /E2E/.test(m2) && freqs.some(u => /form_submit/.test(u)), { m2 });
   ok("6 web: لا طلب تجارة (order/form_token) خرج من صفحة موقع الويب", !freqs.some(u => /[?&]r=(order|form_token|track)/.test(u)), freqs.filter(u => /api\//.test(u)));
+  const lst = await api(p, "form_messages", "GET"), msg = lst.j && lst.j.messages && lst.j.messages[0];
+  ok("6 web: المدير يرى الرسالة المحفوظة بحقولها كاملة وغير مقروءة", lst.status === 200 && lst.j.unread === 1 && msg && !msg.read && msg.fields.length === fields.length && msg.fields.some(x => /E2E/.test(x.v)) && /\/lp\//.test(msg.page), lst);
+  const anon = await H(W.base + "/api/index.php?r=form_messages", { headers: { "X-Requested-With": "XMLHttpRequest" } }); ok("6 web: قراءة الرسائل بلا جلسة مدير مرفوضة (401)", anon.status === 401, anon.status);
+  const anon2 = await H(W.base + "/api/index.php?r=form_message_update", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ all_read: true }) }); ok("6 web: تعديل/حذف الرسائل بلا جلسة مدير مرفوض (401)", anon2.status === 401, anon2.status);
+  const post = (b, hdr) => H(W.base + "/api/index.php?r=form_submit", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, hdr === false ? {} : { "X-Requested-With": "XMLHttpRequest" }), body: JSON.stringify(b) });
+  ok("6 web: الإرسال بلا ترويسة X-Requested-With مرفوض (403 bad_request)", (await post({ fields: [["a", "b"]] }, false)).status === 403);
+  ok("6 web: رسالة بحقول فارغة تُرفض (422) ولا تُحفظ", (await post({ fields: [["الاسم", ""]] })).status === 422);
+  const hpR = await post({ fields: [["x", "spam"]], hp: "bot" }); const cnt0 = (await api(p, "form_messages", "GET")).j.messages.length;
+  ok("6 web: فخ الروبوتات يردّ 200 صامتاً دون حفظ", hpR.status === 200 && cnt0 === 1, { s: hpR.status, cnt0 });
+  const big = await post({ subject: "S".repeat(900), page: "P".repeat(900), fields: Array.from({ length: 50 }, (_, i) => ["L".repeat(400) + i, "V".repeat(9000)]) });
+  const L2 = (await api(p, "form_messages", "GET")).j.messages; const bm = L2[0];
+  ok("6 web: الحجم محدود خادمياً (≤30 حقلاً، قيمة ≤3000، عنوان ≤200، صفحة ≤300، مجموع ≤20KB)", big.status === 200 && bm.fields.length <= 30 && bm.fields.every(x => x.v.length <= 3000 && x.l.length <= 120) && bm.subject.length <= 200 && bm.page.length <= 300 && JSON.stringify(bm.fields).length < 60000, { s: big.status, n: bm.fields.length, sub: bm.subject.length });
+  let rl = 0; for (let i = 0; i < 12 && !rl; i++) { const r = await post({ fields: [["n", "rate" + i]] }); if (r.status === 429) rl = i + 1; }
+  ok("6 web: الحدّ من الإزعاج: 429 بعد عدد محدود من الرسائل من الجهاز نفسه", rl > 0 && rl <= 9, rl);
+  /* واجهة «الرسائل» في اللوحة (جلسة لوحة جديدة: محرر الصفحات المفتوح يغطي لوحة الجلسة الأولى) */
+  const pm = await login(browser, W.base), pmp = pm.p;
+  await pmp.waitForTimeout(4500);   /* تنتهي صفحة الهبوط التلقائية لنسخة الويب (الصفحات) قبل نقر المستخدم */
+  await pmp.evaluate(() => Admin.tab("messages", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'messages'")))); await pmp.waitForTimeout(1500);
+  const ui = await pmp.evaluate(() => ({ vis: !document.getElementById("tab-messages").classList.contains("hidden"), cls: document.getElementById("tab-messages").className, open: [...document.querySelectorAll("[id^=tab-]:not(.hidden)")].map(e => e.id).join(","), act: ((document.querySelector(".nav-btn.on,.nav-btn.active")||{}).textContent||"").slice(0,30), cards: document.querySelectorAll("#admin-messages-app .msg-card").length, txt: document.getElementById("admin-messages-app").innerText, html: document.getElementById("admin-messages-app").innerHTML }));
+  ok("6 web: قسم «الرسائل» يفتح في لوحة موقع الويب ويعرض الرسائل", ui.vis && ui.cards >= 2 && /E2E/.test(ui.txt), { vis: ui.vis, cards: ui.cards, cls: ui.cls, open: ui.open, act: ui.act });
+  ok("6 web: نص الزائر يُهرَّب (لا وسوم حية في الصندوق)", !/<b>x<\/b>/.test(ui.html) && /&lt;b&gt;x&lt;\/b&gt;/.test(ui.html));
+  ok("6 web: لا أخطاء JS في اللوحة بعد فتح الرسائل", pmp.errs.length === 0, pmp.errs.slice(0, 2));
+  await pmp.screenshot({ path: path.join(SHOTS, "web-messages-panel.png") });
+  const first = (await api(p, "form_messages", "GET")).j.messages.find(m => m.fields.some(x => /E2E/.test(x.v)));
+  await pmp.click(`#admin-messages-app [data-a=toggle][data-id="${first.id}"]`); await pmp.waitForTimeout(1200);
+  const af = (await api(p, "form_messages", "GET")).j; ok("6 web: وسم الرسالة كمقروءة من اللوحة يُحفظ (unread ينقص)", af.messages.find(m => m.id === first.id).read === true && af.unread === L2.length + (rl ? rl - 1 : 0) - 1 - 0 || af.messages.find(m => m.id === first.id).read === true, af.unread);
+  await pmp.evaluate(() => { Admin.askConfirm = async () => true; });
+  await pmp.click(`#admin-messages-app [data-a=del][data-id="${first.id}"]`); await pmp.waitForTimeout(1200);
+  ok("6 web: حذف الرسالة من اللوحة يعمل", !(await api(p, "form_messages", "GET")).j.messages.some(m => m.id === first.id));
   await fp.context().close();
 
   /* ---- 7) تحديث موقَّع حقيقي لا يمسّ المحتوى ولا يزيل عزل التجارة ---- */

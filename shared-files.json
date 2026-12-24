@@ -163,6 +163,7 @@
     "assets/js/admin-archive.js",
     "assets/js/admin-assistant.js",
     "assets/js/admin-audit.js",
+    "assets/js/admin-messages.js",
     "assets/js/admin-bgeditor.js",
     "assets/js/admin-blog.js",
     "assets/js/admin-bulk-products.js",

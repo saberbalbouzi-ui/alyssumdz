@@ -74,6 +74,8 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS staff (user TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', role TEXT NOT NULL, perms TEXT NOT NULL DEFAULT '[]', pass_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, totp TEXT, tstep INTEGER NOT NULL DEFAULT 0, rec TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, last_login INTEGER);
       CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, actor TEXT NOT NULL, role TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '{}');
       CREATE INDEX IF NOT EXISTS audit_at ON audit_log(at);
+      CREATE TABLE IF NOT EXISTS form_messages (id INTEGER PRIMARY KEY, created_at INTEGER NOT NULL, page TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL DEFAULT '', fields TEXT NOT NULL DEFAULT '[]', ip_hash TEXT NOT NULL DEFAULT '', is_read INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS form_messages_at ON form_messages(created_at);
       CREATE TABLE IF NOT EXISTS rl (k TEXT NOT NULL, t INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS rl_k ON rl(k, t);
     ");
@@ -513,6 +515,43 @@ switch ($route) {
         } else {
             $d->prepare('INSERT INTO questions (question, norm, pages, lang, last_at) VALUES (?, ?, ?, ?, ?)')->execute([$q, $n, json_encode($page !== '' ? [$page] : []), $lang, time()]);
         }
+        out(200, ['ok' => true]);
+
+    /* رسائل نماذج الاتصال (منشئ الصفحات، وجهة «رسائل الموقع»): استقبال عام محدود المعدل والحجم، وقراءة/إدارة للمدير فقط. ليست مساراً تجارياً: تعمل في مواقع web أيضاً (لا طلبات ولا عملاء ولا شحن). */
+    case 'form_submit':
+        if ($method !== 'POST') out(405, ['error' => 'method']);
+        $b = body();
+        if (cut($b['hp'] ?? '', 50) !== '') out(200, ['ok' => true]);                           // فخ الروبوتات: نردّ نجاحاً صامتاً دون حفظ
+        $ip = clientIp(); rateLimit('fm' . $ip, 8, 600); rateLimit('fmd' . $ip, 40, 86400);
+        $raw = $b['fields'] ?? []; $rows = []; $total = 0;
+        if (is_array($raw)) foreach ($raw as $k => $v) {
+            if (count($rows) >= 30) break;
+            if (is_array($v) && array_is_list($v) && count($v) >= 2) { $l = $v[0]; $val = $v[1]; } elseif (is_array($v) && isset($v['l'])) { $l = $v['l']; $val = $v['v'] ?? ''; } elseif (!is_array($v)) { $l = $k; $val = $v; } else continue;
+            $l = cut(is_scalar($l) ? $l : '', 120); $val = cut(is_scalar($val) ? $val : '', 3000);
+            if ($l === '' && $val === '') continue;
+            $total += strlen($l) + strlen($val); if ($total > 20000) break;
+            $rows[] = ['l' => $l, 'v' => $val];
+        }
+        if (!array_filter($rows, fn($r) => $r['v'] !== '')) out(422, ['error' => 'empty']);
+        $d = db();
+        $d->prepare('INSERT INTO form_messages (created_at, page, subject, fields, ip_hash) VALUES (?, ?, ?, ?, ?)')->execute([time(), cut($b['page'] ?? '', 300), cut($b['subject'] ?? '', 200), json_encode($rows, JSON_UNESCAPED_UNICODE), substr(hash('sha256', $ip), 0, 16)]);
+        $d->exec('DELETE FROM form_messages WHERE id <= (SELECT id FROM form_messages ORDER BY id DESC LIMIT 1 OFFSET 5000)');      // سقف 5000 رسالة: لا يملأ زائر القرص
+        out(200, ['ok' => true]);
+
+    case 'form_messages':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        $rows = db()->query('SELECT id, created_at, page, subject, fields, is_read FROM form_messages ORDER BY id DESC LIMIT 300')->fetchAll();
+        $unread = (int)db()->query('SELECT COUNT(*) FROM form_messages WHERE is_read = 0')->fetchColumn();
+        out(200, ['ok' => true, 'unread' => $unread, 'messages' => array_map(fn($r) => ['id' => (int)$r['id'], 'at' => iso((int)$r['created_at']), 'page' => $r['page'], 'subject' => $r['subject'], 'fields' => json_decode($r['fields'], true) ?: [], 'read' => (int)$r['is_read'] === 1], $rows)]);
+
+    case 'form_message_update':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        if ($method !== 'POST') out(405, ['error' => 'method']);
+        $b = body(); $d = db(); $id = (int)($b['id'] ?? 0);
+        if (!empty($b['all_read'])) { $d->exec('UPDATE form_messages SET is_read = 1'); out(200, ['ok' => true]); }
+        if ($id <= 0) out(400, ['error' => 'bad_id']);
+        if (!empty($b['delete'])) $d->prepare('DELETE FROM form_messages WHERE id = ?')->execute([$id]);
+        else $d->prepare('UPDATE form_messages SET is_read = ? WHERE id = ?')->execute([!empty($b['read']) ? 1 : 0, $id]);
         out(200, ['ok' => true]);
 
     case 'order':

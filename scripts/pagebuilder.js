@@ -755,7 +755,7 @@ const PB = (() => {
       ctl: [{ k: "title", l: "عنوان النموذج", t: "text", tab: "c" }, { k: "desc", l: "وصف قصير", t: "textarea", tab: "c" },
         { k: "fields", l: "الحقول", t: "rep", f: [["label", "اسم الحقل"], ["type", "النوع", "select", [["text", "نص قصير"], ["tel", "هاتف"], ["email", "بريد إلكتروني"], ["number", "رقم"], ["textarea", "نص طويل"], ["select", "قائمة اختيار"], ["checkbox", "مربع موافقة"], ["date", "تاريخ"]]], ["ph", "نص إرشادي داخل الحقل"], ["opts", "خيارات القائمة (مفصولة بفاصلة) — للقائمة فقط"], ["w", "العرض", "select", [["full", "كامل"], ["half", "نصف"]]], ["req", "إجباري", "bool"]], mv: 1, tab: "c" },
         { k: "btn", l: "نص زر الإرسال", t: "text", tab: "c" }, { k: "consent", l: "نص الموافقة (اختياري، يظهر كمربع إجباري)", t: "text", tab: "c" },
-        { k: "dest", l: "وجهة الإرسال", t: "select", o: [["whatsapp", "واتساب (يفتح محادثة بالرسالة جاهزة)"], ["email", "بريد إلكتروني (mailto)"], ["webhook", "رابط استقبال (Formspree / Google Apps Script / Zapier…)"]], tab: "c" },
+        { k: "dest", l: "وجهة الإرسال", t: "select", o: [["whatsapp", "واتساب (يفتح محادثة بالرسالة جاهزة)"], ["email", "بريد إلكتروني (mailto)"], ["site", "رسائل الموقع (تُحفظ في لوحتك: قسم «الرسائل»)"], ["webhook", "رابط استقبال (Formspree / Google Apps Script / Zapier…)"]], tab: "c" },
         { k: "phone", l: "رقم واتساب بصيغة دولية (فارغ = رقم المتجر)", t: "text", tab: "c", showIf: ["dest", "whatsapp"] }, { k: "email", l: "البريد المستلِم", t: "text", tab: "c", showIf: ["dest", "email"] }, { k: "url", l: "رابط الاستقبال (POST بصيغة JSON)", t: "text", tab: "c", showIf: ["dest", "webhook"] },
         { k: "subject", l: "عنوان الرسالة", t: "text", tab: "c" }, { k: "ok", l: "رسالة النجاح", t: "text", tab: "c" }, { k: "redir", l: "رابط يُفتح بعد النجاح (اختياري، مثل صفحة شكر)", t: "text", tab: "c" },
         { k: "dzPhone", l: "التحقق من أرقام الهاتف الجزائرية (05/06/07 + 8 أرقام)", t: "switch", tab: "c" }, { k: "cd", l: "مهلة بين إرسالين من نفس الجهاز (ثانية) — ضد الإزعاج", t: "num", min: 0, max: 600, tab: "c" },
@@ -769,7 +769,7 @@ const PB = (() => {
           else if (ty === "checkbox") return `<div class="pb-cf-f full chk"><label class="ck"><input type="checkbox" ${at}> ${esc(f.label)}${f.req ? ' <b class="rq">*</b>' : ""}</label></div>`; else el = `<input type="${ty}" ${at} placeholder="${esc(f.ph)}"${ty === "tel" ? ' inputmode="tel" dir="ltr"' : ""}${ty === "email" ? ' dir="ltr"' : ""}>`;
           return `<div class="pb-cf-f ${f.w === "half" ? "half" : "full"}">${lb}${el}</div>`; };
         const cons = s.consent ? `<div class="pb-cf-f full chk"><label class="ck"><input type="checkbox" data-f="1" data-req="1" data-l="${esc(s.consent)}"> ${esc(s.consent)} <b class="rq">*</b></label></div>` : "";
-        const dest = ["whatsapp", "email", "webhook"].includes(s.dest) ? s.dest : "whatsapp", wa = String(s.phone || ctx.wa || "").replace(/\D/g, "");
+        const dest = ["whatsapp", "email", "site", "webhook"].includes(s.dest) ? s.dest : "whatsapp", wa = String(s.phone || ctx.wa || "").replace(/\D/g, "");
         return `<form class="pb-cf" novalidate data-dest="${dest}" data-wa="${esc(wa)}" data-email="${esc(s.email)}" data-url="${esc(ctx.edit ? "" : s.url)}" data-subject="${esc(s.subject)}" data-ok="${esc(s.ok)}" data-redir="${esc(s.redir)}" data-dz="${s.dzPhone === false ? 0 : 1}" data-cd="${num(s.cd) ?? 20}"${ctx.edit ? ' onsubmit="return false"' : ""}>${s.title ? `<h3 class="pb-cf-t" data-edit="title">${esc(s.title)}</h3>` : ""}${s.desc ? `<p class="pb-cf-d" data-edit="desc">${esc(s.desc)}</p>` : ""}<div class="pb-cf-g">${F.map(fld).join("")}${cons}</div><input class="pb-cf-hp" type="text" name="pbhp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="pb-cf-b"><span data-edit="btn">${esc(s.btn || "إرسال")}</span></button><div class="pb-cf-msg" role="status" style="display:none"></div></form>`;
       },
       css: (c, sel, s) => {
@@ -1460,6 +1460,13 @@ ${FX_JS}
         function done() { try { sessionStorage.setItem(key, Date.now()); } catch (x) { } show(ok, true); f.reset(); btn.disabled = false; var rd = f.getAttribute("data-redir"); if (rd) setTimeout(function () { location.href = rd; }, 900); }
         if (dest === "whatsapp") { var wa = f.getAttribute("data-wa"); if (!wa) { show("رقم واتساب غير مضبوط في إعدادات النموذج.", false); return; } window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(text), "_blank"); done(); }
         else if (dest === "email") { var em = f.getAttribute("data-email"); if (!em) { show("البريد غير مضبوط في إعدادات النموذج.", false); return; } location.href = "mailto:" + em + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(text); done(); }
+        else if (dest === "site") {
+          btn.disabled = true; var xr = new XMLHttpRequest(), pairs = rows.map(function (r) { return [r[0], r[1]]; });
+          xr.open("POST", (typeof __pbBase === "string" ? __pbBase : "") + "api/index.php?r=form_submit"); xr.setRequestHeader("Content-Type", "application/json"); xr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+          xr.onload = function () { if (xr.status === 200) done(); else { btn.disabled = false; show(xr.status === 429 ? "عدد الرسائل كبير، حاول لاحقاً." : (f.getAttribute("data-err") || "تعذّر الإرسال، حاول مرة أخرى."), false); } };
+          xr.onerror = function () { btn.disabled = false; show("تعذّر الإرسال، تحقّق من الاتصال.", false); };
+          xr.send(JSON.stringify({ subject: subj, page: location.href, fields: pairs }));
+        }
         else {
           var url = f.getAttribute("data-url"); if (!url) { show("رابط الاستقبال غير مضبوط في إعدادات النموذج.", false); return; } btn.disabled = true;
           var obj = { subject: subj, page: location.href, fields: {} }; rows.forEach(function (r) { obj.fields[r[0]] = r[1]; });

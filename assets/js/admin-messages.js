@@ -1,0 +1,57 @@
+/* «الرسائل» — صندوق وارد نماذج الاتصال التي وجهتها «رسائل الموقع» (منشئ الصفحات). تُحفظ الرسائل في موقعك نفسه بلا طرف ثالث.
+   عام لكل العملاء (shared-files.json): لا تضع هنا شيئاً خاصاً بمتجر بعينه. يعمل على المواقع المستضافة بـPHP (API.php)؛ غيرها تُعرض له ملاحظة. */
+const AdminMessages = (() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const FR = () => document.documentElement.lang === "fr";
+  const T = s => { try { return FR() && typeof AdminI18n !== "undefined" ? AdminI18n.t(String(s)) : String(s); } catch (e) { return String(s); } };
+  const toast = m => { try { if (typeof window.toast === "function") window.toast(m); else if (typeof Admin !== "undefined" && Admin.toast) Admin.toast(m); } catch (e) { } };
+  const S = { rows: [], unread: 0, f: "all", q: "", loaded: false, busy: false, err: "" };
+  const on = () => typeof API !== "undefined" && API.php && API.php.on();
+  const fmt = iso => { try { return new Date(iso).toLocaleString(FR() ? "fr-FR" : "ar-DZ", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return String(iso); } };
+  const pageName = u => { try { const x = new URL(u); return x.pathname + x.search; } catch (e) { return String(u || ""); } };
+  async function load() {
+    if (!on()) { S.loaded = true; draw(); return; }
+    S.busy = true; S.err = ""; draw();
+    const j = await API.php.get("form_messages");
+    S.busy = false; S.loaded = true;
+    if (!j || !j.ok) { S.err = T("تعذّر تحميل الرسائل"); } else { S.rows = j.messages || []; S.unread = j.unread || 0; }
+    draw();
+  }
+  async function act(body) {
+    if (!on()) return;
+    try { const r = await fetch(API.php.url("form_message_update"), { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin", body: JSON.stringify(body) }); if (!r.ok) throw new Error(); } catch (e) { toast(T("تعذّر تنفيذ العملية")); return; }
+    await load();
+  }
+  const shown = () => S.rows.filter(m => (S.f === "all" || (S.f === "unread" && !m.read)) && (!S.q || JSON.stringify(m.fields).toLowerCase().includes(S.q.toLowerCase()) || String(m.subject).toLowerCase().includes(S.q.toLowerCase())));
+  function card(m) {
+    const fields = (m.fields || []).filter(x => x && String(x.v || "") !== "").map(x => '<div class="msg-f"><b>' + esc(x.l) + "</b><span>" + esc(x.v) + "</span></div>").join("");
+    return '<div class="card msg-card' + (m.read ? "" : " msg-new") + '" data-mid="' + esc(m.id) + '"><div class="msg-h"><div><b>' + esc(m.subject || T("رسالة من نموذج الاتصال")) + "</b><small>" + esc(fmt(m.at)) + (m.page ? " · " + esc(pageName(m.page)) : "") + "</small></div>" +
+      (m.read ? "" : '<span class="msg-dot" title="' + esc(T("غير مقروءة")) + '"></span>') + "</div>" + fields +
+      '<div class="msg-a"><button class="btn gray" type="button" data-a="toggle" data-id="' + esc(m.id) + '" data-r="' + (m.read ? 0 : 1) + '">' + esc(m.read ? T("وسم كغير مقروءة") : T("وسم كمقروءة")) + '</button><button class="btn danger" type="button" data-a="del" data-id="' + esc(m.id) + '">' + esc(T("حذف")) + "</button></div></div>";
+  }
+  function draw() {
+    const host = $("admin-messages-app"); if (!host) return;
+    const css = "<style>#admin-messages-app .msg-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}#admin-messages-app .msg-bar input{flex:1;min-width:160px}#admin-messages-app .msg-card{margin:.6rem 0}#admin-messages-app .msg-new{border-inline-start:4px solid var(--g-info,#2563eb)}#admin-messages-app .msg-h{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}#admin-messages-app .msg-h small{display:block;opacity:.7;margin-top:.15rem}#admin-messages-app .msg-dot{width:10px;height:10px;border-radius:50%;background:var(--g-info,#2563eb);flex:none;margin-top:.3rem}#admin-messages-app .msg-f{display:flex;gap:.6rem;padding:.35rem 0;border-top:1px solid rgba(128,128,128,.18)}#admin-messages-app .msg-f b{flex:0 0 34%;max-width:200px}#admin-messages-app .msg-f span{flex:1;white-space:pre-wrap;word-break:break-word}#admin-messages-app .btn{width:auto;min-width:0;flex:none}#admin-messages-app .msg-bar input{width:auto}#admin-messages-app .msg-a{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}</style>";
+    if (!on()) { host.innerHTML = css + '<div class="card"><h3>' + esc(T("الرسائل")) + "</h3><p>" + esc(T("صندوق الرسائل متاح للمواقع المستضافة على المنصة. اختر في نموذج الاتصال وجهة «رسائل الموقع».")) + "</p></div>"; return; }
+    const rows = shown();
+    host.innerHTML = css + '<div class="card"><h3>' + esc(T("الرسائل")) + (S.unread ? ' <span class="msg-dot" style="display:inline-block"></span> ' + esc(S.unread) : "") + "</h3><p>" + esc(T("رسائل نماذج الاتصال التي وجهتها إلى «رسائل الموقع». تُحفظ في موقعك فقط.")) + "</p>" +
+      '<div class="msg-bar"><input id="msg-q" type="search" placeholder="' + esc(T("بحث في الرسائل")) + '" value="' + esc(S.q) + '"><button class="btn ' + (S.f === "all" ? "" : "sec") + '" type="button" data-f="all">' + esc(T("الكل")) + '</button><button class="btn ' + (S.f === "unread" ? "" : "gray") + '" type="button" data-f="unread">' + esc(T("غير المقروءة")) + '</button>' + (S.unread ? '<button class="btn gray" type="button" data-a="allread">' + esc(T("وسم الكل كمقروء")) + "</button>" : "") + "</div></div>" +
+      (S.err ? '<div class="card">' + esc(S.err) + "</div>" : S.busy && !S.loaded ? '<div class="card">' + esc(T("جارٍ التحميل…")) + "</div>" : rows.length ? rows.map(card).join("") : '<div class="card">' + esc(S.rows.length ? T("لا نتائج") : T("لا رسائل بعد")) + "</div>");
+    const q = $("msg-q"); if (q) q.oninput = () => { S.q = q.value; const pos = q.selectionStart; draw(); const n = $("msg-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } };
+    host.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.f = b.dataset.f; draw(); });
+    host.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+      const a = b.dataset.a, id = +b.dataset.id;
+      if (a === "toggle") act({ id, read: b.dataset.r === "1" });
+      else if (a === "allread") act({ all_read: true });
+      else if (a === "del") { const ok = typeof Admin !== "undefined" && Admin.askConfirm ? await Admin.askConfirm(T("حذف هذه الرسالة نهائياً؟")) : confirm(T("حذف هذه الرسالة نهائياً؟")); if (ok) act({ id, delete: true }); }
+    });
+  }
+  async function render() { draw(); await load(); }
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof Admin === "undefined") return;
+    const original = Admin.tab;
+    Admin.tab = function (t, btn) { const result = original.call(this, t, btn); const el = $("tab-messages"); if (el) el.classList.toggle("hidden", t !== "messages"); if (t === "messages") render(); return result; };
+  });
+  return { render, load, state: S, shown };
+})();
