@@ -53,6 +53,7 @@ function applyShipList(cos, def){
   WILAYAS.filter(w=>w.par).forEach(w=>{ const e = find(w); w.hide = !e || !e[1]; });   // الولايات الجديدة 59–69: لا تظهر كولايات إلا إن عدّتها الشركة ولاية (بئر العاتر عند ياليدين ما زالت بلدية تابعة لتبسة)
 }
 function loadShipCo(){
+  if(typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return;   // موقع بلا تجارة: لا تعريفة شحن
   if(__SHIPCO !== null) return;
   __SHIPCO = {};
   fetch((typeof REL!=="undefined"?REL:"") + "assets/data/ship-co.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j && j.companies){ __SHIPCO = j.companies; __SHIPDEF = j.def || ""; __SHIPDK = j.dk || ""; __SHIPDP = String(j.dp || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean); __SHIPCD = (j.cd && typeof j.cd === "object") ? j.cd : {}; __SHIPNOSTOP = !!j.noStop; __SHIPSUP = j.sup || {}; __SHIPCP = j.cp || {}; try{ applyShipNd(j.nd, j.def); applyShipList(j.companies, j.def); }catch(e){} if(__SHIPNOSTOP || __SHIPDEF || Object.keys(__SHIPCO).length || Object.keys(__SHIPSUP).length || Object.keys(__SHIPCP).length) document.dispatchEvent(new Event("shipco:ready")); } }).catch(()=>{});
@@ -2586,6 +2587,8 @@ const PhoneDZ = {
 /* السكربتات غير الحرجة (دبوس الموقع، مرآة الطلب، العروض الإضافية، السلة المتروكة، جرّب عليك، المنتج الرقمي): في صفحات المنتج تُحمَّل فوراً كما كانت، وفي غيرها (الرئيسية والمتجر) بعد اكتمال التحميل وخمول المتصفح أو عند أول تفاعل — فتخفّ مهام الإقلاع الطويلة */
 (function(){ try{ var s=document.createElement("script"); s.src=(typeof REL!=="undefined"?REL:"")+"assets/js/anti-copy.js?v=1"; s.async=true; document.head.appendChild(s); }catch(e){} })();
 window.__lazyLoad = function(fn){
+  /* فصل التجارة عن نواة الويب: موقع بلا تجارة (CONFIG.COMMERCE === false) لا يحمّل سكربتات الطلب/العروض/السلة المتروكة/الدفع الرقمي؛ غياب المفتاح = السلوك القديم كما هو */
+  if(typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return;
   var done = 0, run = function(){ if(done) return; done = 1; try{ fn(); }catch(e){} };
   if(document.getElementById("order-form") || document.querySelector(".order-wide,.pb-ofraw") || /[?&]embed=1/.test(location.search)) return run();
   var ev = ["pointerdown","keydown","touchstart","wheel"], off = function(){ ev.forEach(function(n){ removeEventListener(n, hit, true); }); }, hit = function(){ off(); run(); };

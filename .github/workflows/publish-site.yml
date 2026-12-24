@@ -8,6 +8,7 @@ on:
       site_id: { description: "معرّف الموقع (saas_sites.id)", required: true }
       name: { description: "اسم المتجر", required: true }
       wa: { description: "رقم واتساب دولي (أرقام فقط)", required: false, default: "213000000000" }
+      kind: { description: "نوع الموقع: ask (الافتراضي) أو physical أو digital أو web (موقع ويب بلا تجارة)", required: false, default: "ask" }
 permissions:
   contents: read
 jobs:
@@ -21,9 +22,11 @@ jobs:
           SITE_ID: ${{ inputs.site_id }}
           SITE_NAME: ${{ inputs.name }}
           SITE_WA: ${{ inputs.wa }}
+          SITE_KIND: ${{ inputs.kind }}
         run: |
           [[ "$SITE_ID" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "معرّف غير صالح"; exit 1; }
           [[ "$SITE_WA" =~ ^[0-9]{8,15}$ ]] || { echo "رقم واتساب غير صالح"; exit 1; }
+          [[ "$SITE_KIND" =~ ^(ask|physical|digital|web)$ ]] || { echo "نوع موقع غير صالح"; exit 1; }
           [ -n "$SUPABASE_SERVICE_KEY" ] || { echo "السرّ SUPABASE_SERVICE_KEY غير مضبوط"; exit 1; }
-          python3 scripts/make-template.py --target php --out dist/site --name "$SITE_NAME" --wa "$SITE_WA"
+          python3 scripts/make-template.py --target php --out dist/site --name "$SITE_NAME" --wa "$SITE_WA" --kind "$SITE_KIND"
           python3 platform/tools/publish-site.py dist/site "$SITE_ID" --prune

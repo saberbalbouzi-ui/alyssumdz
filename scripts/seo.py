@@ -11,8 +11,10 @@ SITE = (re.search(r'name:\s*"([^"]+)"', cfg) or [0, DOMAIN])[1]
 # بادئة روابط المنتجات النظيفة (CONFIG.SITE.productPrefix): "produit" ⟵ alyssumdz.com/produit/<slug>/ ويبقى الرابط القديم /<slug>/ يحوّل إليه؛ فارغة (الافتراضي) ⟵ الجذر كما كان.
 # منتج حُوِّل مساره إلى صفحة هبوط (route) يُعامَل كصفحة: رابطه في الجذر alyssumdz.com/<slug>/ (للتفريق بين الصفحات والمنتجات)
 PFX = (re.search(r'productPrefix:\s*"([a-z0-9-]*)"', cfg) or [0, ""])[1]
-src = (ROOT / "assets/js/data.js").read_text(encoding="utf-8")
-products = json.loads(re.search(r"var PRODUCTS\s*=\s*(\[.*?\]);\s*\n", src, re.S).group(1))
+_dj = ROOT / "assets/js/data.js"
+src = _dj.read_text(encoding="utf-8") if _dj.exists() else ""
+_pm = re.search(r"var PRODUCTS\s*=\s*(\[.*?\]);\s*\n", src, re.S)
+products = json.loads(_pm.group(1)) if _pm else []   # موقع ويب بلا تجارة: غياب data.js أو PRODUCTS لا يُسقط الأداة
 by_slug = {p["slug"]: p for p in products if p.get("slug")}
 SEO_PATH = ROOT / "assets/data/seo.json"
 try:

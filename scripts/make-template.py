@@ -17,7 +17,7 @@ ap.add_argument("--update", action="store_true", help="مع --target php: حزم
 ap.add_argument("--remote", action="store_true", help="مع --update: حزمة للتحديث عن بُعد (الملفات المشتركة فقط، بلا update.php)")
 ap.add_argument("--channel", default="https://raw.githubusercontent.com/saberbalbouzi-ui/alyssumdz/main/releases", help="رابط قناة التحديث (مجلد releases)")
 ap.add_argument("--pubkey", default="releases/pubkey.pem", help="المفتاح العام لتوقيع التحديثات")
-ap.add_argument("--kind", choices=["physical", "digital", "ask"], default="ask", help="نوع المتجر: physical مادي | digital رقمي | ask (الافتراضي) يختاره الزبون عند أول دخول للوحة")
+ap.add_argument("--kind", choices=["physical", "digital", "ask", "web"], default="ask", help="نوع المتجر: web موقع ويب بلا تجارة (نسخة لوحة design، بلا منتج تجريبي ولا سكربتات تجارة) | physical مادي | digital رقمي | ask (الافتراضي) يختاره الزبون عند أول دخول للوحة")
 ap.add_argument("--target", choices=["github", "php"], default="github", help="github: القالب الحالي (Supabase+GitHub) | php: حزمة للاستضافة العادية")
 a = ap.parse_args()
 OUT = (ROOT / a.out).resolve()
@@ -149,9 +149,10 @@ fill = lambda t: re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: vals.get(m.group(1), m.g
 import subprocess, sys as _sys
 subprocess.run([_sys.executable, str(ROOT / "scripts/build-shop-pages.py"), str(OUT / "index.html"), str(OUT)], check=True)
 demo = {"SLUG": "demo", "TITLE": "منتج تجريبي", "TITLE_URL": "%D9%85%D9%86%D8%AA%D8%AC%20%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A", "DESC": "وصف المنتج التجريبي — عدّله أو احذفه من لوحة التحكم.", "SUB": "المنتجات", "CAT": "المنتجات"}
-page = (ROOT / "p/_template/index.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex" data-template>\n', "")
-(OUT / "p/demo").mkdir(parents=True, exist_ok=True)
-(OUT / "p/demo/index.html").write_text(re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: {**vals, **demo}.get(m.group(1), m.group(0)), page), encoding="utf-8")
+if a.kind != "web":   # موقع ويب بلا تجارة: لا صفحة منتج تجريبي
+  page = (ROOT / "p/_template/index.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex" data-template>\n', "")
+  (OUT / "p/demo").mkdir(parents=True, exist_ok=True)
+  (OUT / "p/demo/index.html").write_text(re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: {**vals, **demo}.get(m.group(1), m.group(0)), page), encoding="utf-8")
 
 # صور محايدة
 (OUT / "assets/img/demo").mkdir(parents=True, exist_ok=True)
@@ -175,13 +176,13 @@ for fn, sz in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512
 (OUT / "assets/js/data.js").write_text(
     "/* منتجات المتجر — يُعدَّل تلقائياً من لوحة التحكم admin.html */\n"
     'var CATEGORIES = {"general":"المنتجات"};\n'
-    "var PRODUCTS = " + json.dumps([{"slug": "demo", "title": "منتج تجريبي", "price": 2000, "old": 2800, "images": ["assets/img/demo/0.svg"],
+    "var PRODUCTS = " + json.dumps([] if a.kind == "web" else [{"slug": "demo", "title": "منتج تجريبي", "price": 2000, "old": 2800, "images": ["assets/img/demo/0.svg"],
         "desc": "وصف المنتج التجريبي — عدّله أو احذفه من لوحة التحكم.", "cat": "general", "active": True, "stock": None, "seoTitle": "", "seoDesc": "",
         "offers": [{"qty": 1, "price": 2000}, {"qty": 2, "price": 3600}, {"qty": 3, "price": 4800, "free": 1}]}], ensure_ascii=False) + ";\n", encoding="utf-8")
 for f, v in {"coupons": "[]", "autodisc": "[]", "pixels": "[]", "agent-faq": "[]", "agent-training": '{"version":1,"scopes":{}}', "welcome": '{"enabled":false}', "payments": '{"byOrder":{},"manual":[],"updatedAt":""}'}.items():   # payments: أرقام طلبات ومبالغ المتجر الأصلي لا تنتقل (تسرّب سابق)
     (OUT / "assets/data" / (f + ".json")).write_text(v + "\n", encoding="utf-8")
 # بيانات الموقع الخاصة بك لا تنتقل للزبون: إعدادات محايدة باسم الزبون ورقمه، ومنشورات/حملات فارغة
-(OUT / "assets/data/store.json").write_text(json.dumps({"name": a.name, "tagline": "", "email": "", "phone": "", "wa": a.wa, "instagram": "", "address": "", "lang": "ar", "tz": "Africa/Algiers", "dateFmt": "DD/MM/YYYY", "timeFmt": "24", "weekStart": "sat", "currency": "دج", "maintenance": False, "maintMsg": "", "domain": {"mode": "own", "value": "", "status": ""}, **({"kindAsk": True} if a.kind == "ask" else {"kind": a.kind, "kindAsk": False})}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(OUT / "assets/data/store.json").write_text(json.dumps({"name": a.name, "tagline": "", "email": "", "phone": "", "wa": a.wa, "instagram": "", "address": "", "lang": "ar", "tz": "Africa/Algiers", "dateFmt": "DD/MM/YYYY", "timeFmt": "24", "weekStart": "sat", "currency": "دج", "maintenance": False, "maintMsg": "", "domain": {"mode": "own", "value": "", "status": ""}, **({"edition": "design", "kindAsk": False} if a.kind == "web" else {"kindAsk": True} if a.kind == "ask" else {"kind": a.kind, "kindAsk": False})}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 (OUT / "assets/data/social.json").write_text(json.dumps({"v": 1, "settings": {"domain": "", "runner": False, "fbNative": True, "hashtags": []}, "rule": {"perDay": 3, "start": "10:00", "end": "21:00", "days": [0, 1, 2, 3, 4, 5, 6], "channels": ["fb", "ig"], "jitter": True}, "posts": [], "campaigns": []}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 (OUT / "assets/data/float-icons.json").write_text(json.dumps({"v": 1}, ensure_ascii=False) + "\n", encoding="utf-8")   # إعداد الأيقونات العائمة (صفحات/منتجات متجرك المحدّدة) لا ينتقل للزبون: الافتراضي كلها مطفأة
 (OUT / "assets/data/med-notes.json").write_text(json.dumps({"slugs": [], "text": json.loads((ROOT / "assets/data/med-notes.json").read_text(encoding="utf-8"))["text"]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")   # قائمة المنتجات الصحية خاصة بكل موقع (أسماء منتجاتك لا تُشحن)
@@ -193,6 +194,7 @@ cfg = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
 cfg = re.sub(r"^\s*SELLER:.*\n", "", cfg, flags=re.M)
 cfg = re.sub(r'API_URL:\s*"[^"]*"', 'API_URL: ""', cfg)
 cfg = re.sub(r'ORDERS_BACKEND:\s*"[^"]*"', 'ORDERS_BACKEND: "supabase"', cfg)
+if a.kind == "web": cfg = cfg.replace('ORDERS_BACKEND: "supabase",', 'COMMERCE: false,   /* موقع ويب بلا تجارة: فعّل التجارة لاحقاً بحذف هذا السطر وضبط نسخة اللوحة */\n  ORDERS_BACKEND: "supabase",', 1)
 cfg = re.sub(r'SUPABASE_URL:\s*"[^"]*"', 'SUPABASE_URL: ""', cfg)
 cfg = re.sub(r'SUPABASE_ANON_KEY:\s*"[^"]*"', 'SUPABASE_ANON_KEY: ""', cfg)
 cfg = re.sub(r'PLATFORM_(?:URL|CART_KEY|ORDER_KEY|TRYON_KEY):\s*"[^"]*",?\s*', '', cfg)   # مفتاح التقاط السلال خاص بأليسوم
