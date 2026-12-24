@@ -187,6 +187,18 @@ const SMALL_TARGETS_FN = () => {
     ok(errs.length === 0, `${tag} بلا متاجر: لا أخطاء JS`, errs.join("|"));
     await ctx.close();
 
+    /* 3a) نوع الموقع web يظهر في بطاقة مساحة التاجر؛ ask وغير المسجَّل «غير محدد» (لا يُعرض نوع غير مؤكد) */
+    await mock("/__mock/reset");
+    ({ ctx, page, errs } = await newPage());
+    await seed("webkind@test.local", [{ name: "Site Web Un", status: "active", ticket: "resolved", origin: "https://web1.example", kind: "web" }, { name: "Site Sans Type", status: "active", ticket: "resolved", origin: "https://web2.example", kind: "ask" }]);
+    await signIn(page, "webkind@test.local"); await open(page, lang);
+    const WEBL = { ar: "موقع ويب بلا تجارة", fr: "Site web sans e-commerce", en: "Website, no e-commerce" }[lang], UNK = { ar: "غير محدد", fr: "Non précisé", en: "Not specified" }[lang];
+    const cardTxt = (nm) => page.$$eval(".ws-card", (c, n) => (c.find((x) => x.textContent.includes(n)) || { textContent: "" }).textContent, nm);
+    const w1 = await cardTxt("Site Web Un"), w2 = await cardTxt("Site Sans Type");
+    ok(w1.includes(WEBL) && !w1.includes(UNK), `${tag} نوع web يظهر «${WEBL}» في بطاقة الموقع`);
+    ok(w2.includes(UNK) && !w2.includes(WEBL), `${tag} النوع غير المؤكد (ask) يظهر «${UNK}» ولا يُنسب إليه web`);
+    ok(await page.$$eval(".ws-card use[href='#w-globe']", (u) => u.length) >= 1, `${tag} أيقونة الكرة الأرضية لموقع web`);
+    await ctx.close();
     /* 3b) متجر واحد جاهز */
     await mock("/__mock/reset");
     ({ ctx, page, errs } = await newPage());

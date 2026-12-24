@@ -36,7 +36,7 @@ startpg; mk s1; fp s1 > "$OUT/s1-fp0.txt"; A0=$(alyssum s1)
 phase s1 before; res "S1.0 قبل: المجموعة تعمل (web مرفوض كما هو حياً)" "$([ -s "$OUT/s1-t7-before.log" ] && echo FAIL || echo PASS)" "$(head -c 150 "$OUT/s1-t7-before.log")"
 apply s1 web-kind.sql; rc=$?; res "S1.1 تطبيق web-kind.sql (معاملة + lock_timeout)" "$([ $rc = 0 ] && echo PASS || echo FAIL)" "rc=$rc"; [ $rc = 0 ] || tail -3 "$OUT/s1-web-kind.sql.log"
 fp s1 > "$OUT/s1-fp1.txt"; DN=$(diff "$OUT/s1-fp0.txt" "$OUT/s1-fp1.txt" | grep -c '^[<>]')
-res "S1.2 المخطط تغيّر في سطري بصمة فقط (تعريف portal_request_site قبل/بعد) ولا شيء غيره" "$([ "$DN" = 2 ] && diff "$OUT/s1-fp0.txt" "$OUT/s1-fp1.txt" | grep '^[<>]' | grep -vc '^[<>] fn|portal_request_site' | grep -qx 0 && echo PASS || echo FAIL)" "diff_lines=$DN"
+res "S1.2 المخطط تغيّر في أربعة أسطر بصمة فقط (تعريفا portal_request_site وportal_workspace قبل/بعد) ولا شيء غيره" "$([ "$DN" = 4 ] && diff "$OUT/s1-fp0.txt" "$OUT/s1-fp1.txt" | grep '^[<>]' | grep -vcE '^[<>] fn\|(portal_request_site|portal_workspace)' | grep -qx 0 && echo PASS || echo FAIL)" "diff_lines=$DN"
 apply s1 web-kind.sql; fp s1 > "$OUT/s1-fp2.txt"; res "S1.3 التطبيق الثاني idempotent (لا انجراف)" "$(diff -q "$OUT/s1-fp1.txt" "$OUT/s1-fp2.txt" >/dev/null && echo PASS || echo FAIL)" ""
 phase s1 after; res "S1.4 مجموعة after تنفَّذ بلا خطأ" "$([ -s "$OUT/s1-t7-after.log" ] && echo FAIL || echo PASS)" "$(head -c 200 "$OUT/s1-t7-after.log")"
 res "S1.5 أليسوم حرفياً كما كان" "$([ "$A0" = "$(alyssum s1)" ] && echo PASS || echo FAIL)" ""
@@ -62,7 +62,7 @@ fp s2 > "$OUT/s2-fp0.txt"; A0=$(alyssum s2)
 res "S2.0 قبل (tenancy-core): شرط النوع في الدالة بلا web (لا استدعاء قبل t1: حساب أول يجب أن يبقى user001)" "$([ "$(ps_ s2 -c "select pg_get_functiondef(p.oid) like '%''web''%' from pg_proc p where p.proname='portal_request_site'")" = f ] && echo PASS || echo FAIL)" ""
 apply s2 web-kind.sql; rc=$?; res "S2.1 تطبيق web-kind.sql فوق tenancy-core" "$([ $rc = 0 ] && echo PASS || echo FAIL)" "rc=$rc"
 fp s2 > "$OUT/s2-fp1.txt"; DN=$(diff "$OUT/s2-fp0.txt" "$OUT/s2-fp1.txt" | grep -c '^[<>]')
-res "S2.2 تغيّر سطرا بصمة الدالة فقط" "$([ "$DN" = 2 ] && diff "$OUT/s2-fp0.txt" "$OUT/s2-fp1.txt" | grep '^[<>]' | grep -vc '^[<>] fn|portal_request_site' | grep -qx 0 && echo PASS || echo FAIL)" "diff_lines=$DN"
+res "S2.2 تغيّر أربعة أسطر بصمة الدالتين فقط" "$([ "$DN" = 4 ] && diff "$OUT/s2-fp0.txt" "$OUT/s2-fp1.txt" | grep '^[<>]' | grep -vcE '^[<>] fn\|(portal_request_site|portal_workspace)' | grep -qx 0 && echo PASS || echo FAIL)" "diff_lines=$DN"
 for g in t1-accounts t2-sites t3-rename t4-activity t5-lifecycle t6-isolation; do
   pa_ s2 -f "$HERE/$g.sql" > "$OUT/s2-$g.log" 2>&1; rc=$?; res "S2.G $g (المجموعة الأصلية بعد web-kind)" "$([ $rc = 0 ] && echo PASS || echo FAIL)" "rc=$rc"; [ $rc = 0 ] || tail -4 "$OUT/s2-$g.log"
 done
@@ -72,7 +72,7 @@ res "S2.4 فحوص tenancy الأصلية بعد التطبيق: لا فشل ($N
 res "S2.5 أليسوم (أعمدته القديمة) كما كان" "$([ "$A0" = "$(alyssum s2)" ] && echo PASS || echo FAIL)" ""
 phase s2 after; res "S2.5b مجموعة after (بعد t1..t6: web يعمل على نموذج المستأجرين وحدوده قائمة)" "$([ -s "$OUT/s2-t7-after.log" ] && echo FAIL || echo PASS)" "$(head -c 200 "$OUT/s2-t7-after.log")"
 apply s2 web-kind-rollback.sql; rc=$?; fp s2 > "$OUT/s2-fp3.txt"
-res "S2.6 التراجع على tenancy-core: الدالة مطابقة حرفياً لما قبل التطبيق (fn فقط؛ بقية البصمة تغيّرت بالاختبارات)" "$([ $rc = 0 ] && diff <(grep 'fn|portal_request_site' "$OUT/s2-fp0.txt") <(grep 'fn|portal_request_site' "$OUT/s2-fp3.txt") >/dev/null && echo PASS || echo FAIL)" "rc=$rc"
+res "S2.6 التراجع على tenancy-core: الدالتان portal_request_site وportal_workspace مطابقتان حرفياً لما قبل التطبيق (fn فقط؛ بقية البصمة تغيّرت بالاختبارات)" "$([ $rc = 0 ] && diff <(grep -E 'fn\|(portal_request_site|portal_workspace)' "$OUT/s2-fp0.txt") <(grep -E 'fn\|(portal_request_site|portal_workspace)' "$OUT/s2-fp3.txt") >/dev/null && echo PASS || echo FAIL)" "rc=$rc"
 phase s2 rolled; res "S2.7 بعد التراجع على tenancy-core: web مرفوض ثانية وتذكرة web السابقة باقية" "$([ -s "$OUT/s2-t7-rolled.log" ] && echo FAIL || echo PASS)" "$(head -c 200 "$OUT/s2-t7-rolled.log")"
 asserts s2
 

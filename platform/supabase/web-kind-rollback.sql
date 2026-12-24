@@ -17,3 +17,20 @@ begin
   end if;
   execute replace(d, new_c, old_c);
 end $wk$;
+
+-- (2) يعكس تعديل portal_workspace: يعيد الشرط إلى ('physical','digital') فلا يُعرض web.
+do $wk2$
+declare
+  d text;
+  old_c constant text := $q$'kind', case when tk.skind in ('physical', 'digital') then tk.skind end,$q$;
+  new_c constant text := $q$'kind', case when tk.skind in ('physical', 'digital', 'web') then tk.skind end,$q$;
+begin
+  select pg_get_functiondef(p.oid) into d from pg_proc p
+   where p.pronamespace = 'public'::regnamespace and p.proname = 'portal_workspace' and pg_get_function_identity_arguments(p.oid) = '';
+  if d is null then raise exception 'web-kind-rollback: الدالة portal_workspace غير موجودة (يلزم portal-core.sql)'; end if;
+  if position(new_c in d) = 0 then return; end if;                                    -- غير مطبَّق
+  if (length(d) - length(replace(d, new_c, ''))) <> length(new_c) then
+    raise exception 'web-kind-rollback: شرط النوع المتوقع في portal_workspace غير موجود مرة واحدة بالضبط؛ لا تغيير';
+  end if;
+  execute replace(d, new_c, old_c);
+end $wk2$;

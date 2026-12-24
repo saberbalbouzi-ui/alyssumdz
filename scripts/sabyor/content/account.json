@@ -354,6 +354,7 @@
    "kind": {
     "physical": "Physical products",
     "digital": "Digital products",
+    "web": "Website, no e-commerce",
     "unknown": "Not specified"
    },
    "reason": {
@@ -787,6 +788,7 @@
    "kind": {
     "physical": "Produits physiques",
     "digital": "Produits numériques",
+    "web": "Site web sans e-commerce",
     "unknown": "Non précisé"
    },
    "reason": {
@@ -1220,6 +1222,7 @@
    "kind": {
     "physical": "منتجات مادية",
     "digital": "منتجات رقمية",
+    "web": "موقع ويب بلا تجارة",
     "unknown": "غير محدد"
    },
    "reason": {

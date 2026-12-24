@@ -27,6 +27,14 @@ do $t$ declare r jsonb; ph text := current_setting('tt.phase'); n bigint; v text
     perform tt.ok('K3', 'نوع عشوائي يُرفض bad_kind', r->>'error' = 'bad_kind', r::text);
     perform tt.as('W4'); r := public.portal_request_site('Bad Kind', 'badkindw', '');
     perform tt.ok('K3', 'نوع فارغ يعود إلى ask (لا يتحول إلى web)', r->>'error' is distinct from 'bad_kind', r::text);
+    perform tt.as('W1'); r := public.portal_workspace();
+    v := (select x->>'kind' from jsonb_array_elements(r->'sites') x where x->>'name' = 'Web One');
+    perform tt.ok('K6', 'مساحة التاجر: موقع web يُعرض بنوعه kind=web', v = 'web', r::text);
+    perform tt.as('W2'); r := public.portal_workspace();
+    v := (select x->>'kind' from jsonb_array_elements(r->'sites') x where x->>'name' = 'Phys Two');
+    perform tt.ok('K6', 'مساحة التاجر: physical يُعرض كما كان', v = 'physical', r::text);
+    perform tt.as('W4'); r := public.portal_workspace();
+    perform tt.ok('K6', 'مساحة التاجر: نوع ask (غير مؤكد) لا يُرجَع ولا يظهر مفتاح kind', exists (select 1 from jsonb_array_elements(r->'sites') x where x->>'name' = 'Ask Four' and not (x ? 'kind')), r::text);
     perform tt.anon();
     begin perform public.portal_request_site('Anon Web', 'anonweb', 'web'); n := 0;
     exception when insufficient_privilege then n := 1; end;
@@ -36,5 +44,7 @@ do $t$ declare r jsonb; ph text := current_setting('tt.phase'); n bigint; v text
     perform tt.ok('K5', 'بعد التراجع: web يُرفض bad_kind من جديد', r->>'error' = 'bad_kind', r::text);
     v := tt.q($$select count(*) from public.saas_tickets where kind = 'site_create' and payload->'new'->>'kind' = 'web'$$);
     perform tt.ok('K5', 'بعد التراجع: تذكرة web المُنشأة سابقاً باقية (لا حذف بيانات)', v = '1', v);
+    perform tt.as('W1'); r := public.portal_workspace();
+    perform tt.ok('K5', 'بعد التراجع: مساحة التاجر لا تُظهر kind للموقع web (السلوك السابق) والموقع نفسه باقٍ', exists (select 1 from jsonb_array_elements(r->'sites') x where x->>'name' = 'Web One' and not (x ? 'kind')), r::text);
   end if;
 end $t$;

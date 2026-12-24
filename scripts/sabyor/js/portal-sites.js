@@ -125,7 +125,8 @@
     if (store("get", LAST) === s.id) card.className += " is-last";
 
     var head = el("div", "ws-ch"), logo = el("span", "ws-logo"), id = el("div", "ws-id");
-    logo.appendChild(ic(s.kind === "digital" ? "file" : s.kind === "physical" ? "box" : "store")); logo.setAttribute("aria-hidden", "true");
+    var kdIc = ["digital", "web"].indexOf(s.kind) >= 0 ? (s.kind === "web" ? "globe" : "file") : s.kind === "physical" ? "box" : "store";
+    logo.appendChild(ic(kdIc)); logo.setAttribute("aria-hidden", "true");
     id.appendChild(el("h3", "ws-name", name));
     if (s.domain) {
       var dm = el("p", "ws-dom"), bd = doc.createElement("bdi"); bd.setAttribute("dir", "ltr"); bd.textContent = s.domain;
@@ -149,8 +150,8 @@
     var c1 = cell(tr("sites.info.site"), null, el("span", "", tr("sites.site." + siteTxt)), dot);
     var ds = domState(s), dIc = ds === "linked" ? ic("check", "ok") : ds === "pending" ? ic("clock", "wait") : ic("cross", "no");
     var c2 = cell(tr("sites.info.domain"), "link", el("span", "", tr("sites.dom." + ds)), dIc);
-    var kd = s.kind === "physical" || s.kind === "digital" ? s.kind : "unknown";
-    var c3 = cell(tr("sites.info.kind"), kd === "digital" ? "file" : "box", el("span", "", tr("sites.kind." + kd)));
+    var kd = s.kind === "physical" || s.kind === "digital" || s.kind === "web" ? s.kind : "unknown";   // ask and unrecorded kinds stay "unknown": an unconfirmed kind is never shown
+    var c3 = cell(tr("sites.info.kind"), kd === "digital" ? "file" : kd === "web" ? "globe" : "box", el("span", "", tr("sites.kind." + kd)));
     info.appendChild(c1); info.appendChild(c2); info.appendChild(c3); info.appendChild(moreMenu(s, card)); card.appendChild(info);
     if (st.k === "setup") card.appendChild(el("p", "ws-note", tr("sites.setupNote")));
 

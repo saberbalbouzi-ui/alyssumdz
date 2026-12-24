@@ -4,8 +4,12 @@
 بعدها اضبط في saas_sites: source = 'sb:<معرّف-الموقع>' فيقدّمه الموزّع (platform/worker) على عنوان الموقع.
 - المفتاح service_role يُقرأ من البيئة فقط ولا يُطبع ولا يُكتب في أي ملف.
 - يستثني ملفات الخادم والأسرار (api/، install.php، update*.php، .htaccess، *.pem، config.php، platform/supabase/، scripts/، assets/ext).
-- --prune يحذف من المخزن ما لم يعد موجوداً في المجلد (يتجاوز أي معرّف غير مطابق)."""
-import concurrent.futures, json, mimetypes, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
+- --prune يحذف من المخزن ما لم يعد موجوداً في المجلد (يتجاوز أي معرّف غير مطابق).
+- بوابة النوع (قرار صاحب المتجر: لكل موقع نوع موثَّق قبل النشر): قبل أي رفع يقرأ الأداة بنفسها (GET فقط) نوع الموقع من تذكرة site_create
+  بالمحلّل resolve-site-kind.py نفسه، ويرفض النشر عند غياب النوع أو تعارضه أو عدم صلاحيته أو حالة الموقع (suspended/deleting/deleted)،
+  وعند عدم مطابقة الحزمة للنوع (web ⟺ assets/js/config.js يحوي COMMERCE: false). فلا يتجاوزها استدعاء مباشر بمفتاح الخدمة عبر الأداة.
+  لا تجاوز لهذه البوابة بأي خيار. (تنبيه: من يملك مفتاح الخدمة ويكتب إلى Storage بطريقة أخرى لا تحميه أداة سطر أوامر؛ الحماية الأقوى سياسة Storage/دالة خادمية وهي تغيير إنتاجي خارج هذه الأداة.)"""
+import concurrent.futures, importlib.util, json, mimetypes, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
 URL = "https://qvdaiundlkfbmjlummni.supabase.co"
 BUCKET = "tenants"
@@ -13,6 +17,27 @@ SKIP_DIRS = {"api", "supabase", "platform", "scripts", "ext", ".git", "node_modu
 SKIP_FILES = {"install.php", ".htaccess", "config.php", "LICENSE.md", "README.md", "README-UPDATE.txt", "sw.js.map"}
 TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8", "json": "application/json; charset=utf-8",
          "svg": "image/svg+xml", "webmanifest": "application/manifest+json", "txt": "text/plain; charset=utf-8", "xml": "application/xml; charset=utf-8"}
+
+def _rsk():
+    sp = importlib.util.spec_from_file_location("rsk", str(pathlib.Path(__file__).resolve().with_name("resolve-site-kind.py")))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+
+def package_matches_kind(root, kind):
+    """web ⟺ الحزمة مولَّدة بـ--kind web (config.js يحوي COMMERCE: false). غير ذلك يرفض حزمة web لموقع تجاري وبالعكس."""
+    cfg = root / "assets" / "js" / "config.js"
+    if not cfg.is_file(): return "assets/js/config.js غير موجود في المجلد: لا يمكن التحقق من نوع الحزمة"
+    is_web = re.search(r"^\s*COMMERCE:\s*false\b", cfg.read_text(encoding="utf-8", errors="replace"), re.M) is not None
+    if kind == "web" and not is_web: return "النوع المسجَّل web لكن الحزمة تجارية (config.js بلا COMMERCE: false)"
+    if kind != "web" and is_web: return "النوع المسجَّل %s لكن الحزمة حزمة web (COMMERCE: false)" % kind
+    return None
+
+def kind_gate(root, sid, url, key):
+    rsk = _rsk()
+    try: kind, _ = rsk.resolve_for_site(url, key, sid)
+    except rsk.Refuse as e: sys.exit("رُفض النشر: %s" % e)
+    bad = package_matches_kind(root, kind)
+    if bad: sys.exit("رُفض النشر: " + bad)
+    return kind
 
 def args():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
@@ -47,6 +72,8 @@ def main():
     key = os.environ.get("SUPABASE_SERVICE_KEY", "")
     if not key: sys.exit("اضبط SUPABASE_SERVICE_KEY في البيئة (مفتاح service_role، لا يوضع في المستودع).")
     if not root.is_dir(): sys.exit(f"المجلد غير موجود: {root}")
+    kind = kind_gate(root, sid, url, key)   # قبل أي رفع أو حذف: لا يُكتب شيء في Storage إن رُفض
+    print("نوع الموقع المعتمد:", kind)
     files = collect(root, with_admin)
     if not files: sys.exit("لا ملفات للنشر.")
 

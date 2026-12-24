@@ -119,6 +119,7 @@ jobs:
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
           python3 scripts/test-publish-site-kind.py
+          python3 scripts/test-publish-site-direct.py
   web-kind-sql:
     # TASK 02: web-kind.sql / web-kind-rollback.sql على PostgreSQL مؤقت (socket فقط، لا قاعدة حية ولا شبكة). وظيفة مستقلة: لا يحجبها إخفاق غيرها ولا تحجبهم.
     name: SQL نوع web على PostgreSQL محلي مؤقت (تطبيق، تراجع، t1–t7)

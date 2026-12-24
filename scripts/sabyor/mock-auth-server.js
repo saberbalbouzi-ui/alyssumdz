@@ -41,7 +41,7 @@ function start(opts) {
     if (name === "portal_request_site") {
       const nm = String(a.p_name || "").trim(), md = a.p_mode || "platform", kd = a.p_kind || "ask"; let sb = (a.p_sub || "").trim().toLowerCase(), dm = (a.p_domain || "").trim().toLowerCase();
       if (nm.length < 2 || nm.length > 120) return err("bad_name");
-      if (!["physical", "digital", "ask"].includes(kd)) return err("bad_kind");
+      if (!["physical", "digital", "ask", "web"].includes(kd)) return err("bad_kind");   /* web: بعد تطبيق web-kind.sql */
       if (!["platform", "own", "request"].includes(md)) return err("bad_mode");
       if (md === "platform" || sb) { if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(sb) || sb.includes("--")) return err("bad_sub"); if (RESERVED.includes(sb)) return err("sub_reserved"); } else sb = "";
       if (md !== "platform") { if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(dm)) return err("bad_domain"); } else dm = "";
@@ -54,7 +54,7 @@ function start(opts) {
     if (name === "portal_workspace") {   /* محاكاة portal.sql §8: لا origin في القائمة؛ reason لمرحلة waiting فقط؛ kind=ask لا يُرجَع */
       const sites = mine.filter((s) => stageOf(s) !== "cancelled").slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map((s) => {
         const st = stageOf(s), o = { id: s.id, name: s.name, stage: st, domain_mode: s.mode, domain_status: s.dstatus || "none", created_at: s.created_at };
-        if (s.kind === "physical" || s.kind === "digital") o.kind = s.kind;
+        if (s.kind === "physical" || s.kind === "digital" || s.kind === "web") o.kind = s.kind;   /* web: يطابق web-kind.sql (غير مطبَّق حياً) */
         const dm = s.domain || (st === "ready" ? new URL(s.origin).hostname : null); if (dm) o.domain = dm;
         if (st === "waiting") { const t = S.tickets.find((x) => x.site === s.id); const m = t && t.messages.filter((x) => x.author === "admin").pop(); if (m) o.reason = m.body; }
         return o;

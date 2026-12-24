@@ -189,11 +189,37 @@
       o += '<div class="act sticky"><button class="btn" type="button" data-a="site-save" data-v="' + esc(s.id) + '">' + SBD.icon("save") + "<span>" + esc(t("حفظ التعديلات")) + "</span></button></div>";
     if (!lite) {
       var ev = (SBD.rel.events || []).filter(function (e) { return e.site_id === s.id; }).slice(0, 15), tk = (SBD.rel.tickets || []).filter(function (x) { return x.site_id === s.id; }).slice(0, 10);
+      o += kindCard(s);
       o += '<div class="g2">' + SBD.card(t("أحداث الموقع"), "pulse", ev.length ? SBD.table([t("الوقت"), t("الحدث"), t("الفاعل")], ev.map(function (e) { return "<tr><td>" + esc(SBD.fmt(e.created_at)) + "</td><td>" + esc(e.kind) + "</td><td>" + esc(e.actor) + "</td></tr>"; })) : '<p class="mut">' + esc(S.tn.events ? t("لا أحداث مسجّلة") : t("سجل الأحداث غير مفعّل في قاعدة البيانات")) + "</p>") +
-        SBD.card(t("تذاكر الموقع"), "bell", SBD.table([t("الرقم"), t("النوع"), t("الحالة"), t("الموضوع")], tk.map(function (x) { return "<tr><td>#" + esc(x.num) + "</td><td>" + esc(x.kind) + "</td><td>" + esc(SBD.lbl(SBD.ST_TK, x.status)) + '</td><td class="b">' + esc(x.subject) + "</td></tr>"; }), t("لا تذاكر"))) + "</div>";
+        SBD.card(t("تذاكر الموقع"), "bell", SBD.table([t("الرقم"), t("النوع"), t("النوع المطلوب"), t("الحالة"), t("الموضوع")], tk.map(function (x) { var rk = x.kind === "site_create" && x.payload && x.payload.new && typeof x.payload.new.kind === "string" ? x.payload.new.kind : ""; return "<tr><td>#" + esc(x.num) + "</td><td>" + esc(x.kind) + "</td><td>" + (rk ? SBD.ltr(rk) : "—") + "</td><td>" + esc(SBD.lbl(SBD.ST_TK, x.status)) + '</td><td class="b">' + esc(x.subject) + "</td></tr>"; }), t("لا تذاكر"))) + "</div>";
     }
     return '<div class="sbox" data-site="' + esc(s.id) + '">' + o + "</div>";
   };
+  // نوع الموقع المسجَّل: يعكس قواعد منصة/tools/resolve-site-kind.py (للعرض فقط؛ القرار الفعلي للنشر في المحلّل). لا يُخمَّن النوع من الاسم أو المحتوى.
+  var KINDS = ["ask", "physical", "digital", "web"];
+  SBD.kindInfo = function (s, tickets) {
+    var live = (tickets || []).filter(function (x) { return x.site_id === s.id && x.kind === "site_create" && x.status !== "rejected"; }).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
+    var raw = function (x) { var n = x && x.payload && typeof x.payload === "object" ? x.payload.new : null; return n && typeof n === "object" && typeof n.kind === "string" ? n.kind : null; };
+    var out = { kind: null, ticket: live[0] || null, state: "missing", blocked: ["suspended", "deleting", "deleted"].indexOf(s.status) >= 0 };
+    if (!live.length) return out;
+    var vals = {}; live.forEach(function (x) { var k = raw(x); if (k !== null && KINDS.indexOf(k.trim().toLowerCase()) >= 0) vals[k.trim().toLowerCase()] = 1; });
+    var k0 = raw(live[0]);
+    if (Object.keys(vals).length > 1 || (live.length > 1 && k0 !== null && KINDS.indexOf(k0) >= 0 && live.some(function (x) { var k = raw(x); return k !== null && KINDS.indexOf(k.trim().toLowerCase()) >= 0 && k.trim().toLowerCase() !== k0; }))) { out.state = "conflict"; return out; }
+    if (k0 !== null && KINDS.indexOf(k0) >= 0) { out.kind = k0; out.state = live.length > 1 && live.some(function (x) { var k = raw(x); return k === null || KINDS.indexOf(k) < 0; }) ? "conflict" : "ok"; return out; }
+    if (k0 !== null && KINDS.indexOf(k0.trim().toLowerCase()) >= 0) { out.kind = k0.trim().toLowerCase(); out.state = "normalize"; }
+    return out;
+  };
+  function kindLabel(k) { var t = SBD.t; return k === "web" ? t("موقع ويب بلا تجارة") : k === "physical" ? t("متجر منتجات مادية") : k === "digital" ? t("متجر منتجات رقمية") : k === "ask" ? t("يختاره التاجر عند أول دخول") : t("غير مسجَّل"); }
+  function kindCard(s) {
+    var t = SBD.t, esc = SBD.esc, ki = SBD.kindInfo(s, SBD.rel.tickets), tk = ki.ticket, st = {
+      ok: [t("موثَّق من تذكرة طلب الإنشاء"), "ok"], missing: [t("غير مسجَّل: لن يُنشر الموقع قبل تسجيل نوعه"), "warn"],
+      conflict: [t("متعارض بين التذاكر: يحتاج قراراً بشرياً"), "bad"], normalize: [t("مسجَّل بصيغة غير مطابقة: يحتاج تثبيتاً"), "warn"] }[ki.state];
+    var src = tk ? (tk.payload && tk.payload.new && tk.payload.new.source) || tk.origin || "" : "";
+    return SBD.card(t("نوع الموقع"), "layers", '<ul class="kv"><li><span>' + esc(t("النوع المسجَّل")) + "</span><b>" + esc(ki.kind ? kindLabel(ki.kind) : t("غير مسجَّل")) + (ki.kind ? " " + SBD.ltr(ki.kind) : "") + "</b></li>" +
+      "<li><span>" + esc(t("المصدر")) + "</span><b>" + (tk ? "#" + esc(tk.num) + (src ? " · " + esc(src) : "") : "—") + "</b></li>" +
+      "<li><span>" + esc(t("حالة التحقق")) + "</span><b>" + esc(st[0]) + "</b></li>" +
+      (ki.blocked ? "<li><span>" + esc(t("النشر")) + "</span><b>" + esc(t("مرفوض بسبب حالة الموقع")) + "</b></li>" : "") + "</ul>");
+  }
   function siteBody(root1, root2, s) {
     var g = Object.assign(SBD.vals(root1), SBD.vals(root2)), sv = Object.assign({}, s.services || {});
     SVC.forEach(function (x) { sv[x[0]] = !!g["svc_" + x[0]]; });

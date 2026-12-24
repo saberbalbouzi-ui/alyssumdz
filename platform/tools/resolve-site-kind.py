@@ -42,15 +42,18 @@ def get(url, key, path):
     except urllib.error.HTTPError as e: raise Refuse("rest_http_%s" % e.code)   # لا نطبع الجسم
     except Exception as e: raise Refuse("rest_failed: " + type(e).__name__)
 
+def resolve_for_site(url, key, sid, override=""):
+    """يقرأ (GET فقط) الموقع وتذاكر site_create ويُرجع (kind, notes) أو يرمي Refuse. تستعملها هذه الأداة وpublish-site.py معاً."""
+    if not key: raise Refuse("service_key_missing")
+    if not isinstance(sid, str) or not UUID.match(sid): raise Refuse("site_id_not_uuid: النوع المسجَّل يُقرأ بمعرّف UUID بحروف صغيرة فقط")
+    site = get(url, key, "saas_sites?id=eq.%s&select=id,customer_id,status" % sid)
+    tk = get(url, key, "saas_tickets?site_id=eq.%s&kind=eq.site_create&select=id,kind,status,site_id,customer_id,payload,created_at&order=created_at.desc&limit=20" % sid)
+    return resolve(sid, override, site, tk)
+
 def main():
     sid, key = os.environ.get("SITE_ID", ""), os.environ.get("SUPABASE_SERVICE_KEY", "")
     url = os.environ.get("SUPABASE_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
-    try:
-        if not key: raise Refuse("service_key_missing")
-        if not UUID.match(sid): raise Refuse("site_id_not_uuid: النوع المسجَّل يُقرأ بمعرّف UUID بحروف صغيرة فقط")
-        site = get(url, key, "saas_sites?id=eq.%s&select=id,customer_id,status" % sid)
-        tk = get(url, key, "saas_tickets?site_id=eq.%s&kind=eq.site_create&select=id,kind,status,site_id,customer_id,payload,created_at&order=created_at.desc&limit=20" % sid)
-        kind, notes = resolve(sid, os.environ.get("KIND_OVERRIDE"), site, tk)
+    try: kind, notes = resolve_for_site(url, key, sid, os.environ.get("KIND_OVERRIDE"))
     except Refuse as e:
         print("::error::رُفض النشر: %s" % e); sys.exit(1)
     print("نوع الموقع المعتمد: %s%s" % (kind, " (" + "؛ ".join(notes) + ")" if notes else ""))
