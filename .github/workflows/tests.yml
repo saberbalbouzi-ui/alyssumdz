@@ -127,6 +127,21 @@ jobs:
       - name: run-web-kind.sh (يحتاج root لـrunuser؛ مجموعة PostgreSQL جديدة لكل سيناريو)
         run: sudo bash platform/supabase/tenancy-test/run-web-kind.sh
 
+  web-only:
+    # SABYOR WEB (TASK 01/02): موقع بلا تجارة يُقلع بلا أي طلب تجارة، والمتجر القائم ما زال يعمل. وظيفة مستقلة عمداً: وظيفة ui تطول وقد تتعلق عند test-hand فلا تصل إلى ما بعده.
+    name: SABYOR WEB — موقع بلا تجارة في متصفح حقيقي
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'sqlite3, pdo_sqlite, mbstring' }
+      - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: NODE_PATH=$PWD/node_modules node scripts/test-web-only.js
+
   ui:
     name: اختبار اللوحة في متصفح حقيقي
     # مثبَّت على 24.04: ubuntu-latest صار 26.04 وPlaywright 1.56.1 لا يدعم Chromium عليه (ERROR: Playwright does not support chromium on ubuntu26.04-x64)
@@ -143,9 +158,6 @@ jobs:
       - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - if: ${{ !cancelled() }}
         run: NODE_PATH=$PWD/node_modules node scripts/test-hand.js
-      - name: SABYOR WEB — موقع بلا تجارة في متصفح حقيقي (لا طلب تجارة عند الإقلاع) والمتجر القائم سليم
-        if: ${{ !cancelled() }}
-        run: NODE_PATH=$PWD/node_modules node scripts/test-web-only.js
       - if: ${{ !cancelled() }}
         run: NODE_PATH=$PWD/node_modules node scripts/test-saas-wallet.js
       - if: ${{ !cancelled() }}

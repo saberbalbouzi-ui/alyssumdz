@@ -64,7 +64,7 @@
 | الاختبار | الوظيفة في `tests.yml` | لماذا هناك |
 |---|---|---|
 | `scripts/test-web-server-gate.js` | `domain` (بعد خطوات PHP، فيها PHP 8.2 وpdo_sqlite) | حزم PHP حقيقية وطلبات HTTP مباشرة؛ بلا متصفح |
-| `scripts/test-web-only.js` | `ui` (بعد `test-hand`) | يحتاج Playwright/Chromium وPHP وهما في `ui` فقط |
+| `scripts/test-web-only.js` | **وظيفة جديدة مستقلة `web-only`** | يحتاج Playwright/Chromium وPHP. **لم أضعه في `ui`**: وجدتُ أن وظيفة `ui` على `main` نفسها عالقة عند `test-hand.js` (تشغيل 13:12 لم ينتهِ بعد أكثر من ساعتين، والتشغيلان قبله أُلغيا) فلا يصل إلى ما بعده؛ ملاحظة قديمة لا علاقة لها بعملنا، تُعالَج على حدة |
 | `platform/supabase/tenancy-test/run-web-kind.sh` | **وظيفة جديدة مستقلة `web-kind-sql`** | يحتاج PostgreSQL وroot لـ`runuser`؛ `sudo bash` + تثبيت `postgresql` إن لم يكن على المشغّل. مستقلة فلا يحجبها إخفاق غيرها ولا تحجبهم |
 
 **أدلة محلية أن الخطوات تفشل عند الانحدار (رمز الخروج):** البوابة بلا المفتاح (`GATE_NEGATIVE=1`) ⇒ exit 1 (19/23)؛ إفساد شرط `web-kind.sql` ⇒ exit 1 (12 فحصاً فاشلاً)، ثم استُعيد الملف؛ والحالة السليمة ⇒ exit 0 (23/23، 26/26، 54/54). `test-workflow-policy.py` 25/0.
