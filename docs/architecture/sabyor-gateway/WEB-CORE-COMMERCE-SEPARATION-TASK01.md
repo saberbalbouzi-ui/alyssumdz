@@ -1,5 +1,7 @@
 # TASK 01 — فصل «النواة الويب» عن التجارة (تقرير التنفيذ)
 
+> **تصريح استثنائي (صاحب المتجر):** رُفع تجميد اللوحة جزئياً لهذه المهمة فقط، لنقاط الربط الضرورية في `admin.html` و`admin-*.js`؛ التجميد قائم لكل عمل آخر. رسائل الإيداع التي تمس اللوحة تحمل `[panel-ok]`.
+>
 > النطاق: فصل الاعتماد الإجباري فقط، بلا ميزات ولا تغيير تصميم. الفرع `claude/vigilant-ramanujan-ln566c`، **لم يُدمج في main ولم يُنشر ولم تُطبَّق أي migration ولم تُغيَّر إعدادات Cloudflare/Supabase.**
 >
 > **ملاحظة المرجعية:** المستند `docs/architecture/ALYSSUM-SABYOR-SEPARATION.md` المذكور في التكليف **غير موجود** في المستودع ولا في تاريخه (`git log --all` فارغ). اعتُمدت بدلاً منه وثائق `docs/architecture/sabyor-gateway/` (TENANT-SITES-ARCHITECTURE، MY-WORKSPACE، SHARED-SETTINGS-AND-DEMO-STORE).
@@ -25,10 +27,12 @@
 | `seo.py` يقرأ `PRODUCTS` من `data.js` | يسقط إن غاب `data.js` أو المصفوفة | يمرّ بمنتجات فارغة | **مفصول** |
 | نشر موقع (`publish-site.yml`) | لا خيار نوع | مدخل `kind` (ask/physical/digital/web)، الافتراضي `ask` | **مفصول** |
 | صفحات المحرر المنشورة (`lp/<slug>/`) | مستقلة أصلاً (لا `app.js`/`data.js`) | بلا تغيير | كانت مستقلة |
-| `admin.html`: `PRODUCTS/CATEGORIES/WILAYAS` متغيرات عامة إلزامية | إلزامي | **يُرضيها `data.js` فارغ** (`PRODUCTS=[]`) دون لمس الملف | تحايل مشروع بلا تعديل مجمّد |
-| `admin.html`: `API.orders`/`API.questions` عند الإقلاع وكل 60ث + `PlatformSync` + `delivery-alerts` + `confirm-svc` + `carts` | تعمل في design أيضاً | **بلا تغيير** (3 طلبات تجارة عند الإقلاع في الاختبار) | **عائق — ملف مجمّد** |
-| `admin-kind.js`: نافذة مادي/رقمي بلا فحص edition | تظهر إن `kindAsk && !kind` | لا تظهر لأن `kindAsk=false` يُزرع عند التوليد | تحايل مشروع بلا تعديل مجمّد |
-| `admin-edition.js`: إخفاء القائمة بـCSS وحارس `Admin.tab` فقط | كما هو | كما هو | **عائق — مجمّد** |
+| `admin.html` (`load0`): `PRODUCTS/CATEGORIES/WILAYAS` إلزامية | ReferenceError بغيابها | `typeof` + قيمة فارغة بديلة | **مفصول** |
+| `admin.html` (`load0`): جلب الطلبات والنسخة المنشورة مبكراً + `startAlerts`/`startShipAutoSync`/`coBgRefresh` | يعمل في كل نسخة | لا يعمل إن `CONFIG.COMMERCE === false` | **مفصول** |
+| `admin-platform-sync.js` / `admin-delivery-alerts.js` / `admin-confirm-svc.js` / `admin-carts.js` (دورات 90ث/60ث/5د/2.5ث) | تعمل دائماً | `init()` يخرج مبكراً بلا تجارة | **مفصول** |
+| `admin-pack.js` `count()` (عدّاد التجهيز، يطلب `pack_orders`) | يعمل | يعيد `null` بلا تجارة | **مفصول** |
+| `admin-kind.js`: نافذة مادي/رقمي | تظهر إن `kindAsk && !kind` | لا تظهر بلا تجارة (إضافةً إلى `kindAsk:false` المزروع) | **مفصول** |
+| `admin-edition.js`: إخفاء قائمة التجارة بـCSS وحارس `Admin.tab` | كما هو | **بلا تغيير** (نسخة design تؤدي الغرض؛ لا حاجة لتعديل) | لم يُمسّ |
 | `portal_request_site` يقبل physical/digital/ask فقط | — | **لم يُلمس** | **مؤجَّل — SQL حي** |
 
 ## 3. الملفات المعدّلة وسببها
@@ -41,14 +45,17 @@
 | `.github/workflows/publish-site.yml` | مدخل `kind` مع تحقق من القيمة | نشر موقع ويب |
 | `scripts/test-web-only.js` (جديد) | اختبار قبول A/B/C على حزمتين حقيقيتين | إثبات الفصل وعدم الانحدار |
 
-لا يوجد أي ملف ضمن مجموعة التجميد (`admin.html`، `admin-*.js/css`، `pagebuilder*.js`) ولا `VERSION` ولا `shared-files.json`. لم تُغيَّر قاعدة بيانات ولا سجل تجارة ولا وحدة شحن.
+| `admin.html` **[panel-ok]** | `NOCOM` في `load0` + 3 `typeof` | نقاط ربط الإقلاع |
+| `assets/js/admin-platform-sync.js`، `admin-delivery-alerts.js`, `admin-confirm-svc.js`, `admin-carts.js`, `admin-pack.js`, `admin-kind.js` **[panel-ok]** | سطر واحد في كلٍّ (خروج مبكر بلا تجارة) | إيقاف الدورات التجارية |
+
+لم يُعدَّل `admin-pb.js` ولا `pagebuilder*.js` ولا `admin-edition.js` ولا أي CSS للوحة، ولا `VERSION` ولا `shared-files.json`. لم تُغيَّر قاعدة بيانات ولا سجل تجارة ولا وحدة شحن.
 
 ## 4. نتائج الاختبارات الفعلية
 
 | الاختبار | النتيجة |
 |---|---|
-| `scripts/test-web-only.js` (جديد: حزمتان حقيقيتان web وphysical على PHP محلي مع تثبيت ودخول حقيقيين) | **21/21** |
-| `test-edition.js` / `test-edition-live.js` / `test-kind.js` / `test-roles.js` | 19 / 6 / 18 / 1 — كلها ناجحة |
+| `scripts/test-web-only.js` (جديد: حزمتان حقيقيتان web وphysical على PHP محلي مع تثبيت ودخول حقيقيين) | **22/22** — منها «لا أي طلب تجارة أثناء إقلاع لوحة الويب» |
+| `test-edition.js` / `test-edition-live.js` / `test-kind.js` / `test-roles.js` / `test-edition-real.js` | 19 / 6 / 18 / 1 / 11 — كلها ناجحة (بعد تعديلات اللوحة أيضاً) |
 | `tests/package-audit.py` | **25/25 PASS** (لا تسرّب هوية، لا ملف owner_only) |
 | `scripts/sabyor/build.py --check` | OK: 143 ملفاً مطابقاً |
 | `test-stock.js` / `test-digital-checkout.js` / `test-upsell.js` / `test-payments.js` | 13 / 24 / 29 / 23 — كلها ناجحة |
@@ -56,7 +63,7 @@
 | `test-hand.js` (لوحة كاملة على حزمة physical) | **160 ✓ / 1 ✗ ثم يتوقف عن التقدم، وبالنتيجة نفسها بالضبط على HEAD النظيف** (الفحص الفاشل: «بريكة بلدية تابعة لباتنة» في شركة ياليدين الافتراضية؛ بيانات ولايات/توصيل لا صلة لها بالفصل). لم يكتمل إلى آخره في أي من النسختين |
 
 ما أثبته `test-web-only.js` تحديداً:
-- **A (Web Only):** حزمة web تُنشأ وتُثبَّت، تفتح لوحتها بلا أخطاء JS وبلا منتجات، نسخة design فعّالة، لا نافذة مادي/رقمي، قائمة ≤10 أزرار، قسم المحرر يفتح، **صفحة جديدة تُحفظ وتُنشر وتُعرض (HTTP 200) بلا `app.js`/`data.js` وبلا أخطاء**.
+- **A (Web Only):** حزمة web تُنشأ وتُثبَّت، تفتح لوحتها بلا أخطاء JS وبلا منتجات وبلا أي طلب تجارة، نسخة design فعّالة، لا نافذة مادي/رقمي، قائمة ≤10 أزرار، قسم المحرر يفتح، **صفحة جديدة تُحفظ وتُنشر وتُعرض (HTTP 200) بلا `app.js`/`data.js` وبلا أخطاء**.
 - **B (متجر قائم):** حزمة physical تحتفظ بمنتجها التجريبي وبلا `COMMERCE`، لوحتها pro كاملة، وصفحتها العامة تحمّل سكربتات التجارة وتجلب `ship-co.json` كما كانت.
 - **C (توافق):** الصفحة العامة لموقع الويب لا تحمّل أيّاً من سكربتات التجارة ولا `ship-co.json`.
 
@@ -68,19 +75,16 @@
 
 ## 6. عوائق تمنع اعتبار الفصل مكتملاً
 
-1. **لوحة الإدارة (مجمّدة بـ`PANEL_FREEZE`):** تحتاج `[panel-ok]` من صاحب المتجر لـ:
-   - إيقاف دورات الشبكة التجارية في موقع design (`admin.html:2931, 2859`، `PlatformSync`، `delivery-alerts`، `confirm-svc`، `carts`).
-   - إزالة اشتراط `PRODUCTS/CATEGORIES/WILAYAS` العامة بدل التحايل بمصفوفة فارغة.
-   - فحص edition في `admin-kind.js` (يعتمد اليوم على `kindAsk=false`).
-   - جعل `edition()` يعود لـ design قبل وصول `store.json` (وميض pro في أول ثانية).
-   - تحميل شرطي لسكربتات التجارة في `admin.html` بدل الإخفاء بـCSS.
-2. **SQL حي مؤجَّل (ممنوع الآن):** قيمة `web` في `portal_request_site` (`tenancy-core.sql:205`) وعمود `kind`/`edition` على `saas_sites`، و`site_id` على جداول التجارة.
-3. **قالب الصفحة الرئيسية** لحزمة web ما زال بتصميم المتجر (`scripts/template/index.html`)، وكذلك `shop.html`/`account.html`/`cart.html` تُولَّد دائماً؛ تغيير القوالب خارج النطاق.
-4. **وقت تشغيل المستأجر** (3-ج) غير موجود، وهو شرط لموقع ويب حي بلا خلفية PHP.
+1. **SQL حي مؤجَّل (ممنوع الآن):** قيمة `web` في `portal_request_site` (`tenancy-core.sql:205`) وعمود `kind`/`edition` على `saas_sites`، و`site_id` على جداول التجارة؛ وبوابة SABYOR لا تعرض خيار «موقع ويب» حتى ذلك.
+2. **وقت تشغيل المستأجر** (3-ج) غير موجود: لا موقع ويب حي بلا خلفية PHP على sabyor.com.
+3. **قالب الصفحة الرئيسية** لحزمة web ما زال بتصميم المتجر (`scripts/template/index.html`) و`shop/account/cart` تُولَّد دائماً؛ تغيير القوالب خارج النطاق.
+4. **وميض نسخة pro قبل وصول `store.json`** (`edition()` يعيد pro حتى التحميل) لم يُعالَج: يحتاج تغييراً في سلوك `admin-edition.js` لا يلزم للفصل الوظيفي.
+5. **لم يُدمج ولم يُنشر:** حزم العملاء القائمة لا تأخذ التعديل حتى الإصدار (رفع VERSION ودمج بقرارك لاحقاً).
 
 ## 7. مشكلات قديمة اكتُشفت ولم تُعالَج (تسجيل فقط)
 
 - `make-template.py` يضمّ `platform/supabase/tenancy-test/base-live.sql` إلى الحزمة فيُبلِّغ فحص التسرّب «1 أثر» حتى على HEAD النظيف.
 - بناء الحزمة من شجرة عمل فيها ملفات محلية مُتجاهَلة (`platform/supabase/auth-templates/auth-config-backup-*.json`، `*/out`) يضمّها للحزمة (65 أثراً في نسختي المحلية). يُبنى من نسخة نظيفة فقط.
 - وثيقة الفصل المذكورة في التكليف غير موجودة.
-- `test-hand.js`: يفشل فحص «بريكة بلدية تابعة لباتنة» ويتوقف بعد الفحص 160 على HEAD النظيف (قبل أي تعديل مني).
+- `test-hand.js`: يفشل فحص «بريكة بلدية تابعة لباتنة» ويتوقف بعد الفحص 160 على HEAD النظيف (قبل أي تعديل مني)، وبعد تعديلات اللوحة بالنتيجة نفسها (160 ✓ / 1 ✗).
+- اختبارا `test-hand.js` و`test-edition-real.js` يبنيان في المجلد نفسه `dist/hand-test`، فلا يُشغَّلان معاً.

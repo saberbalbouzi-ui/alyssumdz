@@ -60,6 +60,7 @@ const AdminKind = (() => {
   let tries = 0;
   function sync() {
     const d = D(); apply();
+    if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return;   /* TASK01: موقع ويب بلا تجارة — لا سؤال «ماذا ستبيع؟» */
     if (!(d.kindAsk && !d.kind)) return;
     if (!owner()) return;
     const h = /[#&]kind=(digital|physical)/.exec(location.hash); if (h) return choose(h[1], true);

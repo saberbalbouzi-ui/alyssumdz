@@ -278,6 +278,7 @@ ${o.dtype === "stop" ? (infoOf(o.id) && (infoOf(o.id).desk || infoOf(o.id).addre
   function tick() { try { if (!loaded) return; const f = scan(); notify(f); draw(); enrich(active()); } catch (e) { console.warn("dlv-alerts", e); } }
   function sched() { clearTimeout(tm); tm = setTimeout(tick, 400); }
   function init() {
+    if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return;   /* TASK01: موقع ويب بلا تجارة */
     const w = () => {
       const a = A(); if (!a || !a.setShipRaw || a._dlvW) return; a._dlvW = 1; const o = a.setShipRaw;
       a.setShipRaw = function () { const r = o.apply(this, arguments); sched(); return r; };

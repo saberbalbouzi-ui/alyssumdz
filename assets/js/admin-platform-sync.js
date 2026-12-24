@@ -69,7 +69,7 @@ const PlatformSync = (() => {
       save(m);
     } finally { S.busy = false; }
   }
-  function init() { setTimeout(tick, 20000); setInterval(tick, 90000); }
+  function init() { if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return; setTimeout(tick, 20000); setInterval(tick, 90000); }   /* TASK01: موقع ويب بلا تجارة لا يزامن طلبات/كتالوج */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   return { tick, payload, syncCatalog, syncShipping, catalogPayload, refOf, _s: S };
 })();

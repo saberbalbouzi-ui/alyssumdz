@@ -85,6 +85,7 @@ const AdminPack = (() => {
   /* عدّاد «بانتظار التجهيز» للرئيسية بلا فتح القسم: من دالة الخادم نفسها (كاش دقيقة) كي يطابق القائمة تماماً */
   const CNT = { t: 0, n: null, busy: false };
   async function count(force) {
+    if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return null;   /* TASK01: موقع ويب بلا تجارة */
     if (CNT.busy || (!force && CNT.n !== null && Date.now() - CNT.t < 60000)) return CNT.n;
     CNT.busy = true; try { const rows = ((await call("pack_orders")) || []).filter(r => r.status !== "expediee" && !outOfPrep(r)); CNT.n = rows.filter(r => !r.packed).length; CNT.t = Date.now(); } catch (e) { } CNT.busy = false; return CNT.n;
   }

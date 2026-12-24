@@ -2928,8 +2928,9 @@ const Admin = {
     const PH = n=>{ try{ (window.__admPh = window.__admPh || []).push([n, Math.round(performance.now())]); }catch(e){} };      // مراحل الفتح (تظهر في قائمة الحساب للتشخيص)
     PH("بدء");
     /* v1.89.944: جلب الطلبات (وآخر نسخة منتجات إن كان رمز النشر محفوظاً) يبدأ فوراً بالتوازي مع الهوية والمزامنة بدل الانتظار خلفها؛ وإن فشل الطلب المبكر (جلسة قديمة تُجدَّد أثناء الهوية) يُعاد بعدها */
-    const earlyOrders = (CONFIG.API_URL || PHPAPI.on() || API.ordersBackend() === "supabase") ? Promise.resolve().then(()=>API.orders(this.key)).catch(()=>null) : null;
-    const earlyFresh = (()=>{ try{ const c = GH.cfg(); return (c && c.token) ? this.freshData() : null; }catch(e){ return null; } })();
+    const NOCOM = CONFIG.COMMERCE === false;      /* TASK01: موقع ويب بلا تجارة (config.js) — لا طلبات ولا مزامنة شحن؛ غياب المفتاح = السلوك القديم */
+    const earlyOrders = (!NOCOM && (CONFIG.API_URL || PHPAPI.on() || API.ordersBackend() === "supabase")) ? Promise.resolve().then(()=>API.orders(this.key)).catch(()=>null) : null;
+    const earlyFresh = NOCOM ? null : (()=>{ try{ const c = GH.cfg(); return (c && c.token) ? this.freshData() : null; }catch(e){ return null; } })();
     if(window.AdminRoles){                                   // هوية صاحب الجلسة (مالك/موظف) وإخفاء ما لا يحق له
       let me = AdminRoles.state.me || await AdminRoles.boot();
       if(!me && window.API && API.sb && !API.sb._meErr && API.sb.session()){ try{ if(await API.sb.renew()) me = await AdminRoles.boot(); }catch(e){} }     // هوية فارغة برمز قديم (مثلاً بعد تحديث): جدّد الجلسة وأعد المحاولة قبل أي خروج
@@ -2954,16 +2955,16 @@ const Admin = {
     // إذا ردّت بأي بيانات ولو ناقصة — تُخفي أغلب المنتجات في لوحة التحكم بصفة عشوائية (نفس السبب
     // الذي دفع لتعطيل هذا الاستبدال في bootStore() بملف api.js). الطلبات وحدها تبقى تُقرأ من الشيت.
     /* الطلبات وأحدث نسخة منشورة للمنتجات يُطلبان معاً (كانا متتاليين فيتضاعف الانتظار على شبكة الهاتف) */
-    let [orders, fresh] = await Promise.all([ earlyOrders || ((CONFIG.API_URL || PHPAPI.on() || API.ordersBackend() === "supabase") ? API.orders(this.key) : null), earlyFresh || this.freshData() ]);
+    let [orders, fresh] = await Promise.all([ earlyOrders || ((!NOCOM && (CONFIG.API_URL || PHPAPI.on() || API.ordersBackend() === "supabase")) ? API.orders(this.key) : null), earlyFresh || (NOCOM ? null : this.freshData()) ]);
     if(earlyOrders && !(orders && orders.ok)){ try{ orders = await API.orders(this.key); }catch(e){} }      // الطلب المبكر فشل (مثلاً رمز منتهٍ جُدِّد أثناء الهوية): أعد المحاولة
     PH("طلبات");
     /* المنتجات والمخزون تُقرأ من النسخة المنشورة الأحدث (لا من ملف الموقع المخزَّن مؤقتاً) كي لا يعود المخزون لرقم قديم عند إعادة تحميل اللوحة بعد النشر بدقائق */
-    this.products = JSON.parse(JSON.stringify(fresh ? fresh.p : PRODUCTS)); this._pBase = JSON.parse(JSON.stringify(this.products)); this.syncBoxOffers(this.products);      // نسخة الأساس لدمج ثلاثي عند النشر (انظر publishDataJs)
+    this.products = JSON.parse(JSON.stringify(fresh ? fresh.p : (typeof PRODUCTS !== "undefined" ? PRODUCTS : []))); this._pBase = JSON.parse(JSON.stringify(this.products)); this.syncBoxOffers(this.products);      // نسخة الأساس لدمج ثلاثي عند النشر (انظر publishDataJs)
     try{ if(typeof AdminI18n !== "undefined") AdminI18n.syncNames(); }catch(e){}
-    this.fees = JSON.parse(JSON.stringify(WILAYAS));
+    this.fees = JSON.parse(JSON.stringify(typeof WILAYAS !== "undefined" ? WILAYAS : []));
     this.feesOriginal = JSON.parse(JSON.stringify(this.fees));
     this.orders = (orders && orders.ok) ? this.liveOrders(orders.orders) : [];
-    this.categories = JSON.parse(JSON.stringify(fresh && fresh.c ? fresh.c : CATEGORIES));
+    this.categories = JSON.parse(JSON.stringify(fresh && fresh.c ? fresh.c : (typeof CATEGORIES !== "undefined" ? CATEGORIES : {})));
     const allP = Promise.all([safeLoad("loadFinance", ()=>this.loadFinance()), ...sideP]);
     await Promise.race([allP, new Promise(r=>setTimeout(r, 3500))]);      // تظهر الصفحات ببياناتها كاملة؛ وإن تأخرت قراءة تُكمَل في الخلفية ثم يُعاد العرض
     $f("login-box").classList.add("hidden");
@@ -2971,7 +2972,7 @@ const Admin = {
     try{ localStorage.setItem("alyssum_admin_on","1"); }catch(e){}
     this.loadDeliveryCfg();
     this.loadBlacklist();
-    this.startAlerts(); this.startShipAutoSync(); setTimeout(()=>{ try{ this.coBgRefresh(); }catch(e){} }, 12000);
+    if(!NOCOM){ this.startAlerts(); this.startShipAutoSync(); setTimeout(()=>{ try{ this.coBgRefresh(); }catch(e){} }, 12000); }
     try{ Updater.init(); }catch(e){}
     fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ const h=document.querySelector(".top h1"); if(j&&j.version&&h) h.title="الإصدار "+j.version; }).catch(()=>{});
     /* v1.89.943: عرض اللوحة (الرئيسية) فور وصول الطلبات والمنتجات دون انتظار اثنتي عشرة قراءة إضافية، ثم يُعاد العرض كاملاً بعدها */

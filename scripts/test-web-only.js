@@ -54,7 +54,7 @@ async function boot(kind, port) {
   ok("A1 web: لا نافذة «ماذا ستبيع؟» (مادي/رقمي)", !/ماذا ستبيع/.test(st.body));
   ok("A1 web: القائمة قصيرة (أقسام الموقع فقط)", st.nav > 0 && st.nav <= 10, st.nav);
   const commerceReqs = reqs.filter(u => /[?&]action=(orders|questions)|\/api\/.*orders|orders\.php|\bsheets\b/.test(u));
-  console.log("ℹ طلبات تجارة أثناء إقلاع لوحة الويب (مجمَّدة في admin.html — عائق موثَّق):", commerceReqs.length, commerceReqs.slice(0, 3).map(u => u.replace(W.base, "")));
+  ok("A1 web: لا طلبات تجارة (طلبات/أسئلة/حزم) أثناء إقلاع اللوحة", commerceReqs.length === 0, commerceReqs.slice(0, 4).map(u => u.replace(W.base, "")));
 
   await p.evaluate(() => Admin.tab("builder", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'builder'")))); await p.waitForTimeout(2500);
   ok("A2 web: قسم مطوّر الصفحات يفتح", await p.evaluate(() => typeof PBAdmin !== "undefined" && !!document.getElementById("pb-list")));

@@ -36,7 +36,7 @@ html.white .cs-mod{background:#fff;color:#0f172a;border-color:#d2d9e3}`;
     const SC = window.SaasClient; if (!SC || !SC.on()) return; const r = await SC.status(); if (!r) return;
     const oc = r.services && r.services.order_confirm; S.on = !!(oc && oc.on); if (S.on) setReq(null); draw();
   }
-  function init() { setInterval(() => { if ($("cs-svc")) draw(); }, 2000); status(); setInterval(status, 5 * 60 * 1000); document.addEventListener("click", e => { if (e.target.closest && e.target.closest('.nav-btn[onclick*="orders"]')) setTimeout(status, 300); }); }
+  function init() { if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return; setInterval(() => { if ($("cs-svc")) draw(); }, 2000); status(); setInterval(status, 5 * 60 * 1000); document.addEventListener("click", e => { if (e.target.closest && e.target.closest('.nav-btn[onclick*="orders"]')) setTimeout(status, 300); }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   return { open, close, draw, status };
 })();

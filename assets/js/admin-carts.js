@@ -77,7 +77,7 @@ ${S.err ? `<p style="color:#fca5a5">${esc(S.err)}</p>` : S.st === "__flag" ? fla
     const b = document.createElement("button"); b.type = "button"; b.id = "acr-btn"; b.className = "small gray"; b.title = "زبائن تركوا رقمهم ولم يُكملوا الطلب"; b.innerHTML = '📞 السلال المتروكة <b id="acr-count" class="acr-badge" hidden></b>'; b.onclick = open;
     t.parentNode.insertBefore(b, t); badge();
   }
-  function init() { setInterval(inject, 2500); setInterval(() => { if ($("acr-btn") && !document.hidden) badge(); }, 2 * 60 * 1000); }
+  function init() { if (typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false) return; setInterval(inject, 2500); setInterval(() => { if ($("acr-btn") && !document.hidden) badge(); }, 2 * 60 * 1000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   return { open, close, call, _s: S };
 })();
