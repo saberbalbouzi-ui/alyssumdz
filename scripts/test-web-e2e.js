@@ -130,7 +130,9 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   /* ---- 8) تفعيل التجارة لاحقاً على الموقع نفسه بلا إعادة إنشاء ---- */
   const cj = path.join(W.dir, "assets/js/config.js"), cp = path.join(W.dir, "api/config.php");
   fs.writeFileSync(cj, fs.readFileSync(cj, "utf8").replace(/^\s*COMMERCE:\s*false,.*\n/m, "")); fs.writeFileSync(cp, fs.readFileSync(cp, "utf8").replace(/'commerce'\s*=>\s*false,?\s*/, ""));
-  const on = await H(W.base + "/api/index.php?r=track", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ tracking: "ABCD1234" }) }); ok("8 web→تجارة: بعد التفعيل مسارات التجارة لا تُحجب (track يعمل)", on.status === 200, { s: on.status, b: (await on.text()).slice(0, 120), cfg: fs.readFileSync(cp, "utf8").slice(0, 200) });
+  let on = null;   // opcache قد يبقي config.php القديم ثوانيَ (revalidate_freq=2 افتراضياً): ننتظر حتى 15 ثانية قبل الحكم
+  for (let i = 0; i < 15; i++) { on = await H(W.base + "/api/index.php?r=track", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ tracking: "ABCD1234" }) }); if (on.status === 200) break; await sleep(1000); }
+  ok("8 web→تجارة: بعد التفعيل مسارات التجارة لا تُحجب (track يعمل)", on.status === 200, { s: on.status, b: (await on.text()).slice(0, 120) });
   const pc = await login(browser, W.base); ok("8 web→تجارة: اللوحة تفتح بعد التفعيل بلا أخطاء JS", pc.p.errs.length === 0, pc.p.errs.slice(0, 2));
   const cm = await pc.p.evaluate(() => typeof CONFIG !== "undefined" && CONFIG.COMMERCE !== false); ok("8 web→تجارة: CONFIG.COMMERCE لم يعد false في اللوحة (الواجهة تجارية)", cm === true);
   ok("8 web→تجارة: الصفحة والصورة وسجل الموقع بقيت (لا إعادة إنشاء)", (await H(pageUrl)).status === 200 && (await H(W.base + "/assets/img/web-e2e/test-pic.png")).status === 200);
