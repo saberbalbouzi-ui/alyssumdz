@@ -69,6 +69,8 @@ jobs:
           php scripts/test-roles-php.php
           php scripts/test-update-allow.php
           php scripts/test-webhook-php.php
+      - name: SABYOR WEB — حجب الخادم لمسارات التجارة (حزم PHP حقيقية، طلبات HTTP مباشرة؛ web محجوب وphysical/digital/ask سليمة)
+        run: node scripts/test-web-server-gate.js
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: بوابة الشحن (Worker + D1)
@@ -112,6 +114,19 @@ jobs:
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
           python3 scripts/test-workflow-policy.py
+  web-kind-sql:
+    # TASK 02: web-kind.sql / web-kind-rollback.sql على PostgreSQL مؤقت (socket فقط، لا قاعدة حية ولا شبكة). وظيفة مستقلة: لا يحجبها إخفاق غيرها ولا تحجبهم.
+    name: SQL نوع web على PostgreSQL محلي مؤقت (تطبيق، تراجع، t1–t7)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: PostgreSQL (إن لم يكن مثبَّتاً على المشغّل)
+        run: ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y postgresql; }
+      - name: run-web-kind.sh (يحتاج root لـrunuser؛ مجموعة PostgreSQL جديدة لكل سيناريو)
+        run: sudo bash platform/supabase/tenancy-test/run-web-kind.sh
+
   ui:
     name: اختبار اللوحة في متصفح حقيقي
     # مثبَّت على 24.04: ubuntu-latest صار 26.04 وPlaywright 1.56.1 لا يدعم Chromium عليه (ERROR: Playwright does not support chromium on ubuntu26.04-x64)
@@ -128,6 +143,9 @@ jobs:
       - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - if: ${{ !cancelled() }}
         run: NODE_PATH=$PWD/node_modules node scripts/test-hand.js
+      - name: SABYOR WEB — موقع بلا تجارة في متصفح حقيقي (لا طلب تجارة عند الإقلاع) والمتجر القائم سليم
+        if: ${{ !cancelled() }}
+        run: NODE_PATH=$PWD/node_modules node scripts/test-web-only.js
       - if: ${{ !cancelled() }}
         run: NODE_PATH=$PWD/node_modules node scripts/test-saas-wallet.js
       - if: ${{ !cancelled() }}
