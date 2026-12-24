@@ -147,6 +147,8 @@ jobs:
         with: { php-version: '8.2', extensions: 'sqlite3, pdo_sqlite, mbstring' }
       - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - run: NODE_PATH=$PWD/node_modules node scripts/test-web-only.js
+      - name: SABYOR WEB — رحلة التاجر كاملة (صفحة ونموذج وصورة وعرض متعدد المقاسات وتحديث موقَّع وتفعيل التجارة لاحقاً)
+        run: NODE_PATH=$PWD/node_modules node scripts/test-web-e2e.js
 
   ui:
     name: اختبار اللوحة في متصفح حقيقي
