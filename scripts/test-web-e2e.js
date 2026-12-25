@@ -24,7 +24,7 @@ async function build(kind, port, channelUrl, pubPath, tag) {
   const b = run(a), code = (/([0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4})/.exec(b.stdout) || [])[1];
   if (!code) { console.log("تعذّر بناء حزمة", kind, b.stdout.slice(-300), b.stderr.slice(-300)); process.exit(2); }
   fs.cpSync(out, tmp, { recursive: true }); fs.rmSync(out, { recursive: true, force: true });
-  const php = spawn("php", ["-S", "127.0.0.1:" + port, "-t", tmp], { stdio: "ignore" });
+  const php = spawn("php", ["-d", "sendmail_path=" + MAILCAP, "-S", "127.0.0.1:" + port, "-t", tmp], { stdio: "ignore" });
   kids.push(() => { try { php.kill(); } catch (e) { } fs.rmSync(tmp, { recursive: true, force: true }); });
   await sleep(1500);
   const base = "http://127.0.0.1:" + port, inst = await (await H(base + "/install.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, pw: PW, pw2: PW, name: "Mysite", wa: "213000000000" }).toString() })).text();
@@ -38,6 +38,10 @@ async function login(browser, base, vp) {
   await p.waitForFunction(() => typeof Admin !== "undefined" && Admin.products && document.querySelector("#app .top"), null, { timeout: 25000 }); await p.waitForTimeout(3000);
   return { ctx, p };
 }
+const MAILDIR = fs.mkdtempSync(path.join(os.tmpdir(), "web-e2e-mail-")), MAILLOG = path.join(MAILDIR, "mail.log"), MAILCAP = path.join(MAILDIR, "cap.sh");
+fs.writeFileSync(MAILCAP, '#!/bin/sh\n{ echo "=====MAIL====="; cat; } >> "' + MAILLOG + '"\n', { mode: 0o755 }); fs.writeFileSync(MAILLOG, "");
+const mails = () => fs.readFileSync(MAILLOG, "utf8").split("=====MAIL=====").slice(1);
+const dec = m => m.replace(/=\?UTF-8\?B\?([^?]+)\?=/g, (_, b) => Buffer.from(b, "base64").toString("utf8"));
 const api = (p, route, method, body) => p.evaluate(async ([route, method, body]) => { const r = await fetch("api/index.php?r=" + route, { method, headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: body ? JSON.stringify(body) : undefined }); let j = null; try { j = await r.json(); } catch (e) { } return { status: r.status, j }; }, [route, method, body]);
 const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, body]) => { const r = await fetch("api/index.php?r=file" + (pathq ? "&path=" + encodeURIComponent(pathq) : ""), { method, headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: body ? JSON.stringify(body) : undefined }); let j = null; try { j = await r.json(); } catch (e) { } return { status: r.status, j }; }, [pathq, method, body]);
 
@@ -122,6 +126,23 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   const big = await post({ subject: "S".repeat(900), page: "P".repeat(900), fields: Array.from({ length: 50 }, (_, i) => ["L".repeat(400) + i, "V".repeat(9000)]) });
   const L2 = (await api(p, "form_messages", "GET")).j.messages; const bm = L2[0];
   ok("6 web: الحجم محدود خادمياً (≤30 حقلاً، قيمة ≤3000، عنوان ≤200، صفحة ≤300، مجموع ≤20KB)", big.status === 200 && bm.fields.length <= 30 && bm.fields.every(x => x.v.length <= 3000 && x.l.length <= 120) && bm.subject.length <= 200 && bm.page.length <= 300 && JSON.stringify(bm.fields).length < 60000, { s: big.status, n: bm.fields.length, sub: bm.subject.length });
+  /* إشعار بريدي عند وصول رسالة */
+  const n0 = (await api(p, "form_notify", "GET")).j;
+  ok("6 web: الإشعار البريدي مُعطَّل افتراضياً ولا يخرج بريد مع أول رسالة", n0.ok && n0.on === false && n0.email === "" && mails().length === 0, { n0, mails: mails().length });
+  const nAnon = await H(W.base + "/api/index.php?r=form_notify_set", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ on: true, email: "a@b.co" }) }); ok("6 web: ضبط الإشعار بلا جلسة مدير مرفوض (401)", nAnon.status === 401, nAnon.status);
+  ok("6 web: تفعيل الإشعار بلا بريد يُرفض (422)", (await api(p, "form_notify_set", "POST", { on: true, email: "" })).status === 422);
+  ok("6 web: بريد فيه حقن ترويسات (سطر جديد/Bcc) يُرفض (422)", (await api(p, "form_notify_set", "POST", { on: true, email: "a@b.co\r\nBcc: x@y.zz" })).status === 422);
+  ok("6 web: بريد غير صالح يُرفض (422)", (await api(p, "form_notify_set", "POST", { on: false, email: "not-an-email" })).status === 422);
+  ok("6 web: حفظ بريد الإشعار وتفعيله", (await api(p, "form_notify_set", "POST", { on: true, email: "owner@example.com" })).status === 200 && (await api(p, "form_notify", "GET")).j.on === true);
+  const m0 = mails().length; const nr = await post({ subject: "طلب عرض سعر", page: "https://x.test/lp/a/", fields: [["الاسم", "أحمد النموذجي"], ["الرسالة", "أريد موعداً <b>غداً</b>"]] });
+  const m1s = mails(), mm = m1s[m1s.length - 1] || "";
+  ok("6 web: رسالة جديدة ترسل بريداً واحداً إلى المالك بموضوع وحقول الرسالة وصفحة الإرسال", nr.status === 200 && m1s.length === m0 + 1 && /owner@example\.com/.test(mm) && /رسالة جديدة من موقعك/.test(dec(mm)) && /أحمد النموذجي/.test(mm) && /أريد موعداً/.test(mm) && /x\.test\/lp\/a/.test(mm), { n: m1s.length - m0, mm: dec(mm).slice(0, 400) });
+  ok("6 web: ترويسات البريد سليمة (UTF-8، بلا Bcc/Cc مُحقَن)", /charset=UTF-8/i.test(mm) && !/^\s*(bcc|cc):/im.test(mm));
+  const t1 = await api(p, "form_notify_test", "POST", {}); const m2s = mails();
+  ok("6 web: الرسالة التجريبية تخرج إلى البريد المحفوظ", t1.status === 200 && t1.j.sent === true && m2s.length === m1s.length + 1 && /تجريبية/.test(dec(m2s[m2s.length - 1])), t1);
+  await api(p, "form_notify_set", "POST", { on: false, email: "owner@example.com" }); const m3 = mails().length;
+  const nr2 = await post({ fields: [["الاسم", "بلا إشعار"]] });
+  ok("6 web: عند تعطيل الإشعار تُحفظ الرسالة ولا يخرج بريد", nr2.status === 200 && mails().length === m3 && (await api(p, "form_messages", "GET")).j.messages.some(m => m.fields.some(x => x.v === "بلا إشعار")));
   let rl = 0; for (let i = 0; i < 12 && !rl; i++) { const r = await post({ fields: [["n", "rate" + i]] }); if (r.status === 429) rl = i + 1; }
   ok("6 web: الحدّ من الإزعاج: 429 بعد عدد محدود من الرسائل من الجهاز نفسه", rl > 0 && rl <= 9, rl);
   /* واجهة «الرسائل» في اللوحة (جلسة لوحة جديدة: محرر الصفحات المفتوح يغطي لوحة الجلسة الأولى) */
@@ -130,6 +151,11 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   await pmp.evaluate(() => Admin.tab("messages", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'messages'")))); await pmp.waitForTimeout(1500);
   const ui = await pmp.evaluate(() => ({ vis: !document.getElementById("tab-messages").classList.contains("hidden"), cls: document.getElementById("tab-messages").className, open: [...document.querySelectorAll("[id^=tab-]:not(.hidden)")].map(e => e.id).join(","), act: ((document.querySelector(".nav-btn.on,.nav-btn.active")||{}).textContent||"").slice(0,30), cards: document.querySelectorAll("#admin-messages-app .msg-card").length, txt: document.getElementById("admin-messages-app").innerText, html: document.getElementById("admin-messages-app").innerHTML }));
   ok("6 web: قسم «الرسائل» يفتح في لوحة موقع الويب ويعرض الرسائل", ui.vis && ui.cards >= 2 && /E2E/.test(ui.txt), { vis: ui.vis, cards: ui.cards, cls: ui.cls, open: ui.open, act: ui.act });
+  const ntUi = await pmp.evaluate(() => ({ card: !!document.querySelector("#admin-messages-app .msg-nt"), email: !!document.getElementById("msg-nt-email"), on: !!document.getElementById("msg-nt-on") }));
+  ok("6 web: بطاقة «إشعار بريدي» ظاهرة في قسم الرسائل", ntUi.card && ntUi.email && ntUi.on, ntUi);
+  const mU = mails().length; await pmp.fill("#msg-nt-email", "panel@example.com"); await pmp.check("#msg-nt-on"); await pmp.click("#admin-messages-app [data-a=nttest]"); await pmp.waitForTimeout(1500);
+  const ntAfter = (await api(pmp, "form_notify", "GET")).j, ntTxt = await pmp.evaluate(() => (document.querySelector("#admin-messages-app .msg-nt small") || {}).textContent || "");
+  ok("6 web: «حفظ وإرسال تجريبي» من اللوحة يحفظ الإعداد ويرسل بريداً ويعرض النتيجة", ntAfter.on === true && ntAfter.email === "panel@example.com" && mails().length === mU + 1 && /تجريبية/.test(ntTxt), { ntAfter, ntTxt, n: mails().length - mU });
   ok("6 web: نص الزائر يُهرَّب (لا وسوم حية في الصندوق)", !/<b>x<\/b>/.test(ui.html) && /&lt;b&gt;x&lt;\/b&gt;/.test(ui.html));
   ok("6 web: لا أخطاء JS في اللوحة بعد فتح الرسائل", pmp.errs.length === 0, pmp.errs.slice(0, 2));
   await pmp.screenshot({ path: path.join(SHOTS, "web-messages-panel.png") });

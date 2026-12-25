@@ -3527,5 +3527,17 @@
  "رابط استقبال": "Lien de réception",
  "عدد الرسائل كبير، حاول لاحقاً": "Trop de messages, réessayez plus tard.",
  "تعذّر الإرسال، حاول مرة أخرى": "Échec de l'envoi, veuillez réessayer.",
- "تعذّر الإرسال، تحقّق من الاتصال": "Échec de l'envoi, vérifiez votre connexion."
+ "تعذّر الإرسال، تحقّق من الاتصال": "Échec de l'envoi, vérifiez votre connexion.",
+ "إشعار بريدي": "Notification par e-mail",
+ "أرسل لي بريداً عند وصول رسالة جديدة من نموذج الاتصال.": "Envoyez-moi un e-mail à chaque nouveau message du formulaire de contact.",
+ "تفعيل الإشعار": "Activer la notification",
+ "حفظ وإرسال رسالة تجريبية": "Enregistrer et envoyer un message de test",
+ "البريد الإلكتروني غير صالح": "Adresse e-mail invalide",
+ "تعذّر الحفظ": "Échec de l'enregistrement",
+ "تم حفظ إعداد الإشعار": "Réglage de la notification enregistré",
+ "أُرسلت رسالة تجريبية إلى بريدك. إن لم تصلك خلال دقائق فتحقق من مجلد الرسائل غير المرغوبة.": "Un message de test a été envoyé à votre adresse. S'il n'arrive pas dans quelques minutes, vérifiez le dossier des courriers indésirables.",
+ "تعذّر إرسال الرسالة التجريبية من خادم موقعك. اطلب من مزوّد الاستضافة تفعيل إرسال البريد.": "Impossible d'envoyer le message de test depuis le serveur de votre site. Demandez à votre hébergeur d'activer l'envoi d'e-mails.",
+ "أرسل لي بريداً عند وصول رسالة جديدة من نموذج الاتصال": "Envoyez-moi un e-mail à chaque nouveau message du formulaire de contact",
+ "أُرسلت رسالة تجريبية إلى بريدك. إن لم تصلك خلال دقائق فتحقق من مجلد الرسائل غير المرغوبة": "Un message de test a été envoyé à votre adresse. S'il n'arrive pas dans quelques minutes, vérifiez le dossier des courriers indésirables",
+ "تعذّر إرسال الرسالة التجريبية من خادم موقعك. اطلب من مزوّد الاستضافة تفعيل إرسال البريد": "Impossible d'envoyer le message de test depuis le serveur de votre site. Demandez à votre hébergeur d'activer l'envoi d'e-mails"
 }

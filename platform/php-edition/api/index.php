@@ -161,6 +161,25 @@ function rateLimit(string $key, int $max, int $win): void {
 function clientIp(): string { return preg_replace('/[^0-9a-f:.]/i', '', $_SERVER['REMOTE_ADDR'] ?? 'x'); }
 function cut(mixed $v, int $n): string { return mb_substr(trim((string)$v), 0, $n); }
 function iso(int $t): string { return gmdate('Y-m-d\\TH:i:s\\Z', $t); }
+/* إشعار بريدي عند وصول رسالة نموذج (v: form_notify في admin_kv = {on, email}). يستعمل mail() المتاح في الاستضافات العادية، ولا يُفشل الإرسال إن تعذّر البريد. الحدّ: 20 بريداً/ساعة للموقع كله. */
+function mailHeaderSafe(string $v): string { return trim(preg_replace('/[\r\n]+/', ' ', $v)); }
+function notifyMailSend(string $to, string $subject, string $body): bool {
+    $to = mailHeaderSafe($to); if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    $host = preg_replace('/[^a-z0-9.\-]/', '', strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'))[0])) ?: 'localhost';
+    $hdr = "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\nFrom: noreply@" . $host . "\r\nX-Auto-Response-Suppress: All";
+    return @mail($to, '=?UTF-8?B?' . base64_encode(mailHeaderSafe($subject)) . '?=', $body, $hdr);
+}
+function notifyFormMessage(string $subject, string $page, array $rows): void {
+    $c = kvGet('form_notify'); if (!is_array($c) || empty($c['on']) || !filter_var($c['email'] ?? '', FILTER_VALIDATE_EMAIL)) return;
+    $d = db(); $st = $d->prepare("SELECT COUNT(*) FROM rl WHERE k = 'fmail' AND t > ?"); $st->execute([time() - 3600]);
+    if ((int)$st->fetchColumn() >= 20) return;
+    $d->prepare("INSERT INTO rl (k, t) VALUES ('fmail', ?)")->execute([time()]);
+    $lines = []; $tot = 0;
+    foreach ($rows as $r) { $v = mb_substr((string)$r['v'], 0, 500); $tot += mb_strlen($v); if ($tot > 4000) break; $lines[] = $r['l'] . ': ' . $v; }
+    $fr = ($c['lang'] ?? '') === 'fr'; $sj = $subject !== '' ? ' — ' . mb_substr($subject, 0, 80) : '';
+    if ($fr) notifyMailSend($c['email'], 'Nouveau message depuis votre site' . $sj, "Vous avez reçu un nouveau message depuis le formulaire de contact :\n\n" . implode("\n", $lines) . "\n\nPage : " . mb_substr($page, 0, 300) . "\n\nRetrouvez-le dans votre tableau de bord, section « Messages ».");
+    else notifyMailSend($c['email'], 'رسالة جديدة من موقعك' . $sj, "وصلتك رسالة جديدة من نموذج الاتصال:\n\n" . implode("\n", $lines) . "\n\nالصفحة: " . mb_substr($page, 0, 300) . "\n\nتجدها في لوحة التحكم، قسم «الرسائل».");
+}
 function normQ(string $q): string { $q = mb_strtolower($q); $q = preg_replace('/[^a-z0-9\x{0621}-\x{064A}\x{066E}-\x{06D3}\x{0660}-\x{0669}]+/u', ' ', $q); return trim((string)$q); }
 
 /* ══════════ الأدوار والمصادقة الثنائية (TOTP) وسجلّ النشاط (v1.89.155) ══════════
@@ -535,7 +554,8 @@ switch ($route) {
         if (!array_filter($rows, fn($r) => $r['v'] !== '')) out(422, ['error' => 'empty']);
         $d = db();
         $d->prepare('INSERT INTO form_messages (created_at, page, subject, fields, ip_hash) VALUES (?, ?, ?, ?, ?)')->execute([time(), cut($b['page'] ?? '', 300), cut($b['subject'] ?? '', 200), json_encode($rows, JSON_UNESCAPED_UNICODE), substr(hash('sha256', $ip), 0, 16)]);
-        $d->exec('DELETE FROM form_messages WHERE id <= (SELECT id FROM form_messages ORDER BY id DESC LIMIT 1 OFFSET 5000)');      // سقف 5000 رسالة: لا يملأ زائر القرص
+        $d->exec('DELETE FROM form_messages WHERE id <= (SELECT id FROM form_messages ORDER BY id DESC LIMIT 1 OFFSET 5000)');
+        try { notifyFormMessage(cut($b['subject'] ?? '', 200), cut($b['page'] ?? '', 300), $rows); } catch (Throwable $e) { }   // البريد إضافة: لا يُفشل حفظ الرسالة      // سقف 5000 رسالة: لا يملأ زائر القرص
         out(200, ['ok' => true]);
 
     case 'form_messages':
@@ -543,6 +563,27 @@ switch ($route) {
         $rows = db()->query('SELECT id, created_at, page, subject, fields, is_read FROM form_messages ORDER BY id DESC LIMIT 300')->fetchAll();
         $unread = (int)db()->query('SELECT COUNT(*) FROM form_messages WHERE is_read = 0')->fetchColumn();
         out(200, ['ok' => true, 'unread' => $unread, 'messages' => array_map(fn($r) => ['id' => (int)$r['id'], 'at' => iso((int)$r['created_at']), 'page' => $r['page'], 'subject' => $r['subject'], 'fields' => json_decode($r['fields'], true) ?: [], 'read' => (int)$r['is_read'] === 1], $rows)]);
+
+    case 'form_notify':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        $c = kvGet('form_notify'); out(200, ['ok' => true, 'on' => !empty($c['on']), 'email' => is_array($c) ? (string)($c['email'] ?? '') : '']);
+
+    case 'form_notify_set':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        if ($method !== 'POST') out(405, ['error' => 'method']);
+        $b = body(); $em = mailHeaderSafe(cut($b['email'] ?? '', 120)); $on = !empty($b['on']);
+        if ($on && !filter_var($em, FILTER_VALIDATE_EMAIL)) out(422, ['error' => 'bad_email']);
+        if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) out(422, ['error' => 'bad_email']);
+        kvSet('form_notify', ['on' => $on, 'email' => $em, 'lang' => cut($b['lang'] ?? '', 2) === 'fr' ? 'fr' : 'ar']); out(200, ['ok' => true]);
+
+    case 'form_notify_test':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        if ($method !== 'POST') out(405, ['error' => 'method']);
+        rateLimit('fmt', 5, 600);
+        $c = kvGet('form_notify'); $em = is_array($c) ? (string)($c['email'] ?? '') : '';
+        if (!filter_var($em, FILTER_VALIDATE_EMAIL)) out(422, ['error' => 'bad_email']);
+        $fr = ($c['lang'] ?? '') === 'fr';
+        out(200, ['ok' => true, 'sent' => $fr ? notifyMailSend($em, 'Message de test depuis votre site', "Ceci est un message de test : les notifications des messages du formulaire fonctionnent sur cette adresse.") : notifyMailSend($em, 'رسالة تجريبية من موقعك', "هذه رسالة تجريبية: إشعارات رسائل النموذج تعمل على هذا البريد.")]);
 
     case 'form_message_update':
         if (!$isAdmin) out(401, ['error' => 'unauthorized']);
