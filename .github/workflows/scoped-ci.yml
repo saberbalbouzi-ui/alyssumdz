@@ -63,7 +63,11 @@ jobs:
         run: |
           python3 scripts/sabyor/deploy/make-package.py
           python3 scripts/sabyor/deploy/verify-package.py
-          node scripts/sabyor/deploy/test-package.js
+      - name: متصفح حقيقي للحزمة (كان خارج tests.yml)
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: |
+          npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+          NODE_PATH=$PWD/node_modules node scripts/sabyor/deploy/test-package.js
       - name: الموزّع
         if: ${{ needs.scope.outputs.sabyor != 'false' }}
         run: node --test platform/sabyor-router/test/router.test.mjs
