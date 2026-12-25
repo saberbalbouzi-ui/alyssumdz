@@ -38,7 +38,7 @@ const ids = process.argv.slice(2).length ? process.argv.slice(2) : ["business"];
     await pg.screenshot({ path: path.join(tdir, "thumbs", "web-" + id + ".jpg"), type: "jpeg", quality: 80, clip: { x: 0, y: 0, width: 1100, height: 760 } });
     await pg.screenshot({ path: path.join(tdir, "thumbs", "web-" + id + "-full.jpg"), type: "jpeg", quality: 72, fullPage: true }); await ctx.close();
     const row = { id: "web-" + id, cat: "store", fld: T.fld, n: T.title, d: T.desc, kind: "page", web: true, pages: tpl.pages.length };
-    const at = idx.findIndex(x => x.id === row.id); if (at >= 0) idx[at] = row; else idx.unshift(row);
+    const at = idx.findIndex(x => x.id === row.id); if (at >= 0) idx[at] = row; else idx.push(row);      // في الآخر: ترتيب قوالب المتاجر في المقدمة مثبَّت باختبار NEXUS
   }
   fs.writeFileSync(idxP, JSON.stringify(idx, null, 1));
   console.log("errs", JSON.stringify(p.errs)); await browser.close(); process.exit(0);
