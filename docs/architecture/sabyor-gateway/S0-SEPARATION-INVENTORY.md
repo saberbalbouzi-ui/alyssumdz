@@ -22,7 +22,7 @@
         │ GitHub Pages             │ Cloudflare Pages «sabyor-site» (Git)     │
         │ alyssumdz.com (CNAME)    │ build: make-package.py ← scripts/sabyor  │
         │ المتجر + admin.html      │ sabyor.com + www  (production = main)    │
-        └────────────┬─────────────┘                    │ preview لكل فرع (*) │
+        └────────────┬─────────────┘                    │ preview: none (لا بناء) │
                      │                                   ▼
    ┌─────────────────┴────────────┐              Worker sabyor-router (*.sabyor.com)
    │ المتجر/اللوحة → Supabase      │                       │ RPC: tenancy_route / saas_site_*
@@ -107,7 +107,7 @@
 | # | الاعتماد | الاتجاه | الشدة | الدليل |
 |---|---|---|---|---|
 | X1 | **نشر sabyor.com الإنتاجي يعاد بناؤه مع كل دمج في `main`**، بما فيه التعديلات اليومية للمتجر (منتجات/SEO عبر اللوحة) | ALYSSUM ⇒ Sabyor | **حرجة** | مشروع Pages `sabyor-site` مربوط بالمستودع؛ نشرات الإنتاج في 22–24 ديسمبر سببها كلها إيداعات المتجر |
-| X2 | معاينة (preview) تُبنى لكل فرع وكل دفعة | المستودع ⇒ Sabyor | متوسطة (تكلفة/ضجيج) | تهيئة `preview_branch_includes=['*']` |
+| X2 | **تصحيح (S1-b):** المعاينات لا تُبنى — `preview_deployment_setting=none`؛ تُسجَّل نشرات «idle» فقط (60 من 60 لم تبنِ) | المستودع ⇒ Sabyor | منخفضة (ضجيج سجلات) | قراءة API في `S1B-CLOUDFLARE-PAGES-READ.md` |
 | X3 | استضافة `alyssumdz.com` عبر GitHub Pages من المستودع نفسه | ALYSSUM ⇒ المستودع | حرجة لـALYSSUM | CNAME وDNS |
 | X4 | اللوحة `admin.html` المصدر الوحيد، وSabyor يحيل المستأجر إليها (`SABYOR_PANEL_URL=https://alyssumdz.com/admin.html`، 3 مراجع) | Sabyor ⇒ ALYSSUM | **حرجة** | `deploy/README.md` و`scripts/sabyor` |
 | X5 | 487 رابطاً من صفحات Sabyor إلى `alyssumdz.com/lp/...` (مخرجات قديمة قبل النقل) | Sabyor ⇒ ALYSSUM | متوسطة | خطة النقل P4.3 غير منفَّذة |
