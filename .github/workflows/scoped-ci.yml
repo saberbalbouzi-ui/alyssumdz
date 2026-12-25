@@ -48,7 +48,7 @@ jobs:
     name: SABYOR — بناء حزمة sabyor.com وفحصها
     needs: scope
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.56 لا يدعم ubuntu-latest الحالي (26.04)؛ كما في وظائف المتصفح في tests.yml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
