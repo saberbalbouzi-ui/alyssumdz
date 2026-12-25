@@ -58,8 +58,7 @@
 |---|---|---|---|
 | استضافة `alyssumdz.com` | ALYSSUM | **مستخدمة** | ملف `CNAME`، سجلات A لـGitHub Pages، تشغيل «pages build and deployment» (5 مرات في آخر 100 تشغيل). تحقّقتُ أن الاستضافة ليست على Cloudflare Pages (صُحِّح ذلك في الخطة) |
 | `tests.yml` | مشترك | مستخدم | 39 تشغيلاً؛ يغطي الموزّع، الويب، الحزمة، اللوحة، الشحن… |
-| `sabyor-pages.yml` | Sabyor | مستخدم | 39 تشغيلاً؛ بناء/فحص الحزمة (بلا أسرار) |
-| `sabyor-tests.yml` | Sabyor | مستخدم | 2 |
+| `sabyor-pages.yml` | Sabyor | **فارغ (تصحيح S1-a)** | الملف اليوم مشغّل `workflow_dispatch` بلا `jobs` (أُزيلت مهمته بسياسة W1)؛ التشغيلات الـ39 تاريخية. بناء sabyor.com يتم داخل Cloudflare Pages؛ انظر `S1A-…md` §8 |
 | `publish-site.yml` | Sabyor (نشر موقع عميل من تذكرة) | يدوي | يستعمل `SUPABASE_SERVICE_KEY`؛ `workflow_dispatch` فقط |
 | `backup.yml` | ALYSSUM | **مستخدم — تغطية ضيقة** | أسبوعي؛ يصدّر **جدولي `orders` و`admin_kv` فقط**، يشفّر، احتفاظ 30 يوماً؛ لا `saas_*` ولا `ruqya_*` ولا `customers` |
 | `social-publish.yml` | ALYSSUM | مستخدم | كل 15 دقيقة (9 تشغيلات)؛ أسرار META_* |

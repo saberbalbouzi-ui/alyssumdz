@@ -1,0 +1,705 @@
+{
+  "_doc": "مصدر الملكية الوحيد لمسارات المستودع (S1-a). يُولَّد منه .github/CODEOWNERS بـ python3 scripts/ownership.py write، ويفحصه python3 scripts/ownership.py check وscripts/test-ownership.py في CI. القواعد بدلالة gitignore كما في CODEOWNERS: آخر قاعدة مطابِقة تفوز؛ كل نمط يبدأ بـ / ؛ مجلد = ينتهي بـ /** ؛ كل ملف متتبَّع في git يجب أن تطابقه قاعدة (لا ملف بلا مالك).",
+  "domains": {
+    "sabyor": "منصة SABYOR (SaaS): الموقع العام، لوحة المدير العام، الموزّع، التأجير، البوابة، القوالب الويب، الحزمة المنشورة على sabyor.com",
+    "alyssum": "موقع ALYSSUM (متجر البائع): الصفحات والمنتجات والصور والرقية والسياسات وبيانات المتجر الحي",
+    "shared": "ما يخدم الاثنين أو عملاء PHP: اللوحة (admin.html وadmin-*.js) والمحرر والقوالب المشتركة وآلية التحديث وبنية CI والمنصة المشتركة (platform-api والشحن)"
+  },
+  "reviewers": {
+    "_doc": "الحسابات المسؤولة عن المراجعة لكل نطاق. حساب واحد الآن لكل شيء؛ عند وجود فريقين افصل هنا فقط (يُعاد توليد CODEOWNERS). يُمنع إدراج فريق غير موجود فعلاً في GitHub لأن CODEOWNERS يصير غير صالح.",
+    "sabyor": [
+      "@saberbalbouzi-ui"
+    ],
+    "alyssum": [
+      "@saberbalbouzi-ui"
+    ]
+  },
+  "rules": [
+    {
+      "path": "/.claude/**",
+      "domain": "shared",
+      "why": "مهارات العمل"
+    },
+    {
+      "path": "/.gitignore",
+      "domain": "shared",
+      "why": "نظافة المستودع"
+    },
+    {
+      "path": "/.nojekyll",
+      "domain": "alyssum",
+      "why": "GitHub Pages لـalyssumdz.com"
+    },
+    {
+      "path": "/CNAME",
+      "domain": "alyssum",
+      "why": "نطاق GitHub Pages: alyssumdz.com"
+    },
+    {
+      "path": "/.env.example",
+      "domain": "shared",
+      "why": "نموذج بيئة"
+    },
+    {
+      "path": "/CLAUDE.md",
+      "domain": "shared",
+      "why": "قواعد العمل"
+    },
+    {
+      "path": "/HANDOVER.md",
+      "domain": "shared",
+      "why": "تسليم"
+    },
+    {
+      "path": "/VERSION",
+      "domain": "shared",
+      "why": "رقم إصدار اللوحة (يُولَّد بالإصدار)"
+    },
+    {
+      "path": "/1.89.*",
+      "domain": "shared",
+      "why": "ملفات أرقام إصدار في الجذر (بقايا)"
+    },
+    {
+      "path": "/PANEL_FREEZE",
+      "domain": "shared",
+      "why": "تجميد اللوحة"
+    },
+    {
+      "path": "/shared-files.json",
+      "domain": "shared",
+      "why": "قائمة ما يصل العملاء"
+    },
+    {
+      "path": "/index.html",
+      "domain": "alyssum",
+      "why": "واجهة المتجر"
+    },
+    {
+      "path": "/shop.html",
+      "domain": "alyssum",
+      "why": "واجهة المتجر"
+    },
+    {
+      "path": "/account.html",
+      "domain": "alyssum",
+      "why": "واجهة المتجر"
+    },
+    {
+      "path": "/404.html",
+      "domain": "alyssum",
+      "why": "صفحة المتجر"
+    },
+    {
+      "path": "/robots.txt",
+      "domain": "alyssum",
+      "why": "SEO المتجر"
+    },
+    {
+      "path": "/sitemap.xml",
+      "domain": "alyssum",
+      "why": "SEO المتجر"
+    },
+    {
+      "path": "/redirects.json",
+      "domain": "alyssum",
+      "why": "تحويلات المتجر"
+    },
+    {
+      "path": "/sw.js",
+      "domain": "alyssum",
+      "why": "عامل خدمة المتجر"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "domain": "alyssum",
+      "why": "PWA المتجر"
+    },
+    {
+      "path": "/p/**",
+      "domain": "alyssum",
+      "why": "صفحات المنتجات"
+    },
+    {
+      "path": "/p/_template/**",
+      "domain": "shared",
+      "why": "قالب صفحة المنتج (يصل العملاء)"
+    },
+    {
+      "path": "/*/index.html",
+      "domain": "alyssum",
+      "why": "صفحات هبوط/منتجات يولّدها مطوّر الصفحات لمتجر البائع على الجذر؛ المجلدات المسمّاة أدناه تتجاوز هذه القاعدة"
+    },
+    {
+      "path": "/produit/**",
+      "domain": "alyssum",
+      "why": "صفحات المنتجات"
+    },
+    {
+      "path": "/policy/**",
+      "domain": "alyssum",
+      "why": "سياسات المتجر"
+    },
+    {
+      "path": "/ruqya-followup/**",
+      "domain": "alyssum",
+      "why": "متابعة الرقية (owner_only)"
+    },
+    {
+      "path": "/lp/**",
+      "domain": "alyssum",
+      "why": "صفحات هبوط المتجر"
+    },
+    {
+      "path": "/lp/saber-digital-pro/**",
+      "domain": "sabyor",
+      "why": "مخرجات صفحات SABYOR القديمة (يُنقل في P4.3)"
+    },
+    {
+      "path": "/apps-script/**",
+      "domain": "alyssum",
+      "why": "أتمتة جدول المتجر"
+    },
+    {
+      "path": "/extensions/**",
+      "domain": "alyssum",
+      "why": "إضافة متصفح التقاط المنتجات"
+    },
+    {
+      "path": "/admin.html",
+      "domain": "shared",
+      "why": "اللوحة (مصدر واحد)"
+    },
+    {
+      "path": "/manifest-admin.webmanifest",
+      "domain": "shared",
+      "why": "PWA اللوحة"
+    },
+    {
+      "path": "/order-embed.html",
+      "domain": "shared",
+      "why": "نموذج الطلب المضمَّن (في shared-files)"
+    },
+    {
+      "path": "/editor/**",
+      "domain": "shared",
+      "why": "محرر التصميم"
+    },
+    {
+      "path": "/admin-preview/**",
+      "domain": "shared",
+      "why": "تجارب واجهة اللوحة"
+    },
+    {
+      "path": "/spatial-logs/**",
+      "domain": "shared",
+      "why": "سجلات اختبارات واجهة اللوحة"
+    },
+    {
+      "path": "/releases/**",
+      "domain": "shared",
+      "why": "قناة تحديث عملاء PHP (latest.json وupdate.zip)"
+    },
+    {
+      "path": "/tests/**",
+      "domain": "shared",
+      "why": "اختبارات مشتركة"
+    },
+    {
+      "path": "/sales/**",
+      "domain": "sabyor",
+      "why": "عرض بيع المنصة/القالب"
+    },
+    {
+      "path": "/saas/**",
+      "domain": "sabyor",
+      "why": "أدوات مزوّد SaaS (لا تُشحن للعملاء)"
+    },
+    {
+      "path": "/assets/**",
+      "domain": "alyssum",
+      "why": "أصول المتجر الافتراضية؛ المشترك منها مستثنى أدناه"
+    },
+    {
+      "path": "/assets/downloads/**",
+      "domain": "shared",
+      "why": "إضافة التقاط المنتجات (تصل العملاء)"
+    },
+    {
+      "path": "/assets/js/**",
+      "domain": "shared",
+      "why": "سكربتات الواجهة واللوحة؛ ما يخص المتجر وحده مستثنى أدناه"
+    },
+    {
+      "path": "/assets/css/**",
+      "domain": "shared",
+      "why": "أنماط"
+    },
+    {
+      "path": "/assets/data/**",
+      "domain": "shared",
+      "why": "بيانات؛ المتجر الحي مستثنى أدناه"
+    },
+    {
+      "path": "/assets/pages/**",
+      "domain": "shared",
+      "why": "صفحات وقوالب المطوّر؛ المتجر الحي مستثنى أدناه"
+    },
+    {
+      "path": "/assets/pages/*.json",
+      "domain": "alyssum",
+      "why": "صفحات المتجر المنشورة"
+    },
+    {
+      "path": "/assets/pages/_conv/**",
+      "domain": "alyssum",
+      "why": "تحويلات صفحات المتجر"
+    },
+    {
+      "path": "/assets/tools/**",
+      "domain": "shared",
+      "why": "أدوات اللوحة"
+    },
+    {
+      "path": "/assets/fonts/**",
+      "domain": "shared",
+      "why": "خطوط"
+    },
+    {
+      "path": "/assets/speed/**",
+      "domain": "shared",
+      "why": "أدوات السرعة"
+    },
+    {
+      "path": "/assets/img/**",
+      "domain": "alyssum",
+      "why": "صور المتجر الحي (المرفوعة)"
+    },
+    {
+      "path": "/assets/img/tpl/**",
+      "domain": "shared",
+      "why": "صور القوالب العامة (تصل العملاء)"
+    },
+    {
+      "path": "/assets/img/stickers/**",
+      "domain": "shared",
+      "why": "ملصقات اللوحة"
+    },
+    {
+      "path": "/assets/img/tools/**",
+      "domain": "shared",
+      "why": "أيقونات الأدوات"
+    },
+    {
+      "path": "/assets/img/placeholder/**",
+      "domain": "shared",
+      "why": "صور بديلة"
+    },
+    {
+      "path": "/assets/img/tpl/alyssum-*",
+      "domain": "alyssum",
+      "why": "owner_only: صور قالب أليسوم"
+    },
+    {
+      "path": "/assets/pages/templates/alyssum-product.css",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/pages/templates/focus-honey.json",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/pages/templates/s-alyssum.json",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/pages/templates/thumbs/p-focus-honey*",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/pages/templates/thumbs/s-alyssum*",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/tools/product-packs-admin.html",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/js/packs-admin.js",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/data/page-aliases.json",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/data/static-pages.json",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/data/names-fr.json",
+      "domain": "alyssum",
+      "why": "owner_only"
+    },
+    {
+      "path": "/assets/js/admin-waqs*.js",
+      "domain": "alyssum",
+      "why": "owner_only: واتساب المالك"
+    },
+    {
+      "path": "/assets/js/config.js",
+      "domain": "alyssum",
+      "why": "local: هوية المتجر"
+    },
+    {
+      "path": "/assets/js/data.js",
+      "domain": "alyssum",
+      "why": "local: منتجات المتجر"
+    },
+    {
+      "path": "/assets/js/wilayas.js",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/chrome.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/theme.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/checkout.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/coupons.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/pixels.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/agent-faq.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/agent-training.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/assets/data/inventory.json",
+      "domain": "alyssum",
+      "why": "local"
+    },
+    {
+      "path": "/docs/**",
+      "domain": "shared",
+      "why": "وثائق المستودع"
+    },
+    {
+      "path": "/docs/architecture/sabyor-gateway/**",
+      "domain": "sabyor",
+      "why": "وثائق معمارية SABYOR والفصل"
+    },
+    {
+      "path": "/docs/dream-city/**",
+      "domain": "alyssum",
+      "why": "IMAGINIA / Dream City (مشروع المالك)"
+    },
+    {
+      "path": "/docs/library-review/**",
+      "domain": "alyssum",
+      "why": "مراجعة مكتبة القوالب (قوالب المتجر)"
+    },
+    {
+      "path": "/docs/pilots/**",
+      "domain": "sabyor",
+      "why": "تجارب تأجير SABYOR"
+    },
+    {
+      "path": "/platform/**",
+      "domain": "shared",
+      "why": "المنصة: ما لم يُحدَّد فمشترك"
+    },
+    {
+      "path": "/platform/sabyor-router/**",
+      "domain": "sabyor",
+      "why": "موزّع *.sabyor.com"
+    },
+    {
+      "path": "/platform/tenancy/**",
+      "domain": "sabyor",
+      "why": "وحدات التأجير"
+    },
+    {
+      "path": "/platform/verify/**",
+      "domain": "sabyor",
+      "why": "SABYOR Verify"
+    },
+    {
+      "path": "/platform/d1-poc/**",
+      "domain": "sabyor",
+      "why": "تقييم D1 لبوابة SABYOR"
+    },
+    {
+      "path": "/platform/landing-kit/**",
+      "domain": "sabyor",
+      "why": "حقيبة صفحات الهبوط"
+    },
+    {
+      "path": "/platform/tools/**",
+      "domain": "sabyor",
+      "why": "أدوات النشر وحلّ نوع الموقع"
+    },
+    {
+      "path": "/platform/functions/saas-notify/**",
+      "domain": "sabyor",
+      "why": "إشعارات المنصة"
+    },
+    {
+      "path": "/platform/supabase/tenancy*",
+      "domain": "sabyor",
+      "why": "تأجير المواقع"
+    },
+    {
+      "path": "/platform/supabase/portal*",
+      "domain": "sabyor",
+      "why": "بوابة التاجر"
+    },
+    {
+      "path": "/platform/supabase/web-kind*",
+      "domain": "sabyor",
+      "why": "نوع web"
+    },
+    {
+      "path": "/platform/supabase/experts.sql",
+      "domain": "sabyor",
+      "why": "شبكة الخبراء"
+    },
+    {
+      "path": "/platform/supabase/scout-tenants.sql",
+      "domain": "sabyor",
+      "why": "ماسح SABYOR"
+    },
+    {
+      "path": "/platform/supabase/service-orders.sql",
+      "domain": "sabyor",
+      "why": "طلبات الخدمة"
+    },
+    {
+      "path": "/platform/supabase/sabyor-apps.sql",
+      "domain": "sabyor",
+      "why": "إضافات SABYOR"
+    },
+    {
+      "path": "/platform/supabase/admin-console*",
+      "domain": "sabyor",
+      "why": "لوحة المدير العام"
+    },
+    {
+      "path": "/platform/supabase/shared-settings*",
+      "domain": "sabyor",
+      "why": "إعدادات المنصة"
+    },
+    {
+      "path": "/platform/supabase/tenancy-test/**",
+      "domain": "sabyor",
+      "why": "اختبارات SQL التأجير"
+    },
+    {
+      "path": "/platform/supabase/ruqya*",
+      "domain": "alyssum",
+      "why": "الرقية (owner_only)"
+    },
+    {
+      "path": "/platform/supabase/owner-inbox*",
+      "domain": "alyssum",
+      "why": "صندوق المالك (owner_only)"
+    },
+    {
+      "path": "/platform/supabase/tests/ruqya*",
+      "domain": "alyssum",
+      "why": "اختبارات الرقية"
+    },
+    {
+      "path": "/platform/supabase/tests/web-kind*",
+      "domain": "sabyor",
+      "why": "اختبارات نوع web"
+    },
+    {
+      "path": "/scripts/**",
+      "domain": "shared",
+      "why": "سكربتات المستودع؛ ما لم يُحدَّد فمشترك"
+    },
+    {
+      "path": "/scripts/sabyor/**",
+      "domain": "sabyor",
+      "why": "بناء موقع SABYOR ولوحته ونشره"
+    },
+    {
+      "path": "/scripts/test-web-*",
+      "domain": "sabyor",
+      "why": "اختبارات نسخة web"
+    },
+    {
+      "path": "/scripts/test-saas-*",
+      "domain": "sabyor",
+      "why": "اختبارات SaaS"
+    },
+    {
+      "path": "/scripts/test-sabyor*",
+      "domain": "sabyor",
+      "why": "اختبارات SABYOR"
+    },
+    {
+      "path": "/scripts/test-tenan*",
+      "domain": "sabyor",
+      "why": "اختبارات التأجير"
+    },
+    {
+      "path": "/scripts/test-portal*",
+      "domain": "sabyor",
+      "why": "اختبارات البوابة"
+    },
+    {
+      "path": "/scripts/test-experts*",
+      "domain": "sabyor",
+      "why": "اختبارات الخبراء"
+    },
+    {
+      "path": "/scripts/test-scout*",
+      "domain": "sabyor",
+      "why": "اختبارات الماسح"
+    },
+    {
+      "path": "/scripts/test-publish-site*",
+      "domain": "sabyor",
+      "why": "اختبارات نشر الموقع"
+    },
+    {
+      "path": "/scripts/test-workflow-policy.py",
+      "domain": "shared",
+      "why": "سياسة CI المشتركة"
+    },
+    {
+      "path": "/scripts/gen-web-templates.js",
+      "domain": "sabyor",
+      "why": "قوالب نسخة web"
+    },
+    {
+      "path": "/scripts/web-templates/**",
+      "domain": "sabyor",
+      "why": "قوالب نسخة web"
+    },
+    {
+      "path": "/scripts/lib/web-sandbox.js",
+      "domain": "sabyor",
+      "why": "حاضنة اختبار web"
+    },
+    {
+      "path": "/scripts/test-ruqya*",
+      "domain": "alyssum",
+      "why": "اختبارات الرقية"
+    },
+    {
+      "path": "/scripts/test-waqs*",
+      "domain": "alyssum",
+      "why": "اختبارات واتساب المالك"
+    },
+    {
+      "path": "/scripts/gen-ruqya-*",
+      "domain": "alyssum",
+      "why": "مولدات الرقية"
+    },
+    {
+      "path": "/scripts/gen-templates-alyssum.py",
+      "domain": "alyssum",
+      "why": "قوالب أليسوم"
+    },
+    {
+      "path": "/scripts/seo.py",
+      "domain": "alyssum",
+      "why": "SEO المتجر"
+    },
+    {
+      "path": "/.github/**",
+      "domain": "shared",
+      "why": "بنية CI المشتركة"
+    },
+    {
+      "path": "/.github/workflows/sabyor-pages.yml",
+      "domain": "sabyor",
+      "why": "بناء حزمة sabyor.com"
+    },
+    {
+      "path": "/.github/workflows/publish-site.yml",
+      "domain": "sabyor",
+      "why": "نشر مواقع التجار"
+    },
+    {
+      "path": "/.github/workflows/social-publish.yml",
+      "domain": "alyssum",
+      "why": "نشر اجتماعي للمتجر"
+    },
+    {
+      "path": "/.github/workflows/seo.yml",
+      "domain": "alyssum",
+      "why": "SEO المتجر"
+    },
+    {
+      "path": "/.github/workflows/backup.yml",
+      "domain": "alyssum",
+      "why": "نسخ احتياطي orders/admin_kv"
+    }
+  ],
+  "panel_sources": {
+    "_doc": "مصدر اللوحة والمحرر: كلها نطاق shared ويفحصها test-ownership.py. أي ملف جديد هنا يجب أن يصنَّف shared.",
+    "paths": [
+      "admin.html",
+      "manifest-admin.webmanifest",
+      "assets/js/admin-*.js",
+      "assets/css/admin-*.css",
+      "scripts/pagebuilder*",
+      "editor/**",
+      "shared-files.json",
+      "scripts/make-template.py",
+      "scripts/release.py",
+      "scripts/build-admin-pb.py",
+      "platform/php-edition/**",
+      "releases/**"
+    ]
+  },
+  "ci": {
+    "_doc": "workflows التي قد تكون required checks: يُمنع فيها أي paths/paths-ignore على push وpull_request حتى لا تبقى الفحوص معلَّقة؛ والتحديد بحسب النطاق يتم داخل jobs لا يُتخطّى اسمها أبداً.",
+    "required_workflows": [
+      "tests.yml",
+      "panel-freeze.yml",
+      "scoped-ci.yml"
+    ],
+    "path_filter_exempt": {
+      "seo.yml": "يُودِع تلقائياً على main فقط وليس فحص دمج"
+    },
+    "always_on_workflows": [
+      "tests.yml"
+    ]
+  }
+}

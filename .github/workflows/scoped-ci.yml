@@ -1,0 +1,104 @@
+# فحوص بحسب نطاق التغيير (S1-a): SABYOR وALYSSUM والمشترك. مكمِّل لـ tests.yml الذي يبقى الاختبار الشامل على كل دفعة.
+# قواعد لا تُكسر (يفحصها scripts/test-ownership.py):
+#  - لا paths/paths-ignore على مستوى المشغّل: وإلا بقي الفحص «معلَّقاً» عند تجاوزه ولو كان required.
+#  - لا if شرطي على مستوى job (يُسمح always() و !cancelled() فقط): كل job يعمل دائماً ويُبلّغ؛ التخطي على مستوى الخطوة فقط.
+#  - فشل scope أو غيابه = تشغيل الكل (فشل آمن)، لا تخطٍّ.
+#  - الفحص الإلزامي الموصى به في حماية الفرع: scoped-gate (يجمع النتائج ولا يمرّ إن فشل أي job أو لم يعمل).
+name: scoped-ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+concurrency:
+  group: scoped-ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: نطاق التغيير (SABYOR / ALYSSUM / مشترك)
+    runs-on: ubuntu-latest
+    outputs:
+      sabyor: ${{ steps.s.outputs.sabyor }}
+      alyssum: ${{ steps.s.outputs.alyssum }}
+      domains: ${{ steps.s.outputs.domains }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: s
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          BASE="${PR_BASE:-$PUSH_BEFORE}"
+          [ -z "$BASE" ] && BASE="HEAD~1"
+          python3 scripts/ownership.py scope "$BASE" HEAD
+  ownership:
+    name: ملكية المسارات وسياسة CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: كل ملف له مالك وCODEOWNERS مولَّد ومصدر اللوحة مشترك
+        run: python3 scripts/ownership.py check
+      - name: اختبارات الملكية (إيجابية وسلبية)
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
+          python3 scripts/test-ownership.py
+  sabyor:
+    name: SABYOR — بناء حزمة sabyor.com وفحصها
+    needs: scope
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: ما الذي سيُشغَّل
+        run: echo "scope=${{ needs.scope.outputs.domains }} sabyor=${{ needs.scope.outputs.sabyor }}"
+      - name: الموقع العام مطابق للمصدر
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: python3 scripts/sabyor/build.py --check
+      - name: بناء حزمة Pages بأمر Cloudflare نفسه وفحصها
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: |
+          python3 scripts/sabyor/deploy/make-package.py
+          python3 scripts/sabyor/deploy/verify-package.py
+          node scripts/sabyor/deploy/test-package.js
+      - name: الموزّع
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: node --test platform/sabyor-router/test/router.test.mjs
+      - name: ترجمة لوحة المدير العام
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: python3 scripts/sabyor/dashboard/preview/test-i18n.py
+  alyssum:
+    name: ALYSSUM — منطق المتجر السريع
+    needs: scope
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: ما الذي سيُشغَّل
+        run: echo "scope=${{ needs.scope.outputs.domains }} alyssum=${{ needs.scope.outputs.alyssum }}"
+      - name: المخزون والدفع وجدول الشحن
+        if: ${{ needs.scope.outputs.alyssum != 'false' }}
+        run: |
+          node scripts/test-stock.js
+          node scripts/test-payments.js
+          node scripts/test-shiptable.js
+      - name: حزم المنتجات الجديدة
+        if: ${{ needs.scope.outputs.alyssum != 'false' }}
+        run: python3 scripts/check-new-packs.py
+  scoped-gate:
+    name: scoped-gate (الفحص الإلزامي الموصى به)
+    needs: [scope, ownership, sabyor, alyssum]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: لا يمرّ إلا إن نجحت كل الوظائف فعلاً (لا تخطّي ولا إلغاء)
+        env:
+          RESULTS: ${{ needs.scope.result }} ${{ needs.ownership.result }} ${{ needs.sabyor.result }} ${{ needs.alyssum.result }}
+        run: |
+          echo "نتائج: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || { echo "::error::وظيفة لم تنجح ($r)"; exit 1; }; done

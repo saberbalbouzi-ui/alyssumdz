@@ -116,6 +116,12 @@ jobs:
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
           python3 scripts/test-workflow-policy.py
+      - name: ملكية المسارات (SABYOR/ALYSSUM/مشترك) وسياسة فلاتر CI
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --user pyyaml
+          python3 scripts/ownership.py check
+          python3 scripts/test-ownership.py
       - name: نوع الموقع من تذكرة site_create في publish-site (رفض صارم، قراءة فقط، خادم REST وهمي محلي بلا أسرار)
         if: ${{ !cancelled() }}
         run: |
