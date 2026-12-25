@@ -112,7 +112,9 @@ const AdminNav = (() => {
   async function libLoad() { if (LIBX) return; LIBX = []; try { const r = await fetch("assets/pages/templates/index.json?v=" + Date.now(), { cache: "no-store" }); if (r.ok) LIBX = (await r.json()).map(x => Object.assign({ file: x.id, adv: true }, x)); } catch (e) { } }
   /* قوالب البائع (owner:true: قالب أليسوم وهبوط عسل التركيز) تظهر في موقع البائع فقط (CONFIG.SELLER) ولا تظهر لأي عميل ولو بقي ملفها/فهرسها على استضافته من تحديث قديم */
   const isSeller = () => { try { return typeof CONFIG !== "undefined" && CONFIG.SELLER === true; } catch (e) { return false; } };
-  function libAll() { return LIB.concat(LIBX || []).filter(x => !x.owner || isSeller()); }
+  /* موقع web بلا تجارة (CONFIG.COMMERCE===false): تُخفى قوالب المتاجر ونماذج الطلب (تحتاج تجارة)، وتظهر قوالب «موقع كامل» الموسومة web؛ وفي المتاجر تُخفى قوالب web */
+  const isWebEd = () => { try { return typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false; } catch (e) { return false; } };
+  function libAll() { const W = isWebEd(); return LIB.concat(LIBX || []).filter(x => (!x.owner || isSeller()) && (W ? (x.cat !== "order" && (x.cat !== "store" || x.web)) : !x.web)); }
   async function libOpen(view) { await libLoad(); await myLoad(); LS.type = "all"; LS.cat = "all"; LS.fld = "all"; LS.q = ""; LS.v = view === "mine" || view === "load" ? view : "lib"; let m = $("tl-lib"); if (!m) { m = document.createElement("div"); m.id = "tl-lib"; m.onclick = e => { if (e.target === m) libClose(); }; document.body.appendChild(m); } m.style.display = "flex"; libDraw(); }
   function libClose() { const m = $("tl-lib"); if (m) m.style.display = "none"; }
   function libSet(k, v) { LS[k] = v; if (k === "q") { libDraw(true); return; } libDraw(); }
@@ -195,7 +197,7 @@ const AdminNav = (() => {
     let d = $("tl-inst"); if (!d) { d = document.createElement("div"); d.id = "tl-inst"; d.onclick = e => { if (e.target === d) d.style.display = "none"; }; document.body.appendChild(d); }
     const open = builderOpen(), qa = JSON.stringify(id).replace(/"/g, "&quot;");
     const b = (l, h, t) => `<button type="button" class="small ${t || ""}" onclick="document.getElementById('tl-inst').style.display='none';${h}">${l}</button>`;
-    d.innerHTML = `<div class="ti-box"><h3>تثبيت «${esc(x.n)}»</h3><div class="hint">اختر أين يُثبَّت. لا يُنشر شيء إلا بعد «حفظ ونشر» في المطوّر، أما صفحات المنتجات فتُنشر مباشرة بعد تأكيد منك.</div><div class="ti-act">${x.cat === "store" && !x.my ? b("🏠 على الصفحة الرئيسية", `AdminNav.tplInstallHome(${qa})`, "gold") + b("🛍 على صفحات المنتجات", x.alyssum ? "AdminNav.alyInstallProductsUi()" : `AdminNav.tplInstallProductsUi(${JSON.stringify(x.file).replace(/"/g, "&quot;")})`, "gold") : b(open ? "➕ إضافة إلى الصفحة المفتوحة" : "📄 فتح كصفحة جديدة", `AdminNav.tplAdd(${qa})`, "gold") + (open ? b("📄 كصفحة جديدة", `AdminNav.tplEdit(${qa})`) : "")}${b("إلغاء", "", "gray")}</div></div>`;
+    d.innerHTML = `<div class="ti-box"><h3>تثبيت «${esc(x.n)}»</h3><div class="hint">اختر أين يُثبَّت. لا يُنشر شيء إلا بعد «حفظ ونشر» في المطوّر، أما صفحات المنتجات فتُنشر مباشرة بعد تأكيد منك.</div><div class="ti-act">${x.pages ? b("تثبيت الموقع كاملاً", `AdminNav.tplInstallSite(${qa})`, "gold") : x.cat === "store" && !x.my ? b("🏠 على الصفحة الرئيسية", `AdminNav.tplInstallHome(${qa})`, "gold") + b("🛍 على صفحات المنتجات", x.alyssum ? "AdminNav.alyInstallProductsUi()" : `AdminNav.tplInstallProductsUi(${JSON.stringify(x.file).replace(/"/g, "&quot;")})`, "gold") : b(open ? "➕ إضافة إلى الصفحة المفتوحة" : "📄 فتح كصفحة جديدة", `AdminNav.tplAdd(${qa})`, "gold") + (open ? b("📄 كصفحة جديدة", `AdminNav.tplEdit(${qa})`) : "")}${b("إلغاء", "", "gray")}</div></div>`;
     d.style.display = "flex";
   }
   async function tplAdd(id) {
@@ -217,6 +219,34 @@ const AdminNav = (() => {
       PBApp.E.nextLabel = "تثبيت قالب " + x.n; PBApp.E.dirty = true; PBApp.commitAfter(P.sections[0].id);
       toast("✅ ثُبّت القالب — راجعه ثم «حفظ ونشر»");
     } catch (e) { toast("تعذّر التثبيت: " + e.message); }
+  }
+  /* تثبيت قالب «موقع كامل» (web): الصفحات الإضافية تُنشأ وتُنشر، والرئيسية تُستبدل بنشرها المباشر مع بقاء نسخة الأصل (تُستعاد من «الصفحة الرئيسية ← استرجاع الأصل»). بلا أي ربط بمنتجات أو سلة. */
+  async function tplInstallSite(id) {
+    await libLoad(); const x = tplFind(id); if (!x || !x.file) return;
+    const T0 = k => { try { return (typeof AdminI18n !== "undefined" && AdminI18n.t) ? AdminI18n.t(k) : k; } catch (e) { return k; } };
+    const ok = typeof Admin !== "undefined" && Admin.askConfirm ? await Admin.askConfirm(T0("تثبيت الموقع كاملاً") + "\n" + T0("تُستبدل الصفحة الرئيسية بصفحة القالب وتبقى نسخة من الأصل، وتُنشأ صفحات القالب الأخرى.") + "\n" + T0("يُنشر كل ذلك مباشرة، وتستطيع تعديله بعدها بحرية."), T0("تثبيت الموقع")) : confirm(T0("تثبيت الموقع كاملاً؟"));
+    if (!ok) return;
+    try {
+      libClose(); try { SitePreview.close(); } catch (_) { }
+      toast(T0("جارِ تثبيت الموقع…"));
+      const r = await fetch("assets/pages/templates/" + x.file + ".json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(T0("القالب غير موجود"));
+      const T = await r.json(), pubOk = () => { const m = document.getElementById("pbx-pubbar"); return !m || !/تعذّر|فشل|❌/.test(m.textContent || ""); };
+      for (const pd of (T.pages || [])) {
+        toast(T0("جارِ إنشاء صفحة") + ": " + pd.title);
+        const page = PBAdmin.fresh(Object.assign(PB.newPage(pd.title, pd.slug), JSON.parse(JSON.stringify(pd.page)))); page.slug = pd.slug; page.title = pd.title;
+        const known = (PBAdmin.list || []).some(q => q.slug === pd.slug); PBApp.open(page, pd.slug, !known);
+        await PBApp.publish(); if (!pubOk()) throw new Error(T0("تعذّر نشر صفحة") + ": " + pd.title);
+      }
+      toast(T0("جارِ تثبيت الصفحة الرئيسية…"));
+      await PBConvert.edit("home"); const P = PBApp.E && PBApp.E.page; if (!P) throw new Error(T0("تعذّر فتح الرئيسية في المطوّر"));
+      const hp = PBAdmin.fresh(JSON.parse(JSON.stringify(T)));
+      P.sections = hp.sections; P.css = ""; P.tplCss = hp.css || ""; if (typeof P.shell === "string") P.shell = P.shell.replace(/<style id="web-home-css">[\s\S]*?<\/style>/, ""); P.bg = hp.bg || "#ffffff"; P.ff = hp.ff || ""; P.sample = hp.sample || 0; P.title = "الصفحة الرئيسية"; P.tplSkin = x.file; P.demo = false;
+      PBApp.E.nextLabel = "تثبيت قالب " + x.n; PBApp.E.dirty = true; PBApp.commitAfter(P.sections[0].id);
+      await PBApp.publish("direct"); if (!pubOk()) throw new Error(T0("تعذّر نشر الصفحة الرئيسية"));
+      try { await PBAdmin.refresh(); } catch (_) { }
+      toast(T0("ثُبّت الموقع ونُشر — راجعه وعدّل ما تشاء من «الصفحات»"));
+      return true;
+    } catch (e) { toast(T0("تعذّر تثبيت الموقع") + ": " + (e && e.message || e)); return false; }
   }
   /* معاينة صفحة فئة/متجر بهوية القالب نفسه (هيدر وفوتر القالب + شرائح فئاته التجريبية + منتجاته التجريبية) — بلا أي ارتباط بأليسوم أو بمنتجات متجرك */
   async function tplCatPreview(id) {
@@ -614,5 +644,5 @@ ${A.custom ? "" : `<div class="ap-sec"><b>أين تجده ؟</b><div>${esc(A.whe
   window.addEventListener("hashchange", () => { if (/[#&]tool=/.test(location.hash)) deepTool(); });
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", deepBoot) : deepBoot();
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
-  return { verb: id => APP_VERB[id] || "", deepTool, toolGo, goto, subs, tplFind, tplProdLoad, tplPageOf, tplSkinProduct, tplProductPreview, tplInstallProducts, tplInstallProductsUi, alyDeal, alyPreview, alyEdit, alyInstall, alySkinProduct, alyInstallProducts, alyInstallProductsUi, alyLocalize, alyLoad, libOpen, libClose, libSet, libUse, libView, libPreview, tplPreview, tplCatPreview, tplEdit, tplInstall, tplInstallHome, tplAdd, myImport, mySavePage, myDel, myDl, libItems: () => LIB, group, app, work, toggle, update, setAppTab, cfg: cfgSet, cfgReset, tpl, tplTab, ask, clone, openBuilder, apply, off, setInstalled, usable, installed: id => !RM.has(id), isOff: id => OFF.has(id), apps: () => APPS };
+  return { verb: id => APP_VERB[id] || "", deepTool, toolGo, goto, subs, tplInstallSite, tplFind, tplProdLoad, tplPageOf, tplSkinProduct, tplProductPreview, tplInstallProducts, tplInstallProductsUi, alyDeal, alyPreview, alyEdit, alyInstall, alySkinProduct, alyInstallProducts, alyInstallProductsUi, alyLocalize, alyLoad, libOpen, libClose, libSet, libUse, libView, libPreview, tplPreview, tplCatPreview, tplEdit, tplInstall, tplInstallHome, tplAdd, myImport, mySavePage, myDel, myDl, libItems: () => LIB, group, app, work, toggle, update, setAppTab, cfg: cfgSet, cfgReset, tpl, tplTab, ask, clone, openBuilder, apply, off, setInstalled, usable, installed: id => !RM.has(id), isOff: id => OFF.has(id), apps: () => APPS };
 })();

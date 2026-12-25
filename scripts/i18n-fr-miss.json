@@ -3546,5 +3546,19 @@
  "لا تستقبل رسائل أو طلبات حقيقية قبل الإصلاح. يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الكشف مؤكداً.": "Ne recevez ni messages ni commandes réels avant la correction. Le site cesse d'enregistrer les nouveaux messages tant que l'exposition est confirmée.",
  "أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص:": "Ajoutez cette règle dans la configuration du serveur ou demandez-le à votre hébergeur, puis relancez la vérification :",
  "لا تستقبل رسائل أو طلبات حقيقية قبل الإصلاح. يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الكشف مؤكداً": "Ne recevez ni messages ni commandes réels avant la correction. Le site cesse d'enregistrer les nouveaux messages tant que l'exposition est confirmée",
- "أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص": "Ajoutez cette règle dans la configuration du serveur ou demandez-le à votre hébergeur, puis relancez la vérification"
+ "أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص": "Ajoutez cette règle dans la configuration du serveur ou demandez-le à votre hébergeur, puis relancez la vérification",
+ "القالب غير موجود": "Modèle introuvable",
+ "تثبيت الموقع كاملاً": "Installer le site complet",
+ "تثبيت الموقع كاملاً؟": "Installer le site complet ?",
+ "تثبيت الموقع": "Installer le site",
+ "تعذّر تثبيت الموقع": "Impossible d'installer le site",
+ "تعذّر فتح الرئيسية في المطوّر": "Impossible d'ouvrir l'accueil dans l'éditeur",
+ "تعذّر نشر الصفحة الرئيسية": "Impossible de publier la page d'accueil",
+ "تعذّر نشر صفحة": "Impossible de publier la page",
+ "تُستبدل الصفحة الرئيسية بصفحة القالب وتبقى نسخة من الأصل، وتُنشأ صفحات القالب الأخرى.": "La page d'accueil est remplacée par celle du modèle (une copie de l'originale est conservée) et les autres pages du modèle sont créées.",
+ "ثُبّت الموقع ونُشر — راجعه وعدّل ما تشاء من «الصفحات»": "Le site est installé et publié — vérifiez-le et modifiez ce que vous voulez depuis « Pages »",
+ "جارِ إنشاء صفحة": "Création de la page",
+ "جارِ تثبيت الصفحة الرئيسية…": "Installation de la page d'accueil…",
+ "جارِ تثبيت الموقع…": "Installation du site…",
+ "يُنشر كل ذلك مباشرة، وتستطيع تعديله بعدها بحرية.": "Tout est publié directement et vous pourrez le modifier ensuite librement."
 }

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="icon" href="assets/img/favicon.png">
+<title>{{SITE_NAME}}</title><meta name="description" content="موقع {{SITE_NAME}} — تعرّف على خدماتنا وتواصل معنا.">
+<style id="web-home-css">
+:root{--c1:#173f35;--c2:#2a6b58;--gold:#c8a24b;--bg:#f7f5ef;--ink:#1f2a27;--mut:#5e6b66;--line:#e4e0d4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;background:#fff;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+.container{width:min(1140px,100% - 32px);margin-inline:auto}
+header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.site .container{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{font-weight:800;font-size:1.3rem;color:var(--c1)}
+.menu{display:flex;gap:22px;margin-inline-start:auto;font-weight:600}
+.menu a{padding:6px 2px;border-bottom:2px solid transparent}
+.menu a:hover{border-color:var(--gold)}
+.hd-cta{background:var(--c1);color:#fff;padding:.5rem 1.2rem;border-radius:999px;font-weight:700}
+.hero{background:linear-gradient(150deg,var(--c1),var(--c2));color:#fff;padding:84px 0 92px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.35;font-weight:800;max-width:720px}
+.hero p{font-size:1.1rem;opacity:.92;max-width:620px;margin:16px 0 28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:.85rem 1.7rem;border-radius:14px;font-weight:800;font-size:1rem}
+.btn-gold{background:var(--gold);color:#1f2123}
+.btn-ghost{border:2px solid rgba(255,255,255,.55);color:#fff}
+section{padding:64px 0}
+.sec-title{text-align:center;margin-bottom:36px}
+.kicker{display:inline-block;color:var(--gold);font-weight:800;letter-spacing:.04em}
+.sec-title h2{font-size:clamp(1.5rem,3.6vw,2.2rem);color:var(--c1);margin-top:4px}
+.sec-title p{color:var(--mut);margin-top:8px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.feat{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:26px}
+.feat .ic{width:46px;height:46px;border-radius:14px;background:var(--c1);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+.feat h3{color:var(--c1);margin-bottom:6px}
+.feat p{color:var(--mut);font-size:.97rem}
+.about{background:var(--bg)}
+.about .container{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.about h2{color:var(--c1);font-size:clamp(1.5rem,3.4vw,2.1rem);margin-bottom:10px}
+.about p{color:var(--mut);margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.stat b{display:block;font-size:1.9rem;color:var(--c1)}
+.stat span{color:var(--mut);font-size:.9rem}
+.cta{background:var(--c1);color:#fff;text-align:center}
+.cta h2{font-size:clamp(1.5rem,3.6vw,2.2rem)}
+.cta p{opacity:.9;margin:10px auto 24px;max-width:560px}
+.contact .box{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.contact .item{border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.contact .item b{display:block;color:var(--c1);margin-bottom:4px}
+footer.site{background:#10231e;color:#c7d3cd;padding:40px 0 22px}
+footer.site .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px}
+footer.site h4{color:#fff;margin-bottom:8px}
+footer.site a{display:block;opacity:.85;padding:2px 0}
+footer.site .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:26px;padding-top:16px;font-size:.88rem;opacity:.8;text-align:center}
+@media(max-width:760px){.menu{display:none}.about .container{grid-template-columns:1fr}.hero{padding:56px 0 64px}section{padding:48px 0}header.site .container{justify-content:space-between}}
+</style>
+</head>
+<body>
+<header class="site"><div class="container">
+  <a class="logo" href="index.html">{{SITE_NAME}}</a>
+  <nav class="menu">
+    <a href="index.html#services">خدماتنا</a>
+    <a href="index.html#about">من نحن</a>
+    <a href="index.html#contact">تواصل معنا</a>
+  </nav>
+  <a class="hd-cta" href="https://wa.me/{{WA}}" target="_blank" rel="noopener">واتساب</a>
+</div></header>
+<main id="main">
+<section class="hero"><div class="container">
+  <h1>اكتب هنا عنوان موقعك الرئيسي</h1>
+  <p>جملة قصيرة تشرح ما تقدّمه ولمن، ولماذا يختارك الزائر. عدّل هذا النص من لوحة التحكم ← «الصفحات» ← الرئيسية، أو ثبّت قالب موقع جاهز من «القوالب».</p>
+  <div class="hero-cta">
+    <a class="btn btn-gold" href="#contact">تواصل معنا</a>
+    <a class="btn btn-ghost" href="#services">تعرّف على خدماتنا</a>
+  </div>
+</div></section>
+
+<section id="services"><div class="container">
+  <div class="sec-title"><span class="kicker">ماذا نقدّم</span><h2>خدماتنا</h2><p>اذكر هنا أهم ما تقدّمه بوضوح وبكلمات بسيطة</p></div>
+  <div class="feats">
+    <div class="feat"><div class="ic">1</div><h3>الخدمة الأولى</h3><p>وصف مختصر يشرح الفائدة التي يحصل عليها الزائر من هذه الخدمة.</p></div>
+    <div class="feat"><div class="ic">2</div><h3>الخدمة الثانية</h3><p>وصف مختصر يشرح الفائدة التي يحصل عليها الزائر من هذه الخدمة.</p></div>
+    <div class="feat"><div class="ic">3</div><h3>الخدمة الثالثة</h3><p>وصف مختصر يشرح الفائدة التي يحصل عليها الزائر من هذه الخدمة.</p></div>
+  </div>
+</div></section>
+
+<section id="about" class="about"><div class="container">
+  <div>
+    <span class="kicker">من نحن</span>
+    <h2>نبذة عنّا</h2>
+    <p>اكتب هنا قصتك: من أنت، وما الذي تفعله، وما الذي يميّزك. اجعلها قصيرة وصادقة ومباشرة.</p>
+    <p>يمكنك تعديل هذا القسم أو حذفه أو إضافة أقسام جديدة بالسحب والإفلات من المطوّر.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>—</b><span>سنوات الخبرة</span></div>
+    <div class="stat"><b>—</b><span>مشروع منجز</span></div>
+    <div class="stat"><b>—</b><span>عميل راضٍ</span></div>
+    <div class="stat"><b>—</b><span>فريق العمل</span></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="container">
+  <h2>هل لديك فكرة أو سؤال؟</h2>
+  <p>راسلنا وسنردّ عليك في أقرب وقت.</p>
+  <a class="btn btn-gold" href="https://wa.me/{{WA}}" target="_blank" rel="noopener">راسلنا على واتساب</a>
+</div></section>
+
+<section id="contact" class="contact"><div class="container">
+  <div class="sec-title"><span class="kicker">يسعدنا سماعك</span><h2>تواصل معنا</h2></div>
+  <div class="box">
+    <div class="item"><b>واتساب</b><a href="https://wa.me/{{WA}}" target="_blank" rel="noopener" dir="ltr">{{WA}}</a></div>
+    <div class="item"><b>الهاتف</b><span dir="ltr">05XX XX XX XX</span></div>
+    <div class="item"><b>البريد</b><span dir="ltr">name@example.com</span></div>
+  </div>
+</div></section>
+</main>
+<footer class="site"><div class="container">
+  <div class="fgrid">
+    <div><h4>{{SITE_NAME}}</h4><p>اكتب هنا نبذة قصيرة عن موقعك.</p></div>
+    <div><h4>روابط سريعة</h4><a href="index.html#services">خدماتنا</a><a href="index.html#about">من نحن</a><a href="index.html#contact">تواصل معنا</a></div>
+    <div><h4>تواصل معنا</h4><a href="https://wa.me/{{WA}}" target="_blank" rel="noopener" dir="ltr">{{WA}}</a></div>
+  </div>
+  <div class="copy">© {{YEAR}} {{SITE_NAME}} — جميع الحقوق محفوظة</div>
+</div></footer>
+</body>
+</html>

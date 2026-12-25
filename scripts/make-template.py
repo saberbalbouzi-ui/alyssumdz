@@ -119,6 +119,18 @@ def cp(rel, dest=None):
 for rel in ["admin.html", "assets/css", "assets/js", "assets/data", ("platform/supabase", "supabase"), "p/_template", "order-embed.html", "assets/fonts", "assets/img/placeholder", "assets/img/stickers", "assets/img/tools", "scripts/rebrand.py", "scripts/build-page-template.py", "scripts/setup-supabase.sh", "scripts/clone-render.js", ".github/workflows/clone-page.yml", ".github/workflows/speed-test.yml", "scripts/speed-run.mjs", "assets/ext"]:
     cp(*rel) if isinstance(rel, tuple) else cp(rel)
 
+# موقع web: مكتبة قوالب «موقع كامل» جاهزة من أول تثبيت (الفهرس يحوي قوالب web فقط؛ قوالب المتاجر ونماذج الطلب لا تدخل نسخة بلا تجارة)
+if a.kind == "web":
+    _td = ROOT / "assets/pages/templates"; _wi = [x for x in json.loads((_td / "index.json").read_text(encoding="utf-8")) if x.get("web")]
+    (OUT / "assets/pages/templates/thumbs").mkdir(parents=True, exist_ok=True)
+    (OUT / "assets/pages/templates/index.json").write_text(json.dumps(_wi, ensure_ascii=False, indent=1), encoding="utf-8")
+    for _x in _wi:
+        shutil.copy2(_td / (_x["id"] + ".json"), OUT / "assets/pages/templates" / (_x["id"] + ".json"))
+        for _im in sorted(set(re.findall(r"assets/img/tpl/[A-Za-z0-9_./-]+\.(?:webp|png|jpg|svg)", (_td / (_x["id"] + ".json")).read_text(encoding="utf-8")))):
+            if (ROOT / _im).exists(): (OUT / _im).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / _im, OUT / _im)
+        for _sfx in (".jpg", "-full.jpg"):
+            if (_td / "thumbs" / (_x["id"] + _sfx)).exists(): shutil.copy2(_td / "thumbs" / (_x["id"] + _sfx), OUT / "assets/pages/templates/thumbs" / (_x["id"] + _sfx))
+
 # مواعيد الرقية والحجز خاصة بموقع البائع فقط: لا تدخل أي حزمة عميل (لوحة/إعدادات/مساعدة/قاعدة بيانات/بيانات صفحات)
 _adm = OUT / "admin.html"; _t = _adm.read_text(encoding="utf-8")
 _t = re.sub(r"<!--RUQYA:start-->.*?<!--RUQYA:end-->\n?", "", _t, flags=re.S); _t = re.sub(r"^[ \t]*ruqya:'[^\n]*\n", "", _t, flags=re.M); _t = re.sub(r"<!--WAQS:start-->.*?<!--WAQS:end-->\n?", "", _t, flags=re.S); _t = re.sub(r"^[ \t]*waqs(?:in)?:'[^\n]*\n", "", _t, flags=re.M); _adm.write_text(_t, encoding="utf-8")
@@ -144,10 +156,11 @@ vals = {"SITE_NAME": a.name, "SITE_EN": a.name, "WA": a.wa, "YEAR": str(datetime
 fill = lambda t: re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), t)
 
 # الصفحة الرئيسية + صفحة منتج تجريبي
-(OUT / "index.html").write_text(fill((ROOT / "scripts/template/index.html").read_text(encoding="utf-8")), encoding="utf-8")
+# موقع ويب (kind=web): رئيسية محايدة بلا سلة ولا منتجات ولا نصوص تجارة، ولا صفحات متجر/حسابي/تتبّع
+(OUT / "index.html").write_text(fill((ROOT / "scripts/template" / ("index-web.html" if a.kind == "web" else "index.html")).read_text(encoding="utf-8")), encoding="utf-8")
 # صفحتا المتجر وحسابي (تُولَّدان من هيدر وفوتر الرئيسية الجاهزة فتحملان هوية الزبون)
 import subprocess, sys as _sys
-subprocess.run([_sys.executable, str(ROOT / "scripts/build-shop-pages.py"), str(OUT / "index.html"), str(OUT)], check=True)
+if a.kind != "web": subprocess.run([_sys.executable, str(ROOT / "scripts/build-shop-pages.py"), str(OUT / "index.html"), str(OUT)], check=True)
 demo = {"SLUG": "demo", "TITLE": "منتج تجريبي", "TITLE_URL": "%D9%85%D9%86%D8%AA%D8%AC%20%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A", "DESC": "وصف المنتج التجريبي — عدّله أو احذفه من لوحة التحكم.", "SUB": "المنتجات", "CAT": "المنتجات"}
 if a.kind != "web":   # موقع ويب بلا تجارة: لا صفحة منتج تجريبي
   page = (ROOT / "p/_template/index.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex" data-template>\n', "")

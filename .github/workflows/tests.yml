@@ -164,6 +164,8 @@ jobs:
       - run: NODE_PATH=$PWD/node_modules node scripts/test-web-only.js
       - name: SABYOR WEB — رحلة التاجر كاملة (صفحة ونموذج وصورة وعرض متعدد المقاسات وتحديث موقَّع وتفعيل التجارة لاحقاً)
         run: NODE_PATH=$PWD/node_modules node scripts/test-web-e2e.js
+      - name: SABYOR WEB — قالب موقع كامل (تثبيت وتعديل وحفظ ونشر ونموذج رسائل ومقاسات وبلا تجارة)
+        run: NODE_PATH=$PWD/node_modules node scripts/test-web-template.js
 
   ui:
     name: اختبار اللوحة في متصفح حقيقي
