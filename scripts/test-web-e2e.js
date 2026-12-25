@@ -115,6 +115,8 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   }
 
   /* ---- 6) إرسال النموذج: تحقق الحقول ثم الاستقبال ---- */
+  /* لوحة web تفحص حماية القاعدة عند الدخول وتسجّل «exposed» فعلاً لأن php -S لا يحجب الملف (البوابة تُغلق كما صُمّمت)؛ نحاكي هنا تطبيق حماية الخادم الحقيقية (Nginx/Apache) بتقرير «protected» */
+  { const g0 = (await api(p, "security_status", "GET")).j; ok("6 web: اللوحة سجّلت القاعدة قابلة للتنزيل على php -S وأغلقت بوابة الرسائل (السلوك المصمَّم)", g0.state === "exposed" && g0.blocking === true, g0); await api(p, "security_report", "POST", { state: "protected" }); }
   const fp = await (await browser.newContext({ viewport: { width: 420, height: 900 } })).newPage(); const freqs = []; fp.on("request", r => freqs.push(r.url()));
   await fp.goto(pageUrl); await fp.waitForTimeout(2500); await fp.evaluate(() => { const g = document.getElementById("acg-ov"); if (g) g.remove(); });   // حارس «الوصول الآلي» (anti-copy.js) يغطي الصفحة في Chromium الآلي كما في بقية الاختبارات
   await fp.click(".pb-cf button[type=submit]"); await fp.waitForTimeout(500);

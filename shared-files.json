@@ -496,7 +496,8 @@
     "assets/js/admin-aiswitch.js",
     "assets/pages/templates/web-business.json",
     "assets/pages/templates/thumbs/web-business.jpg",
-    "assets/pages/templates/thumbs/web-business-full.jpg"
+    "assets/pages/templates/thumbs/web-business-full.jpg",
+    "assets/js/admin-dataguard.js"
   ],
   "owner_only": {
     "_doc": "ما يخصّ متجر البائع (أليسوم) ولا يصل أي عميل: لا يُنسخ إلى حزم التحديث ولا يظهر في مكتبة العميل. make-template يستبعده ويُصفّي index.json (قالب s-alyssum) ويفشل لو ظهر أي أثر لهوية البائع في الحزمة.",

@@ -82,6 +82,9 @@ const tab = (p, t) => p.evaluate(t => Admin.tab(t, [...document.querySelectorAll
   ok("4 بعد إعادة تحميل اللوحة وفتح الرئيسية: التعديلات محفوظة", re.e1 && re.e3 && re.e4, re);
   const live = await (await S.H(W.base + "/?cb=" + Date.now())).text(); ok("4 الموقع الحي بعد إعادة التحميل يعرض التعديلات", /EDIT1/.test(live) && /EDIT4/.test(live));
 
+  /* php -S لا يستطيع حجب ملف القاعدة (الحماية الحقيقية Nginx/Apache)، والتنبيه سجّل «exposed» فعلاً عند الدخول وبوابة الرسائل أُغلقت كما صُمّمت: نحاكي هنا تطبيق حماية الخادم بتقرير «protected» ثم نختبر النموذج */
+  const gs = (await S.api(p, "security_status", "GET")).j; ok("5 قبل المحاكاة: بوابة الرسائل مغلقة فعلاً لأن القاعدة قابلة للتنزيل (السلوك المصمَّم)", gs.state === "exposed" && gs.blocking === true, gs);
+  await S.api(p, "security_report", "POST", { state: "protected" });
   /* 5) SEO لصفحة + نموذج الاتصال ورسالة تصل */
   await p.evaluate(() => PBAdmin.edit("about")); await p.waitForSelector("#pbx-pubb", { timeout: 30000 }); await p.waitForTimeout(1800);
   await p.evaluate(() => { const P = PBApp.E.page; P.seoTitle = "من نحن SEOT1"; P.desc = "وصف الصفحة SEOD1"; PBApp.E.dirty = true; });
@@ -103,6 +106,20 @@ const tab = (p, t) => p.evaluate(t => Admin.tab(t, [...document.querySelectorAll
   await p.evaluate(() => { window.confirm = () => true; return PBConvert.restore("home", ""); }); await p.waitForTimeout(2500);
   const rs = await (await S.H(W.base + "/?cb=" + Date.now())).text(); ok("6 استرجاع الرئيسية الأصلية يعيد الصفحة الافتراضية المحايدة", /اكتب هنا عنوان موقعك الرئيسي/.test(rs) && !/EDIT1/.test(rs));
   ok("6 بقيت صفحات القالب الأخرى بعد استرجاع الرئيسية", (await S.H(W.base + "/lp/services/")).status === 200);
+  /* 7) تنبيه حماية القاعدة في اللوحة: web + إصدار تجاري (physical) بلا تغيير في بنيتهما أو صلاحياتهما */
+  const dgCase = async (kind, port, tag) => {
+    const X = await S.build(kind, port, "", "", tag), { p: q } = await S.login(browser, X.base); await q.waitForTimeout(5000);
+    const b1 = await q.evaluate(() => { const e = document.getElementById("dg-banner"); return e ? { t: e.textContent, vis: e.getBoundingClientRect().height > 40 } : null; });
+    ok("7 " + kind + ": php -S يكشف ملف القاعدة فيظهر تنبيه الحماية بالخطر والإجراء وتعليمات Nginx", !!b1 && b1.vis && /قابلة للتنزيل/.test(b1.t) && /الخطر/.test(b1.t) && /nginx\/apply-nginx-protection\.sh/.test(b1.t) && /إعادة فحص الحماية/.test(b1.t), b1);
+    await q.screenshot({ path: path.join(SHOTS, "07-guard-" + kind + ".png") });
+    const nm = await q.evaluate(() => [...document.querySelectorAll(".nav-btn")].map(b => (b.getAttribute("onclick") || "").replace(/\s+/g, "")).filter(Boolean).length);
+    ok("7 " + kind + ": التنبيه لا يخفي القائمة ولا يعطّل اللوحة (أزرار التنقل موجودة)", nm > 5, nm);
+    await q.route("**/_data/store.db*", r => r.fulfill({ status: 404, body: "no" }));
+    await q.evaluate(() => AdminDataGuard.check(false)); await q.waitForTimeout(1500);
+    ok("7 " + kind + ": عند رفض الوصول فعلاً (404) يختفي التنبيه", await q.evaluate(() => !document.getElementById("dg-banner")));
+    return X;
+  };
+  await dgCase("web", 9250 + Math.floor(Math.random() * 40), "dgw"); await dgCase("physical", 9290 + Math.floor(Math.random() * 40), "dgp");
   ok("7 لا أخطاء JS في اللوحة طوال السيناريو", p.errs.length === 0, p.errs.slice(0, 3));
   console.log(`\n${total - fails}/${total} ناجح، ${fails} فشل — لقطات: ${SHOTS}`); await browser.close(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

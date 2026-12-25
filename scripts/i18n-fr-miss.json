@@ -3560,5 +3560,11 @@
  "جارِ إنشاء صفحة": "Création de la page",
  "جارِ تثبيت الصفحة الرئيسية…": "Installation de la page d'accueil…",
  "جارِ تثبيت الموقع…": "Installation du site…",
- "يُنشر كل ذلك مباشرة، وتستطيع تعديله بعدها بحرية.": "Tout est publié directement et vous pourrez le modifier ensuite librement."
+ "يُنشر كل ذلك مباشرة، وتستطيع تعديله بعدها بحرية.": "Tout est publié directement et vous pourrez le modifier ensuite librement.",
+ "الخطر: قد يتمكن أي شخص من تنزيل ملف القاعدة الذي يحوي الطلبات وبيانات الزبائن والرسائل.": "Risque : n'importe qui pourrait télécharger le fichier de la base, qui contient les commandes, les données clients et les messages.",
+ "الإجراء المطلوب: فعّل حماية الخادم ثم أعد الفحص. يعمل الموقع والطلبات كالمعتاد أثناء ذلك.": "Action requise : activez la protection du serveur puis relancez la vérification. Le site et les commandes continuent de fonctionner normalement pendant ce temps.",
+ "تعليمات Nginx": "Instructions Nginx",
+ "من مجلد الموقع على الخادم (بصلاحيات المدير) شغّل الأمر التالي مع تعديل المسار والنطاق، وهو يتحقق من الحماية فعلياً ويتراجع تلقائياً عند أي خطأ:": "Depuis le dossier du site sur le serveur (avec les droits administrateur), lancez la commande suivante en adaptant le chemin et le domaine ; elle vérifie réellement la protection et annule automatiquement en cas d'erreur :",
+ "أو أضف محتوى ملف الحماية المرفق داخل كتلة server للموقع ثم أعد تحميل Nginx. على Apache تُطبَّق الحماية تلقائياً.": "Ou ajoutez le contenu du fichier de protection fourni dans le bloc server du site puis rechargez Nginx. Sur Apache, la protection est appliquée automatiquement.",
+ "إخفاء حتى الدخول القادم": "Masquer jusqu'à la prochaine connexion"
 }
