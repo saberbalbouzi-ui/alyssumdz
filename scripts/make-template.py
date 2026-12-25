@@ -5,7 +5,7 @@
 
 ثم يفحص النسخة بحثاً عن أي أثر لهويتك (الاسم، النطاق، الرقم، المنتجات، المشروع…) ويفشل إن وجد.
 """
-import argparse, json, pathlib, re, shutil, struct, sys, zlib, datetime
+import os, argparse, json, pathlib, re, shutil, struct, sys, zlib, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
@@ -278,6 +278,8 @@ if a.target == "php":
     shutil.rmtree(OUT / "scripts", ignore_errors=True)          # أدوات البائع (Python) لا تلزم الزبون، وتمنع استيراد Hostinger للأرشيف
     (OUT / "scripts/setup-supabase.sh").unlink(missing_ok=True)
     shutil.copytree(ROOT / "platform/php-edition/api", OUT / "api")
+    shutil.copytree(ROOT / "platform/php-edition/nginx", OUT / "nginx")      # حماية Nginx الجاهزة (قاعدة + سكربت تطبيق تلقائي وفحص فعلي)
+    os.chmod(OUT / "nginx/apply-nginx-protection.sh", 0o755)
     # وحدة تجميع شركات التوصيل: المصدر + الربط + مخطط SQLite فقط (بلا webhook/bootstrap/README/data المستقلة)
     _sh = OUT / "api/shipping"; shutil.copytree(ROOT / "platform/php-edition/shipping/src", _sh / "src")
     for _f in ("integration.php", "schema.sqlite.sql"): shutil.copy2(ROOT / "platform/php-edition/shipping" / _f, _sh / _f)
@@ -307,11 +309,13 @@ if a.target == "php":
 النسخ الاحتياطي: انسخ مجلد الموقع كاملاً (يشمل `api/_data` الذي فيه الطلبات).
 
 ## حماية قاعدة البيانات (مهم على خادم Nginx)
-يكتب النظام ملف حماية يعمل على Apache وLiteSpeed وIIS. على **Nginx** لا يعمل، فأضف في إعداد الخادم:
+يكتب النظام ملف حماية يعمل على Apache وLiteSpeed وIIS. على **Nginx** لا يعمل، لذا تأتي الحزمة بمجلد `nginx/` جاهز:
 ```
-location ^~ /api/_data/ { deny all; return 404; }
+sudo bash nginx/apply-nginx-protection.sh --site "$(pwd)" --host نطاقك.com
 ```
-ثم افتح `https://موقعك/api/_data/store.db`: يجب أن تظهر صفحة خطأ (403 أو 404). إن نزّل الملف فأوقف الموقع فوراً وأصلح الإعداد (فيه الطلبات والرسائل وبيانات الدخول).
+يضيف الحماية إلى إعداد الموقع (بنسخة احتياطية وتراجع تلقائي عند فشل `nginx -t`)، ثم **يفحص فعلياً** طلب `/api/_data/store.db` ويؤكد 403/404. للفحص وحده: أضف `--check`.
+يدوياً: أضف داخل كتلة `server`: `include /المسار/nginx/sabyor-protect.conf;`
+صفحة نجاح التثبيت ولوحة التحكم تفحصان الحماية فعلياً؛ **لا تعتمد الموقع للإنتاج على Nginx قبل ظهور «محميّ»**، وعند اكتشاف الكشف يوقف الموقع حفظ الرسائل الجديدة تلقائياً. على استضافة مشتركة بلا وصول للخادم اطلب من المزوّد تطبيق القاعدة.
 """, encoding="utf-8")
     print("🔑 رمز التثبيت (سلّمه للمشتري فقط، لا يُحفظ في أي ملف):", code)
 

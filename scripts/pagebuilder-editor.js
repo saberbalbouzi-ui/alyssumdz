@@ -691,7 +691,7 @@ ${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type
   function ctx() { const A = (typeof Admin !== "undefined") ? Admin : {}; return { base: stBaseOf(E.page), edit: true, products: (typeof PBBind !== "undefined" ? PBBind.list() : (A.products || [])), wa: (typeof SITE_CFG !== "undefined" && SITE_CFG.waNumber) || "", meta: { tabs: A.collections || [], cats: A.categories || {} }, sl: E.sl }; }
   function renderCanvas() {
     if (!fdoc || !root || !E.page) return;
-    if (FREE_ONLY && !E.page.sections.length) E.page.sections.push(TPLS.canvas.f());      // صفحة فارغة ⟵ قماش حر واحد
+    if (FREE_ONLY && !E.page.sections.length) { const cv0 = TPLS.canvas.f(); cv0.set.auto = true; E.page.sections.push(cv0); }      // صفحة فارغة ⟵ قماش حر واحد للعمل عليه، معلَّم auto: يُسقَط تلقائياً إن بقي فارغاً حين توجد أقسام أخرى
     const r = PB.renderSections(E.page, ctx());
     const sc = fdoc.scrollingElement ? fdoc.scrollingElement.scrollTop : 0, stg = $("pbx-stage"), stTop = stg ? stg.scrollTop : 0;      // الصفحة لا تتحرك أبداً بسبب إعادة الرسم: يُثبَّت موضع التمرير قبلها وبعدها (الصور المحمَّلة تغيّر الارتفاع لحظياً)
     if (!fdoc.getElementById("pbcairo") && PB.cairoFace) { const s = fdoc.createElement("style"); s.id = "pbcairo"; s.textContent = PB.cairoFace(new URL("./", location.href).href); fdoc.head.appendChild(s); }      // نفس ملف خط Cairo المحلي الذي تستعمله الصفحة المنشورة: نفس المقاسات وبالتالي نفس التفاف الأسطر
@@ -1205,8 +1205,15 @@ ${P.origin ? "" : `<div class="pbx-f"><label style="font-weight:800"><input type
   function autoTextH(P) {
     let n = 0; (P.sections || []).forEach(sec => (sec.free || []).forEach(w => { if (w && ["text", "heading"].includes(w.type) && w.set && w.set.hauto === false && !w.set.hfix) { delete w.set.hauto; n++; } })); return n;
   }
+  /* القسم الحر الذي أنشأه المحرر تلقائياً (set.auto) يُحذف إذا بقي فارغاً (بلا عناصر حرة ولا عناصر أعمدة وبارتفاعه الافتراضي) وكان في الصفحة قسم آخر: لا يُنشر فراغ أبيض. لا يمسّ قسماً أضافه المستخدم ولا يحذف الصفحة كلها. */
+  function dropAutoEmpty(P) {
+    if (!P || P.ad || !Array.isArray(P.sections)) return 0;
+    const emptyAuto = sc => sc && sc.set && sc.set.auto === true && sc.set.kind === "canvas" && !(sc.free && sc.free.length) && !(sc.cols || []).some(c => (c.widgets || []).length) && ((sc.set.mh || {}).d === 520);
+    if (!P.sections.some(sc => !emptyAuto(sc))) return 0;
+    const n = P.sections.length; P.sections = P.sections.filter(sc => !emptyAuto(sc)); return n - P.sections.length;
+  }
   function cleanStrayAll(P) {
-    let n = fixGroupZ(P) + healFs(P) + autoTextH(P); (P.sections || []).forEach(sec => { if (sec.set.kind !== "canvas" || !sec.set.scaled) return; const ws = sec.free || [], ks = ["fx", "fy", "fwd", "fh"];
+    let n = dropAutoEmpty(P) + fixGroupZ(P) + healFs(P) + autoTextH(P); (P.sections || []).forEach(sec => { if (sec.set.kind !== "canvas" || !sec.set.scaled) return; const ws = sec.free || [], ks = ["fx", "fy", "fwd", "fh"];
       ["t", "m"].forEach(d2 => { if ((d2 === "m" && sec.set.scaledM) || (d2 === "t" && sec.set.scaledT)) return; const has = w => ks.some(k => w.set[k] && typeof w.set[k] === "object" && w.set[k][d2] !== undefined), c = ws.filter(has).length; if (c > 0 && c < ws.length) { ws.filter(has).forEach(w => ks.forEach(k => { if (w.set[k] && typeof w.set[k] === "object") delete w.set[k][d2]; })); n += c; } }); });
     return n;
   }
@@ -2844,7 +2851,7 @@ ${ck("clamp", "إعادة العناصر الخارجة عن حدود قسمها
   }
 
   /* ───────────────── عمليات على النموذج ───────────────── */
-  function afterEdit(sel) { E.covered = null; if (sel !== undefined) { E.sel = sel; if (sel) E.last = sel; E.multi = []; } commitHist(); renderCanvas(); renderInspector(); renderLeft(); pimgRefresh(); }
+  function afterEdit(sel) { E.covered = null; try { dropAutoEmpty(E.page); } catch (x) { } if (sel !== undefined) { E.sel = sel; if (sel) E.last = sel; E.multi = []; } commitHist(); renderCanvas(); renderInspector(); renderLeft(); pimgRefresh(); }
   function move(d) {
     const inf = selInfo(); if (!inf) return; const j = inf.idx + d;
     if (inf.kind === "widget" && inf.free) { zMove(d < 0 ? "up" : "down"); return; }
@@ -4548,7 +4555,7 @@ ${this.quickImg(this.q.cover)}
     $("np-name").focus(); $("np-name").select();
   },
   mkPage(t) {
-    const p = PB.newPage(t, ""); p.slug = ""; PBApp.E.slugTouched = false; if (PBApp.FREE_ONLY) { const cv = PB.TPLS.canvas.f(); cv.set.mh = { d: 3600, t: 3600, m: 3600 }; p.sections = [cv]; }      // صفحة طويلة بقسم واحد بلا فواصل؛ تُقصّ عند النهاية بزر الفأرة الأيمن ← قصّ الصفحة
+    const p = PB.newPage(t, ""); p.slug = ""; PBApp.E.slugTouched = false; if (PBApp.FREE_ONLY) p.sections = [];      // صفحة جديدة بلا أي قسم يُنشأ تلقائياً: يعرض المحرر قماشاً حراً للعمل عليه (يُعلَّم auto) ويُسقطه تلقائياً عند أول قسم/نشر إن بقي فارغاً (dropAutoEmpty). القماش الحر نفسه يبقى متاحاً بزر «إضافة قسم جديد»
     p.slug = (t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")) || "page-" + Date.now().toString(36).slice(-4);
     PBApp.open(p, "", true);
   },

@@ -133,6 +133,19 @@ jobs:
       - name: run-web-kind.sh (يحتاج root لـrunuser؛ مجموعة PostgreSQL جديدة لكل سيناريو)
         run: sudo bash platform/supabase/tenancy-test/run-web-kind.sh
 
+  web-servers:
+    # SABYOR WEB: حماية قاعدة البيانات على خادمين حقيقيين (Apache mod_php وNginx+php-fpm): اختبارات سلبية لمنع تنزيل store.db، وتطبيق قاعدة Nginx تلقائياً وفحصها فعلياً. وظيفة مستقلة.
+    name: SABYOR WEB — Apache وNginx حقيقيان (حماية القاعدة)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: تثبيت الخوادم
+        run: sudo apt-get update && sudo apt-get install -y nginx apache2 libapache2-mod-php8.3 php8.3-fpm php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-curl php8.3-zip
+      - name: test-web-servers.sh (يحتاج root)
+        run: sudo bash scripts/test-web-servers.sh
+
   web-only:
     # SABYOR WEB (TASK 01/02): موقع بلا تجارة يُقلع بلا أي طلب تجارة، والمتجر القائم ما زال يعمل. وظيفة مستقلة عمداً: وظيفة ui تطول وقد تتعلق عند test-hand فلا تصل إلى ما بعده.
     name: SABYOR WEB — موقع بلا تجارة في متصفح حقيقي

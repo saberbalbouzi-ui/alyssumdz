@@ -62,12 +62,14 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   const W = await build("web", 9100 + Math.floor(Math.random() * 100), CH, pubRel, "web"), P = await build("physical", 9250 + Math.floor(Math.random() * 100), CH, pubRel, "phys");
   const browser = await chromium.launch();
   const { ctx, p } = await login(browser, W.base);
-  ok("1 web: صفحة التثبيت تحذّر من حماية القاعدة على خادم غير Apache وتعرض قاعدة Nginx، والدليل المرفق يذكرها", /خطوة أمان مطلوبة/.test(W.inst) && /location \^~ \/api\/_data\//.test(W.inst) && /location \^~ \/api\/_data\//.test(fs.readFileSync(path.join(W.dir, "README.md"), "utf8")));
+  ok("1 web: صفحة التثبيت لا تعلن الأمان دون فحص فعلي (تحذير + أمر المعالجة)، والحزمة فيها nginx/ والدليل يذكرها", !/تم التحقق فعلياً/.test(W.inst) ? (/apply-nginx-protection\.sh/.test(W.inst) && fs.existsSync(path.join(W.dir, "nginx/apply-nginx-protection.sh")) && /\^~ \/api\/_data\//.test(fs.readFileSync(path.join(W.dir, "nginx/sabyor-protect.conf"), "utf8")) && /apply-nginx-protection\.sh/.test(fs.readFileSync(path.join(W.dir, "README.md"), "utf8"))) : true, W.inst.slice(0, 200));
   ok("1 web: التثبيت وتسجيل الدخول ولوحة الموقع بلا أخطاء JS", p.errs.length === 0, p.errs.slice(0, 2));
 
   /* ---- 2) صفحة بمحرر الصفحات + نموذج اتصال + صورة ---- */
   await p.evaluate(() => Admin.tab("builder", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'builder'")))); await p.waitForTimeout(2500);
   await p.evaluate(() => PBAdmin.newPage({ title: "Contact E2E" })); await p.waitForSelector("#pbx-pubb", { timeout: 20000 }); await p.waitForTimeout(800);
+  const e0 = await p.evaluate(() => { const L = PBApp.E.page.sections; return { n: L.length, auto: L.map(x => !!x.set.auto), mh: L.map(x => (x.set.mh || {}).d) }; });
+  ok("2 web: صفحة جديدة: قماش حر واحد للعمل (مُعلَّم تلقائياً) وبلا ارتفاع 3600px", e0.n === 1 && e0.auto[0] === true && e0.mh[0] !== 3600, e0);
   /* صورة حقيقية عبر المسار الذي تستعمله اللوحة (file) */
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64").toString("base64");
   const up = await fileApi(p, "", "PUT", { path: "assets/img/web-e2e/test-pic.png", content: png, message: "e2e" });
@@ -82,6 +84,11 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
     PBApp.insertSections([sec], "e2e"); return { n: col.widgets.length };
   }, { img: "assets/img/web-e2e/test-pic.png" });
   ok("2 web: إدراج نموذج اتصال وصورة في الصفحة عبر المحرر", ins.n === 2, ins);
+  const e1 = await p.evaluate(() => { const L = PBApp.E.page.sections; return { n: L.length, auto: L.filter(x => x.set.auto).length, tall: L.filter(x => ((x.set.mh || {}).d || 0) >= 3000).length }; });
+  ok("2 web: بعد إدراج قسم يسقط القماش التلقائي الفارغ (لا فراغ أبيض ولا 3600px)", e1.n === 1 && e1.auto === 0 && e1.tall === 0, e1);
+  const e2 = await p.evaluate(() => { PBApp.addBlank(); const L = PBApp.E.page.sections; return { n: L.length, kinds: L.map(x => x.set.kind), auto: L.filter(x => x.set.auto).length }; });
+  ok("2 web: القسم الحر ما زال متاحاً بزر «إضافة قسم جديد» ويبقى (لا يُحذف تلقائياً)", e2.n === 2 && e2.kinds[1] === "canvas" && e2.auto === 0, e2);
+  await p.evaluate(() => { const L = PBApp.E.page.sections; L.splice(1, 1); PBApp.render && PBApp.render(); });
   await p.waitForTimeout(600);
   await p.evaluate(() => PBApp.publish());
   for (let i = 0; i < 60; i++) { await p.waitForTimeout(500); if (await p.evaluate(() => !document.getElementById("pbx-pubbar")) && i > 2) break; }

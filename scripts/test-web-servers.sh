@@ -19,7 +19,7 @@ M=/usr/lib/apache2/modules
 cat > "$T/nginx.conf" <<E
 user www-data; pid $T/nginx.pid; error_log $T/nginx-err.log; worker_processes 1; events{}
 http{ access_log off; include /etc/nginx/mime.types; client_max_body_size 20m;
- server{ listen 18091; root $W/nx; index index.html index.php;
+ server{ listen 18091; server_name nx.test; root $W/nx; index index.html index.php;
    location ~ \.php\$ { include /etc/nginx/fastcgi.conf; fastcgi_pass unix:/run/php/php8.3-fpm.sock; } }
  server{ listen 18093; root $W/nx2; index index.html index.php;
    location ^~ /api/_data/ { deny all; return 404; }
@@ -50,22 +50,46 @@ DirectoryIndex index.html index.php
   Require all granted
 </Directory>
 E
-nginx -c "$T/nginx.conf" 2>&1 | tail -1; (set +u; . /etc/apache2/envvars; apache2 -f "$T/apache.conf" 2>(. /etc/apache2/envvars; apache2 -f "$T/apache.conf" 2>&1 | tail -1)1 | tail -1); sleep 2
+nginx -c "$T/nginx.conf" 2>&1 | tail -1; (set +u; . /etc/apache2/envvars; apache2 -f "$T/apache.conf" 2>&1 | tail -1); sleep 2
 PW="Test-Pass-12345"; H='X-Requested-With: XMLHttpRequest'
+# ملاحظة: لا شيء هنا يعدّل نجاح/فشل بحسب البيئة؛ كل فحص سلبي يثبت أن store.db لا يُنزَّل (أو أنه يُنزَّل فعلاً فيُغلق الموقع).
 for spec in "nginx:18091" "apache:18092" "nginx+rule:18093"; do
   N=${spec%%:*}; B=http://127.0.0.1:${spec##*:}
   I=$(curl -s -m 40 -X POST "$B/install.php" -d "code=$CODE&pw=$PW&pw2=$PW&name=Mysite&wa=213000000000")
   ok "$N: التثبيت ينجح" $(echo "$I" | grep -q "تم التثبيت" && echo 1 || echo 0) "install"
-  case "$N" in apache) echo "$I" | grep -q "خطوة أمان" && ok "$N: لا تحذير أمان على Apache" 0 "warned" || ok "$N: لا تحذير أمان على Apache" 1 "";; *) ok "$N: صفحة التثبيت تحذّر وتعرض قاعدة Nginx" $(echo "$I" | grep -q "خطوة أمان" && echo 1 || echo 0) "no-warn";; esac
-  ok "$N: حفظ رسالة النموذج (form_submit)" $(curl -s -m 20 -X POST "$B/api/index.php?r=form_submit" -H "$H" -H "Content-Type: application/json" -d "{\"subject\":\"$N\",\"page\":\"https://x.test/\",\"fields\":[[\"الاسم\",\"اختبار $N\"]]}" | grep -q '"ok":true' && echo 1 || echo 0) "submit"
-  curl -s -m 15 -c "$T/ck-$N" -X POST "$B/api/index.php?r=login" -H "$H" -H "Content-Type: application/json" -d "{\"password\":\"$PW\"}" >/dev/null
-  ok "$N: المدير يقرأ الرسالة المحفوظة" $(curl -s -m 15 -b "$T/ck-$N" "$B/api/index.php?r=form_messages" -H "$H" | grep -q "اختبار $N" && echo 1 || echo 0) "read"
-  ok "$N: قراءة الرسائل بلا جلسة مرفوضة (401)" $([ "$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/index.php?r=form_messages" -H "$H")" = 401 ] && echo 1 || echo 0) "anon"
-  ok "$N: مسار الطلبات التجارية محجوب (403 commerce_disabled)" $(curl -s -m 15 -X POST "$B/api/index.php?r=order" -H "$H" -H "Content-Type: application/json" -d '{"order":{}}' | grep -q commerce_disabled && echo 1 || echo 0) "commerce"
-  CODE_DB=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/_data/store.db")
   case "$N" in
-    nginx) ok "$N بلا قاعدة حماية: قاعدة البيانات قابلة للتنزيل (200) — الخطر الموثَّق الذي يحذّر منه المثبّت" $([ "$CODE_DB" = 200 ] && echo 1 || echo 0) "$CODE_DB";;
-    *) ok "$N: قاعدة البيانات محجوبة (403/404)" $([ "$CODE_DB" = 403 ] || [ "$CODE_DB" = 404 ] && echo 1 || echo 0) "$CODE_DB";;
+    nginx) ok "$N بلا قاعدة: صفحة التثبيت تعلن الكشف الفعلي وتعرض أمر المعالجة" $(echo "$I" | grep -q "قابلة للتنزيل" && echo "$I" | grep -q "apply-nginx-protection.sh" && echo 1 || echo 0) "no-warn";;
+    *) ok "$N: صفحة التثبيت تؤكد «محميّة» فعلياً ولا تحذير" $(echo "$I" | grep -q "تم التحقق فعلياً" && ! echo "$I" | grep -q "قابلة للتنزيل" && echo 1 || echo 0) "prot-msg";;
+  esac
+  curl -s -m 15 -c "$T/ck-$N" -X POST "$B/api/index.php?r=login" -H "$H" -H "Content-Type: application/json" -d "{\"password\":\"$PW\"}" >/dev/null
+  CODE_DB=$(curl -s -m 15 -o "$T/db-$N.bin" -w '%{http_code}' "$B/api/_data/store.db")
+  GS=$(curl -s -m 25 -b "$T/ck-$N" "$B/api/index.php?r=security_status&fresh=1" -H "$H")
+  FS() { curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST "$B/api/index.php?r=form_submit" -H "$H" -H "Content-Type: application/json" -d "{\"subject\":\"$N\",\"page\":\"https://x.test/\",\"fields\":[[\"الاسم\",\"اختبار $N\"]]}"; }
+  case "$N" in
+    nginx)
+      ok "$N بلا قاعدة: store.db يُنزَّل فعلاً (200 وبرأس SQLite) — الخطر الموثَّق" $([ "$CODE_DB" = 200 ] && head -c 15 "$T/db-$N.bin" | grep -q "SQLite format 3" && echo 1 || echo 0) "$CODE_DB"
+      ok "$N: security_status = exposed ويحجب" $(echo "$GS" | grep -q '"state":"exposed"' && echo "$GS" | grep -q '"blocking":true' && echo 1 || echo 0) "$GS"
+      ok "$N: form_submit يُغلق بأمان (503 storage_unprotected) ولا يحفظ" $([ "$(FS)" = 503 ] && echo 1 || echo 0) "fs"
+      # التطبيق التلقائي ثم الفحص الفعلي
+      SABYOR_SNIPPET="$T/sabyor-protect.conf" SABYOR_NGINX_ARGS="-c $T/nginx.conf" bash "$W/nx/nginx/apply-nginx-protection.sh" --site "$W/nx" --host nx.test --conf "$T/nginx.conf" --url http://127.0.0.1:18091 > "$T/apply.log" 2>&1; RC=$?
+      ok "$N: apply-nginx-protection.sh ينجح ويثبت الحماية بالفحص الفعلي" $([ $RC = 0 ] && grep -q "الموقع محميّ" "$T/apply.log" && echo 1 || echo 0) "rc=$RC $(tail -2 "$T/apply.log" | tr '\n' ' ')"
+      SABYOR_SNIPPET="$T/sabyor-protect.conf" SABYOR_NGINX_ARGS="-c $T/nginx.conf" bash "$W/nx/nginx/apply-nginx-protection.sh" --site "$W/nx" --host nx.test --conf "$T/nginx.conf" --url http://127.0.0.1:18091 > "$T/apply2.log" 2>&1
+      ok "$N: التطبيق الثاني idempotent (لا include مكرر)" $([ "$(grep -c 'sabyor-protect.conf' "$T/nginx.conf")" = 1 ] && echo 1 || echo 0) "dup"
+      CODE_DB=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/_data/store.db"); ok "$N بعد التطبيق: store.db محجوب (403/404)" $([ "$CODE_DB" = 403 ] || [ "$CODE_DB" = 404 ] && echo 1 || echo 0) "$CODE_DB"
+      GS=$(curl -s -m 25 -b "$T/ck-$N" "$B/api/index.php?r=security_status&fresh=1" -H "$H")
+      ok "$N بعد التطبيق: security_status = protected ولا حجب" $(echo "$GS" | grep -q '"state":"protected"' && echo "$GS" | grep -q '"blocking":false' && echo 1 || echo 0) "$GS"
+      ok "$N بعد التطبيق: form_submit يعمل ثانية (200)" $([ "$(FS)" = 200 ] && echo 1 || echo 0) "fs2"
+      # مسارات حساسة أخرى (سلبية)
+      for u in "api/config.php.bak" "api/_data/.htaccess" "api/shipping/data/geo.json" "api/_data/store.db-wal"; do c=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$B/$u"); ok "$N بعد التطبيق: /$u غير متاح (403/404)" $([ "$c" = 403 ] || [ "$c" = 404 ] && echo 1 || echo 0) "$c"; done;;
+    *)
+      ok "$N: store.db غير قابل للتنزيل (403/404)" $([ "$CODE_DB" = 403 ] || [ "$CODE_DB" = 404 ] && echo 1 || echo 0) "$CODE_DB"
+      ok "$N: لا يتسرّب رأس SQLite في الجسم" $(! head -c 15 "$T/db-$N.bin" | grep -q "SQLite format 3" && echo 1 || echo 0) "leak"
+      ok "$N: security_status = protected" $(echo "$GS" | grep -q '"state":"protected"' && echo 1 || echo 0) "$GS"
+      ok "$N: form_submit يعمل (200)" $([ "$(FS)" = 200 ] && echo 1 || echo 0) "fs"
+      ok "$N: المدير يقرأ الرسالة المحفوظة" $(curl -s -m 15 -b "$T/ck-$N" "$B/api/index.php?r=form_messages" -H "$H" | grep -q "اختبار $N" && echo 1 || echo 0) "read"
+      ok "$N: قراءة الرسائل بلا جلسة مرفوضة (401)" $([ "$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/index.php?r=form_messages" -H "$H")" = 401 ] && echo 1 || echo 0) "anon"
+      ok "$N: security_status بلا جلسة مرفوض (401)" $([ "$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/index.php?r=security_status" -H "$H")" = 401 ] && echo 1 || echo 0) "anon2"
+      ok "$N: مسار الطلبات التجارية محجوب (403 commerce_disabled)" $(curl -s -m 15 -X POST "$B/api/index.php?r=order" -H "$H" -H "Content-Type: application/json" -d '{"order":{}}' | grep -q commerce_disabled && echo 1 || echo 0) "commerce";;
   esac
 done
 echo; echo "$PASS نجح، $FAIL فشل"; [ "$FAIL" = 0 ]

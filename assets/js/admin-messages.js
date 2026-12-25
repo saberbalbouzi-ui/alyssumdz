@@ -6,16 +6,29 @@ const AdminMessages = (() => {
   const FR = () => document.documentElement.lang === "fr";
   const T = s => { try { return FR() && typeof AdminI18n !== "undefined" ? AdminI18n.t(String(s)) : String(s); } catch (e) { return String(s); } };
   const toast = m => { try { if (typeof window.toast === "function") window.toast(m); else if (typeof Admin !== "undefined" && Admin.toast) Admin.toast(m); } catch (e) { } };
-  const S = { rows: [], unread: 0, f: "all", q: "", loaded: false, busy: false, err: "", nt: { on: false, email: "" }, ntMsg: "" };
+  const S = { rows: [], unread: 0, f: "all", q: "", loaded: false, busy: false, err: "", nt: { on: false, email: "" }, ntMsg: "", guard: null };
   const on = () => typeof API !== "undefined" && API.php && API.php.on();
   const fmt = iso => { try { return new Date(iso).toLocaleString(FR() ? "fr-FR" : "ar-DZ", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return String(iso); } };
   const pageName = u => { try { const x = new URL(u); return x.pathname + x.search; } catch (e) { return String(u || ""); } };
+  /* فحص حماية قاعدة البيانات من المتصفح (المسار الحقيقي للزائر عبر أي وسيط) ثم إبلاغ الخادم؛ يرجع الخادم نتيجة فحصه أيضاً */
+  async function guardCheck(fresh) {
+    if (!on()) return;
+    let st = null;
+    try {
+      const r = await fetch(new URL(API.php.url("x").split("?")[0].replace(/index\.php$/, "") + "_data/store.db", location.href).href + "?_=" + Date.now(), { headers: { Range: "bytes=0-15" }, cache: "no-store", credentials: "omit" });
+      let head = ""; if (r.status === 200 || r.status === 206) { const rd = r.body && r.body.getReader ? r.body.getReader() : null; if (rd) { const c = await rd.read(); rd.cancel(); head = String.fromCharCode.apply(null, Array.from((c.value || new Uint8Array()).slice(0, 15))); } else head = (await r.text()).slice(0, 15); }
+      st = head === "SQLite format 3" ? "exposed" : (r.status >= 200 && r.status < 500 ? "protected" : null);
+    } catch (e) { st = null; }
+    if (st) await post("security_report", { state: st });
+    const j = await API.php.get("security_status" + (fresh ? "&fresh=1" : ""));
+    S.guard = j && j.ok ? j : null; draw();
+  }
   async function load() {
     if (!on()) { S.loaded = true; draw(); return; }
     S.busy = true; S.err = ""; draw();
     const [j, nt] = await Promise.all([API.php.get("form_messages"), API.php.get("form_notify")]);
     if (nt && nt.ok) S.nt = { on: !!nt.on, email: nt.email || "" };
-    S.busy = false; S.loaded = true;
+    S.busy = false; S.loaded = true; guardCheck(false);
     if (!j || !j.ok) { S.err = T("تعذّر تحميل الرسائل"); } else { S.rows = j.messages || []; S.unread = j.unread || 0; }
     draw();
   }
@@ -49,6 +62,7 @@ const AdminMessages = (() => {
     const rows = shown();
     host.innerHTML = css + '<div class="card"><h3>' + esc(T("الرسائل")) + (S.unread ? ' <span class="msg-dot" style="display:inline-block"></span> ' + esc(S.unread) : "") + "</h3><p>" + esc(T("رسائل نماذج الاتصال التي وجهتها إلى «رسائل الموقع». تُحفظ في موقعك فقط.")) + "</p>" +
       '<div class="msg-bar"><input id="msg-q" type="search" placeholder="' + esc(T("بحث في الرسائل")) + '" value="' + esc(S.q) + '"><button class="btn ' + (S.f === "all" ? "" : "sec") + '" type="button" data-f="all">' + esc(T("الكل")) + '</button><button class="btn ' + (S.f === "unread" ? "" : "gray") + '" type="button" data-f="unread">' + esc(T("غير المقروءة")) + '</button>' + (S.unread ? '<button class="btn gray" type="button" data-a="allread">' + esc(T("وسم الكل كمقروء")) + "</button>" : "") + "</div></div>" +
+      (S.guard && S.guard.state !== "protected" ? '<div class="card" style="border:2px solid var(--g-bad,#c0392b)"><h3>' + esc(S.guard.state === "exposed" ? T("قاعدة بيانات موقعك قابلة للتنزيل من الإنترنت") : T("تعذّر التحقق من حماية قاعدة البيانات")) + "</h3><p>" + esc(T("لا تستقبل رسائل أو طلبات حقيقية قبل الإصلاح. يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الكشف مؤكداً.")) + " " + esc(T("أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص:")) + '</p><pre dir="ltr" style="white-space:pre-wrap;word-break:break-all;font-size:.8rem">' + esc(S.guard.rule || "") + '</pre><button class="btn" type="button" data-a="guard">' + esc(T("إعادة فحص الحماية")) + "</button></div>" : "") +
       '<div class="card msg-nt"><h3>' + esc(T("إشعار بريدي")) + "</h3><p>" + esc(T("أرسل لي بريداً عند وصول رسالة جديدة من نموذج الاتصال.")) + '</p><label class="msg-nt-r"><input id="msg-nt-on" type="checkbox"' + (S.nt.on ? " checked" : "") + "> " + esc(T("تفعيل الإشعار")) + '</label><div class="msg-bar"><input id="msg-nt-email" type="email" dir="ltr" placeholder="name@example.com" value="' + esc(S.nt.email) + '"><button class="btn" type="button" data-a="ntsave">' + esc(T("حفظ")) + '</button><button class="btn gray" type="button" data-a="nttest">' + esc(T("حفظ وإرسال رسالة تجريبية")) + "</button></div>" + (S.ntMsg ? "<small>" + esc(S.ntMsg) + "</small>" : "") + "</div>" +
       (S.err ? '<div class="card">' + esc(S.err) + "</div>" : S.busy && !S.loaded ? '<div class="card">' + esc(T("جارٍ التحميل…")) + "</div>" : rows.length ? rows.map(card).join("") : '<div class="card">' + esc(S.rows.length ? T("لا نتائج") : T("لا رسائل بعد")) + "</div>");
     const q = $("msg-q"); if (q) q.oninput = () => { S.q = q.value; const pos = q.selectionStart; draw(); const n = $("msg-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } };
@@ -57,6 +71,7 @@ const AdminMessages = (() => {
       const a = b.dataset.a, id = +b.dataset.id;
       if (a === "toggle") act({ id, read: b.dataset.r === "1" });
       else if (a === "allread") act({ all_read: true });
+      else if (a === "guard") guardCheck(true);
       else if (a === "ntsave") saveNotify(false);
       else if (a === "nttest") saveNotify(true);
       else if (a === "del") { const ok = typeof Admin !== "undefined" && Admin.askConfirm ? await Admin.askConfirm(T("حذف هذه الرسالة نهائياً؟")) : confirm(T("حذف هذه الرسالة نهائياً؟")); if (ok) act({ id, delete: true }); }

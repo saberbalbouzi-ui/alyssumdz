@@ -3539,5 +3539,12 @@
  "تعذّر إرسال الرسالة التجريبية من خادم موقعك. اطلب من مزوّد الاستضافة تفعيل إرسال البريد.": "Impossible d'envoyer le message de test depuis le serveur de votre site. Demandez à votre hébergeur d'activer l'envoi d'e-mails.",
  "أرسل لي بريداً عند وصول رسالة جديدة من نموذج الاتصال": "Envoyez-moi un e-mail à chaque nouveau message du formulaire de contact",
  "أُرسلت رسالة تجريبية إلى بريدك. إن لم تصلك خلال دقائق فتحقق من مجلد الرسائل غير المرغوبة": "Un message de test a été envoyé à votre adresse. S'il n'arrive pas dans quelques minutes, vérifiez le dossier des courriers indésirables",
- "تعذّر إرسال الرسالة التجريبية من خادم موقعك. اطلب من مزوّد الاستضافة تفعيل إرسال البريد": "Impossible d'envoyer le message de test depuis le serveur de votre site. Demandez à votre hébergeur d'activer l'envoi d'e-mails"
+ "تعذّر إرسال الرسالة التجريبية من خادم موقعك. اطلب من مزوّد الاستضافة تفعيل إرسال البريد": "Impossible d'envoyer le message de test depuis le serveur de votre site. Demandez à votre hébergeur d'activer l'envoi d'e-mails",
+ "قاعدة بيانات موقعك قابلة للتنزيل من الإنترنت": "La base de données de votre site peut être téléchargée depuis Internet",
+ "تعذّر التحقق من حماية قاعدة البيانات": "Impossible de vérifier la protection de la base de données",
+ "إعادة فحص الحماية": "Relancer la vérification de la protection",
+ "لا تستقبل رسائل أو طلبات حقيقية قبل الإصلاح. يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الكشف مؤكداً.": "Ne recevez ni messages ni commandes réels avant la correction. Le site cesse d'enregistrer les nouveaux messages tant que l'exposition est confirmée.",
+ "أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص:": "Ajoutez cette règle dans la configuration du serveur ou demandez-le à votre hébergeur, puis relancez la vérification :",
+ "لا تستقبل رسائل أو طلبات حقيقية قبل الإصلاح. يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الكشف مؤكداً": "Ne recevez ni messages ni commandes réels avant la correction. Le site cesse d'enregistrer les nouveaux messages tant que l'exposition est confirmée",
+ "أضف هذه القاعدة في إعداد الخادم أو اطلب ذلك من مزوّد الاستضافة ثم أعد الفحص": "Ajoutez cette règle dans la configuration du serveur ou demandez-le à votre hébergeur, puis relancez la vérification"
 }

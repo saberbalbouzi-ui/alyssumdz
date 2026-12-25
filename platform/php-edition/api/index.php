@@ -161,6 +161,53 @@ function rateLimit(string $key, int $max, int $win): void {
 function clientIp(): string { return preg_replace('/[^0-9a-f:.]/i', '', $_SERVER['REMOTE_ADDR'] ?? 'x'); }
 function cut(mixed $v, int $n): string { return mb_substr(trim((string)$v), 0, $n); }
 function iso(int $t): string { return gmdate('Y-m-d\\TH:i:s\\Z', $t); }
+/* ── حارس قاعدة البيانات: فحص فعلي بأن api/_data/store.db غير قابل للتنزيل عبر الويب ──
+   Apache/LiteSpeed/IIS تحجبه ملفات .htaccess/web.config التي يكتبها النظام؛ Nginx لا يقرؤها فيلزم قاعدة في إعداد الخادم (nginx/sabyor-protect.conf + apply-nginx-protection.sh).
+   النتيجة: 'exposed' (حمّلنا ملف SQLite فعلاً) | 'protected' (رُفض أو لم يُرجَع ملف قاعدة) | 'unknown' (تعذّر الفحص: لا يُعدّ آمناً). تُخزَّن في admin_kv.data_guard؛
+   وعند 'exposed' يرفض form_submit حفظ رسائل جديدة (إغلاق آمن) حتى يُثبَت الإصلاح. لا يمسّ مسار الطلبات القائمة. */
+function dataGuardEval(int $status, string $body): string {
+    if (($status === 200 || $status === 206) && strncmp($body, "SQLite format 3\0", 16) === 0) return 'exposed';
+    if (in_array($status, [200, 206, 401, 403, 404, 405, 410], true)) return 'protected';
+    return 'unknown';
+}
+function dataGuardFetch(string $url, string $hostHdr = ''): array {
+    $hdr = ['Range: bytes=0-15', 'Cache-Control: no-cache', 'Accept: */*'];
+    if ($hostHdr !== '') $hdr[] = 'Host: ' . $hostHdr;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'data-guard/1', CURLOPT_RANGE => '0-15']);
+        $body = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
+        return [$code, is_string($body) ? $body : ''];
+    }
+    $ctx = stream_context_create(['http' => ['method' => 'GET', 'header' => implode("\r\n", $hdr), 'timeout' => 4, 'ignore_errors' => true, 'follow_location' => 0, 'user_agent' => 'data-guard/1']]);
+    $body = @file_get_contents($url, false, $ctx, 0, 16); $code = 0;
+    foreach (($http_response_header ?? []) as $h) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) $code = (int)$m[1];
+    return [$code, is_string($body) ? $body : ''];
+}
+function dataGuardProbe(): string {
+    global $https;
+    db();                                   // يضمن وجود store.db قبل الفحص
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); if (!preg_match('/^[a-z0-9.\-]+(:[0-9]{1,5})?$/', $host)) return 'unknown';
+    $base = rtrim(str_replace('\\', '/', dirname(dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/api/index.php')))), '/'); if ($base === '.' || $base === '/') $base = '';
+    $path = $base . '/api/_data/store.db';
+    [$c, $b] = dataGuardFetch(($https ? 'https' : 'http') . '://' . $host . $path);
+    $r = dataGuardEval($c, $b);
+    if ($r === 'unknown') {                  // العودة للحلقة المحلية (مضيف لا يصل لنفسه عبر اسمه العام)
+        $port = !$https ? (int)($_SERVER['SERVER_PORT'] ?? 80) : 80; [$c2, $b2] = dataGuardFetch('http://127.0.0.1:' . $port . $path, $host);
+        $r2 = dataGuardEval($c2, $b2); if ($r2 !== 'unknown') $r = $r2;
+    }
+    return $r;
+}
+function dataGuardServer(): string {
+    $s = strtolower((string)($_SERVER['SERVER_SOFTWARE'] ?? ''));
+    return str_contains($s, 'litespeed') ? 'litespeed' : (str_contains($s, 'apache') ? 'apache' : (str_contains($s, 'nginx') ? 'nginx' : (str_contains($s, 'microsoft-iis') ? 'iis' : 'other')));
+}
+function dataGuardCheck(bool $force = false, int $ttl = 3600): array {
+    $c = kvGet('data_guard');
+    if (!$force && is_array($c) && isset($c['state'], $c['at']) && time() - (int)$c['at'] < $ttl) return $c;
+    $c = ['state' => dataGuardProbe(), 'at' => time(), 'by' => 'server']; kvSet('data_guard', $c); return $c;
+}
+const DATA_GUARD_RULE = "location ^~ /api/_data/ { deny all; return 404; }\nlocation ^~ /api/shipping/data/ { deny all; return 404; }\nlocation ~* ^/api/(.*/)?(config\\.php|update-config\\.php|update-key\\.pem)$ { deny all; return 404; }\nlocation ~* ^/api/.*\\.(db|sqlite|sqlite3|db-wal|db-shm|json|bak|key|pem|lock|log)$ { deny all; return 404; }";
 /* إشعار بريدي عند وصول رسالة نموذج (v: form_notify في admin_kv = {on, email}). يستعمل mail() المتاح في الاستضافات العادية، ولا يُفشل الإرسال إن تعذّر البريد. الحدّ: 20 بريداً/ساعة للموقع كله. */
 function mailHeaderSafe(string $v): string { return trim(preg_replace('/[\r\n]+/', ' ', $v)); }
 function notifyMailSend(string $to, string $subject, string $body): bool {
@@ -542,6 +589,11 @@ switch ($route) {
         $b = body();
         if (cut($b['hp'] ?? '', 50) !== '') out(200, ['ok' => true]);                           // فخ الروبوتات: نردّ نجاحاً صامتاً دون حفظ
         $ip = clientIp(); rateLimit('fm' . $ip, 8, 600); rateLimit('fmd' . $ip, 40, 86400);
+        $dg = kvGet('data_guard');                                                              // قاعدة البيانات قابلة للتنزيل علناً (مؤكَّد بفحص فعلي) ⟵ لا نجمع بيانات زوار جديدة
+        if (is_array($dg) && ($dg['state'] ?? '') === 'exposed') {
+            if (time() - (int)($dg['at'] ?? 0) > 600) $dg = dataGuardCheck(true);              // يُعاد الفحص كل 10 دقائق فيعود الاستقبال تلقائياً بعد الإصلاح
+            if (($dg['state'] ?? '') === 'exposed') out(503, ['error' => 'storage_unprotected']);
+        }
         $raw = $b['fields'] ?? []; $rows = []; $total = 0;
         if (is_array($raw)) foreach ($raw as $k => $v) {
             if (count($rows) >= 30) break;
@@ -563,6 +615,17 @@ switch ($route) {
         $rows = db()->query('SELECT id, created_at, page, subject, fields, is_read FROM form_messages ORDER BY id DESC LIMIT 300')->fetchAll();
         $unread = (int)db()->query('SELECT COUNT(*) FROM form_messages WHERE is_read = 0')->fetchColumn();
         out(200, ['ok' => true, 'unread' => $unread, 'messages' => array_map(fn($r) => ['id' => (int)$r['id'], 'at' => iso((int)$r['created_at']), 'page' => $r['page'], 'subject' => $r['subject'], 'fields' => json_decode($r['fields'], true) ?: [], 'read' => (int)$r['is_read'] === 1], $rows)]);
+
+    case 'security_status':
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        $g = dataGuardCheck(!empty($_GET['fresh']));
+        out(200, ['ok' => true, 'state' => $g['state'], 'at' => (int)$g['at'], 'by' => (string)($g['by'] ?? 'server'), 'server' => dataGuardServer(), 'blocking' => $g['state'] === 'exposed', 'rule' => DATA_GUARD_RULE]);
+
+    case 'security_report':      // نتيجة فحص المتصفح (المسار الحقيقي للزائر عبر أي وسيط): تُحفظ فتُغلق/تُفتح بوابة الرسائل
+        if (!$isAdmin) out(401, ['error' => 'unauthorized']);
+        if ($method !== 'POST') out(405, ['error' => 'method']);
+        $st = cut(body()['state'] ?? '', 12); if (!in_array($st, ['exposed', 'protected'], true)) out(422, ['error' => 'bad_state']);
+        kvSet('data_guard', ['state' => $st, 'at' => time(), 'by' => 'browser']); out(200, ['ok' => true, 'state' => $st]);
 
     case 'form_notify':
         if (!$isAdmin) out(401, ['error' => 'unauthorized']);

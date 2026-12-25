@@ -52,6 +52,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$need) {
         /* 3) كلمة مرور المدير — يُكتب أخيراً: وجوده يعني اكتمال التثبيت */
         $cfg = "<?php\nreturn " . var_export(['admin_hash' => password_hash($pw, PASSWORD_DEFAULT), 'max_upload_mb' => 8] + ('__COMMERCE__' === '0' ? ['commerce' => false] : [])   /* حزمة web: يُستبدل العنصر النائب بـ0 عند البناء */, true) . ";\n";
         file_put_contents($cfgFile, $cfg, LOCK_EX); @chmod($cfgFile, 0640);
+        /* 4) فحص فعلي: هل تُنزَّل ملفات api/_data من الويب؟ (ملف كاناري برأس SQLite يُحذف بعد الفحص). النتيجة تظهر في صفحة النجاح. */
+        $guard = 'unknown';
+        try {
+            $dd = "$root/api/_data"; if (!is_dir($dd)) @mkdir($dd, 0750, true);
+            if (!is_file("$dd/.htaccess")) @file_put_contents("$dd/.htaccess", "Require all denied\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n");
+            if (!is_file("$dd/web.config")) @file_put_contents("$dd/web.config", "<?xml version=\"1.0\"?><configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n");
+            $cn = ".guard-" . bin2hex(random_bytes(4)) . ".db"; file_put_contents("$dd/$cn", "SQLite format 3\0" . str_repeat("\0", 84));
+            $hh = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); $hs = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+            $bp = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/install.php'))), '/'); if ($bp === '.' || $bp === '/') $bp = '';
+            $ctx = stream_context_create(['http' => ['timeout' => 4, 'ignore_errors' => true, 'follow_location' => 0, 'header' => "Range: bytes=0-15\r\n"]]);
+            $try = [($hs ? 'https' : 'http') . "://$hh$bp/api/_data/$cn"];
+            if (preg_match('/^[a-z0-9.\-]+(:[0-9]{1,5})?$/', $hh)) foreach ($try as $u) {
+                $body = @file_get_contents($u, false, $ctx, 0, 16); $code = 0;
+                foreach (($http_response_header ?? []) as $hd) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $hd, $mm)) $code = (int)$mm[1];
+                if (($code === 200 || $code === 206) && is_string($body) && strncmp($body, "SQLite format 3\0", 16) === 0) { $guard = 'exposed'; break; }
+                if (in_array($code, [401, 403, 404, 405, 410], true)) { $guard = 'protected'; break; }
+            }
+            @unlink("$dd/$cn");
+        } catch (Throwable $e) { $guard = 'unknown'; }
         $done = true;
         @unlink(__FILE__);
     }
@@ -61,8 +80,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$need) {
 <h1>🌿 تثبيت الموقع</h1>
 <?php if ($done): ?>
   <div class="ok">✅ تم التثبيت بنجاح. حُذف ملف التثبيت تلقائياً.<br><br><a href="admin.html">افتح لوحة التحكم ←</a><br><small>سجّل الدخول بكلمة المرور التي اخترتَها.</small></div>
-  <?php $srv = strtolower((string)($_SERVER['SERVER_SOFTWARE'] ?? '')); if (!str_contains($srv, 'apache') && !str_contains($srv, 'litespeed')): ?>
-  <div class="e" style="margin-top:1rem">⚠️ خطوة أمان مطلوبة على هذا الخادم: ملف الحماية الذي يكتبه النظام لا يعمل إلا على Apache/LiteSpeed، فقد تكون قاعدة بيانات موقعك (الطلبات والرسائل) قابلة للتنزيل من الإنترنت. أضف في إعداد الخادم (Nginx):<br><code dir="ltr" style="display:block;margin:.5rem 0;word-break:break-all">location ^~ /api/_data/ { deny all; return 404; }</code>ثم افتح <b dir="ltr">/api/_data/store.db</b> في المتصفح: يجب أن تظهر صفحة خطأ (403 أو 404). إن نزّل الملف فأصلح الإعداد قبل استقبال أي طلب أو رسالة، أو اطلب ذلك من مزوّد الاستضافة.</div>
+  <?php $srv = strtolower((string)($_SERVER['SERVER_SOFTWARE'] ?? '')); ?>
+  <?php if ($guard === 'protected'): ?>
+  <div class="ok" style="margin-top:1rem">✅ تم التحقق فعلياً: قاعدة البيانات محميّة من التنزيل عبر الويب.</div>
+  <?php else: ?>
+  <div class="e" style="margin-top:1rem">⛔ <b><?= $guard === 'exposed' ? 'قاعدة بيانات موقعك قابلة للتنزيل من الإنترنت.' : 'تعذّر التحقق من حماية قاعدة البيانات.' ?></b> لا تستقبل طلبات أو رسائل حقيقية ولا تنشر الموقع للعامة قبل الإصلاح (يوقف الموقع حفظ الرسائل الجديدة تلقائياً ما دام الفحص يؤكد الكشف). <?= str_contains($srv, 'nginx') || !str_contains($srv, 'apache') && !str_contains($srv, 'litespeed') ? 'على Nginx لا يعمل ملف الحماية التلقائي:' : '' ?><br>
+    1) في مجلد الموقع شغّل بصلاحية root:<code dir="ltr" style="display:block;margin:.4rem 0;word-break:break-all">bash nginx/apply-nginx-protection.sh --site "$(pwd)" --host <?= h(strtolower((string)($_SERVER['HTTP_HOST'] ?? 'your-domain.com'))) ?></code>
+    2) أو أضف يدوياً داخل كتلة server:<code dir="ltr" style="display:block;margin:.4rem 0;word-break:break-all">include <?= '/path/to/' ?>nginx/sabyor-protect.conf;</code>
+    3) ثم افتح <b dir="ltr">/api/_data/store.db</b>: يجب أن تظهر صفحة خطأ (403 أو 404) — ولوحة التحكم ← «حالة الحماية» تعيد الفحص. على استضافة مشتركة بلا وصول للخادم اطلب من المزوّد تطبيق القاعدة.</div>
   <?php endif; ?>
 <?php elseif ($need): ?>
   <div class="e">الاستضافة لا تستوفي المتطلبات: <?= h(implode('، ', $need)) ?></div>
