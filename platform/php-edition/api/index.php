@@ -175,11 +175,11 @@ function dataGuardFetch(string $url, string $hostHdr = ''): array {
     if ($hostHdr !== '') $hdr[] = 'Host: ' . $hostHdr;
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'data-guard/1', CURLOPT_RANGE => '0-15']);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => 3, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'data-guard/1', CURLOPT_RANGE => '0-15']);
         $body = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
         return [$code, is_string($body) ? $body : ''];
     }
-    $ctx = stream_context_create(['http' => ['method' => 'GET', 'header' => implode("\r\n", $hdr), 'timeout' => 4, 'ignore_errors' => true, 'follow_location' => 0, 'user_agent' => 'data-guard/1']]);
+    $ctx = stream_context_create(['http' => ['method' => 'GET', 'header' => implode("\r\n", $hdr), 'timeout' => 3, 'ignore_errors' => true, 'follow_location' => 0, 'user_agent' => 'data-guard/1']]);
     $body = @file_get_contents($url, false, $ctx, 0, 16); $code = 0;
     foreach (($http_response_header ?? []) as $h) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) $code = (int)$m[1];
     return [$code, is_string($body) ? $body : ''];
@@ -595,6 +595,7 @@ switch ($route) {
         if (cut($b['hp'] ?? '', 50) !== '') out(200, ['ok' => true]);                           // فخ الروبوتات: نردّ نجاحاً صامتاً دون حفظ
         $ip = clientIp(); rateLimit('fm' . $ip, 8, 600); rateLimit('fmd' . $ip, 40, 86400);
         $dg = kvGet('data_guard');                                                              // قاعدة البيانات قابلة للتنزيل علناً (مؤكَّد بفحص فعلي) ⟵ لا نجمع بيانات زوار جديدة
+        if (!is_array($dg) || !isset($dg['at']) || time() - (int)$dg['at'] > (($dg['state'] ?? '') === 'protected' ? 86400 : 3600)) { $dg = dataGuardCheck(true); }      // موقع قائم لم يُفحص قط يُفحص عند أول رسالة ثم مرة يومياً (ساعة إن كانت غير محميّة/غير معروفة)
         if (is_array($dg) && ($dg['state'] ?? '') === 'exposed') {
             if (time() - (int)($dg['at'] ?? 0) > DATA_GUARD_RESUME_SECS) { $dg['at'] = time(); kvSet('data_guard', $dg); $dg = dataGuardCheck(true); }      // «حجز» الدور أولاً: لا يُطلق عدة زوار فحوصاً متزامنة      // يُعاد الفحص كل دقيقتين كحد أقصى فيعود الاستقبال تلقائياً بعد الإصلاح
             if (($dg['state'] ?? '') === 'exposed') out(503, ['error' => 'storage_unprotected']);

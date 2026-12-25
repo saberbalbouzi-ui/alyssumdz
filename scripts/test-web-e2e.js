@@ -123,7 +123,7 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   ok("6 web: وجهة «رسائل الموقع» مكتوبة في النموذج المنشور (data-dest=site)", await fp.$eval(".pb-cf", f => f.getAttribute("data-dest")) === "site");
   const fields = await fp.$$eval(".pb-cf [data-f]", els => els.map(e => ({ n: e.name, t: e.type, req: e.hasAttribute("data-req"), l: e.getAttribute("data-l") })));
   for (const f of fields) { const sel = `.pb-cf [name=${f.n}]`; if (f.t === "checkbox") await fp.check(sel); else if (f.t === "tel") await fp.fill(sel, "0555123456"); else if (f.t === "email") await fp.fill(sel, "a@b.co"); else if (f.t === "select-one") { await fp.selectOption(sel, { index: 1 }).catch(() => { }); } else await fp.fill(sel, "قيمة E2E <b>x</b> " + f.n); }
-  await fp.click(".pb-cf button[type=submit]"); await fp.waitForTimeout(1500);
+  await fp.click(".pb-cf button[type=submit]"); await fp.waitForFunction(() => /E2E/.test((document.querySelector(".pb-cf-msg") || {}).textContent || ""), null, { timeout: 12000 }).catch(() => { });      // أول رسالة بعد التثبيت تُفحص فيها حماية القاعدة (حتى ثوانٍ على php -S أحادي الخيط)
   const m2 = await fp.evaluate(() => (document.querySelector(".pb-cf-msg") || {}).textContent || "");
   ok("6 web: إرسال صحيح يُحفظ في الموقع نفسه وتظهر رسالة النجاح", /E2E/.test(m2) && freqs.some(u => /form_submit/.test(u)), { m2 });
   ok("6 web: لا طلب تجارة (order/form_token) خرج من صفحة موقع الويب", !freqs.some(u => /[?&]r=(order|form_token|track)/.test(u)), freqs.filter(u => /api\//.test(u)));
@@ -179,6 +179,13 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   await pmp.click(`#admin-messages-app [data-a=del][data-id="${first.id}"]`); await pmp.waitForTimeout(1200);
   ok("6 web: حذف الرسالة من اللوحة يعمل", !(await api(p, "form_messages", "GET")).j.messages.some(m => m.id === first.id));
   await fp.context().close();
+  /* SEO وإعدادات الموقع: حفظ من اللوحة يُكتب في ملفات الموقع نفسها ويبقى بعد التحديث */
+  await pmp.evaluate(() => Admin.tab("siteseo", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'siteseo'")))); await pmp.waitForTimeout(2500);
+  await pmp.fill("#stp-seo-title", "عنوان سيو اختباري ZZ1"); await pmp.fill("#stp-seo-desc", "وصف اختباري ZZ2");
+  await pmp.evaluate(() => [...document.querySelectorAll("#tab-siteseo button")].find(b => /حفظ/.test(b.innerText)).click()); await pmp.waitForTimeout(4000);
+  const seoFiles = ["assets/data/theme.json", "index.html"].map(f => fs.readFileSync(path.join(W.dir, f), "utf8").includes("ZZ1"));
+  ok("6 web: حفظ إعدادات SEO من اللوحة يُكتب في theme.json وindex.html", seoFiles.every(Boolean), seoFiles);
+  const msgBefore = (await api(p, "form_messages", "GET")).j.messages.length;
 
   /* ---- 7) تحديث موقَّع حقيقي لا يمسّ المحتوى ولا يزيل عزل التجارة ---- */
   const before = { cfgjs: fs.readFileSync(path.join(W.dir, "assets/js/config.js"), "utf8"), cfgphp: fs.readFileSync(path.join(W.dir, "api/config.php"), "utf8"), store: fs.readFileSync(path.join(W.dir, "assets/data/store.json"), "utf8"), page: fs.readFileSync(path.join(W.dir, "lp/" + slug + "/index.html"), "utf8"), pj: fs.readFileSync(path.join(W.dir, "assets/pages/" + slug + ".json"), "utf8"), img: fs.readFileSync(path.join(W.dir, "assets/img/web-e2e/test-pic.png")) };
@@ -190,6 +197,8 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   ok("7 web: عزل التجارة باقٍ بعد التحديث (COMMERCE:false في config.js وcommerce=false في config.php)", /COMMERCE:\s*false/.test(after.cfgjs) && /'commerce'\s*=>\s*false/.test(after.cfgphp));
   const blk = await H(W.base + "/api/index.php?r=orders", { headers: { "X-Requested-With": "XMLHttpRequest" } }); ok("7 web: مسارات التجارة ما زالت محجوبة خادمياً بعد التحديث (403)", blk.status === 403, blk.status);
   const pa = await (await ctx.newPage()).goto(pageUrl).then(r => r.status()); ok("7 web: الصفحة المنشورة ما زالت تُعرض بعد التحديث", pa === 200, pa);
+  ok("7 web: التحديث لم يفقد رسائل الموقع المحفوظة ولا إعدادات SEO", (await api(p, "form_messages", "GET")).j.messages.length === msgBefore && ["assets/data/theme.json", "index.html"].every(f => fs.readFileSync(path.join(W.dir, f), "utf8").includes("ZZ1")));
+  const gAfter = await api(p, "security_status", "GET"); ok("7 web: حارس القاعدة يعمل بعد التحديث (security_status يردّ حالة صالحة)", gAfter.status === 200 && ["protected", "exposed", "unknown"].includes(gAfter.j.state), gAfter);
   const rb = await api(p, "update_rollback", "POST", {}); ok("7 web: update_rollback يعيد الإصدار السابق ويبقى المحتوى", rb.status === 200 && fs.readFileSync(path.join(W.dir, "lp/" + slug + "/index.html"), "utf8") === before.page, rb);
 
   /* ---- 8) تفعيل التجارة لاحقاً على الموقع نفسه بلا إعادة إنشاء ---- */
