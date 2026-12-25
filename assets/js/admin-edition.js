@@ -21,14 +21,17 @@ const AdminEdition = (() => {
   const owner = () => { try { const m = AdminRoles.state && AdminRoles.state.me; return !m || m.owner !== false; } catch (e) { return true; } };
   const edition = () => { const e = D().edition; return EDS.some(x => x[0] === e) ? e : "pro"; };
   /* نقية: هل القسم مسموح في النسخة؟ */
-  const allows = (ed, tab) => ed === "design" ? KEEP_DESIGN.includes(tab) : ed === "basic" ? !BASIC_HIDE.includes(tab) : ed === "digital" ? !PHYS.includes(tab) : true;
+  /* موقع SABYOR WEB (CONFIG.COMMERCE===false): Sabyor Studio وأدوات الصور غير مفعّلة افتراضياً وتُضاف بالاختيار من «الإضافات» (apps.json: rm/off لمعرّف studio). المتاجر لا تتأثر */
+  const WEB_STUDIO = ["studio", "imggen", "imgtools"];
+  const webStudioOff = () => { try { return typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false && typeof AdminNav !== "undefined" && AdminNav.usable && !AdminNav.usable("studio"); } catch (e) { return false; } };
+  const allows = (ed, tab) => ed === "design" ? KEEP_DESIGN.includes(tab) && !(WEB_STUDIO.includes(tab) && webStudioOff()) : ed === "basic" ? !BASIC_HIDE.includes(tab) : ed === "digital" ? !PHYS.includes(tab) : true;
   /* نقية: هل زر القائمة (من نص onclick) يبقى ظاهراً؟ — design: أزرار Admin.tab المسموحة وإعدادات إضافة «مطوّر الصفحات» فقط */
   function keepBtn(ed, onclick) {
     const t = /Admin\.tab\('([a-z0-9]+)'/.exec(onclick || ""), a = /AdminNav\.app\('([a-z0-9]+)'/.exec(onclick || "");
     if (ed === "pro") return true;
     if (ed === "digital") return !(t && PHYS.includes(t[1]));
     if (ed === "basic") return !((t && BASIC_HIDE.includes(t[1])) || (a && BASIC_HIDE.includes(a[1])));
-    if (t) return KEEP_DESIGN.includes(t[1]) && !["imgtools", "imggen", "appcfg", "agent", "pbgen"].includes(t[1]);
+    if (t) return KEEP_DESIGN.includes(t[1]) && !["imgtools", "imggen", "appcfg", "agent", "pbgen"].includes(t[1]) && !(t[1] === "studio" && webStudioOff());
     if (a) return a[1] === "builder";
     return false;
   }
@@ -68,6 +71,7 @@ const AdminEdition = (() => {
     apply();
   }
   const picked = () => { const r = document.querySelector('input[name="stp-edition"]:checked'); return r ? r.value : null; };
+  document.addEventListener("alyssum:addons", () => { try { apply(); } catch (e) { } });      // تثبيت/تعطيل «Sabyor Studio» في موقع web يظهر في القائمة فوراً
   function init() { guard(); apply(); const t = setInterval(() => { guard(); apply(); }, 1500); setTimeout(() => clearInterval(t), 12000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(init, 0)); else setTimeout(init, 0);
   return { set, edition, allows, PHYS, keepBtn, apply, landing, land, cardHtml, picked, EDS, KEEP_DESIGN, mark, guard };

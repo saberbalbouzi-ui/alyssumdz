@@ -106,6 +106,26 @@ const tab = (p, t) => p.evaluate(t => Admin.tab(t, [...document.querySelectorAll
   await p.evaluate(() => { window.confirm = () => true; return PBConvert.restore("home", ""); }); await p.waitForTimeout(2500);
   const rs = await (await S.H(W.base + "/?cb=" + Date.now())).text(); ok("6 استرجاع الرئيسية الأصلية يعيد الصفحة الافتراضية المحايدة", /اكتب هنا عنوان موقعك الرئيسي/.test(rs) && !/EDIT1/.test(rs));
   ok("6 بقيت صفحات القالب الأخرى بعد استرجاع الرئيسية", (await S.H(W.base + "/lp/services/")).status === 200);
+  /* 6ب) «Sabyor Studio» غير مفعّلة افتراضياً في web وتُضاف بالاختيار؛ المتاجر لا تتأثر */
+  const studioVis = q => q.evaluate(() => { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'studio'")); return !!b && b.offsetParent !== null; });
+  { const X = await S.build("web", 9380 + Math.floor(Math.random() * 20), "", "", "stw"), { p: q } = await S.login(browser, X.base); await q.waitForTimeout(6000);
+    ok("8 web: Sabyor Studio غير ظاهرة في القائمة افتراضياً", !(await studioVis(q)));
+    await q.evaluate(() => Admin.tab("studio", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'studio'")))); await q.waitForTimeout(800);
+    ok("8 web: فتح قسم Studio برمجياً محجوب (لا ينتقل إليه)", await q.evaluate(() => { const on = document.querySelector(".nav-btn.on"); return !(on && (on.getAttribute("onclick") || "").includes("'studio'")); }));
+    const cat0 = await q.evaluate(async () => { const a = AdminAddons.all(); return { studio: a.filter(x => x.id === "studio").map(x => ({ n: x.n, act: AdminNav.usable("studio") })), sd: a.filter(x => /^sd:/.test(x.id)).length }; });
+    ok("8 web: «Sabyor Studio» تظهر في الإضافات كغير مثبَّتة وأدواتها مخفية حتى تُثبَّت", cat0.studio.length === 1 && cat0.studio[0].act === false && cat0.sd === 0, cat0);
+    await q.evaluate(() => AdminNav.setInstalled("studio", true)); await q.waitForTimeout(1500);
+    ok("8 web: بعد التثبيت تظهر Sabyor Studio في القائمة وتُفتح", await studioVis(q));
+    const aj = JSON.parse(fs.readFileSync(path.join(X.dir, "assets/data/apps.json"), "utf8")); ok("8 web: التثبيت محفوظ في الموقع نفسه (apps.json) لا في المتصفح فقط", !aj.rm.includes("studio") && !aj.off.includes("studio"), aj);
+    await q.evaluate(() => Admin.tab("studio", [...document.querySelectorAll(".nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'studio'")))); await q.waitForTimeout(1500);
+    ok("8 web: قسم Studio يُفتح بعد التثبيت", await q.evaluate(() => { const on = document.querySelector(".nav-btn.on"); return !!(on && (on.getAttribute("onclick") || "").includes("'studio'")); }));
+    await q.screenshot({ path: path.join(SHOTS, "08-studio-installed.png") });
+    await q.evaluate(() => AdminNav.setInstalled("studio", false)); await q.waitForTimeout(1500);
+    ok("8 web: إلغاء التثبيت يخفيها من جديد", !(await studioVis(q)));
+    const Y = await S.build("physical", 9400 + Math.floor(Math.random() * 20), "", "", "stp"), { p: r } = await S.login(browser, Y.base); await r.waitForTimeout(6000);
+    ok("8 المتجر التجاري: زر Sabyor Studio غير محجوب كما كان (ضمن مجموعة الإضافات) ولا بطاقة «إضافة» جديدة لها", await r.evaluate(() => { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'studio'")); return !!b && b.classList.contains("ed-keep") && !b.classList.contains("ed-x") && !AdminAddons.all().some(x => x.id === "studio"); }));
+  }
+
   /* 7) تنبيه حماية القاعدة في اللوحة: web + إصدار تجاري (physical) بلا تغيير في بنيتهما أو صلاحياتهما */
   const dgCase = async (kind, port, tag) => {
     const X = await S.build(kind, port, "", "", tag), { p: q } = await S.login(browser, X.base); await q.waitForTimeout(5000);

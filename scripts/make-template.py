@@ -119,6 +119,11 @@ def cp(rel, dest=None):
 for rel in ["admin.html", "assets/css", "assets/js", "assets/data", ("platform/supabase", "supabase"), "p/_template", "order-embed.html", "assets/fonts", "assets/img/placeholder", "assets/img/stickers", "assets/img/tools", "scripts/rebrand.py", "scripts/build-page-template.py", "scripts/setup-supabase.sh", "scripts/clone-render.js", ".github/workflows/clone-page.yml", ".github/workflows/speed-test.yml", "scripts/speed-run.mjs", "assets/ext"]:
     cp(*rel) if isinstance(rel, tuple) else cp(rel)
 
+# موقع web: «Sabyor Studio» (ستوديو التصميم ومولّد الصور) غير مثبَّتة افتراضياً وتُضاف بالاختيار من «الإضافات» (rm = غير مثبَّتة)
+if a.kind == "web":
+    _ap = OUT / "assets/data/apps.json"; _aj = json.loads(_ap.read_text(encoding="utf-8")) if _ap.exists() else {"v": 1, "off": [], "rm": []}
+    _aj["rm"] = sorted(set(_aj.get("rm") or []) | {"studio"}); _aj["off"] = sorted(set(_aj.get("off") or []) | {"studio"})
+    _ap.write_text(json.dumps(_aj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 # موقع web: مكتبة قوالب «موقع كامل» جاهزة من أول تثبيت (الفهرس يحوي قوالب web فقط؛ قوالب المتاجر ونماذج الطلب لا تدخل نسخة بلا تجارة)
 if a.kind == "web":
     _td = ROOT / "assets/pages/templates"; _wi = [x for x in json.loads((_td / "index.json").read_text(encoding="utf-8")) if x.get("web")]

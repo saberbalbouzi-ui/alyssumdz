@@ -3566,5 +3566,9 @@
  "تعليمات Nginx": "Instructions Nginx",
  "من مجلد الموقع على الخادم (بصلاحيات المدير) شغّل الأمر التالي مع تعديل المسار والنطاق، وهو يتحقق من الحماية فعلياً ويتراجع تلقائياً عند أي خطأ:": "Depuis le dossier du site sur le serveur (avec les droits administrateur), lancez la commande suivante en adaptant le chemin et le domaine ; elle vérifie réellement la protection et annule automatiquement en cas d'erreur :",
  "أو أضف محتوى ملف الحماية المرفق داخل كتلة server للموقع ثم أعد تحميل Nginx. على Apache تُطبَّق الحماية تلقائياً.": "Ou ajoutez le contenu du fichier de protection fourni dans le bloc server du site puis rechargez Nginx. Sur Apache, la protection est appliquée automatiquement.",
- "إخفاء حتى الدخول القادم": "Masquer jusqu'à la prochaine connexion"
+ "إخفاء حتى الدخول القادم": "Masquer jusqu'à la prochaine connexion",
+ "أدوات التصميم والصور: ستوديو التصميم ومولّد الصور وأدوات الصور (التقاط العناصر ونزع الخلفية وغيرها). غير مفعّلة افتراضياً في موقع SABYOR WEB؛ ثبّتها من هنا عند الحاجة.": "Outils de design et d'images : studio de design, générateur d'images et outils d'images (capture d'éléments, suppression d'arrière-plan, etc.). Non activés par défaut sur un site SABYOR WEB ; installez-les ici en cas de besoin.",
+ "اضغط «تثبيت» ثم «تفعيل».": "Appuyez sur « Installer » puis sur « Activer ».",
+ "يظهر «Sabyor Studio» في القائمة الجانبية فوراً.": "« Sabyor Studio » apparaît aussitôt dans le menu latéral.",
+ "القائمة الجانبية ← Sabyor Studio": "Menu latéral ← Sabyor Studio"
 }
