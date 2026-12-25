@@ -202,11 +202,16 @@ function dataGuardServer(): string {
     $s = strtolower((string)($_SERVER['SERVER_SOFTWARE'] ?? ''));
     return str_contains($s, 'litespeed') ? 'litespeed' : (str_contains($s, 'apache') ? 'apache' : (str_contains($s, 'nginx') ? 'nginx' : (str_contains($s, 'microsoft-iis') ? 'iis' : 'other')));
 }
+/* دمج نتيجة فحص جديدة مع السابقة: «exposed» لا يُخفَّض إلى «unknown» (فشل الفحص لا يُثبت الإصلاح) — يُخفَّض إلى «protected» فقط بفحص ناجح فعلاً. */
+function dataGuardMerge($prev, string $new): string {
+    return (is_array($prev) && ($prev['state'] ?? '') === 'exposed' && $new === 'unknown') ? 'exposed' : $new;
+}
 function dataGuardCheck(bool $force = false, int $ttl = 3600): array {
     $c = kvGet('data_guard');
     if (!$force && is_array($c) && isset($c['state'], $c['at']) && time() - (int)$c['at'] < $ttl) return $c;
-    $c = ['state' => dataGuardProbe(), 'at' => time(), 'by' => 'server']; kvSet('data_guard', $c); return $c;
+    $n = ['state' => dataGuardMerge($c, dataGuardProbe()), 'at' => time(), 'by' => 'server']; kvSet('data_guard', $n); return $n;
 }
+const DATA_GUARD_RESUME_SECS = 120;      // أقصى تأخير لاستئناف استقبال الرسائل تلقائياً بعد إصلاح الخادم (بلا تدخل المدير)
 const DATA_GUARD_RULE = "location ^~ /api/_data/ { deny all; return 404; }\nlocation ^~ /api/shipping/data/ { deny all; return 404; }\nlocation ~* ^/api/(.*/)?(config\\.php|update-config\\.php|update-key\\.pem)$ { deny all; return 404; }\nlocation ~* ^/api/.*\\.(db|sqlite|sqlite3|db-wal|db-shm|json|bak|key|pem|lock|log)$ { deny all; return 404; }";
 /* إشعار بريدي عند وصول رسالة نموذج (v: form_notify في admin_kv = {on, email}). يستعمل mail() المتاح في الاستضافات العادية، ولا يُفشل الإرسال إن تعذّر البريد. الحدّ: 20 بريداً/ساعة للموقع كله. */
 function mailHeaderSafe(string $v): string { return trim(preg_replace('/[\r\n]+/', ' ', $v)); }
@@ -591,7 +596,7 @@ switch ($route) {
         $ip = clientIp(); rateLimit('fm' . $ip, 8, 600); rateLimit('fmd' . $ip, 40, 86400);
         $dg = kvGet('data_guard');                                                              // قاعدة البيانات قابلة للتنزيل علناً (مؤكَّد بفحص فعلي) ⟵ لا نجمع بيانات زوار جديدة
         if (is_array($dg) && ($dg['state'] ?? '') === 'exposed') {
-            if (time() - (int)($dg['at'] ?? 0) > 600) $dg = dataGuardCheck(true);              // يُعاد الفحص كل 10 دقائق فيعود الاستقبال تلقائياً بعد الإصلاح
+            if (time() - (int)($dg['at'] ?? 0) > DATA_GUARD_RESUME_SECS) { $dg['at'] = time(); kvSet('data_guard', $dg); $dg = dataGuardCheck(true); }      // «حجز» الدور أولاً: لا يُطلق عدة زوار فحوصاً متزامنة      // يُعاد الفحص كل دقيقتين كحد أقصى فيعود الاستقبال تلقائياً بعد الإصلاح
             if (($dg['state'] ?? '') === 'exposed') out(503, ['error' => 'storage_unprotected']);
         }
         $raw = $b['fields'] ?? []; $rows = []; $total = 0;

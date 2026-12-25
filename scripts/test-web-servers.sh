@@ -76,6 +76,14 @@ for spec in "nginx:18091" "apache:18092" "nginx+rule:18093"; do
       SABYOR_SNIPPET="$T/sabyor-protect.conf" SABYOR_NGINX_ARGS="-c $T/nginx.conf" bash "$W/nx/nginx/apply-nginx-protection.sh" --site "$W/nx" --host nx.test --conf "$T/nginx.conf" --url http://127.0.0.1:18091 > "$T/apply2.log" 2>&1
       ok "$N: التطبيق الثاني idempotent (لا include مكرر)" $([ "$(grep -c 'sabyor-protect.conf' "$T/nginx.conf")" = 1 ] && echo 1 || echo 0) "dup"
       CODE_DB=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$B/api/_data/store.db"); ok "$N بعد التطبيق: store.db محجوب (403/404)" $([ "$CODE_DB" = 403 ] || [ "$CODE_DB" = 404 ] && echo 1 || echo 0) "$CODE_DB"
+      # استئناف تلقائي بلا تدخل المدير: ما زالت الحالة المخزَّنة exposed لكن عمرها تجاوز النافذة ⟵ أول form_submit يعيد الفحص ويفتح
+      BD() { runuser -u www-data -- php -r '$d=new PDO("sqlite:'"$W"'/nx/api/_data/store.db"); $v=json_decode($d->query("SELECT v FROM admin_kv WHERE k=\"data_guard\"")->fetchColumn(),true); echo $v["state"]; $v["at"]=time()-400; $d->prepare("UPDATE admin_kv SET v=? WHERE k=\"data_guard\"")->execute([json_encode($v)]);'; }
+      ST0=$(BD); ok "$N: قبل الاستئناف الحالة المخزَّنة ما زالت exposed (لم يفحصها المدير)" $([ "$ST0" = exposed ] && echo 1 || echo 0) "$ST0"
+      ok "$N: الاستقبال يُستأنف تلقائياً بعد إصلاح الخادم بلا تدخل المدير (≤ نافذة الاستئناف)" $([ "$(FS)" = 200 ] && echo 1 || echo 0) "auto-resume"
+      # تقرير متصفح بـexposed ثم إصلاح مُثبَت بفحص الخادم: لا يفتح الاستقبال قبل انقضاء النافذة، ويفتح بعدها
+      curl -s -m 15 -b "$T/ck-$N" -X POST "$B/api/index.php?r=security_report" -H "$H" -H "Content-Type: application/json" -d '{"state":"exposed"}' >/dev/null
+      ok "$N: تقرير المتصفح exposed يُغلق form_submit فوراً (503)" $([ "$(FS)" = 503 ] && echo 1 || echo 0) "report-block"
+      BD >/dev/null; ok "$N: بعد انقضاء النافذة وفحص الخادم الناجح (protected) يعود الاستقبال" $([ "$(FS)" = 200 ] && echo 1 || echo 0) "report-resume"
       GS=$(curl -s -m 25 -b "$T/ck-$N" "$B/api/index.php?r=security_status&fresh=1" -H "$H")
       ok "$N بعد التطبيق: security_status = protected ولا حجب" $(echo "$GS" | grep -q '"state":"protected"' && echo "$GS" | grep -q '"blocking":false' && echo 1 || echo 0) "$GS"
       ok "$N بعد التطبيق: form_submit يعمل ثانية (200)" $([ "$(FS)" = 200 ] && echo 1 || echo 0) "fs2"

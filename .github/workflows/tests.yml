@@ -69,6 +69,8 @@ jobs:
           php scripts/test-roles-php.php
           php scripts/test-update-allow.php
           php scripts/test-webhook-php.php
+      - name: SABYOR WEB — منطق حارس القاعدة (تصنيف الاستجابة ودمج النتائج، الكود الفعلي)
+        run: php scripts/test-data-guard.php
       - name: SABYOR WEB — حجب الخادم لمسارات التجارة (حزم PHP حقيقية، طلبات HTTP مباشرة؛ web محجوب وphysical/digital/ask سليمة)
         run: node scripts/test-web-server-gate.js
       - uses: actions/setup-node@v4
