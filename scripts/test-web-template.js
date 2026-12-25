@@ -126,6 +126,31 @@ const tab = (p, t) => p.evaluate(t => Admin.tab(t, [...document.querySelectorAll
     ok("8 المتجر التجاري: زر Sabyor Studio غير محجوب كما كان (ضمن مجموعة الإضافات) ولا بطاقة «إضافة» جديدة لها", await r.evaluate(() => { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(x => (x.getAttribute("onclick") || "").includes("'studio'")); return !!b && b.classList.contains("ed-keep") && !b.classList.contains("ed-x") && !AdminAddons.all().some(x => x.id === "studio"); }));
   }
 
+  /* 6ج) تنظيم قائمة web: «المحتوى» (الصفحات) + «النماذج والرسائل» + إخفاء «المتجر»؛ والمتاجر التجارية بقوائمها الأربع كما هي */
+  const menu = q => q.evaluate(() => { const vis = e => !!e && e.offsetParent !== null || (!!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0); const g = s => [...document.querySelectorAll(s)].filter(vis).map(e => e.textContent.trim().replace(/\s+/g, " ")); const btn = t => [...document.querySelectorAll(".side-nav .nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'" + t + "'")); return { ng: g("#nav-groups .ng b"), gh: g(".side-nav .nav-gh b"), pagesGrp: btn("builder") && btn("builder").dataset.grp, msgGrp: btn("messages") && btn("messages").dataset.grp, msgLbl: btn("messages") && btn("messages").querySelector(".nav-txt b").textContent.trim(), msgShown: vis(btn("messages")), classes: document.documentElement.className }; });
+  { const X = await S.build("web", 9420 + Math.floor(Math.random() * 20), "", "", "mnw"), { p: q } = await S.login(browser, X.base); await q.waitForTimeout(6000);
+    const m = await menu(q);
+    ok("9 web: مجموعة «المتجر» مخفية بالكامل (التبويب القديم والرأس)", ![...m.ng, ...m.gh].some(x => x === "المتجر"), m);
+    ok("9 web: «الصفحات» تحت مجموعة «المحتوى» ولا أثر لاسم «المنتجات»", m.pagesGrp === "products" && [...m.ng, ...m.gh].includes("المحتوى") && ![...m.ng, ...m.gh].includes("المنتجات"), m);
+    ok("9 web: «الرسائل» صارت «النماذج والرسائل» ضمن المحتوى", m.msgLbl === "النماذج والرسائل" && m.msgGrp === "products", m);
+    await q.evaluate(() => { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'messages'")); Admin.tab("messages", b); }); await q.waitForTimeout(1500);
+    ok("9 web: قسم «النماذج والرسائل» يفتح ويعمل (العنوان + البحث + التصفية)", await q.evaluate(() => { const t = document.getElementById("admin-messages-app"); return !!t && /النماذج والرسائل/.test(t.textContent) && !!t.querySelector("#msg-q"); }));
+    await q.evaluate(() => { const b = [...document.querySelectorAll(".side-nav .nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'builder'")); Admin.tab("builder", b); }); await q.waitForTimeout(1200);
+    ok("9 web: قسم «الصفحات» ما زال يفتح", await q.evaluate(() => { const on = document.querySelector(".nav-btn.on"); return !!on && (on.getAttribute("onclick") || "").includes("'builder'"); }));
+    await q.screenshot({ path: path.join(SHOTS, "09-web-menu.png") });
+    await q.evaluate(async () => { await AdminI18n.set("fr", true); }); await q.waitForTimeout(1500);
+    ok("9 web: الفرنسية: «Contenu» و«Formulaires et messages»", await q.evaluate(() => { const t = document.querySelector(".side-nav").innerText; return /Contenu/.test(t) && /Formulaires et messages/.test(t); }));
+  }
+  { const Y = await S.build("physical", 9440 + Math.floor(Math.random() * 20), "", "", "mnp"), { p: r } = await S.login(browser, Y.base); await r.waitForTimeout(6000);
+    const m = await menu(r);
+    ok("9 المتجر (برو): المجموعات كما كانت «المنتجات» و«المتجر» ظاهرتان، والرسائل باسمها", [...m.ng, ...m.gh].includes("المنتجات") && [...m.ng, ...m.gh].includes("المتجر") && m.msgLbl === "الرسائل" && !m.classes.includes("web-ed"), m);
+    for (const ed of ["basic", "digital", "design", "pro"]) {
+      await r.evaluate(e => { if (!window.__d0) { window.__d0 = AdminStores.data; } window.__ed = e; AdminStores.data = () => Object.assign({}, window.__d0(), { edition: window.__ed }); AdminEdition.apply(); }, ed); await r.waitForTimeout(800);      /* كـtest-edition.js: نُبدّل النسخة بالقيمة لا بالحفظ */
+      const o = await r.evaluate(() => ({ shop: [...document.querySelectorAll("#nav-groups .ng")].some(e => e.dataset.g === "shop" && getComputedStyle(e).display !== "none"), msg: [...document.querySelectorAll(".side-nav .nav-btn")].find(b => (b.getAttribute("onclick") || "").includes("'messages'")).querySelector(".nav-txt b").textContent.trim(), web: document.documentElement.classList.contains("web-ed"), ed: AdminEdition.edition() }));
+      ok("9 النسخة «" + ed + "» على موقع تجاري: لا web-ed، اسم «الرسائل» كما هو" + (ed === "design" ? "" : "، ومجموعة المتجر ظاهرة"), o.ed === ed && !o.web && o.msg === "الرسائل" && (ed === "design" || o.shop), o);
+    }
+  }
+
   /* 7) تنبيه حماية القاعدة في اللوحة: web + إصدار تجاري (physical) بلا تغيير في بنيتهما أو صلاحياتهما */
   const dgCase = async (kind, port, tag) => {
     const X = await S.build(kind, port, "", "", tag), { p: q } = await S.login(browser, X.base); await q.waitForTimeout(5000);

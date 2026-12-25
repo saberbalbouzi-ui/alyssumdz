@@ -39,15 +39,24 @@ const AdminEdition = (() => {
     if ($("ed-css")) return; const st = document.createElement("style"); st.id = "ed-css";
     st.textContent = 'html.ed-basic .pbx-tabs button[data-lt=img],html.ed-basic .pbx-tabs button[data-lt=stk],html.ed-basic .pbx-tabs button[data-lt=ast],html.ed-basic .pbx-tabs button[data-lt=pub],html.ed-basic [data-qb=edit],html.ed-basic #pbx-ep,html.ed-basic #pbx-epf,html.ed-basic #pbx-adsz,html.ed-basic #pbx-adx,html.ed-basic .card:has(>#pb-modes),html.ed-basic #pbnp [data-np=size]{display:none!important}html.ed-basic .nav-btn.ed-x{display:none!important}html.ed-design .nav-btn.ed-x,html.ed-digital .nav-btn.ed-x{display:none!important}html.ed-design #nav-groups{display:none!important}html.ed-design .side-nav[data-g] .nav-btn.ed-keep:not(.nav-work):not(.nav-hid){display:flex!important}' +
       '.ed-badge{display:inline-block;margin-inline-start:.4rem;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;font-weight:800;background:rgba(var(--g-mint-rgb,226,254,23),.2);border:1px solid rgba(var(--g-mint-rgb,226,254,23),.45)}';
+    st.textContent += 'html.web-ed .ng[data-g=shop],html.web-ed #app .side-nav>.nav-gh[data-g=shop]{display:none!important}';      // موقع web بلا تجارة: مجموعة «المتجر» كلها مخفية
     document.head.appendChild(st);
   }
   function mark() {
     const ed = edition();
     document.querySelectorAll(".side-nav .nav-btn").forEach(b => { const keep = keepBtn(ed, b.getAttribute("onclick")); b.classList.toggle("ed-x", !keep); b.classList.toggle("ed-keep", keep); });
   }
+  /* تنظيم قائمة SABYOR WEB (CONFIG.COMMERCE===false) فقط: مجموعة «المنتجات» التي تضمّ «الصفحات» تُسمّى «المحتوى»، و«الرسائل» تُسمّى «النماذج والرسائل» (الوظيفة كما هي)، ومجموعة «المتجر» تُخفى. المتاجر التجارية بلا أي تغيير */
+  const isWeb = () => { try { return typeof CONFIG !== "undefined" && CONFIG.COMMERCE === false; } catch (e) { return false; } };
+  function webMenu() {
+    const w = isWeb(); document.documentElement.classList.toggle("web-ed", w); if (!w) return;
+    const ren = (sel, to) => document.querySelectorAll(sel).forEach(b => { if (b.textContent.trim() !== to) b.textContent = to; });
+    ren('.ng[data-g="products"] b,.nav-gh[data-g="products"] b', "المحتوى");
+    ren('.side-nav .nav-btn[onclick*="\'messages\'"] .nav-txt b', "النماذج والرسائل");
+  }
   function apply() {
     css(); const ed = edition(), h = document.documentElement;
-    h.classList.toggle("ed-basic", ed === "basic"); h.classList.toggle("ed-design", ed === "design"); h.classList.toggle("ed-digital", ed === "digital"); h.classList.toggle("kind-digital", ed === "digital" || D().kind === "digital"); mark();
+    h.classList.toggle("ed-basic", ed === "basic"); h.classList.toggle("ed-design", ed === "design"); h.classList.toggle("ed-digital", ed === "digital"); h.classList.toggle("kind-digital", ed === "digital" || D().kind === "digital"); mark(); webMenu();
     /* في نسخة المصمّم: إن كان القسم الحالي محجوباً ننتقل إلى مطوّر الصفحات */
     try { const on = document.querySelector(".nav-btn.on"), cur = on && (/Admin\.tab\('([a-z0-9]+)'/.exec(on.getAttribute("onclick") || "") || [])[1]; if (cur && !allows(ed, cur)) land(); } catch (e) { }
   }
