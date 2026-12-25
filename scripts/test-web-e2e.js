@@ -29,7 +29,7 @@ async function build(kind, port, channelUrl, pubPath, tag) {
   await sleep(1500);
   const base = "http://127.0.0.1:" + port, inst = await (await H(base + "/install.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, pw: PW, pw2: PW, name: "Mysite", wa: "213000000000" }).toString() })).text();
   if (!/تم التثبيت/.test(inst)) { console.log("فشل التثبيت", kind); process.exit(2); }
-  return { base, dir: tmp };
+  return { base, dir: tmp, inst };
 }
 async function login(browser, base, vp) {
   const ctx = await browser.newContext({ viewport: vp || { width: 1280, height: 850 } }), p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
@@ -62,6 +62,7 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
   const W = await build("web", 9100 + Math.floor(Math.random() * 100), CH, pubRel, "web"), P = await build("physical", 9250 + Math.floor(Math.random() * 100), CH, pubRel, "phys");
   const browser = await chromium.launch();
   const { ctx, p } = await login(browser, W.base);
+  ok("1 web: صفحة التثبيت تحذّر من حماية القاعدة على خادم غير Apache وتعرض قاعدة Nginx، والدليل المرفق يذكرها", /خطوة أمان مطلوبة/.test(W.inst) && /location \^~ \/api\/_data\//.test(W.inst) && /location \^~ \/api\/_data\//.test(fs.readFileSync(path.join(W.dir, "README.md"), "utf8")));
   ok("1 web: التثبيت وتسجيل الدخول ولوحة الموقع بلا أخطاء JS", p.errs.length === 0, p.errs.slice(0, 2));
 
   /* ---- 2) صفحة بمحرر الصفحات + نموذج اتصال + صورة ---- */
@@ -97,7 +98,12 @@ const fileApi = (p, pathq, method, body) => p.evaluate(async ([pathq, method, bo
     const c2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), pg = await c2.newPage(), e2 = []; pg.on("pageerror", e => e2.push(e.message));
     await pg.goto(pageUrl); await pg.waitForTimeout(2500);
     const m = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, form: !!document.querySelector(".pb-cf"), imgOk: [...document.images].every(i => i.complete && i.naturalWidth > 0) }));
+    /* مرّر الصفحة كمستخدم حقيقي: العناصر ذات data-anim تبدأ شفافة وتظهر عند دخولها الشاشة، فلقطة fullPage بلا تمرير تُظهر فراغاً أبيض كاذباً */
+    await pg.evaluate(async () => { const H = () => document.documentElement.scrollHeight; for (let y = 0; y < H(); y += 300) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } window.scrollTo(0, H()); await new Promise(r => setTimeout(r, 900)); window.scrollTo(0, 0); });
+    const hid = await pg.evaluate(() => [...document.querySelectorAll("[data-anim]")].filter(e => !e.classList.contains("pb-in-view") && getComputedStyle(e).opacity === "0").length);
+    const tall = await pg.evaluate(() => document.documentElement.scrollHeight);
     await pg.screenshot({ path: path.join(SHOTS, "web-" + nm + ".png"), fullPage: true });
+    ok(`5 web ${nm} (${w}px): بعد التمرير تظهر كل عناصر الحركة (لا فراغ أبيض) والارتفاع معقول`, hid === 0 && tall < 12000, { hid, tall });
     ok(`5 web ${nm} (${w}px): بلا تمرير أفقي ولا أخطاء JS والنموذج ظاهر`, m.sw <= m.cw + 1 && e2.length === 0 && m.form, { m, e2: e2.slice(0, 2) }); await c2.close();
   }
 

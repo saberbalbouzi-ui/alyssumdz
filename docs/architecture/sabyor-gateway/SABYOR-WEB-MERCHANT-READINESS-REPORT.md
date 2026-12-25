@@ -42,3 +42,14 @@
 
 ## 6. الملفات والإيداعات
 `5d3f65dd3` (بوابة النوع + العرض) · هذا الإيداع (رحلة e2e + CI + التقرير). الملفات: `platform/tools/{publish-site,resolve-site-kind}.py`، `platform/supabase/web-kind{,-rollback}.sql`، `platform/supabase/tenancy-test/{run-web-kind.sh,t7-web-kind.sql}`، `scripts/sabyor/{dashboard/dash-views-a.js,dashboard/dash-i18n.js,js/portal-sites.js,content/account.json,mock-auth-server.js,test-sites.js,dashboard/preview/test-kind-info.js}`، `scripts/test-{publish-site-direct.py,web-e2e.js}`، `.github/workflows/tests.yml`.
+
+
+## ملحق (25-12-2026): التحقق على Apache وNginx الحقيقيين + ملاحظة التصميم الحر
+
+**الدليل:** `bash scripts/test-web-servers.sh` (يتطلب root وnginx وphp-fpm8.3 وapache2؛ خارج CI الافتراضي): 21 نجاحاً/0 فشل على ثلاثة مواقع: Apache 2.4 (mod_php)، وNginx 1.24 + php-fpm 8.3 بلا قاعدة حماية، وNginx بقاعدة الحماية. في كلٍّ: التثبيت، حفظ رسالة النموذج، دخول المدير وقراءتها، 401 بلا جلسة، و403 `commerce_disabled` لمسار الطلبات.
+
+**اكتشاف أمني (موثَّق سابقاً في HANDOVER §9 لكنه غير ظاهر للتاجر):** على Nginx بلا قاعدة `location ^~ /api/_data/ { deny all; }` يُنزَّل `api/_data/store.db` علناً (200، تحققت أنه قاعدة SQLite حقيقية فيها الطلبات والعملاء وجدول رسائل النموذج). Apache يحجبها بـ`.htaccess` (403). المعالجة المنفَّذة: (1) صفحة نجاح التثبيت تعرض تحذيراً وقاعدة Nginx وخطوة التحقق عندما لا يكون الخادم Apache/LiteSpeed؛ (2) دليل الحزمة (`README.md`) فيه قسم الحماية؛ (3) فحص في `test-web-e2e.js`. **لم تُعالَج** الحماية البنيوية (اسم مجلد بيانات عشوائي): تغيير في كل مواقع PHP القائمة يمس التحديث والنسخ الاحتياطي ووحدة الشحن ويحتاج قرارك.
+
+**ملاحظة «الفراغ الأبيض» في لقطة الهاتف:** سببها قسم «تصميم حر» فارغ بارتفاع 3600px تضيفه الصفحة الجديدة تلقائياً في وضع FREE_ONLY (`pagebuilder-editor.js` سطر 4551)، وليس خللاً في التخطيط؛ العناصر ذات الحركة تظهر بعد التمرير (اختبار جديد في المقاسات الثلاثة).
+
+**ما بقي ولا أستطيع تنفيذه بلا قرار/إذن منك:** (أ) الموقع القديم `5d7d8586-…` بلا تذكرة: تسجيل نوعه يدوياً أم تركه مرفوضاً؛ (ب) تطبيق `web-kind.sql` على بيئة اختبار ثم الحية (إذن مستقل)؛ (ج) قناة التحديث الحقيقية بمفتاح الإصدار الفعلي.

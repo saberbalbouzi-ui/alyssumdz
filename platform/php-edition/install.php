@@ -61,6 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$need) {
 <h1>🌿 تثبيت الموقع</h1>
 <?php if ($done): ?>
   <div class="ok">✅ تم التثبيت بنجاح. حُذف ملف التثبيت تلقائياً.<br><br><a href="admin.html">افتح لوحة التحكم ←</a><br><small>سجّل الدخول بكلمة المرور التي اخترتَها.</small></div>
+  <?php $srv = strtolower((string)($_SERVER['SERVER_SOFTWARE'] ?? '')); if (!str_contains($srv, 'apache') && !str_contains($srv, 'litespeed')): ?>
+  <div class="e" style="margin-top:1rem">⚠️ خطوة أمان مطلوبة على هذا الخادم: ملف الحماية الذي يكتبه النظام لا يعمل إلا على Apache/LiteSpeed، فقد تكون قاعدة بيانات موقعك (الطلبات والرسائل) قابلة للتنزيل من الإنترنت. أضف في إعداد الخادم (Nginx):<br><code dir="ltr" style="display:block;margin:.5rem 0;word-break:break-all">location ^~ /api/_data/ { deny all; return 404; }</code>ثم افتح <b dir="ltr">/api/_data/store.db</b> في المتصفح: يجب أن تظهر صفحة خطأ (403 أو 404). إن نزّل الملف فأصلح الإعداد قبل استقبال أي طلب أو رسالة، أو اطلب ذلك من مزوّد الاستضافة.</div>
+  <?php endif; ?>
 <?php elseif ($need): ?>
   <div class="e">الاستضافة لا تستوفي المتطلبات: <?= h(implode('، ', $need)) ?></div>
 <?php else: ?>
