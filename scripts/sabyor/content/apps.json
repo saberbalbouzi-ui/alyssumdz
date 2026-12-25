@@ -586,6 +586,31 @@
       "Fast and simple",
       "Protection and trust"
      ]
+    },
+    "transparency": {
+     "label": "Transparency Center",
+     "pill": "SABYOR VERIFY",
+     "title": "Every operation *clear.*",
+     "title2": "Every status *explained.*",
+     "lead": "From delivery checks to tracking the financial status, SABYOR Verify gives you an organized view of what has been verified and what is awaiting review.",
+     "cardTitle": "Verification stages",
+     "cardPill": "Status clarity",
+     "steps": [
+      {
+       "t": "Delivery verification",
+       "d": "Track the order’s arrival status"
+      },
+      {
+       "t": "Financial verification",
+       "d": "Track the evidence that funds have arrived"
+      },
+      {
+       "t": "Review and status confirmation",
+       "d": "Nothing is confirmed until its evidence is proven"
+      }
+     ],
+     "footT": "Transparency at every step",
+     "footD": "We never mix delivery with collection. Every operation has its own status and evidence, and unresolved cases stay clearly visible to the merchant."
     }
    },
    "account": {
@@ -1191,6 +1216,31 @@
       "Rapide et simple",
       "Protection et confiance"
      ]
+    },
+    "transparency": {
+     "label": "Centre de transparence",
+     "pill": "SABYOR VERIFY",
+     "title": "Chaque opération *est claire.*",
+     "title2": "Chaque statut *est expliqué.*",
+     "lead": "De la vérification de la livraison au suivi du statut financier, SABYOR Verify vous offre une vue organisée de ce qui est vérifié et de ce qui attend une revue.",
+     "cardTitle": "Étapes de vérification",
+     "cardPill": "Clarté du statut",
+     "steps": [
+      {
+       "t": "Vérification de la livraison",
+       "d": "Suivre l’état d’arrivée de la commande"
+      },
+      {
+       "t": "Vérification financière",
+       "d": "Suivre la preuve de l’arrivée des fonds"
+      },
+      {
+       "t": "Revue et confirmation du statut",
+       "d": "Rien n’est confirmé tant que la preuve n’est pas établie"
+      }
+     ],
+     "footT": "La transparence à chaque étape",
+     "footD": "Nous ne mélangeons pas livraison et encaissement. Chaque opération a son statut et sa preuve, et les cas non tranchés restent clairement visibles pour le marchand."
     }
    },
    "account": {
@@ -1796,6 +1846,31 @@
       "سرعة وسهولة",
       "حماية وثقة"
      ]
+    },
+    "transparency": {
+     "label": "مركز الشفافية",
+     "pill": "SABYOR VERIFY",
+     "title": "كل عملية *واضحة.*",
+     "title2": "كل حالة *موضّحة.*",
+     "lead": "من التحقق من التسليم إلى متابعة الحالة المالية، يمنحك SABYOR Verify رؤية منظمة لما تم التحقق منه وما ينتظر المراجعة.",
+     "cardTitle": "مراحل التحقق",
+     "cardPill": "وضوح الحالة",
+     "steps": [
+      {
+       "t": "التحقق من التسليم",
+       "d": "متابعة حالة وصول الطلب"
+      },
+      {
+       "t": "التحقق المالي",
+       "d": "متابعة دليل وصول الأموال"
+      },
+      {
+       "t": "مراجعة وتأكيد الحالة",
+       "d": "عدم تأكيد ما لم يثبت دليله"
+      }
+     ],
+     "footT": "الشفافية في كل خطوة",
+     "footD": "لا نخلط بين التسليم والتحصيل. لكل عملية حالتها ودليلها، وتبقى الحالات غير المحسومة واضحة للتاجر."
     }
    },
    "account": {

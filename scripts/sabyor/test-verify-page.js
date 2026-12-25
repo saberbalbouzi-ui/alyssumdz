@@ -100,7 +100,7 @@ const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch
     const app = CAT.apps.find((a) => a.id === "sabyor-verify");
     ok(app && app.cat === "ecom" && app.icon === "shield" && app.status === "beta" && app.featured === true && app.page === "apps_verify", "الكتالوج: sabyor-verify (ecom/shield/beta/featured/apps_verify)", JSON.stringify(app));
     const pg = JSON.parse(fs.readFileSync(path.join(__dirname, "pages.json"), "utf8")).pages.find((p) => p.id === "apps_verify");
-    ok(pg && pg.path === "apps/sabyor-verify" && pg.apps === "verify" && pg.indexable === true && pg.sections.join() === "verify_hero,verify_app,verify_value,verify_methods,verify_dash,verify_results,verify_trust,verify_limits,verify_faq", "pages.json: صفحة apps_verify بمسارها وأقسامها");
+    ok(pg && pg.path === "apps/sabyor-verify" && pg.apps === "verify" && pg.indexable === true && pg.sections.join() === "verify_hero,verify_app,verify_value,verify_methods,verify_dash,verify_results,verify_trust,verify_transparency,verify_limits,verify_faq", "pages.json: صفحة apps_verify بمسارها وأقسامها");
     for (const l of LANGS) {
       ok(!("verify" in C[l]) && !("apps" in C[l]) && !("appcard" in C[l]), `[${l}] content/${l}.json بلا مفاتيح verify/apps/appcard اليتيمة (لا تعارض مع apps.json)`);
       ok(A[l].items["sabyor-verify"].name && A[l].items["sabyor-verify"].tag && A[l].items["sabyor-verify"].desc && A[l].status.beta, `[${l}] نصوص بطاقة الكتالوج (الاسم/الوصف/حالة beta)`);

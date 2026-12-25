@@ -303,7 +303,12 @@ _VI = {  # أيقونات رسم الواجهة التوضيحية (خطية، �
  "chevl": '<path d="M14.500 6l-6 6 6 6"/>',
  "rocket": '<path d="M12 3c3.200 2 5 5 5 9l-2 3H9l-2-3c0-4 1.800-7 5-9zM9 15l-2.500 4 3.500-1M15 15l2.500 4-3.500-1"/><circle cx="12" cy="10" r="1.600"/>',
  "headset": '<path d="M4.500 14v-2a7.500 7.500 0 0 1 15 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19c0 1.500-2 2.500-5 2.500"/>',
- "bolt": '<path d="M13 3.500L5.500 13.500H11l-1 7 7.500-10H12z"/>'}
+ "bolt": '<path d="M13 3.500L5.500 13.500H11l-1 7 7.500-10H12z"/>',
+ "pkg": '<path d="M12 3l7.500 4v8.500L12 20 4.500 15.500V7z"/><path d="M4.500 7L12 11l7.500-4M12 11v9"/><path d="M14.500 15.500l1.500 1.500 3-3.200" stroke-width="1.600"/>',
+ "bank": '<path d="M3.500 9.500L12 4l8.500 5.500zM5.500 9.500v8M9.500 9.500v8M14.500 9.500v8M18.500 9.500v8M3.500 20h17M4.500 17.500h15"/>',
+ "clipb": '<rect x="5.500" y="4.500" width="13" height="16" rx="2.500"/><path d="M9 4.500V3.500h6v1M9 13l2.200 2.200L15.500 11"/>',
+ "docq": '<path d="M13.500 3.500H7a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3.500v5h5"/><circle cx="11" cy="14" r="2.300"/><path d="M12.700 15.700l2 2"/>',
+ "tickc": '<circle cx="12" cy="12" r="8.500"/><path d="M8.200 12.300l2.600 2.600 5-5.200"/>'}
 def _vi(n, cls="vfh-i"):
     return f'<svg class="{cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{_VI[n]}</svg>'
 
@@ -423,6 +428,17 @@ def vf_limits(c, A):
     it = "".join(f'<li>{ai("clock")}<span><b>{esc(x["t"])}</b>{esc(x["d"])}</span></li>' for x in pts)
     return f'<section class="a-sec" id="limits" aria-labelledby="h-vlm"><div class="wrap a-narrow">{_head(P["eyebrow"], P["title"], P["lead"], "h-vlm")}<div class="a-list soon"><ul>{it}</ul></div></div></section>'
 
+def vf_transparency(c, A):
+    """مركز الشفافية: عنوان بسطرين + بطاقة «مراحل التحقق» (ثلاث مراحل بأيقونة ومؤشر حالة) + فقرة ختامية. نص فقط، بلا ادعاء ضمان."""
+    P = _vp(c)["transparency"]
+    tile = ["pkg", "bank", "clipb"]; state = ["tickc", "docq", None]
+    rows = "".join(f'<li><span class="vtc-tile">{_vi(tile[i], "vtc-ti")}</span><div class="vtc-tx"><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div>'
+                   f'<span class="vtc-st">{_vi(state[i], "vtc-si") if state[i] else ai("shield", "vtc-si")}</span></li>' for i, x in enumerate(P["steps"]))
+    return (f'<section class="a-sec vtc" id="transparency" aria-labelledby="h-vtc"><div class="wrap a-narrow"><div class="vtc-top"><span class="vfh-pill vfh-ph">{ai("shield","vfh-pi")}<span>{esc(P["pill"])}</span></span><span class="vtc-lb">{esc(P["label"])}</span></div>'
+            f'<h2 class="vtc-h2" id="h-vtc"><span>{em(P["title"])}</span><span>{em(P["title2"])}</span></h2><p class="vtc-lead">{esc(P["lead"])}</p>'
+            f'<div class="vtc-card"><div class="vtc-ch"><h3>{esc(P["cardTitle"])}</h3><span class="vtc-chip">{esc(P["cardPill"])}</span></div><ul class="vtc-rows">{rows}</ul></div>'
+            f'<div class="vtc-foot"><h3>{esc(P["footT"])}</h3><p>{esc(P["footD"])}</p></div></div></section>')
+
 _FIC = ["layers", "card", "mail", "shield", "bell", "rocket"]
 _FART = ('<svg class="vff-art" aria-hidden="true" focusable="false" viewBox="0 0 150 130"><defs><linearGradient id="vfb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e04a" stop-opacity=".95"/><stop offset="1" stop-color="#2f7a1e" stop-opacity=".95"/></linearGradient></defs>'
          '<ellipse cx="75" cy="112" rx="64" ry="12" fill="#070906" stroke="rgba(255,255,255,.1)"/><ellipse cx="75" cy="108" rx="48" ry="8" fill="none" stroke="#c9ff2f" stroke-width="3" opacity=".9"/>'
@@ -464,7 +480,7 @@ APPS_SECTIONS = {"apps_hero": s_hero, "apps_cats": s_cats, "apps_featured": s_fe
                  "scout_hero": sc_hero, "scout_problem": sc_problem, "scout_how": sc_how, "scout_features": sc_features, "scout_shots": sc_shots,
                  "scout_use": sc_use, "scout_access": sc_access, "scout_faq": sc_faq, "scout_cta": sc_cta, "apps_account": acc_main,
                  "verify_hero": vf_hero, "verify_app": vf_app, "verify_methods": vf_methods, "verify_value": vf_value, "verify_dash": vf_dash, "verify_trust": vf_trust, "verify_results": vf_results,
-                 "verify_limits": vf_limits, "verify_faq": vf_faq, "verify_cta": vf_cta}
+                 "verify_transparency": vf_transparency, "verify_limits": vf_limits, "verify_faq": vf_faq, "verify_cta": vf_cta}
 CTX = {"verify_faq", "apps_featured", "scout_hero", "scout_cta", "apps_account", "verify_hero", "verify_app", "verify_value", "verify_cta"}
 
 def validate():

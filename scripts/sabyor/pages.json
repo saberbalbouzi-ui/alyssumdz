@@ -73,6 +73,7 @@
         "verify_dash",
         "verify_results",
         "verify_trust",
+        "verify_transparency",
         "verify_limits",
         "verify_faq"
       ]
