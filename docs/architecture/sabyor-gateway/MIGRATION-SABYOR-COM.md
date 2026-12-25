@@ -100,3 +100,7 @@
 - **المنفَّذ (برمز Pages:Edit وDNS:Edit على المنطقة فقط):** مشروع Pages `sabyor` بصفحة مؤقتة ثلاثية اللغات (`noindex`) منشورة كـ`_worker.js` داخل النشر، وسجلا CNAME بوسيط: `sabyor.com` و`www` ← `sabyor.pages.dev`. لا MX ولا TXT. لا مساس بـALYSSUM.
 - **قيد:** رفع أصول Pages الثابتة عبر الوسيط يفشل (رمز الرفع المؤقت JWT يستبدله الوسيط بترويسة الرمز)؛ لذلك الموقع الكامل يُنشر إما من جهازك (`wrangler pages deploy`) أو من CI برمز سرّي، لا من هذه الجلسة.
 - **غير مفعّل بعد:** إعادة توجيه `alyssumdz.com/lp/saber-digital-pro/*` (P4.3)، Redirect URLs في Supabase (P3)، وضبط SSL Full (strict) (الرمز لا يملك Zone Settings).
+
+## 10) الفصل الكامل (2026-12-25)
+قرار صاحب المنتج: Sabyor هو الـSaaS وALYSSUM موقع عادي. بند P6 «فصل مشروع Supabase: لا» حلّت محلّه خطة المراحل في [`FULL-SEPARATION-PLAN.md`](FULL-SEPARATION-PLAN.md) (خطة فقط، لم يُنفَّذ شيء حي).
+
