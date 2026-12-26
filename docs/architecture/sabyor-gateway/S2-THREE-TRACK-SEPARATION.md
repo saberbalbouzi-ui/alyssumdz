@@ -27,7 +27,7 @@
 **اعتماد SABYOR على موارد ALYSSUM اليوم:** دوال Edge الخاصة بالمنصة (`platform-admin`, `scout-proxy`, ونمط `sabyor-apps-proxy`) تتحدث مع `alyssum-platform-api` عبر `PLATFORM_URL`؛ و`ship-admin` مع `alyssum-shipping-gateway`. هذه هي العقدة الحقيقية للفصل التام.
 | خطوة | العمل | إذن | تراجع |
 |---|---|---|---|
-| C1 | مسارات مراقبة `sabyor-site` (`scripts/sabyor/*` + `lp/saber-digital-pro/assets/*`) — جاهزة في S1-b | نعم | إعادة `["*"]` |
+| C1 | **نُفِّذ 2026-12-26 بإذن المالك.** `path_includes=["scripts/sabyor/*","lp/saber-digital-pro/assets/*"]`، وتغيّر هذا الحقل وحده (قورن الإعدادان قبل وبعد). فحص السلامة قبل وبعد: `alyssumdz.com` و`/admin.html` و`/VERSION` و`sabyor.com` و`/dashboard/` و`sabyor-site.pages.dev` كلها 200؛ آخر نشرة إنتاج لم تتغير (`e2fdaf43`). **لم يُجرَّب بعد:** سلوك التخطي الحي — يظهر عند أول دفعة إلى `main` تمسّ المتجر فقط (يجب أن تُسجَّل `skipped`) وأول دفعة تمسّ `scripts/sabyor` (يجب أن تبني). التراجع: PATCH بـ`path_includes=["*"]` أو من اللوحة | تم | إعادة `["*"]` |
 | C2 | إنشاء **رموز API مقيّدة** لكل نطاق: Pages-Edit لمشروع SABYOR فقط، DNS-Edit لمنطقة `sabyor.com` فقط، وآخر لـALYSSUM (D4: الحساب الحالي) | نعم (أنت تنشئ الرموز؛ لا أطلب قيمها) | إلغاء الرمز |
 | C3 | قياس حركة `alyssum-tenant-router` وPages `sabyor` ثم أرشفتهما (حذف لاحق فقط بإذن مستقل) | نعم | لا حذف الآن |
 | C4 | **عقدة المنصة — محسومة بـق2:** `alyssum-platform-api` و`alyssum-shipping-gateway` تُعتمدان خدمتين تابعتين للمنصة العليا (ملكية وتوثيقاً) ويستهلكهما ALYSSUM كمستأجر؛ لا Worker ثانٍ. يبقى فقط عكس الاتجاهات المخالفة (SABYOR_PANEL_URL، روابط `alyssumdz.com/lp/...`) | قرار مُتّخذ | — |
