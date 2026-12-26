@@ -56,3 +56,9 @@ Worker `sabyor-router` (`tenancy_route` عبر REST) · `platform-api` · `/dash
 | **`platform-proxy`** | **المتجر (ALYSSUMDZ) لا المنصة** | `PLATFORM_URL`, `PLATFORM_KEY` |
 **تصحيح:** `platform-proxy` يتحقق بـ`is_admin` (مدير المتجر) ثم يمرّر لوحة التاجر إلى `api.alyssumhub.fyi`، فهو دالة متجر؛ يبقى حياً في ALYSSUMDZ، والنسخة في المشروع الجديد خاملة (بلا أسرار ← 503، و`is_admin` غير موجودة هناك). لا أداة حذف دوال عندي؛ تُحذف من لوحة Supabase عند الرغبة.
 **تحذير تشفير:** `HUB_KEY` و`SCOUT_KEY_SECRET` تشفّران `hub_secrets` و`scout_tenants.key_enc`؛ أسرار Supabase لا تُعرض قيمها، فإن لم تكن القيمتان القديمتان محفوظتين عندك يُعاد إنشاء `hub_secrets` (صف واحد) و`scout_tenants` (0 صفوف) بدل نسخهما.
+
+## قرار (2026-12-26): أسرار الدوال الطرفية
+- `PLATFORM_URL` = `https://api.alyssumhub.fyi` (يطابق `PUBLIC_URL` في Worker `alyssum-platform-api`).
+- `PLATFORM_ADMIN_TOKEN` يساوي سرّ `ADMIN_TOKEN` في ذلك Worker (قيمته مشفّرة لا تُعرض). **التدوير مؤجَّل إلى M4**: قيمة جديدة واحدة تُوضع في ثلاثة أماكن بجلسة واحدة (Worker `ADMIN_TOKEN` + `PLATFORM_ADMIN_TOKEN` في ALYSSUMDZ + `PLATFORM_ADMIN_TOKEN` في sabyor)، وإلا 401 في صفحات المحفظة/الوكالة/متجر التطبيقات.
+- أداة حفظ الأسرار عبر Supabase موقوفة من جهتهم؛ الضبط يدوي من لوحة المشروع. لا مفاتيح في المحادثة أو المستودع.
+- `HUB_KEY` و`SCOUT_KEY_SECRET` وأسرار البريد/واتساب تُضبط عند تفعيل ميزاتها؛ `PLATFORM_KEY` يبقى في ALYSSUMDZ لـ`platform-proxy`.
