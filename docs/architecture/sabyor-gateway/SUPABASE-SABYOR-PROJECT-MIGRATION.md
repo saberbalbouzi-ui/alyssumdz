@@ -1,7 +1,7 @@
 # نقل قاعدة منصة SABYOR إلى مشروع Supabase مستقل (قرار المالك 2026-12-26)
 
 **القرار:** أنشأ المالك مشروعاً جديداً (`qsbhblhzhjbyufnzqhqo`) وأكّد أنه **قاعدة منصة SABYOR المستقلة** (يلغي قرار «لا مشروع جديد»؛ المالك هو صاحب القرار). ALYSSUMDZ (`qvdaiundlkfbmjlummni`) يبقى لمتجر أليسوم وحده.
-**الحالة:** مخطَّط فقط. **لا أصل إلى المشروع الجديد**: غير ظاهر في اتصال Supabase الذي أملكه (مشروعان فقط) ولا في رمز الـManagement API (مشروع واحد)؛ يردّ 401 بلا مفتاح فهو يعمل.
+**الحالة (2026-12-26): M0 وM1 منجزان ومُتحقَّق منهما.** المشروع `sabyor` (eu-central-1، Postgres 17.12، المنظمة نفسها) ظهر بعد ربط الموصّل. رمز الـManagement API لا يراه (يرى ALYSSUMDZ فقط)، فالعمل عبر موصّل MCP.
 
 ## ما ينتقل (من الجرد الحي للقراءة فقط)
 - **23 جدولاً:** `saas_*` (13: admins, ai_usage, carrier_fixes, customers, messages, outbox, plans, service_orders, settings, site_events, site_labels, sites, tickets) + `expert_*` (categories, contacts, reports, reviews) + `experts_profiles` + `hub_{members,secrets,sites}` + `scout_tenants` + `agent_questions`.
@@ -28,3 +28,13 @@ Worker `sabyor-router` (`tenancy_route` عبر REST) · `platform-api` · `/dash
 1. **الأفضل:** اربط موصّل Supabase في claude.ai بالمنظمة التي فيها المشروع الجديد (Settings → Connectors → Supabase → إعادة الاتصال واختيار المنظمة/المشاريع). عندها يظهر المشروع في قائمتي.
 2. أو أنشئ رمز وصول شخصي (Supabase → Account → Access Tokens) وأحفظه عبر نموذج الأمان لـ`api.supabase.com` (تنبيه: قد يحلّ محلّ الرمز الحالي لهذا المضيف؛ يجب أن يغطي المنظمتين).
 **لا مفاتيح في المحادثة أو المستودع.**
+
+## نتيجة M1 (مخطط المنصة في المشروع الجديد)
+نفّذها وكيل فرعي بـ11 migration (`sabyor_m1_01..11`) بقراءة فقط من المصدر؛ وتحقّقتُ بنفسي من الأرقام. **الجداول 23 كلها في `public` بأسمائها الأصلية (بلا مخطط sabyor ولا views)**، 231 عموداً، 129 قيداً (بما فيها FK و`auth.users`)، 58 فهرساً، 7 مشغّلات، RLS على 23 جدولاً، **97 دالة بنصوص مطابقة حرفياً** (83 + 14 مساعدة `_ex_*`/`_portal_*` تحتاجها)، صلاحيات الجداول (196) والدوال (217) مطابقة، 10 تسلسلات، Realtime على الجداول الأربعة. `get_advisors`: لا ERROR (تحذيرات SECURITY DEFINER المطابقة للمصدر). **صفر صفوف** منسوخة.
+**فرق معلوم:** السياستان `admin read/update questions` على `agent_questions` لم تُنسخا لأنهما تستعملان `is_admin()` (دالة المتجر)؛ الجدول الآن للـservice_role فقط حتى يُقرَّر مكافئ المنصة (`is_saas_admin()` مقترح).
+## قبل M2/M3/M4 (قرارات/إجراءات)
+1. **Auth الجديد:** `saas_customers` و`saas_tickets` مرتبطان بـ`auth.users` (المشروع الجديد 0 مستخدمين). يُنسخ الصف بـuser_id=NULL ثم يُربط بعد أول دخول للمالك عبر `saas_admin_link_owner`. يلزم ضبط مزوّدي الدخول (Google/Apple/رابط بريد) وعناوين إعادة التوجيه وSMTP من لوحة المشروع الجديد (بيدك).
+2. **`hub_secrets` (1 صف):** لا أمرّره عبر المحادثة؛ يُعاد إنشاؤه أو يُنسخ بطريقة لا تمرّ بي.
+3. **الدالة `staff_me`** التي تستدعيها لوحة المدير: مكافئ منصة يقرأ `saas_admins`.
+4. **Edge Functions (`platform-proxy`, `platform-admin`, `scout-proxy`, `hub`, `saas-notify`)** + أسرارها تُنشر في الجديد.
+5. المزامنة الأخيرة للبيانات (48 صفاً) تُجرى **لحظة التحويل M4** لا قبلها، كي لا تفوت التغييرات.
