@@ -1,27 +1,65 @@
-# M4 — تحويل المنصة إلى مشروع Supabase المستقل (دليل التنفيذ، لم يُنفَّذ)
+# M4 — دليل التحويل النهائي إلى مشروع Supabase المستقل (للمراجعة — لم يُنفَّذ)
 
-**الحالة (2026-12-26):** أداة مرشحة على فرع TASK01 فقط؛ **M4 غير مغلقة ولا يُبدَّل أي اتصال حي قبل اجتياز `M4-GATE.md`** (السكربت يرفض `--apply` على الشجرة الحالية بلا `--gate-passed`). لا نشر ولا تغيير حي. التنفيذ بإذن صريح منك.
-**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 7/7). تُبدّل المرجع والمفتاح العلني في **32 ملف منصة** فقط (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py`؛ و**عرض المتجر التجريبي `demo/` مُستثنى** لأنه يستدعي دوال المتجر). جُرّبت على نسخة: apply ثم idempotent ثم rollback = **بايتات مطابقة**.
-**لا تُبدَّل آلياً (73 ملفاً تُسرد في التقرير):** المتجر (`assets/js/*`, `rdv`, `ruqya-*`), `platform/worker/wrangler.toml`, سجلّ البيئات (`platform/env/environments.json` ومولّداته `env-registry.js`)، اختبارات العزل، `backup.yml` (نسخ ALYSSUMDZ)، `switch.mjs` (تعبير هوية المالك). قرار البيئات معماري ويُحسم بعد التحويل.
+**الحالة (2026-12-26):** دليل فقط. لا يُنفَّذ أي سطر منه بلا إذن صريح من المالك، **ولا يُدمَج ولا يُنشر شيء في alyssumdz**. السكربت يرفض `--apply` على الشجرة الحالية بلا `--gate-passed`.
+**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 10/10) تُنفَّذ **في مستودع `sabyor` لا في `alyssumdz`**؛ تُبدّل المرجع والمفتاح العلني في 32 ملف منصة (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `saas/app.js` (schema)، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py`)، و`demo/` مُستثنى. لا تُبدَّل آلياً 73 ملفاً (متجر، `platform/worker/wrangler.toml`، سجل البيئات، `backup.yml`…).
 
-## قبل البدء (بوابة الصحة)
-1. المستودع `sabyor`: CI أخضر على main؛ `alyssumdz.com` و`sabyor.com` و`/dashboard/` يردّون 200.
-2. مشروع sabyor الجديد: Auth (Google) ✔، Site URL وRedirect URLs ✔ (بيدك)، الدوال الخمس ACTIVE ✔.
-3. أسرار الدوال: `PLATFORM_URL` + (بعد التدوير) `PLATFORM_ADMIN_TOKEN` كما في وثيقة النقل.
+## ما أُنجز قبل هذا الدليل (مُتحقَّق)
+| البند | الحالة |
+|---|---|
+| G1 الجداول (23) والدوال (97 + `staff_me`) | ✔ |
+| G2 RLS/الصلاحيات و`agent_questions` | ✔ |
+| G3 Auth (Google، تأكيد البريد، Site URL/Redirect، SMTP، القوالب الثلاثة) | ✔ |
+| G5 أسرار الدوال (`PLATFORM_URL`، `HUB_KEY`، `SCOUT_KEY_SECRET`) وتدوير `PLATFORM_ADMIN_TOKEN` في 4 أماكن (أكّد المالك أن المحفظة والوكالة تعملان) | ✔ |
+| G6 تجربة جافة لنسخ البيانات (10 جداول مطابقة، تراجع كامل) | ✔ |
 
-## التسلسل (نافذة واحدة قصيرة؛ ALYSSUM لا تتأثر)
-| # | الخطوة | تراجع |
-|---|---|---|
-| 1 | **مزامنة البيانات (M2):** نسخ صفوف الجداول الـ23 الحالية (≈47) إلى sabyor بتوليد INSERT من القديم (بلا `hub_secrets`)؛ ثم مطابقة العدّ والبصمات. لا قراءة للأسرار | `truncate` على الجديد (لم يُوجَّه إليه شيء بعد) |
-| 2 | تدوير `PLATFORM_ADMIN_TOKEN` (ثلاثة أماكن بقيمة واحدة) إن رغبتَ باستعمال صفحات المحفظة/الوكالة فور التحويل | إعادة القيمة القديمة إن حُفظت، وإلا تُدوَّر ثانية |
-| 3 | في مستودع `sabyor`: `python3 scripts/sabyor/m4/switch-supabase.py --apply` ثم CI | `git revert` أو `--rollback --old-key` |
-| 4 | تحديث `SUPABASE_SERVICE_KEY` (سرّ GitHub في `sabyor`) إلى مفتاح المشروع **الجديد**، و`SUPABASE_URL` إن استُعمل في `publish-site.yml` | إعادة المفتاح القديم |
-| 5 | نشر Pages (`sabyor-web`) + Worker `sabyor-router` (`wrangler.toml` الجديد) | إعادة نشر الإصدار السابق (Pages: rollback للنشر السابق) |
-| 6 | **فحص بعد التحويل:** دخول المالك عبر `/dashboard/` (Google)، فتح `#/team`، قائمة التجار، `tenancy_route` لموقع حيّ عبر `sabyor-router`، `/account/login/` يحوّل Google بعنوان الرجوع الصحيح | إن فشل شيء: التراجع **الكامل** (انظر «التراجع ليس استعادة ملفات فقط» في `M4-GATE.md`: تجميد ← مزامنة عكسية ← ملفات/نشر/أسرار) |
-| 7 | إبقاء ALYSSUMDZ (مخطط `sabyor` وviews) أسبوعاً احتياطاً ثم M5 بإذنك | — |
+## اكتشاف جديد يضيف خطوة 0 (فجوة Storage)
+- `platform/tools/publish-site.py` يرفع الموقع إلى **حاوية `tenants`** في المشروع الذي يحمله `URL` فيه؛ والسكربت يبدّل هذا المرجع إلى الجديد، **والجديد بلا أي حاوية (0)**. فبعد التحويل **ينجح كل شيء إلا نشر مواقع التجار** (حاوية غير موجودة).
+- حاوية القديم `tenants` **فارغة اليوم (0 كائن)**، فلا شيء يُنقل؛ وقرار المالك (تبقى في ALYSSUMDZ بلا نقل أو حذف) **لا يُمسّ**: تُنشأ حاوية جديدة **فارغة** في sabyor بالإعدادات نفسها (عامة، حدّ 20MB، بلا قيد MIME).
+- `sabyor-router` (`*.sabyor.com`) يستدعي `tenancy_route` فقط ولا يقرأ Storage؛ و`alyssum-tenant-router` (نطاقات ALYSSUM الخاصة) يقرأ `saas_site_by_host` وحاوية القديم ويبقى سليماً ما دامت مواقعه في القديم.
 
-## مخاطر معروفة
-- **جلسة الدخول:** المستخدمون والجلسات لا تُنقل؛ المالك يعيد الدخول (حساب واحد).
-- **حساب المالك في الجديد** موجود ومرتبط في `saas_admins` ✔.
-- **مواقع التجار القائمة** (`saas_sites`: 2 صفاً) يحلّها `sabyor-router` عبر `tenancy_route`؛ تُنسخ في الخطوة 1 قبل تبديل Worker.
-- **Realtime:** `saas/app.js` يقرأ `schema: "sabyor"` من القديم؛ في الجديد الجداول في `public` ← السكربت يعدّل الاشتراكات الثلاثة ضمن الخطوة 3 (مُجهَّز الآن في السكربت: `saas/app.js` يُبدَّل `schema: "sabyor"` إلى `"public"` ويُعكس في التراجع؛ يُختبر Realtime فعلياً في الخطوة 6).
+## قبل البدء (بوابة الصحة — قراءة فقط، لا ننتقل إن فشل شيء)
+1. `alyssumdz.com` و`/admin.html` و`sabyor.com` و`sabyor.com/dashboard/` و`api.alyssumhub.fyi/health` → 200؛ `/admin/appstore/settings` بلا رمز → 401.
+2. مستودع `sabyor`: CI أخضر على main؛ آخر `mirror-releases` ناجح.
+3. المالك مسجَّل دخوله في `sabyor.com/dashboard/` بحساب Google (للخطوة 6)، ووقت هادئ متفق عليه.
+4. عدّ الصفوف في المصدر (لتحديد ما إذا كُتب شيء بعد التجربة الجافة): يجب أن تبقى 47 (أو يُحدَّث الجرد).
+
+## التسلسل
+| # | الخطوة | تحقّق | تراجع |
+|---|---|---|---|
+| 0 | إنشاء حاوية `tenants` **فارغة** في sabyor (عامة، 20MB) | `storage.buckets` يحوي `tenants` | حذفها (فارغة) |
+| 1 | **تجميد الكتابة في المصدر** (لا إنشاء تذاكر/مواقع/رسائل؛ اللوحة للمالك فقط) ثم **نسخ البيانات (M2)** بالوصفة الموثّقة في `SUPABASE-SABYOR-PROJECT-MIGRATION.md`: ترتيب الجداول، `owner_uid`/`opened_by` ← NULL، بلا UPDATE بعد الإدخال، `setval`، `saas_admins` بـ`do update set name`، **بلا `hub_secrets`**؛ كله في معاملة واحدة تنتهي بـ**COMMIT فقط بعد مطابقة الأعداد والبصمات** | أعداد وبصمات مطابقة لكل جدول | `truncate` على الجداول المنسوخة في الجديد (لم يُوجَّه إليه شيء بعد) |
+| 2 | في مستودع `sabyor`: `switch-supabase.py` (dry-run) ثم `--apply --gate-passed`؛ مراجعة الفرق (32 ملفاً فقط) ثم دفع إلى فرع ثم CI أخضر | `git diff --stat` يطابق 32 ملفاً؛ `test-switch.py` ✔ | `--rollback --old-key` أو `git revert` |
+| 3 | تحديث سرّ GitHub `SUPABASE_SERVICE_KEY` (في `sabyor`) إلى `service_role` للمشروع **الجديد** (يُدخله المالك، لا يمرّ بي) | `publish-site.yml` لا يفشل عند الفحص الأولي | إعادة القيمة القديمة (يحتفظ بها المالك قبل التبديل) |
+| 4 | دمج الفرع في `sabyor/main` ← نشر Pages `sabyor-web` (تلقائي) ثم Worker `sabyor-router` (`wrangler deploy` بـ`wrangler.toml` الجديد) | `sabyor.com` 200 بعد الكاش؛ `/VERSION` | Pages: rollback للنشر السابق؛ Worker: نشر الإصدار السابق |
+| 5 | **فحص بعد التحويل** (انظر القائمة أدناه) | كل البنود ✔ | التراجع **الكامل** (قسم التراجع) |
+| 6 | إعادة ربط `saas_customers.owner_uid` لعميل أليسوم بمستخدم المالك في الجديد (`saas_admin_link_owner`) | صف العميل يظهر في `portal_my_sites` | — |
+| 7 | إبقاء القديم (مخطط `sabyor` وviews والجداول) **أسبوعاً سليماً** ثم M5 بإذن مستقل؛ لا M5 قبل تحويل أو إثبات استقلال `alyssum-tenant-router` | — | — |
+
+## قائمة الفحص بعد التحويل (الخطوة 5)
+1. دخول المالك عبر `/dashboard/` (Google) يعمل؛ `staff_me` يردّ مالكاً.
+2. `#/team`، قائمة التجار والمواقع (صفّان)، الباقات والحصص، الإعدادات تحمّل بلا خطأ.
+3. المحفظة والوكالة (تستعملان `PLATFORM_ADMIN_TOKEN` الجديد) تحمّلان.
+4. `tenancy_route` لموقع حيّ عبر `sabyor-router` (`*.sabyor.com`) → 200 لا 404.
+5. **Realtime:** فتح تذكرة اختبارية (صف مؤقت) يظهر فوراً في اللوحة؛ ثم حذف الصف الاختباري.
+6. `/account/login/` يحوّل إلى Google بعنوان الرجوع الصحيح؛ بريد الرمز (8 خانات) يصل بالقالب الجديد.
+7. نشر موقع اختباري بـ`publish-site.py` (إلى الحاوية الجديدة) ثم حذفه.
+8. **ALYSSUM:** `alyssumdz.com` و`/admin.html` و`alyssum-tenant-router` و`ruqya` كما كانت (200) — لم يتغيّر شيء فيها.
+
+## التراجع الكامل (ليس استعادة ملفات فقط)
+1. **تجميد** الكتابة وعدّ صفوف الجديد.
+2. إن وُجدت صفوف جديدة بعد وقت التحويل: **مزامنة عكسية** (INSERT من الجديد إلى القديم) قبل تبديل الروابط.
+3. ثم `--rollback --old-key` (أو `git revert`)، وإعادة نشر Pages وWorker السابقين، وإعادة `SUPABASE_SERVICE_KEY` القديم.
+4. الأسرار: `PLATFORM_ADMIN_TOKEN` اليوم مطابق في الأماكن الأربعة ولا يحتاج تدويراً ثانياً للتراجع (لا علاقة له بمشروع Supabase).
+5. جلسة دخول المالك تُعاد في القديم (الجلسات لا تنتقل في الاتجاهين).
+6. القديم يبقى أسبوعاً سليماً نقطةَ عودة.
+
+## ما لا يغطيه هذا الدليل / لم يُجرَّب
+- التحويل نفسه، واختبار Realtime الحي، ونشر موقع فعلي إلى الحاوية الجديدة، وإرسال بريد فعلي.
+- **`sabyor-apps-proxy`** غير منشورة في أي مشروع (فجوة مستقلة؛ تحتاج نشراً وأسراراً قبل أن تعمل بطاقة التطبيقات).
+- مراقبة مهمة الشحن المجدولة بعد التدوير.
+- `platform/worker/wrangler.toml` و`env-registry` و`backup.yml` تبقى على ALYSSUMDZ بقرار.
+
+## ما أحتاجه منك قبل التنفيذ
+1. إذن صريح بالتنفيذ، ووقت هادئ.
+2. أن تحتفظ بقيمة `SUPABASE_SERVICE_KEY` القديمة (للتراجع) وتُدخل الجديدة بنفسك (الخطوة 3).
+3. أن تكون مسجَّلاً الدخول في `/dashboard/` أثناء الفحص (الخطوة 5).
