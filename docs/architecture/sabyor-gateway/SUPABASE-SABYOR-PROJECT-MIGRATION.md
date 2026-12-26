@@ -38,3 +38,9 @@ Worker `sabyor-router` (`tenancy_route` عبر REST) · `platform-api` · `/dash
 3. **الدالة `staff_me`** التي تستدعيها لوحة المدير: مكافئ منصة يقرأ `saas_admins`.
 4. **Edge Functions (`platform-proxy`, `platform-admin`, `scout-proxy`, `hub`, `saas-notify`)** + أسرارها تُنشر في الجديد.
 5. المزامنة الأخيرة للبيانات (48 صفاً) تُجرى **لحظة التحويل M4** لا قبلها، كي لا تفوت التغييرات.
+
+## تحديث (2026-12-26): الدخول والمدير في المشروع الجديد
+- **Auth:** Google مفعّل (فُحص: `authorize` يحوّل إلى Google بعنوان الرجوع الصحيح) والبريد مفعّل مع تأكيد البريد؛ دخل المالك بنجاح، فالمشروع فيه مستخدم واحد (مزوّد google).
+- **المدير:** أُدخل صف المالك في `saas_admins` (من `auth.users` بلا قراءة البريد من القديم). اختُبرت بهويته داخل معاملات: `is_saas_admin()=true`، `saas_admin_list()` يعيد صفاً، `saas_stats()` يعمل؛ ولغريب: `is_saas_admin()=false` و`staff_me().role=null`.
+- **`staff_me` للمنصة** (migration `sabyor_m1_12` و`platform/supabase/staff-me-platform.sql`): المدير = `is_saas_admin()`؛ أبقت الشكل نفسه الذي تقرؤه `portal-account/auth/sites`.
+- **المتبقي:** Site URL وRedirect URLs (بيدك؛ لم أستطع فحصهما) · M2 بقية البيانات (47 صفاً؛ `hub_secrets` لا يمر بي) · M3 الدوال الطرفية وأسرارها · M4 تبديل رابط/مفتاح anon في 26 صفحة (`account/*`, `dashboard`, `apps/sabyor-verify` بثلاث لغات) و`sabyor-router/wrangler.toml` و`env-registry.js` و`publish-site.yml` · `backup.yml` يبقى على ALYSSUMDZ.
