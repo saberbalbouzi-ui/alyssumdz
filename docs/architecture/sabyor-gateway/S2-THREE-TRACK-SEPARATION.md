@@ -96,3 +96,25 @@
 4. **G2** عنوان قناة التحديث: إضافة العنوان الجديد **بالتوازي** (يقرأ المحدِّث الجديد أولاً ثم يرجع للقديم)، وتأكيد أن عميل PHP يستلم تحديثاً من الاثنين، قبل أي قطع.
 5. **G5** تحويل Pages إلى المستودع الجديد، ثم مراقبة، ثم حذف مسارات SABYOR من `alyssumdz` (آخر شيء، وبإذن).
 
+## نتائج مسار Cloudflare — جرد القراءة (2026-12-26، بلا أي تغيير حي بعد C1)
+**الواقع الفعلي (حساب واحد، 3 مناطق Free):**
+| المورد | ما يخدمه | المالك الصحيح (ق2) | الحالة |
+|---|---|---|---|
+| منطقة `sabyor.com` | الموقع العام (Pages `sabyor-site`)، `*.sabyor.com` → Worker `sabyor-router`، بريد Resend/SES مستقل (DKIM/SPF/DMARC) | SABYOR | ✅ نظيفة ومستقلة |
+| منطقة `alyssumdz.com` | متجر ALYSSUM (GitHub Pages، 4 سجلات A)، بريد Hostinger، `roqat`→Vercel، `test.`→A، بقايا TXT (`_acme-challenge.test`، `_cf-custom-hostname.test`) | ALYSSUM | ✅ مستقلة؛ بقايا قابلة للتنظيف |
+| منطقة `alyssumhub.fyi` | **بنية المنصة التشغيلية رغم اسمها:** `api.`→`alyssum-platform-api`، `shipping.`→`alyssum-shipping-gateway`، `*/*`→`alyssum-tenant-router`، و**Fallback Origin** للنطاقات المخصصة = `service.alyssumhub.fyi` | **SABYOR** (منصة) | ⚠️ اسم يوحي بأنه ALYSSUM |
+| Workers (4) | `alyssum-platform-api` و`alyssum-shipping-gateway` (cron كل دقيقة لكلٍّ، D1، أسرار)، `alyssum-tenant-router`، `sabyor-router` | الاثنان الأولان: منصة؛ الثالث: موزّع قديم لـ`*.alyssumhub.fyi`؛ الرابع: SABYOR | `tenant-router` **حيّ** |
+| D1 (2) | `alyssum-platform-api` 60MB، `alyssum-shipping-gateway` 168KB | منصة | ضمن حدود المجاني بكثير |
+| Pages | `sabyor-site` (مبني من مستودع ALYSSUM — يُنقل في G5)، `sabyor` (رفع مباشر قديم، آخر نشرة 12-13، لا نطاق، لا مراجع في الكود) | SABYOR | `sabyor` قديم قابل للأرشفة |
+**ما أثبته الجرد (وخالف تقديراً سابقاً):**
+1. **`alyssum-tenant-router` ليس ميتاً:** مواقع `*.alyssumhub.fyi` تمرّ عبره، وموقع ALYSSUM المسجَّل في المنصة (`source=gh:saberbalbouzi-ui/alyssumdz`، host تحت `alyssumhub.fyi`) نشط. **لا يُؤرشف الآن** (تصحيح لما كتبتُه في C3). يبقى حتى يقدَّم ALYSSUM عبر `sabyor-router` أو يُحسم طريق ALYSSUM كمستأجر.
+2. **في المنصة موقعان فقط** (كلاهما نشط): موقع ALYSSUM وموقع آخر بنطاق خاص بلا host. لا تجار حقيقيون بعد، فجرأة التغيير هنا أعلى مما ستكون بعد أول تاجر.
+3. **ثلاث خدمات «تحمل اسم ALYSSUM» هي منصة فعلاً** (`platform-api`، `shipping-gateway`، منطقة `alyssumhub.fyi`). **لا تُعاد تسميتها:** إعادة تسمية Worker = إنشاء جديد وفقدان ربط D1/الأسرار/`service binding PLATFORM`؛ ونطاق `.fyi` لا يُعاد تسميته أصلاً. القرار: تبقى بأسمائها وتُعتمد **ملكية SABYOR توثيقاً وبالأذونات** (C2)، ويُشار إليها في الوثائق بأنها «بنية المنصة».
+4. **اعتماد المتجر على المنصة (اتجاه مسموح بـق2):** `assets/js/config.js` فيه `PLATFORM_URL: https://api.alyssumhub.fyi`. هذا ALYSSUM-مستأجر ← منصة، سليم.
+5. **حدود المجاني:** cron: 2 من 5 المسموحة؛ Workers: لم أقِس الطلبات لغياب صلاحية Analytics؛ D1 60MB من 5GB؛ Pages: مسارات المراقبة حمت حصة البناء (500/شهر).
+**خطوات Cloudflare المتبقية (كلٌّ بإذنه):**
+- **C2 — رموز مقيّدة** (أنت تنشئها في لوحة Cloudflare؛ لا أطلب القيم): (1) Pages:Edit على `sabyor-site` فقط، (2) DNS:Edit على منطقة `sabyor.com` فقط، (3) رمز مستقل لمنطقة `alyssumdz.com`، (4) رمز Workers لـ`sabyor-router`. الغاية: عطل أحد المشروعين لا يمسّ مفتاح الآخر.
+- **C3' — بقايا آمنة (ALYSSUM):** حذف سجلَّي TXT `_acme-challenge.test` و`_cf-custom-hostname.test` (اسم مضيف مخصص بحالة `deleted`)؛ لا أثر على الموقع. **بإذنك.**
+- **C3'' — Pages `sabyor` القديم:** حذف بعد التأكد (لا مراجع، لا نطاق). **بإذنك.** الأثر الوحيد: `sabyor.pages.dev` يتوقف.
+- **C4' — Fallback Origin:** نقله من `service.alyssumhub.fyi` إلى `origin.sabyor.com` ليصير النطاق المخصص للمنصة داخل منطقة SABYOR (جزء «النطاق الخاص» في README الموزّع). يحتاج سجل DNS جديداً + قياس لأن موقع ALYSSUM قد يعتمد عليه. **لا أنفذه قبل اختبار بنطاق تجريبي (ق1).**
+- **C5 — Pages → المستودع الجديد:** بعد G3c.
