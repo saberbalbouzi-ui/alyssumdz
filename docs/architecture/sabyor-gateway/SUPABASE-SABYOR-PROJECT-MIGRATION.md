@@ -44,3 +44,15 @@ Worker `sabyor-router` (`tenancy_route` عبر REST) · `platform-api` · `/dash
 - **المدير:** أُدخل صف المالك في `saas_admins` (من `auth.users` بلا قراءة البريد من القديم). اختُبرت بهويته داخل معاملات: `is_saas_admin()=true`، `saas_admin_list()` يعيد صفاً، `saas_stats()` يعمل؛ ولغريب: `is_saas_admin()=false` و`staff_me().role=null`.
 - **`staff_me` للمنصة** (migration `sabyor_m1_12` و`platform/supabase/staff-me-platform.sql`): المدير = `is_saas_admin()`؛ أبقت الشكل نفسه الذي تقرؤه `portal-account/auth/sites`.
 - **المتبقي:** Site URL وRedirect URLs (بيدك؛ لم أستطع فحصهما) · M2 بقية البيانات (47 صفاً؛ `hub_secrets` لا يمر بي) · M3 الدوال الطرفية وأسرارها · M4 تبديل رابط/مفتاح anon في 26 صفحة (`account/*`, `dashboard`, `apps/sabyor-verify` بثلاث لغات) و`sabyor-router/wrangler.toml` و`env-registry.js` و`publish-site.yml` · `backup.yml` يبقى على ALYSSUMDZ.
+
+## M3 — الدوال الطرفية (2026-12-26)
+نُشرت في المشروع الجديد (ACTIVE) وجُرّبت بلا مفاتيح (OPTIONS=200؛ POST فارغ=503 `not_configured` أو 401 كما يُنتظر). لم يُنشأ أي سرّ ولم يُرسل أي إشعار.
+| الدالة | موقعها الصحيح | أسرارها (أسماء فقط) |
+|---|---|---|
+| `platform-admin` | منصة (SABYOR) | `PLATFORM_URL`, `PLATFORM_ADMIN_TOKEN` |
+| `scout-proxy` | منصة | `PLATFORM_URL`, `PLATFORM_ADMIN_KEY` (أو `PLATFORM_ADMIN_TOKEN`), `SCOUT_KEY_SECRET` |
+| `hub` | منصة | `HUB_KEY` |
+| `saas-notify` (verify_jwt=true) | منصة | `RESEND_API_KEY`, `MAIL_FROM`, `WA_TOKEN`, `WA_PHONE_ID` (+ `WA_TEMPLATE`, `WA_LANG` اختيارية) |
+| **`platform-proxy`** | **المتجر (ALYSSUMDZ) لا المنصة** | `PLATFORM_URL`, `PLATFORM_KEY` |
+**تصحيح:** `platform-proxy` يتحقق بـ`is_admin` (مدير المتجر) ثم يمرّر لوحة التاجر إلى `api.alyssumhub.fyi`، فهو دالة متجر؛ يبقى حياً في ALYSSUMDZ، والنسخة في المشروع الجديد خاملة (بلا أسرار ← 503، و`is_admin` غير موجودة هناك). لا أداة حذف دوال عندي؛ تُحذف من لوحة Supabase عند الرغبة.
+**تحذير تشفير:** `HUB_KEY` و`SCOUT_KEY_SECRET` تشفّران `hub_secrets` و`scout_tenants.key_enc`؛ أسرار Supabase لا تُعرض قيمها، فإن لم تكن القيمتان القديمتان محفوظتين عندك يُعاد إنشاء `hub_secrets` (صف واحد) و`scout_tenants` (0 صفوف) بدل نسخهما.
