@@ -1,7 +1,7 @@
 # M4 — تحويل المنصة إلى مشروع Supabase المستقل (دليل التنفيذ، لم يُنفَّذ)
 
-**الحالة (2026-12-26):** مُجهَّز على فرع TASK01 فقط. لا نشر ولا تغيير حي. التنفيذ بإذن صريح منك لحظة التحويل.
-**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 7/7). تُبدّل المرجع والمفتاح العلني في **36 ملف منصة** فقط (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py` و`demo`). جُرّبت على نسخة: apply ثم idempotent ثم rollback = **بايتات مطابقة**.
+**الحالة (2026-12-26):** أداة مرشحة على فرع TASK01 فقط؛ **M4 غير مغلقة ولا يُبدَّل أي اتصال حي قبل اجتياز `M4-GATE.md`** (السكربت يرفض `--apply` على الشجرة الحالية بلا `--gate-passed`). لا نشر ولا تغيير حي. التنفيذ بإذن صريح منك.
+**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 7/7). تُبدّل المرجع والمفتاح العلني في **32 ملف منصة** فقط (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py`؛ و**عرض المتجر التجريبي `demo/` مُستثنى** لأنه يستدعي دوال المتجر). جُرّبت على نسخة: apply ثم idempotent ثم rollback = **بايتات مطابقة**.
 **لا تُبدَّل آلياً (73 ملفاً تُسرد في التقرير):** المتجر (`assets/js/*`, `rdv`, `ruqya-*`), `platform/worker/wrangler.toml`, سجلّ البيئات (`platform/env/environments.json` ومولّداته `env-registry.js`)، اختبارات العزل، `backup.yml` (نسخ ALYSSUMDZ)، `switch.mjs` (تعبير هوية المالك). قرار البيئات معماري ويُحسم بعد التحويل.
 
 ## قبل البدء (بوابة الصحة)
@@ -17,7 +17,7 @@
 | 3 | في مستودع `sabyor`: `python3 scripts/sabyor/m4/switch-supabase.py --apply` ثم CI | `git revert` أو `--rollback --old-key` |
 | 4 | تحديث `SUPABASE_SERVICE_KEY` (سرّ GitHub في `sabyor`) إلى مفتاح المشروع **الجديد**، و`SUPABASE_URL` إن استُعمل في `publish-site.yml` | إعادة المفتاح القديم |
 | 5 | نشر Pages (`sabyor-web`) + Worker `sabyor-router` (`wrangler.toml` الجديد) | إعادة نشر الإصدار السابق (Pages: rollback للنشر السابق) |
-| 6 | **فحص بعد التحويل:** دخول المالك عبر `/dashboard/` (Google)، فتح `#/team`، قائمة التجار، `tenancy_route` لموقع حيّ عبر `sabyor-router`، `/account/login/` يحوّل Google بعنوان الرجوع الصحيح | إن فشل شيء: التراجع بالخطوة 3/5 فوراً |
+| 6 | **فحص بعد التحويل:** دخول المالك عبر `/dashboard/` (Google)، فتح `#/team`، قائمة التجار، `tenancy_route` لموقع حيّ عبر `sabyor-router`، `/account/login/` يحوّل Google بعنوان الرجوع الصحيح | إن فشل شيء: التراجع **الكامل** (انظر «التراجع ليس استعادة ملفات فقط» في `M4-GATE.md`: تجميد ← مزامنة عكسية ← ملفات/نشر/أسرار) |
 | 7 | إبقاء ALYSSUMDZ (مخطط `sabyor` وviews) أسبوعاً احتياطاً ثم M5 بإذنك | — |
 
 ## مخاطر معروفة

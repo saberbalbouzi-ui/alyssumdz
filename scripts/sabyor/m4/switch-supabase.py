@@ -6,6 +6,8 @@
   python3 scripts/sabyor/m4/switch-supabase.py --apply    # تطبيق
   python3 scripts/sabyor/m4/switch-supabase.py --rollback # عكس التطبيق
   --root DIR لتجربة على نسخة؛ --json لإخراج آلي.
+قرار المالك: لا يُشغَّل --apply على الشجرة الفعلية قبل اجتياز بوابة M4 (docs/architecture/sabyor-gateway/M4-GATE.md)؛
+لذلك يتطلب --apply الراية --gate-passed (على --root غير الحالي لا حاجة لها، لأنها نسخة اختبار).
 الملفات خارج القائمة التي تحمل المرجع القديم تُسرد "للقرار اليدوي" ولا تُعدَّل (سجلات البيئات، المتجر، النسخ الاحتياطي...).
 """
 import argparse, json, os, re, sys
@@ -16,7 +18,9 @@ NEW_KEY = "sb_publishable_pJdDgr15GWNsvP1Tog5rCw_y6Ix5_Jm"  # علني (موجو
 OLD_KEY_RE = re.compile(r"sb_publishable_1ZtNDb[A-Za-z0-9_-]*")
 
 # القائمة المسموحة: واجهات المنصة وأدواتها فقط
-ALLOW_PREFIX = ("lp/saber-digital-pro/", "scripts/sabyor/demo/")
+ALLOW_PREFIX = ("lp/saber-digital-pro/",)
+# عرض المتجر التجريبي يستدعي دوال المتجر (submit_order, track_*, validate_promo...) غير الموجودة في مشروع المنصة: يبقى على ALYSSUMDZ
+DENY_PREFIX = ("lp/saber-digital-pro/demo/", "scripts/sabyor/demo/")
 ALLOW_FILES = {
     "saas/config.js",
     "saas/app.js",
@@ -50,7 +54,7 @@ def walk(root):
 
 
 def allowed(rel):
-    return rel in ALLOW_FILES or rel.startswith(ALLOW_PREFIX)
+    return (rel in ALLOW_FILES or rel.startswith(ALLOW_PREFIX)) and not rel.startswith(DENY_PREFIX)
 
 
 def read(p):
@@ -80,8 +84,12 @@ def main():
     ap.add_argument("--rollback", action="store_true")
     ap.add_argument("--old-key", default="", help="المفتاح العلني القديم للتراجع (يُنسخ من git)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--gate-passed", action="store_true", help="إقرار بأن بوابة M4 اجتيزت (مطلوب لـ--apply على الشجرة الحالية)")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
+    if a.apply and os.path.realpath(root) == os.path.realpath(os.getcwd()) and not a.gate_passed:
+        print("مرفوض: --apply على الشجرة الحالية يتطلب --gate-passed بعد اجتياز بوابة M4 (M4-GATE.md).", file=sys.stderr)
+        return 3
     changed, manual, untouched_allowed = [], [], 0
     for rel, p in walk(root):
         s = read(p)
