@@ -43,3 +43,11 @@ G3 (Site URL وRedirect + قالب البريد) وG5 (أسرار وسرّ ال�
 - بذلك G5 باقٍ منها: `SUPABASE_SERVICE_KEY` (مع الخطوة 4 من الدليل) و`alyssum-tenant-router`.
 - **تأكيد المالك (2026-12-26):** بعد التدوير فتح `/dashboard`؛ المحفظة والوكالة تحمّلان بلا خطأ ✔. (مهمة الشحن المجدولة التالية ما زالت دون مراقبة.)
 - **اكتشاف أثناء تجهيز دليل التحويل:** `publish-site.py` يرفع إلى حاوية `tenants` والمشروع الجديد بلا حاويات ← تُنشأ حاوية **فارغة** في sabyor (خطوة 0 في `M4-SWITCH-RUNBOOK.md`)؛ حاوية القديم فارغة (0 كائن) فلا نقل، وقرار «تبقى في ALYSSUMDZ» لا يُمسّ. `sabyor-router` لا يقرأ Storage أصلاً. G4 (Storage) ← مشروط بهذه الخطوة.
+
+## تنفيذ التحويل M4 (2026-12-26، بأمر المالك «نفّذ»)
+- **0:** حاوية `tenants` فارغة أُنشئت في sabyor (عامة، 20MB). **1:** نسخ البيانات (11 جدولاً، 47 صفاً) في كتلة واحدة ثُبّتت بعد مطابقة الأعداد والبصمات؛ `hub_secrets` لم يُنسخ؛ `owner_uid`/`opened_by` = NULL. المصدر لم يُعدَّل.
+- **2–4:** في مستودع `sabyor`: `switch-supabase.py --apply --gate-passed` (32 ملفاً) ← فرع `m4-switch` ← CI أخضر ← دمج fast-forward في `main` (`eb79b06`). نشر Pages **يدوياً** (build watch paths `scripts/sabyor/*` و`lp/saber-digital-pro/assets/*` لم تلتقط التغيير) ← نجح، والصفحات المنشورة تحمل المرجع الجديد (`dashboard/` و`account/login/`). Worker `sabyor-router`: متغيرا `SUPABASE_URL`/`SUPABASE_KEY` بُدّلا عبر API إلى الجديد.
+- **فحص بعد التحويل:** `alyssumdz.com` و`/admin.html` و`sabyor.com` و`/dashboard/` و`/account/login/` و`api.alyssumhub.fyi/health` كلها 200؛ Google OAuth من الجديد 302 إلى accounts.google.com؛ `tenancy_route` يردّ **نفس نتيجة القديم** للمضيفات الثلاثة (`unknown`، لا مواقع مستضافة على sabyor بعد).
+- **لم يُجرَّب (يلزم المالك):** دخول `/dashboard/` بـGoogle على المشروع الجديد وفتح `#/team` والتجار؛ **Realtime الحي**؛ نشر موقع فعلي إلى الحاوية الجديدة (يحتاج `SUPABASE_SERVICE_KEY` الجديد في سرّ GitHub لمستودع sabyor، **لم يُبدَّل**)؛ وصول بريد فعلي.
+- **تنبيه:** مواقع العملاء (ومنها أليسوم) ما زالت تُرسل نبضها (`saas_site_ping`) إلى **القديم**؛ فقد يتأخر `last_seen` في الجديد حتى يُحدَّث عنوان النبض في تلك المواقع. القديم يبقى أسبوعاً نقطةَ عودة؛ **M5 ممنوع**.
+- **تراجع جاهز:** عكس `eb79b06` في sabyor (أو `--rollback --old-key`)، وإعادة متغيرات `sabyor-router` القديمة (`qvdaiundlkfbmjlummni`)، وإعادة نشر Pages؛ ولا صفوف جديدة في الجديد بعد النسخ حتى الآن.
