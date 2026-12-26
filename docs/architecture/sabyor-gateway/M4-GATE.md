@@ -29,7 +29,7 @@ G3 (Site URL وRedirect + قالب البريد) وG5 (أسرار وسرّ ال�
 **بلا أثر على ALYSSUM:** كل ما نُفِّذ حتى الآن قراءة من القديم أو كتابة في الجديد؛ لم يُغيَّر أي اتصال حي.
 
 **المانعات المتبقية قبل `--apply --gate-passed`:**
-1. G5: تدوير `PLATFORM_ADMIN_TOKEN` في 3 أماكن معاً (Worker `ADMIN_TOKEN` + ALYSSUMDZ + sabyor)؛ وسرّ GitHub `SUPABASE_SERVICE_KEY` في مستودع sabyor يتبدّل مع الخطوة 4 من الدليل.
+1. G5: تدوير `PLATFORM_ADMIN_TOKEN` في **4** أماكن معاً (Worker `alyssum-platform-api` `ADMIN_TOKEN` + Worker `alyssum-shipping-gateway` `PLATFORM_ADMIN_TOKEN` + ALYSSUMDZ + sabyor) — تصحيح لقولنا «3»؛ الخطة في `M4-TOKEN-ROTATION-PLAN.md` (لم تُنفَّذ)؛ وسرّ GitHub `SUPABASE_SERVICE_KEY` في مستودع sabyor يتبدّل مع الخطوة 4 من الدليل.
 2. G4: اختبار Realtime الحي بعد التبديل (لا يمكن قبله).
 3. قرار: `platform/worker/wrangler.toml` و`env-registry` و`backup.yml` تبقى على ALYSSUMDZ (متجر) ← لا تُمسّ.
 4. M5 (أي حذف من القديم) ممنوع قبل تحويل `alyssum-tenant-router`.
