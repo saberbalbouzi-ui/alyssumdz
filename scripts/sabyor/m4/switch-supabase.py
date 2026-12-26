@@ -19,12 +19,15 @@ OLD_KEY_RE = re.compile(r"sb_publishable_1ZtNDb[A-Za-z0-9_-]*")
 ALLOW_PREFIX = ("lp/saber-digital-pro/", "scripts/sabyor/demo/")
 ALLOW_FILES = {
     "saas/config.js",
+    "saas/app.js",
     "platform/sabyor-router/wrangler.toml",
     "platform/tools/publish-site.py",
     "platform/tools/resolve-site-kind.py",
     "platform/supabase/portal-core-postcheck.sh",
     "scripts/sabyor/core/config.py",
 }
+# استبدالات نصية إضافية لملف بعينه: في المشروع الجديد جداول saas_* في public لا في مخطط sabyor (Realtime)
+EXTRA = {"saas/app.js": [('schema: "sabyor"', 'schema: "public"')]}
 EXT = (".html", ".js", ".json", ".py", ".sh", ".toml", ".mjs")
 SKIP_DIRS = {".git", "node_modules", "releases", "dist"}
 # ملفات خارج القائمة نعرضها للقرار اليدوي إن حوت المرجع القديم (لا تُعدَّل آلياً)
@@ -57,12 +60,16 @@ def read(p):
         return None
 
 
-def to_new(s):
+def to_new(s, rel=""):
+    for a, b in EXTRA.get(rel, []):
+        s = s.replace(a, b)
     return OLD_KEY_RE.sub(NEW_KEY, s.replace(OLD_REF, NEW_REF))
 
 
-def to_old_probe(s):
+def to_old_probe(s, rel=""):
     # للتراجع: نعيد المرجع القديم، أما المفتاح القديم فيُقرأ من --old-key (لم يُحفَظ هنا بقصد)
+    for a, b in EXTRA.get(rel, []):
+        s = s.replace(b, a)
     return s.replace(NEW_REF, OLD_REF)
 
 
@@ -80,14 +87,14 @@ def main():
         s = read(p)
         if s is None:
             continue
-        has_old = OLD_REF in s or OLD_KEY_RE.search(s)
-        has_new = NEW_REF in s or NEW_KEY in s
+        has_old = OLD_REF in s or OLD_KEY_RE.search(s) or any(x in s for x, _ in EXTRA.get(rel, []))
+        has_new = NEW_REF in s or NEW_KEY in s or any(y in s for _, y in EXTRA.get(rel, []))
         if a.rollback:
             if allowed(rel) and has_new:
                 if not a.old_key:
                     print("--rollback يحتاج --old-key (المفتاح العلني القديم؛ من git log -p أو الصفحات الحالية في ALYSSUMDZ)", file=sys.stderr)
                     return 2
-                t = to_old_probe(s).replace(NEW_KEY, a.old_key)
+                t = to_old_probe(s, rel).replace(NEW_KEY, a.old_key)
                 changed.append(rel)
                 if a.apply:
                     open(p, "w", encoding="utf-8").write(t)
@@ -95,7 +102,7 @@ def main():
         if not has_old:
             continue
         if allowed(rel):
-            t = to_new(s)
+            t = to_new(s, rel)
             if t != s:
                 changed.append(rel)
                 if a.apply:

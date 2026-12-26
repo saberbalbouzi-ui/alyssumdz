@@ -1,7 +1,7 @@
 # M4 — تحويل المنصة إلى مشروع Supabase المستقل (دليل التنفيذ، لم يُنفَّذ)
 
 **الحالة (2026-12-26):** مُجهَّز على فرع TASK01 فقط. لا نشر ولا تغيير حي. التنفيذ بإذن صريح منك لحظة التحويل.
-**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 7/7). تُبدّل المرجع والمفتاح العلني في **35 ملف منصة** فقط (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py` و`demo`). جُرّبت على نسخة: apply ثم idempotent ثم rollback = **بايتات مطابقة**.
+**الأداة:** `scripts/sabyor/m4/switch-supabase.py` (+ `test-switch.py` 7/7). تُبدّل المرجع والمفتاح العلني في **36 ملف منصة** فقط (صفحات `lp/saber-digital-pro/**` بالثلاث لغات، `saas/config.js`، `platform/sabyor-router/wrangler.toml`، `platform/tools/{publish-site,resolve-site-kind}.py`، `portal-core-postcheck.sh`، `scripts/sabyor/core/config.py` و`demo`). جُرّبت على نسخة: apply ثم idempotent ثم rollback = **بايتات مطابقة**.
 **لا تُبدَّل آلياً (73 ملفاً تُسرد في التقرير):** المتجر (`assets/js/*`, `rdv`, `ruqya-*`), `platform/worker/wrangler.toml`, سجلّ البيئات (`platform/env/environments.json` ومولّداته `env-registry.js`)، اختبارات العزل، `backup.yml` (نسخ ALYSSUMDZ)، `switch.mjs` (تعبير هوية المالك). قرار البيئات معماري ويُحسم بعد التحويل.
 
 ## قبل البدء (بوابة الصحة)
@@ -24,4 +24,4 @@
 - **جلسة الدخول:** المستخدمون والجلسات لا تُنقل؛ المالك يعيد الدخول (حساب واحد).
 - **حساب المالك في الجديد** موجود ومرتبط في `saas_admins` ✔.
 - **مواقع التجار القائمة** (`saas_sites`: 2 صفاً) يحلّها `sabyor-router` عبر `tenancy_route`؛ تُنسخ في الخطوة 1 قبل تبديل Worker.
-- **Realtime:** `saas/app.js` يقرأ `schema: "sabyor"` من القديم؛ في الجديد الجداول في `public` ← يلزم تعديل ذلك السطر (3 اشتراكات) ضمن الخطوة 3 (لم يُجهَّز بعد، لأنه يغيّر ملفاً حياً يحتاج اختباراً مع Realtime الجديد).
+- **Realtime:** `saas/app.js` يقرأ `schema: "sabyor"` من القديم؛ في الجديد الجداول في `public` ← السكربت يعدّل الاشتراكات الثلاثة ضمن الخطوة 3 (مُجهَّز الآن في السكربت: `saas/app.js` يُبدَّل `schema: "sabyor"` إلى `"public"` ويُعكس في التراجع؛ يُختبر Realtime فعلياً في الخطوة 6).
