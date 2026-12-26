@@ -191,3 +191,7 @@
 2. **حذف مسارات SABYOR من `alyssumdz`:** آخر خطوة بعد استقرار الإصدار والتحديث؛ يمسّ CI ومالكية CODEOWNERS ولوحة التجميد.
 3. **مشروع `sabyor-site` القديم:** أُبقي (بلا نطاقات) للتراجع السريع؛ يُحذف بعد أسبوع استقرار.
 4. **تراجع (جاهز):** إضافة `sabyor.com` و`www` إلى `sabyor-site` عبر API وإعادة CNAME إلى `sabyor-site.pages.dev` (بعد حذفهما من `sabyor-web`).
+## إصدار تعديلات TASK01 على sabyor.com (2026-12-26، بأمر المالك)
+حُوِّل `production_branch` في `sabyor-web` من `parity` إلى `main` ونُشر (`b6760a22`، من `sabyor@764af6fe0`، CI أخضر). **بعد النشر:** `sabyor.com` و`www` و`/dashboard/` و`/ar/` و`/fr/` و`/ecommerce/` و`/robots.txt` = 200؛ `alyssumdz.com` و`/admin.html` و`/VERSION` = 200؛ `dash-i18n.js` و`dash-views-a.js` المنشوران مطابقان للمصدر بالبايت. `/account/` = 404 كما كان قبل النشر (لا صفحة على هذا المسار؛ صفحات `/account/login/` و`/account/workspace/` = 200).
+**تراجع:** `production_branch` ← `parity` ثم نشر فرع `parity` (محفوظ في المستودع، مطابق لإنتاج ما قبل الإصدار).
+**لم يُجرَّب:** تسجيل دخول حقيقي إلى لوحة المدير والبوابة بعد النشر (فحصتُ الملفات والاستجابات فقط).
