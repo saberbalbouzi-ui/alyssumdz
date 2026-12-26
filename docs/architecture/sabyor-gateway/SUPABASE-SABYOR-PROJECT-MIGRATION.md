@@ -62,3 +62,12 @@ Worker `sabyor-router` (`tenancy_route` عبر REST) · `platform-api` · `/dash
 - `PLATFORM_ADMIN_TOKEN` يساوي سرّ `ADMIN_TOKEN` في ذلك Worker (قيمته مشفّرة لا تُعرض). **التدوير مؤجَّل إلى M4**: قيمة جديدة واحدة تُوضع في ثلاثة أماكن بجلسة واحدة (Worker `ADMIN_TOKEN` + `PLATFORM_ADMIN_TOKEN` في ALYSSUMDZ + `PLATFORM_ADMIN_TOKEN` في sabyor)، وإلا 401 في صفحات المحفظة/الوكالة/متجر التطبيقات.
 - أداة حفظ الأسرار عبر Supabase موقوفة من جهتهم؛ الضبط يدوي من لوحة المشروع. لا مفاتيح في المحادثة أو المستودع.
 - `HUB_KEY` و`SCOUT_KEY_SECRET` وأسرار البريد/واتساب تُضبط عند تفعيل ميزاتها؛ `PLATFORM_KEY` يبقى في ALYSSUMDZ لـ`platform-proxy`.
+
+## M2 — تجربة جافة لنسخ البيانات (2026-12-26، بلا COMMIT)
+- **النتيجة:** 10 جداول مطابقة بالأعداد والبصمات (47 صفاً): `saas_plans` 7، `saas_settings` 4، `saas_customers` 1، `saas_sites` 2، `saas_ai_usage` 15، `saas_tickets` 5، `saas_messages` 5، `expert_categories` 5، `hub_sites` 1، `hub_members` 1. `saas_admins`: الإيميل والدور متطابقان والاسم يختلف (صف المالك في الجديد أُنشئ يدوياً). 11 جدولاً فارغاً في المصدر. `hub_secrets` مستثنى.
+- **ترتيب الإدخال:** `saas_admins`، `saas_plans`، `saas_settings`، `expert_categories`، `hub_sites`، `hub_members`، `saas_customers`، `saas_sites`، `saas_ai_usage`، `saas_tickets`، `saas_messages`.
+- **تنظيف إلزامي:** `saas_customers.owner_uid` و`saas_tickets.opened_by` (مفاتيح أجنبية إلى `auth.users`) تُجعل NULL أثناء النسخ، ثم يُعاد ربط `owner_uid` لعميل أليسوم بعد أول دخول للمالك.
+- **لا UPDATE بعد الإدخال** (مشغّلات `*_touch/*_bu` تغيّر `updated_at`)؛ `setval` للتسلسلات: `saas_tickets.num`، `saas_ai_usage.id`، `saas_messages.id`.
+- **`saas_admins`:** `on conflict (email) do update set name=excluded.name`.
+- **حساس:** `saas_sites.api_token` ينتقل مع النسخ. التجميد: لا كتابة في المصدر بين الاستخراج والتبديل.
+- **ملاحظة:** التسلسلات لا تتراجع بـROLLBACK؛ بقي `saas_tickets_num_seq` و`saas_messages_id_seq` على 5 في الجديد (بلا أثر، فالنسخ الحقيقي يضبطهما على القيم نفسها).
