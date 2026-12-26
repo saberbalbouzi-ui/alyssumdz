@@ -150,8 +150,25 @@
 بعد اكتمال رموز C2 الثلاثة، فوّض المالك العمل في Cloudflare دون سؤال في كل خطوة، **بشرطين اقترحتهما وقبلهما:** (1) صلاحيات محدّدة لا رمز شامل، (2) انتهاء بعد 30 يوماً (لا «بلا انتهاء»).
 | الرمز | الصلاحيات (أسماء فقط، بلا قيم) | الموارد | الانتهاء |
 |---|---|---|---|
-| `claude-cloudflare-ops` | **حساب:** Pages (Edit)، Workers Scripts (Edit)، D1 (Edit)، Account Settings (Read). **مناطق:** DNS (Edit)، Workers Routes (Edit)، SSL and Certificates (Edit/Read)، Cache Purge، Zone (Read)، Zone Settings (Read) | الحساب الواحد + المناطق `sabyor.com` و`alyssumdz.com` و`alyssumhub.fyi` | **غير مضبوط حالياً** (`verify` يعيد `expires_on: None`) — المطلوب 30 يوماً؛ يُعدَّل من لوحة Cloudflare |
+| `claude-cloudflare-ops` | **حساب:** Pages (Edit)، Workers Scripts (Edit)، D1 (Edit)، Account Settings (Read). **مناطق:** DNS (Edit)، Workers Routes (Edit)، SSL and Certificates (Edit/Read)، Cache Purge، Zone (Read)، Zone Settings (Read) | الحساب الواحد + المناطق `sabyor.com` و`alyssumdz.com` و`alyssumhub.fyi` | **بلا انتهاء — قرار المالك** (راجع أدناه) |
 **ما استُبعد عمداً:** Billing، إدارة الأعضاء، إنشاء الرموز، Zone Settings (Write)، Zone (Edit)، DNS Settings، Zero Trust، KV.
 **الفحص (قراءة فقط عبر مدخل البيئة):** DNS للمنطقتين = 200؛ Pages/Workers/D1 = 200؛ إنشاء/قراءة الرموز = 403؛ Billing = 403؛ قائمة المناطق تعرض الثلاث فقط. **ملاحظة:** قراءة أعضاء الحساب تعيد 200 (من Account Settings Read؛ قراءة فقط، لا تعديل).
 **الحدّ الذي أعمل ضمنه (اتفاق المالك):** أنفّذ خطوات الخطة بحرية وأفحص سلامة الموقعين واللوحة قبل وبعد وأبلغ بعد كل خطوة بما فُعل وما لم يُجرَّب. **أتوقف وأسأل في أمرين فقط:** حذف مورد فيه بيانات (منطقة، Worker، قاعدة D1)، وأي تغيير يقطع موقعاً حيّاً. هذا الرمز لـCloudflare فقط؛ لا نشر في GitHub/Supabase به. حدود CLAUDE.md (Dream City، تجميد اللوحة) باقية.
-**تنبيه (2026-12-26):** شرط الانتهاء بعد 30 يوماً **لم يُنفَّذ بعد**؛ الرمز الحالي بلا انتهاء. يُضبط التاريخ من لوحة Cloudflare (تعديل الرمز) قبل الاعتماد عليه. والرمز الواسع القديم (`api.cloudflare.com` في لوحة Cloudflare) ما زال فعّالاً هناك حتى يُلغى بخطوة مستقلة.
+**قرار المالك (2026-12-26): إبقاء `claude-cloudflare-ops` بلا انتهاء** (بعد أن عُرض عليه شرط الـ30 يوماً وتوصيتي به). مخاطرة معلنة: رمز واسع نسبياً محفوظ في بيئة الجلسة بلا سقف زمني؛ يُراجَع بدوياً (يُنصح كل 90 يوماً) ويُلغى فوراً عند أي اشتباه تسريب. والرمز الواسع القديم (`api.cloudflare.com` في لوحة Cloudflare) ما زال فعّالاً هناك حتى يُلغى بخطوة مستقلة.
+
+## حالة مسار Cloudflare (2026-12-26) — مكتمل ما لزم، والباقي مؤجَّل بأسبابه
+**أُنجز:** C1 (مسارات مراقبة Pages — طُبّق)، C2 (رموز: Pages وDNS×2، ثم رمز العمل `claude-cloudflare-ops`، كلها مفحوصة)، جرد كامل، قرار ملكية بنية المنصة (`alyssumhub.fyi`).
+**سلامة بعد كل ذلك (قراءة):** `alyssumdz.com` و`/admin.html` و`sabyor.com` و`/dashboard/` = 200.
+**إعدادات SSL/TLS (قراءة بصلاحية Zone Settings Read):**
+| المنطقة | SSL | Always HTTPS | أدنى TLS |
+|---|---|---|---|
+| `alyssumdz.com` | full | on | 1.2 |
+| `sabyor.com` | full | **off** | **1.0** |
+| `alyssumhub.fyi` | full | off | **1.0** |
+**توصية أمان (قرار المالك؛ الرمز بلا Write على Zone Settings عمداً):** في `sabyor.com`: فعّل Always Use HTTPS وارفع أدنى TLS إلى 1.2 — كلاهما يطابق `alyssumdz.com`. أما `alyssumhub.fyi` فارفعه بعد التأكد أن مضيفات PHP المتصلة بـ`api.` تدعم TLS 1.2 (لم أتحقق من ذلك).
+**مؤجَّل عمداً (لا قيمة تبرّر المخاطرة الآن):**
+- نقل Fallback Origin إلى `origin.sabyor.com`: لا نطاقات مخصصة فعّالة اليوم (الوحيد محذوف)؛ والنقل يستدعي مساراً `*/*` على `sabyor.com` يمرّر كل حركته عبر الـWorker. يُنفَّذ عند بيع أول نطاق مخصص، بنطاق تجريبي أولاً.
+- حذف Pages `sabyor` القديم: لا قياس حركة بصلاحياتي (لا Analytics)؛ لا مراجع في الكود؛ يُحذف بإذن بعد غياب مستهلك خارجي.
+- حذف TXT: انظر C3'.
+- إلغاء الرمز الواسع القديم (`api.cloudflare.com` في لوحة Cloudflare): بيد المالك، بتاريخ انتهاء أسبوع أولاً.
+**الخطوة التالية:** مسار GitHub (G3a: إنشاء مستودع `sabyor` بحساب المالك).
