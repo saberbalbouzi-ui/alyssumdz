@@ -81,6 +81,7 @@ jobs:
           python3 scripts/sabyor/templates/test-template-channel.py
           python3 scripts/template-bundle/test-sign-tool.py
           python3 scripts/template-bundle/test-build-guards.py
+          NODE_PATH=$PWD/node_modules python3 scripts/template-bundle/test-sign-html.py
       - name: "تكافؤ شامل — حزمة موقَّعة ثم استهلاك ثم توليد الأنواع الأربعة مطابق للتوليد المباشر"
         if: ${{ needs.scope.outputs.sabyor != 'false' }}
         run: python3 scripts/template-bundle/e2e-equivalence.py

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>توقيع حزمة القالب — SABYOR</title>
+<style>
+  body{font:16px/1.6 system-ui,Segoe UI,Tahoma,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;background:#0f1514;color:#e8efed}
+  h1{font-size:22px} h2{font-size:17px;margin:26px 0 8px}
+  section{background:#162120;border:1px solid #243532;border-radius:14px;padding:16px;margin:14px 0}
+  textarea,input[type=file]{width:100%;box-sizing:border-box;background:#0f1514;color:#e8efed;border:1px solid #2c403c;border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,Consolas,monospace}
+  textarea{min-height:96px;direction:ltr;text-align:left}
+  button{background:#e2fe17;color:#1f2123;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;margin:8px 0}
+  .mut{color:#9bb0ab;font-size:14px} .ok{color:#7be3a1} .err{color:#ff9b9b}
+  code{direction:ltr;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<h1>توقيع حزمة القالب</h1>
+<p class="mut">تعمل كلياً داخل متصفحك بلا شبكة (سياسة الأمان تمنع أي اتصال). المفتاح الخاص لا يغادر جهازك ولا يُرسَل ولا يُودَع في أي مستودع. التوقيع نفسه ليس سرّاً.</p>
+
+<section id="s1">
+  <h2>١) إنشاء المفتاح (مرة واحدة)</h2>
+  <p class="mut">ينشئ زوج مفاتيح ECDSA P-256. يُنزَّل الملف الخاص <code>sabyor-template.key.pem</code> — احفظه في مكان آمن مع نسخة احتياطية. المفتاح العام (آمن للنشر) يظهر أدناه: أرسله لي فقط.</p>
+  <button id="gen" type="button">إنشاء مفتاح جديد</button>
+  <div id="genout"></div>
+</section>
+
+<section id="s2">
+  <h2>٢) توقيع manifest</h2>
+  <p class="mut">اختر ملف المفتاح الخاص، والصق <b>نص manifest.json حرفياً</b> (سطر واحد) كما هو في المستودع، ثم اضغط توقيع. أرسل لي «التوقيع» الناتج فقط.</p>
+  <input id="keyfile" type="file" accept=".pem,.key,text/plain">
+  <textarea id="mtext" placeholder='{"channel":"sabyor-template","files":...}' spellcheck="false"></textarea>
+  <button id="sign" type="button">توقيع</button>
+  <div id="signout"></div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var alg = { name: "ECDSA", namedCurve: "P-256" }, sigalg = { name: "ECDSA", hash: "SHA-256" };
+  function b64(buf) { var s = "", u = new Uint8Array(buf); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  function pem(label, buf) { var t = b64(buf).replace(/(.{64})/g, "$1\n").replace(/\n$/, ""); return "-----BEGIN " + label + "-----\n" + t + "\n-----END " + label + "-----\n"; }
+  function unpem(t) { return unb64(t.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")); }
+  function show(id, cls, txt, pre) { var e = $(id); e.textContent = ""; var p = document.createElement(pre ? "textarea" : "p"); p.className = cls; if (pre) { p.readOnly = true; p.value = txt; } else p.textContent = txt; e.appendChild(p); }
+  $("gen").addEventListener("click", function () {
+    crypto.subtle.generateKey(alg, true, ["sign", "verify"]).then(function (k) {
+      return Promise.all([crypto.subtle.exportKey("pkcs8", k.privateKey), crypto.subtle.exportKey("spki", k.publicKey)]);
+    }).then(function (r) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pem("PRIVATE KEY", r[0])], { type: "text/plain" })); a.download = "sabyor-template.key.pem"; document.body.appendChild(a); a.click(); a.remove();
+      show("genout", "ok", "نُزِّل المفتاح الخاص. المفتاح العام:"); var d = document.createElement("textarea"); d.id = "pubout"; d.readOnly = true; d.value = pem("PUBLIC KEY", r[1]); $("genout").appendChild(d);
+    }).catch(function (e) { show("genout", "err", "تعذّر الإنشاء: " + e.message); });
+  });
+  $("sign").addEventListener("click", function () {
+    var f = $("keyfile").files[0], text = $("mtext").value.trim();
+    if (!f || !text) return show("signout", "err", "اختر ملف المفتاح الخاص والصق نص manifest.");
+    try { var m = JSON.parse(text); if (m.channel !== "sabyor-template") return show("signout", "err", "هذا ليس manifest لقناة sabyor-template."); } catch (e) { return show("signout", "err", "النص ليس JSON صالحاً."); }
+    f.text().then(function (t) { return crypto.subtle.importKey("pkcs8", unpem(t), alg, false, ["sign"]); })
+      .then(function (k) { return crypto.subtle.sign(sigalg, k, new TextEncoder().encode(text)); })
+      .then(function (sig) { show("signout", "ok", "التوقيع (غير سري) — انسخه وأرسله:"); var d = document.createElement("textarea"); d.id = "sigout"; d.readOnly = true; d.value = b64(sig); $("signout").appendChild(d); })
+      .catch(function (e) { show("signout", "err", "تعذّر التوقيع: " + e.message); });
+  });
+})();
+</script>
+</body>
+</html>
