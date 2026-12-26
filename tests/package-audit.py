@@ -13,7 +13,7 @@ def build(args, out):
     r = subprocess.run([sys.executable, "scripts/make-template.py", "--target", "php", "--out", out, "--name", "متجري", "--wa", "213000000000", "--kind", "physical"] + args, capture_output=True, text=True)
     return r
 # أدوات المنصة المشحونة بالتصميم (اسم الأداة لا هوية المتجر): امتداد المتصفح «Alyssum Clone Helper» لناسخ القوالب
-CHANNEL = "https://raw.githubusercontent.com/saberbalbouzi-ui/alyssumdz/main/releases"
+CHANNEL = "https://raw.githubusercontent.com/saberbalbouzi-ui/sabyor/main/releases"
 PLATFORM_TOOLS = {"assets/ext/alyssum-clone-helper.zip"}
 PK = {"install": ("dist/_pa_base", []), "update": ("dist/_pa_upd", ["--update"]), "remote": ("dist/_pa_rem", ["--update", "--remote"])}
 sh = json.load(open("shared-files.json", encoding="utf-8")); shared = set(sh["shared"]); own = sh["owner_only"]
