@@ -89,9 +89,9 @@
   function live() {
     try {
       S.ch = sb.channel("saas-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "saas_tickets" }, soon)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "saas_messages" }, soon)
-        .on("postgres_changes", { event: "*", schema: "public", table: "saas_sites" }, soon)
+        .on("postgres_changes", { event: "*", schema: "sabyor", table: "saas_tickets" }, soon)
+        .on("postgres_changes", { event: "INSERT", schema: "sabyor", table: "saas_messages" }, soon)
+        .on("postgres_changes", { event: "*", schema: "sabyor", table: "saas_sites" }, soon)
         .subscribe(s => setLive(s === "SUBSCRIBED"));
     } catch (e) { setLive(false); }
   }
