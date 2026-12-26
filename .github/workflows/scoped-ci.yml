@@ -74,6 +74,16 @@ jobs:
       - name: ترجمة لوحة المدير العام
         if: ${{ needs.scope.outputs.sabyor != 'false' }}
         run: python3 scripts/sabyor/dashboard/preview/test-i18n.py
+      - name: قناة حزمة القالب الموقَّعة (توقيع، تحقق، mirror، أدوات، حراس البناء)
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: |
+          sudo apt-get install -y python3-cryptography >/dev/null
+          python3 scripts/sabyor/templates/test-template-channel.py
+          python3 scripts/template-bundle/test-sign-tool.py
+          python3 scripts/template-bundle/test-build-guards.py
+      - name: "تكافؤ شامل — حزمة موقَّعة ثم استهلاك ثم توليد الأنواع الأربعة مطابق للتوليد المباشر"
+        if: ${{ needs.scope.outputs.sabyor != 'false' }}
+        run: python3 scripts/template-bundle/e2e-equivalence.py
   alyssum:
     name: ALYSSUM — منطق المتجر السريع
     needs: scope

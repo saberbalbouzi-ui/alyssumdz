@@ -201,6 +201,11 @@
       "why": "قناة تحديث عملاء PHP (latest.json وupdate.zip)"
     },
     {
+      "path": "/template-releases/**",
+      "domain": "shared",
+      "why": "قناة حزمة القالب الموقَّعة (M4): تُبنى وتُوقَّع في alyssumdz وتُعكس إلى sabyor بعد التحقق (كقناة releases)"
+    },
+    {
       "path": "/tests/**",
       "domain": "shared",
       "why": "اختبارات مشتركة"
@@ -549,6 +554,11 @@
       "path": "/scripts/**",
       "domain": "shared",
       "why": "سكربتات المستودع؛ ما لم يُحدَّد فمشترك"
+    },
+    {
+      "path": "/scripts/template-bundle/**",
+      "domain": "alyssum",
+      "why": "بناء حزمة القالب من شجرة المتجر + أداة التوقيع (جهة المتجر؛ مفتاح التوقيع خارج المستودع)"
     },
     {
       "path": "/scripts/sabyor/**",
