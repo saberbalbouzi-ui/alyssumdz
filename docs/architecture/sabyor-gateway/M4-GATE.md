@@ -34,3 +34,10 @@ G3 (Site URL وRedirect + قالب البريد) وG5 (أسرار وسرّ ال�
 3. قرار: `platform/worker/wrangler.toml` و`env-registry` و`backup.yml` تبقى على ALYSSUMDZ (متجر) ← لا تُمسّ.
 4. M5 (أي حذف من القديم) ممنوع قبل تحويل `alyssum-tenant-router`.
 **ملاحظات بلا مانع:** Leaked Password Protection معطّل (ميزة مدفوعة؛ لا يوجد دخول بكلمة مرور حالياً: Google وبريد برمز)؛ 14 دالة مساعدة `_ex_*/_saas_*` بلا `search_path` ثابت (مطابقة للمصدر، تُثبَّت لاحقاً كتحسين).
+
+## تنفيذ تدوير PLATFORM_ADMIN_TOKEN (2026-12-26، بإذن المالك الصريح)
+- **نُفِّذ** في الأماكن الأربعة بقيمة عشوائية جديدة (64 خانة) لم تُعرض ولم تُحفظ (الملفات المؤقتة أُتلفت): Worker `alyssum-platform-api` (`ADMIN_TOKEN`) 200، Worker `alyssum-shipping-gateway` (`PLATFORM_ADMIN_TOKEN`) 200، ALYSSUMDZ 201، sabyor 201.
+- **بوابة الصحة قبل وبعد:** `alyssumdz.com` و`/admin.html` و`sabyor.com` و`sabyor.com/dashboard/` و`api.alyssumhub.fyi/health` كلها 200؛ `/admin/appstore/settings` بلا رمز 401 (حارس سليم).
+- **أثر ظاهر:** `platform-admin` و`scout-proxy` في sabyor كانتا 503 `not_configured` وصارتا 401 `unauthorized` (أي مضبوطتان وتطلبان جلسة مدير) ✔.
+- **لم يُجرَّب:** قبول الـWorker للرمز الجديد (لا أحتفظ بالقيمة) ← يتأكد المالك بفتح `/dashboard` (المحفظة/الوكالة)؛ وتشغيل مهمة الشحن المجدولة التالية. لا تراجع ممكن إلا بتدوير ثانٍ في الأماكن الأربعة (الأسرار للكتابة فقط).
+- بذلك G5 باقٍ منها: `SUPABASE_SERVICE_KEY` (مع الخطوة 4 من الدليل) و`alyssum-tenant-router`.
