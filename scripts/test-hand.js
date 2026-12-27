@@ -776,7 +776,7 @@ const ok = (name, cond, extra) => { total++; if (!cond) { fails++; console.log("
   ok("إشعار اللوحة يميّز الخطأ (❌) عن النجاح بسمة لون", c2.toastErr && c2.toastOk, c2);
   // ── تعديل الطلب بعد التأكيد + تحديث الشركة + الإرسال الجماعي ──
   const oe = await p.evaluate(async () => {
-    Admin.refreshAlerts = async () => {}; const wait = ms => new Promise(r => setTimeout(r, ms)); window.confirm = () => true; API.updateOrder = async () => ({ ok: true });
+    Admin.refreshAlerts = async () => {}; const wait = ms => new Promise(r => setTimeout(r, ms)); window.confirm = () => true; Admin.askConfirm = async () => true; API.updateOrder = async () => ({ ok: true });
     const mk = (id, st, extra) => Object.assign({ id, date: new Date().toISOString(), status: st, name: "زبون " + id, phone: "0550000000", wilaya: "Alger", commune: "Alger Centre", dtype: "home", desk: "", items: "منتج ×1 = 3000 DA", subtotal: 3000, fee: 400, total: 3400, note: "" }, extra || {});
     Admin.orders = [mk("E1", "confirmee"), mk("E2", "nouvelle")]; Admin.renderOrders(); Admin.openOrderPreview(0); await wait(100);
     const btn = !!document.querySelector("#ord-prev-a [onclick^=\"OrderEdit.open\"]"); Admin.openOrderPreview(1); await wait(50); const btnNew = !!document.querySelector("#ord-prev-a [onclick^=\"OrderEdit.open\"]");
