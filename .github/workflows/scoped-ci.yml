@@ -68,9 +68,6 @@ jobs:
         run: |
           npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
           NODE_PATH=$PWD/node_modules node scripts/sabyor/deploy/test-package.js
-      - name: الموزّع
-        if: ${{ needs.scope.outputs.sabyor != 'false' }}
-        run: node --test platform/sabyor-router/test/router.test.mjs
       - name: ترجمة لوحة المدير العام
         if: ${{ needs.scope.outputs.sabyor != 'false' }}
         run: python3 scripts/sabyor/dashboard/preview/test-i18n.py

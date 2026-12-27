@@ -104,6 +104,10 @@ srv.shutdown()
 rc, txt, go = subprocess.run([sys.executable, RES], env={"PATH": os.environ["PATH"], "SITE_ID": S, "SUPABASE_SERVICE_KEY": KEY, "SUPABASE_URL": "http://127.0.0.1:9"}, capture_output=True, text=True, timeout=60), None, None
 ok("REST غير متاح (منفذ مغلق) ⇒ خروج 1 دون تسرّب", rc.returncode == 1 and "rest_failed" in rc.stdout + rc.stderr and KEY not in rc.stdout + rc.stderr, rc.stdout + rc.stderr)
 
+_wfp = os.path.join(ROOT, ".github", "workflows", "publish-site.yml")
+if not os.path.exists(_wfp):  # صار الـworkflow ملك مستودع sabyor (فصل المنصة)؛ فحصه الساكن هناك
+    print("== 3) publish-site.yml منقول إلى مستودع sabyor — يُتجاوز الفحص الساكن هنا")
+    print("\n%d فحصاً، %d فشل" % (n, f)); sys.exit(1 if f else 0)
 print("== 3) الفحص الساكن لـpublish-site.yml")
 import yaml
 wf = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "publish-site.yml"), encoding="utf-8")); txtwf = open(os.path.join(ROOT, ".github", "workflows", "publish-site.yml"), encoding="utf-8").read()
