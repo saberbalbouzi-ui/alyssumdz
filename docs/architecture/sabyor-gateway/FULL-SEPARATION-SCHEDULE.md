@@ -16,8 +16,8 @@
 | F3 | قناة التحديث: عاكس موثَّق + الافتراضي للحزم الجديدة | GH | أنا | F1 | **منجز** |
 | F4 | سياسة المصدر + تقرير التباعد الأسبوعي | GH | أنا | F1 | **منجز (هذه الوثيقة)** |
 | F5 | **محرّك نشر المواقع في sabyor:** أسرار `SUPABASE_SERVICE_KEY` وما يلزم إلى مستودع sabyor، تجربة `publish-site.yml` هناك بموقع تجريبي | GH+SB | **أنت** (أسرار) ثم أنا (تجربة) | F1 | **مطلوب منك: إضافة الأسرار** |
-| F6 | تحويل تذاكر النشر/اللوحة إلى sabyor وتعطيل `publish-site.yml` و`sabyor-pages.yml` في alyssumdz | GH | أنا | F5 ناجح | بعد F5 |
-| F7 | تنظيف `alyssumdz@main` **مباشرة** (بلا دمج TASK01): (أ) المجلدات المعزولة `platform/{d1-poc,tenancy,sabyor-router}` + خطوات CI المرتبطة، (ب) `platform/verify` مع تعديل اختبارات `platform/api`، (ج) `docs/architecture`, `docs/pilots`, `scripts/sabyor` مع نقل ما يلزم | GH | أنا | F4، قرارك على (ب،ج) | بعد F6 |
+| F6 | تحويل تذاكر النشر/اللوحة إلى sabyor وتعطيل `publish-site.yml` و`sabyor-pages.yml` في alyssumdz | GH | أنا | F5 ناجح | **منجز 2026-12-27** (حُذف الملفان من `main`؛ النشر من sabyor مُثبَت بموقعين+موقع إنتاج دخان) |
+| F7 | تنظيف `alyssumdz@main` **مباشرة** — **(أ) منجز 2026-12-27** (`platform/{d1-poc,tenancy,sabyor-router}` + خطوة CI؛ `8eb8c648e`)؛ (ب،ج) باقيان؛ (بلا دمج TASK01): (أ) المجلدات المعزولة `platform/{d1-poc,tenancy,sabyor-router}` + خطوات CI المرتبطة، (ب) `platform/verify` مع تعديل اختبارات `platform/api`، (ج) `docs/architecture`, `docs/pilots`, `scripts/sabyor` مع نقل ما يلزم | GH | أنا | F4، قرارك على (ب،ج) | بعد F6 |
 | F8 | المسارات الحيّة المقدَّمة من alyssumdz.com: `saas/*` (كونسول قديم) و`lp/saber-digital-pro` و`saas/landing`: تحويل الروابط إلى sabyor.com ثم حذفها (تتطلب أن أنقل ما تعتمد عليه `gen-landing.py`/`gen-tool-pages.py`) | GH | أنا | F7 | بعد F7، **بموافقتك على كسر الروابط القديمة** |
 | F9 | حذف Pages `sabyor-site` القديم و`sabyor` (sabyor.pages.dev) في Cloudflare | CF | أنا (بإذنك لأنه حذف مورد) | استقرار `sabyor-web` أسبوعاً (≈2027-01-02)؛ وقياس حركة `sabyor.pages.dev` | مؤجَّل لتاريخه |
 | F10 | إلغاء/تقييد الرمز الواسع القديم في Cloudflare | CF | **أنت** | — | **مطلوب منك الآن (يُنصح بتحديد 7 أيام انتهاء)** |
