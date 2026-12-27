@@ -1,6 +1,0 @@
-# ملفات مولَّدة وقت النشر/الاختبار المحلي — لا تُرفع
-wrangler.generated.toml
-.dev.vars*
-.wrangler/
-node_modules/
-results/*.tmp
