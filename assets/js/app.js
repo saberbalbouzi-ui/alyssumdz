@@ -1502,6 +1502,7 @@ function initProduct(slug){
     const fee = p.digital ? 0 : (freeShip ? 0 : (sq ? sq.fee : null));
     if(!p.digital && state.wilaya) labelCommunes(communeSel, state.wilaya, (ww, c)=>{ const q = shipQuote(ww, c, state.dtype, state.offer.price + amNet(), pshipCo(p), prodShipPf(p), prodShipAdj(p)); return q.blocked ? null : ((freeShip || q.free) ? 0 : q.fee); });
     feeEl.textContent = p.digital ? "—" : freeShip ? "مجاني 🚚" : (sq && sq.blocked ? "غير متاح ⛔" : (sq && sq.free ? "مجاني 🚚" : (fee!=null ? fmt(fee) : "اختر الولاية")));
+    try{ if(totEl){ const cc = getComputedStyle(totEl).color; if(cc) feeEl.style.setProperty("color", cc, "important"); } }catch(e){}      /* رسوم التوصيل بلون الإجمالي نفسه: لا تختفي على الخلفيات الداكنة */
     let sm = document.getElementById("ship-msg");
     if(!sm){ sm = document.createElement("div"); sm.id = "ship-msg"; sm.style.cssText = "color:var(--red,#c0392b);font-size:.88rem;margin:.4rem 0;font-weight:700"; const tb = feeEl.closest(".total-box"); if(tb) tb.parentNode.insertBefore(sm, tb); }
     sm.textContent = (!freeShip && sq) ? sq.msg : "";
