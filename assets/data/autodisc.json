@@ -1,10 +1,11 @@
 [
- {
-  "id": "extra200",
-  "kind": "extra_fixed",
-  "name": "تخفيض المنتجات الإضافية",
-  "value": 200,
-  "stack": true,
-  "active": true
- }
+  {
+    "id": "extra200",
+    "kind": "extra_fixed",
+    "name": "تخفيض المنتجات الإضافية",
+    "value": 200,
+    "stack": true,
+    "active": true,
+    "mode": "fixed"
+  }
 ]
