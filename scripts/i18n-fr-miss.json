@@ -3572,5 +3572,15 @@
  "يظهر «Sabyor Studio» في القائمة الجانبية فوراً.": "« Sabyor Studio » apparaît aussitôt dans le menu latéral.",
  "القائمة الجانبية ← Sabyor Studio": "Menu latéral ← Sabyor Studio",
  "المحتوى": "Contenu",
- "النماذج والرسائل": "Formulaires et messages"
+ "النماذج والرسائل": "Formulaires et messages",
+ "يُطبَّق في المتجر فقط، ويمكن تغييره لمنتج بعينه من إعدادات المنتج.": "S'applique à la boutique uniquement ; modifiable pour un produit précis dans les réglages du produit.",
+ "يُطبَّق في المتجر فقط، ويمكن تغييره لمنتج بعينه من إعدادات المنتج": "S'applique à la boutique uniquement ; modifiable pour un produit précis dans les réglages du produit",
+ "حسب شركة التوصيل الافتراضية": "Selon le transporteur par défaut",
+ "أسعار الشركة الافتراضية تُجلب وتُفعَّل تلقائياً؛ وإن لم تُجلب أسعارها بعد تُستعمل أسعار المناطق.": "Les tarifs du transporteur par défaut sont récupérés et activés automatiquement ; tant qu'ils ne sont pas récupérés, les tarifs par zones s'appliquent.",
+ "أسعار الشركة الافتراضية تُجلب وتُفعَّل تلقائياً؛ وإن لم تُجلب أسعارها بعد تُستعمل أسعار المناطق": "Les tarifs du transporteur par défaut sont récupérés et activés automatiquement ; tant qu'ils ne sont pas récupérés, les tarifs par zones s'appliquent",
+ "حسب المناطق": "Selon les zones",
+ "سعر كل ولاية من تبويب «رسوم التوصيل».": "Le tarif de chaque wilaya de l'onglet « Frais de livraison ».",
+ "سعر كل ولاية من تبويب «رسوم التوصيل»": "Le tarif de chaque wilaya de l'onglet « Frais de livraison »",
+ "الافتراضي هو أسعار المناطق. عند تفعيل شركة تجلب أسعارها تُعتمد أسعارها تلقائياً.": "Par défaut, ce sont les tarifs par zones. Dès qu'un transporteur dont on récupère les tarifs est activé, ses tarifs sont appliqués automatiquement.",
+ "الافتراضي هو أسعار المناطق. عند تفعيل شركة تجلب أسعارها تُعتمد أسعارها تلقائياً": "Par défaut, ce sont les tarifs par zones. Dès qu'un transporteur dont on récupère les tarifs est activé, ses tarifs sont appliqués automatiquement"
 }
