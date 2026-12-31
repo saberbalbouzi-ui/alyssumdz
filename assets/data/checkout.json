@@ -2,10 +2,13 @@
   "waNumber": "213541138189",
   "showWhatsappBtn": true,
   "waAuto": true,
+  "waShowOld": true,
+  "waOffer": "",
   "showAddToCart": true,
   "showOffers": true,
   "steps": true,
   "phoneDz": true,
+  "shipSrc": "zones",
   "guard": {
     "antibot": true,
     "dup": true,
@@ -28,5 +31,17 @@
     "waText": "#ffffff",
     "cartBg": "#ffffff",
     "cartText": "#1c2420"
+  },
+  "ofd": {
+    "lnm": "ادخل الاسم الكامل",
+    "lph": "ادخل رقم الهاتف",
+    "lcm": "اختر  البلدية"
+  },
+  "oc": {
+    "L": {
+      "nm": "ادخل الاسم الكامل",
+      "ph": "ادخل رقم الهاتف",
+      "cm": "اختر  البلدية"
+    }
   }
 }
